@@ -116,7 +116,7 @@ fn sfHeight(layer:i32,p:vec3f,N:vec3f,per:f32,dx:vec3f,dy:vec3f)->f32{
 // shells keep their own outline: at the edge of a cluster only the tallest remain.
 fn sfOver(s:ptr<function,Surf>,m:Surf,colour:vec3f,cov:f32,scatter:bool){
  var k=0.;
- if(scatter){k=m.cov*smoothstep(0.,.05,m.h-(1.-cov)*.42);(*s).ao*=mix(1.,m.ao,cov*(1.-k));}
+ if(scatter){k=m.cov*smoothstep(0.,.05,m.h-(1.-cov)*.42)*smoothstep(.01,.08,cov);(*s).ao*=mix(1.,m.ao,cov*(1.-k));}
  else{k=smoothstep(-.10,.10,cov*1.7-.95+(m.h-(*s).h)*1.1)*smoothstep(0.,.12,cov);}
  (*s).c=mix((*s).c,colour,k);(*s).g=(*s).g*(1.-.7*k)+m.g*k;(*s).h=mix((*s).h,.45+.55*m.h,k);(*s).ao=mix((*s).ao,m.ao,k);}
 

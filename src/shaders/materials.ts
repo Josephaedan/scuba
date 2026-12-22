@@ -245,7 +245,9 @@ fn rust(u:vec2f)->P{
 
 // One entry point to a material, named after it, so that the materials compile side by side.
 ${LAYERS.map(
-  (name) => /*wgsl*/ `@compute @workgroup_size(8,8) fn ${name}_paint(@builtin(global_invocation_id)i:vec3u){
+  (
+    name,
+  ) => /*wgsl*/ `@compute @workgroup_size(8,8) fn ${name}_paint(@builtin(global_invocation_id)i:vec3u){
  let n=textureDimensions(o);if(any(i.xy>=n)){return;}let p=${name}((vec2f(i.xy)+.5)/vec2f(n));
  textureStore(o,i.xy,vec4f(clamp(p.c,vec3f(0.),vec3f(1.)),clamp(p.h,0.,1.)));}`,
 ).join("\n")}

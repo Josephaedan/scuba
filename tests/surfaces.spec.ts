@@ -184,8 +184,14 @@ test("the torch lights the ground close up without bleaching it", async ({
 }) => {
   const g = guard(page);
   await openWith(page, SAND);
-  const { white } = await measure(page, "surfaces-torch-sand.png");
+  const { white, mean } = await measure(page, "surfaces-torch-sand.png");
   expect(white, "share of pixels near white").toBeLessThan(0.02);
+  await openWith(page, SAND + "&torch=0");
+  const dark = await measure(page, "surfaces-no-torch-sand.png");
+  const light = (m: number[]) => m[0] + m[1] + m[2];
+  expect(light(mean), "the torch lights the sand").toBeGreaterThan(
+    light(dark.mean) + 15,
+  );
   expect(g.problems).toEqual([]);
 });
 

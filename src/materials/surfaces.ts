@@ -24,41 +24,28 @@ export interface Surfaces {
   shader: string;
   /** Bindings 1 to 3 of the terrain bind group. */
   bindings: GPUBindingResource[];
-  /** Texture memory held until `destroy`, in bytes. */
+  /** Texture memory held while the dive is open, in bytes. The session frees it with the rest. */
   bytes: number;
-  destroy(): void;
+  /** Settles once everything is painted. */
+  painted: Promise<void>;
 }
 
 /** Layers whose shapes stand on whatever is under them. */
 const SCATTERED = new Set(["barnacles", "oysters"]);
 
-/**
- * Paints the materials. `choice` is the site's `surfaces`. `plating` draws the ground as ship plating, to
- * look at that material on a site with no wreck.
- */
-export async function createSurfaces(
+/** Paints every layer and its mipmaps. The shaders compile off the main thread while the caller builds the reef. */
+async function paint(
   dev: GPUDevice,
-  choice?: z.infer<typeof Choice>,
-  plating = false,
-): Promise<Surfaces> {
-  const mips = Math.floor(Math.log2(SIZE)) + 1,
-    make = () =>
-      dev.createTexture({
-        label: "surfaces",
-        size: [SIZE, SIZE, LAYERS.length],
-        mipLevelCount: mips,
-        format: "rgba8unorm",
-        // TEXTURE_BINDING, STORAGE_BINDING and COPY_SRC, so that tests can read them back.
-        usage: 4 | 8 | 1,
-      }),
-    colour = make(),
-    detail = make(),
-    // Height and colour before the slopes are worked out. Only needed while painting.
-    wet = dev.createTexture({
-      size: [SIZE, SIZE],
-      format: "rgba16float",
-      usage: 4 | 8,
-    });
+  colour: GPUTexture,
+  detail: GPUTexture,
+  mips: number,
+): Promise<void> {
+  // Height and colour before the slopes are worked out. Only needed while painting.
+  const wet = dev.createTexture({
+    size: [SIZE, SIZE],
+    format: "rgba16float",
+    usage: 4 | 8,
+  });
   const module = (code: string, label: string) => mod(dev, code, label);
   const pipeline = (module: GPUShaderModule, entryPoint: string) =>
     dev.createComputePipelineAsync({
@@ -146,7 +133,31 @@ export async function createSurfaces(
   });
   wet.destroy();
   for (const b of spent) b.destroy();
+}
 
+/**
+ * Paints the materials. `choice` is the site's `surfaces`. `plating` draws the ground as ship plating, to
+ * look at that material on a site with no wreck.
+ */
+export function createSurfaces(
+  dev: GPUDevice,
+  choice?: z.infer<typeof Choice>,
+  plating = false,
+): Surfaces {
+  const mips = Math.floor(Math.log2(SIZE)) + 1,
+    make = () =>
+      dev.createTexture({
+        label: "surfaces",
+        size: [SIZE, SIZE, LAYERS.length],
+        mipLevelCount: mips,
+        format: "rgba8unorm",
+        // TEXTURE_BINDING, STORAGE_BINDING and COPY_SRC, so that tests can read them back.
+        usage: 4 | 8 | 1,
+      }),
+    colour = make(),
+    detail = make();
+  const painted = paint(dev, colour, detail, mips);
+  painted.catch(() => {}); // whoever waits for it is told; a build that failed first has no one waiting
   const sampler = dev.createSampler({
     addressModeU: "repeat",
     addressModeV: "repeat",
@@ -163,9 +174,6 @@ export async function createSurfaces(
     shader: terrainShader(chosen(choice), plating),
     bindings: [arr(colour), arr(detail), sampler],
     bytes: texels * 4 * LAYERS.length * 2,
-    destroy() {
-      colour.destroy();
-      detail.destroy();
-    },
+    painted,
   };
 }
