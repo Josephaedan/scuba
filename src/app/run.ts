@@ -48,6 +48,13 @@ export async function run(bundle: DiveBundle): Promise<void> {
   const zoo = buildZoo(site, bundle.entries);
   notices(zoo.problems);
 
+  // The ground's materials, compiling and painting while the reef is built.
+  const painting = createSurfaces(
+    dev,
+    site.surfaces,
+    q.get("surfaces") === "plating",
+  );
+
   // Terrain.
   const t0 = performance.now();
   const T = buildTerrain(site);
@@ -77,11 +84,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
 
   // Pipelines.
   const lit = T.field.wgsl("sample");
-  const surfaces = createSurfaces(
-    dev,
-    site.surfaces,
-    q.get("surfaces") === "plating",
-  );
+  const surfaces = await painting;
   const sp = scenePipelines(dev, fmt, lit, surfaces.shader);
   const pB = boidsPipeline(dev, T.field.wgsl("load"));
   const sdf = T.field.createTexture(dev),

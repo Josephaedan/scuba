@@ -25,7 +25,7 @@ export const TILES: Record<LayerName, { size: number; relief: number }> = {
   turf: { size: 0.55, relief: 0.018 },
   sponge: { size: 0.95, relief: 0.045 },
   barnacles: { size: 0.62, relief: 0.03 },
-  oysters: { size: 0.85, relief: 0.04 },
+  oysters: { size: 0.68, relief: 0.035 },
   sand: { size: 1.3, relief: 0.012 },
   plating: { size: 3.2, relief: 0.045 },
   rust: { size: 0.8, relief: 0.014 },
@@ -34,8 +34,7 @@ export const TILES: Record<LayerName, { size: number; relief: number }> = {
 export const SIZE = 768;
 
 export const PAINT_SURFACES = /*wgsl*/ `
-@group(0)@binding(0) var<uniform> L:vec4u;
-@group(0)@binding(1) var o:texture_storage_2d<rgba16float,write>;
+@group(0)@binding(0) var o:texture_storage_2d<rgba16float,write>;
 const TAU=6.2831853;
 fn h4(c:vec2i,s:u32)->vec4f{var v=vec4u(vec2u(c+vec2i(1024)),s,s*7u+13u);v=v*1664525u+1013904223u;
  v.x+=v.y*v.w;v.y+=v.z*v.x;v.z+=v.x*v.y;v.w+=v.y*v.z;v^=v>>vec4u(16u);v.x+=v.y*v.w;v.y+=v.z*v.x;v.z+=v.x*v.y;v.w+=v.y*v.z;
@@ -63,12 +62,12 @@ fn rock(u:vec2f)->P{
  let sw=worley(u,57,14u);var pit2=0.;if(sw.id.x<.30){pit2=smoothstep(.34,.10,sw.f1);}
  let lump=worley(warp(u,13,15u,.03),12,16u);let bump=max(0.,1.-lump.f1*lump.f1*1.6)*lump.id.z;
  let grain=vnp(u,192,17u);let speck=worley(u,96,18u);
- var h=.50+.62*(big-.5)+.26*(mid-.5)+.16*bump-.30*cr-.10*cr2-.20*pit-.08*pit2+.05*(grain-.5);
+ var h=.50+.62*(big-.5)+.26*(mid-.5)+.22*bump-.30*cr-.06*cr2-.20*pit-.08*pit2+.05*(grain-.5);
  var c=mix(vec3f(.135,.108,.088),vec3f(.34,.29,.225),smoothstep(.30,.72,fbp(w,6,19u,4)));
  c=mix(c,vec3f(.24,.22,.19),smoothstep(.52,.70,fbp(u,8,20u,4))*.7);
  c=mix(c,vec3f(.21,.135,.085),smoothstep(.55,.72,fbp(u,13,21u,3))*.6);
- c*=(.72+.56*grain)*(1.-.62*cr)*(1.-.35*cr2)*(1.-.60*pit)*(1.-.40*pit2);
- if(speck.id.x<.12){c=mix(c,vec3f(.52,.47,.38),smoothstep(.45,.2,speck.f1)*.8);}
+ c*=(.72+.56*grain)*(1.-.62*cr)*(1.-.18*cr2)*(1.-.60*pit)*(1.-.40*pit2);
+ if(speck.id.x<.05){c=mix(c,vec3f(.50,.45,.36),smoothstep(.40,.15,speck.f1)*.6);}
  return P(c,h);}
 
 // lumpy nodules and lobed plates; near grey, to be tinted
@@ -148,30 +147,33 @@ fn barnacles(u:vec2f)->P{
   }}}
  return best;}
 
-// overlapping wavy shells with layered growth lines
+// overlapping cupped shells, narrow at the hinge, with a wavy lip and a few bold layers
 fn oysters(u:vec2f)->P{
  var best=P(vec3f(.085,.068,.050),0.);let gr=vnp(u,160,151u);
- let fs=array<i32,3>(6,8,13);
- for(var k=0;k<3;k++){let f=fs[k];let p=warp(u,21,152u,.012)*f32(f);let i=vec2i(floor(p));let s=160u+u32(k)*5u;
+ let fs=array<i32,3>(7,9,14);
+ for(var k=0;k<3;k++){let f=fs[k];let p=warp(u,21,152u,.010)*f32(f);let i=vec2i(floor(p));let s=160u+u32(k)*5u;
   for(var y=-1;y<=1;y++){for(var x=-1;x<=1;x++){let c=i+vec2i(x,y);let r=h4(wrap(c,f),s);let q=h4(wrap(c,f),s+1u);
-   let ctr=vec2f(c)+.5+(r.xy-.5)*.75;if(vnp(ctr/f32(f),4,153u)+.35*(q.x-.5)<.46){continue;}
-   let R=.60+.28*r.z;var d=rot(r.w*TAU,p-ctr);d.y+=.20*d.x*d.x;d.x+=.07*sin(d.y*9.+q.y*7.);
-   let e=vec2f(d.x/R,d.y/(R*(.50+.20*q.z)*(1.+.35*d.x/R)));
-   let th=atan2(e.y,e.x);let wav=1.+.11*sin(th*7.+q.y*20.)+.06*sin(th*13.+q.w*9.)+.10*(vnp(u,34,154u)-.5);
+   let ctr=vec2f(c)+.5+(r.xy-.5)*.75;if(vnp(ctr/f32(f),4,153u)+.35*(q.x-.5)<.47){continue;}
+   let R=.66+.22*r.z;var d=rot(r.w*TAU,p-ctr);d.y+=.22*d.x*d.x*(q.y-.5)*2.;
+   let along=clamp(d.x/R,-1.,1.);
+   let e=vec2f(d.x/R,d.y/(R*(.46+.14*q.z)*(1.+.42*along)));
+   let th=atan2(e.y,e.x);let wav=1.+.075*sin(th*6.+q.y*20.)*smoothstep(-.6,.6,along)+.07*(vnp(u,26,154u)-.5);
    let rr=length(e)/wav;if(rr>=1.){continue;}
-   // growth lines run round the hinge at one end
-   let hinge=length((e-vec2f(-.75,0.))*vec2f(.62,1.))/wav;
-   let lam=hinge*6.5+1.3*vnp(u,26,155u)+.22*sin(th*7.+q.y*20.);let saw=fract(lam);
-   let flute=sin(atan2(e.y,e.x+.75)*11.+3.*vnp(u,18,156u));
-   let body=sqrt(max(0.,1.-rr*rr*rr*rr));
-   var hh=(.22+.34*q.w)+body*(.10+.20*hinge)+.13*saw*body+.07*flute*hinge*body;
-   hh*=smoothstep(1.,.90,rr)*.35+.65;
-   let tone=h4(vec2i(i32(floor(lam)),i32(c.x*7+c.y)),s+2u).x;
-   var colr=mix(vec3f(.155,.120,.098),vec3f(.40,.33,.25),tone);
-   colr=mix(colr,vec3f(.29,.13,.20),step(.6,h4(vec2i(i32(floor(lam)),9),s+3u).x)*.65*q.x);
-   colr*=(.55+.65*saw)*(1.+.18*flute)*(.75+.5*gr)*(.70+.30*body);
-   colr=mix(colr,vec3f(.60,.52,.46),smoothstep(.84,.93,rr)*smoothstep(1.,.96,rr)*.75);
-   colr=mix(colr,vec3f(.20,.19,.07),smoothstep(.52,.70,fbp(u,14,157u,3))*.6);
+   // the layers: each ends in a raised lip, centred towards the hinge
+   let hinge=length((e-vec2f(-.82,0.))*vec2f(.56,1.))/wav;
+   let lam=hinge*3.6+.45*vnp(u,22,155u)+.10*sin(th*6.+q.y*20.);let saw=fract(lam);let lip=smoothstep(.55,.93,saw)*smoothstep(1.,.94,saw);
+   let shade=smoothstep(.28,.0,saw)*step(1.,lam);
+   let flute=sin(atan2(e.y,e.x+.82)*9.+2.*vnp(u,18,156u));
+   let body=sqrt(max(0.,1.-rr*rr*rr));
+   var hh=.16+.40*q.w+body*(.16+.16*hinge)+.10*saw*body+.05*flute*hinge*body;
+   hh*=smoothstep(1.,.86,rr)*.30+.70;
+   var colr=mix(vec3f(.19,.155,.125),vec3f(.42,.36,.28),q.y);
+   colr=mix(colr,vec3f(.27,.13,.19),smoothstep(.55,.9,hinge)*step(.55,q.x)*.75);
+   colr*=(1.-.55*shade)*(1.+.14*flute)*(.72+.56*gr)*(.55+.45*body);
+   colr=mix(colr,vec3f(.62,.55,.46),lip*.55);
+   colr=mix(colr,vec3f(.64,.56,.50),smoothstep(.82,.92,rr)*smoothstep(1.,.97,rr)*.7);
+   colr=mix(colr,vec3f(.17,.17,.065),smoothstep(.50,.68,fbp(u,14,157u,3))*.65);
+   colr=mix(colr,vec3f(.33,.11,.17),smoothstep(.60,.72,fbp(u,23,158u,3))*.6);
    if(hh>best.h){best=P(colr,hh);}
   }}}
  return best;}
@@ -180,8 +182,8 @@ fn sand(u:vec2f)->P{
  let a=worley(u,170,181u);let b=worley(warp(u,60,182u,.004),90,183u);
  let low=fbp(u,6,184u,4);let gr=vnp(u,384,185u);
  var h=.28+.30*(low-.5)+.16*max(0.,1.-a.f1*a.f1*2.)*a.id.y+.10*gr;
- var c=vec3f(.56,.49,.36)*(.80+.40*a.id.x)*(.90+.20*low)*(.85+.30*gr);
- if(a.id.z<.07){c=vec3f(.17,.13,.10);} else if(a.id.z>.93){c=vec3f(.80,.73,.60);}
+ var c=vec3f(.47,.41,.30)*(.82+.36*a.id.x)*(.90+.20*low)*(.86+.28*gr);
+ if(a.id.z<.04){c=vec3f(.20,.16,.12);} else if(a.id.z>.93){c=vec3f(.68,.61,.49);}
  if(b.id.x<.10){let m=smoothstep(.46,.28,b.f1);c=mix(c,mix(vec3f(.42,.28,.20),vec3f(.74,.66,.52),b.id.y),m);h+=m*.22;}
  // shells and shards
  let f=13;let p=u*f32(f);let i=vec2i(floor(p));
@@ -195,8 +197,8 @@ fn sand(u:vec2f)->P{
    let ring=abs(length(d)-R);if(ring<R*.26&&d.y>-.25*R){m=1.;ridge=sin(atan2(d.y,d.x)*14.);lift=.30+.16*(1.-ring/(R*.26));}}
   else{ // a pebble of coral rubble
    let l=length(d*vec2f(1.,1.5))/(R*.9)+.25*(vnp(u,90,188u)-.5);if(l<1.){m=1.;ridge=vnp(u,200,189u)*2.-1.;lift=.30+.45*sqrt(1.-l*l);}}
-  if(m>0.&&lift>h){h=lift;var sc=mix(vec3f(.66,.55,.42),vec3f(.80,.74,.62),q.z);sc=mix(sc,vec3f(.52,.28,.22),step(.75,q.w));
-   c=sc*(.88+.20*ridge)*(.78+.40*gr);}
+  if(m>0.&&lift>h){h=lift;var sc=mix(vec3f(.60,.44,.30),vec3f(.86,.80,.66),q.z);sc=mix(sc,vec3f(.46,.20,.17),step(.72,q.w));
+   c=sc*(.74+.34*ridge)*(.78+.40*gr);}
  }}
  return P(c,h);}
 
@@ -210,14 +212,14 @@ fn plating(u:vec2f)->P{
  var h=.34+.14*smoothstep(.10,.02,v)-.30*smoothstep(.014,.003,seam)-.22*smoothstep(.012,.003,butt);
  var riv=0.;
  let ax=(fract(u.x*40.)-.5)*.08; // rivets every 8 cm along the seams
- for(var k=0;k<3;k++){let off=array<f32,3>(.045,.095,.755)[k];riv=max(riv,1.-length(vec2f(ax,v-off))/.020);}
+ for(var k=0;k<3;k++){let off=array<f32,3>(.045,.095,.755)[k];riv=max(riv,1.-length(vec2f(ax,v-off))/.021);}
  let ay=(fract(u.y*40.)-.5)*.08;
- for(var k=0;k<2;k++){let off=array<f32,2>(.045,.095)[k];riv=max(riv,1.-length(vec2f(butt-off,ay))/.020);}
+ for(var k=0;k<2;k++){let off=array<f32,2>(.045,.095)[k];riv=max(riv,1.-length(vec2f(butt-off,ay))/.021);}
  riv=max(riv,0.);let dome=sqrt(min(1.,riv*1.8));
  let lost=step(.86,h4(vec2i(i32(floor(u.x*40.)),i32(floor(u.y*40.))),205u).x);
- h+=.24*dome*(1.-1.7*lost);
+ h+=.36*dome*(1.-1.7*lost);
  let n1=worley(warp(u,21,206u,.02),26,207u);let nod=max(0.,1.-n1.f1*n1.f1*2.6)*smoothstep(.42,.70,fbp(u,6,208u,3));
- let n2=worley(u,90,209u);let grit=step(.62,n2.id.x)*max(0.,1.-n2.f1*n2.f1*5.);
+ let n2=worley(warp(u,60,216u,.006),90,209u);let grit=step(.90,n2.id.x)*max(0.,1.-n2.f1*n2.f1*5.);
  h+=.24*nod+.08*grit+.12*(felt-.5)+.04*(gr-.5)+.16*(fbp(u,5,210u,4)-.5);
  var c=mix(vec3f(.090,.075,.032),vec3f(.235,.155,.062),smoothstep(.34,.68,fbp(warp(u,5,211u,.08),4,212u,4)));
  c=mix(c,vec3f(.140,.150,.092),smoothstep(.48,.68,fbp(u,6,213u,4))*.85);
@@ -225,7 +227,7 @@ fn plating(u:vec2f)->P{
  c*=(.62+.76*felt)*(.80+.40*gr);
  c=mix(c,vec3f(.36,.30,.17),nod*step(.45,n1.id.y)*.8);
  c=mix(c,vec3f(.46,.40,.27),grit*.8);
- c=mix(c,c*1.55+vec3f(.035,.018,.005),dome*(1.-lost));
+ c=mix(c,c*1.45+vec3f(.035,.022,.008),dome*(1.-lost));c*=1.-.45*smoothstep(.0,.2,riv)*smoothstep(.45,.2,riv)*(1.-lost);
  c*=1.-.55*smoothstep(.016,.004,min(seam,butt));
  c=mix(c,vec3f(.17,.060,.024),smoothstep(.56,.72,fbp(u,17,215u,4))*smoothstep(.20,.02,min(seam,butt))*.85);
  c*=1.-.50*dome*lost;
@@ -241,20 +243,12 @@ fn rust(u:vec2f)->P{
  c=mix(c,vec3f(.045,.022,.014),edge*.8);c*=(.68+.64*gr)*(.8+.4*a.id.w);
  return P(c,h);}
 
-@compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id)i:vec3u){
- let n=textureDimensions(o);if(any(i.xy>=n)){return;}let u=(vec2f(i.xy)+.5)/vec2f(n);var p=P(vec3f(0.),0.);
- switch(L.x){
-  case 0u:{p=rock(u);}
-  case 1u:{p=coralline(u);}
-  case 2u:{p=turf(u);}
-  case 3u:{p=sponge(u);}
-  case 4u:{p=barnacles(u);}
-  case 5u:{p=oysters(u);}
-  case 6u:{p=sand(u);}
-  case 7u:{p=plating(u);}
-  default:{p=rust(u);}
- }
- textureStore(o,i.xy,vec4f(clamp(p.c,vec3f(0.),vec3f(1.)),clamp(p.h,0.,1.)));}
+// One entry point to a material, named after it, so that the materials compile side by side.
+${LAYERS.map(
+  (name) => /*wgsl*/ `@compute @workgroup_size(8,8) fn ${name}_paint(@builtin(global_invocation_id)i:vec3u){
+ let n=textureDimensions(o);if(any(i.xy>=n)){return;}let p=${name}((vec2f(i.xy)+.5)/vec2f(n));
+ textureStore(o,i.xy,vec4f(clamp(p.c,vec3f(0.),vec3f(1.)),clamp(p.h,0.,1.)));}`,
+).join("\n")}
 `;
 
 /**
@@ -262,7 +256,7 @@ fn rust(u:vec2f)->P{
  * texture: slope along u and v in metres per metre, halved, then occlusion, then cover.
  */
 export const DERIVE_SURFACES = /*wgsl*/ `
-struct U{layer:u32,scatter:u32,slope:f32,a:u32};
+struct U{scatter:u32,slope:f32};
 @group(0)@binding(0) var<uniform> L:U;
 @group(0)@binding(1) var t:texture_2d<f32>;
 @group(0)@binding(2) var oc:texture_storage_2d<rgba8unorm,write>;

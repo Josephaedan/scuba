@@ -36,11 +36,11 @@ const SCATTERED = new Set(["barnacles", "oysters"]);
  * Paints the materials. `choice` is the site's `surfaces`. `plating` draws the ground as ship plating, to
  * look at that material on a site with no wreck.
  */
-export function createSurfaces(
+export async function createSurfaces(
   dev: GPUDevice,
   choice?: z.infer<typeof Choice>,
   plating = false,
-): Surfaces {
+): Promise<Surfaces> {
   const mips = Math.floor(Math.log2(SIZE)) + 1,
     make = () =>
       dev.createTexture({
@@ -59,14 +59,19 @@ export function createSurfaces(
       format: "rgba16float",
       usage: 4 | 8,
     });
-  const pipeline = (code: string, label: string) =>
-    dev.createComputePipeline({
+  const module = (code: string, label: string) => mod(dev, code, label);
+  const pipeline = (module: GPUShaderModule, entryPoint: string) =>
+    dev.createComputePipelineAsync({
       layout: "auto",
-      compute: { module: mod(dev, code, label), entryPoint: "main" },
+      compute: { module, entryPoint },
     });
-  const paint = pipeline(PAINT_SURFACES, "surfaces-paint"),
-    derive = pipeline(DERIVE_SURFACES, "surfaces-derive"),
-    mip = pipeline(MIPS, "surfaces-mips");
+  const painter = module(PAINT_SURFACES, "surfaces-paint");
+  // Compiled side by side, off the main thread, while the caller builds the reef.
+  const [derive, mip, ...paints] = await Promise.all([
+    pipeline(module(DERIVE_SURFACES, "surfaces-derive"), "main"),
+    pipeline(module(MIPS, "surfaces-mips"), "main"),
+    ...LAYERS.map((name) => pipeline(painter, `${name}_paint`)),
+  ]);
   const view = (t: GPUTexture, layer: number, level: number) =>
     t.createView({
       dimension: "2d",
@@ -85,15 +90,15 @@ export function createSurfaces(
     });
   const spent: GPUBuffer[] = [];
   /** A uniform filled as it is made, so that nothing goes through the queue. */
-  const uniform = (words: number[], slope = 0) => {
+  const uniform = (scatter: number, slope: number) => {
     const b = dev.createBuffer({
       size: 16,
       usage: GPUBufferUsage.UNIFORM,
       mappedAtCreation: true,
     });
     const range = b.getMappedRange();
-    new Uint32Array(range).set(words);
-    if (slope) new Float32Array(range)[2] = slope;
+    new Uint32Array(range)[0] = scatter;
+    new Float32Array(range)[1] = slope;
     b.unmap();
     spent.push(b);
     return { buffer: b };
@@ -103,14 +108,8 @@ export function createSurfaces(
     // One submission per material, so that a slow GPU is never held for long.
     const en = dev.createCommandEncoder(),
       c = en.beginComputePass();
-    c.setPipeline(paint);
-    c.setBindGroup(
-      0,
-      group(paint, [
-        [0, uniform([layer])],
-        [1, wet.createView()],
-      ]),
-    );
+    c.setPipeline(paints[layer]);
+    c.setBindGroup(0, group(paints[layer], [[0, wet.createView()]]));
     c.dispatchWorkgroups(groups, groups);
     c.setPipeline(derive);
     c.setBindGroup(
@@ -119,7 +118,7 @@ export function createSurfaces(
         [
           0,
           uniform(
-            [layer, SCATTERED.has(name) ? 1 : 0],
+            SCATTERED.has(name) ? 1 : 0,
             TILES[name].relief / TILES[name].size,
           ),
         ],

@@ -41,7 +41,9 @@ It runs both pages on a synthetic clock: an init script replaces `performance.no
 
 It also runs a scripted swim: a fixed sequence of held keys that takes the diver along the reef wall. Every 10 frames it compares the diver, the other divers and each individual fish, and at the end every schooling fish (read back from the GPU), the uploads and a screenshot. To check a change against the build before it, keep a copy of that `dist/index.html` and pass it as `--original`.
 
-Two comparisons are looser than "identical", because of the terrain query:
+**The ground looks different on purpose** (see Surfaces), so one thing is not compared: the `terrain` shader, and the new shaders that paint its materials (labels beginning `surfaces`). They are printed as `EXEMPT`. The materials are painted on the GPU, so they add no uploads, and every other shader, upload and state is compared as before. The screenshot pairs differ wherever the ground shows.
+
+Two more comparisons are looser than "identical", because of the terrain query:
 
 - **Shader text:** the terrain lookup is removed from both sides first (the appended query in the build; the lines that read the distance texture in the prototype). Every other character of every module must match.
 - **Terrain samples:** 199 of the 200 points are inside the prototype's grid and must match exactly. The one above it is printed, not compared: the prototype repeated its top layer there, and the query now gives the real distance.
@@ -67,6 +69,26 @@ The reef mesh is still shaded from the block alone, as the prototype did it, so 
 The large figures inside the block are not rounding. The GPU reads a copy of the block at half resolution (0.9 m), as the prototype did: the schools take the nearest texel towards the block's corner, and the torch filters half a texel off. So the schools get the value of a point up to 0.9 m away on each axis, and the torch a blend of the eight samples around a point 0.45 m away on each axis. The test checks both, to within 2 mm and 2 cm. A wall thinner than about 1 m can be missed by either. The typical difference near rock is 0.5 m. This was kept on purpose, so that schools move and shadows fall exactly as before. A finer GPU lookup would change both.
 
 The GPU cannot use `vn` from the shaders for the roughness beyond the block: it is a different noise from the CPU's. The query rebuilds the CPU's noise table from the random seed instead.
+
+## Surfaces
+
+The rock, the sand and wrecks are covered with materials painted once, at load, by compute shaders: bare rock, coralline crust, turf algae, encrusting sponge, barnacles, oysters, sand with shell pieces, ship plating and rust. No image is downloaded or copied. They are two arrays of 768-pixel tiles with mipmaps (about 54 MB of graphics memory). `src/materials/` creates and releases them, `src/shaders/materials.ts` paints them, and `src/shaders/surfaces.ts` lays them on the ground: by world position from the sides a surface faces, one over another by height, placed by slope, depth, light and broad noise.
+
+A site may choose what grows on its rock and its wrecks with `surfaces`. A site that says nothing gets Richelieu Rock's choice (`src/materials/presets.ts`). Each list is laid on in order:
+
+```json
+"surfaces": {
+  "rock": [
+    { "material": "coralline", "colour": [0.46, 0.11, 0.25] },
+    { "material": "barnacles", "amount": 0.5 }
+  ],
+  "wreck": [{ "material": "oysters" }]
+}
+```
+
+`material` is `turf`, `coralline`, `sponge`, `barnacles` or `oysters`. `amount` runs from 0 to 2 and `colour` is linear red, green and blue.
+
+**Ship plating** is a WGSL function, `shipSurface(p, n, hull, edge)`: the position, the smooth normal, a coordinate along and round the hull in metres, and how close the point is to a plate edge or rail (0 to 1). It returns albedo, slope and crevice shading. No site draws a wreck yet; `surfaces=plating` in the address shows the material on the ground of any site.
 
 ## Sites
 
@@ -125,6 +147,7 @@ A frame step can no longer be negative. In the prototype, the first frame after 
 - `diver/`: the diver's skeleton, mesh, pose and the two buddy divers.
 - `swim/`: the swimming physics.
 - `growth/`: the corals, sea fans and anemones placed on the reef.
+- `materials/`: the surface materials, what a site may choose, and the default choice.
 - `shaders/`: the WGSL shader text.
 - `render/`: WebGPU setup, pipelines, render targets and bind groups.
 - `input/`: keys, mouse, pointer lock and full screen.
@@ -144,6 +167,7 @@ Add these to the end of the address. Several can be combined.
 - `month=1` to `12`: the month for the sea temperature and sightings. Default `2` (February).
 - `t=seconds`: the start time of the simulation clock. Default `0`.
 - `torch=0`: start with the torch off.
+- `surfaces=plating`: draw the ground as ship plating, to look at that material.
 - `view=first`: start in first person. Default is third person.
 - `vis=metres`: how far the view reaches. Default `22`.
 

@@ -56,16 +56,16 @@ const RULES: Record<
   barnacles: {
     where: "(.72+.28*smoothstep(-.2,.7,N.y))",
     freq: 1.7,
-    from: 0.4,
-    to: 0.68,
+    from: 0.47,
+    to: 0.7,
     scatter: true,
     gain: 2.6,
   },
   oysters: {
     where: "(1.-.5*smoothstep(.6,.95,N.y))",
     freq: 1.3,
-    from: 0.52,
-    to: 0.7,
+    from: 0.55,
+    to: 0.72,
     scatter: true,
     gain: 3.8,
   },
@@ -105,6 +105,13 @@ fn sfTri(layer:i32,p:vec3f,N:vec3f,per:f32,ang:f32,dx:vec3f,dy:vec3f)->Surf{
  if(w.y>.004){let f=sfPlane(layer,q.xz,ang,qx.xz,qy.xz);s.c+=f.c*w.y;s.h+=f.h*w.y;s.g+=vec3f(f.s.x,0.,f.s.y)*w.y;s.ao+=f.ao*w.y;s.cov+=f.cov*w.y;}
  if(w.z>.004){let f=sfPlane(layer,q.xy,ang,qx.xy,qy.xy);s.c+=f.c*w.z;s.h+=f.h*w.z;s.g+=vec3f(f.s.x,f.s.y,0.)*w.z;s.ao+=f.ao*w.z;s.cov+=f.cov*w.z;}
  return s;}
+// the height alone, from one texture, for looking into the relief
+fn sfHeight(layer:i32,p:vec3f,N:vec3f,per:f32,dx:vec3f,dy:vec3f)->f32{
+ var w=max(abs(N)-.42,vec3f(0.));w*=w;w/=w.x+w.y+w.z;var h=0.;let q=p*per;let qx=dx*per;let qy=dy*per;
+ if(w.x>.004){h+=textureSampleGrad(sfC,sfS,q.zy,layer,qx.zy,qy.zy).a*w.x;}
+ if(w.y>.004){h+=textureSampleGrad(sfC,sfS,q.xz,layer,qx.xz,qy.xz).a*w.y;}
+ if(w.z>.004){h+=textureSampleGrad(sfC,sfS,q.xy,layer,qx.xy,qy.xy).a*w.z;}
+ return h;}
 // Lays m over what is there. Crust fills the low places first and leaves the high points showing. Scattered
 // shells keep their own outline: at the edge of a cluster only the tallest remain.
 fn sfOver(s:ptr<function,Surf>,m:Surf,colour:vec3f,cov:f32,scatter:bool){
@@ -151,8 +158,8 @@ fn surfLit(alb:vec3f,p:vec3f,n:vec3f,ao:f32,sh:f32,cav:f32,gloss:f32)->vec3f{
  let lv=g.lamp.xyz-p;let ld=length(lv);let l=lv/max(ld,.001);var k=cone(-l)*g.misc.x;
  if(k>.001){k*=lampShadow(p+n*.25,8,.7);
   var E=vec3f(1.,.97,.90)*k*(.05+.95*max(dot(n,l),0.))*3.4/(1.+.022*ld*ld)*smoothstep(-.6,2.6,ld)*exp(-beam()*ld*.5);
-  // what will reach the tone curve: beyond the knee it rises ever more slowly, to about 1.3
-  let X=E*g.misc.y;let over=max(X-.5,vec3f(0.));E=(min(X,vec3f(.5))+over/(1.+1.25*over))/g.misc.y;
+  // what will reach the tone curve: beyond the knee it rises ever more slowly, to about 1.1
+  let X=E*g.misc.y;let over=max(X-.4,vec3f(0.));E=(min(X,vec3f(.4))+over/(1.+1.4*over))/g.misc.y;
   c+=alb*E*mix(1.,cav,.7);
   c+=gloss*k*pow(max(dot(n,normalize(l+V)),0.),32.)*.6*cav/(1.+.12*ld*ld);}
  return c;}

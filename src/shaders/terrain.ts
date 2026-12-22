@@ -18,12 +18,12 @@ const REEF = /*wgsl*/ `
  var s=Surf(vec3f(0.),0.,vec3f(0.),1.,1.);
  if(flatness<.999){
   // near by, look into the relief: shift the sample along the view by the height of the rock
-  if(near>0.){let h=sfTri(${ROCK},p,N,${per(TILES.rock.size)},0.,dx,dy).h;p+=(V-N*dot(V,N))/max(dot(V,N),.4)*(h-.5)*${(TILES.rock.relief * 0.8).toFixed(3)}*near;}
+  if(near>0.){let h=sfHeight(${ROCK},p,N,${per(TILES.rock.size)},dx,dy);p+=(V-N*dot(V,N))/max(dot(V,N),.4)*(h-.5)*${(TILES.rock.relief * 0.8).toFixed(3)}*near;}
   s=sfTri(${ROCK},p,N,${per(TILES.rock.size)},0.,dx,dy);
   // the same rock far larger, for the ledges and hollows seen from a distance
   let big=sfTri(${ROCK},p.zxy,N.zxy,${per(7.3)},2.1,dx.zxy,dy.zxy);
   s.g+=big.g.yzx*1.9;s.c*=mix(vec3f(.55),vec3f(1.5),smoothstep(.25,.75,big.h));s.ao*=mix(1.,big.ao,.6);
-  s.c*=.65+.75*vn(i.p*.9);
+  s.c*=.74+.82*vn(i.p*.9);
   s.c=mix(s.c,s.c*vec3f(1.25,.86,.70),smoothstep(.45,.75,vn(i.p*.55+20.)));
   s=rockGrowth(s,p,N,i.l.y,dx,dy);
   if(near>0.){ // finer grain at arm's length

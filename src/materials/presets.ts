@@ -22,8 +22,8 @@ export const DEFAULT_SURFACES: SurfaceChoice = {
     { material: "turf", amount: 0.6 },
     { material: "coralline", amount: 0.45, colour: [0.3, 0.1, 0.12] },
     { material: "sponge", amount: 0.35, colour: [0.5, 0.2, 0.04] },
-    { material: "oysters", amount: 0.4 },
-    { material: "barnacles", amount: 0.8 },
+    { material: "oysters", amount: 0.3 },
+    { material: "barnacles", amount: 0.45 },
   ],
 };
 
