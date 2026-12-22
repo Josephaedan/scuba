@@ -36,7 +36,7 @@ export interface Placement {
 
 /** A surface point at random on the reef. */
 export function placeGrowth(T: Terrain, mix: Site["growth"] = {}): Placement {
-  const { floorY, layered, ships } = T.field;
+  const { floorHeight: floorY, layered, ships } = T.field;
   /** How many of each kind to place, as the site asks. */
   const amount = [
     mix["soft-coral"],

@@ -62,6 +62,7 @@ export function paintSkins(
   zoo: Fish[],
   spb: GPUBuffer,
   olb: GPUBuffer,
+  query: string,
 ) {
   const TW = 1024,
     TH = 384,
@@ -83,7 +84,7 @@ export function paintSkins(
       maxAnisotropy: 8,
     });
   {
-    const m = mod(dev, PAINT(zoo), "skins"),
+    const m = mod(dev, PAINT(zoo) + query, "skins"),
       mm = mod(dev, MIPS, "mips"),
       cp = (m: GPUShaderModule, e: string) =>
         dev.createComputePipeline({

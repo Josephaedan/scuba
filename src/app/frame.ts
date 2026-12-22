@@ -33,7 +33,7 @@ export function createFrame(sc: Scene): (now: number) => void {
   } = sc;
   const { gu, gd, T, tv, ti, identify, calm } = sc;
   const { groups, FB } = sc.pop;
-  const { smp, grad, sand } = T.field;
+  const { distance: smp, gradient: grad, sand } = T.field;
   const reach = sc.site.boundary.radius;
   const { inst, vis, VI } = growth;
   const schools = sc.schools;
@@ -252,8 +252,7 @@ export function createFrame(sc: Scene): (now: number) => void {
           ...s.b,
           ...cam.p,
           t,
-          ...T.field.block.origin,
-          T.field.block.cell * (T.field.layered ? 1 : 2),
+          ...T.field.texelFrame,
         ]),
       );
       cpz.setBindGroup(0, s.cg[sc.flip]);

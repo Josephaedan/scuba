@@ -3,3 +3,4 @@ dist/
 test-output/
 playwright-report/
 test-results/
+.catalogue-cache/

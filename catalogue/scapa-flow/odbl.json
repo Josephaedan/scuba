@@ -1,0 +1,91 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "scapa-flow",
+  "name": "Scapa Flow",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "United Kingdom",
+      "latitude": 58.8895237,
+      "longitude": -3.1870727,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "of": "KARLSRUHE",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SMS Karlsruhe\" (osm:node/406542586)"
+    },
+    {
+      "latitude": 58.889524,
+      "longitude": -3.187073,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "of": "KARLSRUHE",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SMS Karlsruhe\" (openstreetmap)"
+    },
+    {
+      "latitude": 58.889724,
+      "longitude": -3.188334,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "of": "KARLSRUHE",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SMS Karlsruhe\" (openstreetmap)"
+    },
+    {
+      "latitude": 58.87055,
+      "longitude": -3.151956,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "of": "KONIG",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SMS König\" (openstreetmap)"
+    },
+    {
+      "latitude": 58.891934,
+      "longitude": -3.165273,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "of": "MARKGRAF",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SMS Markgraf\" (openstreetmap)"
+    },
+    {
+      "latitude": 58.897233,
+      "longitude": -3.151917,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "of": "BRUMMER",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SMS Brummer\" (openstreetmap)"
+    },
+    {
+      "latitude": 58.878549,
+      "longitude": -3.183975,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "of": "DRESDEN",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SMS Dresden\" (openstreetmap)"
+    },
+    {
+      "latitude": 58.898052,
+      "longitude": -3.145833,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "of": "COLN",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SMS Cöln\" (openstreetmap)"
+    },
+    {
+      "latitude": 58.894165,
+      "longitude": -3.163056,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "of": "KRONPRINZ WILHELM",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SMS Kronprinz Wilhelm\" (openstreetmap)"
+    }
+  ]
+}

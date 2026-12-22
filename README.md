@@ -39,7 +39,34 @@ It also compares the species list and reads back the painted skin, normal and fi
 
 It runs both pages on a synthetic clock: an init script replaces `performance.now` and `requestAnimationFrame`, so each frame advances exactly 1000 / 60 ms. It then runs a fixed 180 frames and compares the CPU state (build statistics, fish positions, school centres, terrain samples, every buffer and texture upload hashed) and the shader text of each module. It also compares three screenshot pairs with a noise floor: the original is rendered twice, and the candidate is compared with the original. The report prints the maximum channel difference and the percentage of differing pixels for each pair. Use `--original` and `--candidate` to pick the two files.
 
-`npm run fps` compares the frame rate of the two at 2560 × 1440, then measures the USAT Liberty site. Close other programs that use the GPU first.
+It also runs a scripted swim: a fixed sequence of held keys that takes the diver along the reef wall. Every 10 frames it compares the diver, the other divers and each individual fish, and at the end every schooling fish (read back from the GPU), the uploads and a screenshot. To check a change against the build before it, keep a copy of that `dist/index.html` and pass it as `--original`.
+
+Two comparisons are looser than "identical", because of the terrain query:
+
+- **Shader text:** the terrain lookup is removed from both sides first (the appended query in the build; the lines that read the distance texture in the prototype). Every other character of every module must match.
+- **Terrain samples:** 199 of the 200 points are inside the prototype's grid and must match exactly. The one above it is printed, not compared: the prototype repeated its top layer there, and the query now gives the real distance.
+
+`npm run fps` compares the frame rate of the two at 2560 × 1440, then measures the USAT Liberty site. Close other programs that use the GPU first. `npm run fps -- --original <file>` compares with another build.
+
+## Terrain query
+
+Everything that needs to know where the rock is asks `src/terrain/field.ts`: `distance(p)` (metres from rock or floor, negative inside), `gradient(p)` (the way out) and `floorHeight(x, z)`. It works at any position. The diver, the other divers, the fish, the species labels, growth placement and the reef mesh use it on the CPU. The schools and the torch shadows use its WGSL form, `terrainDistance(p)`, which is appended to their shaders.
+
+Around the centre, a block 116 m square from 37 m down to 2.4 m down is sampled every 0.45 m when the reef is built, and the answer is interpolated from it. Beyond the block, including above it, the answer is worked out from the site's own shapes. In the first 2 m outside, the two are blended, so there is no step at the edge. Callers cannot tell which answer they got.
+
+The reef mesh is still shaded from the block alone, as the prototype did it, so that the terrain is unchanged.
+
+**CPU and GPU agreement** (`tests/terrain.spec.ts` measures it on Richelieu Rock):
+
+| Where | GPU against CPU, stated tolerance | Measured worst |
+| --- | --- | --- |
+| More than 2 m beyond the block | 0.005 m | 0.0001 m |
+| Schools, inside the block and within 2 m of it | 99 in 100 within 2.5 m, all within 4 m | 2.1 m, 3.5 m |
+| Torch shadows, inside the block and within 2 m of it | 99 in 100 within 2 m, all within 3 m | 1.6 m, 2.1 m |
+
+The large figures inside the block are not rounding. The GPU reads a copy of the block at half resolution (0.9 m), as the prototype did: the schools take the nearest texel towards the block's corner, and the torch filters half a texel off. So the schools get the value of a point up to 0.9 m away on each axis, and the torch a blend of the eight samples around a point 0.45 m away on each axis. The test checks both, to within 2 mm and 2 cm. A wall thinner than about 1 m can be missed by either. The typical difference near rock is 0.5 m. This was kept on purpose, so that schools move and shadows fall exactly as before. A finer GPU lookup would change both.
+
+The GPU cannot use `vn` from the shaders for the roughness beyond the block: it is a different noise from the CPU's. The query rebuilds the CPU's noise table from the random seed instead.
 
 ## Sites
 
@@ -96,7 +123,7 @@ A frame step can no longer be negative. In the prototype, the first frame after 
 - `main.ts`: the entry point. It shows a message if the demo cannot start.
 - `app/`: the start-up (`run.ts`), the frame loop (`frame.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
 - `config/`: the site format (`schema.ts`) and the checks and defaults (`parse.ts`).
-- `terrain/`: the distance field of the rock and the surface mesh built from it.
+- `terrain/`: the terrain query (`field.ts`, with its GPU form in `wgsl.ts`) and the surface mesh built from it (`mesh.ts`).
 - `fish/`: the `Fish` base class (`base.ts`), the families (`families.ts`) and their generic looks (`looks/`), and the types (`types.ts`). `zoo.ts` builds the roster from a bundle. `mesh.ts` builds each fish. `painter.ts` paints the skins.
 - `species/`: what a species entry holds (`schema.ts`), the patterns (`patterns.ts`, `fins.ts`) and the bundle (`bundle.ts`). The entries themselves are in `species/` at the top level.
 - `demo/`: the sites and species built into the demo page.

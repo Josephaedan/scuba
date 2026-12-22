@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "poor-knights",
+  "name": "Poor Knights Islands",
+  "group": "cc-by-sa",
+  "text": [
+    {
+      "kind": "description",
+      "text": "The Poor Knights Islands (Māori: Tawhiti Rahi) are a group of islands off the east coast of the Northland Region of the North Island of New Zealand. They lie 50 kilometres (31 mi) to the northeast of Whangārei, and 22 kilometres (14 mi) offshore halfway between Bream Head and Cape Brett. Uninhabited since the 1820s, they are a nature reserve and popular underwater diving spot, with boat tours typically departing from Tutukaka. The Poor Knights Islands Marine Reserve surrounds the island.",
+      "source": "https://en.wikipedia.org/wiki/Poor_Knights_Islands",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22",
+      "note": "describes an island group with many dive sites, not one dive"
+    }
+  ]
+}

@@ -49,8 +49,8 @@ export function buf(dev: GPUDevice, d: ArrayBufferView, u: number): GPUBuffer {
 }
 
 /**
- * Text to replace in each dive's shaders, for what differs from a pinnacle site: where the sampled block
- * begins and the colour of the water. A pinnacle site's shaders are used as they are written.
+ * Text to replace in each dive's shaders, for what differs from a pinnacle site: the colour of the water
+ * and how a wreck stops the fish. A pinnacle site's shaders are used as they are written.
  */
 export const shaderEdits = new WeakMap<GPUDevice, [string, string][]>();
 

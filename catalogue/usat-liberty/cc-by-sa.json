@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "usat-liberty",
+  "name": "USAT Liberty",
+  "group": "cc-by-sa",
+  "text": [
+    {
+      "kind": "description",
+      "text": "USAT Liberty was a United States Army cargo ship torpedoed by I-66 in January 1942 and beached on the island of Bali, Indonesia. She had been built as a Design 1037 ship for the United States Shipping Board in World War I and had served in the United States Navy in that war as animal transport USS Liberty (ID-3461). She was also notable as the first ship constructed at Federal Shipbuilding, Kearny, New Jersey. In 1963 a volcanic eruption moved the ship off the beach, and Liberty's wreck is now a popular dive site.",
+      "source": "https://en.wikipedia.org/wiki/USAT_Liberty",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ]
+}

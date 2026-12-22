@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ss-thistlegorm",
+  "name": "SS Thistlegorm",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 27.81416667,
+      "longitude": 33.92,
+      "source": "https://en.wikipedia.org/wiki/SS_Thistlegorm",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "SS Thistlegorm was a British cargo steamship that was built in Sunderland, North East England in 1940 and sunk by German bomber aircraft in the Red Sea in 1941. Her wreck near the Ras Muhammad National Park is now a well-known diving site.",
+      "source": "https://en.wikipedia.org/wiki/SS_Thistlegorm",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ]
+}

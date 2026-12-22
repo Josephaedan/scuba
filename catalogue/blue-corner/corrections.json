@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "blue-corner",
+  "name": "Blue Corner",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "min",
+      "metres": 8,
+      "note": "shallowest point",
+      "source": "https://dive-the-world.com/diving-sites-palau-blue-corner.php",
+      "licence": "facts",
+      "retrieved": "2026-12-22"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22],
+      "guess": true,
+      "note": "a guide gives 16 m on the outgoing tide and 28 m or more on the incoming tide, not by month; 22 m is between them. The satellite estimate (about 6 m) is wrong here"
+    }
+  ]
+}

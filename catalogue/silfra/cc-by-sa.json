@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "silfra",
+  "name": "Silfra",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 64.254323,
+      "longitude": -21.117958,
+      "source": "https://en.wikipedia.org/wiki/Silfra",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "Silfra (Icelandic pronunciation: [ˈsɪl(v)ra]) is a rift formed in the Mid-Atlantic Ridge – the divergent tectonic boundary between the North American and Eurasian plates – and is located in the Þingvallavatn Lake in the Þingvellir National Park in Iceland.",
+      "source": "https://en.wikipedia.org/wiki/Silfra",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ]
+}

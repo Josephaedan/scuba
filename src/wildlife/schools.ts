@@ -1,34 +1,10 @@
-// Schools: the flock buffers for each schooling species, and the distance field the flock steers by.
+// Schools: the flock buffers for each schooling species.
 import type { School, SchoolEntry } from "../fish/types";
 import { R } from "../maths/random";
 import { rr } from "../maths/util";
 import { add, norm } from "../maths/vec";
 import { B, bg } from "../render/bindings";
 import { buf, ST } from "../render/gpu";
-
-/** Every `step`th point of the field: a reef's schools only need its rough shape, so half of them. */
-export function uploadDistanceField(
-  dev: GPUDevice,
-  sdf: GPUTexture,
-  h: number[],
-  D: Float32Array,
-  full: number[],
-  step = 2,
-): void {
-  const NX = full[0],
-    NXY = full[0] * full[1];
-  const sdt = new Float32Array(h[0] * h[1] * h[2]);
-  for (let z = 0, i = 0; z < h[2]; z++)
-    for (let y = 0; y < h[1]; y++)
-      for (let x = 0; x < h[0]; x++, i++)
-        sdt[i] = D[(x + y * NX + z * NXY) * step];
-  dev.queue.writeTexture(
-    { texture: sdf },
-    new Float16Array(sdt),
-    { bytesPerRow: h[0] * 2, rowsPerImage: h[1] },
-    h,
-  );
-}
 
 /** Creates each school's flock: starting positions, the two flock buffers and the compute and draw bindings. */
 export function setupSchools(

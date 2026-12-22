@@ -66,7 +66,7 @@ export function createIdentifier(
       if (
         a < lim &&
         (a / lim) * w * 0.06 < bs &&
-        clearLine(sc.T.field.smp, eye, L, u)
+        clearLine(sc.T.field.distance, eye, L, u)
       ) {
         bs = (a / lim) * w * 0.06;
         best = inf;

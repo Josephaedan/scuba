@@ -1,6 +1,5 @@
 // Surface mesh extracted from the distance field.
-import { clamp } from "../maths/util";
-import { CELL, createField, type Field } from "./field";
+import { createField, type Field } from "./field";
 import { detailMesh } from "./wreck-detail";
 import { reject, type Site } from "../config/parse";
 
@@ -32,8 +31,8 @@ const SKY = [
   [0, 0.2, -0.98],
 ];
 
-function checkFits(site: Site, { block, floorY, smp }: Field): void {
-  const { values: D, size: N, origin: O } = block,
+function checkFits(site: Site, field: Field): void {
+  const { values: D, size: N, origin: O, cell: CELL } = field.block,
     NX = N[0],
     NXY = N[0] * N[1];
   let cutTop = false,
@@ -43,7 +42,7 @@ function checkFits(site: Site, { block, floorY, smp }: Field): void {
       const column = a + k * NXY;
       if (D[column + (N[1] - 1) * NX] < 0) cutTop = true;
       if (a > 0 && a < NX - 1 && k > 0 && k < N[2] - 1) continue;
-      const floor = floorY(O[0] + a * CELL, O[2] + k * CELL);
+      const floor = field.floorHeight(O[0] + a * CELL, O[2] + k * CELL);
       for (let j = 0; j < N[1]; j++)
         if (O[1] + j * CELL > floor + 1 && D[column + j * NX] < 0)
           cutSide = true;
@@ -58,22 +57,22 @@ function checkFits(site: Site, { block, floorY, smp }: Field): void {
       "terrain.pieces: rock reaches the edge of the reef; move it closer to the centre",
     );
   const { x, z, depth } = site.start;
-  if (smp([x, -depth, z]) < 0.4)
+  if (field.distance([x, -depth, z]) < 0.4)
     problems.push("start: is inside the rock or the floor");
   if (problems.length) reject(problems);
 }
 
 export function buildTerrain(site: Site): Terrain {
   const field = createField(site);
-  const { D, bakeLight, floorY, grad, rockD, layered, ships } = field;
-  const { size: N, origin: O } = field.block,
+  const { floorHeight, shade, bakeLight, layered, ships } = field;
+  const { values: D, size: N, origin: O, cell: CELL } = field.block,
     NX = N[0],
     NXY = N[0] * N[1];
   /** The floor's unit normal, made as long as the number for sand. */
   const sandNormal = (x: number, z: number) =>
     (field.floorNormal?.(x, z) ?? [0, 1, 0]).map((n) => n * MATERIAL.sand);
   const material = (p: number[]): number => {
-    const above = p[1] - floorY(p[0], p[2]);
+    const above = p[1] - floorHeight(p[0], p[2]);
     for (const s of ships)
       if (s.distance(p[0], p[1], p[2]) < Math.min(0.3, above))
         return MATERIAL.wreck + s.edge([p[0], p[1], p[2]]);
@@ -89,7 +88,7 @@ export function buildTerrain(site: Site): Terrain {
       // Start off the surface, so that a ray does not stop at the plate it leaves.
       let t = 1;
       for (; t < 14;) {
-        const h = field.smp([
+        const h = field.distance([
           p[0] + n[0] * 0.6 + x * t,
           p[1] + n[1] * 0.6 + y * t,
           p[2] + n[2] * 0.6 + z * t,
@@ -101,23 +100,6 @@ export function buildTerrain(site: Site): Terrain {
     }
     return seen / SKY.length;
   };
-  for (let k = 0, i = 0; k < N[2]; k++) {
-    const z = O[2] + k * CELL;
-    for (let j = 0; j < N[1]; j++) {
-      const y = O[1] + j * CELL;
-      for (let a = 0; a < NX; a++, i++) D[i] = rockD(O[0] + a * CELL, y, z);
-    }
-  }
-  for (let k = 0; k < N[2]; k++)
-    for (let a = 0; a < NX; a++) {
-      const f = floorY(O[0] + a * CELL, O[2] + k * CELL);
-      for (let j = 0; j < N[1]; j++) {
-        const i = a + j * NX + k * NXY,
-          s = (O[1] + j * CELL - f) * field.floorSafe,
-          h = clamp(0.5 + (0.5 * (s - D[i])) / 0.8, 0, 1);
-        D[i] = s + (D[i] - s) * h - 0.8 * h * (1 - h);
-      }
-    }
   checkFits(site, field);
   const id = new Int32Array(D.length).fill(-1),
     V: number[] = [],
@@ -163,8 +145,7 @@ export function buildTerrain(site: Site): Terrain {
             O[1] + (j + y / n) * CELL,
             O[2] + (k + z / n) * CELL,
           ],
-          G = grad(P),
-          L = bakeLight(P, G),
+          { normal: G, light: L } = shade(P),
           made = layered ? material(P) : MATERIAL.rock;
         if (made >= MATERIAL.wreck) {
           const open = Math.min(1, openness(P, G) * 1.5) ** 1.5;
@@ -208,7 +189,7 @@ export function buildTerrain(site: Site): Terrain {
           z > O[2] + 4 &&
           z < O[2] + (N[2] - 1) * CELL - 4;
       const n = layered ? sandNormal(x, z) : [0, 1, 0];
-      V.push(x, floorY(x, z) - (inn ? 1.5 : 0.05), z, ...n, 1, 1);
+      V.push(x, floorHeight(x, z) - (inn ? 1.5 : 0.05), z, ...n, 1, 1);
     }
   for (let k = 0; k < M; k++)
     for (let a = 0; a < M; a++) {

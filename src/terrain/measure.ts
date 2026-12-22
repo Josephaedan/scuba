@@ -213,7 +213,7 @@ export function measure(T: Terrain): Measurements {
     if (
       along(p) < aft ||
       along(p) > fore ||
-      field.floorY(p[0], p[2]) > p[1] - 5
+      field.floorHeight(p[0], p[2]) > p[1] - 5
     )
       continue;
     const off =
@@ -243,7 +243,7 @@ export function measure(T: Terrain): Measurements {
   const floor = (x: number, z: number) => {
     let y = -0.6;
     while (y > -60) {
-      const d = field.smp([x, y, z]);
+      const d = field.distance([x, y, z]);
       if (d < 0.001) break;
       y -= Math.max(0.02, d * 0.5);
     }
@@ -322,7 +322,7 @@ export function measure(T: Terrain): Measurements {
       for (let k = 0; k <= steps; k++)
         least = Math.min(
           least,
-          field.smp(a.map((x, j) => x + ((b[j] - x) * k) / steps)),
+          field.distance(a.map((x, j) => x + ((b[j] - x) * k) / steps)),
         );
     }
     return 2 * least;

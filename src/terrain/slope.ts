@@ -28,6 +28,8 @@ export interface Slope {
   height(x: number, z: number): number;
   /** Multiplies a vertical distance to the floor to give a distance that is never too large. */
   safe: number;
+  /** `height` as a WGSL expression of `x` and `z`. */
+  wgsl: string;
   /** Unit normal of the floor at (x, z). */
   normal(x: number, z: number): [number, number, number];
 }
@@ -54,9 +56,13 @@ export function createSlope(piece: SlopePiece, deepest: number): Slope {
   };
   const down = (x: number, z: number) =>
     (x - piece.x) * dx + (z - piece.z) * dz;
+  // The same profile for the GPU.
+  const f = (n: number) => `(${n.toExponential()})`,
+    u = `((x-${f(piece.x)})*${f(dx)}+(z-${f(piece.z)})*${f(dz)})`;
   return {
     height: (x, z) => -profile(down(x, z))[0],
     safe: Math.cos(Math.atan(Math.max(fall, beach))),
+    wgsl: `-clamp(select(${f(atKnee)}+(${u}+${f(knee)})*${f(beach)},${f(piece.depth)}+${u}*${f(fall)},${u}>=${f(-knee)}),${f(SHELF)},${f(deepest)})`,
     normal: (x, z) => {
       const f = profile(down(x, z))[1],
         l = Math.hypot(f, 1);

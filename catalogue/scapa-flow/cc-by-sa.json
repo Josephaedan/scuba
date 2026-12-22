@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "scapa-flow",
+  "name": "Scapa Flow",
+  "group": "cc-by-sa",
+  "text": [
+    {
+      "kind": "description",
+      "text": "Scapa Flow (; from Old Norse  Skalpaflói 'bay of the long isthmus') is a body of water in the Orkney Islands, Scotland, sheltered by the islands of Mainland, Graemsay, Burray, South Ronaldsay and Hoy. Its sheltered waters have played an important role in travel, trade and conflict throughout the centuries. Vikings anchored their longships in Scapa Flow more than a thousand years ago. It was the United Kingdom's chief naval base during the First and Second World Wars, but the facility was closed in 1956.",
+      "source": "https://en.wikipedia.org/wiki/Scapa_Flow",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22",
+      "note": "describes a harbour with many wrecks, not one dive"
+    }
+  ]
+}
