@@ -7,6 +7,7 @@ import type { DiverRig } from "../diver/pose";
 import type { Buddy } from "../diver/buddies";
 import type { Fish } from "../fish/base";
 import type { School } from "../fish/types";
+import type { DiveBundle } from "../species/bundle";
 import type { Site } from "../config/parse";
 
 /** What window.__dive() returns: depth below the surface (m), position, species seen so far, frame rate, clock and torch. */
@@ -22,6 +23,8 @@ export interface DiveReadout {
 
 declare global {
   interface Window {
+    /** A bundle the host page sets before the dive starts. Without one, ?site= chooses. */
+    __bundle?: DiveBundle;
     /** Set to 1 once the first frames are drawn. */
     __ready?: number;
     /** Zoom factor set by the page, default 1. */

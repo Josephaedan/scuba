@@ -1,0 +1,76 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "longnose-emperor",
+  "family": "snapper",
+  "name": "Longnose Emperor",
+  "scientificName": "Lethrinus olivaceus",
+  "size": 0.75,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.014],
+      [0.12, 0.045],
+      [0.24, 0.085],
+      [0.4, 0.112],
+      [0.6, 0.092],
+      [0.9, 0.032],
+      [1, 0.034]
+    ],
+    "bot": [
+      [0, -0.04],
+      [0.12, -0.055],
+      [0.3, -0.085],
+      [0.5, -0.088],
+      [0.7, -0.066],
+      [0.9, -0.032],
+      [1, -0.034]
+    ],
+    "wid": [
+      [0, 0.022],
+      [0.12, 0.038],
+      [0.33, 0.06],
+      [0.5, 0.056],
+      [0.75, 0.032],
+      [1, 0.008]
+    ],
+    "eye": {
+      "s": 0.225,
+      "y": 0.62,
+      "r": 0.017,
+      "pupil": 0.5
+    },
+    "mouth": {
+      "len": 0.085,
+      "y": -0.35
+    },
+    "blunt": 0.03,
+    "gill": 0.33
+  },
+  "colours": {
+    "iris": "#b8963c"
+  },
+  "pattern": {
+    "name": "mottled",
+    "colours": {
+      "back": [0.2, 0.21, 0.17],
+      "flank": [0.42, 0.43, 0.38],
+      "belly": [0.66, 0.66, 0.62],
+      "cheekLines": [0.4, 0.47, 0.5]
+    },
+    "silver": 0.22,
+    "blotchShade": 0.52
+  },
+  "fins": {
+    "name": "plain",
+    "colours": {
+      "base": [0.42, 0.38, 0.3]
+    },
+    "opacity": 0.55
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 4,
+    "speed": 0.7
+  }
+}

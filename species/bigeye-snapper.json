@@ -1,0 +1,80 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "bigeye-snapper",
+  "family": "snapper",
+  "name": "Bigeye Snapper",
+  "scientificName": "Lutjanus lutjanus",
+  "size": 0.2,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.022],
+      [0.1, 0.068],
+      [0.3, 0.105],
+      [0.5, 0.1],
+      [0.75, 0.06],
+      [0.92, 0.029],
+      [1, 0.031]
+    ],
+    "bot": [
+      [0, -0.032],
+      [0.1, -0.062],
+      [0.3, -0.09],
+      [0.5, -0.09],
+      [0.75, -0.055],
+      [0.92, -0.028],
+      [1, -0.031]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.048],
+      [0.3, 0.068],
+      [0.5, 0.062],
+      [0.75, 0.032],
+      [0.92, 0.013],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.135,
+      "y": 0.26,
+      "r": 0.027,
+      "pupil": 0.58
+    },
+    "mouth": {
+      "len": 0.075,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#d9c890"
+  },
+  "pattern": {
+    "name": "striped-snapper",
+    "colours": {
+      "back": [0.4, 0.3, 0.13],
+      "flank": [0.74, 0.7, 0.6],
+      "belly": [0.88, 0.86, 0.84],
+      "stripe": [0.8, 0.52, 0.03],
+      "lines": [0.66, 0.47, 0.12]
+    },
+    "silver": 0.45,
+    "stripeHeight": 0.16,
+    "stripeSlope": 0.18,
+    "lineFrequency": 30
+  },
+  "fins": {
+    "name": "plain",
+    "colours": {
+      "base": [0.78, 0.58, 0.1]
+    },
+    "opacity": 0.55
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "school",
+    "count": 1100,
+    "speed": [0.25, 0.9],
+    "spread": 5,
+    "steering": [0.38, 1.6, 0.5, 0.35]
+  }
+}

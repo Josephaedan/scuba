@@ -1,6 +1,5 @@
 // Schools: the flock buffers for each schooling species.
-import { SCHOOLS } from "../fish/zoo";
-import type { School } from "../fish/types";
+import type { School, SchoolEntry } from "../fish/types";
 import { R } from "../maths/random";
 import { rr } from "../maths/util";
 import { add, norm } from "../maths/vec";
@@ -10,6 +9,7 @@ import { buf, ST } from "../render/gpu";
 /** Creates each school's flock: starting positions, the two flock buffers and the compute and draw bindings. */
 export function setupSchools(
   dev: GPUDevice,
+  entries: SchoolEntry[],
   env: {
     gu: GPUBuffer;
     sdf: GPUTexture;
@@ -20,7 +20,7 @@ export function setupSchools(
   },
 ): School[] {
   const { gu, sdf, pB, pK, FB, fb } = env;
-  return SCHOOLS.map((s) => {
+  return entries.map((s) => {
     const d = new Float32Array(s.k * 16),
       a = s.a(0);
     for (let i = 0; i < s.k; i++) {

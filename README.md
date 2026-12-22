@@ -19,7 +19,7 @@ npm install          # once
 npm run dev          # development server, with reload
 npm run build        # writes dist/index.html, one file
 npm run typecheck    # TypeScript check, no output files
-npm run schema       # rewrites schema/site.v1.schema.json after a change to the schema
+npm run schema       # rewrites schema/*.json after a change to the site or species definition
 npm test             # builds, then runs the browser tests in Chrome and Edge
 ```
 
@@ -34,6 +34,8 @@ The equivalence check compares a build with the original file. It is not part of
 ```sh
 npm run equivalence -- --out test-output/equivalence
 ```
+
+It also compares the species list and reads back the painted skin, normal and fin textures, which must be identical. The one shader it does not compare as text is `skins`, because the build makes it from species entries; the textures it paints are compared instead.
 
 It runs both pages on a synthetic clock: an init script replaces `performance.now` and `requestAnimationFrame`, so each frame advances exactly 1000 / 60 ms. It then runs a fixed 180 frames and compares the CPU state (build statistics, fish positions, school centres, terrain samples, every buffer and texture upload hashed) and the shader text of each module. It also compares three screenshot pairs with a noise floor: the original is rendered twice, and the candidate is compared with the original. The report prints the maximum channel difference and the percentage of differing pixels for each pair. Use `--original` and `--candidate` to pick the two files.
 
@@ -80,11 +82,27 @@ Any fact can have a `source`, or `"guess": true` if nobody knows it. In the Rich
 
 What is drawn today:
 
-- **Drawn:** `pinnacle` pieces, and one `bay` piece. Temperature, sighting records and season notes by month. The species and coral lists give the record counts on the labels.
-- **Accepted, not drawn yet:** other terrain pieces (`wall`, `slope`, `flat`, `channel`, `cave`, `sand`, `wreck`), visibility by month, time slots, landmarks, vegetation, abundance and the macro rock.
+- **Drawn:** `pinnacle` pieces, and one `bay` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels.
+- **Accepted, not drawn yet:** other terrain pieces (`wall`, `slope`, `flat`, `channel`, `cave`, `sand`, `wreck`), visibility by month, time slots, landmarks, vegetation and the macro rock.
 - **Limits of the current reef grid:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre. Roughness is added to the rock, so a shallow crest or rock near the edge can still be refused when the reef is built. So is a start point inside the rock.
 
-The species list does not yet choose which fish appear. Every site gets the same fish, placed for its terrain, except that a site with no anemones gets no anemonefish. The school and patrol positions of some fish are still the ones chosen for Richelieu Rock.
+The `species` list chooses which animals live at the site, and a site without one has none. Each item has an `id` from `species/`, and may give `records`, `abundance` (multiplies the number of animals in the entry, up to 10 times) and a `station`: the point where a school gathers, or the loop a cruising animal swims. Without a station the module picks a spot outside the rock. A site can list up to 256 species. If its schools are too big together, all of them are thinned and a message says so. The order of the list is the order fish are placed in, so changing it moves every fish. A site with no anemones gets no anemonefish.
+
+## Species
+
+A species is a data entry, `species/<id>.json`, shared between sites. The ID is its common name in kebab-case. An entry names a family and gives the names, size, proportions, colours, body pattern, fin pattern, habitat and behaviour (on its own, or as a school). It holds numbers and names only, never shader code.
+
+Each family is a class in `src/fish/families.ts` with the body shape, fins and way of swimming its species share: `jack`, `snapper`, `clownfish`, `angelfish`, `pufferfish`, `boxfish`, `billfish`, `shark`, `grouper`, `barracuda`, `damselfish`, `lionfish`, `batfish`, `moorish-idol` and `moray`. A family has one definition of the traits it accepts, in `src/species/schema.ts`, written with zod. It gives the check at run time, the TypeScript types and the published `schema/species.v1.schema.json`. The patterns are named, parameterised WGSL in `src/species/patterns.ts` and `fins.ts`.
+
+**To add a species that fits a family**, copy a relative's file in `species/`, change it, and list its ID in the site file. No code is needed. `proportions` must give the body length, outlines, eye and mouth; anything else left out comes from the family.
+
+The module is given one bundle (`DiveBundle`, in `src/species/bundle.ts`): the site configuration, and the entries for the species it lists.
+
+- A listed species with no entry, but with `family`, `name` and `scientificName` in the list, gets its family's generic look (`src/fish/looks/`) and the label "approximate appearance".
+- A species with no known family, or an invalid entry, is named in a message on the screen. The dive still runs.
+- A species with no records is labelled "Not in the records for this site".
+
+The demo page makes the bundle from `sites/` and `species/`, in `src/demo/sites.ts`. A host page can set `window.__bundle` before the dive starts to give its own.
 
 ## Publishing
 
@@ -98,9 +116,11 @@ A frame step can no longer be negative. In the prototype, the first frame after 
 
 - `main.ts`: the entry point. It shows a message if the demo cannot start.
 - `app/`: the start-up (`run.ts`), the frame loop (`frame.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
-- `config/`: the site format (`schema.ts`), loading and defaults (`parse.ts`) and the bundled sites (`sites.ts`).
+- `config/`: the site format (`schema.ts`) and the checks and defaults (`parse.ts`).
 - `terrain/`: the terrain query (`field.ts`, with its GPU form in `wgsl.ts`) and the surface mesh built from it (`mesh.ts`).
-- `fish/`: the `Fish` base class (`base.ts`) and its types (`types.ts`). The species are in `predators.ts`, `reef.ts` and `slow.ts`. `zoo.ts` lists them. `mesh.ts` builds each fish. `painter.ts` paints the skins.
+- `fish/`: the `Fish` base class (`base.ts`), the families (`families.ts`) and their generic looks (`looks/`), and the types (`types.ts`). `zoo.ts` builds the roster from a bundle. `mesh.ts` builds each fish. `painter.ts` paints the skins.
+- `species/`: what a species entry holds (`schema.ts`), the patterns (`patterns.ts`, `fins.ts`) and the bundle (`bundle.ts`). The entries themselves are in `species/` at the top level.
+- `demo/`: the sites and species built into the demo page.
 - `wildlife/`: where fish are placed (`population.ts`), schools (`schools.ts`), fish behaviour (`behaviour.ts`) and the species label (`identify.ts`).
 - `diver/`: the diver's skeleton, mesh, pose and the two buddy divers.
 - `swim/`: the swimming physics.
@@ -119,7 +139,7 @@ Add these to the end of the address. Several can be combined.
 
 - `site=id`: the site to dive. Default `richelieu-rock`.
 - `cam=x,y,z,yaw,pitch`: start the camera here. Default: the site's start point.
-- `fish=name`: show one species alone, slowly turning, in front of the camera. Part of a name works, for example `fish=clown` or `fish=shark`. `fish=all` shows every species.
+- `fish=name`: show one of the site's species alone, slowly turning, in front of the camera. A name, an ID or a family works, and part of one too, for example `fish=clown` or `fish=shark`. `fish=all` shows every species.
 - `hud=0`: hide the panel and the log.
 - `month=1` to `12`: the month for the sea temperature and sightings. Default `2` (February).
 - `t=seconds`: the start time of the simulation clock. Default `0`.

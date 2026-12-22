@@ -2,7 +2,6 @@
 import type { Vec3, Vec } from "../maths/types";
 import type { Fish } from "./base";
 import type { Curve } from "./types";
-import { ZOO } from "./zoo";
 import { hex } from "../maths/colour";
 import { clamp } from "../maths/util";
 import { add, cross, dot, len, norm, sub } from "../maths/vec";
@@ -359,54 +358,59 @@ export function buildFish(F: Fish, hi: boolean) {
   return new Float32Array(V);
 }
 // per-species numbers the shaders need, and the outline the painter needs
-export const fishParams = () =>
-  new Float32Array(
-    ZOO.flatMap((F) => {
-      const s = F.swim,
-        E = F.eye,
-        M = F.mouth,
-        ry = (k: number) => F.fins.find((f) => f.k === k)?.rays || 12;
-      return [
-        s.a0,
-        s.a1,
-        s.pow,
-        s.k,
-        s.flap,
-        s.rate,
-        F.puff || 0,
-        F.body,
-        F.scales,
-        F.gill,
-        M.len,
-        M.y,
-        E.s,
-        E.y,
-        E.pupil,
-        E.slit || 0,
-        ...hex(E.iris),
-        E.r,
-        ry(0),
-        ry(1),
-        ry(2),
-        ry(3),
-        ry(4),
-        ry(5),
-        F.fins.find((f) => f.web)?.web || 0,
-        F.web3 || 0,
-        F.relief,
-        M.from || 0,
-        M.beak || 0,
-        0,
-      ];
-    }),
-  );
-export const fishOutline = () =>
-  new Float32Array(
-    ZOO.flatMap((F) => {
-      const A = anatomy(F);
-      return Array.from({ length: 128 }, (_, i) => [
-        ...A.sec(i / 127),
-        F.e,
-      ]).flat();
-    }),
-  );
+// A dive with no species still needs a buffer that is not empty.
+export const fishParams = (zoo: Fish[]) =>
+  zoo.length === 0
+    ? new Float32Array(32)
+    : new Float32Array(
+        zoo.flatMap((F) => {
+          const s = F.swim,
+            E = F.eye,
+            M = F.mouth,
+            ry = (k: number) => F.fins.find((f) => f.k === k)?.rays || 12;
+          return [
+            s.a0,
+            s.a1,
+            s.pow,
+            s.k,
+            s.flap,
+            s.rate,
+            F.puff || 0,
+            F.body,
+            F.scales,
+            F.gill,
+            M.len,
+            M.y,
+            E.s,
+            E.y,
+            E.pupil,
+            E.slit || 0,
+            ...hex(E.iris),
+            E.r,
+            ry(0),
+            ry(1),
+            ry(2),
+            ry(3),
+            ry(4),
+            ry(5),
+            F.fins.find((f) => f.web)?.web || 0,
+            F.web3 || 0,
+            F.relief,
+            M.from || 0,
+            M.beak || 0,
+            0,
+          ];
+        }),
+      );
+export const fishOutline = (zoo: Fish[]) =>
+  zoo.length === 0
+    ? new Float32Array(512)
+    : new Float32Array(
+        zoo.flatMap((F) => {
+          const A = anatomy(F);
+          return Array.from({ length: 128 }, (_, i) => [
+            ...A.sec(i / 127),
+            F.e,
+          ]).flat();
+        }),
+      );

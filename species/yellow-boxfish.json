@@ -1,0 +1,75 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "yellow-boxfish",
+  "family": "boxfish",
+  "name": "Yellow Boxfish",
+  "scientificName": "Ostracion cubicum",
+  "size": 0.24,
+  "proportions": {
+    "body": 0.81,
+    "top": [
+      [0, 0.04],
+      [0.06, 0.088],
+      [0.16, 0.13],
+      [0.4, 0.155],
+      [0.66, 0.14],
+      [0.8, 0.06],
+      [1, 0.036]
+    ],
+    "bot": [
+      [0, -0.066],
+      [0.06, -0.106],
+      [0.16, -0.13],
+      [0.4, -0.14],
+      [0.66, -0.128],
+      [0.8, -0.052],
+      [1, -0.036]
+    ],
+    "wid": [
+      [0, 0.046],
+      [0.08, 0.075],
+      [0.22, 0.12],
+      [0.45, 0.135],
+      [0.66, 0.118],
+      [0.8, 0.036],
+      [1, 0.016]
+    ],
+    "eye": {
+      "s": 0.19,
+      "y": 0.55,
+      "r": 0.026,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.028,
+      "y": -0.05,
+      "beak": 1
+    }
+  },
+  "colours": {
+    "iris": "#c9a22a"
+  },
+  "pattern": {
+    "name": "polka",
+    "colours": {
+      "back": [0.8, 0.5, 0.015],
+      "belly": [0.9, 0.66, 0.05],
+      "spots": [0.014, 0.012, 0.01]
+    },
+    "density": [9, 6],
+    "radius": [0.19, 0.25]
+  },
+  "fins": {
+    "name": "plain",
+    "colours": {
+      "base": [0.85, 0.62, 0.1]
+    },
+    "opacity": 0.5
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 4,
+    "speed": 0.2
+  }
+}

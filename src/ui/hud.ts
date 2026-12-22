@@ -125,7 +125,13 @@ function element(tag: string, text: string): HTMLElement {
 }
 
 /** A species name, scientific name and iNaturalist count, as shown on the label. */
-export type Label = [name: string, sci: string, seen: number];
+export type Label = [
+  name: string,
+  sci: string,
+  seen: number,
+  /** The species has no entry of its own, so it wears its family's look. */
+  approximate?: boolean,
+];
 
 /** The label under the centre dot: the species in the crosshair, or nothing. */
 export function setLabel(inf: Label | null | undefined): void {
@@ -136,11 +142,19 @@ export function setLabel(inf: Label | null | undefined): void {
       element("em", inf[1]),
       element(
         "small",
-        inf[2]
+        (inf[2]
           ? `${inf[2]} iNaturalist records here`
-          : "Not in the records for this site",
+          : "Not in the records for this site") +
+          (inf[3] ? " · approximate appearance" : ""),
       ),
     );
+}
+
+/** Messages that stay on the screen, about data the dive could not use. */
+export function notices(messages: string[]): void {
+  for (const m of messages) console.warn(m);
+  $("notice").textContent = messages.join("\n");
+  $("notice").classList.toggle("off", messages.length === 0);
 }
 
 /** The species found so far, newest first. */

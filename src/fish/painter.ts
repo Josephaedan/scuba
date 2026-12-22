@@ -1,11 +1,11 @@
 // Skin painter: runs once per species on the GPU, then mips the results.
-import { ZOO } from "./zoo";
+import type { Fish } from "./base";
 import { buf, mod } from "../render/gpu";
 import { SPS } from "../shaders/fish";
 import { COMMON } from "../shaders/common";
 
 /* ---- skin painter: runs once per species on the GPU ---- */
-export const PAINT = () =>
+export const PAINT = (zoo: Fish[]) =>
   COMMON +
   SPS +
   /*wgsl*/ `
@@ -18,7 +18,7 @@ fn shade3(y:f32,b:vec3f,m:vec3f,v:vec3f)->vec3f{return mix(mix(v,m,ss_(-.85,-.15
 fn cell(p:vec2f)->vec2f{let i=floor(p);var b=vec2f(9.,0.);for(var y=-1;y<=1;y++){for(var x=-1;x<=1;x++){let c=i+vec2f(f32(x),f32(y));let o=vec2f(hash(vec3f(c,1.7)),hash(vec3f(c,8.3)));let d=distance(p,c+.2+.6*o);if(d<b.x){b=vec2f(d,hash(vec3f(c,4.1)));}}}return b;}
 fn at(s:f32,a:f32)->vec4f{let x=clamp(s,0.,1.)*127.;let i=u32(min(x,126.));let o=mix(ol[L.x*128u+i],ol[L.x*128u+i+1u],x-f32(i));let c=cos(a*3.14159);let n=sin(a*3.14159);let k=2./o.w;let yn=sign(c)*pow(abs(c),k);return vec4f(.5-sp[L.x].mov.w*s,mix(o.y,o.x,.5+.5*yn),o.z*pow(max(n,0.),k),yn);}
 fn skin0(l:u32,q:Q)->K{var c=vec3f(.5);var sil=0.;var gl=.4;var h=0.;switch(l){
-${ZOO.map((F) => `case ${F.id}u:{${F.skin}}`).join("\n")}
+${zoo.map((F) => `case ${F.id}u:{${F.skin}}`).join("\n")}
 default:{}}return K(c,sil,gl,h);}
 fn skin(l:u32,s:f32,a:f32)->K{let w=at(s,a);let P=sp[l];let sd=vec3f(f32(l)*7.3,0.,0.);let W=vec2f(vn(w.xyz*22.+sd)-.5,vn(w.xyz*22.+sd+40.)-.5)*.0055+vec2f(vn(w.xyz*75.+sd)-.5,vn(w.xyz*75.+sd+40.)-.5)*.0038+vec2f(vn(w.xyz*230.+sd)-.5,vn(w.xyz*230.+sd+40.)-.5)*.0024;
  let q=Q(s+W.x,w.w+W.y*4.,a,w.xyz+vec3f(-W.x,W.y,0.));var k=skin0(l,q);
@@ -41,7 +41,7 @@ fn skin(l:u32,s:f32,a:f32)->K{let w=at(s,a);let P=sp[l];let sd=vec3f(f32(l)*7.3,
  let sx=(skin(l,min(s+ds,1.),a).h-skin(l,max(s-ds,0.),a).h)/max(distance(p0,p1),2e-4);let sy=(skin(l,s,min(a+da,1.)).h-skin(l,s,max(a-da,0.)).h)/max(distance(q0,q1),2e-4)*ss_(.0,.10,s);
  textureStore(oc,id.xy,vec4f(sqrt(clamp(k.c,vec3f(0.),vec3f(1.))),clamp(k.sil,0.,1.)));textureStore(od,id.xy,vec4f(clamp(vec2f(sx,sy)*.5,vec2f(-1.),vec2f(1.))*.5+.5,clamp(k.gl,0.,1.),1.));}
 fn fin0(l:u32,k:u32,a:f32,b:f32)->vec4f{var c=vec3f(.5);var m=.6;switch(l){
-${ZOO.map((F) => `case ${F.id}u:{${F.fin}}`).join("\n")}
+${zoo.map((F) => `case ${F.id}u:{${F.fin}}`).join("\n")}
 default:{}}return vec4f(c,m);}
 @compute @workgroup_size(8,8) fn fins(@builtin(global_invocation_id)id:vec3u){let n=vec2f(L.yz);if(any(id.xy>=L.yz)){return;}let u=(vec2f(id.xy)+.5)/n;let l=L.x;let b=u.x;let kf=u.y*6.;let k=min(u32(kf),5u);let a=clamp((fract(kf)-.04)/.92,0.,1.);let P=sp[l];
  let fw=vec2f(vn(vec3f(a*16.,b*7.,f32(l)*3.+f32(k)))-.5,vn(vec3f(a*16.,b*7.,f32(l)*3.+f32(k)+30.))-.5);let f=fin0(l,k,clamp(a+fw.x*.03,0.,1.),clamp(b+fw.y*.07,0.,1.));var c=f.rgb;var al=f.a;let ry=select(P.rays2[(k-4u)&3u],P.rays[k&3u],k<4u);let x=a*ry;let d=abs(fract(x)-.5)*2.;var r=ss_(.66,.98,d);let br=ss_(.45,.65,b);let d2=abs(fract(x*2.+.5)-.5)*2.;r=mix(r,max(r*.6,ss_(.60,.95,d2)),br);
@@ -59,6 +59,7 @@ export const MIPS = /*wgsl*/ `@group(0)@binding(0) var a:texture_2d<f32>;@group(
  */
 export function paintSkins(
   dev: GPUDevice,
+  zoo: Fish[],
   spb: GPUBuffer,
   olb: GPUBuffer,
   query: string,
@@ -68,7 +69,7 @@ export function paintSkins(
     LV = 7,
     tx = (w: number, h: number, n: number) =>
       dev.createTexture({
-        size: [w, h, ZOO.length],
+        size: [w, h, Math.max(1, zoo.length)],
         mipLevelCount: n,
         format: "rgba8unorm",
         usage: 4 | 8,
@@ -83,7 +84,7 @@ export function paintSkins(
       maxAnisotropy: 8,
     });
   {
-    const m = mod(dev, PAINT() + query, "skins"),
+    const m = mod(dev, PAINT(zoo) + query, "skins"),
       mm = mod(dev, MIPS, "mips"),
       cp = (m: GPUShaderModule, e: string) =>
         dev.createComputePipeline({
@@ -108,7 +109,7 @@ export function paintSkins(
           layout: p.getBindGroupLayout(0),
           entries: e.map(([binding, resource]) => ({ binding, resource })),
         });
-    for (const F of ZOO) {
+    for (const F of zoo) {
       const u = (w: number, h: number) => ({
         buffer: buf(
           dev,

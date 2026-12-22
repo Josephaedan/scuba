@@ -5,7 +5,10 @@
 // Deterministic runs: a synthetic clock replaces performance.now and requestAnimationFrame, so frames run only
 // when the script steps them. Each page is checked at two fixed moments: just after the reef is built (before any
 // frame), and after 180 frames. At both moments the script compares fish names, heights and positions, school
-// centres, and a hash of every buffer and texture upload made so far. Each target runs twice, so the first
+// centres, and a hash of every buffer and texture upload made so far. It also compares the species list (name, scientific
+// name, record count) and reads back the painted skin, normal and fin textures, layer by layer. The text of the
+// "skins" shader is not compared: the build makes it from species entries, so only what it paints has to match.
+// Each target runs twice, so the first
 // comparison (original against original) is the noise floor. Screenshots of three views are compared pixel by pixel.
 // A scripted swim then holds keys for a fixed number of frames, along the rock, and compares the path, the other
 // divers, the fish, every schooling fish (read back from the GPU) and a last screenshot.
@@ -88,6 +91,45 @@ function withoutTerrainQuery(code) {
     .replace("@group(0)@binding(3) var sd:texture_3d<f32>;", "")
     .replace(/\b(rockAt|D)\(/g, "terrainDistance(");
 }
+// Lets the painted skin textures be copied out. They are the only rgba8unorm textures with this usage.
+const keepSkins = () => {
+  window.__skins = [];
+  const create = GPUDevice.prototype.createTexture;
+  GPUDevice.prototype.createTexture = function (d) {
+    const skin = d.format === "rgba8unorm" && d.usage === 12;
+    const texture = create.call(this, skin ? { ...d, usage: 13 } : d);
+    if (skin) window.__skins.push({ texture, device: this });
+    return texture;
+  };
+};
+
+// A hash of every layer of every painted texture.
+const readSkins = () =>
+  Promise.all(
+    window.__skins.map(async ({ texture: t, device }) => {
+      const row = t.width * 4,
+        size = row * t.height;
+      const buffer = device.createBuffer({
+        size: size * t.depthOrArrayLayers,
+        usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+      });
+      const encoder = device.createCommandEncoder();
+      encoder.copyTextureToBuffer(
+        { texture: t },
+        { buffer, bytesPerRow: row, rowsPerImage: t.height },
+        [t.width, t.height, t.depthOrArrayLayers],
+      );
+      device.queue.submit([encoder.finish()]);
+      await buffer.mapAsync(GPUMapMode.READ);
+      const bytes = new Uint8Array(buffer.getMappedRange());
+      return Array.from({ length: t.depthOrArrayLayers }, (_, layer) => {
+        let h = 0x811c9dc5;
+        for (let i = layer * size; i < (layer + 1) * size; i++)
+          h = Math.imul(h ^ bytes[i], 16777619) >>> 0;
+        return h;
+      });
+    }),
+  );
 
 // Synthetic clock and frame queue. Frames run only through window.__step(n), one step per 1000/60 ms.
 // Every buffer and texture upload is hashed (FNV-1a) so the whole CPU-side GPU state can be compared exactly.
@@ -157,6 +199,7 @@ const sleepInPage = (page, ms) =>
 async function openPage(url, { synthetic, reportMs }) {
   const context = await browser.newContext(contextOptions);
   await context.addInitScript(recordShaders);
+  await context.addInitScript(keepSkins);
   if (synthetic) await context.addInitScript(syntheticFrames);
   const page = await context.newPage();
   const errors = [];
@@ -206,11 +249,15 @@ async function deterministicRun(target, query, screenshotPath) {
       );
     return out;
   });
+  const species = await page.evaluate(() =>
+    window.__zoo.map((f) => [f.name, f.sci, f.seen]),
+  );
+  const skins = await page.evaluate(readSkins);
   await page.evaluate((n) => window.__step(n), FRAMES);
   const end = await readState();
   if (screenshotPath) await page.screenshot({ path: screenshotPath });
   await context.close();
-  return { setup, end, built, diver, shaders, smp, errors };
+  return { setup, end, built, diver, shaders, smp, species, skins, errors };
 }
 
 // The swim: [frames, keys held]. It starts inside the bay and works along the wall, pressed against it.
@@ -461,6 +508,20 @@ check(
   sa.errors.length + sb.errors.length + sc.errors.length === 0,
   [...sa.errors, ...sb.errors, ...sc.errors].join("\n      "),
 );
+check(
+  "species list: name, scientific name, records",
+  eq(first(a).species, first(c).species),
+  `${first(c).species.length} species`,
+);
+check(
+  "painted skin, normal and fin textures, every layer",
+  first(a).skins.length === 3 && eq(first(a).skins, first(c).skins),
+  `${first(a)
+    .skins.map((t) => t.length)
+    .join(
+      "/",
+    )} layers; original-vs-original stable: ${eq(first(a).skins, first(b).skins)}`,
+);
 const group = (list) => {
   const m = new Map();
   for (const s of list) m.set(s.label, [...(m.get(s.label) ?? []), s.code]);
@@ -470,6 +531,8 @@ const ga = group(first(a).shaders),
   gc = group(first(c).shaders);
 const labels = [...new Set([...ga.keys(), ...gc.keys()])].sort();
 for (const l of labels) {
+  // Made from species entries. The painted textures, compared above, stand in for its text.
+  if (l === "skins") continue;
   const x = (ga.get(l) ?? []).map(withoutTerrainQuery),
     y = (gc.get(l) ?? []).map(withoutTerrainQuery);
   const same = x.length === y.length && x.every((s, i) => s === y[i]);

@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "giant-trevally",
+  "family": "jack",
+  "name": "Giant Trevally",
+  "scientificName": "Caranx ignobilis",
+  "size": 1.05,
+  "proportions": {
+    "body": 0.79,
+    "top": [
+      [0, 0.04],
+      [0.05, 0.092],
+      [0.14, 0.142],
+      [0.35, 0.165],
+      [0.65, 0.11],
+      [0.9, 0.023],
+      [1, 0.015]
+    ],
+    "bot": [
+      [0, -0.048],
+      [0.08, -0.09],
+      [0.25, -0.13],
+      [0.45, -0.145],
+      [0.65, -0.095],
+      [0.9, -0.022],
+      [1, -0.015]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.046],
+      [0.35, 0.062],
+      [0.6, 0.045],
+      [0.88, 0.014],
+      [1, 0.01]
+    ],
+    "eye": {
+      "s": 0.115,
+      "y": 0.18,
+      "r": 0.021,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.09,
+      "y": -0.35
+    }
+  },
+  "colours": {
+    "iris": "#c8c2a0"
+  },
+  "pattern": {
+    "name": "jack",
+    "colours": {
+      "back": [0.1, 0.15, 0.17],
+      "flank": [0.52, 0.57, 0.58],
+      "belly": [0.8, 0.82, 0.8],
+      "scutes": [0.3, 0.33, 0.33]
+    },
+    "silver": 0.8,
+    "scute": [0.55, 0.62],
+    "speckles": {
+      "colour": [0.03, 0.03, 0.03],
+      "density": 85,
+      "radius": [0.1, 0.17],
+      "rarity": 0.62,
+      "mottle": [0.82, 0.25],
+      "mottleScale": 14
+    }
+  },
+  "fins": {
+    "name": "plain",
+    "colours": {
+      "base": [0.3, 0.32, 0.3]
+    },
+    "opacity": 0.6
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 4,
+    "speed": 1.5
+  }
+}

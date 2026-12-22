@@ -1,0 +1,31 @@
+{
+  "size": 0.75,
+  "colours": {
+    "iris": "#f2f0e6"
+  },
+  "pattern": {
+    "name": "eel",
+    "colours": {
+      "back": [0.36, 0.27, 0.16],
+      "belly": [0.56, 0.47, 0.32],
+      "blotches": [0.13, 0.075, 0.035],
+      "head": [0.4, 0.36, 0.34]
+    },
+    "grain": 85,
+    "gillSpot": 0.15
+  },
+  "fins": {
+    "name": "gradient",
+    "colours": {
+      "inner": [0.36, 0.27, 0.16],
+      "outer": [0.6, 0.52, 0.38]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "crevice",
+  "behaviour": {
+    "movement": "stay",
+    "count": 3,
+    "speed": 0
+  }
+}
