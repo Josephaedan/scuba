@@ -38,6 +38,9 @@ const hullHeight = (w: Wreck) =>
   w.beam * Math.abs(Math.sin((w.lean * Math.PI) / 180)) +
   w.hullDepth * Math.abs(Math.cos((w.lean * Math.PI) / 180));
 
+/** How far from the centre any part of a wreck may lie, m: the terrain block must still fit in a 3D texture. */
+const WRECK_REACH = 150;
+
 /** Parts that run from one place to another. */
 const LONG_PARTS = ["boom", "chain", "column", "ladder", "railing"];
 
@@ -61,6 +64,25 @@ function checkWreck(
     );
   if (w.hullDepth < 2 * plate + 2)
     bad([...at, "hullDepth"], "is too shallow for a hull with room inside");
+  const reach =
+    Math.max(Math.abs(w.position.x), Math.abs(w.position.z)) + w.length / 2;
+  if (reach > WRECK_REACH)
+    bad(
+      [...at, "position"],
+      `the ship must stay within ${WRECK_REACH} m of the centre`,
+    );
+  w.holes?.forEach((h, j) => {
+    const { aft, starboard, above } = h.at,
+      [along, across, up] = h.size;
+    if (
+      aft + along / 2 < 0 ||
+      aft - along / 2 > w.length ||
+      Math.abs(starboard) - across / 2 > w.beam / 2 ||
+      above + up / 2 < 0 ||
+      above - up / 2 > w.hullDepth + 4
+    )
+      bad([...at, "holes", j, "at"], "is off the ship, so it cuts nothing");
+  });
   if (w.beam < 2 * plate + 3)
     bad([...at, "beam"], "is too narrow for a hull with room inside");
   w.breaks?.forEach((b, j) => {
@@ -127,6 +149,19 @@ function crossCheck(c: SiteConfig): string[] {
     problems.push(`${field(path)}: ${why}`);
   c.terrain.pieces.forEach((p, i) => {
     if (p.type === "wreck") checkWreck(p, i, c, bad);
+    if (p.type === "slope" && p.shore !== undefined) {
+      const knee = p.steepenAt ?? 6;
+      if (p.shore <= knee)
+        bad(
+          ["terrain", "pieces", i, "shore"],
+          `must be more than steepenAt (${knee} m)`,
+        );
+      if (p.depth <= knee * Math.tan((p.angle * Math.PI) / 180))
+        bad(
+          ["terrain", "pieces", i, "depth"],
+          "is too shallow: the slope would leave the water before steepenAt",
+        );
+    }
     if (p.type !== "pinnacle") return;
     const at = ["terrain", "pieces", i];
     if (p.crest.depth >= c.terrain.sand.depth)

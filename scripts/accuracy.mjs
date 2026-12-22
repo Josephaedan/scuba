@@ -64,14 +64,14 @@ const file = read(`sites/${id}.json`);
 const ship = file.terrain.pieces.find((p) => p.type === "wreck");
 const size = ([a, b, c]) => `${a} × ${b} × ${c} m`;
 const openings = [
-  "Size is along the ship × across it (keel side to deck side is up) × up from the keel. A documented opening",
-  "follows the source; the place and size of the others are invented.",
+  "Size is along the ship × across it (keel side to deck side is up) × up from the keel. A source says that the",
+  "opening is there, and at most its depth. Every size and exact place is a guess, as is all of a row marked guess.",
   "",
   "| Opening | Size | Where, m aft of the bow | Basis |",
   "|---|---|---|---|",
   ...(ship.holes ?? []).map(
     (h, i) =>
-      `| ${h.id ?? `opening ${i + 1}`} | ${size(h.size)} | ${h.at.aft} | ${h.guess ? "guess" : h.source} |`,
+      `| ${h.id ?? `opening ${i + 1}`} | ${size(h.size)} | ${h.at.aft} | ${h.guess ? "guess" : `${h.source} (size and place guessed)`} |`,
   ),
   `| break | ${ship.breaks[0].gap} m gap, both torn ends open | ${ship.breaks[0].aft} | broke in two (sourced); where is a guess |`,
 ].join("\n");
@@ -116,6 +116,10 @@ ${list(research.guesses)}
 ## Where the reconstruction is weak
 
 ${list(research.weak)}
+
+## Credits
+
+${list(research.credits)}
 `;
 writeFileSync(at(`docs/accuracy/${id}.md`), sheet);
 console.log(sheet.split("## Ways")[0]);

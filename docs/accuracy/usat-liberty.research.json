@@ -253,7 +253,7 @@
     "**Distance from the beach:** just over 30 m (Alert Diver), about 30 m (Stingy Nomads), about 40 m (Wikipedia, ZuBlu), 50 m (Duikersgids).",
     "**Shallowest point:** 2 m (map), 3 m (ZuBlu), 5 m (Wikipedia, Duikersgids), 6 m (Alert Diver).",
     "**Depth range:** Alert Diver says the ship lies between 9 and 35 m; the others give a deepest point of about 30 m. Duikersgids gives a deck range of 10 to 28 m.",
-    "**Currents, visibility:** the sources differ; the dive draws no current and leaves visibility to the visitor.",
+    "**Currents, visibility:** the sources differ; the dive draws no current and uses the measured visibility where there is any, with the other months guessed.",
     "**Where it lies from the beach entry:** OpenStreetMap puts the wreck about 94 m north-north-west of the beach entry point; the guide research puts it about 40 m out, on a hard-to-read bearing of 60°. Not settled: the researched distance from shore is kept."
   ],
   "open": [
@@ -285,5 +285,12 @@
     "The part names are not shown on screen yet (issue #20), and the macro rock is not placed (issue #17).",
     "There are far more ways in than the research describes. The owner asked for plenty of holes to swim through, so most openings and all four routes through the holds are invented; the table of openings says which.",
     "The routes are straight legs between open hatches. Deck beams and ragged plate are broken back along them so that each is at least 2.5 m wide."
+  ],
+  "credits": [
+    "Position of the wreck compared with the entry point: © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), Open Database Licence 1.0.",
+    "Visibility from September to December: data sourced from Australia's Integrated Marine Observing System (IMOS), enabled by the National Collaborative Research Infrastructure Strategy (NCRIS). Reef Life Survey data were collected by Reef Life Survey divers. CC BY 4.0.",
+    "Species records: observation counts from iNaturalist (https://www.inaturalist.org) and its observers. CC BY-NC 4.0, non-commercial use only.",
+    "Water temperature: NOAA Coral Reef Watch, public domain.",
+    "Dive guides and the Tulamben dive map: facts only. None of their text or drawings is copied."
   ]
 }
