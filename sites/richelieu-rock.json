@@ -1,0 +1,600 @@
+{
+  "$schema": "../schema/site.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "richelieu-rock",
+  "name": "Richelieu Rock",
+  "location": {
+    "country": "Thailand",
+    "latitude": 9.3634,
+    "longitude": 98.0221,
+    "source": "OpenStreetMap node 270804074, © OpenStreetMap contributors, ODbL"
+  },
+  "terrain": {
+    "source": "dive guides: horseshoe opening south, steep outer sides, gently sloping inner bay, small outcrops around it",
+    "sand": {
+      "depth": 34.5,
+      "source": "dive guides"
+    },
+    "pieces": [
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 0,
+          "z": -22,
+          "guess": true
+        },
+        "crest": {
+          "depth": 5.5,
+          "source": "dive guides"
+        },
+        "radius": {
+          "top": 4.5,
+          "base": 14,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": -13,
+          "z": -18,
+          "guess": true
+        },
+        "crest": {
+          "depth": 9,
+          "guess": true
+        },
+        "radius": {
+          "top": 4,
+          "base": 11,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 14,
+          "z": -17,
+          "guess": true
+        },
+        "crest": {
+          "depth": 8,
+          "guess": true
+        },
+        "radius": {
+          "top": 4,
+          "base": 11,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": -22,
+          "z": -7,
+          "guess": true
+        },
+        "crest": {
+          "depth": 12,
+          "guess": true
+        },
+        "radius": {
+          "top": 3.2,
+          "base": 9,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 23,
+          "z": -5,
+          "guess": true
+        },
+        "crest": {
+          "depth": 13.5,
+          "guess": true
+        },
+        "radius": {
+          "top": 3.2,
+          "base": 9,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": -24,
+          "z": 7,
+          "guess": true
+        },
+        "crest": {
+          "depth": 19,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.6,
+          "base": 7.5,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 25,
+          "z": 9,
+          "guess": true
+        },
+        "crest": {
+          "depth": 20.5,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.6,
+          "base": 7.5,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 5,
+          "z": -32,
+          "guess": true
+        },
+        "crest": {
+          "depth": 15,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.8,
+          "base": 8,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "name": "East satellite pinnacle",
+        "position": {
+          "x": 45,
+          "z": -3,
+          "guess": true
+        },
+        "crest": {
+          "depth": 25.5,
+          "source": "dive guides"
+        },
+        "radius": {
+          "top": 2.6,
+          "base": 6,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": -9,
+          "z": 18,
+          "guess": true
+        },
+        "crest": {
+          "depth": 30,
+          "guess": true
+        },
+        "radius": {
+          "top": 1.2,
+          "base": 3.5,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 9,
+          "z": 22,
+          "guess": true
+        },
+        "crest": {
+          "depth": 31,
+          "guess": true
+        },
+        "radius": {
+          "top": 1.4,
+          "base": 4,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": -39,
+          "z": -15,
+          "guess": true
+        },
+        "crest": {
+          "depth": 27,
+          "guess": true
+        },
+        "radius": {
+          "top": 1.8,
+          "base": 5,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 21,
+          "z": -35,
+          "guess": true
+        },
+        "crest": {
+          "depth": 25,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.2,
+          "base": 6,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": -2,
+          "z": 6,
+          "guess": true
+        },
+        "crest": {
+          "depth": 27.5,
+          "guess": true
+        },
+        "radius": {
+          "top": 1,
+          "base": 3,
+          "guess": true
+        }
+      },
+      {
+        "type": "bay",
+        "name": "Inner bay, opening south",
+        "x": 0,
+        "z": -9,
+        "radius": 23,
+        "rise": 9,
+        "guess": true
+      }
+    ]
+  },
+  "conditions": {
+    "temperature": {
+      "celsius": [
+        28.1, 29, 29.8, 30.2, 29.8, 29.5, 29.2, 29.5, 28.5, 29, 28.7, 28.3
+      ],
+      "source": "NOAA Coral Reef Watch, one mid-month day per month, 2025, 9.375N 98.025E"
+    },
+    "records": {
+      "counts": [47, 282, 228, 33, 6, 0, 0, 11, 0, 1, 90, 205],
+      "source": "iNaturalist observations of all taxa within 3 km, retrieved 2026-12-22"
+    },
+    "season": {
+      "notes": [
+        "Normal dive season.",
+        "Normal dive season.",
+        "Normal dive season.",
+        "Normal dive season.",
+        "Season change; check park dates.",
+        "Monsoon season, when the park normally closes.",
+        "Monsoon season, when the park normally closes.",
+        "Monsoon season, when the park normally closes.",
+        "Monsoon season, when the park normally closes.",
+        "Season change; check park dates.",
+        "Normal dive season.",
+        "Normal dive season."
+      ],
+      "guess": true
+    }
+  },
+  "species": [
+    {
+      "id": "giant-trevally",
+      "records": 29,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "longnose-emperor",
+      "records": 20,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "coral-grouper",
+      "records": 18,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "white-eyed-moray",
+      "records": 15,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "indian-lionfish",
+      "records": 15,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "ocellaris-anemonefish",
+      "records": 14,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "longfin-batfish",
+      "records": 13,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "yellow-boxfish",
+      "records": 11,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "red-saddleback-anemonefish",
+      "records": 10,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "skunk-anemonefish",
+      "records": 10,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "blackspotted-puffer",
+      "records": 10,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "bluering-angelfish",
+      "records": 9,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "rainbow-runner",
+      "records": 8,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "emperor-angelfish",
+      "records": 7,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "moorish-idol",
+      "records": 3,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "bigeye-snapper",
+      "records": 5,
+      "source": "iNaturalist records within 3 km",
+      "station": {
+        "school": {
+          "x": {
+            "middle": -3,
+            "swing": 7,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 19,
+            "swing": -2,
+            "wave": "sin",
+            "rate": 0.07
+          },
+          "z": {
+            "middle": 1,
+            "swing": 5,
+            "wave": "cos",
+            "rate": 0.04
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "twospot-snapper",
+      "records": 12,
+      "source": "iNaturalist records within 3 km",
+      "station": {
+        "school": {
+          "x": {
+            "middle": 17,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 23,
+            "swing": -1.5,
+            "wave": "cos",
+            "rate": 0.05
+          },
+          "z": {
+            "middle": 5,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.045
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "regal-demoiselle",
+      "records": 4,
+      "source": "iNaturalist records within 3 km",
+      "station": {
+        "school": {
+          "x": {
+            "middle": 2,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.03
+          },
+          "depth": 7.2,
+          "z": {
+            "middle": -13,
+            "swing": 2,
+            "wave": "cos",
+            "rate": 0.04
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "bigeye-trevally",
+      "records": 3,
+      "source": "iNaturalist records within 3 km",
+      "station": {
+        "school": {
+          "x": {
+            "middle": 36,
+            "swing": 7,
+            "wave": "sin",
+            "rate": 0.035
+          },
+          "depth": {
+            "middle": 21,
+            "swing": -2,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": 2,
+            "swing": 6,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "pickhandle-barracuda",
+      "records": 6,
+      "source": "iNaturalist records within 3 km",
+      "station": {
+        "school": {
+          "x": {
+            "middle": -13,
+            "swing": 8,
+            "wave": "cos",
+            "rate": 0.03
+          },
+          "depth": {
+            "middle": 9,
+            "swing": -1.5,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "z": {
+            "middle": 6,
+            "swing": 7,
+            "wave": "sin",
+            "rate": 0.03
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "blacktip-reef-shark",
+      "records": 0,
+      "source": "iNaturalist records within 3 km",
+      "station": {
+        "loop": {
+          "x": 1,
+          "depth": 17.6,
+          "z": 4.5,
+          "radius": {
+            "x": 12,
+            "z": 8
+          },
+          "rise": 1
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "black-marlin",
+      "records": 0,
+      "source": "iNaturalist records within 3 km",
+      "station": {
+        "loop": {
+          "x": 2,
+          "depth": 9,
+          "z": 30,
+          "radius": {
+            "x": 27,
+            "z": 15
+          },
+          "rise": 4
+        },
+        "guess": true
+      }
+    }
+  ],
+  "corals": [
+    {
+      "id": "dendronephthya",
+      "kind": "soft-coral",
+      "name": "Carnation Coral",
+      "scientificName": "Dendronephthya sp.",
+      "records": 12,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "annella-mollis",
+      "kind": "sea-fan",
+      "name": "Giant Sea Fan",
+      "scientificName": "Annella mollis",
+      "records": 5,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "radianthus-magnifica",
+      "kind": "anemone",
+      "name": "Magnificent Sea Anemone",
+      "scientificName": "Radianthus magnifica",
+      "records": 7,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "pavona-explanulata",
+      "kind": "hard-coral",
+      "name": "Leaf coral",
+      "scientificName": "Pavona explanulata",
+      "records": 2,
+      "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "tubastraea-micranthus",
+      "kind": "sun-coral",
+      "name": "Black Sun Coral",
+      "scientificName": "Tubastraea micranthus",
+      "records": 4,
+      "source": "iNaturalist records within 3 km"
+    }
+  ],
+  "start": {
+    "x": -1,
+    "z": 3,
+    "depth": 21,
+    "yaw": -0.35,
+    "pitch": 0.24,
+    "guess": true
+  },
+  "boundary": {
+    "radius": 66,
+    "guess": true
+  }
+}

@@ -3,7 +3,7 @@ import type { School, SchoolEntry } from "../fish/types";
 import { R } from "../maths/random";
 import { rr } from "../maths/util";
 import { add, norm } from "../maths/vec";
-import { D, NX, NXY } from "../terrain/field";
+import { NX, NXY } from "../terrain/field";
 import { B, bg } from "../render/bindings";
 import { buf, ST } from "../render/gpu";
 
@@ -12,6 +12,7 @@ export function uploadDistanceField(
   dev: GPUDevice,
   sdf: GPUTexture,
   h: number[],
+  D: Float32Array,
 ): void {
   const sdt = new Float32Array(h[0] * h[1] * h[2]);
   for (let z = 0, i = 0; z < h[2]; z++)

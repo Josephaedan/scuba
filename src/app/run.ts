@@ -8,7 +8,8 @@ import { createBuddies } from "../diver/buddies";
 import { diverMesh } from "../diver/mesh";
 import { makeDiver } from "../diver/pose";
 import { makeSwim } from "../swim/swim";
-import { N, smp } from "../terrain/field";
+import { N } from "../terrain/field";
+import { parseSite } from "../config/parse";
 import { buildTerrain } from "../terrain/mesh";
 import { growthKinds } from "../growth/shapes";
 import { growthBuckets, placeGrowth } from "../growth/place";
@@ -25,7 +26,7 @@ import {
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
 import { bindControls, type Camera } from "../input/controls";
-import { bindPanel, fail, notices, type Settings } from "../ui/hud";
+import { bindPanel, fail, notices, showSite, type Settings } from "../ui/hud";
 import { createFrame } from "./frame";
 import type { Scene } from "./scene";
 
@@ -35,19 +36,21 @@ export async function run(bundle: DiveBundle): Promise<void> {
     return fail(
       "This dive needs WebGPU. Open it in a current version of Chrome or Edge.",
     );
+  const q = new URLSearchParams(location.search);
+  const site = parseSite(bundle.site);
+  showSite(site);
   const cv = document.getElementById("c") as HTMLCanvasElement;
   const gpu = await openGpu(cv);
   if (!gpu) return;
   const { dev, ctx, fmt } = gpu;
-  const q = new URLSearchParams(location.search);
   await new Promise((r) => setTimeout(r, 40));
 
-  const zoo = buildZoo(bundle);
+  const zoo = buildZoo(site, bundle.entries);
   notices(zoo.problems);
 
   // Terrain.
   const t0 = performance.now();
-  const T = buildTerrain();
+  const T = buildTerrain(site);
   const tv = buf(dev, T.V, VB),
     ti = buf(dev, T.I, GPUBufferUsage.INDEX);
 
@@ -62,12 +65,19 @@ export async function run(bundle: DiveBundle): Promise<void> {
   const { vis, VI } = growthBuckets(dev, kinds, inst);
 
   // Fish: every solitary fish is placed here.
-  const pop = populate(dev, vtx, inst, q.get("fish") || "", zoo.fish);
+  const pop = populate(
+    dev,
+    vtx,
+    inst,
+    T.field.floorY,
+    q.get("fish") || "",
+    zoo.fish,
+  );
   const { FB } = pop;
 
   // Pipelines.
   const sp = scenePipelines(dev, fmt);
-  const pB = boidsPipeline(dev);
+  const pB = boidsPipeline(dev, T.field.sand);
   const h = N.map((n) => n >> 1),
     sdf = dev.createTexture({
       size: h,
@@ -139,7 +149,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
     });
 
   // Distance field for the schools, then the schools themselves.
-  uploadDistanceField(dev, sdf, h);
+  uploadDistanceField(dev, sdf, h, T.field.D);
   for (const g of pop.groups) {
     g.gh = fb(g.b, g.hi);
     g.gl = fb(g.b, g.lo);
@@ -163,9 +173,12 @@ export async function run(bundle: DiveBundle): Promise<void> {
   // Camera, controls and panel.
   const cq = (q.get("cam") || "").split(",").map(Number),
     cam: Camera = {
-      p: cq.length > 4 ? cq.slice(0, 3) : [-1, -21, 3],
-      yaw: cq.length > 4 ? cq[3] : -0.35,
-      pit: cq.length > 4 ? cq[4] : 0.24,
+      p:
+        cq.length > 4
+          ? cq.slice(0, 3)
+          : [site.start.x, -site.start.depth, site.start.z],
+      yaw: cq.length > 4 ? cq[3] : site.start.yaw,
+      pit: cq.length > 4 ? cq[4] : site.start.pitch,
       v: [0, 0, 0],
     };
   const K: Record<string, number> = {},
@@ -196,7 +209,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
   };
   const input = { two: false };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const panel = bindPanel(settings, q);
+  const panel = bindPanel(settings, q, site);
   bindControls({
     cam,
     K,
@@ -216,6 +229,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
 
   // The identifier reads the scene when it updates, so it takes a getter. That lets the object be typed as Scene.
   const scene: Scene = {
+    site,
     dev,
     ctx,
     cam,
@@ -250,6 +264,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
   };
 
   // Hooks for the tests and for debugging.
+  window.__site = site;
   window.__zoo = zoo.fish;
   window.__show = pop.show;
   window.__s = me;
@@ -258,7 +273,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
   window.__cam = cam;
   window.__d = diver;
   window.__fps = () => 1000 / clock.ema;
-  window.__t = { indiv: pop.indiv, sch: schools, smp };
+  window.__t = { indiv: pop.indiv, sch: schools, smp: T.field.smp };
   window.__dive = () => ({
     depth: -cam.p[1],
     position: [...cam.p],

@@ -1,12 +1,12 @@
 // Identification: which species is in the crosshair, and the log of species seen.
-import { FIXED } from "../site/data";
+import type { Site } from "../config/parse";
+import { CORAL_KINDS } from "../config/schema";
 import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
 import type { Individual } from "./population";
 import type { Label } from "../ui/hud";
 import { clamp } from "../maths/util";
 import { add, dot, len, norm, sub } from "../maths/vec";
-import { smp } from "../terrain/field";
 import { setLabel, setLog } from "../ui/hud";
 import type { Scene } from "../app/scene";
 
@@ -17,8 +17,19 @@ type Target = Individual | SchoolEntry | Growth;
 const isFixed = (t: Target): t is Growth =>
   "k" in t && t.k !== undefined && "u" in t && !!t.u && !("a" in t && t.a);
 
+/** The label for a growth shape: the first coral the site lists with that shape. Turf (kind 5) has none. */
+function coralLabel(site: Site, k: number): Label | undefined {
+  const c = site.corals?.find((c) => c.kind === CORAL_KINDS[k]);
+  return c && [c.name, c.scientificName, c.records ?? 0];
+}
+
 /** True if nothing blocks the way from the eye to a point L metres away along d. */
-function clearLine(eye: number[], L: number, d: number[]): boolean {
+function clearLine(
+  smp: (p: number[]) => number,
+  eye: number[],
+  L: number,
+  d: number[],
+): boolean {
   for (let t = 0.6; t < L - 0.7;) {
     const s = smp(add(eye, d, t));
     if (s < 0.04) return false;
@@ -52,7 +63,11 @@ export function createIdentifier(
       const u = norm(d),
         a = Math.acos(clamp(dot(u, F), -1, 1)),
         lim = Math.max(0.035, r / L);
-      if (a < lim && (a / lim) * w * 0.06 < bs && clearLine(eye, L, u)) {
+      if (
+        a < lim &&
+        (a / lim) * w * 0.06 < bs &&
+        clearLine(sc.T.field.smp, eye, L, u)
+      ) {
         bs = (a / lim) * w * 0.06;
         best = inf;
       }
@@ -62,14 +77,14 @@ export function createIdentifier(
     if (!best)
       for (const o of sc.growth.inst)
         if (
-          o.k < 5 &&
+          coralLabel(sc.site, o.k) &&
           Math.abs(o.p[0] - sc.cam.p[0]) < 6 &&
           Math.abs(o.p[2] - sc.cam.p[2]) < 6
         )
           chk(add(o.p, o.u, o.s * 0.4), o.s * 0.35, o);
     const inf: Label | undefined = best
       ? isFixed(best)
-        ? FIXED[best.k]
+        ? coralLabel(sc.site, best.k)
         : [
             best.n,
             best.s,
@@ -85,7 +100,8 @@ export function createIdentifier(
     curT += dt;
     if (cur && curT > 0.5 && !seenLog.has(cur[0])) {
       seenLog.set(cur[0], 1);
-      setLog(seenLog, species + 5);
+      const shapes = new Set(sc.site.corals?.map((c) => c.kind)).size;
+      setLog(seenLog, species + shapes);
     }
   };
   return { update, seen: seenLog };

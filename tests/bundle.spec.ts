@@ -1,9 +1,9 @@
 // The page is given its own bundle (a site's species list and their entries), as a host page would.
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { families } from "../src/species/schema";
-import { entryJson } from "./entries";
+import { entryJson, root } from "./entries";
 import { busy, capturesDir, guard, openDive, target } from "./helpers";
 
 const base = target.split("?")[0];
@@ -23,8 +23,16 @@ const broken = () => {
   return e;
 };
 
+/** The minimal site with a species list of its own. */
+const siteWith = (species: object[]): object => ({
+  ...(JSON.parse(
+    readFileSync(join(root, "sites/minimal.json"), "utf8"),
+  ) as object),
+  species,
+});
+
 const bundle = () => ({
-  species: [
+  site: siteWith([
     { id: "ocellaris-anemonefish", records: 14, abundance: 0.5 },
     { id: "tomato-anemonefish", records: 3 },
     {
@@ -45,8 +53,7 @@ const bundle = () => ({
     { id: "broken-marlin" },
     // A school with no station of its own at this site.
     { id: "bigeye-trevally", abundance: 0.1 },
-    { id: "black-marlin" },
-  ],
+  ]),
   entries: [
     entryJson("ocellaris-anemonefish"),
     entryJson("black-marlin"),
@@ -137,7 +144,6 @@ test("species that cannot be shown give a clear message and the dive runs", asyn
     '"broken-marlin": its species entry is invalid',
   );
   await expect(notice).not.toContainText('"broken-marlin": there is no');
-  await expect(notice).toContainText('"black-marlin" is listed twice');
   const names = await page.evaluate(() => window.__zoo.map((f) => f.name));
   expect(names).toEqual([
     "Ocellaris Anemonefish",
@@ -154,17 +160,19 @@ test("every family can stand in for a species with no entry", async ({
 }) => {
   const g = guard(page);
   const names = Object.keys(families);
-  await page.addInitScript((ids) => {
-    window.__bundle = {
-      species: ids.map((id) => ({
+  await page.addInitScript(
+    (site) => {
+      window.__bundle = { site, entries: [] };
+    },
+    siteWith(
+      names.map((id) => ({
         id,
         family: id,
         name: `Some ${id}`,
         scientificName: id,
       })),
-      entries: [],
-    };
-  }, names);
+    ),
+  );
   await openDive(page, `${base}?fish=all`);
   await busy(page, 1000);
   expect(await shown(page)).toHaveLength(names.length);
@@ -184,6 +192,76 @@ test("every family can stand in for a species with no entry", async ({
     });
   }
   expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("a school with no station gathers in open water above the sand", async ({
+  page,
+}) => {
+  await open(page, "marlin");
+  const { at, sand } = await page.evaluate(() => ({
+    at: window.__t.sch[0].at,
+    sand: window.__site.terrain.sand.depth,
+  }));
+  expect(at[1]).toBeLessThan(-3);
+  expect(at[1]).toBeGreaterThan(-sand + 3);
+});
+
+test("a site too deep for anemones has no anemonefish, and still dives", async ({
+  page,
+}) => {
+  const g = guard(page);
+  const site = {
+    ...siteWith([
+      { id: "ocellaris-anemonefish" },
+      { id: "blackspotted-puffer" },
+    ]),
+    terrain: {
+      sand: { depth: 34 },
+      pieces: [
+        {
+          type: "pinnacle",
+          position: { x: 0, z: 0 },
+          crest: { depth: 30 },
+          radius: { top: 4, base: 12 },
+        },
+      ],
+    },
+  };
+  const entries = [
+    entryJson("ocellaris-anemonefish"),
+    entryJson("blackspotted-puffer"),
+  ];
+  await page.addInitScript(
+    (b) => {
+      window.__bundle = b;
+    },
+    { site, entries },
+  );
+  await openDive(page, base);
+  await busy(page, 500);
+  const living = await page.evaluate(() => [
+    ...new Set(window.__t.indiv.map((f) => f.n)),
+  ]);
+  expect(living).toEqual(["Blackspotted Puffer"]);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("names from a site file are shown as text, never as HTML", async ({
+  page,
+}) => {
+  const name = '<img src="x" onerror="window.__hacked = 1">';
+  await page.addInitScript(
+    (site) => {
+      window.__bundle = { site, entries: [] };
+    },
+    siteWith([{ id: "odd", family: "grouper", name, scientificName: name }]),
+  );
+  await openDive(page, `${base}?fish=odd`);
+  await busy(page, 1500);
+  await expect(page.locator("#label b")).toHaveText(name);
+  await expect(page.locator("#log")).toContainText(name);
+  await expect(page.locator("#ui img")).toHaveCount(0);
+  expect(await page.evaluate(() => "__hacked" in window)).toBe(false);
 });
 
 test("the demo's own bundle has the prototype's 22 species and records", async ({

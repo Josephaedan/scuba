@@ -1,11 +1,10 @@
 // The species roster of one dive: built from the bundle, in the order the site lists them.
 import { FAMILY_CLASSES } from "./families";
 import type { Fish } from "./base";
-import type { Life, SchoolEntry, SchoolLife } from "./types";
+import type { Life, Path, SchoolEntry, SchoolLife } from "./types";
 import { genericLook, speciesEntry } from "../species/schema";
 import type { FamilyName, SpeciesEntry, Traits } from "../species/schema";
-import { siteSpecies } from "../species/bundle";
-import type { Axis, DiveBundle, SiteSpecies, Station } from "../species/bundle";
+import type { Site, SiteSpecies, Station } from "../config/parse";
 
 const looks = import.meta.glob("./looks/*.json", {
   eager: true,
@@ -46,40 +45,56 @@ function readEntries(entries: unknown[], problems: string[]) {
   return { byId, invalid };
 }
 
-const centre = ([x, y, z]: NonNullable<Station["school"]>) => {
-  const at = (a: Axis, t: number) =>
-    typeof a === "number" ? a : a[0] + a[1] * Math[a[2]](t * a[3]);
-  return (t: number) => [at(x, t), at(y, t), at(z, t)];
+type Centre = NonNullable<Station["school"]>;
+
+/** Where a school's centre is at time t. */
+const centre = ({ x, depth, z }: Centre) => {
+  const at = (a: Centre["x"], t: number) =>
+    typeof a === "number" ? a : a.middle + a.swing * Math[a.wave](t * a.rate);
+  return (t: number) => [at(x, t), -at(depth, t), at(z, t)];
 };
 
+const loopPath = (l: NonNullable<Station["loop"]>): Path => ({
+  c: [l.x, -l.depth, l.z],
+  r: [l.radius.x, l.radius.z],
+  rise: l.rise,
+});
+
+/** The most animals one species can have, however abundant. Every fish in a school looks at every other. */
+const MOST = 5000;
+
 /** A station for a species the site gives none: spread around the middle of the site, the same on every visit. */
-function anyStation(i: number): Required<Station> {
+function anyStation(i: number, sand: number) {
   const a = i * 2.4,
     x = 14 * Math.cos(a),
-    z = 14 * Math.sin(a);
+    z = 14 * Math.sin(a),
+    depth = Math.min(14, sand * 0.6);
   return {
-    school: [[x, 4, "sin", 0.04], -14, [z, 4, "cos", 0.04]],
-    path: { c: [x, -14, z], r: [14, 9], rise: 1 },
-  };
+    school: {
+      x: { middle: x, swing: 4, wave: "sin", rate: 0.04 },
+      depth,
+      z: { middle: z, swing: 4, wave: "cos", rate: 0.04 },
+    },
+    loop: { x, depth, z, radius: { x: 14, z: 9 }, rise: 1 },
+  } satisfies Station;
 }
 
 /** Where and how the animals of one species live at this site. */
 function life(
   t: Traits<FamilyName>,
-  abundance: number,
-  station: Station,
-  i: number,
+  { abundance = 1, station }: SiteSpecies,
+  spare: ReturnType<typeof anyStation>,
 ): Life {
   const { size, habitat, behaviour } = t;
   const scaled = (n: number) =>
-    n && abundance ? Math.max(1, Math.round(n * abundance)) : 0;
+    n && abundance ? Math.min(MOST, Math.max(1, Math.round(n * abundance))) : 0;
   const n = scaled(behaviour.count);
   if (behaviour.movement === "school")
     return {
       size,
       school: {
         k: n,
-        a: centre(station.school ?? anyStation(i).school),
+        a: centre(station?.school ?? spare.school),
         h: behaviour.spread,
         v: behaviour.speed,
         b: behaviour.steering,
@@ -95,7 +110,7 @@ function life(
       size,
       v,
       b: "cruise",
-      path: station.path ?? anyStation(i).path,
+      path: loopPath(station?.loop ?? spare.loop),
     };
   return { n, size, v, b: behaviour.movement === "roam" ? "roam" : "near" };
 }
@@ -128,23 +143,12 @@ function identity(
   };
 }
 
-export function buildZoo(bundle: DiveBundle): Zoo {
+/** The site is already checked, so only what its species list cannot know is reported here. */
+export function buildZoo(site: Site, entries: unknown[]): Zoo {
   const problems: string[] = [],
     fish: Fish[] = [],
-    { byId, invalid } = readEntries(bundle.entries, problems);
-  for (const raw of bundle.species) {
-    const r = siteSpecies.safeParse(raw);
-    if (!r.success) {
-      problems.push(
-        `Species "${raw.id}" in the site list is invalid. ${explain(r.error.issues)}`,
-      );
-      continue;
-    }
-    const item = r.data;
-    if (fish.some((f) => f.key === item.id)) {
-      problems.push(`"${item.id}" is listed twice; the second is ignored.`);
-      continue;
-    }
+    { byId, invalid } = readEntries(entries, problems);
+  for (const item of site.species ?? []) {
     const found = identity(item, byId.get(item.id), invalid.has(item.id));
     if (typeof found === "string") {
       problems.push(found);
@@ -158,12 +162,7 @@ export function buildZoo(bundle: DiveBundle): Zoo {
       id: i,
       key: item.id,
       seen: item.records ?? 0,
-      life: life(
-        traits,
-        item.abundance ?? 1,
-        bundle.stations?.[item.id] ?? {},
-        i,
-      ),
+      life: life(traits, item, anyStation(i, site.terrain.sand.depth)),
     });
     fish.push(F);
   }

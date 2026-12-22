@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Richelieu Rock dive</title>
+<title>Dive</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23d8352a'/%3E%3Cpath d='M0 0h5l11 12v4h-5L0 4z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#04222f;color:#e6f3f2;font:14px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
@@ -42,9 +43,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #f2b441;outline-offse
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="3D underwater view of Richelieu Rock"></canvas>
+<canvas id="c" aria-label="3D underwater view"></canvas>
 <div id="ui">
-<div class="hud" id="title"><h1>Richelieu Rock, Thailand</h1><p>Reconstruction from written descriptions. Not for dive planning.</p>
+<div class="hud" id="title"><h1></h1><p>Reconstruction from written descriptions. Not for dive planning.</p>
 <p id="keys">Click to dive (full screen) · W kick · S back-kick to stop · A / D pivot · Space add air, rise · Ctrl vent, sink · Mouse look · T torch · V view · hold R look around diver · M sound · H hide · Esc leaves</p></div>
 <div class="hud" id="computer"><div><span>Depth</span><b id="dep">–</b></div><div><span>Time</span><b id="tim">0:00</b></div><div><span>Water</span><b id="tmp">–</b></div><div><span>Heading</span><b id="hdg">–</b></div></div>
 <div class="hud" id="panel">
