@@ -1,51 +1,28 @@
-// Growth shapes: soft coral, sea fans, anemones, hard coral, turf and sun coral.
+// Growth shapes: anemones, hard coral, turf and sun coral.
 import type { Vec, Vec3 } from "../maths/types";
 import { mesh } from "./mesh";
 import { R } from "../maths/random";
 import { rr } from "../maths/util";
 import { add, cross, norm } from "../maths/vec";
 
-export function softCoral(br: number, tips: number, r: number, round?: number) {
-  const m = mesh();
-  m.tube([0, -0.12, 0], [0, 0.38, 0], 0.1, 0.07, 0, 0.25, 7);
-  for (let i = 0; i < br; i++) {
-    const a = i * 2.4 + rr(-0.3, 0.3),
-      y = 0.14 + 0.3 * (i / br),
-      e = [
-        Math.cos(a) * rr(0.22, 0.4) * (1.1 - (i / br) * 0.6),
-        y + rr(0.12, 0.34),
-        Math.sin(a) * rr(0.22, 0.4) * (1.1 - (i / br) * 0.6),
-      ];
-    m.tube([0, y, 0], e, 0.045, 0.022, 0.15, 0.5, 5);
-    for (let j = 0; j < tips; j++) {
-      const d = norm([rr(-1, 1), rr(-0.5, 1), rr(-1, 1)]);
-      m[round ? "ball" : "blob"](
-        add(e, d, rr(0.05, 0.14)),
-        r * rr(0.7, 1.3),
-        rr(0.75, 1),
-      );
-    }
-  }
-  return m;
+// The soft corals and sea fans are now built in softcoral.ts and seafan.ts, from their own random generator.
+// The prototype's builders for them drew from the reef's ordered stream, so the same draws are still made here;
+// without them, everything built and placed afterwards would move.
+function skipSoftCoral(branches: number, tips: number): void {
+  for (let i = 0; i < branches * (4 + 6 * tips); i++) R();
 }
-export function fan() {
-  const m = mesh();
-  const go = (p: Vec, a: number, l: number, w: number, d: number) => {
-    const e = [
-      p[0] + Math.sin(a) * l,
-      p[1] + Math.cos(a) * l,
-      p[2] + rr(-0.015, 0.015),
-    ];
-    m.tube(p, e, w, w * 0.75, d > 4 ? 0.3 : 0.9, d > 3 ? 0.5 : 1, 3);
-    if (d > 0) {
-      go(e, a + rr(0.18, 0.5), l * rr(0.74, 0.92), w * 0.72, d - 1);
-      go(e, a - rr(0.18, 0.5), l * rr(0.74, 0.92), w * 0.72, d - 1);
-      if (d < 4 && R() < 0.35)
-        go(e, a + rr(-0.1, 0.1), l * 0.7, w * 0.6, d - 1);
-    }
-  };
-  go([0, -0.08, 0], 0, 0.2, 0.024, 6);
-  return m;
+function skipFan(d = 6): void {
+  R(); // the end point's depth jitter
+  if (d === 0) return;
+  for (let child = 0; child < 2; child++) {
+    R(); // angle
+    R(); // length
+    skipFan(d - 1);
+  }
+  if (d < 4 && R() < 0.35) {
+    R(); // angle
+    skipFan(d - 1);
+  }
 }
 export function anemone() {
   const m = mesh();
@@ -171,16 +148,12 @@ export function sunCoral() {
 }
 
 /**
- * The six shape families, built in this order. The order matters: several draw from the random stream.
- * Each entry is a list of variants for one kind.
+ * The six growth kinds, built in this order. The order matters: several draw from the random stream.
+ * Each entry is a list of variants for one kind. Kinds 0 and 1 are empty: growth/render draws them.
  */
 export function growthKinds() {
-  return [
-    [softCoral(17, 13, 0.031, 1), softCoral(10, 4, 0.07)],
-    [fan()],
-    [anemone()],
-    [hard()],
-    [sunCoral()],
-    [turf()],
-  ];
+  skipSoftCoral(17, 13);
+  skipSoftCoral(10, 4);
+  skipFan();
+  return [[], [], [anemone()], [hard()], [sunCoral()], [turf()]];
 }

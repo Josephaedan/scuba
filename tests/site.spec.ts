@@ -154,6 +154,30 @@ test("an edited configuration changes the reef", async ({ page }) => {
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
+test("soft corals and sea fans grow only where the site lists them", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(page, `${base}?site=minimal`);
+  expect(built(g.logs)).toMatch(/corals \(0,0,[1-9]/);
+  g.logs.length = 0;
+  const soft = edited("soft.html", [
+    /name: "Minimal reef",/,
+    'name: "Minimal reef", corals: [{ id: "dendronephthya", kind: "soft-coral", name: "Pink Broccoli", scientificName: "Dendronephthya sp.", records: 3, source: "test" }],',
+  ]);
+  await openDive(page, `${soft}?site=minimal`);
+  expect(built(g.logs)).toMatch(/corals \([1-9]\d*,0,[1-9]/);
+  // Its label and count come from that list, not from the species data.
+  await openDive(page, `${soft}?site=minimal&coral=broccoli`);
+  await busy(page, 1500);
+  await expect(page.locator("#label b")).toHaveText("Pink Broccoli");
+  await expect(page.locator("#label small")).toHaveText(
+    "3 iNaturalist records here",
+  );
+  await expect(page.locator("#log b")).toHaveText("1 of 1 species found");
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
 test("species labels and the log count use the site's own lists", async ({
   page,
 }) => {
