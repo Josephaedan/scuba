@@ -137,9 +137,7 @@ test("an unsupported version is explained on the page", async ({ page }) => {
   );
 });
 
-test("an edited configuration changes the reef", async ({
-  page,
-}) => {
+test("an edited configuration changes the reef", async ({ page }) => {
   const g = guard(page);
   await openDive(page, `${base}?site=minimal`);
   const before = built(g.logs);
