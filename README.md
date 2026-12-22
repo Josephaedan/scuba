@@ -59,6 +59,50 @@ What is drawn today:
 
 The species list does not yet choose which fish appear. Every site gets the same fish, placed for its terrain, except that a site with no anemones gets no anemonefish. The school and patrol positions of some fish are still the ones chosen for Richelieu Rock.
 
+## Putting a dive on a page
+
+The dive is a TypeScript module with no framework: [`src/app/dive.ts`](src/app/dive.ts). Import it from the source with [Vite](https://vite.dev), which also bundles the module's stylesheet. No package is published.
+
+Give it an element with a size. It fills that element, and keeps its own styles and ids to itself. Give it a site configuration (see [Sites](#sites)) as a plain object.
+
+<!-- example -->
+
+```js
+// import { createDive } from "./src/app/dive";
+// siteJson is a parsed site file, such as sites/richelieu-rock.json.
+const dive = createDive(document.querySelector("#reef"), { month: 3 });
+dive.on("species", ({ name }) => console.log(`Saw ${name}`));
+dive.on("depth", ({ depth }) => console.log(`Depth ${depth} m`));
+dive.on("ended", ({ reason }) => console.log(`Dive ended: ${reason}`));
+if (await dive.load(siteJson)) dive.start();
+```
+
+Call `dive.close()` when you take the dive off the page.
+
+| Call | What it does |
+| --- | --- |
+| `createDive(element, options)` | Makes a dive. Nothing is drawn until `load`. |
+| `load(config)` | Checks the configuration and builds it, replacing any site loaded before. Resolves to the checked site, or to `null` if a later `load` or `close` took over. Rejects with a `DiveError`. |
+| `start()` | Starts the dive. |
+| `setMonth(1 to 12)`, `month` | The month for sea temperature and sightings. Kept across loads. |
+| `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. Reported, but it does not change the picture yet. |
+| `on(type, listener)` | Listens. Returns a function that stops listening. |
+| `close()` | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again. |
+
+Options: `display` (`"shown"`, `"hidden"` until H is pressed, or `"off"`), `month`, `timeSlot`, `view` (`"first"` or `"third"`), `visibility` in metres, `torch`, and, for demos and tests, `camera`, `fish` and `time`.
+
+| Event | Sent |
+| --- | --- |
+| `species` `{ name, scientificName }` | Once for each species or coral, when the diver first identifies it. |
+| `depth` `{ depth }` | When the depth changes by 0.1 m, at most twice a second. |
+| `timeSlot` `{ timeSlot }` | When the slot changes. |
+| `ended` `{ reason }` | A loaded dive is over: `"closed"`, `"replaced"` or `"device-lost"`. |
+| `error` `{ error }` | A failure after `load` succeeded: a lost graphics device. |
+
+A `DiveError` has a `code`: `"no-webgpu"`, `"invalid-site"` (the message names the field), `"device-lost"`, `"closed"` or `"failed"`. The diver also sees a message in the element.
+
+A page can hold several dives. The keys drive the one started or clicked last. Keys typed into the page's own text fields are left alone.
+
 ## Publishing
 
 Every merge to `main` is published to <https://josephaedan.github.io/scuba/> by GitHub Actions. Each pull request is typechecked and built first. The browser tests need a real graphics card, so run `npm test` locally before merging.
@@ -69,8 +113,8 @@ A frame step can no longer be negative. In the prototype, the first frame after 
 
 ## Map of `src/`
 
-- `main.ts`: the entry point. It shows a message if the demo cannot start.
-- `app/`: the start-up (`run.ts`), the frame loop (`frame.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
+- `main.ts`: the demo page. It uses only the public interface.
+- `app/`: the public interface (`dive.ts`), the start-up (`run.ts`), the frame loop (`frame.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
 - `config/`: the site format (`schema.ts`), loading and defaults (`parse.ts`) and the bundled sites (`sites.ts`).
 - `terrain/`: the distance field of the rock and the surface mesh built from it.
 - `fish/`: the `Fish` base class (`base.ts`) and its types (`types.ts`). The species are in `predators.ts`, `reef.ts` and `slow.ts`. `zoo.ts` lists them. `mesh.ts` builds each fish. `painter.ts` paints the skins.
@@ -81,7 +125,7 @@ A frame step can no longer be negative. In the prototype, the first frame after 
 - `shaders/`: the WGSL shader text.
 - `render/`: WebGPU setup, pipelines, render targets and bind groups.
 - `input/`: keys, mouse, pointer lock and full screen.
-- `ui/`: the on-screen panel and the species log.
+- `ui/`: the dive's own part of the page (`stage.ts`, `dive.css`), the on-screen panel and the species log.
 - `maths/`: random numbers, noise, vectors and colour.
 
 Tests are in `tests/`. The equivalence and frame rate checks are in `scripts/`.

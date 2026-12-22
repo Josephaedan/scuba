@@ -1,7 +1,9 @@
 // Value noise on a 4096-entry table filled from the random stream.
-import { R } from "./random";
+import { mark, R } from "./random";
 
 export const PT = new Float32Array(4096).map(R);
+/** Puts the random stream back to just after the table was filled, which is where every reef starts. */
+export const rewindToReefStart = mark();
 export const h3 = (x: number, y: number, z: number): number =>
   PT[
     (Math.imul(x, 374761) ^ Math.imul(y, 668265) ^ Math.imul(z, 127413)) & 4095

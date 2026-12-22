@@ -1,0 +1,242 @@
+/* The dive's own styles. They live in its shadow tree, so nothing here reaches the host page. */
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+* {
+  box-sizing: border-box;
+}
+.box {
+  all: initial;
+  box-sizing: border-box;
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  background: #04222f;
+  color: #e6f3f2;
+  font:
+    14px/1.45 "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.hud {
+  position: absolute;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #00141dcc;
+}
+#title {
+  left: 20px;
+  top: 16px;
+  max-width: 330px;
+}
+h1 {
+  font-size: 20px;
+  line-height: 1.2;
+  margin: 0 0 2px;
+  font-weight: 600;
+}
+#title p {
+  margin: 0;
+  color: #b9d6d6;
+}
+#computer {
+  left: 20px;
+  bottom: 20px;
+  display: flex;
+  gap: 22px;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+#computer div span {
+  display: block;
+  color: #a9cccd;
+  font-size: 12px;
+}
+#computer div b {
+  font-weight: 600;
+  font-size: 20px;
+}
+#computer div:first-child b {
+  font-size: 42px;
+  line-height: 1;
+}
+#panel {
+  right: 20px;
+  bottom: 20px;
+  width: 270px;
+  pointer-events: auto;
+  background: #062b3ad9;
+  border-radius: 8px;
+  padding: 14px;
+  text-shadow: none;
+}
+#panel label {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+#panel label:first-child {
+  margin-top: 0;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: #f2b441;
+  margin: 4px 0 0;
+}
+#bars {
+  display: flex;
+  height: 42px;
+  gap: 3px;
+  align-items: flex-end;
+  margin-top: 6px;
+}
+#bars button {
+  flex: 1;
+  height: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  cursor: pointer;
+  color: #a9cccd;
+  font: 10px/1.3 inherit;
+}
+#bars i {
+  display: block;
+  background: #5b97a0;
+  min-height: 1px;
+}
+#bars button[aria-pressed="true"] i {
+  background: #f2b441;
+}
+#bars button[aria-pressed="true"] {
+  color: #fff;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #f2b441;
+  outline-offset: 2px;
+}
+#note {
+  font-size: 12px;
+  color: #b9d6d6;
+  margin: 6px 0 0;
+  min-height: 34px;
+}
+#sw {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  align-items: center;
+  margin-top: 12px;
+}
+#sw button {
+  font: inherit;
+  color: #fff;
+  background: #12495a;
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+#sw button:hover {
+  background: #1a5d72;
+}
+#dot {
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 50%;
+  background: #ffffffb0;
+}
+#label {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, 92px);
+  text-align: center;
+  white-space: nowrap;
+  background: #062b3ad9;
+  border-radius: 6px;
+  padding: 8px 12px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+#label b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+#label em {
+  color: #cfe5e4;
+}
+#label small {
+  display: block;
+  color: #f6c96f;
+  font-size: 12px;
+}
+#log {
+  right: 20px;
+  top: 16px;
+  text-align: right;
+  font-size: 13px;
+  color: #cfe5e4;
+  max-height: 45cqh;
+  overflow: hidden;
+}
+#log b {
+  color: #fff;
+}
+#msg {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: #04222f;
+  padding: 24px;
+  font-size: 16px;
+  transition: opacity 0.6s;
+}
+#keys {
+  color: #b9d6d6;
+  margin-top: 8px !important;
+  font-size: 12px;
+}
+.off {
+  display: none !important;
+}
+@container (max-width:700px) {
+  #log {
+    display: none;
+  }
+  #panel {
+    width: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+  #computer {
+    bottom: 225px;
+    left: 14px;
+    gap: 14px;
+  }
+  #keys {
+    display: none;
+  }
+}

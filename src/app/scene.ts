@@ -1,6 +1,7 @@
 // The shared state of a running dive. Each module gets the parts it needs from here, rather than sharing globals.
 import type { Camera, Keys } from "../input/controls";
-import type { Settings } from "../ui/hud";
+import type { Display, Settings } from "../ui/hud";
+import type { Stage } from "../ui/stage";
 import type { Population } from "../wildlife/population";
 import type { Pipelines } from "../render/pipelines";
 import type { Targets } from "../render/targets";
@@ -45,6 +46,9 @@ export interface Binds {
 
 export interface Scene {
   site: Site;
+  stage: Stage;
+  /** The built-in display, or null when the host turned it off. */
+  hud: Display | null;
   dev: GPUDevice;
   ctx: GPUCanvasContext;
   cam: Camera;

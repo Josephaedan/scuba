@@ -1,5 +1,62 @@
-// Demo entry: starts the dive chosen by ?site=. Start-up and device failures appear on the page.
-import { run } from "./app/run";
-import { fail } from "./ui/hud";
+// The demo page: dives the bundled site chosen by ?site=, using only the public interface.
+import { createDive, DiveError, type DiveOptions } from "./app/dive";
+import { DEFAULT_SITE, siteConfig } from "./config/sites";
 
-run().catch((e: Error) => fail("Could not start: " + e.message));
+declare global {
+  interface Window {
+    /** For the tests: the demo's dive, and the way to make more. */
+    __demo?: {
+      dive?: ReturnType<typeof createDive>;
+      createDive: typeof createDive;
+    };
+  }
+}
+
+const q = new URLSearchParams(location.search);
+const element = document.getElementById("dive") as HTMLElement;
+
+/** The URL options, as dive options. */
+function options(): DiveOptions {
+  const month = +(q.get("month") || 2);
+  const cam = (q.get("cam") || "").split(",").map(Number);
+  return {
+    display: q.get("hud") === "0" ? "hidden" : "shown",
+    month: Number.isInteger(month) && month >= 1 && month <= 12 ? month : 2,
+    view: q.get("view") === "first" ? "first" : "third",
+    visibility: +(q.get("vis") || 22),
+    torch: q.get("torch") !== "0",
+    camera:
+      cam.length > 4
+        ? { x: cam[0], y: cam[1], z: cam[2], yaw: cam[3], pitch: cam[4] }
+        : undefined,
+    fish: q.get("fish") || "",
+    time: +(q.get("t") || 0),
+  };
+}
+
+async function demo(): Promise<void> {
+  window.__demo = { createDive };
+  let config: unknown;
+  try {
+    config = siteConfig(q.get("site") || DEFAULT_SITE);
+  } catch (e) {
+    const text = "Could not start: " + (e as Error).message;
+    const message = document.createElement("p");
+    message.id = "msg";
+    message.textContent = text;
+    element.replaceChildren(message);
+    console.error(text);
+    return;
+  }
+  const dive = createDive(element, options());
+  window.__demo.dive = dive;
+  const site = await dive.load(config);
+  if (!site) return;
+  document.title = `${site.name} dive`;
+  dive.start();
+}
+
+demo().catch((e: unknown) => {
+  // A DiveError is already on the page.
+  if (!(e instanceof DiveError)) console.error(e);
+});

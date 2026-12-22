@@ -94,6 +94,10 @@ export function setupSchools(
       bg(dev, pK, B(gu), B(bufs[i]), B(hi), B(lo), B(ar)),
     );
     const rg = [0, 1].map((i) => [fb(bufs[i], hi), fb(bufs[i], lo)]);
-    return Object.assign(s, { at: a, bufs, u, cg, hi, lo, ar, a0, kg, rg });
+    // A copy: the roster is shared by every dive on the page.
+    return Object.assign(
+      { ...s },
+      { at: a, bufs, u, cg, hi, lo, ar, a0, kg, rg },
+    );
   });
 }

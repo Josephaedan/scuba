@@ -1,0 +1,367 @@
+// The public interface: put a dive in an element, load a site, start it, listen to it and close it.
+// Nothing here depends on a web framework.
+import { parseSite, SiteError, type Site } from "../config/parse";
+import { bindControls } from "../input/controls";
+import { openGpu, type Gpu } from "../render/gpu";
+import { trackResources } from "../render/resources";
+import { createStage, type Stage } from "../ui/stage";
+import { createFrame } from "./frame";
+import { claimHooks, dropHooks } from "./hooks";
+import { buildScene, type BuildOptions } from "./run";
+import type { Scene } from "./scene";
+
+export type { Site };
+
+export type TimeSlot = "earlyMorning" | "afternoon" | "night";
+
+export interface DiveOptions {
+  /** The built-in display. "hidden" starts hidden and H shows it; "off" never builds it. Default "shown". */
+  display?: BuildOptions["display"];
+  /** 1 (January) to 12. Default 2. */
+  month?: number;
+  /** Default "afternoon". */
+  timeSlot?: TimeSlot;
+  /** Default "third". */
+  view?: "first" | "third";
+  /** How far the view reaches, in metres. Default 22. */
+  visibility?: number;
+  /** Default true. */
+  torch?: boolean;
+  /** A starting camera in place of the site's start point. */
+  camera?: BuildOptions["camera"];
+  /** One species to show alone, or "all". Part of a name works. */
+  fish?: string;
+  /** Where the simulation clock starts, in seconds. Default 0. */
+  time?: number;
+}
+
+export type DiveErrorCode =
+  /** The browser cannot run WebGPU. */
+  | "no-webgpu"
+  /** The configuration is wrong. The message names the field. */
+  | "invalid-site"
+  /** The graphics device was lost. Load again to continue. */
+  | "device-lost"
+  /** load() was called after close(). */
+  | "closed"
+  /** Anything else that stopped the dive. */
+  | "failed";
+
+export class DiveError extends Error {
+  override name = "DiveError";
+  constructor(
+    readonly code: DiveErrorCode,
+    message: string,
+    options?: ErrorOptions,
+  ) {
+    super(message, options);
+  }
+}
+
+export interface DiveEvents {
+  /** A species identified for the first time in this dive. */
+  species: { name: string; scientificName: string };
+  /** Metres below the surface, to 0.1. Sent when it changes, at most twice a second. */
+  depth: { depth: number };
+  timeSlot: { timeSlot: TimeSlot };
+  /** The loaded dive is over. "replaced" means load() was called again. */
+  ended: { reason: "closed" | "replaced" | "device-lost" };
+  /** A failure after load() had succeeded. Failures during load() reject it instead. */
+  error: { error: DiveError };
+}
+
+export interface Dive {
+  /**
+   * Checks a site configuration and builds it, in place of any site loaded before.
+   * Resolves to the site with its defaults filled in, or to null if a later load() or close() took over.
+   * Rejects with a DiveError, after showing the reason in the element.
+   */
+  load(config: unknown): Promise<Site | null>;
+  /** Starts the dive that load() built. */
+  start(): void;
+  /** 1 (January) to 12. */
+  setMonth(month: number): void;
+  setTimeSlot(timeSlot: TimeSlot): void;
+  readonly month: number;
+  readonly timeSlot: TimeSlot;
+  /** Listens for one kind of event. Returns a function that stops listening. */
+  on<K extends keyof DiveEvents>(
+    type: K,
+    listener: (event: DiveEvents[K]) => void,
+  ): () => void;
+  /** Ends the dive and releases everything it holds. It cannot be used again. Safe to call twice. */
+  close(): void;
+}
+
+const DEPTH_INTERVAL_MS = 500;
+const NO_WEBGPU =
+  "This dive needs WebGPU. Open it in a current version of Chrome or Edge.";
+const LOST = "The graphics device was lost. Reload to continue.";
+
+function checkMonth(month: number): number {
+  if (!Number.isInteger(month) || month < 1 || month > 12)
+    throw new RangeError(`month must be 1 to 12, not ${month}`);
+  return month;
+}
+
+/** One load of one site, and everything it holds: its part of the page, listeners, device and frame loop. */
+class Session {
+  readonly stage: Stage;
+  scene: Scene | null = null;
+  released = false;
+  lost = false;
+  private readonly abort = new AbortController();
+  private raf = 0;
+  private running = false;
+  private freeGpu = () => {};
+
+  constructor(element: HTMLElement) {
+    this.stage = createStage(element);
+    this.stage.showMessage("Building the reef…");
+  }
+
+  /** Takes ownership of the device, so that release() can give back all its memory. */
+  own({ dev, ctx }: Gpu, onLost: () => void): void {
+    const destroyAll = trackResources(dev);
+    this.freeGpu = () => {
+      destroyAll();
+      ctx.unconfigure();
+      dev.destroy();
+    };
+    // Any loss that release() did not cause, whatever reason the browser gives.
+    dev.lost.then(() => {
+      if (this.released) return;
+      this.lost = true;
+      onLost();
+    });
+  }
+
+  start(afterFrame: (now: number, scene: Scene) => void): void {
+    const scene = this.scene;
+    if (!scene || this.running) return;
+    this.running = true;
+    bindControls({
+      cam: scene.cam,
+      K: scene.K,
+      tap: scene.tap,
+      ob: scene.ob,
+      settings: scene.settings,
+      input: scene.input,
+      clock: scene.clock,
+      stage: this.stage,
+      signal: this.abort.signal,
+      setView: (third) => {
+        if (scene.hud) scene.hud.setView(third);
+        else scene.settings.third = third;
+      },
+      toggleDisplay: () => scene.hud?.toggle(),
+    });
+    const frame = createFrame(scene);
+    const tick = (now: number): void => {
+      if (this.released) return;
+      frame(now);
+      // Asked for before the events, so that a listener that closes the dive cancels it.
+      this.raf = requestAnimationFrame(tick);
+      afterFrame(now, scene);
+    };
+    scene.clock.last = performance.now();
+    this.raf = requestAnimationFrame(tick);
+  }
+
+  /** Gives back everything but the part of the page, which may still show why the dive stopped. */
+  release(): void {
+    if (this.released) return;
+    this.released = true;
+    cancelAnimationFrame(this.raf);
+    this.abort.abort();
+    dropHooks(this);
+    this.scene = null;
+    this.freeGpu();
+    this.freeGpu = () => {};
+  }
+}
+
+/** Puts a dive in an element. The dive fills it, so the element needs a size. */
+export function createDive(
+  element: HTMLElement,
+  options: DiveOptions = {},
+): Dive {
+  let month = checkMonth(options.month ?? 2);
+  let timeSlot: TimeSlot = options.timeSlot ?? "afternoon";
+  let session: Session | null = null;
+  let closed = false;
+  let loads = 0;
+  const listeners: {
+    [K in keyof DiveEvents]: Set<(event: DiveEvents[K]) => void>;
+  } = {
+    species: new Set(),
+    depth: new Set(),
+    timeSlot: new Set(),
+    ended: new Set(),
+    error: new Set(),
+  };
+
+  function emit<K extends keyof DiveEvents>(
+    type: K,
+    event: DiveEvents[K],
+  ): void {
+    for (const listener of [...listeners[type]])
+      try {
+        listener(event);
+      } catch (e) {
+        reportError(e); // a fault in the host's listener must not stop the dive
+      }
+  }
+
+  /** Takes the current load off the page. */
+  function discard(reason: "closed" | "replaced"): void {
+    const old = session;
+    if (!old) return;
+    session = null;
+    const wasDiving = old.scene !== null;
+    old.release();
+    old.stage.remove();
+    if (wasDiving) emit("ended", { reason });
+  }
+
+  function lost(s: Session): void {
+    // A loss during loading is reported by load() itself.
+    if (!s.scene) return;
+    s.stage.showMessage(LOST);
+    console.error(LOST);
+    s.release();
+    emit("error", { error: new DiveError("device-lost", LOST) });
+    emit("ended", { reason: "device-lost" });
+  }
+
+  function toDiveError(e: unknown): DiveError {
+    if (e instanceof DiveError) return e;
+    const message = e instanceof Error ? e.message : String(e);
+    return new DiveError(
+      e instanceof SiteError ? "invalid-site" : "failed",
+      message,
+      { cause: e },
+    );
+  }
+
+  /** Sends the events a frame produced. */
+  function reporter(s: Session): (now: number, scene: Scene) => void {
+    let species = 0,
+      depthAt = -Infinity,
+      depth = NaN;
+    return (now, scene) => {
+      const found = [...scene.identify.seen.values()].slice(species);
+      species += found.length;
+      const d = Math.round(-scene.cam.p[1] * 10) / 10;
+      const due = now - depthAt >= DEPTH_INTERVAL_MS && d !== depth;
+      if (due) {
+        depth = d;
+        depthAt = now;
+      }
+      // A listener may close the dive, so check before each event.
+      for (const [name, scientificName] of found)
+        if (!s.released) emit("species", { name, scientificName });
+      if (due && !s.released) emit("depth", { depth: d });
+    };
+  }
+
+  return {
+    async load(config) {
+      if (closed) throw new DiveError("closed", "This dive has been closed.");
+      const mine = ++loads;
+      discard("replaced");
+      // A listener to "ended" may have loaded or closed in the meantime.
+      if (mine !== loads || closed) return null;
+      const s = new Session(element);
+      session = s;
+      const superseded = () => session !== s;
+      try {
+        if (!navigator.gpu) throw new DiveError("no-webgpu", NO_WEBGPU);
+        const site = parseSite(config);
+        const gpu = await openGpu(s.stage.canvas);
+        if (superseded()) {
+          gpu?.dev.destroy();
+          return null;
+        }
+        if (!gpu)
+          throw new DiveError(
+            "no-webgpu",
+            "No WebGPU graphics adapter is available in this browser.",
+          );
+        s.own(gpu, () => lost(s));
+        // Lets the message paint before the build blocks the page.
+        await new Promise((r) => setTimeout(r, 40));
+        if (superseded()) return null;
+        if (s.lost) throw new DiveError("device-lost", LOST);
+        claimHooks(s);
+        s.scene = buildScene({
+          site,
+          gpu,
+          stage: s.stage,
+          settings: {
+            torch: options.torch === false ? 0 : 1,
+            visR: options.visibility ?? 22,
+            month: month - 1,
+            third: options.view !== "first" && !options.fish,
+          },
+          display: options.display ?? "shown",
+          camera: options.camera,
+          fish: options.fish ?? "",
+          time: options.time ?? 0,
+          onMonth: (m) => (month = m + 1),
+        });
+        // A host that waits to start is told the reef is ready.
+        setTimeout(() => {
+          if (s.scene && s.scene.clock.last === 0)
+            s.stage.showMessage("Ready to dive.");
+        }, 100);
+        return site;
+      } catch (e) {
+        if (superseded()) return null;
+        const error = toDiveError(e);
+        s.release();
+        const text =
+          error.code === "no-webgpu" || error.code === "device-lost"
+            ? error.message
+            : "Could not start: " + error.message;
+        s.stage.showMessage(text);
+        console.error(text);
+        throw error;
+      }
+    },
+    start() {
+      if (!session?.scene) throw new Error("No site is loaded.");
+      session.start(reporter(session));
+    },
+    setMonth(m) {
+      month = checkMonth(m);
+      const scene = session?.scene;
+      if (!scene) return;
+      if (scene.hud) scene.hud.setMonth(month - 1);
+      else scene.settings.month = month - 1;
+    },
+    setTimeSlot(next) {
+      if (next === timeSlot || closed) return;
+      timeSlot = next;
+      emit("timeSlot", { timeSlot });
+    },
+    get month() {
+      return month;
+    },
+    get timeSlot() {
+      return timeSlot;
+    },
+    on(type, listener) {
+      listeners[type].add(listener);
+      return () => {
+        listeners[type].delete(listener);
+      };
+    },
+    close() {
+      if (closed) return;
+      closed = true;
+      discard("closed");
+      for (const set of Object.values(listeners)) set.clear();
+    },
+  };
+}

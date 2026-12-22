@@ -1,7 +1,5 @@
-// The site configurations bundled into the build, chosen by ?site=. Each file is named after its id.
+// The site configurations bundled into the demo, chosen by ?site=. Each file is named after its id.
 /// <reference types="vite/client" />
-import { parseSite, type Site } from "./parse";
-
 export const DEFAULT_SITE = "richelieu-rock";
 
 const files = import.meta.glob<unknown>("../../sites/*.json", {
@@ -15,11 +13,11 @@ const bundled = new Map(
   ]),
 );
 
-/** Loads one bundled site. A fault in another site's file does not stop this one. */
-export function loadSite(id: string): Site {
+/** The configuration of one bundled site, as written. The dive checks it when it loads. */
+export function siteConfig(id: string): unknown {
   if (!bundled.has(id))
     throw new Error(
       `Unknown site "${id}". Sites in this build: ${[...bundled.keys()].sort().join(", ")}.`,
     );
-  return parseSite(bundled.get(id));
+  return bundled.get(id);
 }

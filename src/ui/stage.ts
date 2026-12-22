@@ -1,0 +1,54 @@
+// The dive's own piece of the page: a shadow tree inside the host's element, holding the canvas and the
+// message. Its styles stay inside it, and the host page's styles stay out.
+import css from "./dive.css?inline";
+
+export interface Stage {
+  /** The element added to the host's element. It goes full screen with the dive. */
+  outer: HTMLElement;
+  root: ShadowRoot;
+  /** Holds everything drawn. */
+  box: HTMLElement;
+  canvas: HTMLCanvasElement;
+  /** Shows a message over the scene. */
+  showMessage(text: string): void;
+  /** Fades the message out. */
+  hideMessage(): void;
+  /** Takes the dive off the page. */
+  remove(): void;
+}
+
+export function createStage(element: HTMLElement): Stage {
+  // A name of its own, so that the host page's rules for div and the like do not reach it.
+  const outer = document.createElement("scuba-dive");
+  const root = outer.attachShadow({ mode: "open" });
+  const style = document.createElement("style");
+  style.textContent = css;
+  const box = document.createElement("div");
+  box.className = "box";
+  const canvas = document.createElement("canvas");
+  canvas.id = "c";
+  canvas.setAttribute("aria-label", "3D underwater view");
+  const message = document.createElement("div");
+  message.id = "msg";
+  message.className = "hud";
+  message.setAttribute("role", "status");
+  box.append(canvas, message);
+  root.append(style, box);
+  element.append(outer);
+  return {
+    outer,
+    root,
+    box,
+    canvas,
+    showMessage(text) {
+      message.style.opacity = "1";
+      message.classList.remove("off");
+      message.textContent = text;
+    },
+    hideMessage() {
+      message.style.opacity = "0";
+      setTimeout(() => message.classList.add("off"), 650);
+    },
+    remove: () => outer.remove(),
+  };
+}
