@@ -55,10 +55,11 @@ export const pair = (
 export const foil = (k: FoilFin["k"], o: Foil): FoilFin => ({ k, foil: o });
 
 export abstract class Fish {
-  // Set by each species subclass. Declared here only for the type checker: `declare` emits nothing.
-  declare name: string;
-  declare sci: string;
-  declare seen: number;
+  // Every species must set these three. Families such as Jack stay abstract, so they cannot be put in ZOO.
+  // `abstract` and `declare` fields emit nothing.
+  abstract name: string;
+  abstract sci: string;
+  abstract seen: number;
   declare id: number;
   declare puff?: number;
   declare web3?: number;

@@ -3,7 +3,7 @@ import { Fish, med, pair, tailfin } from "./base";
 import type { Curve, Life } from "./types";
 
 /* ---- slow and odd ---- */
-export class Pufferfish extends Fish {
+export abstract class Pufferfish extends Fish {
   puff = 1; // swells when a diver comes too close
   body = 0.81;
   blunt = 0.075;

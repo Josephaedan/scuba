@@ -75,6 +75,13 @@ test("builds the reef with the expected statistics, then swims with real key pre
     0.1,
   );
 
+  // Stop the diver, so a rise can only come from Space and not from the W kick still carrying them up.
+  await page.evaluate(() => {
+    window.__cam.v = [0, 0, 0];
+    window.__s.v = [0, 0, 0];
+    window.__s.pit = 0;
+  });
+
   // Space: add air and rise, so depth must fall. The HUD readout must follow.
   const d0 = (await readDive(page)).depth;
   await page.keyboard.down("Space");

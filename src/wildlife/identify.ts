@@ -56,7 +56,7 @@ export function createIdentifier(getScene: () => Scene): Identifier {
       }
     };
     for (const f of sc.pop.indiv) chk(f.p, f.z * 0.6, f);
-    for (const s of sc.schools) chk(s.at!, s.h * 0.6, s, 1.2);
+    for (const s of sc.schools) chk(s.at, s.h * 0.6, s, 1.2);
     if (!best)
       for (const o of sc.growth.inst)
         if (

@@ -3,7 +3,7 @@ import { Fish, foil, med, pair, tailfin } from "./base";
 import type { Curve, Life } from "./types";
 
 /* ---- open-water predators ---- */
-export class Jack extends Fish {
+export abstract class Jack extends Fish {
   body = 0.79;
   blunt = 0.05;
   scales = 95;
@@ -204,7 +204,7 @@ export class Barracuda extends Fish {
     },
   };
 }
-export class Billfish extends Fish {
+export abstract class Billfish extends Fish {
   body = 0.86;
   blunt = 0.004;
   e = 2.2;
@@ -298,7 +298,7 @@ export class BlackMarlin extends Billfish {
     path: { c: [2, -9, 30], r: [27, 15], rise: 4 },
   };
 }
-export class Shark extends Fish {
+export abstract class Shark extends Fish {
   body = 0.77;
   blunt = 0.055;
   e = 2.05;

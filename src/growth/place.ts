@@ -22,9 +22,16 @@ export interface Growth {
   row?: Float32Array;
 }
 
+/** A point on the reef: position, normal and the baked light there. */
+export interface SurfacePoint {
+  p: number[];
+  n: number[];
+  l: number[];
+}
+
 export interface Placement {
   inst: Growth[];
-  vtx: () => { p: number[]; n: number[]; l: number[] };
+  vtx: () => SurfacePoint;
 }
 
 /** A surface point at random on the reef. */

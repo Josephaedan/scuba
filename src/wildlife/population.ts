@@ -6,9 +6,9 @@ import { R } from "../maths/random";
 import { rr } from "../maths/util";
 import { floorY } from "../terrain/field";
 import { buf, ST, VB } from "../render/gpu";
-import type { Growth } from "../growth/place";
+import type { Growth, SurfacePoint } from "../growth/place";
 import type { Fish } from "../fish/base";
-import type { Path } from "../fish/types";
+import type { Behaviour, Path } from "../fish/types";
 
 /** One fish, or the one shown alone by ?fish=. Fields keep the prototype's names. */
 export interface Individual {
@@ -17,7 +17,8 @@ export interface Individual {
   s: string;
   o: number;
   z: number;
-  b: string;
+  /** How it behaves. "show" is the fish shown alone by ?fish=. */
+  b: Behaviour | "show";
   v: number;
   p: number[];
   h: number[];
@@ -71,7 +72,7 @@ export interface Population {
 /** Places every fish, then the species chosen by ?fish=. Draws from the random stream in this order. */
 export function populate(
   dev: GPUDevice,
-  vtx: () => { p: number[]; n: number[]; l: number[] },
+  vtx: () => SurfacePoint,
   inst: Growth[],
   fishParam: string,
 ): Population {
@@ -101,7 +102,7 @@ export function populate(
           h = a;
           d = [-Math.sin(an), 0, Math.cos(an)];
         } else {
-          let w: { p: number[]; n: number[]; l: number[] },
+          let w: SurfacePoint,
             t = 0;
           do {
             w = vtx();

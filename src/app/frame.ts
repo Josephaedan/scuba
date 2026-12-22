@@ -3,10 +3,9 @@ import { SITE } from "../site/recipe";
 import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
 import { clamp } from "../maths/util";
-import { add, cross, dot, len, norm, sub } from "../maths/vec";
+import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
 import { CELL, grad, O, smp, SUN } from "../terrain/field";
 import { wrap } from "../swim/swim";
-import { dirOf } from "../maths/vec";
 import { hideMessage, readouts } from "../ui/hud";
 import type { Scene } from "./scene";
 
@@ -42,8 +41,8 @@ export function createFrame(sc: Scene): (now: number) => void {
   let labT = 0;
 
   function frame(now: number): void {
-    const raw = now - clk.last,
-      dt = Math.max(0, Math.min(0.05, raw / 1000));
+    const raw = Math.max(0, now - clk.last), // the first frame can be stamped before the build finished
+      dt = Math.min(0.05, raw / 1000);
     clk.last = now;
     clk.t += dt;
     clk.start += dt;
@@ -235,7 +234,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     for (const s of schools) {
       s.at = s.a(t);
       dev.queue.writeBuffer(
-        s.u!,
+        s.u,
         0,
         new Float32Array([
           ...s.at,
@@ -250,14 +249,14 @@ export function createFrame(sc: Scene): (now: number) => void {
           CELL * 2,
         ]),
       );
-      cpz.setBindGroup(0, s.cg![sc.flip]);
+      cpz.setBindGroup(0, s.cg[sc.flip]);
       cpz.dispatchWorkgroups(Math.ceil(s.k / 64));
     }
     sc.flip = 1 - sc.flip;
     cpz.setPipeline(pK);
     for (const s of schools) {
-      dev.queue.writeBuffer(s.ar!, 0, s.a0!);
-      cpz.setBindGroup(0, s.kg![sc.flip]);
+      dev.queue.writeBuffer(s.ar, 0, s.a0);
+      cpz.setBindGroup(0, s.kg[sc.flip]);
       cpz.dispatchWorkgroups(Math.ceil(s.k / 64));
     }
     cpz.end();
@@ -320,9 +319,9 @@ export function createFrame(sc: Scene): (now: number) => void {
     }
     for (const s of schools)
       for (const k of [0, 1]) {
-        p.setBindGroup(0, s.rg![sc.flip][k]);
+        p.setBindGroup(0, s.rg[sc.flip][k]);
         p.setVertexBuffer(0, FB[s.fish.id][k].b);
-        p.drawIndirect(s.ar!, k * 16);
+        p.drawIndirect(s.ar, k * 16);
       }
     p.setPipeline(pS);
     p.setBindGroup(0, bind.bS);

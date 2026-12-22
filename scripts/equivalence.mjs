@@ -1,13 +1,13 @@
 // Equivalence check: the prototype (richelieu-rock.html) against the build. Not part of `npm test`.
 //
-//   npm run equivalence -- [--original <file>] [--candidate <file>] [--out <dir>] [--skip-fps]
+//   npm run equivalence -- [--original <file>] [--candidate <file>] [--out <dir>]
 //
 // Deterministic runs: a synthetic clock replaces performance.now and requestAnimationFrame, so frames run only
 // when the script steps them. Each page is checked at two fixed moments: just after the reef is built (before any
 // frame), and after 180 frames. At both moments the script compares fish names, heights and positions, school
 // centres, and a hash of every buffer and texture upload made so far. Each target runs twice, so the first
 // comparison (original against original) is the noise floor. Screenshots of three views are compared pixel by pixel.
-// Frame rate is measured last, on the real clock, one page at a time at 2560x1440.
+// Frame rate is measured separately, by scripts/fps.mjs.
 // Exit code 1 if any exact check differs.
 import { chromium } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -27,7 +27,6 @@ const candidateFile = resolve(
   opt("--candidate", resolve(root, "dist/index.html")),
 );
 const outDir = resolve(opt("--out", resolve(root, "test-output/equivalence")));
-const skipFps = args.includes("--skip-fps");
 const pairsDir = resolve(outDir, "pairs");
 mkdirSync(pairsDir, { recursive: true });
 
@@ -335,39 +334,11 @@ for (const v of views) {
 }
 await cmp.close();
 
-// Frame rate at 2560x1440, real clock, one page at a time, 3 warm-up samples dropped.
-const fps = {};
-if (!skipFps) {
-  for (const t of [targets[0], targets[2]]) {
-    const context = await browser.newContext({
-      viewport: { width: 2560, height: 1440 },
-      deviceScaleFactor: 1,
-      reducedMotion: "no-preference",
-    });
-    const page = await context.newPage();
-    await page.goto(t.url);
-    await page.waitForFunction(() => window.__ready === 1, null, {
-      timeout: 90_000,
-    });
-    const samples = [];
-    for (let i = 0; i < 10; i++) {
-      await sleepInPage(page, 1000);
-      if (i >= 3) samples.push(await page.evaluate(() => window.__fps()));
-    }
-    await context.close();
-    samples.sort((x, y) => x - y);
-    fps[t.name] = {
-      median: samples[samples.length >> 1],
-      samples: samples.map((s) => +s.toFixed(1)),
-    };
-  }
-}
 await browser.close();
 
 const report = {
   checks: checks.map(({ name, ok, detail }) => ({ name, ok, detail })),
   pixels,
-  fps,
 };
 writeFileSync(resolve(outDir, "report.json"), JSON.stringify(report, null, 2));
 for (const k of checks)
@@ -380,10 +351,6 @@ for (const [name, p] of Object.entries(pixels))
   );
 for (const [name, p] of Object.entries(pixels))
   console.log(`images [${name}]: ${Object.values(p.files).join(" , ")}`);
-for (const [name, f] of Object.entries(fps))
-  console.log(
-    `fps 2560x1440 ${name}: median ${f.median.toFixed(1)}  samples ${f.samples.join(", ")}`,
-  );
 console.log(`report: ${resolve(outDir, "report.json")}`);
 const failed = checks.filter((k) => !k.ok).length;
 process.exitCode = failed ? 1 : 0;

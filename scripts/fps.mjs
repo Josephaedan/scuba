@@ -1,0 +1,62 @@
+// Frame rate at 2560x1440: the prototype against the build. Not part of `npm test`.
+//
+//   npm run fps
+//
+// Run it with nothing else using the GPU. The order is prototype, build, build, prototype, so that a machine
+// that is warming up or slowing down affects both alike.
+import { chromium } from "@playwright/test";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const url = (file) => pathToFileURL(resolve(root, file)).href;
+const original = { name: "original", url: url("richelieu-rock.html") };
+const candidate = { name: "candidate", url: url("dist/index.html") };
+
+const browser = await chromium.launch({
+  channel: "chrome",
+  headless: true,
+  args: ["--enable-unsafe-webgpu", "--force-high-performance-gpu"],
+});
+for (const t of [original, candidate, candidate, original]) {
+  const context = await browser.newContext({
+    viewport: { width: 2560, height: 1440 },
+    deviceScaleFactor: 1,
+  });
+  // The prototype's first frame can take a step of about -10 s, which throws its camera into open water, where
+  // there is little to draw. Passing the current time to every frame keeps both pages on the same view.
+  await context.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (f) => raf(() => f(performance.now()));
+  });
+  const page = await context.newPage();
+  await page.goto(t.url);
+  await page.waitForFunction(() => window.__ready === 1, null, {
+    timeout: 90_000,
+  });
+  // Counts frames for 4.5 s after a 1.5 s warm-up.
+  const r = await page.evaluate(
+    () =>
+      new Promise((done) => {
+        const start = performance.now(),
+          times = [];
+        const tick = () => {
+          const now = performance.now();
+          if (now - start > 1500) times.push(now);
+          if (now - start < 6000) requestAnimationFrame(tick);
+          else
+            done({
+              fps: (1000 * (times.length - 1)) / (times.at(-1) - times[0]),
+              width: document.querySelector("canvas").width,
+              at: window.__cam.p.map((x) => +x.toFixed(1)),
+            });
+        };
+        tick();
+      }),
+  );
+  console.log(
+    `${t.name.padEnd(9)} ${r.fps.toFixed(1)} fps, ${r.width} px wide, camera at ${r.at}`,
+  );
+  await context.close();
+}
+await browser.close();

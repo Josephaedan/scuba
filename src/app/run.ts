@@ -140,7 +140,7 @@ export async function run(): Promise<void> {
     g.gh = fb(g.b, g.hi);
     g.gl = fb(g.b, g.lo);
   }
-  setupSchools(dev, { gu, sdf, pB, pK, FB, fb });
+  const schools = setupSchools(dev, { gu, sdf, pB, pK, FB, fb });
 
   console.log(
     `diver ${(dvn / 3) | 0} tris; fish ${ZOO.length} species, ${FB.map((b) => b.map((x) => (x.n / 3) | 0).join("/")).join(" ")} tris`,
@@ -230,7 +230,7 @@ export async function run(): Promise<void> {
     dbn,
     buddies,
     bind: { bT, bC, bD, bX, bS, bN },
-    schools: SCHOOLS,
+    schools,
     gu,
     gd,
     targets,
@@ -247,12 +247,14 @@ export async function run(): Promise<void> {
   window.__cam = cam;
   window.__d = diver;
   window.__fps = () => 1000 / clock.ema;
-  window.__t = { indiv: pop.indiv, sch: SCHOOLS, smp };
+  window.__t = { indiv: pop.indiv, sch: schools, smp };
   window.__dive = () => ({
     depth: -cam.p[1],
     position: [...cam.p],
     speciesSeen: [...scene.identify.seen.keys()],
     fps: 1000 / clock.ema,
+    time: clock.t,
+    torch: settings.torch === 1,
   });
 
   clock.last = performance.now();

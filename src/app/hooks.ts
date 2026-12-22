@@ -1,19 +1,22 @@
 // Window hooks: the globals the test suite and the equivalence script read. They are declared once here,
-// so the modules that set them need no casts. Nothing in the game reads them.
+// so the modules that set them need no casts. The dive reads only __zoom.
 import type { Camera, Keys } from "../input/controls";
 import type { Individual, Show } from "../wildlife/population";
 import type { SwimState } from "../swim/swim";
 import type { DiverRig } from "../diver/pose";
 import type { Buddy } from "../diver/buddies";
 import type { Fish } from "../fish/base";
-import type { SchoolEntry } from "../fish/types";
+import type { School } from "../fish/types";
 
-/** What window.__dive() returns: depth below the surface (m), position, species seen so far, and frame rate. */
+/** What window.__dive() returns: depth below the surface (m), position, species seen so far, frame rate, clock and torch. */
 export interface DiveReadout {
   depth: number;
   position: number[];
   speciesSeen: string[];
   fps: number;
+  /** Simulation clock in seconds. Starts at ?t=. */
+  time: number;
+  torch: boolean;
 }
 
 declare global {
@@ -34,7 +37,7 @@ declare global {
     __dive: () => DiveReadout;
     __t: {
       indiv: Individual[];
-      sch: SchoolEntry[];
+      sch: School[];
       smp: (p: number[]) => number;
     };
   }

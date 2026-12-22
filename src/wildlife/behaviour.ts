@@ -1,7 +1,6 @@
 // Wildlife behaviour: each solitary fish picks targets, steers away from rock and the diver, and swims.
-import { rr } from "../maths/util";
+import { clamp, rr } from "../maths/util";
 import { add, dot, len, norm, sub } from "../maths/vec";
-import { clamp } from "../maths/util";
 import { grad, smp } from "../terrain/field";
 import type { Scene } from "../app/scene";
 

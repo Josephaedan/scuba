@@ -3,7 +3,7 @@ import { Fish, med, pair, tailfin } from "./base";
 import type { Curve, Life } from "./types";
 
 /* ---- reef fish ---- */
-export class Snapper extends Fish {
+export abstract class Snapper extends Fish {
   scales = 50;
   eye = { s: 0.13, y: 0.34, r: 0.022, iris: "#c9b48a", pupil: 0.55 };
   swim = { a0: 0.004, a1: 0.085, pow: 2.2, k: 5.2, flap: 0.15, rate: 1 };
@@ -228,7 +228,7 @@ export class Demoiselle extends Fish {
     },
   };
 }
-export class Clownfish extends Fish {
+export abstract class Clownfish extends Fish {
   body = 0.8;
   blunt = 0.085;
   scales = 58;
@@ -421,7 +421,7 @@ export class Batfish extends Fish {
   fin = `c=mix(vec3f(.26,.24,.19),vec3f(.030,.027,.022),ss_(.25,.85,b));m=.92;if(k==3u){c=vec3f(.45,.40,.22);m=.45;}if(k==4u){c=vec3f(.10,.08,.03);}if(k==2u){c=mix(vec3f(.42,.38,.24),vec3f(.03),ss_(.82,.92,b));m=.7;}`;
   life: Life = { n: 7, size: 0.48, v: 0.6, b: "roam" };
 }
-export class Angelfish extends Fish {
+export abstract class Angelfish extends Fish {
   body = 0.82;
   blunt = 0.05;
   scales = 74;

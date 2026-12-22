@@ -4,13 +4,13 @@ import type { Settings } from "../ui/hud";
 import type { Population } from "../wildlife/population";
 import type { Pipelines } from "../render/pipelines";
 import type { Targets } from "../render/targets";
-import type { Bucket, Growth } from "../growth/place";
+import type { Bucket, Growth, SurfacePoint } from "../growth/place";
 import type { Terrain } from "../terrain/mesh";
 import type { Buddy } from "../diver/buddies";
 import type { Identifier } from "../wildlife/identify";
 import type { SwimState } from "../swim/swim";
 import type { DiverRig } from "../diver/pose";
-import type { SchoolEntry } from "../fish/types";
+import type { School } from "../fish/types";
 
 /** Time for the frame loop: `t` is the simulation clock, `last` the previous frame's timestamp. */
 export interface Clock {
@@ -58,7 +58,7 @@ export interface Scene {
   pop: Population;
   growth: {
     inst: Growth[];
-    vtx: () => { p: number[]; n: number[]; l: number[] };
+    vtx: () => SurfacePoint;
     vis: Bucket[];
     VI: Bucket[];
   };
@@ -73,7 +73,7 @@ export interface Scene {
   dbn: GPUBuffer;
   buddies: Buddy[];
   bind: Binds;
-  schools: SchoolEntry[];
+  schools: School[];
   gu: GPUBuffer;
   gd: Float32Array;
   targets: Targets;

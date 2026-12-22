@@ -162,22 +162,26 @@ export interface SchoolLife {
 
 export type Life = ResidentLife | CruiseLife | SchoolLife;
 
-/** One entry in the schooling list. The GPU fields are filled in by setupSchools. */
+/** One entry in the schooling list: which species, and how its school moves. */
 export interface SchoolEntry extends SchoolSpec {
   fish: import("./base").Fish;
   n: string;
   s: string;
   o: number;
   z: number;
-  /** Where the school is now. Set each frame by the swimming code. */
-  at?: number[];
-  bufs?: GPUBuffer[];
-  u?: GPUBuffer;
-  cg?: GPUBindGroup[];
-  hi?: GPUBuffer;
-  lo?: GPUBuffer;
-  ar?: GPUBuffer;
-  a0?: Uint32Array;
-  kg?: GPUBindGroup[];
-  rg?: GPUBindGroup[][];
+}
+
+/** A school ready to draw. setupSchools makes these from the schooling list. */
+export interface School extends SchoolEntry {
+  /** Where the school is now. Updated every frame. */
+  at: number[];
+  bufs: GPUBuffer[];
+  u: GPUBuffer;
+  cg: GPUBindGroup[];
+  hi: GPUBuffer;
+  lo: GPUBuffer;
+  ar: GPUBuffer;
+  a0: Uint32Array<ArrayBuffer>;
+  kg: GPUBindGroup[];
+  rg: GPUBindGroup[][];
 }

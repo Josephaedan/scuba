@@ -26,7 +26,7 @@ To run the demo, open `dist/index.html` in Chrome or Edge. You can also open it 
 
 `npm test` drives the built file in real Chrome, with every test, and in Microsoft Edge, with the dive test only. The tests press real keys, click the canvas and take screenshots. They fail on any script error, any GPU error or any extra network request. Screenshots go to `test-output/captures/`.
 
-To test another copy of the demo, set `RR_URL` to its address. For example, `RR_URL=file:///path/to/richelieu-rock.html npm test`.
+To test another build of the demo, set the environment variable `RR_URL` to its address before running `npm test`.
 
 The equivalence check compares a build with the original file. It is not part of `npm test`:
 
@@ -34,11 +34,13 @@ The equivalence check compares a build with the original file. It is not part of
 npm run equivalence -- --out test-output/equivalence
 ```
 
-It runs both pages on a synthetic clock: an init script replaces `performance.now` and `requestAnimationFrame`, so each frame advances exactly 1000 / 60 ms. It then runs a fixed 180 frames and compares the CPU state (build statistics, fish positions, school centres, terrain samples, every buffer and texture upload hashed) and the shader text of each module. It also compares three screenshot pairs with a noise floor: the original is rendered twice, and the candidate is compared with the original. The report prints the maximum channel difference and the percentage of differing pixels for each pair. Add `--skip-fps` to skip the frame rate run at 2560 × 1440, which uses the real clock. Use `--original` and `--candidate` to pick the two files.
+It runs both pages on a synthetic clock: an init script replaces `performance.now` and `requestAnimationFrame`, so each frame advances exactly 1000 / 60 ms. It then runs a fixed 180 frames and compares the CPU state (build statistics, fish positions, school centres, terrain samples, every buffer and texture upload hashed) and the shader text of each module. It also compares three screenshot pairs with a noise floor: the original is rendered twice, and the candidate is compared with the original. The report prints the maximum channel difference and the percentage of differing pixels for each pair. Use `--original` and `--candidate` to pick the two files.
+
+`npm run fps` compares the frame rate of the two at 2560 × 1440. Close other programs that use the GPU first.
 
 ## Differences from the prototype
 
-The frame step is clamped to zero. In the prototype, the first frame after the reef is built could take a step of about -10 seconds, which threw the camera and the swimmer away. Nothing else in the simulation is changed.
+A frame step can no longer be negative. In the prototype, the first frame after the reef is built could take a step of about -10 seconds, which threw the camera and the swimmer away. Nothing else in the simulation is changed.
 
 ## Map of `src/`
 
@@ -57,7 +59,7 @@ The frame step is clamped to zero. In the prototype, the first frame after the r
 - `ui/`: the on-screen panel and the species log.
 - `maths/`: random numbers, noise, vectors and colour.
 
-Tests are in `tests/`. The equivalence check is in `scripts/`.
+Tests are in `tests/`. The equivalence and frame rate checks are in `scripts/`.
 
 ## URL options
 
@@ -72,4 +74,4 @@ Add these to the end of the address. Several can be combined.
 - `view=first`: start in first person. Default is third person.
 - `vis=metres`: how far the view reaches. Default `22`.
 
-Keys: `W` and `S` swim forward and back. `A` and `D` turn. `Space` rises. `Ctrl` or `C` sinks. The arrow keys work too. `T` toggles the torch, `V` switches view, `H` hides the panel and `M` toggles the sea sound. Click the canvas to start. The page asks for pointer lock first, then full screen.
+Keys: `W` and `S` swim forward and back. `A` and `D` turn. `Space` rises. `Ctrl` or `C` sinks. The arrow keys work too. Hold `R` to look around the diver. `T` toggles the torch, `V` switches view, `H` hides the panel and `M` toggles the sea sound. Click the canvas to start. The page asks for pointer lock first, then full screen.
