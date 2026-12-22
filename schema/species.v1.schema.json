@@ -21,7 +21,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -283,7 +286,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -524,7 +530,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -760,7 +769,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -1058,7 +1070,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -1219,7 +1234,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -1325,7 +1343,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -1470,7 +1491,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -1613,7 +1637,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -1770,7 +1797,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -1919,7 +1949,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -2080,7 +2113,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -2225,7 +2261,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -2398,7 +2437,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -2571,7 +2613,10 @@
           "$ref": "#/$defs/__schema1"
         },
         "size": {
+          "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
@@ -2703,7 +2748,9 @@
       "pattern": "^[^<>&]+$"
     },
     "__schema2": {
-      "type": "number"
+      "type": "number",
+      "minimum": -10000,
+      "maximum": 10000
     },
     "__schema3": {
       "type": "object",
@@ -2770,9 +2817,11 @@
           "additionalProperties": false
         },
         "blunt": {
+          "exclusiveMinimum": 0,
           "$ref": "#/$defs/__schema2"
         },
         "e": {
+          "exclusiveMinimum": 0,
           "$ref": "#/$defs/__schema2"
         },
         "gill": {

@@ -4,6 +4,7 @@ import type { Fish } from "./base";
 import type { Life, Path, SchoolEntry, SchoolLife } from "./types";
 import { genericLook, speciesEntry } from "../species/schema";
 import type { FamilyName, SpeciesEntry, Traits } from "../species/schema";
+import { pinnacles } from "../config/parse";
 import type { Site, SiteSpecies, Station } from "../config/parse";
 
 const looks = import.meta.glob("./looks/*.json", {
@@ -33,8 +34,11 @@ function readEntries(entries: unknown[], problems: string[]) {
     if (r.success) byId.set(r.data.id, r.data);
     else {
       const id =
-        typeof raw === "object" && raw !== null && "id" in raw
-          ? String(raw.id)
+        typeof raw === "object" &&
+        raw !== null &&
+        "id" in raw &&
+        typeof raw.id === "string"
+          ? raw.id
           : "?";
       invalid.add(id);
       problems.push(
@@ -60,22 +64,40 @@ const loopPath = (l: NonNullable<Station["loop"]>): Path => ({
   rise: l.rise,
 });
 
-/** The most animals one species can have, however abundant. Every fish in a school looks at every other. */
-const MOST = 5000;
+/** The most animals of one kind that swim on their own, however abundant. */
+const MOST_ALONE = 200;
+/** Fish in a school each look at every other, every frame. This many looks for all schools together is the limit. */
+const MOST_LOOKS = 5000 ** 2;
 
-/** A station for a species the site gives none: spread around the middle of the site, the same on every visit. */
-function anyStation(i: number, sand: number) {
-  const a = i * 2.4,
-    x = 14 * Math.cos(a),
-    z = 14 * Math.sin(a),
-    depth = Math.min(14, sand * 0.6);
+/** Thins every school alike when together they would be too much work for the graphics card. */
+function thin(schools: SchoolEntry[], problems: string[]): void {
+  const looks = schools.reduce((sum, s) => sum + s.k ** 2, 0);
+  if (looks <= MOST_LOOKS) return;
+  const keep = Math.sqrt(MOST_LOOKS / looks);
+  for (const s of schools) s.k = Math.max(1, Math.floor(s.k * keep));
+  problems.push(
+    `The schools at this site are too big together, so each has ${Math.round(keep * 100)}% of its fish.`,
+  );
+}
+
+/** A station for a species the site gives none: around the outside of the rock, the same on every visit. */
+function anyStation(i: number, site: Site) {
+  const rock = Math.max(
+      ...pinnacles(site).map(
+        ({ position: p, radius }) => Math.hypot(p.x, p.z) + radius.base,
+      ),
+    ),
+    out = Math.min(rock + 5 + (i % 3) * 1.5, site.boundary.radius - 4),
+    x = out * Math.cos(i * 2.4),
+    z = out * Math.sin(i * 2.4),
+    depth = Math.min(14, site.terrain.sand.depth * 0.6);
   return {
     school: {
-      x: { middle: x, swing: 4, wave: "sin", rate: 0.04 },
+      x: { middle: x, swing: 3, wave: "sin", rate: 0.04 },
       depth,
-      z: { middle: z, swing: 4, wave: "cos", rate: 0.04 },
+      z: { middle: z, swing: 3, wave: "cos", rate: 0.04 },
     },
-    loop: { x, depth, z, radius: { x: 14, z: 9 }, rise: 1 },
+    loop: { x: 0, depth, z: 0, radius: { x: out, z: out }, rise: 1 },
   } satisfies Station;
 }
 
@@ -86,21 +108,20 @@ function life(
   spare: ReturnType<typeof anyStation>,
 ): Life {
   const { size, habitat, behaviour } = t;
-  const scaled = (n: number) =>
-    n && abundance ? Math.min(MOST, Math.max(1, Math.round(n * abundance))) : 0;
-  const n = scaled(behaviour.count);
+  const wanted = behaviour.count && Math.max(1, behaviour.count * abundance);
   if (behaviour.movement === "school")
     return {
       size,
       school: {
-        k: n,
+        k: Math.round(wanted),
         a: centre(station?.school ?? spare.school),
         h: behaviour.spread,
         v: behaviour.speed,
         b: behaviour.steering,
       },
     };
-  const v = behaviour.speed;
+  const v = behaviour.speed,
+    n = Math.round(Math.min(MOST_ALONE, wanted));
   if (habitat === "anemone") return { n, size, v, b: "anem" };
   if (habitat === "crevice") return { n, size, v, b: "perch" };
   if (habitat === "ledge") return { n, size, v, b: "hover" };
@@ -149,6 +170,7 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
     fish: Fish[] = [],
     { byId, invalid } = readEntries(entries, problems);
   for (const item of site.species ?? []) {
+    if (item.abundance === 0) continue;
     const found = identity(item, byId.get(item.id), invalid.has(item.id));
     if (typeof found === "string") {
       problems.push(found);
@@ -162,8 +184,16 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
       id: i,
       key: item.id,
       seen: item.records ?? 0,
-      life: life(traits, item, anyStation(i, site.terrain.sand.depth)),
+      life: life(traits, item, anyStation(i, site)),
     });
+    const { school } = F.life,
+      { station } = item;
+    if (school && station && !station.school)
+      problems.push(
+        `"${item.id}" lives in a school, so its station needs a "school".`,
+      );
+    if (F.life.b === "cruise" && station && !station.loop)
+      problems.push(`"${item.id}" cruises, so its station needs a "loop".`);
     fish.push(F);
   }
   const hasSchool = (l: Life): l is SchoolLife => l.school !== undefined;
@@ -181,5 +211,6 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
         ]
       : [],
   );
+  thin(schools, problems);
   return { fish, schools, problems };
 }

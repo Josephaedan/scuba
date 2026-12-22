@@ -172,7 +172,11 @@ export const SiteSchema = z.strictObject({
   conditions: Conditions.optional(),
   timeSlots: TimeSlots.optional(),
   landmarks: z.array(Landmark).optional(),
-  species: z.array(Species).optional(),
+  species: z
+    .array(Species)
+    .max(256)
+    .describe("Each one is a texture layer, and 256 is what every GPU allows.")
+    .optional(),
   corals: z.array(Coral).optional(),
   vegetation: z.array(Vegetation).optional(),
   start: fact({

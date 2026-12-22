@@ -73,15 +73,6 @@ function crossCheck(c: SiteConfig): string[] {
       ["terrain"],
       `the floor must stay ${HEADROOM} m below the shallowest crest (${shallowest} m), including the rise of the bay`,
     );
-  c.species?.forEach(({ station }, i) => {
-    const at = station?.school?.depth,
-      lowest =
-        typeof at === "object"
-          ? at.middle + Math.abs(at.swing)
-          : (at ?? station?.loop?.depth ?? 0);
-    if (lowest >= c.terrain.sand.depth)
-      bad(["species", i, "station"], "must be above the sand");
-  });
   for (const list of ["species", "corals", "landmarks", "vegetation"] as const)
     c[list]?.forEach((entry, i, all) => {
       if (all.findIndex((e) => e.id === entry.id) < i)
@@ -106,6 +97,49 @@ function defaultStart(c: SiteConfig): NonNullable<SiteConfig["start"]> {
     pitch: 0,
     guess: true,
   };
+}
+
+type Axis = NonNullable<Station["school"]>["x"];
+/** The lowest and highest value an axis reaches. */
+const reach = (a: Axis): [number, number] =>
+  typeof a === "number"
+    ? [a, a]
+    : [a.middle - Math.abs(a.swing), a.middle + Math.abs(a.swing)];
+
+/** Stations must stay in the water: below the surface, above the sand and inside the boundary. */
+function checkStations(c: SiteConfig, boundary: number): string[] {
+  const problems: string[] = [];
+  c.species?.forEach(({ station }, i) => {
+    const { school, loop } = station ?? {};
+    const places: [string, Axis, Axis, Axis][] = [];
+    if (school) places.push(["school", school.x, school.depth, school.z]);
+    if (loop) {
+      const about = (middle: number, swing: number): Axis => ({
+        middle,
+        swing,
+        wave: "sin",
+        rate: 0,
+      });
+      places.push([
+        "loop",
+        about(loop.x, loop.radius.x),
+        about(loop.depth, loop.rise),
+        about(loop.z, loop.radius.z),
+      ]);
+    }
+    for (const [kind, x, depth, z] of places) {
+      const at = field(["species", i, "station", kind]);
+      const [top, bottom] = reach(depth);
+      if (top < 1 || bottom >= c.terrain.sand.depth)
+        problems.push(
+          `${at}: must stay at least 1 m below the surface and above the sand`,
+        );
+      const far = (a: Axis) => Math.max(...reach(a).map(Math.abs));
+      if (Math.max(far(x), far(z)) > boundary)
+        problems.push(`${at}: is outside the boundary`);
+    }
+  });
+  return problems;
 }
 
 /** Parses a configuration. Throws an Error whose message names each field and problem. */
@@ -151,5 +185,7 @@ export function parseSite(raw: unknown): Site {
   };
   if (Math.hypot(macroRock.x, macroRock.z) > boundary.radius)
     reject(["macroRock: is outside the boundary"]);
+  const adrift = checkStations(c, boundary.radius);
+  if (adrift.length) reject(adrift);
   return { ...c, start, boundary, macroRock };
 }

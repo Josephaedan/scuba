@@ -194,6 +194,33 @@ test("every family can stand in for a species with no entry", async ({
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
+test("a school and a cruiser use the stations the site gives them", async ({
+  page,
+}) => {
+  const loop = { x: 3, depth: 9, z: 20, radius: { x: 4, z: 4 }, rise: 0 };
+  const school = { x: -20, depth: 6, z: 12 };
+  await page.addInitScript(
+    (b) => {
+      window.__bundle = b;
+    },
+    {
+      site: siteWith([
+        { id: "bigeye-trevally", abundance: 0.1, station: { school } },
+        { id: "black-marlin", station: { loop } },
+      ]),
+      entries: [entryJson("bigeye-trevally"), entryJson("black-marlin")],
+    },
+  );
+  await openDive(page, base);
+  await busy(page, 500);
+  const { at, path } = await page.evaluate(() => ({
+    at: window.__t.sch[0].at,
+    path: window.__t.indiv[0].path,
+  }));
+  expect(at).toEqual([-20, -6, 12]);
+  expect(path).toEqual({ c: [3, -9, 20], r: [4, 4], rise: 0 });
+});
+
 test("a school with no station gathers in open water above the sand", async ({
   page,
 }) => {

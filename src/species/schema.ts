@@ -9,7 +9,16 @@ const kebab = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 /** Names are shown on the page, so they cannot hold markup. */
 export const text = z.string().regex(/^[^<>&]+$/);
 
-const curve = z.array(z.tuple([num, num])).min(2);
+const curve = z
+  .array(z.tuple([num, num]))
+  .min(2)
+  .refine(
+    (c) =>
+      c[0][0] === 0 &&
+      c[c.length - 1][0] === 1 &&
+      c.every(([s], i) => i === 0 || s > c[i - 1][0]),
+    "must run from 0 to 1, each position after the one before",
+  );
 /** The body's shape. Lengths are fractions of total length. Outlines run from snout (0) to tail base (1). */
 const proportions = z.strictObject({
   body: num,
@@ -29,8 +38,8 @@ const proportions = z.strictObject({
     from: num.optional(),
     beak: num.optional(),
   }),
-  blunt: num.optional(),
-  e: num.optional(),
+  blunt: num.positive().optional(),
+  e: num.positive().optional(),
   gill: num.optional(),
   scales: num.optional(),
   relief: num.optional(),
@@ -67,7 +76,7 @@ function family<
     family: z.literal(name),
     name: text,
     scientificName: text,
-    size: num.positive(),
+    size: num.positive().max(40).describe("Total length, m."),
     proportions,
     colours: z.strictObject({ iris: z.string().regex(/^#[0-9a-f]{6}$/) }),
     pattern,

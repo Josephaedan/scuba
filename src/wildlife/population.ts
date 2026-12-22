@@ -151,10 +151,11 @@ export function populate(
       .toLowerCase()
       .replace(/[^a-z]/g, "")
       .includes(sq);
-  // By name or ID first, then by family class.
+  // By exact ID, then part of a name or ID, then by family class.
   const one =
     sq &&
-    (zoo.find((f) => has(f.name) || has(f.key)) ||
+    (zoo.find((f) => f.key.replace(/[^a-z]/g, "") === sq) ||
+      zoo.find((f) => has(f.name) || has(f.key)) ||
       zoo.find((f) => has(f.constructor.name)) ||
       zoo.find((f) => has(Object.getPrototypeOf(f.constructor).name)));
   const show: Show = { ang: null, puff: 0, d: 1.15, id: 0 };

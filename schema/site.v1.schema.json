@@ -522,6 +522,7 @@
       }
     },
     "species": {
+      "maxItems": 256,
       "type": "array",
       "items": {
         "type": "object",
@@ -743,7 +744,8 @@
           "id"
         ],
         "additionalProperties": false
-      }
+      },
+      "description": "Each one is a texture layer, and 256 is what every GPU allows."
     },
     "corals": {
       "type": "array",

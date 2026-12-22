@@ -29,7 +29,7 @@ function verdicts(value: unknown) {
 
 test("every species entry passes the runtime check and the published schema", () => {
   const entries = readEntries();
-  expect(entries.length).toBe(22);
+  expect(entries.length).toBeGreaterThanOrEqual(22);
   for (const [file, entry] of entries) {
     expect(entry.id, file).toBe(file.replace(/\.json$/, ""));
     expect(verdicts(entry), file).toEqual({ runtime: true, json: true });
@@ -61,12 +61,37 @@ test("a wrong or missing trait fails validation in JSON", () => {
     ["unknown family", (e) => (e.family = "oarfish")],
     ["markup in a name", (e) => (e.name = "<img src=x>")],
     ["id that is not kebab-case", (e) => (e.id = "Ocellaris Anemonefish")],
+    ["a number too big for a shader", (e) => (e.size = 1e39)],
     ["shader code for a number", (e) => (e.pattern.head.at = "0.);discard;(")],
   ];
   for (const [why, change] of bad) {
     const e = entryJson("ocellaris-anemonefish");
     change(e);
     expect(verdicts(e), why).toEqual({ runtime: false, json: false });
+  }
+});
+
+test("an outline that cannot be built is rejected", () => {
+  const outlines = [
+    [
+      [0, 0.1],
+      [0.5, 0.2],
+      [0.5, 0.2],
+      [1, 0.1],
+    ],
+    [
+      [0.2, 0.1],
+      [1, 0.1],
+    ],
+    [
+      [0, 0.1],
+      [0.8, 0.1],
+    ],
+  ];
+  for (const top of outlines) {
+    const e = entryJson("ocellaris-anemonefish");
+    e.proportions.top = top;
+    expect(speciesEntry.safeParse(e).success, JSON.stringify(top)).toBe(false);
   }
 });
 

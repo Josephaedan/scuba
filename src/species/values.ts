@@ -2,7 +2,8 @@
 // reach the shader text: each one is checked here first.
 import { z } from "zod";
 
-export const num = z.number();
+/** Bounded, because a number too big for the graphics card's 32-bit floats would break every species' shader. */
+export const num = z.number().min(-10000).max(10000);
 /** A colour, linear red, green and blue. */
 export const rgb = z.tuple([num, num, num]);
 /** A spot or blotch centre on the body: [metres of body length from the middle, height]. */

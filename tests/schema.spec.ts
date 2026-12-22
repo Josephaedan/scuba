@@ -113,11 +113,21 @@ test("values that would spoil the dive are rejected", () => {
     { id: "bigeye-trevally", station: { school: { x: 0, depth, z: 0 } } },
   ];
   expect(rejection({ ...small(), species: sunk(25) })).toMatch(
-    /species\[0\]\.station: must be above the sand/,
+    /species\[0\]\.station\.school: must stay/,
   );
+  expect(rejection({ ...small(), species: sunk(-5) })).toMatch(
+    /species\[0\]\.station\.school: must stay/,
+  );
+  const loop = { x: 5000, depth: 10, z: 0, radius: { x: 5, z: 5 }, rise: 1 };
+  expect(
+    rejection({
+      ...small(),
+      species: [{ id: "black-marlin", station: { loop } }],
+    }),
+  ).toMatch(/species\[0\]\.station\.loop: is outside the boundary/);
   const swinging = { middle: 18, swing: -3, wave: "sin", rate: 0.1 };
   expect(rejection({ ...small(), species: sunk(swinging) })).toMatch(
-    /species\[0\]\.station: must be above the sand/,
+    /species\[0\]\.station\.school: must stay/,
   );
 });
 
