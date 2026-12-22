@@ -197,7 +197,7 @@ export function measure(T: Terrain): Measurements {
     const c = Math.cos(best.angle / DEG),
       n = Math.sin(best.angle / DEG);
     depths.push(best.short);
-    leans.push(Math.min(best.angle, 180 - best.angle));
+    leans.push(best.angle);
     const u = slice.reduce((t, [x, y]) => t + x * c + y * n, 0) / slice.length;
     centres.push(u * c - ((best.v0 + best.v1) / 2) * n);
   }
@@ -220,6 +220,14 @@ export function measure(T: Terrain): Measurements {
       (p[0] - mean[0]) * right[0] + (p[2] - mean[1]) * right[1] - axisAt;
     if (Math.abs(off) > far) toStarboard += Math.sign(off);
   }
+
+  // Upright or nearly, the rectangle gives the lean. On its side it cannot tell a deck tipped a little up from
+  // one tipped as far down, and the side the deck faces settles that.
+  const tilt = middle(leans.map((a) => Math.min(a, 180 - a))),
+    leaning =
+      tilt > 45
+        ? middle(leans.map((a) => (toStarboard > 0 ? 180 - a : a)))
+        : tilt;
 
   /* ---------- depths ---------- */
   const all: number[] = [];
@@ -337,7 +345,7 @@ export function measure(T: Terrain): Measurements {
     hullLength,
     beam: middle(beams),
     hullDepth: middle(depths),
-    lean: middle(leans),
+    lean: leaning,
     leanTo: toStarboard > 0 ? "starboard" : "port",
     ...(({ min, max }) => ({ shallowest: min, deepest: max }))(spread(all)),
     slopeSeaward: seaward.angle,

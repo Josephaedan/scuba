@@ -111,6 +111,7 @@ export const PART_KINDS = [
   "railing",
   "rudder",
   "winch",
+  "drum",
 ] as const;
 
 const Part = fact({
@@ -204,6 +205,14 @@ const Wreck = fact({
           .number()
           .optional()
           .describe("How far it moved to starboard of the old heading, m."),
+        crust: z
+          .number()
+          .min(0)
+          .max(0.5)
+          .optional()
+          .describe(
+            "How far lumps of growth stand out from the forward half, m. Its outline breaks up with them.",
+          ),
       }),
     )
     .max(4)

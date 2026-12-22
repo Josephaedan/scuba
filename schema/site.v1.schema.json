@@ -469,6 +469,12 @@
                           "description": "How far it moved to starboard of the old heading, m.",
                           "type": "number"
                         },
+                        "crust": {
+                          "description": "How far lumps of growth stand out from the forward half, m. Its outline breaks up with them.",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.5
+                        },
                         "source": {
                           "type": "string",
                           "minLength": 1
@@ -579,7 +585,8 @@
                             "ladder",
                             "railing",
                             "rudder",
-                            "winch"
+                            "winch",
+                            "drum"
                           ]
                         },
                         "at": {

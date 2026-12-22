@@ -62,6 +62,8 @@ interface Section {
   r: Vec3;
   /** How far this length of the ship has fallen in. */
   collapse: number;
+  /** How far lumps of growth stand out from it. */
+  crust: number;
 }
 
 const RAD = Math.PI / 180;
@@ -176,10 +178,10 @@ export function createWreck(
     r = add(scale(right0, Math.cos(lean)), u0, -Math.sin(lean)),
     u = add(scale(u0, Math.cos(lean)), right0, Math.sin(lean));
   // `bottom` is the lowest point of the cross-section amidships.
-  const centreY =
-    -w.bottom +
-    (B / 2) * Math.abs(Math.sin(lean)) +
-    (H / 2) * Math.abs(Math.cos(lean));
+  /** How far the middle of the hull box is above its lowest side. */
+  const rise = (roll: number) =>
+    (B / 2) * Math.abs(Math.sin(roll)) + (H / 2) * Math.abs(Math.cos(roll));
+  const centreY = -w.bottom + rise(lean);
   const centre: Vec3 = [w.position.x, centreY, w.position.z];
 
   const breaks = [...(w.breaks ?? [])].sort((a, b) => a.aft - b.aft);
@@ -195,7 +197,8 @@ export function createWreck(
       const a0 = i < 0 ? 0 : breaks[i].aft;
       // The hull forward of a break may be in a different state from the rest.
       const state = breaks[i + 1]?.collapse ?? collapse;
-      sections.push({ a0, a1, c, f: ff, u: uu, r: rr, collapse: state });
+      const crust = breaks[i + 1]?.crust ?? 0;
+      sections.push({ a0, a1, c, f: ff, u: uu, r: rr, collapse: state, crust });
       if (i < 0) break;
       const b = breaks[i],
         swing = b.swing ?? 0,
@@ -245,9 +248,9 @@ export function createWreck(
   const halfBeam = (a: number) => {
     let k = 1;
     if (a < BOW) {
-      // Rounded at the stem, between a parabola and an ellipse.
-      const t = 0.04 + 0.96 * (Math.max(a, 0) / BOW);
-      k = (1 - (1 - t) ** 2 + Math.sqrt(1 - (1 - t) ** 2)) / 2;
+      // Comes to a point at the stem, full a little way aft.
+      const t = Math.max(a, 0) / BOW;
+      k = 1 - (1 - t) ** 2;
     } else if (a > LH - STERN) k = 1 - 0.35 * ((a - LH + STERN) / STERN) ** 2;
     return Math.max(0.5, (B / 2) * k);
   };
@@ -258,9 +261,12 @@ export function createWreck(
     H +
     2.2 * (1 - ss(0.13 * L, 0.13 * L + 4, a)) +
     1.6 * ss(0.87 * L, 0.87 * L + 4, a);
+  /** How far aft of the stem head the stem has curved back, this high over the keel: most at the forefoot. */
+  const rake = (h: number) => 0.09 * L * (1 - clamp(h / H, 0, 1)) ** 2;
   /** Distance outside the hull's outline, never too large where it tapers. */
   function outline(a: number, s: number, h: number): number {
-    const half = halfBeam(a),
+    const stem = rake(h),
+      half = halfBeam(a - stem),
       low = keel(a),
       high = deck(a),
       mid = (low + high) / 2,
@@ -273,15 +279,17 @@ export function createWreck(
       Math.min(Math.max(qs, qh), 0) -
       bilge;
     const tapers = a < BOW + 2 || a > LH - 16;
-    return Math.max(across * (tapers ? 0.72 : 1), -a, a - LH);
+    // The stem's curve is steep, so its distance is taken short.
+    return Math.max(across * (tapers ? 0.72 : 1), (stem - a) * 0.45, a - LH);
   }
 
   /** The bulwark: a wall standing above the edge of the deck all the way round, which draws the ship's line. */
   function bulwark(a: number, s: number, h: number): number {
     const tapers = a < BOW + 2 || a > LH - 16,
+      stem = rake(h),
       plan = Math.max(
-        (Math.abs(s) - halfBeam(a)) * (tapers ? 0.72 : 1),
-        -a,
+        (Math.abs(s) - halfBeam(a - stem)) * (tapers ? 0.72 : 1),
+        (stem - a) * 0.45,
         a - LH,
       ),
       top = deck(a);
@@ -336,7 +344,7 @@ export function createWreck(
       }
       d = cut(d, a, s, h);
       // Deck beams stay where the plating has gone, so the openings show the ship's framing.
-      if (a > 9 && a < LH - 8) {
+      if (sec.collapse > 0 && a > 9 && a < LH - 8) {
         const along = Math.abs((((a % 4.4) + 4.4) % 4.4) - 2.2) - 0.45;
         const beam = Math.max(
           along,
@@ -350,6 +358,14 @@ export function createWreck(
       // Torn edges where the hull broke.
       if (sec.a0 > 0) d = Math.max(d, (sec.a0 + jag(s, h, 1) - a) * 0.6);
       if (sec.a1 < L) d = Math.max(d, (a - sec.a1 + jag(s, h, 5)) * 0.6);
+      // A thick uneven crust, which breaks up every line.
+      if (sec.crust && d < 1.5)
+        d =
+          (d -
+            sec.crust *
+              (Math.max(0, vn(x * 1.15, y * 1.15, z * 1.15) + 0.15) +
+                0.45 * vn(x * 2.6 + 5, y * 2.6, z * 2.6))) *
+          0.9;
       // Beams and torn edges are broken back where a diver goes through.
       if (d < PASSAGE) d = Math.max(d, PASSAGE - toRoute(x, y, z));
       return d;
@@ -771,6 +787,27 @@ export function createWreck(
             cylinder(v, out, wide / 2, radius * 0.65),
             cylinder(Math.abs(v) - wide * 0.42, out, 0.45, radius),
           );
+        });
+        break;
+      }
+      case "drum": {
+        // A cable drum lying on its side: a core between ribbed flanges, its axis across the frame.
+        const [wide, , tall] = p.size ?? [4, 4, 3.6],
+          radius = tall / 2;
+        local(p.id, fr, wide + tall, (l, up, v) => {
+          const out = Math.hypot(l, up);
+          let d = cylinder(v, out, wide / 2, radius * 0.55);
+          for (const k of [-0.5, -0.17, 0.17, 0.5])
+            d = Math.min(
+              d,
+              cylinder(
+                v - k * wide,
+                out,
+                0.26,
+                radius * (k === 0.5 || k === -0.5 ? 1 : 0.8),
+              ),
+            );
+          return d;
         });
         break;
       }
