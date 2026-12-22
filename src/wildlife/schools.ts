@@ -1,35 +1,15 @@
-// Schools: the flock buffers for each schooling species, and the distance field the flock steers by.
-import { SCHOOLS } from "../fish/zoo";
-import type { School } from "../fish/types";
+// Schools: the flock buffers for each schooling species.
+import type { School, SchoolEntry } from "../fish/types";
 import { R } from "../maths/random";
 import { rr } from "../maths/util";
 import { add, norm } from "../maths/vec";
-import { D, NX, NXY } from "../terrain/field";
 import { B, bg } from "../render/bindings";
 import { buf, ST } from "../render/gpu";
-
-/** Half resolution: the schools only need the rock's rough shape. */
-export function uploadDistanceField(
-  dev: GPUDevice,
-  sdf: GPUTexture,
-  h: number[],
-): void {
-  const sdt = new Float32Array(h[0] * h[1] * h[2]);
-  for (let z = 0, i = 0; z < h[2]; z++)
-    for (let y = 0; y < h[1]; y++)
-      for (let x = 0; x < h[0]; x++, i++)
-        sdt[i] = D[x * 2 + y * 2 * NX + z * 2 * NXY];
-  dev.queue.writeTexture(
-    { texture: sdf },
-    new Float16Array(sdt),
-    { bytesPerRow: h[0] * 2, rowsPerImage: h[1] },
-    h,
-  );
-}
 
 /** Creates each school's flock: starting positions, the two flock buffers and the compute and draw bindings. */
 export function setupSchools(
   dev: GPUDevice,
+  entries: SchoolEntry[],
   env: {
     gu: GPUBuffer;
     sdf: GPUTexture;
@@ -40,7 +20,7 @@ export function setupSchools(
   },
 ): School[] {
   const { gu, sdf, pB, pK, FB, fb } = env;
-  return SCHOOLS.map((s) => {
+  return entries.map((s) => {
     const d = new Float32Array(s.k * 16),
       a = s.a(0);
     for (let i = 0; i < s.k; i++) {

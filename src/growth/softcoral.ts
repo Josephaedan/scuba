@@ -66,7 +66,7 @@ export class SoftCoral {
   /** The limbs and polyp bundles of one variant. Every detail level is built from this, so they line up. */
   private skeleton(variant: number): { limbs: Limb[]; bundles: Bundle[] } {
     const f = this.data.form,
-      R = rng(`${this.data.sci}/${variant}`);
+      R = rng(`${this.data.seed}/${variant}`);
     const H = R.range(...f.trunkHeight),
       rb = R.range(...f.trunkRadius),
       lean: Vec3 = [R.range(-0.25, 0.25), 1, R.range(-0.25, 0.25)];
@@ -154,7 +154,7 @@ export class SoftCoral {
   /** The mesh of one variant at detail level 0 (arm's length), 1 or 2 (far). */
   mesh(variant: number, level: 0 | 1 | 2): CoralMesh {
     const { limbs, bundles } = this.skeleton(variant),
-      R = rng(`${this.data.sci}/${variant}/${level}`),
+      R = rng(`${this.data.seed}/${variant}/${level}`),
       m = new CoralMesh(),
       lump = () => R.next();
     const shadeAt = (y: number) =>

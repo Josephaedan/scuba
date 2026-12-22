@@ -1,6 +1,7 @@
 // Draws the corals: builds each species' meshes and textures, picks a detail level for every coral on screen,
 // and holds the one shown alone by ?coral=.
 import type { Vec } from "../maths/types";
+import type { Site } from "../config/parse";
 import { hex } from "../maths/colour";
 import { add } from "../maths/vec";
 import { buf, VB } from "../render/gpu";
@@ -70,6 +71,7 @@ export function createCorals(
   bind: (...r: GPUBindingResource[]) => GPUBindGroup,
   globals: GPUBuffer,
   inst: Growth[],
+  site: Site,
   param: string,
 ): Corals {
   const small = paintLayers(dev, softCoralTextures(), 512, [0.8, 0, 0, 0]),
@@ -189,7 +191,7 @@ export function createCorals(
     put(level, 1);
   };
 
-  const shownKind = findCoral(param);
+  const shownKind = findCoral(site, param);
   let specimen: Specimen | undefined;
   if (shownKind >= 0) {
     const d = CORALS[shownKind].data;

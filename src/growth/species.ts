@@ -18,10 +18,10 @@ export interface Morph {
 }
 
 export interface CoralData {
-  name: string;
-  sci: string;
-  /** iNaturalist records within 3 km. */
-  seen: number;
+  /** Links it to the entry with this id in a site's coral list, which gives its names and record count. */
+  id: string;
+  /** Seeds its random shapes. */
+  seed: string;
   habitat: Habitat;
   /** Size in metres. */
   size: [number, number];
@@ -68,9 +68,8 @@ export interface SeaFanData extends CoralData {
 }
 
 export const DENDRONEPHTHYA: SoftCoralData = {
-  name: "Carnation Coral",
-  sci: "Dendronephthya sp.",
-  seen: 12,
+  id: "dendronephthya",
+  seed: "Dendronephthya sp.",
   habitat: { minDepth: 7, normalY: [-0.6, 1.01], sunShade: [0.9, 1.1] },
   size: [0.35, 1.2],
   sway: 0.17,
@@ -102,9 +101,8 @@ export const DENDRONEPHTHYA: SoftCoralData = {
 };
 
 export const ANNELLA: SeaFanData = {
-  name: "Giant Sea Fan",
-  sci: "Annella mollis",
-  seen: 5,
+  id: "annella-mollis",
+  seed: "Annella mollis",
   habitat: { minDepth: 13, normalY: [-0.5, 0.5], sunShade: [0.95, 1.08] },
   size: [1.1, 2.6],
   sway: 0.035,

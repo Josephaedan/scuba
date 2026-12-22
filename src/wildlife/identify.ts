@@ -1,14 +1,12 @@
 // Identification: which species is in the crosshair, and the log of species seen.
-import { FIXED, type FixedRecord } from "../site/data";
-import { CORALS } from "../growth/zoo";
-import { ZOO } from "../fish/zoo";
+import type { Site } from "../config/parse";
+import { siteCoral } from "../growth/zoo";
 import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
 import type { Individual } from "./population";
 import type { Label } from "../ui/hud";
 import { clamp } from "../maths/util";
 import { add, dot, len, norm, sub } from "../maths/vec";
-import { smp } from "../terrain/field";
 import { setLabel, setLog } from "../ui/hud";
 import type { Scene } from "../app/scene";
 
@@ -19,14 +17,19 @@ type Target = Individual | SchoolEntry | Growth;
 const isFixed = (t: Target): t is Growth =>
   "k" in t && t.k !== undefined && "u" in t && !!t.u && !("a" in t && t.a);
 
-/** The label of a kind of growth: corals with their own data entry, else the site's fixed record. */
-const growthLabel = (k: number): FixedRecord => {
-  const d = CORALS[k]?.data;
-  return d ? [d.name, d.sci, d.seen] : FIXED[k];
-};
+/** The label for a growth shape, in the site's names and record counts. Turf (kind 5) has none. */
+function coralLabel(site: Site, k: number): Label | undefined {
+  const c = siteCoral(site, k);
+  return c && [c.name, c.scientificName, c.records ?? 0];
+}
 
 /** True if nothing blocks the way from the eye to a point L metres away along d. */
-function clearLine(eye: number[], L: number, d: number[]): boolean {
+function clearLine(
+  smp: (p: number[]) => number,
+  eye: number[],
+  L: number,
+  d: number[],
+): boolean {
   for (let t = 0.6; t < L - 0.7;) {
     const s = smp(add(eye, d, t));
     if (s < 0.04) return false;
@@ -42,7 +45,10 @@ export interface Identifier {
 }
 
 /** Creates the identifier. It reads the scene's individuals, schools and growth, and the visibility setting. */
-export function createIdentifier(getScene: () => Scene): Identifier {
+export function createIdentifier(
+  getScene: () => Scene,
+  species: number,
+): Identifier {
   const seenLog = new Map<string, number>();
   let cur: Label | null | undefined = null,
     curT = 0;
@@ -57,7 +63,11 @@ export function createIdentifier(getScene: () => Scene): Identifier {
       const u = norm(d),
         a = Math.acos(clamp(dot(u, F), -1, 1)),
         lim = Math.max(0.035, r / L);
-      if (a < lim && (a / lim) * w * 0.06 < bs && clearLine(eye, L, u)) {
+      if (
+        a < lim &&
+        (a / lim) * w * 0.06 < bs &&
+        clearLine(sc.T.field.distance, eye, L, u)
+      ) {
         bs = (a / lim) * w * 0.06;
         best = inf;
       }
@@ -69,15 +79,20 @@ export function createIdentifier(getScene: () => Scene): Identifier {
     if (!best)
       for (const o of sc.growth.inst)
         if (
-          o.k < 5 &&
+          coralLabel(sc.site, o.k) &&
           Math.abs(o.p[0] - sc.cam.p[0]) < 6 &&
           Math.abs(o.p[2] - sc.cam.p[2]) < 6
         )
           chk(add(o.p, o.u, o.s * 0.4), o.s * 0.35, o);
     const inf: Label | undefined = best
       ? isFixed(best)
-        ? growthLabel(best.k)
-        : [best.n, best.s, best.o]
+        ? coralLabel(sc.site, best.k)
+        : [
+            best.n,
+            best.s,
+            best.o,
+            ("F" in best ? best.F : best.fish).approximate,
+          ]
       : undefined;
     if (inf?.[0] !== cur?.[0]) {
       cur = inf;
@@ -87,7 +102,10 @@ export function createIdentifier(getScene: () => Scene): Identifier {
     curT += dt;
     if (cur && curT > 0.5 && !seenLog.has(cur[0])) {
       seenLog.set(cur[0], 1);
-      setLog(seenLog, ZOO.length + 5);
+      const shapes = [0, 1, 2, 3, 4].filter((k) =>
+        siteCoral(sc.site, k),
+      ).length;
+      setLog(seenLog, species + shapes);
     }
   };
   return { update, seen: seenLog };

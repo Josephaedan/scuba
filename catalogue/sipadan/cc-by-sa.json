@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "sipadan",
+  "name": "Sipadan",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 4.11468333,
+      "longitude": 118.62875556,
+      "source": "https://en.wikipedia.org/wiki/Sipadan",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "latitude": 4.114683,
+      "longitude": 118.628756,
+      "source": "https://en.wikivoyage.org/wiki/Sipadan",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "Sipadan (Malay: Pulau Sipadan) is the only oceanic island in Malaysia, rising 600 metres (2,000 ft) from the seabed. It is located in the Celebes Sea off the east coast of Sabah, Malaysia. It was formed by living corals growing on top of an extinct volcanic cone that took thousands of years to develop. Sipadan is located at the heart of the Indo-Pacific basin, the centre of one of the richest marine habitats in the world. More than 400 species of fish and hundreds of coral species have been classified in this ecosystem.",
+      "source": "https://en.wikipedia.org/wiki/Sipadan",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "kind": "description",
+      "text": "Sipadan Island (Pulau Sipadan in Malay) lies off the east coast of Malaysian Borneo. The island is known above all for some of the best scuba diving anywhere in the world. You can visit the island on a day trip, but it is no longer possible to stay on Sipadan.",
+      "source": "https://en.wikivoyage.org/wiki/Sipadan",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ]
+}

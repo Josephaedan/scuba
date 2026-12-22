@@ -1,6 +1,8 @@
 // Value noise on a 4096-entry table filled from the random stream.
-import { R } from "./random";
+import { R, seed } from "./random";
 
+/** Where the random stream stood when the table was filled. The terrain's GPU query rebuilds the table from it. */
+export const PT_SEED = seed;
 export const PT = new Float32Array(4096).map(R);
 export const h3 = (x: number, y: number, z: number): number =>
   PT[

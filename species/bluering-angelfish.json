@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "bluering-angelfish",
+  "family": "angelfish",
+  "name": "Bluering Angelfish",
+  "scientificName": "Pomacanthus annularis",
+  "size": 0.36,
+  "proportions": {
+    "body": 0.82,
+    "top": [
+      [0, 0.026],
+      [0.09, 0.112],
+      [0.22, 0.21],
+      [0.42, 0.265],
+      [0.65, 0.23],
+      [0.86, 0.11],
+      [1, 0.055]
+    ],
+    "bot": [
+      [0, -0.054],
+      [0.09, -0.122],
+      [0.22, -0.2],
+      [0.42, -0.25],
+      [0.65, -0.215],
+      [0.86, -0.1],
+      [1, -0.055]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.055],
+      [0.32, 0.078],
+      [0.6, 0.05],
+      [0.88, 0.018],
+      [1, 0.01]
+    ],
+    "eye": {
+      "s": 0.155,
+      "y": 0.3,
+      "r": 0.0195,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.04,
+      "y": -0.2
+    }
+  },
+  "colours": {
+    "iris": "#a86c20"
+  },
+  "pattern": {
+    "name": "rings",
+    "colours": {
+      "back": [0.27, 0.13, 0.025],
+      "belly": [0.5, 0.27, 0.055],
+      "lines": [0.03, 0.3, 0.95]
+    },
+    "centre": [-0.36, 0.42],
+    "frequency": 68,
+    "eyeRing": {
+      "at": [0.232, 0.15],
+      "radius": 0.026
+    }
+  },
+  "fins": {
+    "name": "trimmed",
+    "colours": {
+      "root": [0.42, 0.21, 0.04],
+      "tip": [0.1, 0.05, 0.03],
+      "edge": [0.03, 0.3, 0.95],
+      "tail": [0.88, 0.86, 0.78],
+      "tailTip": [0.8, 0.62, 0.12],
+      "pectoral": [0.55, 0.34, 0.1]
+    },
+    "opacity": 0.96
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 6,
+    "speed": 0.4
+  }
+}

@@ -1,10 +1,9 @@
 // Frame loop: steps the diver, the buddies, the fish and the schools, then draws one frame.
-import { SITE } from "../site/recipe";
 import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
-import { CELL, grad, O, smp, SUN } from "../terrain/field";
+import { SUN } from "../terrain/field";
 import { wrap } from "../swim/swim";
 import { hideMessage, readouts } from "../ui/hud";
 import type { Scene } from "./scene";
@@ -34,6 +33,8 @@ export function createFrame(sc: Scene): (now: number) => void {
   } = sc;
   const { gu, gd, T, tv, ti, identify, calm } = sc;
   const { groups, FB } = sc.pop;
+  const { distance: smp, gradient: grad, sand } = T.field;
+  const reach = sc.site.boundary.radius;
   const { inst, vis, VI, corals } = growth;
   const schools = sc.schools;
   const { pT, pC, pF, pS, pN, pP, pB, pK, pD } = pipes;
@@ -100,11 +101,11 @@ export function createFrame(sc: Scene): (now: number) => void {
       const s = smp(diver.feet);
       if (s < 0.4) cam.p = add(cam.p, grad(diver.feet), (0.4 - s) * 0.35); // keep the legs out of the rock
     }
-    cam.p[1] = clamp(cam.p[1], SITE.sand + 0.4, -0.8);
+    cam.p[1] = clamp(cam.p[1], sand + 0.4, -0.8);
     const rad = Math.hypot(cam.p[0], cam.p[2]);
-    if (rad > 66) {
-      cam.p[0] *= 66 / rad;
-      cam.p[2] *= 66 / rad;
+    if (rad > reach) {
+      cam.p[0] *= reach / rad;
+      cam.p[2] *= reach / rad;
     }
     const body = calm
       ? cam.p
@@ -134,7 +135,13 @@ export function createFrame(sc: Scene): (now: number) => void {
     const aim = len(ob) > 0.05 ? add(body, SF, 12) : add(e, F, 13);
     diver.pose(body, me, SF, aim, dt, t);
     dev.queue.writeBuffer(dbn, 0, diver.out);
-    updateBuddies(dev, buddies, { cam, me, diverYaw: diver.yaw, dt, t });
+    updateBuddies(dev, buddies, T.field, {
+      cam,
+      me,
+      diverYaw: diver.yaw,
+      dt,
+      t,
+    });
 
     const lp = settings.third ? diver.lamp : add(add(body, Rt, 0.35), U, -0.3),
       ld = settings.third ? diver.ldir! : norm(sub(aim, lp)), // diver.pose sets ldir earlier in each frame
@@ -252,8 +259,7 @@ export function createFrame(sc: Scene): (now: number) => void {
           ...s.b,
           ...cam.p,
           t,
-          ...O,
-          CELL * 2,
+          ...T.field.texelFrame,
         ]),
       );
       cpz.setBindGroup(0, s.cg[sc.flip]);

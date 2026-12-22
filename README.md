@@ -1,8 +1,8 @@
 # Richelieu Rock dive
 
-A WebGPU dive over the Richelieu Rock reef, written in TypeScript. The build makes one HTML file. You can double-click it to run the demo. No server is needed.
+A WebGPU dive over a reef described by a JSON configuration, written in TypeScript. Richelieu Rock is the default site. The build makes one HTML file. You can double-click it to run the demo. No server is needed.
 
-**Not for dive planning.** Parts of the reef shape are guessed, not surveyed. Fish positions are random. Do not use this to plan a dive.
+**Not for dive planning.** Parts of the reef shapes are guessed, not surveyed. Fish positions are random. Do not use this to plan a dive.
 
 The original single-file version is kept as `richelieu-rock.html`. It is the comparison baseline.
 
@@ -19,6 +19,7 @@ npm install          # once
 npm run dev          # development server, with reload
 npm run build        # writes dist/index.html, one file
 npm run typecheck    # TypeScript check, no output files
+npm run schema       # rewrites schema/*.json after a change to the site or species definition
 npm test             # builds, then runs the browser tests in Chrome and Edge
 ```
 
@@ -34,17 +35,84 @@ The equivalence check compares a build with the original file. It is not part of
 npm run equivalence -- --out test-output/equivalence
 ```
 
-It runs both pages on a synthetic clock: an init script replaces `performance.now` and `requestAnimationFrame`, so each frame advances exactly 1000 / 60 ms. It then runs a fixed 180 frames and compares the CPU state (build statistics, fish positions, school centres, terrain samples, growth, buffer uploads hashed) and the shader text of each module.
+It also compares the species list and reads back the painted skin, normal and fin textures, which must be identical. The one shader it does not compare as text is `skins`, because the build makes it from species entries; the textures it paints are compared instead.
+
+It runs both pages on a synthetic clock: an init script replaces `performance.now` and `requestAnimationFrame`, so each frame advances exactly 1000 / 60 ms. It then runs a fixed 180 frames and compares the CPU state (build statistics, fish positions, school centres, terrain samples, every buffer and texture upload hashed) and the shader text of each module. It also compares three screenshot pairs with a noise floor: the original is rendered twice, and the candidate is compared with the original. The report prints the maximum channel difference and the percentage of differing pixels for each pair. Use `--original` and `--candidate` to pick the two files.
 
 Soft corals and sea fans are deliberately unlike the prototype's now, so the check is no longer exact for them. It still requires, exactly: terrain, fish, the diver, and the place, size, turn and light of every piece of growth; the colour, flex, meshes and instance rows of the other four kinds; and every upload and shader module of the prototype apart from the three soft coral and sea fan meshes. It does not compare coral colours, sway, meshes, textures, shader or instance rows. To read the prototype's growth list, the script runs a copy of it that also puts the list on `window`.
 
-It also compares three screenshot pairs with a noise floor: the original is rendered twice, and the candidate is compared with the original. The report prints the maximum channel difference and the percentage of differing pixels for each pair. Use `--original` and `--candidate` to pick the two files.
+It also runs a scripted swim: a fixed sequence of held keys that takes the diver along the reef wall. Every 10 frames it compares the diver, the other divers and each individual fish, and at the end every schooling fish (read back from the GPU), the uploads and a screenshot. To check a change against the build before it, keep a copy of that `dist/index.html` and pass it as `--original`.
 
-`npm run fps` compares the frame rate of the two at 2560 × 1440. Close other programs that use the GPU first.
+Two comparisons are looser than "identical", because of the terrain query:
+
+- **Shader text:** the terrain lookup is removed from both sides first (the appended query in the build; the lines that read the distance texture in the prototype). Every other character of every module must match.
+- **Terrain samples:** 199 of the 200 points are inside the prototype's grid and must match exactly. The one above it is printed, not compared: the prototype repeated its top layer there, and the query now gives the real distance.
+
+`npm run fps` compares the frame rate of the two at 2560 × 1440. Close other programs that use the GPU first. `npm run fps -- --original <file>` compares with another build.
+
+## Terrain query
+
+Everything that needs to know where the rock is asks `src/terrain/field.ts`: `distance(p)` (metres from rock or floor, negative inside), `gradient(p)` (the way out) and `floorHeight(x, z)`. It works at any position. The diver, the other divers, the fish, the species labels, growth placement and the reef mesh use it on the CPU. The schools and the torch shadows use its WGSL form, `terrainDistance(p)`, which is appended to their shaders.
+
+Around the centre, a block 116 m square from 37 m down to 2.4 m down is sampled every 0.45 m when the reef is built, and the answer is interpolated from it. Beyond the block, including above it, the answer is worked out from the site's own shapes. In the first 2 m outside, the two are blended, so there is no step at the edge. Callers cannot tell which answer they got.
+
+The reef mesh is still shaded from the block alone, as the prototype did it, so that the terrain is unchanged.
+
+**CPU and GPU agreement** (`tests/terrain.spec.ts` measures it on Richelieu Rock):
+
+| Where                                                | GPU against CPU, stated tolerance      | Measured worst |
+| ---------------------------------------------------- | -------------------------------------- | -------------- |
+| More than 2 m beyond the block                       | 0.005 m                                | 0.0001 m       |
+| Schools, inside the block and within 2 m of it       | 99 in 100 within 2.5 m, all within 4 m | 2.1 m, 3.5 m   |
+| Torch shadows, inside the block and within 2 m of it | 99 in 100 within 2 m, all within 3 m   | 1.6 m, 2.1 m   |
+
+The large figures inside the block are not rounding. The GPU reads a copy of the block at half resolution (0.9 m), as the prototype did: the schools take the nearest texel towards the block's corner, and the torch filters half a texel off. So the schools get the value of a point up to 0.9 m away on each axis, and the torch a blend of the eight samples around a point 0.45 m away on each axis. The test checks both, to within 2 mm and 2 cm. A wall thinner than about 1 m can be missed by either. The typical difference near rock is 0.5 m. This was kept on purpose, so that schools move and shadows fall exactly as before. A finer GPU lookup would change both.
+
+The GPU cannot use `vn` from the shaders for the roughness beyond the block: it is a different noise from the CPU's. The query rebuilds the CPU's noise table from the random seed instead.
+
+## Sites
+
+Each site is one file, `sites/<id>.json`. The file name must match its `id`. All sites are built into the HTML file, and `?site=<id>` chooses one. The default is `richelieu-rock`. Under `npm run dev`, saving a site file reloads the page with the change. In a built file, run `npm run build` again.
+
+The format is checked when the site loads. A wrong value is reported on the page with the name of the field. The format is published as [`schema/site.v1.schema.json`](schema/site.v1.schema.json). It is generated from `src/config/schema.ts`, which also gives the TypeScript types. A test fails if the two differ. Put `"$schema": "../schema/site.v1.schema.json"` in a site file to get completion in your editor. The published schema cannot state rules that compare two fields, such as "a crest is shallower than the sand". Loading checks those.
+
+`sites/minimal.json` is the smallest useful configuration: `schemaVersion`, `id`, `name`, a sand depth and one pinnacle. A missing start point, macro rock or boundary is worked out from the rock, the same way on every visit.
+
+Distances are in metres. `x` is east and `z` is south of the centre. Depths are positive numbers below the surface.
+
+Any fact can have a `source`, or `"guess": true` if nobody knows it. In the Richelieu Rock file, "dive guides" means the general descriptions that the prototype was built from. No single guide is named.
+
+What is drawn today:
+
+- **Drawn:** `pinnacle` pieces, and one `bay` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels. Soft corals and sea fans grow only if listed, matched by `id` (`dendronephthya`, `annella-mollis`). Anemones, hard coral and sun coral grow on every site and are labelled when a coral of their `kind` is listed. Where growth goes does not depend on the list.
+- **Accepted, not drawn yet:** other terrain pieces (`wall`, `slope`, `flat`, `channel`, `cave`, `sand`, `wreck`), visibility by month, time slots, landmarks, vegetation and the macro rock.
+- **Limits of the current reef grid:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre. Roughness is added to the rock, so a shallow crest or rock near the edge can still be refused when the reef is built. So is a start point inside the rock.
+
+The `species` list chooses which animals live at the site, and a site without one has none. Each item has an `id` from `species/`, and may give `records`, `abundance` (multiplies the number of animals in the entry, up to 10 times) and a `station`: the point where a school gathers, or the loop a cruising animal swims. Without a station the module picks a spot outside the rock. A site can list up to 256 species. If its schools are too big together, all of them are thinned and a message says so. The order of the list is the order fish are placed in, so changing it moves every fish. A site with no anemones gets no anemonefish.
+
+## Species
+
+A species is a data entry, `species/<id>.json`, shared between sites. The ID is its common name in kebab-case. An entry names a family and gives the names, size, proportions, colours, body pattern, fin pattern, habitat and behaviour (on its own, or as a school). It holds numbers and names only, never shader code.
+
+Each family is a class in `src/fish/families.ts` with the body shape, fins and way of swimming its species share: `jack`, `snapper`, `clownfish`, `angelfish`, `pufferfish`, `boxfish`, `billfish`, `shark`, `grouper`, `barracuda`, `damselfish`, `lionfish`, `batfish`, `moorish-idol` and `moray`. A family has one definition of the traits it accepts, in `src/species/schema.ts`, written with zod. It gives the check at run time, the TypeScript types and the published `schema/species.v1.schema.json`. The patterns are named, parameterised WGSL in `src/species/patterns.ts` and `fins.ts`.
+
+**To add a species that fits a family**, copy a relative's file in `species/`, change it, and list its ID in the site file. No code is needed. `proportions` must give the body length, outlines, eye and mouth; anything else left out comes from the family.
+
+The module is given one bundle (`DiveBundle`, in `src/species/bundle.ts`): the site configuration, and the entries for the species it lists.
+
+- A listed species with no entry, but with `family`, `name` and `scientificName` in the list, gets its family's generic look (`src/fish/looks/`) and the label "approximate appearance".
+- A species with no known family, or an invalid entry, is named in a message on the screen. The dive still runs.
+- A species with no records is labelled "Not in the records for this site".
+
+The demo page makes the bundle from `sites/` and `species/`, in `src/demo/sites.ts`. A host page can set `window.__bundle` before the dive starts to give its own.
+
+## Publishing
+
+Every merge to `main` is published to <https://josephaedan.github.io/scuba/> by GitHub Actions. Each pull request is typechecked and built first. The browser tests need a real graphics card, so run `npm test` locally before merging.
 
 ## Differences from the prototype
 
-Soft corals (*Dendronephthya* sp.) and sea fans (*Annella mollis*) are new. See below.
+Soft corals (_Dendronephthya_ sp.) and sea fans (_Annella mollis_) are new. See below.
 
 A frame step can no longer be negative. In the prototype, the first frame after the reef is built could take a step of about -10 seconds, which threw the camera and the swimmer away. Nothing else in the simulation is changed.
 
@@ -62,9 +130,11 @@ They follow the same approach as the fish: a family is a class (`SoftCoral`, `Se
 
 - `main.ts`: the entry point. It shows a message if the demo cannot start.
 - `app/`: the start-up (`run.ts`), the frame loop (`frame.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
-- `site/`: the written site description (`recipe.ts`) and the monthly temperature and sightings (`data.ts`).
-- `terrain/`: the distance field of the rock and the surface mesh built from it.
-- `fish/`: the `Fish` base class (`base.ts`) and its types (`types.ts`). The species are in `predators.ts`, `reef.ts` and `slow.ts`. `zoo.ts` lists them. `mesh.ts` builds each fish. `painter.ts` paints the skins.
+- `config/`: the site format (`schema.ts`) and the checks and defaults (`parse.ts`).
+- `terrain/`: the terrain query (`field.ts`, with its GPU form in `wgsl.ts`) and the surface mesh built from it (`mesh.ts`).
+- `fish/`: the `Fish` base class (`base.ts`), the families (`families.ts`) and their generic looks (`looks/`), and the types (`types.ts`). `zoo.ts` builds the roster from a bundle. `mesh.ts` builds each fish. `painter.ts` paints the skins.
+- `species/`: what a species entry holds (`schema.ts`), the patterns (`patterns.ts`, `fins.ts`) and the bundle (`bundle.ts`). The entries themselves are in `species/` at the top level.
+- `demo/`: the sites and species built into the demo page.
 - `wildlife/`: where fish are placed (`population.ts`), schools (`schools.ts`), fish behaviour (`behaviour.ts`) and the species label (`identify.ts`).
 - `diver/`: the diver's skeleton, mesh, pose and the two buddy divers.
 - `swim/`: the swimming physics.
@@ -81,9 +151,10 @@ Tests are in `tests/`. The equivalence and frame rate checks are in `scripts/`.
 
 Add these to the end of the address. Several can be combined.
 
-- `cam=x,y,z,yaw,pitch`: start the camera here. Default `-1,-21,3,-0.35,0.24`.
-- `fish=name`: show one species alone, slowly turning, in front of the camera. Part of a name works, for example `fish=clown` or `fish=shark`. `fish=all` shows every species.
-- `coral=name`: show one coral alone, slowly turning, in front of the camera: `coral=carnation`, `coral=dendronephthya`, `coral=sea fan` or `coral=annella`.
+- `site=id`: the site to dive. Default `richelieu-rock`.
+- `cam=x,y,z,yaw,pitch`: start the camera here. Default: the site's start point.
+- `fish=name`: show one of the site's species alone, slowly turning, in front of the camera. A name, an ID or a family works, and part of one too, for example `fish=clown` or `fish=shark`. `fish=all` shows every species.
+- `coral=name`: show one of the site's corals alone, slowly turning, in front of the camera: `coral=carnation`, `coral=dendronephthya`, `coral=sea fan` or `coral=annella`.
 - `hud=0`: hide the panel and the log.
 - `month=1` to `12`: the month for the sea temperature and sightings. Default `2` (February).
 - `t=seconds`: the start time of the simulation clock. Default `0`.

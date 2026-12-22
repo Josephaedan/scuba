@@ -35,7 +35,7 @@ export class SeaFan {
 
   private plan(variant: number): Plan {
     return (this.plans[variant] ||= this.grow(
-      rng(`${this.data.sci}/${variant}`),
+      rng(`${this.data.seed}/${variant}`),
     ));
   }
 
@@ -205,7 +205,7 @@ export class SeaFan {
   mesh(variant: number, level: 0 | 1 | 2): CoralMesh {
     const plan = this.plan(variant),
       m = new CoralMesh(),
-      R = rng(`${this.data.sci}/${variant}/mesh`);
+      R = rng(`${this.data.seed}/${variant}/mesh`);
     // The sheet the net is painted on: a grid, keeping only the cells that hold part of the fan.
     const n = [40, 24, 12][level],
       cell = (2 * HALF) / n;
@@ -313,7 +313,7 @@ export class SeaFan {
   /** The painted net of one variant: strands thickened with polyp bumps, over the thick branches. */
   texture(variant: number): Strokes {
     const plan = this.plan(variant),
-      R = rng(`${this.data.sci}/${variant}/paint`),
+      R = rng(`${this.data.seed}/${variant}/paint`),
       S = new Strokes(),
       k = 1 / (2 * HALF),
       w = this.data.form.strand;

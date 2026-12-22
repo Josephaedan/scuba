@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "richelieu-rock",
+  "name": "Richelieu Rock",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 9.36333333,
+      "longitude": 98.02194444,
+      "source": "https://en.wikipedia.org/wiki/Richelieu_Rock",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "latitude": 9.362778,
+      "longitude": 98.021944,
+      "source": "https://en.wikivoyage.org/wiki/Diving_in_Thailand/Richelieu_Rock",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ],
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 33,
+      "source": "https://en.wikivoyage.org/wiki/Diving_in_Thailand/Richelieu_Rock",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "Richelieu Rock (called Hin Plo Naam in Thai) is a dive site in Thailand in the Andaman Sea about 45 kilometres (28 mi) from the mainland. It is part of the Mu Ko Surin National Park although being about 18 km (11 mi) east of Ko Surin Tai. There are no islands in the immediate vicinity of the reef.",
+      "source": "https://en.wikipedia.org/wiki/Richelieu_Rock",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "kind": "description",
+      "text": "The dive site Richelieu Rock is a rocky reef 18 km (11 mi) east of Ko Surin Island in the Northern Andaman Coast of Thailand.",
+      "source": "https://en.wikivoyage.org/wiki/Diving_in_Thailand/Richelieu_Rock",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "kind": "hazards",
+      "text": "On the reef are scorpion and stone fish, which have very good camouflage. Don't touch anything here, you might mistake a rock for one of those fish.",
+      "source": "https://en.wikivoyage.org/wiki/Diving_in_Thailand/Richelieu_Rock",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "kind": "conditions",
+      "text": "Water temperature at Richelieu Rock varies from about 26 to 30 °C (79 to 86 °F).\nWhen entering the water here for diving, please take care for currents, which can be moderate to strong, especially at the surface. People who need a longer time to descend should look for a good quiet day.",
+      "source": "https://en.wikivoyage.org/wiki/Diving_in_Thailand/Richelieu_Rock",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ]
+}

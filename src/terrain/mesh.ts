@@ -1,43 +1,55 @@
 // Surface mesh extracted from the distance field.
-import { clamp } from "../maths/util";
-import {
-  CELL,
-  D,
-  N,
-  NX,
-  NXY,
-  O,
-  bakeLight,
-  floorY,
-  grad,
-  rockD,
-} from "./field";
+import { createField, type Field } from "./field";
+import { reject, type Site } from "../config/parse";
 
 /** The reef surface: vertices, indices and the index of the first sand vertex. */
 export interface Terrain {
   V: Float32Array;
   I: Uint32Array;
   reefN: number;
+  /** The distance field the surface was extracted from. */
+  field: Field;
 }
 
-export function buildTerrain() {
-  for (let k = 0, i = 0; k < N[2]; k++) {
-    const z = O[2] + k * CELL;
-    for (let j = 0; j < N[1]; j++) {
-      const y = O[1] + j * CELL;
-      for (let a = 0; a < NX; a++, i++) D[i] = rockD(O[0] + a * CELL, y, z);
-    }
-  }
+/** Rejects a site whose rock is cut open by the edge of the grid, or whose dive starts inside something solid. */
+function checkFits(site: Site, field: Field): void {
+  const { values: D, size: N, origin: O, cell: CELL } = field.block,
+    NX = N[0],
+    NXY = N[0] * N[1];
+  let cutTop = false,
+    cutSide = false;
   for (let k = 0; k < N[2]; k++)
     for (let a = 0; a < NX; a++) {
-      const f = floorY(O[0] + a * CELL, O[2] + k * CELL);
-      for (let j = 0; j < N[1]; j++) {
-        const i = a + j * NX + k * NXY,
-          s = O[1] + j * CELL - f,
-          h = clamp(0.5 + (0.5 * (s - D[i])) / 0.8, 0, 1);
-        D[i] = s + (D[i] - s) * h - 0.8 * h * (1 - h);
-      }
+      const column = a + k * NXY;
+      if (D[column + (N[1] - 1) * NX] < 0) cutTop = true;
+      if (a > 0 && a < NX - 1 && k > 0 && k < N[2] - 1) continue;
+      const floor = field.floorHeight(O[0] + a * CELL, O[2] + k * CELL);
+      for (let j = 0; j < N[1]; j++)
+        if (O[1] + j * CELL > floor + 1 && D[column + j * NX] < 0)
+          cutSide = true;
     }
+  const problems: string[] = [];
+  if (cutTop)
+    problems.push(
+      "terrain.pieces: rock comes too close to the surface once roughness is added; use a deeper crest",
+    );
+  if (cutSide)
+    problems.push(
+      "terrain.pieces: rock reaches the edge of the reef; move it closer to the centre",
+    );
+  const { x, z, depth } = site.start;
+  if (field.distance([x, -depth, z]) < 0.4)
+    problems.push("start: is inside the rock or the floor");
+  if (problems.length) reject(problems);
+}
+
+export function buildTerrain(site: Site): Terrain {
+  const field = createField(site);
+  const { floorHeight, shade } = field;
+  const { values: D, size: N, origin: O, cell: CELL } = field.block,
+    NX = N[0],
+    NXY = N[0] * N[1];
+  checkFits(site, field);
   const id = new Int32Array(D.length).fill(-1),
     V: number[] = [],
     I: number[] = [];
@@ -82,8 +94,7 @@ export function buildTerrain() {
             O[1] + (j + y / n) * CELL,
             O[2] + (k + z / n) * CELL,
           ],
-          G = grad(P),
-          L = bakeLight(P, G);
+          { normal: G, light: L } = shade(P);
         id[i] = V.length / 8;
         V.push(...P, ...G, ...L);
         if (a && j && k) {
@@ -115,12 +126,12 @@ export function buildTerrain() {
       const x = (a - M / 2) * W,
         z = (k - M / 2) * W,
         inn = Math.max(Math.abs(x), Math.abs(z)) < 54;
-      V.push(x, floorY(x, z) - (inn ? 1.5 : 0.05), z, 0, 1, 0, 1, 1);
+      V.push(x, floorHeight(x, z) - (inn ? 1.5 : 0.05), z, 0, 1, 0, 1, 1);
     }
   for (let k = 0; k < M; k++)
     for (let a = 0; a < M; a++) {
       const i = b0 + a + k * (M + 1);
       I.push(i, i + M + 1, i + 1, i + 1, i + M + 1, i + M + 2);
     }
-  return { V: new Float32Array(V), I: new Uint32Array(I), reefN: b0 };
+  return { V: new Float32Array(V), I: new Uint32Array(I), reefN: b0, field };
 }

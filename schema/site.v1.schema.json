@@ -1,0 +1,933 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string",
+          "minLength": 1
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guess": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "terrain": {
+      "type": "object",
+      "properties": {
+        "sand": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "minimum": 8,
+              "maximum": 35,
+              "description": "Depth of the sand floor, m."
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guess": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "depth"
+          ],
+          "additionalProperties": false
+        },
+        "pieces": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "pinnacle"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "position": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "z": {
+                        "type": "number"
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "z"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "crest": {
+                    "type": "object",
+                    "properties": {
+                      "depth": {
+                        "type": "number",
+                        "minimum": 3
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "depth"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "radius": {
+                    "type": "object",
+                    "properties": {
+                      "top": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "base": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "top",
+                      "base"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "guess": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "position",
+                  "crest",
+                  "radius"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "bay"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "radius": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "rise": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "How far the bay floor rises, m."
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "guess": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "z",
+                  "radius",
+                  "rise"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "wall",
+                      "slope",
+                      "flat",
+                      "channel",
+                      "cave",
+                      "sand",
+                      "wreck"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "guess": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guess": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "sand",
+        "pieces"
+      ],
+      "additionalProperties": false
+    },
+    "conditions": {
+      "type": "object",
+      "properties": {
+        "temperature": {
+          "type": "object",
+          "properties": {
+            "celsius": {
+              "minItems": 12,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "description": "One value per month, January first."
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guess": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "celsius"
+          ],
+          "additionalProperties": false
+        },
+        "records": {
+          "type": "object",
+          "properties": {
+            "counts": {
+              "minItems": 12,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "description": "One value per month, January first."
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guess": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "counts"
+          ],
+          "additionalProperties": false
+        },
+        "visibility": {
+          "type": "object",
+          "properties": {
+            "metres": {
+              "minItems": 12,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "description": "One value per month, January first."
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guess": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "metres"
+          ],
+          "additionalProperties": false
+        },
+        "season": {
+          "type": "object",
+          "properties": {
+            "notes": {
+              "minItems": 12,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "One value per month, January first."
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guess": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "notes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeSlots": {
+      "type": "object",
+      "properties": {
+        "earlyMorning": {
+          "type": "object",
+          "properties": {
+            "visibilityM": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "sunStrength": {
+              "type": "number",
+              "minimum": 0
+            },
+            "notes": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guess": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "afternoon": {
+          "type": "object",
+          "properties": {
+            "visibilityM": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "sunStrength": {
+              "type": "number",
+              "minimum": 0
+            },
+            "notes": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guess": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "night": {
+          "type": "object",
+          "properties": {
+            "visibilityM": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "sunStrength": {
+              "type": "number",
+              "minimum": 0
+            },
+            "notes": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guess": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "landmarks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          },
+          "depth": {
+            "type": "number",
+            "minimum": 0
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "guess": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "x",
+          "z"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "species": {
+      "maxItems": 256,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "records": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "abundance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scientificName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "station": {
+            "type": "object",
+            "properties": {
+              "school": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "middle": {
+                            "type": "number"
+                          },
+                          "swing": {
+                            "type": "number"
+                          },
+                          "wave": {
+                            "type": "string",
+                            "enum": [
+                              "sin",
+                              "cos"
+                            ]
+                          },
+                          "rate": {
+                            "type": "number",
+                            "description": "Radians per second."
+                          }
+                        },
+                        "required": [
+                          "middle",
+                          "swing",
+                          "wave",
+                          "rate"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "depth": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "middle": {
+                            "type": "number"
+                          },
+                          "swing": {
+                            "type": "number"
+                          },
+                          "wave": {
+                            "type": "string",
+                            "enum": [
+                              "sin",
+                              "cos"
+                            ]
+                          },
+                          "rate": {
+                            "type": "number",
+                            "description": "Radians per second."
+                          }
+                        },
+                        "required": [
+                          "middle",
+                          "swing",
+                          "wave",
+                          "rate"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "z": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "middle": {
+                            "type": "number"
+                          },
+                          "swing": {
+                            "type": "number"
+                          },
+                          "wave": {
+                            "type": "string",
+                            "enum": [
+                              "sin",
+                              "cos"
+                            ]
+                          },
+                          "rate": {
+                            "type": "number",
+                            "description": "Radians per second."
+                          }
+                        },
+                        "required": [
+                          "middle",
+                          "swing",
+                          "wave",
+                          "rate"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "x",
+                  "depth",
+                  "z"
+                ],
+                "additionalProperties": false
+              },
+              "loop": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "radius": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "z": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "z"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "rise": {
+                    "type": "number",
+                    "description": "How far it climbs and sinks on the way, m."
+                  }
+                },
+                "required": [
+                  "x",
+                  "depth",
+                  "z",
+                  "radius",
+                  "rise"
+                ],
+                "additionalProperties": false
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "guess": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "additionalProperties": false
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "guess": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Each one is a texture layer, and 256 is what every GPU allows."
+    },
+    "corals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "soft-coral",
+              "sea-fan",
+              "anemone",
+              "hard-coral",
+              "sun-coral"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scientificName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "records": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "guess": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "scientificName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "vegetation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scientificName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "records": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "guess": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "start": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "depth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "yaw": {
+          "type": "number",
+          "description": "Heading in radians. 0 is north, positive east."
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guess": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "x",
+        "z",
+        "depth",
+        "yaw",
+        "pitch"
+      ],
+      "additionalProperties": false
+    },
+    "macroRock": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guess": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "x",
+        "z"
+      ],
+      "additionalProperties": false
+    },
+    "boundary": {
+      "type": "object",
+      "properties": {
+        "radius": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 200,
+          "description": "How far from the centre the diver can swim, m."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guess": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "radius"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "terrain"
+  ],
+  "additionalProperties": false
+}

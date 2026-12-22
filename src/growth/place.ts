@@ -3,11 +3,11 @@ import { hex } from "../maths/colour";
 import { R } from "../maths/random";
 import { rr } from "../maths/util";
 import { add, len, norm, sub } from "../maths/vec";
-import { floorY } from "../terrain/field";
 import { vn } from "../maths/noise";
 import type { Terrain } from "../terrain/mesh";
 import { VB } from "../render/gpu";
-import { CORALS } from "./zoo";
+import { CORALS, siteCoral } from "./zoo";
+import type { Site } from "../config/parse";
 import type { Habitat } from "./species";
 
 /** One placed piece of growth. Kind k: 0 soft coral, 1 sea fan, 2 anemone, 3 hard coral, 4 sun coral, 5 turf. */
@@ -37,7 +37,8 @@ export interface Placement {
 }
 
 /** A surface point at random on the reef. */
-export function placeGrowth(T: Terrain): Placement {
+export function placeGrowth(T: Terrain, site: Site): Placement {
+  const { floorHeight: floorY } = T.field;
   const [soft, seaFan] = CORALS,
     purple = soft.data.morphs.map((m) => hex(m.polyp)),
     fans = seaFan.data.morphs.map((m) => hex(m.polyp)),
@@ -170,7 +171,10 @@ export function placeGrowth(T: Terrain): Placement {
     () => grow[(R() * 9) | 0],
     0.1,
   );
-  return { inst, vtx };
+  // Every kind is placed, so the random draws and the positions are the same on every site. Then soft corals
+  // and sea fans (kinds 0 and 1) are kept only if the site lists them.
+  const listed = CORALS.map((_, k) => siteCoral(site, k) !== undefined);
+  return { inst: inst.filter((o) => o.k > 1 || listed[o.k]), vtx };
 }
 
 /** One vertex buffer per growth shape and variant, sized for the instances placed in each. */

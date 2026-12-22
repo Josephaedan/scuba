@@ -1,13 +1,13 @@
 // Wildlife behaviour: each solitary fish picks targets, steers away from rock and the diver, and swims.
 import { clamp, rr } from "../maths/util";
 import { add, dot, len, norm, sub } from "../maths/vec";
-import { grad, smp } from "../terrain/field";
 import type { Scene } from "../app/scene";
 
 /** Advances every fish by dt seconds at time t, then writes each species' buffer for the GPU. */
 export function swimFish(sc: Scene, dt: number, t: number): void {
   const { cam, pop, view, settings, dev } = sc;
   const vtx = sc.growth.vtx;
+  const { distance: smp, gradient: grad, sand } = sc.T.field;
   const { indiv, show, sq, groups } = pop;
   const eye = view.eye,
     VF = view.VF;
@@ -74,7 +74,7 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
       else
         for (let i = 0; i < 30; i++) {
           const w = vtx();
-          if (w.p[1] > -6 || w.p[1] < -33) continue;
+          if (w.p[1] > -6 || w.p[1] < sand + 1.5) continue;
           const c = add(w.p, w.n, f.b === "near" ? rr(0.6, 1.4) : rr(2, 4.5));
           if (
             len(sub(c, f.b === "near" ? f.h : f.p)) < (f.b === "near" ? 6 : 22)

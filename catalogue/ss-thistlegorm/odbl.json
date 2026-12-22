@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ss-thistlegorm",
+  "name": "SS Thistlegorm",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Egypt",
+      "latitude": 27.814092,
+      "longitude": 33.9200482,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SS Thistlegorm\" (osm:node/255316037 wikidata:Q32276)"
+    },
+    {
+      "latitude": 27.814092,
+      "longitude": 33.920048,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SS Thistlegorm\" (openstreetmap)"
+    }
+  ]
+}

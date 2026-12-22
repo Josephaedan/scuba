@@ -3,8 +3,7 @@ import { makeDiver } from "./pose";
 import { makeSwim, wrap } from "../swim/swim";
 import { add, dirOf, len, sub } from "../maths/vec";
 import { clamp } from "../maths/util";
-import { grad, smp } from "../terrain/field";
-import { SITE } from "../site/recipe";
+import type { Field } from "../terrain/field";
 import { buf, ST } from "../render/gpu";
 import type { Camera } from "../input/controls";
 import type { DiverRig } from "./pose";
@@ -43,6 +42,7 @@ export function createBuddies(dev: GPUDevice, tip: number[]): Buddy[] {
 export function updateBuddies(
   dev: GPUDevice,
   buddies: Buddy[],
+  field: Field,
   env: {
     cam: Camera;
     me: { yaw: number };
@@ -52,6 +52,7 @@ export function updateBuddies(
   },
 ): void {
   const { cam, me, dt, t } = env;
+  const { distance: smp, gradient: grad, sand } = field;
   const sy_ = Math.sin(env.diverYaw),
     cy_ = Math.cos(env.diverYaw);
   buddies.forEach((q, i) => {
@@ -93,7 +94,7 @@ export function updateBuddies(
     if (cl < 1.9) q.v = add(q.v, c, (dt * 1.2) / cl);
     if (L < 1.7) q.v = add(q.v, [to[0], 0, to[2]], dt * 0.12);
     q.p = add(q.p, q.v, dt);
-    q.p[1] = clamp(q.p[1], SITE.sand + 0.6, -1);
+    q.p[1] = clamp(q.p[1], sand + 0.6, -1);
     const fw = dirOf(S.yaw + clamp(wrap(me.yaw - S.yaw), -0.5, 0.5), S.pit);
     q.d.pose(
       add(q.p, [0, 0.05 * Math.sin(t * 1.1 + i * 2), 0]),
