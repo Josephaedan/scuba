@@ -6,6 +6,7 @@ mkdirSync("schema", { recursive: true });
 for (const [name, source] of [
   ["site", "/src/config/schema.ts"],
   ["species", "/src/species/schema.ts"],
+  ["catalogue", "/catalogue/schema.ts"],
 ]) {
   const { module } = await runnerImport(source);
   writeFileSync(
