@@ -41,6 +41,14 @@ function sheet(
     }
     return n;
   };
+  // Each grid point is shared by up to six corners, so it is worked out once.
+  const grid: Parameters<Put>[] = [];
+  for (let x = 0; x <= na; x++)
+    for (let y = 0; y <= nb; y++) {
+      const a = x / na,
+        b = y / nb;
+      grid.push([point(a, b), normal(a, b), ...attr(a, b)]);
+    }
   for (let i = 0; i < na; i++)
     for (let j = 0; j < nb; j++)
       for (const [x, y] of [
@@ -50,11 +58,8 @@ function sheet(
         [i, j],
         [i + 1, j + 1],
         [i, j + 1],
-      ]) {
-        const a = x / na,
-          b = y / nb;
-        put(point(a, b), normal(a, b), ...attr(a, b));
-      }
+      ])
+        put(...grid[x * (nb + 1) + y]);
 }
 
 /** A round limb along a path, painted with the hide from u0 to u1. Its end is closed to a point. */

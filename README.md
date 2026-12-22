@@ -92,6 +92,14 @@ A site may choose what grows on its rock and its wrecks with `surfaces`. A site 
 
 **Ship plating** is a WGSL function, `shipSurface(p, n, hull, edge)`: the position, the smooth normal, a coordinate along and round the hull in metres, and how close the point is to a plate edge or rail (0 to 1). It returns albedo, slope and crevice shading. No site draws a wreck yet; `surfaces=plating` in the address shows the material on the ground of any site. To put it on a wreck, give that shader `surfaceWgsl(choice)` (bindings 1 to 3), call `shipSurface` in uniform control flow (it takes screen derivatives), bend the normal by its slope `g`, and light `c` with `surfLit`, as `PLATING` in `src/shaders/terrain.ts` does.
 
+## Loading
+
+A dive at Richelieu Rock, with 127 species, is ready in about 6 s on a desktop with a fast graphics card. Most of that is the reef and the meshes, built in one unbroken run on the page's thread. Shaders compile beside it:
+
+- The skin painters start first, before the terrain is built. There is one shader for every eight species, so that they compile side by side.
+- The other pipelines start as soon as the terrain query is known, all with `createRenderPipelineAsync` or `createComputePipelineAsync`. A pipeline made in place compiles on the graphics process's one thread, and everything sent to the card after it waits.
+- `buildScene` does not await. Bind groups need the finished pipelines, so `finish()` makes them, and `load()` resolves once everything is compiled and painted. Nothing is painted after that.
+
 ## Sites
 
 Each site is one file, `sites/<id>.json`. The file name must match its `id`. All sites are built into the HTML file, and `?site=<id>` chooses one. The default is `richelieu-rock`. Under `npm run dev`, saving a site file reloads the page with the change. In a built file, run `npm run build` again.

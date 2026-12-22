@@ -57,6 +57,11 @@ export interface Corals {
   /** Adds the ?coral= specimen in front of the eye, then uploads the frame's instances. */
   end(eye: Vec, F: Vec, t: number): void;
   draw(p: GPURenderPassEncoder): void;
+  /** Gives it the soft coral pipeline, which may compile after the corals are made. Called before any draw. */
+  use(
+    pipeline: GPURenderPipeline,
+    bind: (...r: GPUBindingResource[]) => GPUBindGroup,
+  ): void;
 }
 
 /** A fixed number from a position, so each individual keeps its shape and tint. */
@@ -71,8 +76,6 @@ const pack = (h: string): number => parseInt(h.slice(1), 16);
 
 export function createCorals(
   dev: GPUDevice,
-  pipeline: GPURenderPipeline,
-  bind: (...r: GPUBindingResource[]) => GPUBindGroup,
   globals: GPUBuffer,
   inst: Growth[],
   site: Site,
@@ -98,13 +101,8 @@ export function createCorals(
       addressModeU: "repeat",
       addressModeV: "repeat",
       maxAnisotropy: 2,
-    }),
-    group = bind(
-      { buffer: globals },
-      small.createView({ dimension: "2d-array" }),
-      nets.createView({ dimension: "2d-array" }),
-      sampler,
-    );
+    });
+  let pipeline: GPURenderPipeline, group: GPUBindGroup;
 
   // buckets[kind][variant][level]
   const buckets: Bucket[][][] = CORALS.map((c, k) => {
@@ -231,6 +229,15 @@ export function createCorals(
 
   return {
     specimen,
+    use(p, bind) {
+      pipeline = p;
+      group = bind(
+        { buffer: globals },
+        small.createView({ dimension: "2d-array" }),
+        nets.createView({ dimension: "2d-array" }),
+        sampler,
+      );
+    },
     begin() {
       for (const b of byLevel) b.n = 0;
     },

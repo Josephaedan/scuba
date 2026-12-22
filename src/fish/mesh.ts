@@ -8,33 +8,35 @@ import { add, cross, dot, len, norm, sub } from "../maths/vec";
 
 /* ---- anatomy to mesh ---- */
 // smooth curve through [position, value] pairs without overshoot
-export const curve =
-  (P: Curve) =>
-  (x: number): number => {
-    const n = P.length;
+export const curve = (P: Curve): ((x: number) => number) => {
+  const n = P.length,
+    g = (j: number) => (P[j + 1][1] - P[j][1]) / (P[j + 1][0] - P[j][0]),
+    // the slope at each point, worked out once
+    slope = P.map((_, j) => {
+      if (n < 2) return 0;
+      if (j === 0) return g(0);
+      if (j === n - 1) return g(n - 2);
+      const a = g(j - 1),
+        b = g(j);
+      return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+    });
+  return (x: number): number => {
     if (x <= P[0][0]) return P[0][1];
     if (x >= P[n - 1][0]) return P[n - 1][1];
     let i = 0;
     while (x > P[i + 1][0]) i++;
-    const g = (j: number) => (P[j + 1][1] - P[j][1]) / (P[j + 1][0] - P[j][0]),
-      m = (j: number) => {
-        if (j === 0) return g(0);
-        if (j === n - 1) return g(n - 2);
-        const a = g(j - 1),
-          b = g(j);
-        return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
-      },
-      h = P[i + 1][0] - P[i][0],
+    const h = P[i + 1][0] - P[i][0],
       t = (x - P[i][0]) / h,
       t2 = t * t,
       t3 = t2 * t;
     return (
       (2 * t3 - 3 * t2 + 1) * P[i][1] +
-      (t3 - 2 * t2 + t) * h * m(i) +
+      (t3 - 2 * t2 + t) * h * slope[i] +
       (3 * t2 - 2 * t3) * P[i + 1][1] +
-      (t3 - t2) * h * m(i + 1)
+      (t3 - t2) * h * slope[i + 1]
     );
   };
+};
 export const even = (a: readonly number[], t: number): number => {
   const x = clamp(t, 0, 1) * (a.length - 1),
     i = Math.min(a.length - 2, x | 0),
@@ -51,13 +53,19 @@ export function anatomy(F: Fish) {
       const k = 1 - Math.min(1, s / F.blunt);
       return Math.sqrt(Math.max(0, 1 - k * k));
     };
-  const sec = (s: number): Vec3 => {
-    const c = cap(s),
-      t = T(s),
-      b = B(s),
-      m = (t + b) / 2,
-      r = ((t - b) / 2) * c;
-    return [m + r, m - r, Wd(s) * c];
+  // The mesh asks for the same section of the body many times over.
+  const sections = new Map<number, Vec3>();
+  const sec = (s: number): Readonly<Vec3> => {
+    let found = sections.get(s);
+    if (!found) {
+      const c = cap(s),
+        t = T(s),
+        b = B(s),
+        m = (t + b) / 2,
+        r = ((t - b) / 2) * c;
+      sections.set(s, (found = [m + r, m - r, Wd(s) * c]));
+    }
+    return found;
   };
   const pt = (s: number, a: number): Vec3 => {
     const [t, b, w] = sec(s),
@@ -81,7 +89,7 @@ export function buildFish(F: Fish, hi: boolean) {
   const V: number[] = [],
     A = anatomy(F),
     put = (p: Vec, n: Vec, u: number, v: number, r: number, w: number) =>
-      V.push(...p, ...n, u, v, r, w),
+      V.push(p[0], p[1], p[2], n[0], n[1], n[2], u, v, r, w),
     // later species are many, so their near mesh is a little coarser
     later = F.tier > 0,
     RN = hi ? (F.body > 0.95 ? 90 : later ? 40 : 52) : F.body > 0.95 ? 24 : 14,
@@ -143,6 +151,20 @@ export function buildFish(F: Fish, hi: boolean) {
         );
       return len(n) < 1e-12 ? [0, 0, 1] : norm(n);
     };
+    // Each grid point is shared by up to six corners, so it is worked out once.
+    const points: [Vec3, Vec3, number, number, number][] = [];
+    for (let x = 0; x <= NA; x++)
+      for (let y = 0; y <= NB; y++) {
+        const a = x / NA,
+          b = y / NB;
+        points.push([
+          P(a, b),
+          Pn(a, b),
+          b,
+          (k + 0.04 + 0.92 * a) / 6,
+          w ? w(a, b) : 0,
+        ]);
+      }
     for (let i = 0; i < NA; i++)
       for (let j = 0; j < NB; j++)
         for (const [x, y] of [
@@ -153,16 +175,8 @@ export function buildFish(F: Fish, hi: boolean) {
           [i + 1, j + 1],
           [i + 1, j],
         ]) {
-          const a = x / NA,
-            b = y / NB;
-          put(
-            P(a, b),
-            Pn(a, b),
-            b,
-            (k + 0.04 + 0.92 * a) / 6,
-            r,
-            w ? w(a, b) : 0,
-          );
+          const [p, n, u, v, move] = points[x * (NB + 1) + y];
+          put(p, n, u, v, r, move);
         }
   };
   for (const f of F.fins) {
