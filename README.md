@@ -61,10 +61,10 @@ The reef mesh is still shaded from the block alone, as the prototype did it, so 
 | Where | GPU against CPU, stated tolerance | Measured worst |
 | --- | --- | --- |
 | More than 2 m beyond the block | 0.005 m | 0.0001 m |
-| Schools, inside the block, near rock or in open water | 99 in 100 within 2.5 m, all within 4 m | 2.1 m, 3.5 m |
-| Torch shadows, inside the block, near rock or in open water | 99 in 100 within 2 m, all within 3 m | 1.6 m, 2.1 m |
+| Schools, inside the block and within 2 m of it | 99 in 100 within 2.5 m, all within 4 m | 2.1 m, 3.5 m |
+| Torch shadows, inside the block and within 2 m of it | 99 in 100 within 2 m, all within 3 m | 1.6 m, 2.1 m |
 
-The large figures inside the block are not rounding. The GPU reads a copy of the block at half resolution (0.9 m), as the prototype did: the schools take the nearest texel towards the block's corner, and the torch filters half a texel off. So the GPU answers correctly for a point up to 0.9 m (schools) or 0.45 m on each axis (torch) from the one it was asked about, and the test checks that to within 2 mm and 2 cm. The typical difference near rock is 0.5 m. This was kept on purpose, so that schools move and shadows fall exactly as before. A finer GPU lookup would change both.
+The large figures inside the block are not rounding. The GPU reads a copy of the block at half resolution (0.9 m), as the prototype did: the schools take the nearest texel towards the block's corner, and the torch filters half a texel off. So the schools get the value of a point up to 0.9 m away on each axis, and the torch a blend of the eight samples around a point 0.45 m away on each axis. The test checks both, to within 2 mm and 2 cm. A wall thinner than about 1 m can be missed by either. The typical difference near rock is 0.5 m. This was kept on purpose, so that schools move and shadows fall exactly as before. A finer GPU lookup would change both.
 
 The GPU cannot use `vn` from the shaders for the roughness beyond the block: it is a different noise from the CPU's. The query rebuilds the CPU's noise table from the random seed instead.
 

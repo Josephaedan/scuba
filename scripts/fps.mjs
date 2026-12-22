@@ -1,8 +1,10 @@
 // Frame rate at 2560x1440: the prototype against the build. Not part of `npm test`.
 //
-//   npm run fps [-- --original <file>]
+//   npm run fps [-- --original <file>] [--query <page options>]
 //
-// --original compares the build with another build instead of the prototype.//
+// --original compares the build with another build instead of the prototype.
+// --query sets the view, such as "cam=0,-2,20,0,-0.3&t=1".
+//
 // Run it with nothing else using the GPU. The order is prototype, build, build, prototype, so that a machine
 // that is warming up or slowing down affects both alike.
 import { chromium } from "@playwright/test";
@@ -11,10 +13,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const url = (file) => pathToFileURL(resolve(root, file)).href;
-const at = process.argv.indexOf("--original");
+const option = (name) =>
+  process.argv.includes(name)
+    ? process.argv[process.argv.indexOf(name) + 1]
+    : undefined;
+const query = option("--query");
 const original = {
   name: "original",
-  url: url(at > 0 ? process.argv[at + 1] : "richelieu-rock.html"),
+  url: url(option("--original") ?? "richelieu-rock.html"),
 };
 const candidate = { name: "candidate", url: url("dist/index.html") };
 
@@ -35,7 +41,7 @@ for (const t of [original, candidate, candidate, original]) {
     window.requestAnimationFrame = (f) => raf(() => f(performance.now()));
   });
   const page = await context.newPage();
-  await page.goto(t.url);
+  await page.goto(t.url + (query ? "?" + query : ""));
   await page.waitForFunction(() => window.__ready === 1, null, {
     timeout: 90_000,
   });

@@ -106,8 +106,9 @@ test("far beyond the block the answer is still the real floor and rock", () => {
    - Beyond the block, more than 2 m out: 0.005. Both work out the same shapes; the difference is f32 rounding.
    - The same working-out, checked near the rock: 0.005.
    - Inside the block, and within 2 m of it: the GPU reads a half-resolution texture, as the prototype did, so
-     it answers for a point up to 0.9 m (schools) or 0.45 m on each axis (torch) from the one asked about. The
-     test checks that exactly, and then how far the values are apart. */
+     it answers for a point up to 0.9 m (schools) or 0.45 m (torch) away on each axis. The test checks that
+     exactly, and then how far the values are apart.
+   - Across the block's faces: no step, so 2 mm apart in position is under 0.02 apart in the answer. */
 test("the GPU query agrees with the CPU one", async ({ page }) => {
   await page.addInitScript(() => {
     const seen: NonNullable<Window["__gpu"]> = { shaders: {} };
@@ -320,6 +321,22 @@ ${query(form)}
           );
       }
     }
+    // Pairs of points 1 mm to each side of a face of the block.
+    const pairs = gather(1000, () => {
+      const p = [r(-55, 55), r(-36, -4), r(-55, 55)],
+        axis = Math.floor(r(0, 3));
+      p[axis] = axis !== 1 && r(0, 1) < 0.5 ? O[axis] : HIGH[axis];
+      return [...p, axis];
+    });
+    const beside = (by: number) =>
+      pairs.map((p) => p.slice(0, 3).map((v, i) => (i === p[3] ? v + by : v)));
+    for (const form of ["boids", "terrain"] as const) {
+      const low = await run(form, "terrainDistance", beside(-0.001)),
+        high = await run(form, "terrainDistance", beside(0.001));
+      out[`${form === "boids" ? "schools" : "torch"} seam`] = stats(
+        low.map((v, i) => Math.abs(v - high[i])),
+      );
+    }
     const worked = await run("boids", "terrainExact", groups.samples);
     out["worked out near rock"] = stats(
       groups.samples.map((p, i) => Math.abs(worked[i] - cpu(p))),
@@ -342,6 +359,9 @@ ${query(form)}
       expect(result[`${name} ${group}`].max, `${name} ${group}`).toBeLessThan(
         0.005,
       );
+    expect(result[`${name} seam`].max, `${name}: step at a face`).toBeLessThan(
+      0.02,
+    );
     for (const group of ["nearRock", "openWater"])
       expect(
         result[`${name} ${group} sampled`].max,
