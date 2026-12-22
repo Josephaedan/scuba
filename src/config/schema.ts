@@ -120,6 +120,7 @@ export const PART_KINDS = [
   "debris",
   "deckhouse",
   "gear",
+  "girder",
   "gun",
   "ladder",
   "railing",

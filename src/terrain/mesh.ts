@@ -1,6 +1,7 @@
 // Surface mesh extracted from the distance field.
 import { createField, type Field } from "./field";
-import { detailMesh } from "./wreck-detail";
+import { detailMesh, lumpMesh } from "./wreck-detail";
+import { slabMesh } from "./slab";
 import { reject, type Site } from "../config/parse";
 
 /**
@@ -116,11 +117,23 @@ export function buildTerrain(site: Site): Terrain {
         if (h < 0.1) break;
         t += Math.max(0.6, h);
       }
-      if (t >= 14) seen++;
+      if (
+        t >= 14 &&
+        !ships.some((s) =>
+          s.shaded(
+            [p[0] + n[0] * 0.3, p[1] + n[1] * 0.3, p[2] + n[2] * 0.3],
+            [x, y, z],
+            14,
+          ),
+        )
+      )
+        seen++;
     }
     return seen / SKY.length;
   };
   checkFits(site, field);
+  const daylight = (p: number[]) =>
+    field.ships.reduce((d, s) => Math.min(d, s.daylight(p)), 1);
   const id = new Int32Array(D.length).fill(-1),
     V: number[] = [],
     I: number[] = [];
@@ -172,6 +185,9 @@ export function buildTerrain(site: Site): Terrain {
           L[0] *= 0.16 + 0.84 * open;
           L[1] *= 0.3 + 0.7 * open;
         }
+        const day = daylight(P);
+        L[0] *= day;
+        L[1] *= day;
         id[i] = V.length / 8;
         V.push(...P, G[0] * made, G[1] * made, G[2] * made, ...L);
         if (a && j && k) {
@@ -217,19 +233,62 @@ export function buildTerrain(site: Site): Terrain {
       I.push(i, i + M + 1, i + 1, i + 1, i + M + 1, i + M + 2);
     }
   // The thin parts of wrecks, lit like the rest. Then they go into the field, to be bumped into.
-  for (const ship of ships) {
-    const d = detailMesh(ship.tubes);
-    for (let i = 0; i < d.length; i += 6) {
+  const lights = new Map<number, number[]>();
+  /** Light on a thin part: baked as for the hull, once for each half metre and facing. */
+  const lightOn = (p: number[], n: number[]) => {
+    // One number for the place and the facing: a string for each corner is slow to make.
+    let key = 0;
+    for (let k = 0; k < 3; k++)
+      key = key * 4096 + Math.round(p[k] * 1.6) + 2048;
+    for (let k = 0; k < 3; k++) key = key * 3 + Math.round(n[k]) + 1;
+    let l = lights.get(key);
+    if (!l) {
+      l = bakeLight(p, n);
+      const open = Math.min(1, openness(p, n) * 1.5) ** 1.3;
+      const day = daylight(p);
+      lights.set(
+        key,
+        (l = [
+          l[0] * (0.16 + 0.84 * open) * day,
+          l[1] * (0.3 + 0.7 * open) * day,
+        ]),
+      );
+    }
+    return l;
+  };
+  /** Adds triangles given as position, normal and how much of an edge each corner is. */
+  const extra = (d: number[], clear = 0) => {
+    for (let i = 0; i < d.length; i += 7) {
       const p = d.slice(i, i + 3),
         n = d.slice(i + 3, i + 6);
       I.push(V.length / 8);
-      // Rails and rods carry thick pale growth.
       V.push(
         ...p,
-        ...n.map((x) => x * (MATERIAL.wreck + 0.35)),
-        ...bakeLight(p, n),
+        ...n.map((x) => x * (MATERIAL.wreck + d[i + 6])),
+        // A lump lies against the plate: its light is that of the water just over it.
+        ...lightOn(
+          p.map((x, k) => x + n[k] * clear),
+          n,
+        ),
       );
     }
+  };
+  for (const ship of ships) {
+    // Low lumps of growth on the upper faces, thickest along the edges.
+    const seats: { p: number[]; n: number[] }[] = [];
+    for (let i = 0; i < V.length / 8; i++) {
+      if (i >= b0) break;
+      const v = V.slice(i * 8, i * 8 + 6),
+        long = Math.hypot(v[3], v[4], v[5]);
+      if (long < 2.5 || v[4] / long < 0.55) continue;
+      seats.push({ p: v.slice(0, 3), n: v.slice(3).map((x) => x / long) });
+    }
+    extra(lumpMesh(seats), 0.7);
+    // Rails and rods carry thick pale growth.
+    extra(detailMesh(ship.tubes));
+    const plates: number[] = [];
+    for (const s of ship.slabs) slabMesh(s, plates);
+    extra(plates);
   }
   field.addStandIns();
   const vertices = new Float32Array(V);

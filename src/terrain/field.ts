@@ -1,6 +1,7 @@
 // The one terrain query: how far a point is from rock or floor, which way is out, and how high the floor is.
 // It works at any position. Inside a sampled block around the centre the answer is interpolated from the
 // block; beyond it, it is worked out from the site's own shapes. Callers cannot tell which.
+import { slabDistance } from "./slab";
 import type { Vec } from "../maths/types";
 import { PT_SEED, vn } from "../maths/noise";
 import { clamp, ss } from "../maths/util";
@@ -220,7 +221,30 @@ export function createField(site: Site) {
    * been taken from the field: they are drawn as mesh of their own.
    */
   function addStandIns(): void {
-    for (const ship of ships)
+    for (const ship of ships) {
+      // Thin walls and decks.
+      for (const s of ship.walls) {
+        const reach = Math.hypot(s.hx, s.hy, s.hz) + 1;
+        const [from, to] = [-1, 1].map((side) =>
+          O.map((o, i) =>
+            clamp(Math.round((s.o[i] + side * reach - o) / CELL), 0, N[i] - 1),
+          ),
+        );
+        for (let k = from[2]; k <= to[2]; k++)
+          for (let j = from[1]; j <= to[1]; j++)
+            for (let a = from[0]; a <= to[0]; a++) {
+              const i = a + j * NX + k * NXY;
+              D[i] = Math.min(
+                D[i],
+                slabDistance(
+                  s,
+                  O[0] + a * CELL,
+                  O[1] + j * CELL,
+                  O[2] + k * CELL,
+                ),
+              );
+            }
+      }
       for (const t of ship.stops) {
         const reach = t.solid! + 1;
         const [from, to] = [-1, 1].map((side) =>
@@ -251,6 +275,7 @@ export function createField(site: Site) {
               D[i] = Math.min(D[i], len(add(q, ab, -along)) - t.solid!);
             }
       }
+    }
   }
 
   /* ---- the same query on the GPU ---- */

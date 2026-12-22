@@ -10,6 +10,8 @@ import { vn } from "../maths/noise";
 import { clamp, ss } from "../maths/util";
 import { add, cross, dot, len, norm, sub } from "../maths/vec";
 import type { Vec3 } from "../maths/types";
+import { slabBlocks, slabDistance, type Slab } from "./slab";
+import { hullPlates } from "./wreck-plates";
 
 type Part = NonNullable<Wreck["parts"]>[number];
 type Place = Part["at"];
@@ -316,8 +318,24 @@ export function createWreck(
 
   const holes = w.holes ?? [];
   /** Cuts the listed openings out of a solid at ship coordinates. */
+  /** The holes near each 4 m stretch of the hull, so that each point is not tried against every one. */
+  const stretches = new Map<number, typeof holes>();
+  function near(a: number) {
+    const k = Math.floor(a / 4);
+    let list = stretches.get(k);
+    if (!list)
+      stretches.set(
+        k,
+        (list = holes.filter(
+          (hole) =>
+            hole.at.aft + hole.size[0] / 2 > 4 * k - 1 &&
+            hole.at.aft - hole.size[0] / 2 < 4 * k + 5,
+        )),
+      );
+    return list;
+  }
   function cut(d: number, a: number, s: number, h: number): number {
-    for (const hole of holes) {
+    for (const hole of near(a)) {
       const [along, across, tall] = hole.size;
       const da = a - hole.at.aft,
         ds = s - hole.at.starboard,
@@ -365,18 +383,6 @@ export function createWreck(
           d = Math.max(d, -Math.max(region, fallen(sec.collapse, a, s, h)));
       }
       d = cut(d, a, s, h);
-      // Deck beams stay where the plating has gone, so the openings show the ship's framing.
-      if (sec.collapse > 0 && a > 9 && a < LH - 8) {
-        const along = Math.abs((((a % 4.4) + 4.4) % 4.4) - 2.2) - 0.45;
-        const beam = Math.max(
-          along,
-          Math.abs(h - deck(a) + 0.5) - 0.45,
-          Math.abs(s) - halfBeam(a) + 0.4,
-        );
-        // Some have broken away.
-        if (beam < d && vn(Math.floor(a / 4.4) * 3.7, s * 0.25, 2.5) < 0.42)
-          d = beam;
-      }
       // Torn edges where the hull broke.
       if (sec.a0 > 0) d = Math.max(d, (sec.a0 + jag(s, h, 1) - a) * 0.6);
       if (sec.a1 < L) d = Math.max(d, (a - sec.a1 + jag(s, h, 5)) * 0.6);
@@ -388,21 +394,7 @@ export function createWreck(
               (Math.max(0, vn(x * 1.15, y * 1.15, z * 1.15) + 0.15) +
                 0.45 * vn(x * 2.6 + 5, y * 2.6, z * 2.6))) *
           0.9;
-      // Coamings: added after the crust, so that their lines stay straight.
-      for (const hole of hatches) {
-        const da = Math.abs(a - hole.at.aft) - hole.size[0] / 2,
-          ds = Math.abs(s - hole.at.starboard) - hole.size[1] / 2,
-          out = Math.max(da, ds);
-        if (out > 3) continue;
-        const rim = Math.max(
-          out - 0.8,
-          -out,
-          h - deck(a) - 1.1,
-          deck(a) - 0.5 - h,
-        );
-        if (rim < d && vn(a * 0.45, s * 0.45, 4.2) < 0.72) d = rim;
-      }
-      // Beams and torn edges are broken back where a diver goes through.
+      // Torn edges are broken back where a diver goes through.
       if (d < PASSAGE) d = Math.max(d, PASSAGE - toRoute(x, y, z));
       return d;
     };
@@ -440,6 +432,7 @@ export function createWreck(
     return { id: "hull", ...around(corners, 2), sdf: hull(sec) };
   });
   const tubes: Tube[] = [];
+  const slabs: Slab[] = [];
   const openings: Opening[] = [];
   /** Spheres where nothing grows, so that the ways through stay open. */
   const clearings: { c: Vec3; r: number }[] = [];
@@ -574,136 +567,226 @@ export function createWreck(
   }
 
   /**
-   * A bridge: stacked storeys under thin decks that overhang them, with rows of windows, doorways through the
-   * lowest, one upper corner gone and a bent rail along each forward edge.
+   * A bridge: stepped decks, each smaller than the one below, with a wheelhouse on top, rows of window openings,
+   * wings and rails. All thin plates, so that it keeps its lines. size is the lowest storey.
    */
   function bridge(p: Part, fr: Frame) {
-    const [along, across, tall] = p.size ?? [15, 13, 4.5];
-    const at = "aft" in p.at ? p.at : undefined;
-    const storeys: {
-      long: number;
-      wide: number;
-      base: number;
-      high: number;
-    }[] = [];
-    for (let k = 0, base = 0; k < p.decks!; k++) {
-      const high = k ? 3.3 : tall;
+    const [along, across, tall] = p.size ?? [15, 14, 4];
+    const levels = p.decks!;
+    const storeys: Record<"long" | "wide" | "fwd" | "base" | "high", number>[] =
+      [];
+    for (let k = 0, base = 0; k < levels; k++) {
+      const high = k ? 3.1 : tall;
       storeys.push({
-        long: along * (1 - 0.23 * k),
-        wide: across * (1 - 0.23 * k),
+        long: along * [1, 0.76, 0.56, 0.36][k],
+        wide: across * [1, 0.82, 0.66, 0.57][k],
+        // Each stands further forward, so that the after side steps down.
+        fwd: [0, 0.5, 1.2, 2.4][k],
         base,
         high,
       });
       base += high;
     }
-    const top = storeys[storeys.length - 1],
+    const top = storeys[levels - 1],
       height = top.base + top.high;
-    /** How far into a row of openings, one every 2.6 m, from the middle of the nearest. */
-    const row = (x: number) => (((x % 2.6) + 2.6) % 2.6) - 1.3;
-    local(
-      p.id,
-      fr,
-      Math.hypot(along, across, height * 2) / 2 + 3,
-      (l, up, v) => {
-        let d = 1e3;
-        for (const [k, { long, wide, base, high }] of storeys.entries()) {
-          const mid = base + high / 2;
-          // The deck over it, wider than its walls.
-          d = Math.min(
-            d,
-            box(l, up - base - high, v, long / 2 + 1.1, 0.4, wide / 2 + 1.1),
-          );
-          // The lowest storey's walls run a little way down, so that its own bottom is never the floor inside.
-          const sunk = k ? 0 : 1.5;
-          const o = box(
-            l,
-            up - mid + sunk,
-            v,
-            long / 2,
-            high / 2 + sunk,
-            wide / 2,
-          );
-          let wall = Math.max(o, -(o + 0.8));
-          if (!k) wall = Math.max(wall, -0.4 - up);
-          if (wall < 2) {
-            const sill = up - base - (k ? 1.7 : 2.6);
-            // Windows along the sides, and across the front and back.
-            if (Math.abs(l) < long / 2 - 1)
-              wall = Math.max(
-                wall,
-                -box(row(l), sill, Math.abs(v) - wide / 2, 0.7, 0.75, 1.3),
-              );
-            if (Math.abs(v) < wide / 2 - 1 && (k || Math.abs(v) > 3))
-              wall = Math.max(
-                wall,
-                -box(Math.abs(l) - long / 2, sill, row(v), 1.3, 0.75, 0.7),
-              );
-            // Two doorways: one right through the lowest storey, one beside it in the front.
-            if (!k) {
-              wall = Math.max(
-                wall,
-                -box(Math.abs(l) - long / 2, up - 2, v, 4.5, 2.3, 2.3),
-                -box(l - long / 2, up - 1.6, v - wide / 2 + 2.4, 1.5, 1.7, 1),
-              );
-            }
-          }
-          d = Math.min(d, wall);
-        }
-        if (d > 2) return d;
-        // The upper forward corner has fallen away.
-        const lost = box(
-          l - storeys[1].long / 2 - 1,
-          up - height,
-          v + storeys[1].wide / 2 + 1,
-          4,
-          height - storeys[1].base - 0.8,
-          4,
+    /** The upper forward corner to port has fallen away. */
+    const lost = (l: number, up: number, v: number) =>
+      v < -3.2 &&
+      l > 0 &&
+      up > storeys[1].base + 1.2 + 1.5 * vn(l * 0.5, up * 0.5, v * 0.5);
+    /** How far x is from the middle of the nearest of a row of openings, `every` metres apart. */
+    const row = (x: number, every: number) =>
+      Math.abs((((x % every) + every) % every) - every / 2);
+
+    /** A plate in the house's frame: its middle, which of the frame's axes it spans, and its half sizes. */
+    function plate(
+      l: number,
+      up: number,
+      v: number,
+      axis: "floor" | "front" | "side",
+      hx: number,
+      hz: number,
+      hole?: (u: number, w: number) => boolean,
+      thick = 0.2,
+      cell = 0.22,
+    ) {
+      const [ex, ey, ez] =
+        axis === "floor"
+          ? [fr.ex, fr.ey, fr.ez]
+          : axis === "front"
+            ? [fr.ez, fr.ex, fr.ey]
+            : [fr.ex, fr.ez, fr.ey];
+      const gone = (u: number, w: number) => {
+        const q =
+          axis === "floor"
+            ? [l + u, up, v + w]
+            : axis === "front"
+              ? [l, up + w, v + u]
+              : [l + u, up + w, v];
+        return lost(q[0], q[1], q[2]) || !!hole?.(u, w);
+      };
+      slabs.push({
+        id: p.id,
+        o: point(fr, l, up, v),
+        ex,
+        ey,
+        ez,
+        hx,
+        hy: thick / 2,
+        hz,
+        hole: gone,
+        solid: true,
+        cell,
+        rag: axis === "floor" ? 0.07 : 0.045,
+      });
+    }
+    function rail(from: [number, number], to: [number, number], up: number) {
+      const a = point(fr, from[0], up, from[1]),
+        b = point(fr, to[0], up, to[1]),
+        posts = Math.max(1, Math.round(len(sub(b, a)) / 1.7));
+      for (let i = 0; i <= posts; i++) {
+        const foot = add(a, sub(b, a), i / posts);
+        const at = [
+          from[0] + ((to[0] - from[0]) * i) / posts,
+          from[1] + ((to[1] - from[1]) * i) / posts,
+        ];
+        if (lost(at[0], up, at[1]) || vn(at[0] * 0.4, up, at[1] * 0.4) > 0.4)
+          continue;
+        tubes.push({
+          id: p.id,
+          a: foot,
+          b: add(foot, fr.ey, 1.15),
+          radius: 0.06,
+        });
+        if (i === posts) continue;
+        const next = add(a, sub(b, a), (i + 1) / posts);
+        for (const [rise, radius] of [
+          [1.15, 0.08],
+          [0.62, 0.05],
+        ])
+          tubes.push({
+            id: p.id,
+            a: add(foot, fr.ey, rise),
+            b: add(next, fr.ey, rise),
+            radius,
+            solid: rise > 1 ? 0.3 : undefined,
+          });
+      }
+    }
+
+    for (const [k, { long, wide, fwd, base, high }] of storeys.entries()) {
+      const mid = base + high / 2,
+        wheel = k === levels - 1,
+        every = wheel ? 1.25 : 2,
+        half = wheel ? 0.46 : 0.5,
+        sill = wheel ? 0.25 : 0.1,
+        pane = wheel ? 0.85 : 0.65;
+      const windows = (span: number) => (u: number, w: number) =>
+        Math.abs(u) < span - 0.45 &&
+        row(u + span, every) < half &&
+        Math.abs(w - sill) < pane;
+      // Doorways: right through the lowest storey, where the way over the deck runs, and one beside it.
+      const door = (u: number, w: number) =>
+        k === 0 &&
+        ((Math.abs(u) < 2 && w < -high / 2 + 3.9) ||
+          (Math.abs(u - wide / 2 + 2) < 0.7 && w < -high / 2 + 2.3));
+      for (const side of [1, -1]) {
+        const panes = windows(wide / 2);
+        plate(
+          fwd + (side * long) / 2,
+          mid,
+          0,
+          "front",
+          wide / 2,
+          high / 2,
+          (u, w) =>
+            door(u, w) || (panes(u, w) && !(k === 0 && Math.abs(u) < 2.6)),
         );
-        d = Math.max(d, -(lost + 0.9 * vn(l * 0.7, up * 0.7, v * 0.7)));
-        if (d < 1) d -= 0.1 * Math.max(0, vn(l * 1.15, up * 1.15, v * 1.15));
-        // The ship's holes go through its houses too.
-        if (at) d = cut(d, at.aft - l, at.starboard + v, at.above + up);
-        return d;
-      },
+        const sides = windows(long / 2);
+        plate(fwd, mid, (side * wide) / 2, "side", long / 2, high / 2, sides);
+      }
+      // The deck over it, overhanging its walls.
+      plate(
+        fwd,
+        base + high,
+        0,
+        "floor",
+        long / 2 + 0.9,
+        wide / 2 + 0.9,
+        undefined,
+        0.24,
+        0.45,
+      );
+      const x = fwd + long / 2 + 0.8,
+        y = wide / 2 + 0.8;
+      if (!wheel) {
+        rail([x, -y], [x, y], base + high);
+        for (const side of [-y, y])
+          rail([fwd - long / 2 - 0.8, side], [x, side], base + high);
+      }
+    }
+    // The wings: a narrow deck from the wheelhouse out to each side, the port one broken short.
+    const wing = top.wide / 2 + 5,
+      x = top.fwd + top.long / 2 - 0.9;
+    plate(
+      x,
+      top.base,
+      0,
+      "floor",
+      1.2,
+      wing,
+      (_, w) => w < -wing + 3.4,
+      0.24,
+      0.45,
     );
+    rail([x + 1.15, -wing + 3.4], [x + 1.15, wing], top.base);
+    rail([x - 1.15, top.wide / 2], [x - 1.15, wing], top.base);
+    plate(x, top.base + 0.6, wing, "side", 1.2, 0.65);
     clearings.push({
       c: point(fr, 0, height / 2, 0),
       r: Math.hypot(along, across, height) / 2 + 1,
     });
-    // Rails along the forward edge of each deck. Towards one side they are bent down and outwards.
-    for (const [k, { long, wide, base, high }] of storeys.entries()) {
-      const half = wide / 2 + 0.8,
-        posts = Math.round((half * 2) / 2.2);
-      const head = (i: number): Vec3 => {
-        const v = -half + (i / posts) * half * 2,
-          bent = k === 0 ? Math.max(0, 1 - Math.abs(v - half * 0.45) / 3) : 0;
-        return point(
-          fr,
-          long / 2 + 0.8 + 2.2 * bent,
-          base + high + 1.6 - 1.7 * bent,
-          v,
-        );
-      };
-      for (let i = 0; i <= posts; i++) {
-        const v = -half + (i / posts) * half * 2;
-        // The top deck's rail is gone where the corner is.
-        if (k && v < -half * 0.3) continue;
-        tubes.push({
-          id: p.id,
-          a: point(fr, long / 2 + 0.8, base + high, v),
-          b: head(i),
-          radius: 0.14,
-        });
-        if (i < posts)
-          tubes.push({
-            id: p.id,
-            a: head(i),
-            b: head(i + 1),
-            radius: 0.17,
-            solid: 0.35,
-          });
-      }
-    }
+  }
+
+  /** A flat flange from `at` to `to`, with a row of cut-outs, so that what is left looks like teeth. */
+  function girder(p: Part, fr: Frame) {
+    const a = place(p.at),
+      b = place(p.to ?? p.at),
+      [wide, thick, every] = p.size ?? [2, 0.2, 1.4],
+      long = len(sub(b, a)),
+      ex = norm(sub(b, a)),
+      lean = dot(fr.ex, ex),
+      ez = norm(add(fr.ex, ex, -lean)),
+      ey = norm(cross(ex, ez));
+    const flat: Slab = {
+      id: p.id,
+      o: scale(add(a, b), 0.5),
+      ex,
+      ey,
+      ez,
+      hx: long / 2,
+      hy: thick / 2,
+      hz: wide / 2,
+      solid: true,
+      cell: 0.18,
+      hole: (u, w) =>
+        Math.abs((((u % every) + every) % every) - every / 2) < every * 0.3 &&
+        Math.abs(w) < wide / 2 - 0.35,
+    };
+    slabs.push(flat);
+    // A web under each edge.
+    for (const side of [-1, 1])
+      slabs.push({
+        ...flat,
+        o: add(add(flat.o, ez, side * (wide / 2 - 0.1)), fr.ey, -0.3),
+        ey: ez,
+        ez: ey,
+        hy: 0.06,
+        hz: 0.3,
+        hole: undefined,
+        solid: false,
+        cell: 0.4,
+      });
   }
 
   /** A flat blade on a post under the counter. `at` is the middle of the blade, and the gap is above it. */
@@ -732,6 +815,31 @@ export function createWreck(
       radius,
       solid,
     });
+  }
+
+  /** Wire stays from the head of a mast or derrick down to the deck, slack with growth. */
+  function rigging(p: Part) {
+    if (!p.to || !("aft" in p.to) || !("aft" in p.at)) return;
+    const head = place(p.to),
+      { aft } = p.to;
+    for (const [da, s] of [
+      [-9, -6],
+      [8, -7],
+      [6, 6],
+    ]) {
+      const foot = onShip(aft + da, s, deck(aft + da));
+      let from = head;
+      for (let i = 1; i <= 8; i++) {
+        const t = i / 8,
+          to = add(
+            add(head, sub(foot, head), t),
+            UP,
+            -1.3 * Math.sin(t * Math.PI),
+          );
+        tubes.push({ id: p.id, a: from, b: to, radius: 0.045 });
+        from = to;
+      }
+    }
   }
 
   function ladder(p: Part, fr: Frame) {
@@ -767,7 +875,14 @@ export function createWreck(
       // Some posts and lengths of rail are gone.
       if (vn(foot[2] * 0.37, foot[0] * 0.37, 11) > 0.45) continue;
       const head = add(foot, fr.ey, 1.1);
-      tubes.push({ id: p.id, a: foot, b: head, radius: 0.08 });
+      tubes.push({ id: p.id, a: foot, b: head, radius: 0.06 });
+      if (i < posts)
+        tubes.push({
+          id: p.id,
+          a: add(foot, fr.ey, 0.58),
+          b: add(add(foot, fr.ey, 0.58), sub(b, a), 1 / posts),
+          radius: 0.045,
+        });
       if (i < posts)
         tubes.push({
           id: p.id,
@@ -876,6 +991,10 @@ export function createWreck(
         break;
       case "boom":
         thin(p, p.radius ?? 0.38, (p.radius ?? 0.38) + 0.12);
+        rigging(p);
+        break;
+      case "girder":
+        girder(p, fr);
         break;
       case "column":
         // Thick enough for the field itself, so it is meshed with the hull.
@@ -1046,11 +1165,45 @@ export function createWreck(
     }
   }
 
-  const stops = tubes.filter((t) => t.solid);
+  /** Half the width of the hull at this place and height. */
+  const halfAt = (a: number, h: number) => {
+    const low = keel(a),
+      pinch =
+        0.65 *
+        clamp((a - LH + 18) / 12, 0, 1) *
+        (1 - clamp((h - low) / (deck(a) - low), 0, 1)) ** 2;
+    return halfBeam(a - rake(h)) * (1 - pinch);
+  };
+  const shell = sections.map((_, i) => solids[i]);
+  slabs.push(
+    ...hullPlates({
+      wreck: w,
+      sections,
+      onShip,
+      halfAt,
+      deck,
+      keel,
+      stem: rake,
+      plated: (p) => shell.some((s) => s.sdf(p[0], p[1], p[2]) < 0.5),
+    }),
+  );
+  // Nothing thin lies across a way through.
+  for (const slab of slabs) {
+    const { hole, o, ex, ez } = slab;
+    slab.hole = (u, v) => {
+      if (hole?.(u, v)) return true;
+      const q = add(add(o, ex, u), ez, v);
+      return toRoute(q[0], q[1], q[2]) < 1.6;
+    };
+  }
+
+  const stops = tubes.filter((t) => t.solid),
+    walls = slabs.filter((s) => s.solid);
   const all = around(
     [
       ...solids.flatMap((s) => [s.lo, s.hi]),
       ...tubes.flatMap((t) => [t.a, t.b]),
+      ...slabs.map((s) => s.o),
     ],
     CRUST + 0.5,
   );
@@ -1188,8 +1341,16 @@ export function createWreck(
       : [];
   });
 
+  /** The share of the daylight that reaches p: less inside the hull, unless the deck there has fallen in. */
+  function daylight(p: number[]): number {
+    const [a, s, h] = coords(p);
+    if (outline(a, s, h) > -0.5) return 1;
+    return 0.3 + 0.6 * Math.min(1, sectionAt(a).collapse);
+  }
+
   return {
     holes: named,
+    daylight,
     coords,
     edge,
     centre,
@@ -1198,15 +1359,27 @@ export function createWreck(
     solids,
     tubes,
     stops,
+    slabs,
+    walls,
     openings,
     routes,
     clearings,
     distance,
     /** Distance to the nearest stand-in for a thin part. */
     standIn: (x: number, y: number, z: number) =>
-      stops.reduce(
-        (d, t) => Math.min(d, capsule(x, y, z, t.a, t.b, t.solid!)),
-        1e3,
+      walls.reduce(
+        (d, s) => Math.min(d, slabDistance(s, x, y, z)),
+        stops.reduce(
+          (d, t) => Math.min(d, capsule(x, y, z, t.a, t.b, t.solid!)),
+          1e3,
+        ),
+      ),
+    /** True where a ray from p along v meets a thin wall or deck within `far` metres. */
+    shaded: (p: number[], v: number[], far: number) =>
+      walls.some(
+        (s) =>
+          Math.hypot(p[0] - s.o[0], p[1] - s.o[1], p[2] - s.o[2]) <
+            far + s.hx + s.hz && slabBlocks(s, p, v, far),
       ),
     /** The world position of a point given in ship or floor terms. */
     place,
@@ -1221,6 +1394,10 @@ export function createWreck(
       }
       for (const t of tubes) {
         const q = capsule(p[0], p[1], p[2], t.a, t.b, t.radius);
+        if (q < d) [id, d] = [t.id, q];
+      }
+      for (const t of slabs) {
+        const q = slabDistance(t, p[0], p[1], p[2]) + 0.3 - t.hy;
         if (q < d) [id, d] = [t.id, q];
       }
       return [id, d];

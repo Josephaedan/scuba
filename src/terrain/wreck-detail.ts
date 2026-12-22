@@ -1,11 +1,11 @@
 // The thin parts of a wreck as triangles. They are too slight for the distance field to mesh.
 import { mesh } from "../growth/mesh";
 import { vn } from "../maths/noise";
-import { add, len, sub } from "../maths/vec";
+import { add, cross, len, norm, sub } from "../maths/vec";
 import type { Tube } from "./wreck";
 
 /**
- * Position and unit normal for every corner of every triangle, six numbers each. Rods carry lumps of growth,
+ * Position, unit normal and edge for every corner of every triangle, seven numbers each. Rods carry lumps of growth,
  * with ragged strands hanging from them. All of it is placed by noise, not by the random stream.
  */
 export function detailMesh(tubes: Tube[]): number[] {
@@ -58,5 +58,48 @@ export function detailMesh(tubes: Tube[]): number[] {
     }
   }
   // growth/mesh.ts keeps two more numbers per vertex, which a wreck has no use for.
-  return m.v.filter((_, i) => i % 8 < 6);
+  // growth/mesh.ts keeps two more numbers per vertex: one of them is replaced by how much of an edge this is.
+  return m.v.flatMap((x, i) => (i % 8 < 6 ? [x] : i % 8 === 6 ? [0.35] : []));
+}
+
+/**
+ * Low encrusting lumps, each a flattened uneven dome, on some of the places given. Which ones is decided by
+ * where they are, so no random numbers are drawn.
+ */
+export function lumpMesh(seats: { p: number[]; n: number[] }[]): number[] {
+  const out: number[] = [];
+  const taken = new Set<string>();
+  for (const { p, n } of seats) {
+    const pick = vn(p[0] * 2.7 + 3, p[1] * 2.7, p[2] * 2.7);
+    const cell = `${p.map((x) => Math.floor(x / 1.9))}`;
+    if (pick < 0.16 || taken.has(cell)) continue;
+    taken.add(cell);
+    const radius = 0.16 + 0.45 * (pick - 0.16),
+      side = norm(cross(n, Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
+      other = cross(side, n),
+      around = 9,
+      rings = 3;
+    const at = (i: number, k: number): number[] => {
+      const turn = ((i % around) / around) * 6.2832,
+        rise = (k / rings) * 1.5708,
+        flat = Math.cos(rise),
+        lumpy =
+          1 +
+          0.45 *
+            vn(p[0] * 3 + (i % around) * 1.7, p[1] * 3 + k * 2.3, p[2] * 3);
+      const r = radius * (k === rings ? 1 : lumpy);
+      let q = add(p, side, Math.cos(turn) * flat * r);
+      q = add(q, other, Math.sin(turn) * flat * r);
+      return add(q, n, Math.sin(rise) * r * 0.26 - 0.06);
+    };
+    /** Smooth: away from a point under the middle of the dome. */
+    const facing = (q: number[]) => norm(sub(q, add(p, n, -radius * 0.45)));
+    for (let k = 0; k < rings; k++)
+      for (let i = 0; i < around; i++) {
+        const q = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)];
+        for (const v of [0, 1, 2, 0, 2, 3])
+          out.push(...q[v], ...facing(q[v]), 0.4);
+      }
+  }
+  return out;
 }

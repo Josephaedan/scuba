@@ -116,7 +116,13 @@ export function buildScene(o: BuildOptions): {
 
   // Pipelines.
   const lit = T.field.wgsl("sample");
-  const sp = scenePipelines(dev, fmt, lit, surfaces.shader, T.field.layered);
+  const sp = scenePipelines(
+    dev,
+    fmt,
+    lit,
+    T.field.layered ? surfaces.layered : surfaces.shader,
+    T.field.layered,
+  );
   const pB = boidsPipeline(dev, T.field.wgsl("load"));
   const sdf = T.field.createTexture(dev),
     smpl = dev.createSampler({ magFilter: "linear", minFilter: "linear" });
@@ -155,7 +161,7 @@ export function buildScene(o: BuildOptions): {
         { binding: 9, resource: smpl },
       ],
     });
-  const bT = lg(sp.pT, B(gu), ...(T.field.layered ? [] : surfaces.bindings)),
+  const bT = lg(sp.pT, B(gu), ...surfaces.bindings),
     bC = lg(sp.pC, B(gu)),
     bD = lg(pD, B(gu), B(dbn)),
     bX = buddies.map((b) => lg(pD, B(gu), B(b.b))),

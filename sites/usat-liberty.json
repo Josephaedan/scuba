@@ -523,9 +523,24 @@
               "starboard": 0,
               "above": 10.5
             },
-            "size": [15, 13.5, 5],
+            "size": [15, 14, 4],
             "source": "the project owner: a bridge stands tall in the front of the middle section; its size, number of decks and openings are guesses",
-            "decks": 3
+            "decks": 4
+          },
+          {
+            "id": "bow-bulkhead",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 22,
+              "starboard": 0,
+              "above": 4
+            },
+            "size": [1, 17, 12.7],
+            "door": {
+              "width": 3.4,
+              "height": 3.4
+            },
+            "guess": true
           },
           {
             "id": "bulkhead",
@@ -767,7 +782,7 @@
             "kind": "drum",
             "at": {
               "aft": 11,
-              "starboard": 1.6,
+              "starboard": 2,
               "above": 10.8
             },
             "size": [2.8, 3.4, 3.4],
@@ -842,21 +857,6 @@
             "guess": true
           },
           {
-            "id": "rail-bridge",
-            "kind": "railing",
-            "at": {
-              "aft": 37,
-              "starboard": -7,
-              "above": 16.2
-            },
-            "to": {
-              "aft": 51,
-              "starboard": -7,
-              "above": 16.2
-            },
-            "guess": true
-          },
-          {
             "id": "toilets-showers",
             "kind": "debris",
             "at": {
@@ -877,125 +877,6 @@
             "guess": true
           },
           {
-            "id": "slot-beam-fore",
-            "kind": "column",
-            "at": {
-              "aft": 14.4,
-              "starboard": -4.5,
-              "above": 14.3
-            },
-            "to": {
-              "aft": 14.4,
-              "starboard": 4.5,
-              "above": 14.3
-            },
-            "radius": 0.45,
-            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
-            "guess": true
-          },
-          {
-            "id": "slot-beam-aft",
-            "kind": "column",
-            "at": {
-              "aft": 15.6,
-              "starboard": -4.5,
-              "above": 14.3
-            },
-            "to": {
-              "aft": 15.6,
-              "starboard": 4.5,
-              "above": 14.3
-            },
-            "radius": 0.45,
-            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
-            "guess": true
-          },
-          {
-            "id": "slot-beam-tie-1",
-            "kind": "column",
-            "at": {
-              "aft": 14.4,
-              "starboard": -4,
-              "above": 14.3
-            },
-            "to": {
-              "aft": 15.6,
-              "starboard": -4,
-              "above": 14.3
-            },
-            "radius": 0.45,
-            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
-            "guess": true
-          },
-          {
-            "id": "slot-beam-tie-2",
-            "kind": "column",
-            "at": {
-              "aft": 14.4,
-              "starboard": -2,
-              "above": 14.3
-            },
-            "to": {
-              "aft": 15.6,
-              "starboard": -2,
-              "above": 14.3
-            },
-            "radius": 0.45,
-            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
-            "guess": true
-          },
-          {
-            "id": "slot-beam-tie-3",
-            "kind": "column",
-            "at": {
-              "aft": 14.4,
-              "starboard": 0,
-              "above": 14.3
-            },
-            "to": {
-              "aft": 15.6,
-              "starboard": 0,
-              "above": 14.3
-            },
-            "radius": 0.45,
-            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
-            "guess": true
-          },
-          {
-            "id": "slot-beam-tie-4",
-            "kind": "column",
-            "at": {
-              "aft": 14.4,
-              "starboard": 2,
-              "above": 14.3
-            },
-            "to": {
-              "aft": 15.6,
-              "starboard": 2,
-              "above": 14.3
-            },
-            "radius": 0.45,
-            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
-            "guess": true
-          },
-          {
-            "id": "slot-beam-tie-5",
-            "kind": "column",
-            "at": {
-              "aft": 14.4,
-              "starboard": 4,
-              "above": 14.3
-            },
-            "to": {
-              "aft": 15.6,
-              "starboard": 4,
-              "above": 14.3
-            },
-            "radius": 0.45,
-            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
-            "guess": true
-          },
-          {
             "id": "boom-shore",
             "kind": "boom",
             "at": {
@@ -1010,6 +891,57 @@
             },
             "radius": 0.4,
             "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): a boom towards the beach"
+          },
+          {
+            "id": "slot-beam",
+            "kind": "girder",
+            "at": {
+              "aft": 15,
+              "starboard": -5,
+              "above": 13.7
+            },
+            "to": {
+              "aft": 15,
+              "starboard": 5,
+              "above": 13.7
+            },
+            "size": [2.2, 0.24, 1.35],
+            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
+            "guess": true
+          },
+          {
+            "id": "slot-beam-post-1",
+            "kind": "girder",
+            "at": {
+              "aft": 15,
+              "starboard": -4.4,
+              "above": 12.4
+            },
+            "to": {
+              "aft": 15,
+              "starboard": -4.4,
+              "above": 13.7
+            },
+            "size": [1.2, 0.2, 3],
+            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
+            "guess": true
+          },
+          {
+            "id": "slot-beam-post-2",
+            "kind": "girder",
+            "at": {
+              "aft": 15,
+              "starboard": 4.4,
+              "above": 12.4
+            },
+            "to": {
+              "aft": 15,
+              "starboard": 4.4,
+              "above": 13.7
+            },
+            "size": [1.2, 0.2, 3],
+            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
+            "guess": true
           },
           {
             "id": "stern-debris",
@@ -1082,71 +1014,63 @@
             "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): collapsed plates on the seaward side"
           },
           {
-            "id": "slot-beam-post-1",
-            "kind": "column",
+            "id": "rail-bow-1",
+            "kind": "railing",
             "at": {
-              "aft": 14.4,
-              "starboard": -4.3,
-              "above": 12.4
+              "aft": 3,
+              "starboard": -1.45,
+              "above": 13.6
             },
             "to": {
-              "aft": 14.4,
-              "starboard": -4.3,
-              "above": 14.3
+              "aft": 7,
+              "starboard": -3.45,
+              "above": 13.6
             },
-            "radius": 0.45,
-            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
             "guess": true
           },
           {
-            "id": "slot-beam-post-2",
-            "kind": "column",
+            "id": "rail-bow-2",
+            "kind": "railing",
             "at": {
-              "aft": 14.4,
-              "starboard": 4.3,
-              "above": 12.4
+              "aft": 7,
+              "starboard": -3.45,
+              "above": 13.6
             },
             "to": {
-              "aft": 14.4,
-              "starboard": 4.3,
-              "above": 14.3
+              "aft": 11,
+              "starboard": -5.15,
+              "above": 13.6
             },
-            "radius": 0.45,
-            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
             "guess": true
           },
           {
-            "id": "slot-beam-post-3",
-            "kind": "column",
+            "id": "rail-bow-3",
+            "kind": "railing",
             "at": {
-              "aft": 15.6,
-              "starboard": -4.3,
-              "above": 12.4
+              "aft": 11,
+              "starboard": -5.15,
+              "above": 13.6
             },
             "to": {
-              "aft": 15.6,
-              "starboard": -4.3,
-              "above": 14.3
+              "aft": 16,
+              "starboard": -6.65,
+              "above": 13.6
             },
-            "radius": 0.45,
-            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
             "guess": true
           },
           {
-            "id": "slot-beam-post-4",
-            "kind": "column",
+            "id": "rail-bow-4",
+            "kind": "railing",
             "at": {
-              "aft": 15.6,
-              "starboard": 4.3,
-              "above": 12.4
+              "aft": 16,
+              "starboard": -6.65,
+              "above": 13.6
             },
             "to": {
-              "aft": 15.6,
-              "starboard": 4.3,
-              "above": 14.3
+              "aft": 21,
+              "starboard": -7.65,
+              "above": 11.4
             },
-            "radius": 0.45,
-            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
             "guess": true
           }
         ],
@@ -1157,12 +1081,12 @@
             "points": [
               {
                 "aft": 11,
-                "starboard": -1.6,
+                "starboard": -1.45,
                 "above": 17
               },
               {
                 "aft": 11,
-                "starboard": -1.6,
+                "starboard": -1.45,
                 "above": 6
               },
               {
@@ -1691,5 +1615,47 @@
     "yaw": -1.95,
     "pitch": -0.18,
     "guess": true
+  },
+  "surfaces": {
+    "rock": [
+      {
+        "material": "turf",
+        "amount": 0.7
+      },
+      {
+        "material": "coralline",
+        "amount": 0.4,
+        "colour": [0.3, 0.18, 0.14]
+      },
+      {
+        "material": "barnacles",
+        "amount": 0.5
+      }
+    ],
+    "wreck": [
+      {
+        "material": "coralline",
+        "amount": 0.75,
+        "colour": [0.17, 0.17, 0.11]
+      },
+      {
+        "material": "coralline",
+        "amount": 0.55,
+        "colour": [0.36, 0.27, 0.15]
+      },
+      {
+        "material": "turf",
+        "amount": 0.3
+      },
+      {
+        "material": "sponge",
+        "amount": 0.12,
+        "colour": [0.34, 0.17, 0.07]
+      },
+      {
+        "material": "barnacles",
+        "amount": 0.2
+      }
+    ]
   }
 }

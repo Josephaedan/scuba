@@ -108,7 +108,7 @@ Any fact can have a `source`, or `"guess": true` if nobody knows it. In the Rich
 
 What is drawn today:
 
-- **Drawn:** `pinnacle` and `wreck` pieces, one `bay` piece and one `slope` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels. Soft corals and sea fans grow only if listed, matched by `id` (`dendronephthya`, `annella-mollis`). Anemones, hard coral and sun coral grow on every site and are labelled when a coral of their `kind` is listed. Where growth goes does not depend on the list.
+- **Drawn:** `pinnacle` and `wreck` pieces, one `bay` piece and one `slope` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels. Soft corals and sea fans grow only if listed, matched by `id` (`dendronephthya`, `annella-mollis`). Anemones, hard coral and sun coral grow on every site and are labelled when a coral of their `kind` is listed; a wreck itself carries none of the three, and only part of its turf. Where growth goes does not depend on the list.
 - **Accepted, not drawn yet:** other terrain pieces (`wall`, `flat`, `channel`, `cave`, `sand`), visibility by month, time slots, landmarks, vegetation and the macro rock.
 - **Limits of the terrain grid, on a site with only pinnacles:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre. Roughness is added to the rock, so a shallow crest or rock near the edge can still be refused when the reef is built. So is a start point inside the rock.
 
@@ -116,7 +116,7 @@ The `species` list chooses which animals live at the site, and a site without on
 
 ## Wrecks and slopes
 
-A `wreck` piece is a ship built from data: where it lies, its heading, lean and trim, length, beam and hull depth, where it broke, how much has fallen in (for the whole ship, or for each section), its holes, and its named parts. A `slope` piece tilts the sand floor. A site with either sizes its terrain grid to fit, and needs no pinnacle. `disclaimer` puts a line under the site's name, `waterColour` can be `blue`, and `growth` multiplies the amount of each kind of growth.
+A `wreck` piece is a ship built from data: where it lies, its heading, lean and trim, length, beam and hull depth, where it broke, how much has fallen in (for the whole ship, or for each section), its holes, and its named parts. A `slope` piece tilts the sand floor. A site with either sizes its terrain grid to fit, and needs no pinnacle. Parts thinner than the terrain grid can hold (frames, coamings, deck plates, walls with window openings, `girder` beams) are drawn as triangles of their own. `disclaimer` puts a line under the site's name, `waterColour` can be `blue`, and `growth` multiplies the amount of each kind of growth.
 
 `sites/usat-liberty.json` is the first such site. `npm run accuracy` measures the wreck as built and writes `docs/accuracy/usat-liberty.md`, which sets each size and depth beside the researched value and lists what is disputed, guessed or weak.
 

@@ -42,7 +42,7 @@ const hullHeight = (w: Wreck) =>
 const WRECK_REACH = 150;
 
 /** Parts that run from one place to another. */
-const LONG_PARTS = ["boom", "chain", "column", "ladder", "railing"];
+const LONG_PARTS = ["boom", "chain", "column", "girder", "ladder", "railing"];
 
 function checkWreck(
   w: Wreck,

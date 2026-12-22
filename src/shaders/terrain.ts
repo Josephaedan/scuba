@@ -71,43 +71,65 @@ ${plating ? PLATING : REEF}
  return vec4f(fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss),i.p),1.);}
 `;
 
-// Terrain where rock, sand and wreck meet. The length of the normal says which a vertex is: 1, 2 or 3.
-export const TERR_LAYERED =
+// Terrain where rock, sand and wreck meet. The length of the normal says which a vertex is: 1, 2, or 3 to 4 from
+// the middle of a wreck's plate to its edge. h is where a vertex of the wreck is on the ship: m aft of the bow, to
+// starboard and above the keel.
+export const terrainLayered = (choice: SurfaceChoice) =>
   COMMON +
+  surfaceWgsl(choice) +
   /*wgsl*/ `
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f};
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f)->O{return O(g.vp*vec4f(p,1.),p,n,l,h);}
-fn hgt(p:vec3f)->f32{return fbm(p*2.2)*.26+vn(p*7.)*.07+vn(p*19.)*.03;}
 @fragment fn fs(i:O)->@location(0)vec4f{
- let d=distance(i.p,g.cam.xyz);let m=length(i.n);var n=i.n/m;let e=.02;let h=hgt(i.p);
- let sandy=clamp(1.-abs(m-2.),0.,1.);let ship=clamp(m-2.,0.,1.);
- let gr=vec3f(hgt(i.p+vec3f(e,0,0))-h,hgt(i.p+vec3f(0,e,0))-h,hgt(i.p+vec3f(0,0,e))-h)/e;
- let rip=cos(i.p.x*7.+4.*vn(i.p*.8)+i.p.z*1.5)*.11;
- n=normalize(n-(gr-n*dot(gr,n))*1.2*exp(-d*.05)*(1.-sandy*.85)+vec3f(1.,0.,.2)*rip*sandy*exp(-d*.12));
- let a=fbm(i.p*.9);let b=fbm(i.p*2.3+20.);let c=vn(i.p*6.);
- // black volcanic sand with pale grit and pebbles
- var sand=vec3f(.155,.140,.125)*(.75+.4*c)*(.8+.4*a);
- sand=mix(sand,vec3f(.46,.42,.36),smoothstep(.72,.80,vn(i.p*13.))*.55);
- sand=mix(sand,vec3f(.07,.065,.06),smoothstep(.45,.65,vn(i.p*4.3+5.))*.6);
- // bare reef rock
- var rock=mix(vec3f(.16,.13,.10),vec3f(.36,.31,.24),a);
- rock=mix(rock,vec3f(.40,.11,.23),smoothstep(.55,.68,b)*.7);
- rock*=.45+.5*c+.4*vn(i.p*27.);
- // The hull: the one place to put a surface material. ship says this is hull, i.h is where on the ship (m aft
- // of the bow, to starboard, above the keel) and edge is 1 on a plate edge, falling to 0 a metre or two away.
- // For now a plain muted colour, warmer than it should look because the water takes the red out.
- let edge=clamp(m-3.,0.,1.);
- var crust=mix(vec3f(.052,.052,.018),vec3f(.130,.055,.020),smoothstep(.40,.62,fbm(i.p*.55+11.)));  // dark olive to rust
- crust=mix(crust,vec3f(.070,.085,.038),smoothstep(.45,.75,vn(i.p*.9+40.))*.7);                     // green growth
- crust=mix(crust,vec3f(.36,.30,.19),smoothstep(.60,.70,fbm(i.p*1.35+3.))*.85);                    // irregular pale patches
- crust=mix(crust,vec3f(.28,.21,.10),edge*smoothstep(.35,.7,vn(i.p*2.4+19.)));                     // paler edges
- crust*=(.65+.35*c+.25*vn(i.p*27.))*(.65+.7*smoothstep(-.25,.25,h));
+ let d=distance(i.p,g.cam.xyz);let m=length(i.n);let N=i.n/m;
+ let sandy=clamp(1.-abs(m-2.),0.,1.);let ship=clamp(m-2.,0.,1.);let edge=clamp(m-3.,0.,1.);
+ let dx=dpdx(i.p);let dy=dpdy(i.p);
+ // Which way this triangle faces on the ship, so that the strakes run along it: across it, up it or through it.
+ let f=abs(normalize(cross(dpdx(i.h),dpdy(i.h))+vec3f(1e-7,2e-7,3e-7)));
+ var hull=i.h.xz;if(f.x>f.y&&f.x>f.z){hull=i.h.yz;}else if(f.z>f.y){hull=i.h.xy;}
+ var s=shipSurface(i.p,N,hull,edge);
+ // Old plating: dull olive grey and tan, only a little of its rust showing, rivets all but buried.
+ let lum=dot(s.c,vec3f(.3,.55,.15));
+ let tone=mix(vec3f(.80,.92,.62),vec3f(1.22,.98,.66),smoothstep(.35,.65,vn(i.p*.45+17.)));
+ s.c=mix(s.c,lum*tone,.72);
+ s.g*=.45;
+ // Crust stands in low broad lumps, paler on the edges and on what faces up.
+ let lump=vn(i.p*2.6)*.65+vn(i.p*6.5+9.)*.35;
+ let pale=smoothstep(.50,.72,lump+.22*edge+.12*smoothstep(.3,.9,N.y))*(.25+.55*max(edge,smoothstep(.45,.95,N.y)));
+ s.c=mix(s.c,vec3f(.33,.29,.18),pale);
+ s.c*=.62+.76*smoothstep(.2,.8,vn(i.p*1.15+5.));
+ var n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035));
+ var alb=s.c;var cav=s.ao;var gloss=.02;
+ if(ship<.999){
+  // Black volcanic sand with pale grit, and dark rock.
+  let a=sfPlane(SAND_LAYER,i.p.xz*SAND_PER,0.,dx.xz*SAND_PER,dy.xz*SAND_PER);
+  let b=sfPlane(SAND_LAYER,i.p.xz*SAND_PER*.59,2.3,dx.xz*SAND_PER*.59,dy.xz*SAND_PER*.59);
+  let mixed=smoothstep(.40,.60,vn(i.p*.9+7.));
+  let grain=dot(mix(a.c,b.c,mixed),vec3f(.3,.55,.15));
+  var sc=vec3f(.34,.31,.27)*grain*(.6+.8*vn(i.p*.55));
+  sc=mix(sc,vec3f(.40,.36,.30),smoothstep(.72,.80,vn(i.p*13.))*.45);
+  let sl=mix(a.s,b.s,mixed);
+  var rock=sfTri(ROCK_LAYER,i.p,N,ROCK_PER,0.,dx,dy);
+  rock.c*=.6;rock=rockGrowth(rock,i.p,N,i.l.y,dx,dy);
+  let rip=cos(i.p.x*7.+4.*vn(i.p*.8)+i.p.z*1.5)*.11;
+  let slope=mix(rock.g,vec3f(sl.x,0.,sl.y),sandy);
+  let under=normalize(N-(slope-N*dot(slope,N))*exp(-d*.035)+vec3f(1.,0.,.2)*rip*sandy*exp(-d*.12));
+  alb=mix(mix(rock.c,sc,sandy),alb,ship);
+  cav=mix(mix(rock.ao,mix(a.ao,b.ao,mixed),sandy),cav,ship);
+  n=normalize(mix(under,n,ship));
+ }
+ // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
+ let inside=ship*(1.-smoothstep(.10,.55,i.l.x));
  // Plating that does not face the sky still gets the light the sand throws back up.
- crust*=1.+1.3*clamp(.6-n.y,0.,1.2);
- let alb=mix(mix(rock,sand,sandy),crust,ship);
- var col=fog(lit(alb,i.p,n,i.l.x,i.l.y,.1,.02*ship),i.p);
+ alb*=1.+ship*.9*clamp(.6-n.y,0.,1.2)*(1.-inside);
+ var col=fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss),i.p);
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
- let lum=vec3f(.25,.6,.15);let own=dot(col,lum)*mix(vec3f(1.),alb/max(dot(alb,lum),.001),.92);
- col=mix(col,own,ship*.9*smoothstep(.04,.45,exp(-beam().y*d)));
+ let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
+ col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
+ col*=1.-.78*inside*(1.-g.misc.x*cone(normalize(i.p-g.lamp.xyz))*exp(-.2*distance(i.p,g.lamp.xyz)));
  return vec4f(col,1.);}
-`;
+`
+    .replaceAll("SAND_LAYER", `${SAND}`)
+    .replaceAll("SAND_PER", per(TILES.sand.size))
+    .replaceAll("ROCK_LAYER", `${ROCK}`)
+    .replaceAll("ROCK_PER", per(TILES.rock.size));

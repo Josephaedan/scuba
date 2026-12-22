@@ -49,6 +49,12 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     mix["sun-coral"],
     mix.turf,
   ].map((m) => m ?? 1);
+  // A wreck site shows no anemones or sun coral, and only part of its turf, so no time is spent looking for places
+  // for the rest. Asking for more turf than fits is slow: every try for a full surface is wasted.
+  if (ships.length) {
+    amount[2] = amount[4] = 0;
+    amount[5] *= 0.3;
+  }
   const [soft, seaFan] = CORALS,
     purple = soft.data.morphs.map((m) => hex(m.polyp)),
     fans = seaFan.data.morphs.map((m) => hex(m.polyp)),
@@ -203,10 +209,23 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     () => grow[(R() * 9) | 0],
     0.1,
   );
+  /**
+   * On a wreck: no boulders, anemones or sun coral, whose shapes spoil a ship's lines (its lumps of growth are
+   * part of its mesh). Soft corals and sea fans stand mostly on what faces up, and very few inside.
+   */
+  const sparse = (o: Growth): boolean => {
+    if (!ships.some((s) => s.distance(o.p[0], o.p[1], o.p[2]) < 0.6))
+      return true;
+    if (o.k > 1 && o.k < 5) return false;
+    const pick = (vn(o.p[0] * 3.1, o.p[1] * 3.1, o.p[2] * 3.1) + 1) / 2;
+    if (o.k === 5) return pick < 0.38;
+    return pick < (o.u[1] > 0.8 && o.l[0] > 0.45 ? 0.33 : 0.18);
+  };
   // Every kind is placed, so the random draws and the positions are the same on every site. Then soft corals
   // and sea fans (kinds 0 and 1) are kept only if the site lists them.
   const listed = CORALS.map((_, k) => siteCoral(site, k) !== undefined);
-  return { inst: inst.filter((o) => o.k > 1 || listed[o.k]), vtx };
+  const shown = inst.filter((o) => o.k > 1 || listed[o.k]);
+  return { inst: ships.length ? shown.filter(sparse) : shown, vtx };
 }
 
 /** One vertex buffer per growth shape and variant, sized for the instances placed in each. */

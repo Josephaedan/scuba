@@ -412,6 +412,23 @@ test("torchlight does not get through the plating", async ({ page }) => {
       [`deck at a slant, ${far} m`, at(79, 7, 8), at(79 + far, 7, 11.5 + far)],
     );
   }
+  // The bow is closed behind its hatches: the whole of its bottom, and both sides.
+  for (const aft of [14, 17, 20])
+    for (const starboard of [-2, 0, 2])
+      blocked.push([
+        `bow keel at ${aft} m aft, ${starboard} m to starboard`,
+        at(aft, starboard, 3),
+        // Short of the sand under the hull, which would stop the light by itself.
+        at(aft, starboard, -1.8),
+      ]);
+  for (const aft of [9, 13, 17, 20])
+    for (const above of [3, 6, 9])
+      for (const side of [-1, 1])
+        blocked.push([
+          `bow side ${side} at ${aft} m aft, ${above} m up`,
+          at(aft, 0, above),
+          at(aft, side * 13, above),
+        ]);
   // Down a hatch there is nothing in the way.
   const open: [string, V, V][] = [
     ["through the bow hatch", at(11, -1.6, 4), at(11, -1.6, 15)],

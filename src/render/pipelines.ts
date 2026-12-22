@@ -7,7 +7,6 @@ import { FISH, CULL } from "../shaders/fish";
 import { POST } from "../shaders/post";
 import { SKY } from "../shaders/sky";
 import { SNOW } from "../shaders/snow";
-import { TERR_LAYERED } from "../shaders/terrain";
 import { DF, HF, mod } from "./gpu";
 
 /** Vertex attributes: [shader location, number of float32 components]. */
@@ -104,7 +103,7 @@ export function scenePipelines(
   terrain: string,
   layered: boolean,
 ) {
-  const pT = pipe(dev, (layered ? TERR_LAYERED : terrain) + query, "terrain", [
+  const pT = pipe(dev, terrain + query, "terrain", [
     { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
     ...(layered ? [{ arrayStride: 12, attributes: fl([3, 3]) }] : []),
   ]);
