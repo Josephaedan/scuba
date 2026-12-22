@@ -96,6 +96,129 @@ test("the built wreck has the researched size, lie and depths", () => {
     ).toBeGreaterThanOrEqual(2.5);
 });
 
+/**
+ * The same ship as built: upright, unbroken and afloat over deep water, with what only the wreck has left off.
+ * Its form is compared with the builder's plans.
+ */
+function asBuilt(): Site {
+  const raw = siteJson() as unknown as {
+    terrain: { sand: { depth: number }; pieces: Record<string, unknown>[] };
+    places?: unknown;
+  };
+  const ship = raw.terrain.pieces.find((p) => p.type === "wreck") as {
+    holes: { rim?: boolean }[];
+    parts: { only?: string; broken?: boolean; at: { aft?: number } }[];
+  };
+  Object.assign(ship, {
+    lean: 0,
+    trim: 0,
+    heading: 90,
+    position: { x: 0, z: 0, guess: true },
+    bottom: 32,
+    breaks: [],
+    collapse: 0,
+    routes: [],
+    holes: ship.holes.filter((h) => h.rim),
+    parts: ship.parts
+      .filter((p) => p.only !== "wreck" && p.at.aft !== undefined)
+      .map((p) => ({ ...p, only: undefined, broken: undefined })),
+  });
+  raw.terrain.sand.depth = 35;
+  raw.terrain.pieces = [ship];
+  delete raw.places;
+  return parseSite(JSON.parse(JSON.stringify(raw)));
+}
+
+test("as built, the ship has the length, decks, hatches, masts and bridge of its plans", () => {
+  const T = buildTerrain(asBuilt(), true),
+    ship = T.field.ships[0];
+  const solid = (aft: number, starboard: number, above: number) =>
+    T.field.distance(ship.onShip(aft, starboard, above)) < 0;
+  /** The stretches of a line along the ship where `is` holds, as [from, to]. */
+  const stretches = (from: number, to: number, is: (a: number) => boolean) => {
+    const found: [number, number][] = [];
+    let start: number | undefined;
+    for (let a = from; a <= to; a += 0.1) {
+      if (is(a)) start ??= a;
+      else if (start !== undefined) {
+        found.push([start, a]);
+        start = undefined;
+      }
+    }
+    if (start !== undefined) found.push([start, to]);
+    return found;
+  };
+  const near = (value: number, want: number, within: number, what: string) =>
+    expect(
+      Math.abs(value - want),
+      `${what}: built ${value.toFixed(1)}`,
+    ).toBeLessThanOrEqual(within);
+
+  // End to end, over the surface the diver sees.
+  let fore = Infinity,
+    aft = -Infinity;
+  for (let i = 0; i < T.reefN; i++) {
+    const p = [T.V[i * 8], T.V[i * 8 + 1], T.V[i * 8 + 2]];
+    if (Math.hypot(T.V[i * 8 + 3], T.V[i * 8 + 4], T.V[i * 8 + 5]) < 2.5)
+      continue;
+    const at = ship.coords(p)[0];
+    // Asking which part a point belongs to is slow: only those that would move an end are asked.
+    if ((at >= fore && at <= aft) || ship.nearest(p)[0] !== "hull") continue;
+    fore = Math.min(fore, at);
+    aft = Math.max(aft, at);
+  }
+  near(aft - fore, 125.4, 0.5, "length");
+
+  // The height of the deck near its edge, clear of the houses.
+  const deck = (a: number, starboard: number) => {
+    let h = 17;
+    while (h > 0 && !solid(a, starboard, h)) h -= 0.1;
+    return h;
+  };
+  // Forecastle, bridge island and poop stand a deck above the wells.
+  const raised = stretches(0.5, 124, (a) => {
+    const well = a < 30 ? 12.6 : a > 90 ? 12.2 : 11.9;
+    return deck(a, a < 8 || a > 118 ? 2 : a < 16 ? 5 : 6.6) > well;
+  }).filter(([a, b]) => b - a > 3);
+  expect(raised.length, "raised decks").toBe(3);
+  const [forecastle, bridge, poop] = raised;
+  near(forecastle[1], 12, 1.5, "after end of the forecastle");
+  near(bridge[0], 43.3, 1.5, "fore end of the bridge island");
+  near(bridge[1], 76.8, 1.5, "after end of the bridge island");
+  near(poop[0], 107.5, 1.5, "fore end of the poop");
+
+  // Five hatches: openings in the deck on the centreline, 5.4 m wide.
+  const hatches = stretches(
+    13,
+    112,
+    (a) => !solid(a, 1.2, deck(a, 4.5) - 0.5),
+  ).filter(([a, b]) => b - a > 2);
+  const middles = hatches.map(([a, b]) => (a + b) / 2);
+  for (const [i, want] of [18, 37.3, 52.6, 82.3, 101.3].entries())
+    near(
+      middles.reduce(
+        (best, m) => (Math.abs(m - want) < Math.abs(best - want) ? m : best),
+        Infinity,
+      ),
+      want,
+      1.5,
+      `hatch ${i + 1}`,
+    );
+
+  // Two masts, high over everything else.
+  const masts = stretches(2, 120, (a) => solid(a, 0, 27));
+  expect(masts.length, "masts").toBe(2);
+  near((masts[0][0] + masts[0][1]) / 2, 28, 1.5, "fore mast");
+  near((masts[1][0] + masts[1][1]) / 2, 92, 1.5, "main mast");
+
+  // The wheelhouse, small, on top of the bridge house; and the funnel behind it.
+  const walls = stretches(36, 57, (a) => solid(a, 2.75, 18.5));
+  near(walls[0][0], 43.3, 1.5, "fore face of the wheelhouse");
+  near(walls[walls.length - 1][1], 50.1, 1.5, "after face of the wheelhouse");
+  const funnel = stretches(56, 68, (a) => solid(a, 0, 21));
+  near((funnel[0][0] + funnel[funnel.length - 1][1]) / 2, 61, 1.5, "funnel");
+});
+
 /** Puts the diver at a place, facing a compass direction, at rest. */
 async function place(page: Page, p: V, yaw: number): Promise<void> {
   await page.evaluate(
@@ -378,6 +501,81 @@ test("fish swim inside the holds and never through the plating", async ({
   ).toBeLessThan(0.002);
 });
 
+test("far off, the wreck fades into the water, its openings and shade with it", async ({
+  page,
+}) => {
+  // Lets the dive draw without its terrain, so that the water behind the wreck can be seen.
+  await page.addInitScript(() => {
+    const draw = GPURenderPassEncoder.prototype.drawIndexed;
+    GPURenderPassEncoder.prototype.drawIndexed = function (...a) {
+      const seen = window as unknown as { __bare?: boolean; __left?: number };
+      if (a[0] > 1e6 && seen.__bare) {
+        seen.__left = (seen.__left ?? 0) + 1;
+        return;
+      }
+      draw.apply(this, a);
+    };
+  });
+  // Off the deck side, every part of the ship in the middle of the picture is 25 m away or more.
+  await openDive(page, `${url}&hud=0&torch=0&cam=31.2,-8.1,-33.0,-2.21,-0.14`);
+  await busy(page, 800);
+  const shoot = async () => (await page.screenshot()).toString("base64");
+  const wreck = await shoot();
+  await page.evaluate(() => {
+    (window as unknown as { __bare: boolean }).__bare = true;
+  });
+  // Three pictures of the water, each a moment later, so that the diver's bubbles can be left out of it.
+  const water: string[] = [];
+  for (let k = 0; k < 3; k++) {
+    await busy(page, 400);
+    water.push(await shoot());
+  }
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { __left?: number }).__left ?? 0,
+    ),
+    "times the terrain was left out",
+  ).toBeGreaterThan(0);
+  const darkest = await page.evaluate(
+    async ([a, ...b]) => {
+      const pixels = async (png: string) => {
+        const bitmap = await createImageBitmap(
+          await (await fetch(`data:image/png;base64,${png}`)).blob(),
+        );
+        const g = new OffscreenCanvas(bitmap.width, bitmap.height).getContext(
+          "2d",
+        )!;
+        g.drawImage(bitmap, 0, 0);
+        return g.getImageData(0, 0, bitmap.width, bitmap.height);
+      };
+      const one = await pixels(a),
+        bare = await Promise.all(b.map(pixels)),
+        { width: w, height: h } = one;
+      const bright = (d: Uint8ClampedArray, k: number) =>
+        d[k] * 0.25 + d[k + 1] * 0.6 + d[k + 2] * 0.15;
+      // The most any 6 pixel square of the picture is darker than the water there, out of 255. The divers at
+      // the edges are left out.
+      let darkest = 0;
+      for (let y = h * 0.25; y < h * 0.8; y += 6)
+        for (let x = w * 0.15; x < w * 0.85; x += 6) {
+          let drop = 0;
+          for (let j = 0; j < 6; j++)
+            for (let i = 0; i < 6; i++) {
+              const k = (Math.floor(y + j) * w + Math.floor(x + i)) * 4;
+              drop +=
+                (Math.min(...bare.map((p) => bright(p.data, k))) -
+                  bright(one.data, k)) /
+                36;
+            }
+          darkest = Math.max(darkest, drop);
+        }
+      return darkest;
+    },
+    [wreck, ...water],
+  );
+  expect(darkest, "darkest of the wreck below the water").toBeLessThan(8);
+});
+
 test("torchlight does not get through the plating", async ({ page }) => {
   await page.addInitScript(() => {
     const seen = window as unknown as {
@@ -431,8 +629,8 @@ test("torchlight does not get through the plating", async ({ page }) => {
         ]);
   // Down a hatch there is nothing in the way.
   const open: [string, V, V][] = [
-    ["through the bow hatch", at(11, -1.6, 4), at(11, -1.6, 15)],
-    ["through the after hatch", at(96.8, 1.5, 5), at(96.8, 1.5, 15)],
+    ["through the bow hatch", at(15.5, -1.6, 4), at(15.5, -1.6, 15)],
+    ["through the after hatch", at(99, 1.5, 5), at(99, 1.5, 15)],
   ];
   await openDive(page, url);
   // Each blocked line has to cross something solid, or it proves nothing about the shadow.

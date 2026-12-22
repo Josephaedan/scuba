@@ -89,6 +89,21 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     const to = tones[Math.abs(Math.floor(p[0] * 7 + p[2] * 3 + p[1] * 5)) % 4];
     return c.map((x, i) => (x + (to[i] - x) * 0.92) * 0.72);
   };
+  // The colour forms a wreck site records, by position and not by the random stream.
+  const recorded = [0, 1].map((k) =>
+    ships.length ? siteCoral(site, k)?.morphs : undefined,
+  );
+  const colour = (k: number, p: number[], c: number[]) => {
+    const list = recorded[k];
+    if (list) {
+      const i = Math.floor(
+        ((vn(p[0] * 5.7, p[1] * 5.7, p[2] * 5.7) + 1) / 2) * 97,
+      );
+      return hex(CORALS[k].data.morphs[list[i % list.length]].polyp);
+    }
+    // Growth on a wreck is muted toward the olive and tan of the crust it sits in.
+    return ships.length ? muted(c, p) : c;
+  };
   const vtx = () => {
     const i = Math.floor(R() * T.reefN) * 8,
       V = T.V;
@@ -127,8 +142,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
         s,
         u: norm(up(v.n)),
         y: R() * 6.28,
-        // Growth on a wreck is muted toward the olive and tan of the crust it sits in.
-        c: ships.length ? muted(col(v.p), v.p) : col(v.p),
+        c: colour(k, v.p, col(v.p)),
         l: v.l,
         f: flex,
       };
@@ -217,8 +231,9 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     if (!ships.some((s) => s.distance(o.p[0], o.p[1], o.p[2]) < 0.6))
       return true;
     if (o.k > 1 && o.k < 5) return false;
+    // No turf: its blades stand off the plate like loose leaves. The crust carries the growth.
+    if (o.k === 5) return false;
     const pick = (vn(o.p[0] * 3.1, o.p[1] * 3.1, o.p[2] * 3.1) + 1) / 2;
-    if (o.k === 5) return pick < 0.38;
     return pick < (o.u[1] > 0.8 && o.l[0] > 0.45 ? 0.33 : 0.18);
   };
   // Every kind is placed, so the random draws and the positions are the same on every site. Then soft corals

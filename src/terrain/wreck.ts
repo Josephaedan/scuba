@@ -28,6 +28,12 @@ export interface Solid {
 
 /** A rod or bar. Drawn as extra mesh, and given a simple round stand-in so that a diver bumps into it. */
 export interface Tube {
+  /** A fitting's radius at its far end, where that opens out. */
+  flare?: number;
+  /** Part of a machine: drawn straight and even, with its end closed. */
+  fitting?: boolean;
+  /** Growth builds up thickly along it. */
+  grown?: boolean;
   id: string;
   a: Vec3;
   b: Vec3;
@@ -154,6 +160,76 @@ function around(points: Vec3[], pad: number): { lo: Vec3; hi: Vec3 } {
 
 export type WreckShape = ReturnType<typeof createWreck>;
 
+/** A line drawn straight between the pairs given, and level beyond its ends. */
+function curve(points: [number, number][]): (x: number) => number {
+  return (x) => {
+    let i = 1;
+    while (i < points.length - 1 && x > points[i][0]) i++;
+    const [x0, y0] = points[i - 1],
+      [x1, y1] = points[i];
+    return y0 + (y1 - y0) * clamp((x - x0) / (x1 - x0), 0, 1);
+  };
+}
+
+/** f read every 5 cm from `from` to `to`, and straight between; level beyond. */
+function tabled(
+  f: (x: number) => number,
+  from: number,
+  to: number,
+): (x: number) => number {
+  const n = Math.ceil((to - from) * 20),
+    v = Float64Array.from({ length: n + 1 }, (_, i) => f(from + i / 20));
+  return (x) => {
+    const t = Math.min(Math.max((x - from) * 20, 0), n - 1e-6),
+      i = t | 0;
+    return v[i] + (v[i + 1] - v[i]) * (t - i);
+  };
+}
+
+/** The lines of a plain cargo hull, for a wreck whose plans are not to hand. */
+function plainForm(
+  L: number,
+  B: number,
+  H: number,
+): NonNullable<Wreck["form"]> {
+  const half = B / 2,
+    plan = (fine: number): [number, number][] => [
+      [0, 0],
+      [0.07 * L * fine, half * 0.55],
+      [0.2 * L, half * (1.1 - 0.15 * fine)],
+      [0.3 * L, half],
+      [0.8 * L, half],
+      [0.94 * L, half * (0.95 - 0.3 * fine)],
+      [L, fine > 1 ? 0 : half * 0.3],
+    ];
+  return {
+    deck: plan(1),
+    bottom: plan(1.6),
+    sheer: [
+      [0, H + 2],
+      [0.25 * L, H],
+      [0.8 * L, H],
+      [L, H + 1],
+    ],
+    islands: [
+      { from: 0, to: 0.1 * L, rise: 2.4 },
+      { from: 0.86 * L, to: L, rise: 2.4 },
+    ],
+    stem: [
+      [0, 0.04 * L],
+      [H / 2, 0],
+    ],
+    stern: [
+      [0, L - 7],
+      [H * 0.7, L - 5],
+      [H, L],
+    ],
+    bulwarks: [[0.1 * L, 0.86 * L]],
+    source: "a plain cargo hull",
+    guess: true,
+  };
+}
+
 /** `floorY` is the height of the sea floor, for the parts that lie on it. */
 export function createWreck(
   w: Wreck,
@@ -164,11 +240,6 @@ export function createWreck(
     H = w.hullDepth,
     T = w.plate ?? 1,
     collapse = w.collapse ?? 0;
-  // The counter overhangs the rudder, and ends just short of the full length.
-  const LH = L - 1,
-    BOW = 0.22 * L,
-    STERN = 0.14 * L;
-
   /* ---------- where the hull is ---------- */
   const lean = w.lean * RAD,
     trim = (w.trim ?? 0) * RAD,
@@ -260,60 +331,73 @@ export function createWreck(
   };
 
   /* ---------- the hull's shape ---------- */
-  const halfBeam = (a: number) => {
-    let k = 1;
-    if (a < BOW) {
-      // Comes to a point at the stem, full a little way aft.
-      const t = Math.max(a, 0) / BOW;
-      k = 1 - (1 - t) ** 2;
-    } else if (a > LH - STERN) k = 1 - 0.5 * ((a - LH + STERN) / STERN) ** 3;
-    return Math.max(0.5, (B / 2) * k);
+  const form = w.form ?? plainForm(L, B, H);
+  // A field sample is taken millions of times, so the lines are read from tables.
+  const along = (f: (a: number) => number) => tabled(f, -12, L + 12),
+    upward = (points: [number, number][]) => tabled(curve(points), -4, 36);
+  const deckHalf = along(curve(form.deck)),
+    lowHalf = along(curve(form.bottom)),
+    sheer = along(curve(form.sheer)),
+    rake = upward(form.stem),
+    end = upward(form.stern);
+  /** The deck, raised over the islands: forecastle, bridge and poop. */
+  const deck = along((a) =>
+    form.islands.reduce(
+      (h, i) =>
+        h +
+        i.rise * ss(i.from - 0.3, i.from, a) * (1 - ss(i.to, i.to + 0.3, a)),
+      sheer(a),
+    ),
+  );
+  /** Half the width of the deck. */
+  const halfBeam = (a: number) => Math.max(0.35, deckHalf(a));
+  /** Half the width of the hull at this place and height: fine low down, flaring out to the deck. */
+  const halfAt = (a: number, h: number) => {
+    const back = rake(h),
+      t = clamp(h / (0.85 * sheer(a)), 0, 1),
+      low = lowHalf(a - back),
+      high = deckHalf(a - back);
+    return Math.max(0.2, low + (high - low) * t * t);
   };
-  // The keel sweeps up under the stern, leaving room below for the rudder.
-  const keel = (a: number) => 0.72 * H * ss(LH - 13, LH - 5, a);
-  // A raised forecastle and poop.
-  const deck = (a: number) =>
-    H +
-    2.2 * (1 - ss(0.13 * L, 0.13 * L + 4, a)) +
-    1.6 * ss(0.87 * L, 0.87 * L + 4, a);
-  /** How far aft of the stem head the stem has curved back, this high over the keel: most at the forefoot. */
-  const rake = (h: number) => 0.09 * L * (1 - clamp(h / H, 0, 1)) ** 2;
+  // The keel is flat from end to end: the stern's overhang is in the stern's own line.
+  const keel = () => 0;
   /** Distance outside the hull's outline, never too large where it tapers. */
   function outline(a: number, s: number, h: number): number {
-    const stem = rake(h),
-      low = keel(a),
-      high = deck(a),
-      // Aft, the sides draw in towards the keel.
-      pinch =
-        0.65 *
-        clamp((a - LH + 18) / 12, 0, 1) *
-        (1 - clamp((h - low) / (high - low), 0, 1)) ** 2,
-      half = halfBeam(a - stem) * (1 - pinch),
-      mid = (low + high) / 2,
-      tall = (high - low) / 2,
-      bilge = h < mid ? Math.min(2.4, half * 0.8, tall * 0.8) : 0.2;
+    const high = deck(a),
+      half = halfAt(a, h),
+      mid = high / 2,
+      bilge = h < mid ? Math.min(2.4, half * 0.8, mid * 0.8) : 0.2;
     const qs = Math.abs(s) - half + bilge,
-      qh = Math.abs(h - mid) - tall + bilge;
+      qh = Math.abs(h - mid) - mid + bilge;
     const across =
       Math.hypot(Math.max(qs, 0), Math.max(qh, 0)) +
       Math.min(Math.max(qs, qh), 0) -
       bilge;
-    const tapers = a < BOW + 2 || a > LH - 20;
-    // The stem's curve is steep, so its distance is taken short.
-    return Math.max(across * (tapers ? 0.72 : 1), (stem - a) * 0.45, a - LH);
+    const tapers = a < 32 || a > L - 28;
+    // Where the lines are steep the distance is taken short.
+    return Math.max(
+      across * (tapers ? 0.72 : 1),
+      (rake(h) - a) * 0.45,
+      // Under the counter the after end is upright; above, it slopes.
+      (a - end(h)) * (h < 6.8 ? 1 : 0.4),
+    );
   }
 
-  /** The bulwark: a wall standing above the edge of the deck all the way round, which draws the ship's line. */
+  /** The bulwark: a wall standing above the edge of the deck along the wells, which draws the ship's line. */
   function bulwark(a: number, s: number, h: number): number {
-    const tapers = a < BOW + 2 || a > LH - 16,
-      stem = rake(h),
-      plan = Math.max(
-        (Math.abs(s) - halfBeam(a - stem)) * (tapers ? 0.72 : 1),
-        (stem - a) * 0.45,
-        a - LH,
-      ),
-      top = deck(a);
-    return Math.max(plan, -(plan + 0.9), h - top - 1.2, top - 1 - h);
+    const walled = form.bulwarks.reduce(
+      (d, [from, to]) => Math.min(d, Math.max(from - a, a - to)),
+      1e3,
+    );
+    const top = sheer(a),
+      plan = Math.abs(s) - halfBeam(a);
+    return Math.max(
+      walled,
+      plan * 0.72,
+      -(plan + 0.9),
+      h - top - 1.2,
+      top - 1 - h,
+    );
   }
 
   const holes = w.holes ?? [];
@@ -423,9 +507,9 @@ export function createWreck(
   /* ---------- the pieces ---------- */
   const solids: Solid[] = sections.map((sec) => {
     const corners: Vec3[] = [];
-    for (const a of [sec.a0, Math.min(sec.a1, LH)])
+    for (const a of [sec.a0, sec.a1])
       for (const s of [-B / 2, B / 2])
-        for (const h of [0, H + 2.2])
+        for (const h of [0, H + 6])
           corners.push(
             add(add(add(sec.c, sec.f, L / 2 - a), sec.r, s), sec.u, h - H / 2),
           );
@@ -532,7 +616,6 @@ export function createWreck(
 
   /** A house on deck: a hollow box, partly fallen in. `at` is the middle of its floor. */
   function deckhouse(p: Part, fr: Frame) {
-    if ((p.decks ?? 1) > 1) return bridge(p, fr);
     const [along, across, tall] = p.size ?? [10, 10, 3];
     const at = "aft" in p.at ? p.at : undefined;
     local(p.id, fr, Math.hypot(along, across, tall * 2) / 2 + 2, (l, up, v) => {
@@ -567,33 +650,26 @@ export function createWreck(
   }
 
   /**
-   * A bridge: stepped decks, each smaller than the one below, with a wheelhouse on top, rows of window openings,
-   * wings and rails. All thin plates, so that it keeps its lines. size is the lowest storey.
+   * A house on deck made of thin plates, so that it keeps its lines: storeys one on another, each with its own
+   * walls, openings and the deck over it, pipe rails round the open parts, and narrow open bridge wings.
    */
-  function bridge(p: Part, fr: Frame) {
-    const [along, across, tall] = p.size ?? [15, 14, 4];
-    const levels = p.decks!;
-    const storeys: Record<"long" | "wide" | "fwd" | "base" | "high", number>[] =
-      [];
-    for (let k = 0, base = 0; k < levels; k++) {
-      const high = k ? 3.1 : tall;
-      storeys.push({
-        long: along * [1, 0.76, 0.56, 0.36][k],
-        wide: across * [1, 0.82, 0.66, 0.57][k],
-        // Each stands further forward, so that the after side steps down.
-        fwd: [0, 0.5, 1.2, 2.4][k],
-        base,
-        high,
-      });
-      base += high;
-    }
-    const top = storeys[levels - 1],
-      height = top.base + top.high;
+  function house(p: Part, fr: Frame) {
+    const storeys = p.storeys ?? [];
+    let height = 0;
+    const floors = storeys.map((k) => (height += k.height) - k.height);
     /** The upper forward corner to port has fallen away. */
     const lost = (l: number, up: number, v: number) =>
-      v < -3.2 &&
-      l > 0 &&
-      up > storeys[1].base + 1.2 + 1.5 * vn(l * 0.5, up * 0.5, v * 0.5);
+      !!p.broken &&
+      ((v < -storeys[0].width * 0.18 &&
+        l > 1 &&
+        up >
+          floors[storeys.length - 1] +
+            0.5 +
+            1.1 * vn(l * 0.5, up * 0.5, v * 0.5)) ||
+        // And rust has eaten through a long low house in places.
+        (storeys.length === 1 &&
+          up > 0.4 &&
+          vn(l * 0.35, up * 0.35, v * 0.35 + 7) > 0.36));
     /** How far x is from the middle of the nearest of a row of openings, `every` metres apart. */
     const row = (x: number, every: number) =>
       Math.abs((((x % every) + every) % every) - every / 2);
@@ -607,7 +683,7 @@ export function createWreck(
       hx: number,
       hz: number,
       hole?: (u: number, w: number) => boolean,
-      thick = 0.2,
+      thick = 0.16,
       cell = 0.22,
     ) {
       const [ex, ey, ez] =
@@ -616,15 +692,12 @@ export function createWreck(
           : axis === "front"
             ? [fr.ez, fr.ex, fr.ey]
             : [fr.ex, fr.ez, fr.ey];
-      const gone = (u: number, w: number) => {
-        const q =
-          axis === "floor"
-            ? [l + u, up, v + w]
-            : axis === "front"
-              ? [l, up + w, v + u]
-              : [l + u, up + w, v];
-        return lost(q[0], q[1], q[2]) || !!hole?.(u, w);
-      };
+      const at = (u: number, w: number): Vec3 =>
+        axis === "floor"
+          ? [l + u, up, v + w]
+          : axis === "front"
+            ? [l, up + w, v + u]
+            : [l + u, up + w, v];
       slabs.push({
         id: p.id,
         o: point(fr, l, up, v),
@@ -634,35 +707,41 @@ export function createWreck(
         hx,
         hy: thick / 2,
         hz,
-        hole: gone,
+        hole: (u, w) => lost(...at(u, w)) || !!hole?.(u, w),
         solid: true,
         cell,
-        rag: axis === "floor" ? 0.07 : 0.045,
+        rag: (u, w) => {
+          const step = cell * 1.2;
+          // Where the corner fell away, the edge is torn: far rougher than a window's.
+          const torn = [-step, step].some((du) =>
+            [-step, step].some((dw) => lost(...at(u + du, w + dw))),
+          );
+          return torn ? cell * 0.75 : axis === "floor" ? 0.06 : 0.035;
+        },
       });
     }
     function rail(from: [number, number], to: [number, number], up: number) {
       const a = point(fr, from[0], up, from[1]),
         b = point(fr, to[0], up, to[1]),
-        posts = Math.max(1, Math.round(len(sub(b, a)) / 1.7));
+        posts = Math.max(1, Math.round(len(sub(b, a)) / 1.5));
       for (let i = 0; i <= posts; i++) {
-        const foot = add(a, sub(b, a), i / posts);
-        const at = [
-          from[0] + ((to[0] - from[0]) * i) / posts,
-          from[1] + ((to[1] - from[1]) * i) / posts,
-        ];
-        if (lost(at[0], up, at[1]) || vn(at[0] * 0.4, up, at[1] * 0.4) > 0.4)
+        const t = i / posts,
+          l = from[0] + (to[0] - from[0]) * t,
+          v = from[1] + (to[1] - from[1]) * t,
+          foot = add(a, sub(b, a), t);
+        if (lost(l, up, v) || (p.broken && vn(l * 0.4, up, v * 0.4) > 0.4))
           continue;
         tubes.push({
           id: p.id,
           a: foot,
-          b: add(foot, fr.ey, 1.15),
-          radius: 0.06,
+          b: add(foot, fr.ey, 1.05),
+          radius: 0.05,
         });
         if (i === posts) continue;
         const next = add(a, sub(b, a), (i + 1) / posts);
         for (const [rise, radius] of [
-          [1.15, 0.08],
-          [0.62, 0.05],
+          [1.05, 0.065],
+          [0.55, 0.04],
         ])
           tubes.push({
             id: p.id,
@@ -674,78 +753,217 @@ export function createWreck(
       }
     }
 
-    for (const [k, { long, wide, fwd, base, high }] of storeys.entries()) {
-      const mid = base + high / 2,
-        wheel = k === levels - 1,
-        every = wheel ? 1.25 : 2,
-        half = wheel ? 0.46 : 0.5,
-        sill = wheel ? 0.25 : 0.1,
-        pane = wheel ? 0.85 : 0.65;
-      const windows = (span: number) => (u: number, w: number) =>
-        Math.abs(u) < span - 0.45 &&
-        row(u + span, every) < half &&
-        Math.abs(w - sill) < pane;
-      // Doorways: right through the lowest storey, where the way over the deck runs, and one beside it.
-      const door = (u: number, w: number) =>
-        k === 0 &&
-        ((Math.abs(u) < 2 && w < -high / 2 + 3.9) ||
-          (Math.abs(u - wide / 2 + 2) < 0.7 && w < -high / 2 + 2.3));
+    for (const [k, s] of storeys.entries()) {
+      const {
+          length: long,
+          width: wide,
+          height: high,
+          forward = 0,
+          windows,
+        } = s,
+        base = floors[k],
+        mid = base + high / 2;
+      /** Round ports, or square panes with posts between. */
+      const openings = (span: number) => (u: number, w: number) =>
+        windows === "ports"
+          ? Math.hypot(row(u + span, 2.2), w - 0.25) < 0.27 &&
+            Math.abs(u) < span - 0.6
+          : windows === "panes" &&
+            Math.abs(u) < span - 0.3 &&
+            row(u + span, 1.05) < 0.36 &&
+            w > -0.05 &&
+            w < 0.75;
       for (const side of [1, -1]) {
-        const panes = windows(wide / 2);
+        // The doorways a diver goes through, fore and aft in the lowest storey.
+        const door = (u: number, w: number) =>
+          k === 0 && Math.abs(u) < 1.6 && w < -high / 2 + 2.2;
         plate(
-          fwd + (side * long) / 2,
+          forward + (side * long) / 2,
           mid,
           0,
           "front",
           wide / 2,
           high / 2,
           (u, w) =>
-            door(u, w) || (panes(u, w) && !(k === 0 && Math.abs(u) < 2.6)),
+            door(u, w) ||
+            // Panes look forward.
+            (!(windows === "panes" && side < 0) && openings(wide / 2)(u, w)),
         );
-        const sides = windows(long / 2);
-        plate(fwd, mid, (side * wide) / 2, "side", long / 2, high / 2, sides);
+        plate(
+          forward,
+          mid,
+          (side * wide) / 2,
+          "side",
+          long / 2,
+          high / 2,
+          openings(long / 2),
+        );
       }
-      // The deck over it, overhanging its walls.
+      // The deck over it.
+      const over = s.deck ?? wide + 0.5,
+        x = long / 2 + 0.3;
       plate(
-        fwd,
+        forward,
         base + high,
         0,
         "floor",
-        long / 2 + 0.9,
-        wide / 2 + 0.9,
+        x,
+        over / 2,
         undefined,
-        0.24,
-        0.45,
+        0.18,
+        0.4,
       );
-      const x = fwd + long / 2 + 0.8,
-        y = wide / 2 + 0.8;
-      if (!wheel) {
-        rail([x, -y], [x, y], base + high);
-        for (const side of [-y, y])
-          rail([fwd - long / 2 - 0.8, side], [x, side], base + high);
+      const top = k === storeys.length - 1,
+        y = over / 2 - 0.12;
+      for (const side of [-y, y])
+        rail(
+          [forward - x, side],
+          [forward + x - (top ? 0.4 : 0), side],
+          base + high,
+        );
+      if (!top) rail([forward - x, -y], [forward - x, y], base + high);
+    }
+    // The wings: a narrow open walk from the top storey out to each side, with a plate dodger at its end.
+    const top = storeys[storeys.length - 1],
+      base = floors[storeys.length - 1];
+    if (p.wings && top) {
+      const x = (top.forward ?? 0) + top.length / 2 - 0.9;
+      for (const side of [-1, 1]) {
+        const from = (side * top.width) / 2,
+          to = side * p.wings,
+          mid = (from + to) / 2,
+          half = Math.abs(to - from) / 2;
+        plate(x, base, mid, "floor", 0.8, half, undefined, 0.16, 0.35);
+        plate(x + 0.8, base + 0.6, mid, "front", half, 0.6);
+        plate(x, base + 0.6, to, "side", 0.8, 0.6);
+        rail([x - 0.8, from], [x - 0.8, to], base);
       }
     }
-    // The wings: a narrow deck from the wheelhouse out to each side, the port one broken short.
-    const wing = top.wide / 2 + 5,
-      x = top.fwd + top.long / 2 - 0.9;
-    plate(
-      x,
-      top.base,
-      0,
-      "floor",
-      1.2,
-      wing,
-      (_, w) => w < -wing + 3.4,
-      0.24,
-      0.45,
-    );
-    rail([x + 1.15, -wing + 3.4], [x + 1.15, wing], top.base);
-    rail([x - 1.15, top.wide / 2], [x - 1.15, wing], top.base);
-    plate(x, top.base + 0.6, wing, "side", 1.2, 0.65);
     clearings.push({
       c: point(fr, 0, height / 2, 0),
-      r: Math.hypot(along, across, height) / 2 + 1,
+      r: Math.hypot(storeys[0]?.length ?? 4, storeys[0]?.width ?? 4) / 2 + 1,
     });
+  }
+
+  /** A funnel standing on `at`: a thin round casing with a band round its open top. size is [across, _, tall]. */
+  function funnel(p: Part, fr: Frame) {
+    const [across, , tall] = p.size ?? [3.6, 3.6, 8],
+      radius = across / 2,
+      sides = 16;
+    for (let i = 0; i < sides; i++) {
+      const turn = ((i + 0.5) / sides) * 6.2832,
+        c = Math.cos(turn),
+        s = Math.sin(turn),
+        half = radius * Math.tan(Math.PI / sides) + 0.03,
+        ex: Vec3 = sub(scale(fr.ez, c), scale(fr.ex, s)),
+        out = add(scale(fr.ex, c), fr.ez, s);
+      for (const [up, high, r] of [
+        [tall / 2, tall / 2, radius],
+        [tall - 0.35, 0.35, radius + 0.14],
+      ])
+        slabs.push({
+          id: p.id,
+          o: add(point(fr, 0, up, 0), out, r),
+          ex,
+          ey: out,
+          ez: fr.ey,
+          hx: half,
+          hy: 0.08,
+          hz: high,
+          solid: true,
+          cell: 0.45,
+          rag: up === tall / 2 ? undefined : 0.02,
+        });
+    }
+    clearings.push({ c: point(fr, 0, tall / 2, 0), r: tall / 2 + 1 });
+  }
+
+  /** A cowl ventilator: a pipe from `at`, `size[2]` tall, its wide mouth turned forward. size[0] is its width. */
+  function ventilator(p: Part, fr: Frame) {
+    const [wide, , tall] = p.size ?? [0.9, 0.9, 2.6],
+      r = wide / 2,
+      elbow = point(fr, 0, tall - r, 0),
+      mouth = point(fr, r * 1.5, tall, 0);
+    bar(p, point(fr, 0, 0, 0), elbow, r * 0.6);
+    bar(p, elbow, point(fr, r * 0.5, tall - r * 0.2, 0), r * 0.75);
+    tubes.push({
+      id: p.id,
+      a: point(fr, r * 0.4, tall - r * 0.25, 0),
+      b: mouth,
+      radius: r * 0.75,
+      flare: r * 1.3,
+      fitting: true,
+    });
+  }
+
+  /** A davit: a stout bar up from `at`, hooked over toward `to`. */
+  function davit(p: Part) {
+    const a = place(p.at),
+      b = place(p.to ?? p.at),
+      tall = p.size?.[2] ?? 3.4,
+      up = sectionAt("aft" in p.at ? p.at.aft : 0).u,
+      out = sub(b, a);
+    let from = a;
+    for (const [rise, reach] of [
+      [0.62, 0],
+      [0.86, 0.12],
+      [0.98, 0.4],
+      [1, 0.75],
+      [0.93, 1],
+    ]) {
+      const to = add(add(a, up, tall * rise), out, reach);
+      bar(p, from, to, p.radius ?? 0.11);
+      from = to;
+    }
+  }
+
+  /** A ship's boat, keel on `at`. size is [long, wide, deep]. */
+  function boat(p: Part, fr: Frame) {
+    const [long, wide, deep] = p.size ?? [7.6, 2.4, 1.1],
+      stations = 7;
+    const rim = (i: number, side: number): Vec3 => {
+      const t = (i / stations) * 2 - 1;
+      return point(
+        fr,
+        (t * long) / 2,
+        deep + 0.12 * t * t,
+        side * (wide / 2) * (1 - t * t * t * t) ** 0.8,
+      );
+    };
+    const foot = (i: number): Vec3 => {
+      const t = (i / stations) * 2 - 1;
+      return point(fr, t * long * 0.46, 0.25 * t * t * t * t, 0);
+    };
+    for (let i = 0; i < stations; i++)
+      for (const side of [-1, 1]) {
+        const a = foot(i),
+          b = foot(i + 1),
+          c = rim(i + 1, side),
+          d = rim(i, side),
+          o = scale(add(add(add(a, b), c), d), 0.25),
+          ex = norm(sub(add(b, c), add(a, d))),
+          lean = sub(add(c, d), add(a, b)),
+          ez = norm(add(lean, ex, -dot(lean, ex))),
+          ey = norm(cross(ex, ez)),
+          in2 = (q: Vec3): [number, number] => [
+            dot(sub(q, o), ex),
+            dot(sub(q, o), ez),
+          ],
+          poly = [a, b, c, d].map(in2);
+        slabs.push({
+          id: p.id,
+          o,
+          ex,
+          ey,
+          ez,
+          hx: Math.max(...poly.map(([u]) => Math.abs(u))),
+          hy: 0.05,
+          hz: Math.max(...poly.map(([, w]) => Math.abs(w))),
+          poly,
+          solid: true,
+        });
+        bar(p, d, c, 0.08);
+      }
   }
 
   /** A flat flange from `at` to `to`, with a row of cut-outs, so that what is left looks like teeth. */
@@ -789,22 +1007,140 @@ export function createWreck(
       });
   }
 
-  /** A flat blade on a post under the counter. `at` is the middle of the blade, and the gap is above it. */
+  /**
+   * A blade close behind its post under the counter, and the heel of the keel running forward from the post's
+   * foot to the hull. `at` is the middle of the blade. The gap is between the post and the hull.
+   */
   function rudder(p: Part, fr: Frame) {
-    const [long, thick, tall] = p.size ?? [5, 1, 4];
-    local(p.id, fr, long + tall + 4, (l, up, v) =>
+    const [long, thick, tall] = p.size ?? [3, 0.8, 5.6],
+      // `l` runs forward, so the post stands just ahead of the blade.
+      post = long / 2 + 0.35,
+      reach = 3.5,
+      heel = 0.3 - tall / 2;
+    local(p.id, fr, post + reach + tall, (l, up, v) =>
       Math.min(
         box(l, up, v, long / 2, tall / 2, thick / 2),
-        // The post runs up into the hull.
-        cylinder(up - 2, Math.hypot(l + long / 2, v), tall / 2 + 2, 0.55),
+        // The post runs up into the hull, and the pintles hold the blade to it.
+        cylinder(up - 1.2, Math.hypot(l - post, v), tall / 2 + 1.4, 0.42),
+        box(l - long / 2, Math.abs(up) - tall * 0.32, v, 0.4, 0.22, 0.3),
+        box(l - post - reach / 2, up - heel, v, reach / 2 + 0.2, 0.42, 0.42),
       ),
     );
-    openings.push({
+    const at = (v: number) => point(fr, post + 1.8, -0.4, v);
+    openings.push({ id: p.id, from: at(-5), to: at(5) });
+    clearings.push({ c: at(0), r: tall * 0.7 });
+  }
+
+  /** A flat plate of any outline, round (l, up) in the frame's upright plane across `v`, or flat at `up`. */
+  function sheet(
+    p: Part,
+    fr: Frame,
+    at: number[],
+    poly: [number, number][],
+    thick: number,
+    flat = false,
+  ) {
+    slabs.push({
       id: p.id,
-      from: point(fr, 0.6, tall / 2 + 1.85, -5),
-      to: point(fr, 0.6, tall / 2 + 1.85, 5),
+      o: point(fr, at[0], at[1], at[2]),
+      ex: fr.ex,
+      ey: flat ? fr.ey : fr.ez,
+      ez: flat ? fr.ez : fr.ey,
+      hx: Math.max(...poly.map(([u]) => Math.abs(u))),
+      hy: thick / 2,
+      hz: Math.max(...poly.map(([, w]) => Math.abs(w))),
+      poly,
+      solid: true,
     });
-    clearings.push({ c: point(fr, 0.6, tall / 2 + 1.85, 0), r: tall });
+  }
+
+  /** A short stout bar of a fitting: straight and even, unlike a fallen spar. */
+  function bar(p: Part, a: Vec3, b: Vec3, radius: number) {
+    tubes.push({ id: p.id, a, b, radius, solid: radius, fitting: true });
+  }
+
+  const wheel = (radius: number, teeth = 0, sides = 12): [number, number][] =>
+    Array.from({ length: teeth ? teeth * 2 : sides }, (_, i) => {
+      const turn = (i / (teeth ? teeth * 2 : sides)) * 6.2832,
+        r = radius * (teeth && i % 2 ? 0.8 : 1);
+      return [Math.cos(turn) * r, Math.sin(turn) * r];
+    });
+  const plate = (u: number, w: number): [number, number][] => [
+    [-u, -w],
+    [u, -w],
+    [u, w],
+    [-u, w],
+  ];
+
+  /** A cargo winch: a bed, two side frames, the drum between them, its gear and the warping heads outside. */
+  function winch(p: Part, fr: Frame) {
+    const [long, wide, tall] = p.size ?? [2.2, 3.2, 1.7],
+      axle = tall * 0.64;
+    sheet(p, fr, [0, 0.12, 0], plate(long / 2, wide * 0.42), 0.24, true);
+    for (const side of [-1, 1]) {
+      const v = side * wide * 0.32;
+      sheet(
+        p,
+        fr,
+        [0, 0.1, v],
+        [
+          [-long / 2, 0],
+          [long / 2, 0],
+          [long * 0.18, axle + 0.25],
+          [-long * 0.18, axle + 0.25],
+        ],
+        0.16,
+      );
+      // The drum's flanges.
+      sheet(p, fr, [0, axle, v * 0.78], wheel(tall * 0.42), 0.1);
+      bar(p, point(fr, 0, axle, v), point(fr, 0, axle, side * wide * 0.5), 0.2);
+    }
+    bar(
+      p,
+      point(fr, 0, axle, -wide * 0.25),
+      point(fr, 0, axle, wide * 0.25),
+      tall * 0.24,
+    );
+    sheet(p, fr, [0, axle, wide * 0.4], wheel(tall * 0.5, 11), 0.14);
+    if (p.to) cables(p, fr, place(p.to), wide);
+  }
+
+  /** A windlass: a second gear, and its two anchor cables lying along the deck to `end`. */
+  function cables(p: Part, fr: Frame, end: Vec3, wide: number) {
+    const tall = p.size?.[2] ?? 1.7;
+    sheet(p, fr, [0, tall * 0.64, -wide * 0.4], wheel(tall * 0.5, 11), 0.14);
+    for (const side of [-1, 1]) {
+      const a = point(fr, 0, 0.2, side * wide * 0.22),
+        b = add(add(end, fr.ez, side * 0.6), fr.ey, 0.2),
+        links = Math.ceil(len(sub(b, a)) / 0.5),
+        d = norm(sub(b, a)),
+        flat = norm(cross(d, fr.ey)),
+        over = scale(d, 0.14);
+      for (let i = 0; i < links; i++) {
+        const from = add(a, sub(b, a), i / links),
+          to = add(a, sub(b, a), (i + 1) / links),
+          // Every other link stands on edge.
+          across = i % 2 ? flat : fr.ey;
+        for (const v of [-0.15, 0.15])
+          tubes.push({
+            id: p.id,
+            a: add(sub(from, over), across, v),
+            b: add(add(to, over), across, v),
+            radius: 0.09,
+            solid: v > 0 ? 0.3 : undefined,
+          });
+      }
+    }
+  }
+
+  /** A pair of mooring posts on their plate. */
+  function bollard(p: Part, fr: Frame) {
+    const tall = p.size?.[2] ?? 1.2;
+    sheet(p, fr, [0, 0.1, 0], plate(0.45, 0.95), 0.2, true);
+    for (const v of [-0.48, 0.48]) {
+      bar(p, point(fr, 0, 0, v), point(fr, 0, tall, v), 0.2);
+      bar(p, point(fr, 0, tall, v), point(fr, 0, tall + 0.14, v), 0.29);
+    }
   }
 
   function thin(p: Part, radius: number, solid?: number) {
@@ -819,7 +1155,14 @@ export function createWreck(
 
   /** Wire stays from the head of a mast or derrick down to the deck, slack with growth. */
   function rigging(p: Part) {
-    if (!p.to || !("aft" in p.to) || !("aft" in p.at)) return;
+    // Only a stout spar has stays left to it.
+    if (
+      !p.to ||
+      !("aft" in p.to) ||
+      !("aft" in p.at) ||
+      (p.radius ?? 0.38) < 0.35
+    )
+      return;
     const head = place(p.to),
       { aft } = p.to;
     for (const [da, s] of [
@@ -890,6 +1233,7 @@ export function createWreck(
           b: add(head, sub(b, a), 1 / posts),
           radius: 0.09,
           solid: 0.3,
+          grown: true,
         });
     }
   }
@@ -978,6 +1322,7 @@ export function createWreck(
   }
 
   for (const p of w.parts ?? []) {
+    if (p.only === "as-built") continue;
     const fr = frameAt(p);
     switch (p.kind) {
       case "bulkhead":
@@ -1051,19 +1396,24 @@ export function createWreck(
         });
         break;
       }
-      case "winch": {
-        const [long, wide, tall] = p.size ?? [2.6, 3.4, 1.8],
-          radius = tall / 2;
-        local(p.id, fr, long + wide + tall, (l, up, v) => {
-          const out = Math.hypot(l, up - radius - 0.5);
-          return Math.min(
-            box(l, up - 0.4, v, long / 2, 0.45, wide / 2),
-            cylinder(v, out, wide / 2, radius * 0.65),
-            cylinder(Math.abs(v) - wide * 0.42, out, 0.45, radius),
-          );
-        });
+      case "house":
+        house(p, fr);
         break;
-      }
+      case "funnel":
+        funnel(p, fr);
+        break;
+      case "ventilator":
+        ventilator(p, fr);
+        break;
+      case "davit":
+        davit(p);
+        break;
+      case "boat":
+        boat(p, fr);
+        break;
+      case "winch":
+        winch(p, fr);
+        break;
       case "drum": {
         // A cable drum lying on its side: a core between ribbed flanges, its axis across the frame.
         const [wide, , tall] = p.size ?? [4, 4, 3.6],
@@ -1127,27 +1477,9 @@ export function createWreck(
         );
         break;
       }
-      case "bollard": {
-        const tall = p.size?.[2] ?? 1.2;
-        local(p.id, fr, 3 + tall, (l, up, v) =>
-          Math.min(
-            box(l, up - 0.2, v, 0.8, 0.45, 1.4),
-            cylinder(
-              up - tall / 2,
-              Math.hypot(l, Math.abs(v) - 0.75),
-              tall / 2 + 0.3,
-              0.5,
-            ),
-            cylinder(
-              up - tall - 0.2,
-              Math.hypot(l, Math.abs(v) - 0.75),
-              0.25,
-              0.75,
-            ),
-          ),
-        );
+      case "bollard":
+        bollard(p, fr);
         break;
-      }
       case "gear": {
         const radius = (p.size?.[0] ?? 3.4) / 2;
         local(p.id, fr, radius + 2, (l, up, v) => {
@@ -1165,15 +1497,6 @@ export function createWreck(
     }
   }
 
-  /** Half the width of the hull at this place and height. */
-  const halfAt = (a: number, h: number) => {
-    const low = keel(a),
-      pinch =
-        0.65 *
-        clamp((a - LH + 18) / 12, 0, 1) *
-        (1 - clamp((h - low) / (deck(a) - low), 0, 1)) ** 2;
-    return halfBeam(a - rake(h)) * (1 - pinch);
-  };
   const shell = sections.map((_, i) => solids[i]);
   slabs.push(
     ...hullPlates({
@@ -1184,6 +1507,7 @@ export function createWreck(
       deck,
       keel,
       stem: rake,
+      end,
       plated: (p) => shell.some((s) => s.sdf(p[0], p[1], p[2]) < 0.5),
     }),
   );
@@ -1270,10 +1594,10 @@ export function createWreck(
       d =
         (d -
           // Lumps along the edges.
-          0.14 * edge([x, y, z]) * Math.max(0, vn(x * 1.3, y * 1.3, z * 1.3)) -
+          0.08 * edge([x, y, z]) * Math.max(0, vn(x * 1.3, y * 1.3, z * 1.3)) -
           0.11 -
-          0.13 * vn(x * 0.9, y * 0.9, z * 0.9) -
-          0.06 * vn(x * 2.3, y * 2.3, z * 2.3)) *
+          0.025 * vn(x * 0.9, y * 0.9, z * 0.9) -
+          0.04 * vn(x * 2.3, y * 2.3, z * 2.3)) *
         0.9;
     return d;
   }
@@ -1289,7 +1613,7 @@ export function createWreck(
         a = L / 2 - dot(d, sec.f),
         s = dot(d, sec.r),
         h = dot(d, sec.u) + H / 2;
-      if (a < sec.a0 - 2 || a > Math.min(sec.a1, LH) + 2) continue;
+      if (a < sec.a0 - 2 || a > sec.a1 + 2) continue;
       const off = Math.hypot(Math.abs(s) - halfBeam(a), h - deck(a));
       best = Math.max(best, 1 - ss(0.7, 1.9, off));
     }
@@ -1348,8 +1672,16 @@ export function createWreck(
     return 0.3 + 0.6 * Math.min(1, sectionAt(a).collapse);
   }
 
+  /** True on the outer face of the plating and on the deck, which the whole sea lights. */
+  function skin(p: number[]): boolean {
+    const [a, s, h] = coords(p),
+      o = outline(a, s, h);
+    return o > -0.45 && o < 0.7 && h > 0.8;
+  }
+
   return {
     holes: named,
+    skin,
     daylight,
     coords,
     edge,
@@ -1374,13 +1706,22 @@ export function createWreck(
           1e3,
         ),
       ),
-    /** True where a ray from p along v meets a thin wall or deck within `far` metres. */
-    shaded: (p: number[], v: number[], far: number) =>
-      walls.some(
-        (s) =>
-          Math.hypot(p[0] - s.o[0], p[1] - s.o[1], p[2] - s.o[2]) <
-            far + s.hx + s.hz && slabBlocks(s, p, v, far),
-      ),
+    /** True where a ray from p along the unit vector v meets a thin wall or deck within `far` metres. */
+    shaded: (p: number[], v: number[], far: number) => {
+      // Asked for every ray of every vertex: most walls are ruled out by the sphere round them.
+      for (let i = 0; i < walls.length; i++) {
+        const s = walls[i],
+          x = s.o[0] - p[0],
+          y = s.o[1] - p[1],
+          z = s.o[2] - p[2],
+          t = x * v[0] + y * v[1] + z * v[2],
+          r2 = s.hx * s.hx + s.hz * s.hz;
+        if (x * x + y * y + z * z - t * t > r2 + 0.01) continue;
+        if (t * t > r2 && (t < 0 || (t - far) * (t - far) > r2)) continue;
+        if (slabBlocks(s, p, v, far)) return true;
+      }
+      return false;
+    },
     /** The world position of a point given in ship or floor terms. */
     place,
     onShip,
@@ -1392,11 +1733,29 @@ export function createWreck(
         const q = s.sdf(p[0], p[1], p[2]);
         if (q < d) [id, d] = [s.id, q];
       }
+      // A thin part whose whole sphere is farther off than the best so far cannot be it.
+      const beyond = (x: number, y: number, z: number, reach: number) =>
+        (p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2 >
+        Math.max(0, d + reach) ** 2;
       for (const t of tubes) {
-        const q = capsule(p[0], p[1], p[2], t.a, t.b, t.radius);
+        const [a, b] = [t.a, t.b];
+        if (
+          beyond(
+            (a[0] + b[0]) / 2,
+            (a[1] + b[1]) / 2,
+            (a[2] + b[2]) / 2,
+            len(sub(b, a)) / 2 + t.radius,
+          )
+        )
+          continue;
+        const q = capsule(p[0], p[1], p[2], a, b, t.radius);
         if (q < d) [id, d] = [t.id, q];
       }
       for (const t of slabs) {
+        if (
+          beyond(t.o[0], t.o[1], t.o[2], t.hx + t.hz + 2 * Math.max(t.hy, 0.3))
+        )
+          continue;
         const q = slabDistance(t, p[0], p[1], p[2]) + 0.3 - t.hy;
         if (q < d) [id, d] = [t.id, q];
       }

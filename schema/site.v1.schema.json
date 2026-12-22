@@ -482,6 +482,167 @@
                     "minimum": 0,
                     "description": "Depth of the lowest point of the hull amidships, m."
                   },
+                  "form": {
+                    "type": "object",
+                    "properties": {
+                      "deck": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Half breadth of the weather deck, by metres aft of the stem."
+                      },
+                      "bottom": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Half breadth low in the water, by metres aft of the stem."
+                      },
+                      "sheer": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Height of the weather deck over the keel, by metres aft."
+                      },
+                      "islands": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "number"
+                            },
+                            "to": {
+                              "type": "number"
+                            },
+                            "rise": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "required": [
+                            "from",
+                            "to",
+                            "rise"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "Lengths where the deck is raised: forecastle, bridge, poop."
+                      },
+                      "stem": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Metres the stem stands aft of its foremost, by height."
+                      },
+                      "stern": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Metres from the stem to where the hull ends aft, by height."
+                      },
+                      "bulwarks": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Lengths of the deck edge walled in, from and to metres aft."
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "deck",
+                      "bottom",
+                      "sheer",
+                      "islands",
+                      "stem",
+                      "stern",
+                      "bulwarks"
+                    ],
+                    "additionalProperties": false
+                  },
                   "plate": {
                     "description": "Thickness of hull and deck as built. Default 1.",
                     "type": "number",
@@ -660,7 +821,12 @@
                             "rudder",
                             "winch",
                             "drum",
-                            "plate"
+                            "plate",
+                            "house",
+                            "funnel",
+                            "ventilator",
+                            "davit",
+                            "boat"
                           ]
                         },
                         "at": {
@@ -774,11 +940,68 @@
                           "type": "number",
                           "exclusiveMinimum": 0
                         },
-                        "decks": {
-                          "description": "Stacked decks of a deckhouse, each smaller than the one below. size is the lowest one.",
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 4
+                        "only": {
+                          "description": "A part that only the ship as built had, or only the wreck has. Without it, both.",
+                          "type": "string",
+                          "enum": [
+                            "as-built",
+                            "wreck"
+                          ]
+                        },
+                        "storeys": {
+                          "description": "The storeys of a house on deck, from the lowest, which stands on `at`.",
+                          "minItems": 1,
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "length": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "width": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "height": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "forward": {
+                                "description": "Its middle, m ahead of the part's `at`.",
+                                "type": "number"
+                              },
+                              "deck": {
+                                "description": "Width of the deck over it, where that overhangs its walls.",
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "windows": {
+                                "description": "Round ports along its walls, or square panes along its front and sides.",
+                                "type": "string",
+                                "enum": [
+                                  "ports",
+                                  "panes"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "length",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "wings": {
+                          "description": "Half the width the open bridge wings reach, at the floor of a house's top storey, m.",
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "broken": {
+                          "description": "The upper forward corner to port of a house has fallen away.",
+                          "type": "boolean"
                         },
                         "tilt": {
                           "description": "Degrees a fallen plate is raised at its left-hand edge, looking along it.",
@@ -1547,6 +1770,15 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "morphs": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
           },
           "source": {
             "type": "string",

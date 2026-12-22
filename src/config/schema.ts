@@ -128,6 +128,11 @@ export const PART_KINDS = [
   "winch",
   "drum",
   "plate",
+  "house",
+  "funnel",
+  "ventilator",
+  "davit",
+  "boat",
 ] as const;
 
 const Part = fact({
@@ -137,15 +142,54 @@ const Part = fact({
   to: Place.optional().describe("The far end of a long part."),
   size: Size.optional(),
   radius: z.number().positive().optional(),
-  decks: z
-    .number()
-    .int()
+  only: z
+    .enum(["as-built", "wreck"])
+    .optional()
+    .describe(
+      "A part that only the ship as built had, or only the wreck has. Without it, both.",
+    ),
+  storeys: z
+    .array(
+      z.strictObject({
+        length: z.number().positive(),
+        width: z.number().positive(),
+        height: z.number().positive(),
+        forward: z
+          .number()
+          .optional()
+          .describe("Its middle, m ahead of the part's `at`."),
+        deck: z
+          .number()
+          .positive()
+          .optional()
+          .describe(
+            "Width of the deck over it, where that overhangs its walls.",
+          ),
+        windows: z
+          .enum(["ports", "panes"])
+          .optional()
+          .describe(
+            "Round ports along its walls, or square panes along its front and sides.",
+          ),
+      }),
+    )
     .min(1)
     .max(4)
     .optional()
     .describe(
-      "Stacked decks of a deckhouse, each smaller than the one below. size is the lowest one.",
+      "The storeys of a house on deck, from the lowest, which stands on `at`.",
     ),
+  wings: z
+    .number()
+    .positive()
+    .optional()
+    .describe(
+      "Half the width the open bridge wings reach, at the floor of a house's top storey, m.",
+    ),
+  broken: z
+    .boolean()
+    .optional()
+    .describe("The upper forward corner to port of a house has fallen away."),
   tilt: z
     .number()
     .min(-80)
@@ -165,6 +209,44 @@ const Part = fact({
     })
     .optional()
     .describe("The doorway through a bulkhead, centred on `at`."),
+});
+
+const Curve = z
+  .array(z.tuple([z.number(), z.number()]))
+  .min(2)
+  .describe(
+    "Pairs of numbers, straight between them, the first of each rising.",
+  );
+
+/** The ship's lines, from its plans. What is left out is a plain cargo hull drawn from its length and beam. */
+const Form = fact({
+  deck: Curve.describe(
+    "Half breadth of the weather deck, by metres aft of the stem.",
+  ),
+  bottom: Curve.describe(
+    "Half breadth low in the water, by metres aft of the stem.",
+  ),
+  sheer: Curve.describe(
+    "Height of the weather deck over the keel, by metres aft.",
+  ),
+  islands: z
+    .array(
+      z.strictObject({
+        from: z.number(),
+        to: z.number(),
+        rise: z.number().positive(),
+      }),
+    )
+    .describe("Lengths where the deck is raised: forecastle, bridge, poop."),
+  stem: Curve.describe(
+    "Metres the stem stands aft of its foremost, by height.",
+  ),
+  stern: Curve.describe(
+    "Metres from the stem to where the hull ends aft, by height.",
+  ),
+  bulwarks: z
+    .array(z.tuple([z.number(), z.number()]))
+    .describe("Lengths of the deck edge walled in, from and to metres aft."),
 });
 
 /** A sunken ship. It is described upright, then turned, rolled and laid on its place. */
@@ -198,6 +280,7 @@ const Wreck = fact({
     .max(20)
     .describe("Keel to main deck, m, with the ship upright."),
   bottom: depth.describe("Depth of the lowest point of the hull amidships, m."),
+  form: Form.optional(),
   plate: z
     .number()
     .min(0.9)
@@ -394,6 +477,8 @@ const Coral = fact({
   name,
   scientificName: name,
   records: count.optional(),
+  /** The colour forms recorded at this site, by their place in the species' list. Used on wrecks. */
+  morphs: z.array(count).min(1).optional(),
 });
 
 const Vegetation = fact({

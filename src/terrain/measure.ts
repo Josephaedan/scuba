@@ -138,10 +138,15 @@ export function measure(T: Terrain): Measurements {
     run = f ? 0 : run + 0.5;
     gap = Math.max(gap, run);
   }
+  // What stands on the hull or hangs from it, such as a bridge or a chain, is not part of its size or its lie.
+  const own = new Uint8Array(reefN);
+  for (let i = 0; i < reefN; i++)
+    if (isWreck(i) && sizes.get(root(i))! > 0.1 * big)
+      own[i] = ship.nearest(point(i))[0] === "hull" ? 1 : 0;
   // Each separate piece of hull from end to end, leaving out any that lies wholly beside another.
   const span = new Map<number, [number, number]>();
   for (let i = 0; i < reefN; i++) {
-    if (!isWreck(i) || sizes.get(root(i))! <= 0.1 * big) continue;
+    if (!own[i]) continue;
     const a = along(point(i)),
       s = span.get(root(i)) ?? [a, a];
     span.set(root(i), [Math.min(s[0], a), Math.max(s[1], a)]);
@@ -162,8 +167,8 @@ export function measure(T: Terrain): Measurements {
     depths: number[] = [],
     leans: number[] = [];
   const centres: number[] = [];
-  // What stands on the hull, such as a bridge, is not part of its beam or its lie.
-  const plain = hull.filter((p) => ship.nearest(p)[0] === "hull");
+  const plain: number[][] = [];
+  for (let i = 0; i < reefN; i++) if (own[i]) plain.push(point(i));
   for (let s = 0.22; s <= 0.8; s += 0.03) {
     const at = aft + s * overallLength;
     const slice = plain

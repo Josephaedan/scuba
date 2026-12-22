@@ -97,7 +97,16 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let lump=vn(i.p*2.6)*.65+vn(i.p*6.5+9.)*.35;
  let pale=smoothstep(.50,.72,lump+.22*edge+.12*smoothstep(.3,.9,N.y))*(.25+.55*max(edge,smoothstep(.45,.95,N.y)));
  s.c=mix(s.c,vec3f(.33,.29,.18),pale);
- s.c*=.62+.76*smoothstep(.2,.8,vn(i.p*1.15+5.));
+ s.c*=.8+.4*smoothstep(.2,.8,vn(i.p*1.15+5.));
+ // Where the crust is thin the plating shows through it: the seams between strakes, staggered butts, and here and
+ // there the line of a frame behind.
+ let strake=floor(hull.y/1.5);
+ let across=abs(fract(hull.y/1.5)-.5)*1.5;let butt=abs(fract((hull.x+strake*2.3)/5.4)-.5)*5.4;
+ let thin=smoothstep(.38,.62,vn(i.p*.33+51.))*ship*(1.-smoothstep(18.,30.,d));
+ let seam=max(smoothstep(.70,.74,across),smoothstep(2.66,2.70,butt));
+ let lip=max(smoothstep(.62,.68,across),smoothstep(2.57,2.64,butt))*(1.-seam);
+ let frame=(1.-smoothstep(.07,.2,abs(fract(hull.x/2.2)-.5)*2.2))*smoothstep(.52,.7,vn(i.p*.5+12.));
+ s.c*=1.-thin*(.55*seam-.28*lip-.32*frame);
  var n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035));
  var alb=s.c;var cav=s.ao;var gloss=.02;
  if(ship<.999){
@@ -122,11 +131,15 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let inside=ship*(1.-smoothstep(.10,.55,i.l.x));
  // Plating that does not face the sky still gets the light the sand throws back up.
  alb*=1.+ship*.9*clamp(.6-n.y,0.,1.2)*(1.-inside);
- var col=fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss),i.p);
+ // The dark takes light from the surface. Darkening what the water has already filled in would cut black holes in
+ // it far off, so only what is near is darkened again after that, for a diver inside.
+ let torch=g.misc.x*cone(normalize(i.p-g.lamp.xyz))*exp(-.2*distance(i.p,g.lamp.xyz));
+ let shade=1.-.78*inside*(1.-torch);let near=1.-smoothstep(6.,20.,d);
+ var col=fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*mix(shade,1.,near),i.p);
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
  col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
- col*=1.-.78*inside*(1.-g.misc.x*cone(normalize(i.p-g.lamp.xyz))*exp(-.2*distance(i.p,g.lamp.xyz)));
+ col*=mix(1.,shade,near);
  return vec4f(col,1.);}
 `
     .replaceAll("SAND_LAYER", `${SAND}`)

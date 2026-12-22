@@ -17,7 +17,9 @@ export interface Slab {
   hy: number;
   hz: number;
   /** How far a free edge wanders, m: 0 for a clean one. */
-  rag?: number;
+  rag?: number | ((u: number, w: number) => number);
+  /** A plate of any outline, star-shaped about its middle, in metres along ex and ez, in place of the box's. */
+  poly?: [number, number][];
   /** True where there is no plate, in metres from its middle along ex and ez. */
   hole?: (u: number, w: number) => boolean;
   /** Stops a diver and darkens what is behind it. */
@@ -70,6 +72,7 @@ export function slabBlocks(
  * carries the pale growth that edges do.
  */
 export function slabMesh(s: Slab, out: number[]): void {
+  if (s.poly) return polyMesh(s, s.poly, out);
   const cell = s.cell ?? 0.4,
     nx = Math.max(1, Math.ceil((2 * s.hx) / cell - 0.01)),
     nz = Math.max(1, Math.ceil((2 * s.hz) / cell - 0.01)),
@@ -94,10 +97,11 @@ export function slabMesh(s: Slab, out: number[]): void {
       has(i - 1, j) &&
       has(i, j)
     );
-    if (free && s.rag) {
+    const rag = typeof s.rag === "function" ? s.rag(u, w) : s.rag;
+    if (free && rag) {
       const p = slabPoint(s, u, 0, w);
-      u += s.rag * 2 * vn(p[0] * 2.3, p[1] * 2.3, p[2] * 2.3);
-      w += s.rag * 2 * vn(p[2] * 2.3 + 5, p[0] * 2.3, p[1] * 2.3);
+      u += rag * 2 * vn(p[0] * 2.3, p[1] * 2.3, p[2] * 2.3);
+      w += rag * 2 * vn(p[2] * 2.3 + 5, p[0] * 2.3, p[1] * 2.3);
     }
     return { u, w, edge: free ? 0.85 : 0.15 };
   };
@@ -136,4 +140,34 @@ export function slabMesh(s: Slab, out: number[]): void {
         for (const k of [0, 1, 2, 0, 2, 3]) push(q[k], n, 0.85);
       }
     }
+}
+
+function polyMesh(s: Slab, poly: [number, number][], out: number[]): void {
+  const middle = poly.reduce(
+    (m, [u, w]) => [m[0] + u / poly.length, m[1] + w / poly.length],
+    [0, 0],
+  );
+  const push = (p: Vec3, n: Vec3, edge: number) =>
+    out.push(p[0], p[1], p[2], n[0], n[1], n[2], edge);
+  const down: Vec3 = [-s.ey[0], -s.ey[1], -s.ey[2]];
+  poly.forEach(([u, w], i) => {
+    const [u1, w1] = poly[(i + 1) % poly.length];
+    for (const [t, n] of [
+      [s.hy, s.ey],
+      [-s.hy, down],
+    ] as [number, Vec3][]) {
+      push(slabPoint(s, middle[0], t, middle[1]), n, 0.2);
+      push(slabPoint(s, u, t, w), n, 0.85);
+      push(slabPoint(s, u1, t, w1), n, 0.85);
+    }
+    // Its thickness, round the edge.
+    const side = norm(add(add([0, 0, 0], s.ex, w1 - w), s.ez, u - u1)),
+      q = [
+        slabPoint(s, u, s.hy, w),
+        slabPoint(s, u1, s.hy, w1),
+        slabPoint(s, u1, -s.hy, w1),
+        slabPoint(s, u, -s.hy, w),
+      ];
+    for (const k of [0, 1, 2, 0, 2, 3]) push(q[k], side, 0.85);
+  });
 }

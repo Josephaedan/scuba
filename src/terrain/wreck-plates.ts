@@ -3,7 +3,7 @@
 // the random stream.
 import type { Wreck } from "../config/parse";
 import { vn } from "../maths/noise";
-import { add, len, norm, sub } from "../maths/vec";
+import { add, dot, len, norm, sub } from "../maths/vec";
 import type { Vec3 } from "../maths/types";
 import type { Slab } from "./slab";
 
@@ -24,6 +24,8 @@ export interface HullFrame {
   keel: (aft: number) => number;
   /** How far aft of the stem head the stem has curved back at this height. */
   stem: (above: number) => number;
+  /** Metres from the stem to where the hull ends aft, at this height. */
+  end: (above: number) => number;
   /** True where the hull's plating is, within half a metre of the point. */
   plated: (p: Vec3) => boolean;
 }
@@ -95,6 +97,8 @@ export function hullPlates(h: HullFrame): Slab[] {
           if (
             vn(a * 1.7, k * 0.9, inset * 3 + 4) > 0.45 ||
             a < h.stem(round(a, inset)[k][1]) + 1.5 ||
+            a > h.end(round(a, inset)[k][1]) - 1 ||
+            a > h.end(round(a, inset)[k - 1][1]) - 1 ||
             a < h.stem(round(a, inset)[k - 1][1]) + 1.5
           )
             continue;
@@ -124,7 +128,11 @@ export function hullPlates(h: HullFrame): Slab[] {
             return onShip(x, sign * Math.max(0.2, halfAt(x, y) - T - 0.1), y);
           };
           const low = keel(a) + T + 0.15 + share * (deck(a) - keel(a) - T);
-          if (vn(a * 0.6, share * 9, sign * 2.5) > 0.4 || a < h.stem(low) + 1.5)
+          if (
+            vn(a * 0.6, share * 9, sign * 2.5) > 0.4 ||
+            a < h.stem(low) + 1.5 ||
+            a + 3 > h.end(low) - 1
+          )
             continue;
           strip(at(a), at(a + 3), sec.r, 0.3, 0.12);
         }
@@ -208,15 +216,26 @@ export function hullPlates(h: HullFrame): Slab[] {
 
   // Torn plate: ragged tongues and teeth left round the edges of the tears in the upper side and the deck, and at
   // the broken ends of the hull.
-  function tooth(p: Vec3, into: Vec3, edge: Vec3, seed: number) {
-    const n = vn(p[0] * 1.3 + seed, p[1] * 1.3, p[2] * 1.3);
-    if (n > 0.3) return;
-    const long = 0.55 + 1.2 * Math.abs(n),
-      ex = norm(into),
-      ez = norm(edge);
+  /** A jagged tongue of plate from p, reaching `into` the tear and bent toward `out` by some amount of its own. */
+  function tooth(p: Vec3, into: Vec3, edge: Vec3, outward: Vec3, seed: number) {
+    const noise = (k: number) =>
+      vn(p[0] * 1.3 + seed + k * 7.1, p[1] * 1.3 + k * 3.7, p[2] * 1.3);
+    if (noise(0) > 0.3) return;
+    const long = 0.5 + 2.2 * Math.abs(noise(1)),
+      half = 0.3 + 0.7 * Math.abs(noise(2)),
+      turn = noise(3) * 0.9,
+      bend = Math.max(-0.2, noise(4) * 1.8),
+      across = norm(edge),
+      flat = norm(add(into, across, turn)),
+      ex = norm(add(scale(flat, Math.cos(bend)), outward, Math.sin(bend))),
+      ez = norm(add(across, ex, -dot(across, ex)));
+    const at = (u: number, w: number, k: number): [number, number] => [
+      u * long + 0.3 * noise(k) - long / 2,
+      w * half + 0.25 * noise(k + 1),
+    ];
     out.push({
       id: "framing",
-      o: add(p, ex, long / 2 - 0.35),
+      o: add(p, ex, long / 2 - 0.3),
       ex,
       ez,
       ey: norm([
@@ -225,13 +244,18 @@ export function hullPlates(h: HullFrame): Slab[] {
         ex[0] * ez[1] - ex[1] * ez[0],
       ]),
       hx: long / 2,
-      hy: 0.07,
-      hz: 0.55,
-      rag: 0.16,
-      cell: 0.28,
-      // Narrowing to a point.
-      hole: (u, v) =>
-        Math.abs(v) > 0.6 - 0.55 * Math.max(0, u / (long / 2)) + 0.2 * n,
+      hy: 0.06,
+      hz: half,
+      // A wide root, then uneven points and notches.
+      poly: [
+        at(-0.15, -1, 5),
+        at(0.45, -0.75, 8),
+        at(0.5 + 0.5 * Math.abs(noise(9)), -0.3, 11),
+        at(0.35, 0, 14),
+        at(0.55 + 0.45 * Math.abs(noise(10)), 0.45, 17),
+        at(0.3, 0.6, 20),
+        at(-0.15, 1, 23),
+      ],
     });
   }
   for (const hole of holes) {
@@ -247,20 +271,30 @@ export function hullPlates(h: HullFrame): Slab[] {
           ? onShip(a, v, deck(a) - 0.1)
           : onShip(a, -halfAt(a, v) + 0.1, v);
     if (!onDeck && !onPort) continue;
+    // Which way is out of the plate.
+    const away = onDeck ? sec.u : scale(sec.r, -1);
     const [mid, half, up] = onDeck
       ? [starboard, across / 2, sec.r]
       : [above, tall / 2, sec.u];
-    for (let a = aft - along / 2; a <= aft + along / 2; a += 1.1)
+    for (
+      let a = aft - along / 2;
+      a <= aft + along / 2;
+      a += 1 + 0.7 * vn(a * 3.1, mid, 2)
+    )
       for (const sign of [-1, 1]) {
         const v = mid + sign * half;
         if (h.plated(at(a, v + sign * 0.6)))
-          tooth(at(a, v), scale(up, -sign), sec.f, 3);
+          tooth(at(a, v), scale(up, -sign), sec.f, away, 3);
       }
-    for (let v = mid - half; v <= mid + half; v += 1.1)
+    for (
+      let v = mid - half;
+      v <= mid + half;
+      v += 1 + 0.7 * vn(v * 3.1, aft, 4)
+    )
       for (const sign of [-1, 1]) {
         const a = aft + (sign * along) / 2;
         if (h.plated(at(a + sign * 0.6, v)))
-          tooth(at(a, v), scale(sec.f, sign), up, 7);
+          tooth(at(a, v), scale(sec.f, sign), up, away, 7);
       }
   }
   for (const sec of h.sections)
@@ -272,7 +306,8 @@ export function hullPlates(h: HullFrame): Slab[] {
       for (let y = keel(a) + 0.8; y < deck(a); y += 1.1)
         for (const side of [-1, 1]) {
           const p = onShip(a, side * (halfAt(a, y) - 0.3), y);
-          if (h.plated(p)) tooth(p, scale(sec.f, -sign), sec.u, 11);
+          if (h.plated(p))
+            tooth(p, scale(sec.f, -sign), sec.u, scale(sec.r, side), 11);
         }
     }
   return out;

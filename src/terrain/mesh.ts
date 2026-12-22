@@ -1,6 +1,9 @@
 // Surface mesh extracted from the distance field.
 import { createField, type Field } from "./field";
-import { detailMesh, lumpMesh } from "./wreck-detail";
+import { add, len, norm, sub } from "../maths/vec";
+import type { Vec3 } from "../maths/types";
+import { vn } from "../maths/noise";
+import { detailMesh, lumpMesh, type Scatter } from "./wreck-detail";
 import { slabMesh } from "./slab";
 import { reject, type Site } from "../config/parse";
 
@@ -83,7 +86,8 @@ function checkFits(site: Site, field: Field): void {
   if (problems.length) reject(problems);
 }
 
-export function buildTerrain(site: Site): Terrain {
+/** `bare` leaves the growth off a wreck, to compare its form with its plans. */
+export function buildTerrain(site: Site, bare = false): Terrain {
   const field = createField(site);
   const { floorHeight, shade, bakeLight, layered, ships } = field;
   const { values: D, size: N, origin: O, cell: CELL } = field.block,
@@ -181,9 +185,19 @@ export function buildTerrain(site: Site): Terrain {
           { normal: G, light: L } = shade(P),
           made = layered ? material(P) : MATERIAL.rock;
         if (made >= MATERIAL.wreck) {
-          const open = Math.min(1, openness(P, G) * 1.5) ** 1.3;
+          // The hull's own skin is not darkened by the hole beside it: that drew soft smudges round every one.
+          const skin = G[1] > -0.3 && ships.some((s) => s.skin(P));
+          const open = Math.max(
+            Math.min(1, openness(P, G) * 1.5) ** 1.3,
+            skin ? 0.7 : 0,
+          );
           L[0] *= 0.16 + 0.84 * open;
           L[1] *= 0.3 + 0.7 * open;
+          // Nor by the shadows that a rail or a spar would throw on a face the sun only grazes.
+          if (skin) {
+            L[0] = Math.max(L[0], 0.6);
+            L[1] = Math.max(L[1], 0.4);
+          }
         }
         const day = daylight(P);
         L[0] *= day;
@@ -274,18 +288,64 @@ export function buildTerrain(site: Site): Terrain {
     }
   };
   for (const ship of ships) {
-    // Low lumps of growth on the upper faces, thickest along the edges.
-    const seats: { p: number[]; n: number[] }[] = [];
-    for (let i = 0; i < V.length / 8; i++) {
-      if (i >= b0) break;
+    // Growth on the hull: a few low lumps on what faces up, small clumps and sponges all over the outside, and
+    // the thickest of it along the edges of the deck and the upper rail.
+    const up: { p: number[]; n: number[]; light?: number[] }[] = [],
+      all: typeof up = [],
+      rim: typeof up = [],
+      rail: typeof up = [];
+    for (let i = 0; i < b0; i++) {
       const v = V.slice(i * 8, i * 8 + 6),
         long = Math.hypot(v[3], v[4], v[5]);
-      if (long < 2.5 || v[4] / long < 0.55) continue;
-      seats.push({ p: v.slice(0, 3), n: v.slice(3).map((x) => x / long) });
+      if (long < 2.5) continue;
+      const seat = {
+        p: v.slice(0, 3),
+        n: v.slice(3).map((x) => x / long),
+        light: [V[i * 8 + 6], V[i * 8 + 7]],
+      };
+      if (seat.n[1] < -0.2 || !ship.skin(seat.p)) continue;
+      all.push(seat);
+      if (seat.n[1] > 0.55) up.push(seat);
+      if (ship.edge(seat.p as Vec3) > 0.6) rim.push(seat);
     }
-    extra(lumpMesh(seats), 0.7);
+    for (const t of ship.tubes) {
+      if (!t.grown) continue;
+      const run = sub(t.b, t.a),
+        steps = Math.ceil(len(run) / 0.2);
+      for (let i = 0; i <= steps; i++) {
+        const p = add(t.a, run, i / steps),
+          n = vn(p[0] * 4, p[1] * 4, p[2] * 4);
+        rail.push({ p, n: norm([n, 1, -n]) });
+      }
+    }
+    // A clump is lit as the plate it stands on: tracing the light to each of its corners is slow.
+    const lumps = (seats: typeof up, scatter: Scatter) => {
+      if (bare) return;
+      lumpMesh(seats, scatter, ({ p, n, light }, dome) => {
+        const l = light ?? lightOn(add(p as Vec3, n as Vec3, 0.7), n);
+        for (let i = 0; i < dome.length; i += 7) {
+          I.push(V.length / 8);
+          const facing = dome.slice(i + 3, i + 6);
+          V.push(
+            ...dome.slice(i, i + 3),
+            ...facing.map((x) => x * (MATERIAL.wreck + dome[i + 6])),
+            ...l,
+          );
+        }
+      });
+    };
+    lumps(up, { every: 2.4, radius: [0.2, 0.45], tall: 0.3, bare: 0.45 });
+    lumps(all, {
+      every: 0.8,
+      radius: [0.08, 0.42],
+      tall: 0.45,
+      bare: 0.3,
+      patchy: true,
+    });
+    lumps(rim, { every: 0.55, radius: [0.1, 0.34], tall: 0.8, bare: 0.2 });
+    lumps(rail, { every: 0.3, radius: [0.08, 0.24], tall: 1, bare: 0.3 });
     // Rails and rods carry thick pale growth.
-    extra(detailMesh(ship.tubes));
+    extra(detailMesh(ship.tubes, bare));
     const plates: number[] = [];
     for (const s of ship.slabs) slabMesh(s, plates);
     extra(plates);

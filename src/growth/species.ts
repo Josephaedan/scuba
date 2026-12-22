@@ -89,6 +89,9 @@ export const DENDRONEPHTHYA: SoftCoralData = {
     { polyp: "#e03440", trunk: "#dc9486" },
     { polyp: "#d81c24", trunk: "#d0706c" },
     { polyp: "#f5821e", trunk: "#ead0b4" },
+    // White and lilac: recorded on some wrecks. A site picks them by listing them.
+    { polyp: "#d9d0d6", trunk: "#d6cfd4" },
+    { polyp: "#a987bd", trunk: "#cbbbd0" },
   ],
   form: {
     trunkHeight: [0.24, 0.34],
@@ -118,6 +121,8 @@ export const ANNELLA: SeaFanData = {
     { polyp: "#dd7420", trunk: "#d29a62" },
     { polyp: "#b82c4c", trunk: "#bc6670" },
     { polyp: "#c98a26", trunk: "#d0ac70" },
+    // Deep purple, for the sites that list it.
+    { polyp: "#6d3a86", trunk: "#7c5a8c" },
   ],
   form: {
     spread: 1.75,

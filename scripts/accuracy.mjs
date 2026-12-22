@@ -71,7 +71,7 @@ const openings = [
   "|---|---|---|---|",
   ...(ship.holes ?? []).map(
     (h, i) =>
-      `| ${h.id ?? `opening ${i + 1}`} | ${size(h.size)} | ${h.at.aft} | ${h.guess ? "guess" : `${h.source} (size and place guessed)`} |`,
+      `| ${h.id ?? `opening ${i + 1}`} | ${size(h.size)} | ${h.at.aft} | ${h.guess ? "guess" : h.source.includes("measured by eye, about") ? h.source : `${h.source} (size and place guessed)`} |`,
   ),
   `| break | ${ship.breaks[0].gap} m gap, both torn ends open | ${ship.breaks[0].aft} | broke in two (sourced); where is a guess |`,
 ].join("\n");
@@ -80,12 +80,12 @@ const sheet = `# Accuracy sheet: ${research.title}
 
 Written by \`npm run accuracy\` from [\`${id}.research.json\`](${id}.research.json) and the built site. Do not edit by hand.
 
-This is an approximate reconstruction from written descriptions, not an exact replica. "Built" values are measured
+This is an approximate reconstruction from plans, photos and written descriptions, not an exact replica. "Built" values are measured
 from the generated surface and distance field, not copied from the site file. For a part, the depth is the middle
 one of its surface, with its shallowest and deepest in brackets. A difference of "within range" means the built
 value lies inside what the sources give.
 
-| What | Researched | Built | Difference | Source |
+${research.basis ? `${list(research.basis)}\n\n` : ""}| What | Researched | Built | Difference | Source |
 |---|---|---|---|---|
 ${table.join("\n")}
 
