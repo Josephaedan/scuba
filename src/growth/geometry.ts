@@ -62,6 +62,43 @@ export class CoralMesh {
     }
   }
 
+  /** A square like \`card\`, but dished: its middle sits back from its corners, and the light turns across it. */
+  cup(
+    c: Vec,
+    n: Vec,
+    half: number,
+    turn: number,
+    part: Part,
+    shade: number,
+    normal: Vec = n,
+  ): void {
+    const s = norm(cross(n, Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
+      t = cross(n, s),
+      a = add(add([0, 0, 0], s, Math.cos(turn)), t, Math.sin(turn)),
+      b = cross(n, a);
+    const corners = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ];
+    const middle = add(c, n, -half * 0.55);
+    for (let k = 0; k < 4; k++) {
+      this.vertex(middle, normal, 0.5, 0.5, part, shade * 0.85);
+      for (const [i, j] of [corners[k], corners[(k + 1) % 4]]) {
+        const out = add(add([0, 0, 0], a, i), b, j);
+        this.vertex(
+          add(add(c, a, i * half), b, j * half),
+          norm(add(normal, out, 0.45)),
+          i * 0.5 + 0.5,
+          j * 0.5 + 0.5,
+          part,
+          shade * 1.08,
+        );
+      }
+    }
+  }
+
   /** A tube along a path, with a radius at each point. `u` runs round it, `v` along it in world-sized units. */
   tube(
     path: Vec[],

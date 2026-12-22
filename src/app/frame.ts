@@ -291,11 +291,6 @@ export function createFrame(sc: Scene): (now: number) => void {
         depthClearValue: 1,
       },
     });
-    p.setPipeline(pT);
-    p.setBindGroup(0, bind.bT);
-    p.setVertexBuffer(0, tv);
-    p.setIndexBuffer(ti, "uint32");
-    p.drawIndexed(T.I.length);
     p.setPipeline(pC);
     p.setBindGroup(0, bind.bC);
     for (const v of vis)
@@ -337,6 +332,13 @@ export function createFrame(sc: Scene): (now: number) => void {
         p.setVertexBuffer(0, FB[s.fish.id][k].b);
         p.drawIndirect(s.ar, k * 16);
       }
+    // The rock is drawn after everything that stands in front of it: its pixels are by far the dearest to shade,
+    // and those already covered fail the depth test first.
+    p.setPipeline(pT);
+    p.setBindGroup(0, bind.bT);
+    p.setVertexBuffer(0, tv);
+    p.setIndexBuffer(ti, "uint32");
+    p.drawIndexed(T.I.length);
     p.setPipeline(pS);
     p.setBindGroup(0, bind.bS);
     p.draw(3);

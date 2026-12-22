@@ -15,7 +15,10 @@ import { CORALS, findCoral } from "./zoo";
 const ROW = 16;
 const LEVELS = [0, 1, 2] as const;
 
-/** One detail level of one coral drawn this frame. `fade` is 1 when whole, else the dither share (see the shader). */
+/**
+ * One detail level of one coral drawn this frame. \`fade\` is 1 when whole. Otherwise it is dithered: a positive
+ * value is the share of pixels drawn, a negative one the share left out.
+ */
 export interface Drawn {
   level: number;
   fade: number;
@@ -163,7 +166,11 @@ export function createCorals(
     b.d[b.n * ROW + 14] = fade;
     b.n++;
   };
-  /** Chooses the level or, inside a crossfade band, both levels with complementary pixels. */
+  /**
+   * Chooses the level or, inside a crossfade band, two levels. The new one dithers in over the first half of
+   * the band and only then does the old one dither out. One of them is always whole, so there is no
+   * see-through speckle where their shapes differ.
+   */
   const select = (
     k: number,
     variant: number,
@@ -181,8 +188,8 @@ export function createCorals(
       else {
         const f = (distance - a) / (b - a);
         if (f > 0) {
-          put(level, -f);
-          put(level + 1, f);
+          put(level, f > 0.5 ? 1 - 2 * f : 1);
+          put(level + 1, Math.min(1, 2 * f));
           return;
         }
         break;

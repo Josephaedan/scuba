@@ -166,25 +166,42 @@ for (const [alias, name, sci, seen] of [
       (k) =>
         k === 0
           ? [
-              [2.6, 3.4],
-              [7, 8.5],
+              [2.85, 3.15],
+              [7.5, 8],
             ]
           : [
-              [2.6, 3.4],
-              [9, 11],
+              [2.85, 3.15],
+              [9.7, 10.3],
             ],
       alias === "sea fan" ? 1 : 0,
     );
     const near = await at(a - 0.5),
       again = await at(a - 0.5),
       justIn = await at(a + 0.02),
+      early = await at(a + (b - a) / 4),
       half = await at((a + b) / 2),
+      late = await at(b - (b - a) / 4),
       middle = await at((b + c) / 2),
       far = await at(d + 1);
     expect(near.drawn).toEqual([{ level: 0, fade: 1 }]);
-    expect(half.drawn.map((x) => x.level)).toEqual([0, 1]);
-    expect(half.drawn[0].fade).toBeCloseTo(-0.5, 5);
-    expect(half.drawn[1].fade).toBeCloseTo(0.5, 5);
+    // The new level dithers in over the whole old one, then the old one dithers out.
+    const shares = [early, half, late].map((x) =>
+      x.drawn.map((l) => [l.level, +l.fade.toFixed(5)]),
+    );
+    expect(shares).toEqual([
+      [
+        [0, 1],
+        [1, 0.5],
+      ],
+      [
+        [0, 1],
+        [1, 1],
+      ],
+      [
+        [0, -0.5],
+        [1, 1],
+      ],
+    ]);
     expect(middle.drawn).toEqual([{ level: 1, fade: 1 }]);
     expect(far.drawn).toEqual([{ level: 2, fade: 1 }]);
 

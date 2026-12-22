@@ -30,7 +30,9 @@ export interface CoralData {
   /** How many different shapes are built. */
   variants: number;
   morphs: Morph[];
-  /** Distances in metres where the detail level changes. Each pair is the start and end of the crossfade. */
+  /** Distances in metres where the detail level changes. Each pair is the start and end of the crossfade. Keep them
+   * short: a coral caught part way through looks speckled.
+   */
   lods: [[number, number], [number, number]];
 }
 
@@ -75,8 +77,8 @@ export const DENDRONEPHTHYA: SoftCoralData = {
   sway: 0.17,
   variants: 4,
   lods: [
-    [2.6, 3.4],
-    [7, 8.5],
+    [2.85, 3.15],
+    [7.5, 8],
   ],
   morphs: [
     { polyp: "#e2306a", trunk: "#dc8fa4" },
@@ -108,8 +110,8 @@ export const ANNELLA: SeaFanData = {
   sway: 0.035,
   variants: 3,
   lods: [
-    [2.6, 3.4],
-    [9, 11],
+    [2.85, 3.15],
+    [9.7, 10.3],
   ],
   morphs: [
     { polyp: "#c8381f", trunk: "#c4603f" },

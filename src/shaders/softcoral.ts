@@ -39,7 +39,7 @@ fn flesh(alb:vec3f,p:vec3f,n:vec3f,V:vec3f,ao:f32,sh:f32,caus:f32,glow:f32,wet:f
  return c;}
 @fragment fn fs(i:O,@builtin(front_facing)front:bool)->@location(0)vec4f{
  let part=i32(i.u.z+.5);let shade=i.u.w;
- // detail levels cross over by a screen-space dither: the two levels take complementary pixels
+ // detail levels cross over by a screen-space dither
  let noise=fract(52.9829189*fract(dot(floor(i.c.xy),vec2f(.06711056,.00583715))));let fade=i.m.z;
  let V=normalize(g.cam.xyz-i.p);var n=normalize(i.n);
  let dx=dpdx(i.u.xy);let dy=dpdy(i.u.xy);
@@ -59,9 +59,10 @@ fn flesh(alb:vec3f,p:vec3f,n:vec3f,V:vec3f,ao:f32,sh:f32,caus:f32,glow:f32,wet:f
  let a=T.a*(1.+max(lod,0.)*select(.22,.42,part==4));let fa=fwidth(a);
  let B=vec2f(dpdx(T.b),dpdy(T.b));let px=dpdx(i.p);let py=dpdy(i.p);
  var alpha=1.;
- if(part==1||part==2||part==4){alpha=clamp((a-.45)/max(fa,.04)+.5,0.,1.);
+ if(part==1||part==2||part==4){// a hard edge: far mip levels average to half alpha, which alpha to coverage would draw as a field of dots
+  alpha=clamp((a-.42)/clamp(fa,.04,.09)+.5,0.,1.);
   // a card seen edge-on would show as a sliver, so it thins away
-  if(part!=4){alpha*=smoothstep(.08,.32,abs(dot(normalize(cross(px,py)),V)));}
+  if(part!=4){alpha*=smoothstep(.1,.22,abs(dot(normalize(cross(px,py)),V)));}
   if(alpha<.04){discard;}}
  let white=T.g;var alb:vec3f;var glow=1.;var wet=.02;
  let pale=vec3f(.74,.70,.70);

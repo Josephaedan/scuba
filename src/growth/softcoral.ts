@@ -179,7 +179,11 @@ export class SoftCoral {
       m.tube(path, radius, sides, PART.skin, (i) => shadeAt(path[i][1]));
     }
     bundles.forEach((b, bi) => {
-      const shade = shadeAt(b.c[1]) * R.range(0.85, 1.08);
+      // Bundles facing down or in are darker than those facing the light, so the crown reads as rounded.
+      const shade =
+        shadeAt(b.c[1]) *
+        (0.82 + 0.3 * Math.max(-0.6, b.out[1])) *
+        R.range(0.78, 1.16);
       if (level === 2) {
         if (b.tuft) return;
         if (bi % 2) return;
@@ -197,7 +201,7 @@ export class SoftCoral {
       }
       m.ball(
         add(b.c, b.out, -b.r * 0.12),
-        b.r * (level ? 0.74 : 0.64),
+        b.r * (level ? 0.62 : 0.6),
         false,
         PART.core,
         shade * 0.95,
@@ -211,7 +215,7 @@ export class SoftCoral {
         m.card(
           add(b.c, d, b.r * 0.22),
           d,
-          b.r * (level ? 1.45 : 1.2),
+          b.r * (level ? 1.6 : 1.25),
           R.range(0, 6.3),
           PART.cluster,
           shade,
@@ -231,7 +235,7 @@ export class SoftCoral {
           face = norm(
             add(d, [R.range(-1, 1), R.range(-1, 1), R.range(-1, 1)], 0.45),
           );
-        m.card(
+        m.cup(
           add(b.c, d, reach),
           face,
           b.r * R.range(0.27, 0.42),
@@ -366,35 +370,35 @@ export function softCoralTextures(): Strokes[] {
   const cluster = new Strokes();
   for (let i = 0; i < 46; i++) {
     const a = i * 2.4,
-      d = 0.3 * Math.sqrt((i + 0.5) / 46);
+      d = 0.24 * Math.sqrt((i + 0.5) / 46);
     cluster.dot(0.5 + Math.cos(a) * d, 0.5 + Math.sin(a) * d, 0.05, 0.55);
   }
   for (let i = 0; i < 30; i++) {
     const a = i * 2.4 + 1,
-      d = 0.35 * Math.sqrt((i + 0.5) / 30);
+      d = 0.34 * Math.sqrt((i + 0.5) / 30);
     polyp(
       cluster,
       R,
       0.5 + Math.cos(a) * d,
       0.5 + Math.sin(a) * d,
-      R.range(0.085, 0.12),
+      R.range(0.07, 0.11),
       false,
     );
   }
   // Needles that poke out past the polyps.
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 64; i++) {
     const a = R.range(0, 6.3),
-      d = R.range(0.3, 0.4),
-      e = d + R.range(0.05, 0.1);
+      d = R.range(0.24, 0.36),
+      e = d + R.range(0.08, 0.14);
     cluster.add(
       0.5 + Math.cos(a) * d,
       0.5 + Math.sin(a) * d,
       0.5 + Math.cos(a) * e,
       0.5 + Math.sin(a) * e,
-      0.009,
-      0.002,
+      0.011,
+      0.003,
       1,
-      0.75,
+      0.45,
     );
   }
   return [skin, one, cluster];

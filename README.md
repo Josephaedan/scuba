@@ -121,7 +121,7 @@ A frame step can no longer be negative. In the prototype, the first frame after 
 They follow the same approach as the fish: a family is a class (`SoftCoral`, `SeaFan`), a species is a data entry (`growth/species.ts`, no functions or shader code, so it can move to JSON), and meshes and textures are generated at load. Shapes come from their own seeded random generator, so the reef's ordered stream, and with it every position, is unchanged.
 
 - Each species has several shapes (four soft corals, three fans) and several colour forms. Which one a coral gets depends only on where it is.
-- There are three detail levels by distance. Where they change over, each pixel comes from one level or the other in a dithered pattern, so nothing pops.
+- There are three detail levels by distance. Where they change over, the new level dithers in over the old one and then the old one dithers out, so nothing pops and the coral never turns see-through.
 - One surge wave crosses the whole reef, so neighbours lean together. How far each bends is set per species (`sway`).
 - Placement uses each species' shallowest depth and range of rock slope. Light does not decide where they grow; it changes the drawn size.
 - The torch casts no shadow onto them. It is held by the eye, so shadows would mostly be hidden, and marching them cost more than the rest of the coral drawing.
