@@ -79,11 +79,11 @@ export function placeGrowth(T: Terrain, mix: Site["growth"] = {}): Placement {
         }
     return true;
   };
-  const tones = ["#b08838", "#8c8434", "#d0b068", "#868252"].map(hex);
+  const tones = ["#6e4420", "#4e5020", "#94803e", "#5c3418"].map(hex);
   // By position, not by the random stream.
   const muted = (c: number[], p: number[]) => {
     const to = tones[Math.abs(Math.floor(p[0] * 7 + p[2] * 3 + p[1] * 5)) % 4];
-    return c.map((x, i) => (x + (to[i] - x) * 0.75) * 0.85);
+    return c.map((x, i) => (x + (to[i] - x) * 0.92) * 0.72);
   };
   const vtx = () => {
     const i = Math.floor(R() * T.reefN) * 8,

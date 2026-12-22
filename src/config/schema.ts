@@ -112,6 +112,7 @@ export const PART_KINDS = [
   "rudder",
   "winch",
   "drum",
+  "plate",
 ] as const;
 
 const Part = fact({
@@ -121,6 +122,23 @@ const Part = fact({
   to: Place.optional().describe("The far end of a long part."),
   size: Size.optional(),
   radius: z.number().positive().optional(),
+  decks: z
+    .number()
+    .int()
+    .min(1)
+    .max(4)
+    .optional()
+    .describe(
+      "Stacked decks of a deckhouse, each smaller than the one below. size is the lowest one.",
+    ),
+  tilt: z
+    .number()
+    .min(-80)
+    .max(80)
+    .optional()
+    .describe(
+      "Degrees a fallen plate is raised at its left-hand edge, looking along it.",
+    ),
   heading: z
     .number()
     .optional()

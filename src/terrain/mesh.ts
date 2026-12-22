@@ -76,6 +76,9 @@ function checkFits(site: Site, field: Field): void {
   const { x, z, depth } = site.start;
   if (field.distance([x, -depth, z]) < 0.4)
     problems.push("start: is inside the rock or the floor");
+  // Rails and booms are drawn on their own and are not in the field yet.
+  if (field.ships.some((ship) => ship.standIn(x, -depth, z) < 0.4))
+    problems.push("start: is inside a rail or a boom of the wreck");
   if (problems.length) reject(problems);
 }
 

@@ -162,9 +162,11 @@ export function measure(T: Terrain): Measurements {
     depths: number[] = [],
     leans: number[] = [];
   const centres: number[] = [];
+  // What stands on the hull, such as a bridge, is not part of its beam or its lie.
+  const plain = hull.filter((p) => ship.nearest(p)[0] === "hull");
   for (let s = 0.22; s <= 0.8; s += 0.03) {
     const at = aft + s * overallLength;
-    const slice = hull
+    const slice = plain
       .filter((p) => Math.abs(along(p) - at) < 0.8)
       .map((p) => [
         (p[0] - mean[0]) * right[0] + (p[2] - mean[1]) * right[1],

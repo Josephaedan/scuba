@@ -52,15 +52,17 @@ fn hgt(p:vec3f)->f32{return fbm(p*2.2)*.26+vn(p*7.)*.07+vn(p*19.)*.03;}
  // of the bow, to starboard, above the keel) and edge is 1 on a plate edge, falling to 0 a metre or two away.
  // For now a plain muted colour, warmer than it should look because the water takes the red out.
  let edge=clamp(m-3.,0.,1.);
- var crust=mix(vec3f(.125,.098,.040),vec3f(.270,.190,.085),smoothstep(-.6,.6,fbm(i.p*.55+11.)));   // olive to tan
- crust=mix(crust,vec3f(.165,.165,.105),smoothstep(-.3,.6,vn(i.p*.9+40.))*.7);                      // grey-green
- crust=mix(crust,vec3f(.50,.42,.25),smoothstep(.2,.7,fbm(i.p*2.6+3.))*.6);                         // pale growth
- crust=mix(crust,vec3f(.68,.55,.32),edge*smoothstep(-.5,.3,vn(i.p*2.4+19.)));                      // cream edges
+ var crust=mix(vec3f(.052,.052,.018),vec3f(.130,.055,.020),smoothstep(.40,.62,fbm(i.p*.55+11.)));  // dark olive to rust
+ crust=mix(crust,vec3f(.070,.085,.038),smoothstep(.45,.75,vn(i.p*.9+40.))*.7);                     // green growth
+ crust=mix(crust,vec3f(.36,.30,.19),smoothstep(.60,.70,fbm(i.p*1.35+3.))*.85);                    // irregular pale patches
+ crust=mix(crust,vec3f(.28,.21,.10),edge*smoothstep(.35,.7,vn(i.p*2.4+19.)));                     // paler edges
  crust*=(.65+.35*c+.25*vn(i.p*27.))*(.65+.7*smoothstep(-.25,.25,h));
+ // Plating that does not face the sky still gets the light the sand throws back up.
+ crust*=1.+1.3*clamp(.6-n.y,0.,1.2);
  let alb=mix(mix(rock,sand,sandy),crust,ship);
  var col=fog(lit(alb,i.p,n,i.l.x,i.l.y,.1,.02*ship),i.p);
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
- let lum=vec3f(.25,.6,.15);let own=dot(col,lum)*mix(vec3f(1.),alb/max(dot(alb,lum),.001),.75);
- col=mix(col,own,ship*.75*smoothstep(.04,.45,exp(-beam().y*d)));
+ let lum=vec3f(.25,.6,.15);let own=dot(col,lum)*mix(vec3f(1.),alb/max(dot(alb,lum),.001),.92);
+ col=mix(col,own,ship*.9*smoothstep(.04,.45,exp(-beam().y*d)));
  return vec4f(col,1.);}
 `;

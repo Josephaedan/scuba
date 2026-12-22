@@ -498,36 +498,70 @@ export function createWreck(
   /** A house on deck: a hollow box, partly fallen in. `at` is the middle of its floor. */
   function deckhouse(p: Part, fr: Frame) {
     const [along, across, tall] = p.size ?? [10, 10, 3];
-    const at = "aft" in p.at ? p.at : undefined;
-    local(p.id, fr, Math.hypot(along, across, tall * 2) / 2 + 1, (l, up, v) => {
-      const o = box(l, up - tall / 2, v, along / 2, tall / 2, across / 2);
-      let d = Math.max(o, -(o + 0.95));
-      if (d > 2) return d;
-      // Doorways and windows along both long sides.
-      const gap = (((l + along / 2) % 3) + 3) % 3;
-      d = Math.max(
-        d,
-        -box(
-          gap - 1.5,
-          up - tall * 0.45,
-          Math.abs(v) - across / 2,
-          0.55,
-          0.8,
-          1.4,
-        ),
-      );
-      if (collapse > 0)
-        d = Math.max(
-          d,
-          -Math.max(
-            tall - 1.6 - up,
-            fallen(collapse, (at?.aft ?? 0) + l * 1.9 + 20, v * 1.9, up),
-          ),
-        );
-      // The ship's holes go through its houses too.
-      if (at) d = cut(d, at.aft - l, at.starboard + v, at.above + up);
-      return d;
-    });
+    const at = "aft" in p.at ? p.at : undefined,
+      decks = p.decks ?? 1;
+    // Stacked decks, each smaller than the one below it.
+    const STOREY = 4.5;
+    const levels = [...Array(decks).keys()].map((k) => ({
+      long: along * (1 - 0.24 * k),
+      wide: across * (1 - 0.28 * k),
+      from: k ? tall + (k - 1) * STOREY - 0.95 * k : 0,
+      to: tall + k * STOREY - 0.95 * k,
+    }));
+    const height = levels[decks - 1].to;
+    local(
+      p.id,
+      fr,
+      Math.hypot(along, across, height * 2) / 2 + 2,
+      (l, up, v) => {
+        let d = 1e3;
+        for (const [k, { long, wide, from, to }] of levels.entries()) {
+          const mid = (from + to) / 2,
+            half = (to - from) / 2,
+            o = box(l, up - mid, v, long / 2, half, wide / 2);
+          let shell = Math.max(o, -(o + 0.95));
+          if (shell < 2) {
+            // Windows along both long sides.
+            const gap = (((l + long / 2) % 3) + 3) % 3;
+            shell = Math.max(
+              shell,
+              -box(gap - 1.5, up - mid, Math.abs(v) - wide / 2, 0.6, 0.85, 1.4),
+            );
+            // A stack is a bridge: a doorway through both ends of every deck, the lowest wide enough to swim.
+            if (decks > 1)
+              shell = Math.max(
+                shell,
+                -box(
+                  Math.abs(l) - long / 2,
+                  up - mid,
+                  v,
+                  4.5,
+                  k ? 1 : half - 0.95,
+                  k ? 1.1 : 2.4,
+                ),
+              );
+          }
+          d = Math.min(d, shell);
+        }
+        if (d > 2) return d;
+        if (collapse > 0)
+          d = Math.max(
+            d,
+            -Math.max(
+              (decks > 1 ? tall : tall - 1.6) - up,
+              fallen(collapse, (at?.aft ?? 0) + l * 1.9 + 20, v * 1.9, up),
+            ),
+          );
+        // A bridge is crusted over like the rest.
+        if (decks > 1 && d < 1.2)
+          d =
+            (d - 0.24 * Math.max(0, vn(l * 1.15, up * 1.15, v * 1.15) + 0.2)) *
+            0.9;
+        // The ship's holes go through its houses too.
+        if (at) d = cut(d, at.aft - l, at.starboard + v, at.above + up);
+        return d;
+      },
+    );
   }
 
   /** The frame around the propeller, with the rudder at its after end. `at` is the middle of the gap. */
@@ -808,6 +842,28 @@ export function createWreck(
               ),
             );
           return d;
+        });
+        break;
+      }
+      case "plate": {
+        // A sheet of fallen plating, propped on one edge, with a torn outline.
+        const [long, wide, thick] = p.size ?? [8, 5, 1],
+          c = Math.cos((p.tilt ?? 0) * RAD),
+          n = Math.sin((p.tilt ?? 0) * RAD);
+        local(p.id, fr, long + wide, (l, up, v) => {
+          const raised = up - (wide / 2) * Math.abs(n),
+            across = v * c - raised * n,
+            off = raised * c + v * n;
+          return (
+            box(
+              l,
+              off,
+              across,
+              long / 2 + 1.3 * vn(across * 0.45, long, 3.5),
+              thick / 2,
+              wide / 2 + 1.3 * vn(l * 0.4, wide, 7.5),
+            ) * 0.7
+          );
         });
         break;
       }

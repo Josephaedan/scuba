@@ -26,7 +26,7 @@
         "depth": 22,
         "angle": 20,
         "bearing": 62,
-        "shore": 55,
+        "shore": 52,
         "steepenAt": 22,
         "guess": true
       },
@@ -58,6 +58,12 @@
             "shift": 0,
             "collapse": 0,
             "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): the bow section ends at a gap. That the bow is mostly whole: the project owner, who supplied the photo"
+          },
+          {
+            "aft": 78,
+            "gap": 0,
+            "collapse": 0.45,
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): broken open from behind the bow to the boilers"
           }
         ],
         "holes": [
@@ -68,7 +74,7 @@
               "starboard": 0,
               "above": 11.6
             },
-            "size": [6, 6.5, 6],
+            "size": [5, 5, 6],
             "source": "the project owner, who supplied the photo: two hatch openings in an otherwise whole deck"
           },
           {
@@ -78,7 +84,7 @@
               "starboard": 0,
               "above": 10.8
             },
-            "size": [5.5, 9, 4],
+            "size": [5, 6, 4],
             "source": "the project owner, who supplied the photo: two hatch openings in an otherwise whole deck"
           },
           {
@@ -90,16 +96,6 @@
             },
             "size": [9, 10, 5],
             "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): the middle is broken open; size and place"
-          },
-          {
-            "id": "open-mid-aft",
-            "at": {
-              "aft": 44,
-              "starboard": -2,
-              "above": 10.5
-            },
-            "size": [8, 9, 5],
-            "guess": true
           },
           {
             "id": "hold-entry",
@@ -330,6 +326,106 @@
             },
             "size": [1.2, 1.4, 3],
             "guess": true
+          },
+          {
+            "id": "tear-deck-edge-1",
+            "at": {
+              "aft": 30,
+              "starboard": -8,
+              "above": 11
+            },
+            "size": [7, 8, 7],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-deck-edge-2",
+            "at": {
+              "aft": 40,
+              "starboard": -8,
+              "above": 12
+            },
+            "size": [4, 8, 6],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-deck-edge-3",
+            "at": {
+              "aft": 52,
+              "starboard": -8,
+              "above": 11
+            },
+            "size": [8, 8, 9],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-keel-edge-1",
+            "at": {
+              "aft": 36,
+              "starboard": -8,
+              "above": 0
+            },
+            "size": [5, 8, 5],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-keel-edge-2",
+            "at": {
+              "aft": 47,
+              "starboard": -7,
+              "above": 0
+            },
+            "size": [8, 9, 4],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-deck-edge-4",
+            "at": {
+              "aft": 77,
+              "starboard": -8,
+              "above": 12
+            },
+            "size": [5, 7, 5],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-side-1",
+            "at": {
+              "aft": 31,
+              "starboard": -8.4,
+              "above": 5
+            },
+            "size": [6, 5, 6],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-side-2",
+            "at": {
+              "aft": 35,
+              "starboard": -8.4,
+              "above": 7
+            },
+            "size": [6, 5, 5],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-side-3",
+            "at": {
+              "aft": 45,
+              "starboard": -8.4,
+              "above": 5.5
+            },
+            "size": [7, 5, 7],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-side-4",
+            "at": {
+              "aft": 50,
+              "starboard": -8.4,
+              "above": 7.5
+            },
+            "size": [6, 5, 5],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
           }
         ],
         "parts": [
@@ -349,7 +445,7 @@
             "kind": "gun",
             "at": {
               "aft": 7,
-              "starboard": 3,
+              "starboard": 5.5,
               "above": 12.7
             },
             "size": [5.5, 2.6, 3],
@@ -391,12 +487,13 @@
             "id": "bridge-house",
             "kind": "deckhouse",
             "at": {
-              "aft": 79,
+              "aft": 44,
               "starboard": 0,
               "above": 10.5
             },
-            "size": [13, 11, 4.2],
-            "source": "diveconcepts.com: the bridge is on the sea side; its size and place are a guess"
+            "size": [17, 15, 6],
+            "source": "the project owner: a bridge stands tall in the front of the middle section; its size, number of decks and openings are guesses",
+            "decks": 3
           },
           {
             "id": "bulkhead",
@@ -477,12 +574,12 @@
             "kind": "ladder",
             "at": {
               "aft": 89,
-              "starboard": 3.4,
+              "starboard": 2,
               "above": 1.2
             },
             "to": {
               "aft": 89,
-              "starboard": 3.4,
+              "starboard": 2,
               "above": 10
             },
             "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): ladder shaft, 16 m"
@@ -546,8 +643,8 @@
             "id": "anchor",
             "kind": "anchor",
             "at": {
-              "x": -16.1,
-              "z": -50.5
+              "x": -8.9,
+              "z": -55.9
             },
             "size": [5, 3.8, 1],
             "heading": 23,
@@ -562,8 +659,8 @@
               "above": 11
             },
             "to": {
-              "x": -26.2,
-              "z": -72.9
+              "x": -19,
+              "z": -78.3
             },
             "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): anchor chain on the sand at 30 m"
           },
@@ -716,14 +813,14 @@
             "id": "rail-bridge",
             "kind": "railing",
             "at": {
-              "aft": 73,
-              "starboard": -5.4,
-              "above": 14.7
+              "aft": 37,
+              "starboard": -7,
+              "above": 16.2
             },
             "to": {
-              "aft": 85,
-              "starboard": -5.4,
-              "above": 14.7
+              "aft": 51,
+              "starboard": -7,
+              "above": 16.2
             },
             "guess": true
           },
@@ -891,6 +988,66 @@
             },
             "size": [6, 5, 2],
             "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): loose wreckage off the stern"
+          },
+          {
+            "id": "fallen-plate-1",
+            "kind": "plate",
+            "at": {
+              "x": -12.5,
+              "z": -34
+            },
+            "heading": 331,
+            "tilt": 38,
+            "size": [10, 7, 1],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): collapsed plates on the seaward side"
+          },
+          {
+            "id": "fallen-plate-2",
+            "kind": "plate",
+            "at": {
+              "x": -7.1,
+              "z": -31.8
+            },
+            "heading": 309,
+            "tilt": 14,
+            "size": [8, 6, 1],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): collapsed plates on the seaward side"
+          },
+          {
+            "id": "fallen-plate-3",
+            "kind": "plate",
+            "at": {
+              "x": 6,
+              "z": -10.4
+            },
+            "heading": 327,
+            "tilt": 45,
+            "size": [11, 6, 1],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): collapsed plates on the seaward side"
+          },
+          {
+            "id": "fallen-plate-4",
+            "kind": "plate",
+            "at": {
+              "x": 12.2,
+              "z": -6.3
+            },
+            "heading": 342,
+            "tilt": 20,
+            "size": [9, 8, 1],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): collapsed plates on the seaward side"
+          },
+          {
+            "id": "fallen-plate-5",
+            "kind": "plate",
+            "at": {
+              "x": 14,
+              "z": 1.1
+            },
+            "heading": 316,
+            "tilt": 35,
+            "size": [8, 6, 1],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): collapsed plates on the seaward side"
           }
         ],
         "routes": [
@@ -954,6 +1111,23 @@
                 "aft": 34,
                 "starboard": 0,
                 "above": 15
+              }
+            ],
+            "guess": true
+          },
+          {
+            "id": "bridge",
+            "name": "Through the bridge's main room",
+            "points": [
+              {
+                "aft": 32,
+                "starboard": 0,
+                "above": 13.2
+              },
+              {
+                "aft": 56,
+                "starboard": 0,
+                "above": 13.2
               }
             ],
             "guess": true
@@ -1027,10 +1201,10 @@
     ]
   },
   "growth": {
-    "soft-coral": 0.2,
-    "sea-fan": 0.3,
+    "soft-coral": 0.35,
+    "sea-fan": 0.2,
     "anemone": 0.5,
-    "hard-coral": 0.25,
+    "hard-coral": 1.6,
     "sun-coral": 0.4,
     "turf": 2.4,
     "guess": true
@@ -1075,114 +1249,122 @@
     {
       "id": "rudder",
       "name": "Rudder swim-through",
-      "x": -2.3,
-      "z": 60,
+      "x": 34.2,
+      "z": 48.9,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 10
     },
     {
       "id": "stern-portholes",
       "name": "Portholes in the stern",
-      "x": 2,
-      "z": 49,
+      "x": 33.3,
+      "z": 35.5,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 15
     },
     {
       "id": "stern-gun",
       "name": "Stern gun",
-      "x": 13,
-      "z": 52,
+      "x": 41.7,
+      "z": 33.7,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 25
     },
     {
       "id": "winch",
       "name": "Winch",
-      "x": 10.5,
-      "z": 24,
+      "x": 22.8,
+      "z": 12.8,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 25
     },
     {
       "id": "ladder-shaft",
       "name": "Ladder shaft",
-      "x": -4,
-      "z": 26,
+      "x": 12.2,
+      "z": 23.7,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 16
     },
     {
       "id": "lower-boiler",
       "name": "Lower boiler",
-      "x": -1.5,
-      "z": 7,
+      "x": 9,
+      "z": 17.2,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 18
     },
     {
       "id": "gears",
       "name": "Engine gears",
-      "x": -3,
-      "z": 14,
+      "x": 3.9,
+      "z": 14.7,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 18
     },
     {
       "id": "hold-entry",
       "name": "Lower hold entry",
-      "x": 5,
-      "z": -5,
+      "x": 0,
+      "z": -6.2,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 18
     },
     {
       "id": "bulkhead",
       "name": "Collapsed bulkhead and doorway",
-      "x": 0,
-      "z": -11,
+      "x": -8,
+      "z": -7.6,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 22
     },
     {
       "id": "foredeck-gun",
       "name": "Foredeck gun",
-      "x": 11,
-      "z": -55,
+      "x": -32.6,
+      "z": -51.8,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 20
     },
     {
       "id": "boom-upper",
       "name": "Booms",
-      "x": 19,
-      "z": -21,
+      "x": -13.9,
+      "z": -31.7,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 28
     },
     {
       "id": "anchor",
       "name": "Danforth anchor",
-      "x": 17.5,
-      "z": -50,
+      "x": -22.2,
+      "z": -55.2,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 28
     },
     {
       "id": "anchor-chain",
       "name": "Anchor chain",
-      "x": 23,
-      "z": -72,
+      "x": -35.5,
+      "z": -54.4,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 30
     },
     {
       "id": "bollard-stern",
       "name": "Stern bollard",
-      "x": -1,
-      "z": 52,
+      "x": 38.2,
+      "z": 36.8,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 2
+    },
+    {
+      "id": "bridge-house",
+      "name": "Bridge",
+      "x": -7.4,
+      "z": -18,
+      "depth": 18,
+      "source": "the project owner: a bridge stands tall in the front of the middle section; x, z and depth are guesses"
     }
   ],
   "corals": [

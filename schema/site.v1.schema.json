@@ -586,7 +586,8 @@
                             "railing",
                             "rudder",
                             "winch",
-                            "drum"
+                            "drum",
+                            "plate"
                           ]
                         },
                         "at": {
@@ -699,6 +700,18 @@
                         "radius": {
                           "type": "number",
                           "exclusiveMinimum": 0
+                        },
+                        "decks": {
+                          "description": "Stacked decks of a deckhouse, each smaller than the one below. size is the lowest one.",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 4
+                        },
+                        "tilt": {
+                          "description": "Degrees a fallen plate is raised at its left-hand edge, looking along it.",
+                          "type": "number",
+                          "minimum": -80,
+                          "maximum": 80
                         },
                         "heading": {
                           "description": "Compass direction of a part on the floor, degrees.",
