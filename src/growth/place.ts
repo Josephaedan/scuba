@@ -7,6 +7,8 @@ import { floorY } from "../terrain/field";
 import { vn } from "../maths/noise";
 import type { Terrain } from "../terrain/mesh";
 import { VB } from "../render/gpu";
+import { CORALS } from "./zoo";
+import type { Habitat } from "./species";
 
 /** One placed piece of growth. Kind k: 0 soft coral, 1 sea fan, 2 anemone, 3 hard coral, 4 sun coral, 5 turf. */
 export interface Growth {
@@ -36,18 +38,13 @@ export interface Placement {
 
 /** A surface point at random on the reef. */
 export function placeGrowth(T: Terrain): Placement {
-  const purple = [
-      "#9c4aa0",
-      "#8a4a9c",
-      "#b0609c",
-      "#7c4c98",
-      "#c07a9c",
-      "#c4606c",
-      "#b0403c",
-      "#c8843c",
-    ].map(hex),
-    fans = ["#c2452d", "#d9743a", "#b8324a", "#e0a050"].map(hex),
+  const [soft, seaFan] = CORALS,
+    purple = soft.data.morphs.map((m) => hex(m.polyp)),
+    fans = seaFan.data.morphs.map((m) => hex(m.polyp)),
     hc = ["#6a5530", "#4d5a30", "#735c40", "#5a3a2a"].map(hex);
+  // A species' depth and slope limits, from its data.
+  const habitat = (h: Habitat, v: { p: number[]; n: number[] }): boolean =>
+    v.n[1] > h.normalY[0] && v.n[1] < h.normalY[1] && v.p[1] < -h.minDepth;
   const inst: Growth[] = [],
     hash = new Map<string, Growth[]>(),
     key = (p: number[]) =>
@@ -115,11 +112,11 @@ export function placeGrowth(T: Terrain): Placement {
   place(
     1,
     230,
-    [1.1, 2.6],
-    (v) => Math.abs(v.n[1]) < 0.5 && v.p[1] < -13,
+    seaFan.data.size,
+    (v) => habitat(seaFan.data.habitat, v),
     (n) => add(n, [0, 0.75, 0]),
     () => fans[(R() * 4) | 0],
-    0.05,
+    seaFan.data.sway,
   );
   place(
     4,
@@ -133,17 +130,16 @@ export function placeGrowth(T: Terrain): Placement {
   place(
     0,
     9000,
-    [0.35, 1.2],
+    soft.data.size,
     (v) =>
-      v.n[1] > -0.6 &&
-      v.p[1] < -7 &&
+      habitat(soft.data.habitat, v) &&
       vn(v.p[0] * 0.16, v.p[1] * 0.2, v.p[2] * 0.16) + rr(-0.3, 0.3) > -0.2,
     (n) => add(n, [0, 0.35, 0]),
     (p) => {
       const q = vn(p[0] * 0.22 + 40, p[1] * 0.2, p[2] * 0.22);
       return purple[q > 0.32 ? 5 + ((R() * 3) | 0) : (R() * 5) | 0];
     },
-    0.16,
+    soft.data.sway,
   );
   place(
     3,

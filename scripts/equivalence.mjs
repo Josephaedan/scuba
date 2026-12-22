@@ -4,10 +4,19 @@
 //
 // Deterministic runs: a synthetic clock replaces performance.now and requestAnimationFrame, so frames run only
 // when the script steps them. Each page is checked at two fixed moments: just after the reef is built (before any
-// frame), and after 180 frames. At both moments the script compares fish names, heights and positions, school
-// centres, and a hash of every buffer and texture upload made so far. Each target runs twice, so the first
-// comparison (original against original) is the noise floor. Screenshots of three views are compared pixel by pixel.
+// frame), and after 180 frames. At both moments the script compares fish names, heights and positions and school
+// centres, and the buffer and texture uploads. Each target runs twice, so the first comparison (original against
+// original) is the noise floor. Screenshots of three views are compared pixel by pixel.
 // Frame rate is measured separately, by scripts/fps.mjs.
+//
+// Soft corals and sea fans are deliberately no longer the prototype's: new meshes, textures, shader, colours and
+// pixels. So the check is exact for everything else and says what it leaves out:
+//   - every upload of the prototype except its three soft coral and sea fan meshes must be made, byte for byte and
+//     in the same order, by the build (which may make more);
+//   - every piece of growth (all six kinds) must have the same kind, position, spacing, size, up vector, turn and
+//     baked light; colour and flex are compared for the other four kinds only;
+//   - the instance rows of the other four kinds must be the prototype's;
+//   - every shader module of the prototype must be unchanged; added modules are listed.
 // Exit code 1 if any exact check differs.
 import { chromium } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -31,9 +40,19 @@ const pairsDir = resolve(outDir, "pairs");
 mkdirSync(pairsDir, { recursive: true });
 
 const FRAMES = 180;
+// The prototype keeps its growth list to itself, so a copy that also puts it on window is made for this run.
+const marker = "console.log(`diver ";
+const source = readFileSync(originalFile, "utf8");
+if (source.split(marker).length !== 2)
+  throw new Error("cannot find where to read the prototype's growth list");
+const instrumented = resolve(outDir, "original-instrumented.html");
+writeFileSync(
+  instrumented,
+  source.replace(marker, () => "window.__growth=inst;" + marker),
+);
 const targets = [
-  { name: "original", url: pathToFileURL(originalFile).href },
-  { name: "original2", url: pathToFileURL(originalFile).href },
+  { name: "original", url: pathToFileURL(instrumented).href },
+  { name: "original2", url: pathToFileURL(instrumented).href },
   { name: "candidate", url: pathToFileURL(candidateFile).href },
 ];
 // Same camera and time on every page. Each view is a separate page load.
@@ -98,10 +117,21 @@ const syntheticFrames = () => {
     window.__h = h;
     window.__bytes += u.length;
   };
+  // One entry per upload: whole-buffer uploads (three arguments), and growth instance rows (five).
+  window.__uploads = [];
+  window.__rows = [];
+  const one = (d) => {
+    const u = new Uint8Array(d.buffer ?? d, d.byteOffset ?? 0, d.byteLength);
+    let h = 0x811c9dc5;
+    for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619) >>> 0;
+    return `${u.length}:${h}`;
+  };
   const wb = GPUQueue.prototype.writeBuffer;
   GPUQueue.prototype.writeBuffer = function (...a) {
     window.__queue = this;
     mix(a[2]);
+    if (a.length === 3) window.__uploads.push(one(a[2]));
+    else window.__rows.push([a[2].length, one(a[2])]);
     return wb.apply(this, a);
   };
   const wt = GPUQueue.prototype.writeTexture;
@@ -154,6 +184,18 @@ async function deterministicRun(target, query, screenshotPath) {
       return {
         hash: window.__h,
         bytes: window.__bytes,
+        uploads: [...window.__uploads],
+        rows: [...window.__rows],
+        growth: (window.__growth ?? window.__t.growth).map((o) => [
+          o.k,
+          o.p,
+          o.r,
+          o.s,
+          o.u,
+          o.y,
+          o.l,
+          ...(o.k > 1 ? [o.c, o.f] : []),
+        ]),
         fish: window.__t.indiv.map((f) => [f.n, f.h, f.p]),
         schools: window.__t.sch.map((s) => (s.a ? s.a(0) : null)),
         ready: window.__ready ?? null,
@@ -246,6 +288,18 @@ const first = (r) => r["third-person"];
 // The load time in ms varies run to run, so it is removed before comparing.
 const noMs = (s) => s.replace(/built in \d+ ms, /, "built in <ms>, ");
 const eq = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+// True if every item of `part` is found in `whole`, in the same order.
+const within = (part, whole) => {
+  let i = 0;
+  for (const x of whole) if (i < part.length && x === part[i]) i++;
+  return i === part.length;
+};
+// The prototype's uploads in order are the terrain's vertices and indices, then the growth meshes: soft coral near
+// and far, sea fan, anemone, hard coral, sun coral, turf. The three replaced meshes are the third to fifth.
+const kept = (uploads) => uploads.filter((_, i) => i < 2 || i > 4);
+// Instance arrays of anemone, hard coral, sun coral and turf, by length: 14 floats for each piece placed.
+const otherRows = new Set([75, 420, 230, 26000].map((n) => n * 14));
+const rowsOf = (rows) => rows.filter((r) => otherRows.has(r[0]));
 
 check(
   "build statistics line (load time ignored)",
@@ -273,19 +327,35 @@ for (const v of views) {
     `original-vs-original stable: ${eq(x.setup.schools, y.setup.schools)}`,
   );
   check(
-    "all buffer and texture uploads before the first frame" + tag,
-    x.setup.hash === z.setup.hash && x.setup.bytes === z.setup.bytes,
-    `${x.setup.bytes} bytes; original-vs-original stable: ${x.setup.hash === y.setup.hash}`,
+    "the prototype's uploads before the first frame, less its soft coral and sea fan meshes" +
+      tag,
+    within(kept(x.setup.uploads), z.setup.uploads),
+    `${kept(x.setup.uploads).length} of ${x.setup.uploads.length} uploads; original-vs-original stable: ${x.setup.hash === y.setup.hash}`,
+  );
+  check(
+    "place, size, turn and light of all growth; colour and flex of the other four kinds" +
+      tag,
+    eq(x.setup.growth, z.setup.growth),
+    `${x.setup.growth.length} pieces; original-vs-original stable: ${eq(x.setup.growth, y.setup.growth)}`,
   );
   check(
     `fish name, height and position after ${FRAMES} frames` + tag,
     eq(x.end.fish, z.end.fish),
     `original-vs-original stable: ${eq(x.end.fish, y.end.fish)}`,
   );
+  const after = (r) => r.end.uploads.slice(r.setup.uploads.length);
   check(
-    `all buffer and texture uploads through ${FRAMES} frames` + tag,
-    x.end.hash === z.end.hash && x.end.bytes === z.end.bytes,
-    `${x.end.bytes} bytes; original-vs-original stable: ${x.end.hash === y.end.hash}`,
+    `uploads during ${FRAMES} frames, other than growth instance rows` + tag,
+    eq(after(x), after(z)),
+    `${after(x).length} uploads; original-vs-original stable: ${eq(after(x), after(y))}`,
+  );
+  const xr = rowsOf(x.end.rows).map(String),
+    zr = rowsOf(z.end.rows).map(String);
+  check(
+    `instance rows of anemones, hard coral, sun coral and turf over ${FRAMES} frames` +
+      tag,
+    zr.length > 0 && within(zr, xr),
+    `${zr.length} uploads`,
   );
   check(
     "no page or console errors" + tag,
@@ -309,6 +379,10 @@ const labels = [...new Set([...ga.keys(), ...gc.keys()])].sort();
 for (const l of labels) {
   const x = ga.get(l) ?? [],
     y = gc.get(l) ?? [];
+  if (!x.length) {
+    console.log(`ADDED shader module "${l}" (${y.length})`);
+    continue;
+  }
   const same = x.length === y.length && x.every((s, i) => s === y[i]);
   check(
     `shader module "${l}" (${x.length} vs ${y.length})`,

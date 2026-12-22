@@ -6,6 +6,7 @@ import type { Pipelines } from "../render/pipelines";
 import type { Targets } from "../render/targets";
 import type { Bucket, Growth, SurfacePoint } from "../growth/place";
 import type { Terrain } from "../terrain/mesh";
+import type { Corals } from "../growth/render";
 import type { Buddy } from "../diver/buddies";
 import type { Identifier } from "../wildlife/identify";
 import type { SwimState } from "../swim/swim";
@@ -61,6 +62,7 @@ export interface Scene {
     vtx: () => SurfacePoint;
     vis: Bucket[];
     VI: Bucket[];
+    corals: Corals;
   };
   T: Terrain;
   tv: GPUBuffer;

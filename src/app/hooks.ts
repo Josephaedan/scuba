@@ -7,6 +7,8 @@ import type { DiverRig } from "../diver/pose";
 import type { Buddy } from "../diver/buddies";
 import type { Fish } from "../fish/base";
 import type { School } from "../fish/types";
+import type { Growth } from "../growth/place";
+import type { Specimen } from "../growth/render";
 
 /** What window.__dive() returns: depth below the surface (m), position, species seen so far, frame rate, clock and torch. */
 export interface DiveReadout {
@@ -39,7 +41,10 @@ declare global {
       indiv: Individual[];
       sch: School[];
       smp: (p: number[]) => number;
+      growth: Growth[];
     };
+    /** The coral shown alone by ?coral=. */
+    __coral?: Specimen;
   }
   interface Navigator {
     /** Keyboard lock (Chromium). Not in every TypeScript DOM library. */

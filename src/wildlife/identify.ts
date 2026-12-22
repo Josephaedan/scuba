@@ -1,5 +1,6 @@
 // Identification: which species is in the crosshair, and the log of species seen.
-import { FIXED } from "../site/data";
+import { FIXED, type FixedRecord } from "../site/data";
+import { CORALS } from "../growth/zoo";
 import { ZOO } from "../fish/zoo";
 import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
@@ -17,6 +18,12 @@ type Target = Individual | SchoolEntry | Growth;
 /** Growth has a kind `k` and an up vector `u`, and no `a`. Schools have `a` (a function) so they never match. */
 const isFixed = (t: Target): t is Growth =>
   "k" in t && t.k !== undefined && "u" in t && !!t.u && !("a" in t && t.a);
+
+/** The label of a kind of growth: corals with their own data entry, else the site's fixed record. */
+const growthLabel = (k: number): FixedRecord => {
+  const d = CORALS[k]?.data;
+  return d ? [d.name, d.sci, d.seen] : FIXED[k];
+};
 
 /** True if nothing blocks the way from the eye to a point L metres away along d. */
 function clearLine(eye: number[], L: number, d: number[]): boolean {
@@ -57,6 +64,8 @@ export function createIdentifier(getScene: () => Scene): Identifier {
     };
     for (const f of sc.pop.indiv) chk(f.p, f.z * 0.6, f);
     for (const s of sc.schools) chk(s.at, s.h * 0.6, s, 1.2);
+    const alone = sc.growth.corals.specimen?.o;
+    if (alone) chk(add(alone.p, alone.u, alone.s * 0.36), alone.s * 0.5, alone);
     if (!best)
       for (const o of sc.growth.inst)
         if (
@@ -67,7 +76,7 @@ export function createIdentifier(getScene: () => Scene): Identifier {
           chk(add(o.p, o.u, o.s * 0.4), o.s * 0.35, o);
     const inf: Label | undefined = best
       ? isFixed(best)
-        ? FIXED[best.k]
+        ? growthLabel(best.k)
         : [best.n, best.s, best.o]
       : undefined;
     if (inf?.[0] !== cur?.[0]) {

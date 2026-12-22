@@ -11,6 +11,8 @@ import { N, smp } from "../terrain/field";
 import { buildTerrain } from "../terrain/mesh";
 import { growthKinds } from "../growth/shapes";
 import { growthBuckets, placeGrowth } from "../growth/place";
+import { createCorals } from "../growth/render";
+import { findCoral } from "../growth/zoo";
 import { populate } from "../wildlife/population";
 import { createIdentifier } from "../wildlife/identify";
 import { setupSchools, uploadDistanceField } from "../wildlife/schools";
@@ -21,6 +23,7 @@ import {
   cullPipeline,
   diverPipeline,
   scenePipelines,
+  softCoralPipeline,
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
 import { bindControls, type Camera } from "../input/controls";
@@ -114,6 +117,16 @@ export async function run(): Promise<void> {
     bX = buddies.map((b) => lg(pD, B(gu), B(b.b))),
     bS = bg(dev, sp.pS, B(gu)),
     bN = bg(dev, sp.pN, B(gu));
+  const pR = softCoralPipeline(dev),
+    coralName = q.get("coral") || "",
+    corals = createCorals(
+      dev,
+      pR,
+      (...r) => bg(dev, pR, ...r),
+      gu,
+      inst,
+      coralName,
+    );
   const fb = (b: GPUBuffer, i: GPUBuffer) =>
     dev.createBindGroup({
       layout: sp.pF.getBindGroupLayout(0),
@@ -165,7 +178,8 @@ export async function run(): Promise<void> {
     torch: q.get("torch") === "0" ? 0 : 1,
     visR: +(q.get("vis") || 22),
     month: +(q.get("month") || 2) - 1,
-    third: q.get("view") !== "first" && !q.get("fish"),
+    third:
+      q.get("view") !== "first" && !q.get("fish") && findCoral(coralName) < 0,
   };
   const clock = {
     last: 0,
@@ -218,7 +232,7 @@ export async function run(): Promise<void> {
     calm,
     swim: me,
     pop,
-    growth: { inst, vtx, vis, VI },
+    growth: { inst, vtx, vis, VI, corals },
     T,
     tv,
     ti,
@@ -247,7 +261,8 @@ export async function run(): Promise<void> {
   window.__cam = cam;
   window.__d = diver;
   window.__fps = () => 1000 / clock.ema;
-  window.__t = { indiv: pop.indiv, sch: schools, smp };
+  window.__t = { indiv: pop.indiv, sch: schools, smp, growth: inst };
+  window.__coral = corals.specimen;
   window.__dive = () => ({
     depth: -cam.p[1],
     position: [...cam.p],

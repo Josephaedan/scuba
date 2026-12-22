@@ -1,6 +1,7 @@
 // Render and compute pipelines. Attribute layouts and blend settings are the prototype's, unchanged.
 import { BOID } from "../shaders/boids";
 import { CORAL } from "../shaders/coral";
+import { SOFTCORAL } from "../shaders/softcoral";
 import { DIVER } from "../shaders/diver";
 import { FISH, CULL } from "../shaders/fish";
 import { POST } from "../shaders/post";
@@ -72,6 +73,24 @@ export interface Pipelines {
   pB: GPUComputePipeline;
   pK: GPUComputePipeline;
   pD: GPURenderPipeline;
+}
+
+/** Soft corals and sea fans: ten floats per vertex, sixteen per instance, with alpha to coverage for fine edges. */
+export function softCoralPipeline(dev: GPUDevice): GPURenderPipeline {
+  return pipe(
+    dev,
+    SOFTCORAL,
+    "soft coral",
+    [
+      { arrayStride: 40, attributes: fl([0, 3], [1, 3], [2, 2], [3, 2]) },
+      {
+        arrayStride: 64,
+        stepMode: "instance",
+        attributes: fl([4, 4], [5, 4], [6, 4], [7, 4]),
+      },
+    ],
+    { a2c: 1 },
+  );
 }
 
 /** Terrain, coral, fish, sky, snow and post, in the prototype's order. */
