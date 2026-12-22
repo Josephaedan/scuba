@@ -9,8 +9,8 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
 fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&255u),f32(i&255u))/255.,vec3f(2.2));}
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)uv:vec2f,@location(3)ps_:vec2f,@location(4)ps:vec4f,@location(5)uy:vec4f,@location(6)cs:vec4f,@location(7)l:vec4f)->O{
  let U=uy.xyz;let a=normalize(cross(U,select(vec3f(0,1,0),vec3f(1,0,0),abs(U.y)>.9)));let b=cross(U,a);let s=sin(uy.w);let c=cos(uy.w);
- let X=a*c+b*s;let Z=cross(X,U);let seed=fract(sin(dot(ps.xz,vec2f(12.9898,78.233)))*43758.5);
- // each individual is a little taller or squatter than the next
+ let X=a*c+b*s;let Z=cross(X,U);let seed=fract(sin(dot(cs.xy,vec2f(12.9898,78.233)))*43758.5);
+ // each individual is a little taller or squatter than the next, by its own tint: the one shown alone moves with the eye
  let q=p*vec3f(1.,.86+.3*seed,1.);
  var w=ps.xyz+(X*q.x+U*q.y+Z*q.z)*ps.w;
  // the surge is one wave over the whole reef, so neighbours lean together; how far each bends is its species' own
@@ -21,8 +21,8 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
  w+=vec3f(sin(t*2.3+p.x*23.+p.y*31.+seed*6.),0.,cos(t*1.9+p.z*27.+p.y*19.))*cs.w*h*ps.w*.02;
  let N=normalize(X*n.x+U*n.y+Z*n.z);
  // the sun's ripples, worked out per corner: far cheaper than per pixel over many layers of polyps, and only
- // near enough to see them
- var caus=1.;if(distance(ps.xyz,g.cam.xyz)<9.){caus=sunCaus(w);}
+ // near enough to see them, fading out before they stop
+ var caus=1.;let far=distance(ps.xyz,g.cam.xyz);if(far<9.){caus=mix(sunCaus(w),1.,smoothstep(6.5,9.,far));}
  return O(g.vp*vec4f(w,1.),w,N,vec4f(uv,ps_),cs.rgb,unpack(l.w),vec3f(l.xyz),p*ps.w,caus);}
 // Light on thin, watery tissue: it wraps round, and it glows when lit from behind.
 // The torch is by the eye, so what the eye sees the torch sees: no torch shadow is marched, which would cost

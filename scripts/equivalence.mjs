@@ -206,7 +206,7 @@ const syntheticFrames = () => {
     window.__queue = this;
     mix(a[2]);
     if (a.length === 3) window.__uploads.push(one(a[2]));
-    else window.__rows.push([a[2].length, one(a[2])]);
+    else window.__rows.push([one(a[2]), [...a[2].slice(0, 3)].join()]);
     return wb.apply(this, a);
   };
   const wt = GPUQueue.prototype.writeTexture;
@@ -446,9 +446,12 @@ const within = (part, whole) => {
 // The prototype's uploads in order are the terrain's vertices and indices, then the growth meshes: soft coral near
 // and far, sea fan, anemone, hard coral, sun coral, turf. The three replaced meshes are the third to fifth.
 const keptUploads = (uploads) => uploads.filter((_, i) => i < 2 || i > 4);
-// Instance arrays of anemone, hard coral, sun coral and turf, by length: 14 floats for each piece placed.
-const otherRows = new Set([75, 420, 230, 26000].map((n) => n * 14));
-const rowsOf = (rows) => rows.filter((r) => otherRows.has(r[0]));
+// An upload of instance rows begins with a piece's place, which tells its kind. Kinds 0 and 1 are the soft corals
+// and sea fans; the rows of the others must be the prototype's.
+const kindAt = new Map(
+  first(a).setup.growth.map(([k, p]) => [p.map(Math.fround).join(), k]),
+);
+const rowsOf = (rows) => rows.filter(([, place]) => !(kindAt.get(place) < 2));
 
 check(
   "build statistics line (load time ignored)",
@@ -503,7 +506,7 @@ for (const v of views) {
   check(
     `instance rows of anemones, hard coral, sun coral and turf over ${FRAMES} frames` +
       tag,
-    zr.length > 0 && within(zr, xr),
+    xr.length > 0 && eq(zr, xr),
     `${zr.length} uploads`,
   );
   check(
@@ -578,7 +581,8 @@ check(
 check(
   "swim: the prototype's buffer uploads, less its soft coral and sea fan meshes and their instance rows",
   within(keptUploads(sa.end.uploads), sc.end.uploads) &&
-    within(rowsOf(sc.end.rows).map(String), rowsOf(sa.end.rows).map(String)),
+    rowsOf(sa.end.rows).length > 0 &&
+    eq(rowsOf(sc.end.rows), rowsOf(sa.end.rows)),
   `${sa.end.uploads.length} whole-buffer uploads, ${rowsOf(sc.end.rows).length} instance rows; original-vs-original stable: ${eq(sa.end.uploads, sb.end.uploads) && eq(sa.end.rows, sb.end.rows)}`,
 );
 check(

@@ -67,6 +67,11 @@ export function paintLayers(
           },
         ],
       });
+      // Nothing to paint: the clear is enough, and the empty buffer could not be bound.
+      if (!level && !list.d.length) {
+        p.end();
+        continue;
+      }
       const pipe = level ? mip : stroke;
       p.setPipeline(pipe);
       p.setBindGroup(

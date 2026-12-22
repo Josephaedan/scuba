@@ -9,6 +9,7 @@ import { STRIDE } from "./geometry";
 import { paintLayers } from "./painter";
 import type { Growth } from "./place";
 import { softCoralTextures } from "./softcoral";
+import { Strokes } from "./strokes";
 import { CORALS, findCoral } from "./zoo";
 
 /** Floats per instance: position and size, up and yaw, colour and sway, light, fade and trunk colour. */
@@ -77,12 +78,17 @@ export function createCorals(
   site: Site,
   param: string,
 ): Corals {
+  const shownKind = findCoral(site, param),
+    // A kind the site does not grow takes no meshes and no large textures.
+    used = (k: number) => k === shownKind || inst.some((o) => o.k === k);
   const small = paintLayers(dev, softCoralTextures(), 512, [0.8, 0, 0, 0]),
     fan = CORALS[1],
     nets = paintLayers(
       dev,
-      Array.from({ length: fan.data.variants }, (_, v) => fan.texture(v)),
-      2048,
+      used(1)
+        ? Array.from({ length: fan.data.variants }, (_, v) => fan.texture(v))
+        : [new Strokes()],
+      used(1) ? 2048 : 4,
       [0.8, 0, 0, 0],
     ),
     sampler = dev.createSampler({
@@ -102,6 +108,7 @@ export function createCorals(
 
   // buckets[kind][variant][level]
   const buckets: Bucket[][][] = CORALS.map((c, k) => {
+    if (!used(k)) return [];
     const cap = inst.filter((o) => o.k === k).length + 1;
     return Array.from({ length: c.data.variants }, (_, v) =>
       LEVELS.map((level) => {
@@ -198,7 +205,6 @@ export function createCorals(
     put(level, 1);
   };
 
-  const shownKind = findCoral(site, param);
   let specimen: Specimen | undefined;
   if (shownKind >= 0) {
     const d = CORALS[shownKind].data;

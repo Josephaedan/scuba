@@ -38,7 +38,6 @@ export class CoralMesh {
     part: Part,
     shade: number,
     normal: Vec = n,
-    layer = 0,
   ): void {
     const s = norm(cross(n, Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
       t = cross(n, s),
@@ -46,7 +45,7 @@ export class CoralMesh {
       b = cross(n, a);
     const q = (i: number, j: number): [Vec3, number, number] => [
       add(add(c, a, i * half), b, j * half),
-      i * 0.5 + 0.5 + layer,
+      i * 0.5 + 0.5,
       j * 0.5 + 0.5,
     ];
     for (const [i, j] of [
