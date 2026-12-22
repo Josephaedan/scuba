@@ -1,0 +1,32 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "usat-liberty",
+  "name": "USAT Liberty",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 30,
+      "note": "lowest point of the wreck, about 30 m; one open-list description says 35 m",
+      "source": "https://en.wikipedia.org/wiki/USAT_Liberty",
+      "licence": "facts",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "kind": "min",
+      "metres": 5,
+      "note": "top of the stern, about 5 m; other guides give 2 to 6 m",
+      "source": "https://en.wikipedia.org/wiki/USAT_Liberty",
+      "licence": "facts",
+      "retrieved": "2026-12-22"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [12, 12, 12, 20, 20, 20, 20, 20, 20, 20, 12, 12],
+      "note": "12 m in the rainy months and 20 m otherwise, chosen from guides giving 15 to 20 m and 10 to 30 m (average 20); no guide gives monthly figures",
+      "guess": true
+    }
+  ]
+}

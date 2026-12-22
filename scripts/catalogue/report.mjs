@@ -1,0 +1,121 @@
+// The report of what each site has, what it lacks and where the sources disagree.
+const mean = (row) => {
+  const v = row.filter((x) => x !== null);
+  return v.reduce((a, b) => a + b, 0) / v.length;
+};
+const months = (row) => {
+  const n = row.filter((x) => x !== null).length;
+  return `${n}/12 months, mean ${mean(row).toFixed(1)}`;
+};
+
+/** What a site should have, and how to show it. */
+const WANTED = [
+  [
+    "position",
+    (r) => r.location.find((l) => l.latitude !== undefined),
+    (l) => `${l.latitude.toFixed(4)}, ${l.longitude.toFixed(4)}`,
+  ],
+  [
+    "maximum depth",
+    (r) => r.depth.find((d) => d.kind === "max"),
+    (d) => `${d.metres} m`,
+  ],
+  [
+    "charted seabed depth (approximate)",
+    (r) => r.depth.find((d) => d.kind === "charted-seabed"),
+    (d) => `${d.metres} m`,
+  ],
+  [
+    "description",
+    (r) => r.text.find((t) => t.kind === "description"),
+    () => "yes",
+  ],
+  ["hazards", (r) => r.text.find((t) => t.kind === "hazards"), () => "yes"],
+  [
+    "temperature by month",
+    (r) => r.temperature[0],
+    (t) => `${months(t.celsius)} °C`,
+  ],
+  [
+    "visibility by month",
+    (r) => r.visibility[0],
+    (v) => `${months(v.metres)} m`,
+  ],
+  ["season notes", (r) => r.season[0], () => "yes"],
+  [
+    "sightings by month",
+    (r) => r.records[0],
+    (c) => `${c.counts.reduce((a, b) => a + b)} observations`,
+  ],
+  ["species", (r) => r.species.length && r.species, (s) => `${s.length}`],
+  [
+    "plants (kelp)",
+    (r) => r.vegetation.length && r.vegetation,
+    (s) => `${s.length}`,
+  ],
+  [
+    "animal sizes and depth ranges",
+    (r) => r.traits.length && r.traits,
+    (s) => `${s.length} species`,
+  ],
+  ["waves by month", (r) => r.waves[0], (w) => `${months(w.heightM)} m`],
+  [
+    "wind by month",
+    (r) => r.wind[0],
+    (w) => `${months(w.metresPerSecond)} m/s`,
+  ],
+  [
+    "tropical storms by month",
+    (r) => r.storms[0],
+    (s) => `${s.daysPerYear.reduce((a, b) => a + b).toFixed(1)} days a year`,
+  ],
+];
+
+export function report(built) {
+  const out = [
+    "# Catalogue import report",
+    "",
+    "Written by `npm run catalogue:build`; do not edit. Each value shown is the preferred one: a correction first, then an import.",
+    "A missing value is left missing. Monthly sightings are sightings, not how common an animal is.",
+    "",
+  ];
+  for (const { site, resolved: r, missing } of built) {
+    out.push(
+      `## ${site.name}`,
+      "",
+      "| Value | Preferred | From |",
+      "|---|---|---|",
+    );
+    const lacking = [];
+    for (const [name, pick, show] of WANTED) {
+      const found = r && pick(r);
+      if (!found) {
+        lacking.push(name);
+        continue;
+      }
+      const from = [
+        ...new Set(
+          [found]
+            .flat()
+            .map((f) =>
+              f.guess
+                ? "guess"
+                : f.licence === "facts"
+                  ? "correction"
+                  : new URL(f.source).host,
+            ),
+        ),
+      ].join(", ");
+      out.push(`| ${name} | ${show(found)} | ${from} |`);
+    }
+    out.push("", `**Missing:** ${lacking.join(", ") || "nothing"}.`, "");
+    out.push(
+      `**Sources disagree:** ${r?.conflicts.length ? "" : "no conflict found by the automatic check."}`,
+    );
+    for (const c of r?.conflicts ?? []) out.push(`- ${c}`);
+    out.push("", "**Sources with no data:**");
+    for (const m of missing) out.push(`- ${m.source}: ${m.reason}`);
+    out.push("");
+  }
+  return out.join("\n");
+}
