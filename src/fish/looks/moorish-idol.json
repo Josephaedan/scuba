@@ -1,0 +1,45 @@
+{
+  "size": 0.2,
+  "colours": {
+    "iris": "#5a2a14"
+  },
+  "pattern": {
+    "name": "idol",
+    "colours": {
+      "front": [0.88, 0.88, 0.82],
+      "rear": [0.9, 0.7, 0.06],
+      "bands": [0.01, 0.01, 0.01],
+      "lines": [0.75, 0.78, 0.72],
+      "saddle": [0.85, 0.3, 0.03],
+      "snout": [0.02, 0.02, 0.02]
+    },
+    "frontBand": {
+      "from": [0.175, 0.185],
+      "to": [0.4, 0.415]
+    },
+    "rearBand": {
+      "from": [0.735, 0.75],
+      "to": [0.91, 0.925]
+    }
+  },
+  "fins": {
+    "name": "pennant",
+    "colours": {
+      "base": [0.9, 0.9, 0.82],
+      "dorsalEdge": [0.012, 0.012, 0.012],
+      "analRoot": [0.02, 0.02, 0.02],
+      "analTip": [0.8, 0.62, 0.1],
+      "tail": [0.012, 0.012, 0.012],
+      "tailTip": [0.85, 0.85, 0.85],
+      "pectoral": [0.5, 0.5, 0.5],
+      "pelvic": [0.012, 0.012, 0.012]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 4,
+    "speed": 0.45
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "size": 0.32,
+  "colours": {
+    "iris": "#a8552e"
+  },
+  "pattern": {
+    "name": "zebra",
+    "colours": {
+      "pale": [0.66, 0.52, 0.42],
+      "dark": [0.2, 0.04, 0.02],
+      "core": [0.1, 0.015, 0.01]
+    },
+    "frequency": 46
+  },
+  "fins": {
+    "name": "barred",
+    "colours": {
+      "pale": [0.62, 0.48, 0.4],
+      "root": [0.24, 0.045, 0.025],
+      "tip": [0.13, 0.03, 0.022],
+      "spinePale": [0.7, 0.62, 0.55],
+      "spineDark": [0.2, 0.04, 0.03]
+    },
+    "opacity": 0.78
+  },
+  "habitat": "ledge",
+  "behaviour": {
+    "movement": "stay",
+    "count": 3,
+    "speed": 0
+  }
+}

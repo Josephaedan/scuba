@@ -1,0 +1,80 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "blacktip-reef-shark",
+  "family": "shark",
+  "name": "Blacktip Reef Shark",
+  "scientificName": "Carcharhinus melanopterus",
+  "size": 1.65,
+  "proportions": {
+    "body": 0.77,
+    "top": [
+      [0, 0.016],
+      [0.05, 0.036],
+      [0.15, 0.057],
+      [0.35, 0.072],
+      [0.55, 0.062],
+      [0.8, 0.03],
+      [0.95, 0.02],
+      [1, 0.022]
+    ],
+    "bot": [
+      [0, -0.014],
+      [0.05, -0.026],
+      [0.15, -0.044],
+      [0.35, -0.062],
+      [0.55, -0.054],
+      [0.8, -0.026],
+      [0.95, -0.017],
+      [1, -0.016]
+    ],
+    "wid": [
+      [0, 0.04],
+      [0.04, 0.052],
+      [0.12, 0.062],
+      [0.3, 0.068],
+      [0.5, 0.056],
+      [0.8, 0.022],
+      [0.95, 0.012],
+      [1, 0.009]
+    ],
+    "eye": {
+      "s": 0.085,
+      "y": 0.12,
+      "r": 0.0068,
+      "pupil": 0.42,
+      "slit": 1
+    },
+    "mouth": {
+      "len": 0,
+      "y": -1
+    }
+  },
+  "colours": {
+    "iris": "#55513c"
+  },
+  "pattern": {
+    "name": "reef-shark",
+    "colours": {
+      "back": [0.1, 0.086, 0.066],
+      "belly": [0.62, 0.61, 0.57],
+      "flash": [0.52, 0.51, 0.47]
+    },
+    "gillSlits": 5,
+    "slitSpacing": 0.0155
+  },
+  "fins": {
+    "name": "black-tips",
+    "colours": {
+      "base": [0.105, 0.09, 0.07],
+      "band": [0.46, 0.45, 0.41],
+      "tips": [0.012, 0.012, 0.012]
+    },
+    "opacity": 1
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "cruise",
+    "count": 3,
+    "speed": 0.95
+  }
+}

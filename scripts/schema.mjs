@@ -1,10 +1,15 @@
-// Writes the published JSON schema from the one definition in src/config/schema.ts. Run: npm run schema
+// Writes the published JSON schemas from their one definition each: `npm run schema`.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { publishedSchema } from "../src/config/schema.ts";
+import { runnerImport } from "vite";
 
-const dir = new URL("../schema/", import.meta.url);
-mkdirSync(dir, { recursive: true });
-writeFileSync(
-  new URL("site.v1.schema.json", dir),
-  JSON.stringify(publishedSchema(), null, 2) + "\n",
-);
+mkdirSync("schema", { recursive: true });
+for (const [name, source] of [
+  ["site", "/src/config/schema.ts"],
+  ["species", "/src/species/schema.ts"],
+]) {
+  const { module } = await runnerImport(source);
+  writeFileSync(
+    `schema/${name}.v1.schema.json`,
+    JSON.stringify(module.publishedSchema(), null, 2) + "\n",
+  );
+}

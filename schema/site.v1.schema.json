@@ -522,6 +522,7 @@
       }
     },
     "species": {
+      "maxItems": 256,
       "type": "array",
       "items": {
         "type": "object",
@@ -537,7 +538,198 @@
           },
           "abundance": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 10
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scientificName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "station": {
+            "type": "object",
+            "properties": {
+              "school": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "middle": {
+                            "type": "number"
+                          },
+                          "swing": {
+                            "type": "number"
+                          },
+                          "wave": {
+                            "type": "string",
+                            "enum": [
+                              "sin",
+                              "cos"
+                            ]
+                          },
+                          "rate": {
+                            "type": "number",
+                            "description": "Radians per second."
+                          }
+                        },
+                        "required": [
+                          "middle",
+                          "swing",
+                          "wave",
+                          "rate"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "depth": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "middle": {
+                            "type": "number"
+                          },
+                          "swing": {
+                            "type": "number"
+                          },
+                          "wave": {
+                            "type": "string",
+                            "enum": [
+                              "sin",
+                              "cos"
+                            ]
+                          },
+                          "rate": {
+                            "type": "number",
+                            "description": "Radians per second."
+                          }
+                        },
+                        "required": [
+                          "middle",
+                          "swing",
+                          "wave",
+                          "rate"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "z": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "middle": {
+                            "type": "number"
+                          },
+                          "swing": {
+                            "type": "number"
+                          },
+                          "wave": {
+                            "type": "string",
+                            "enum": [
+                              "sin",
+                              "cos"
+                            ]
+                          },
+                          "rate": {
+                            "type": "number",
+                            "description": "Radians per second."
+                          }
+                        },
+                        "required": [
+                          "middle",
+                          "swing",
+                          "wave",
+                          "rate"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "x",
+                  "depth",
+                  "z"
+                ],
+                "additionalProperties": false
+              },
+              "loop": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "radius": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "z": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "z"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "rise": {
+                    "type": "number",
+                    "description": "How far it climbs and sinks on the way, m."
+                  }
+                },
+                "required": [
+                  "x",
+                  "depth",
+                  "z",
+                  "radius",
+                  "rise"
+                ],
+                "additionalProperties": false
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "guess": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "additionalProperties": false
           },
           "source": {
             "type": "string",
@@ -552,7 +744,8 @@
           "id"
         ],
         "additionalProperties": false
-      }
+      },
+      "description": "Each one is a texture layer, and 256 is what every GPU allows."
     },
     "corals": {
       "type": "array",

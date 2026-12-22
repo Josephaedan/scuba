@@ -1,0 +1,30 @@
+{
+  "size": 0.55,
+  "colours": {
+    "iris": "#b8b494"
+  },
+  "pattern": {
+    "name": "jack",
+    "colours": {
+      "back": [0.1, 0.15, 0.17],
+      "flank": [0.52, 0.57, 0.58],
+      "belly": [0.8, 0.82, 0.8],
+      "scutes": [0.3, 0.33, 0.33]
+    },
+    "silver": 0.8,
+    "scute": [0.55, 0.62]
+  },
+  "fins": {
+    "name": "plain",
+    "colours": {
+      "base": [0.3, 0.32, 0.3]
+    },
+    "opacity": 0.6
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 4,
+    "speed": 0.6
+  }
+}
