@@ -3,8 +3,9 @@
   "schemaVersion": 1,
   "id": "richelieu-rock",
   "name": "Richelieu Rock",
-  "location": { "country": "Thailand", "source": "dive guides" },
+  "location": { "country": "Thailand" },
   "terrain": {
+    "source": "dive guides: horseshoe opening south, steep outer sides, gently sloping inner bay, small outcrops around it",
     "sand": { "depth": 34.5, "source": "dive guides" },
     "pieces": [
       {
