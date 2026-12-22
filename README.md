@@ -88,7 +88,7 @@ A site may choose what grows on its rock and its wrecks with `surfaces`. A site 
 
 `material` is `turf`, `coralline`, `sponge`, `barnacles` or `oysters`. `amount` runs from 0 to 2 and `colour` is linear red, green and blue.
 
-**Ship plating** is a WGSL function, `shipSurface(p, n, hull, edge)`: the position, the smooth normal, a coordinate along and round the hull in metres, and how close the point is to a plate edge or rail (0 to 1). It returns albedo, slope and crevice shading. No site draws a wreck yet; `surfaces=plating` in the address shows the material on the ground of any site.
+**Ship plating** is a WGSL function, `shipSurface(p, n, hull, edge)`: the position, the smooth normal, a coordinate along and round the hull in metres, and how close the point is to a plate edge or rail (0 to 1). It returns albedo, slope and crevice shading. No site draws a wreck yet; `surfaces=plating` in the address shows the material on the ground of any site. To put it on a wreck, give that shader `surfaceWgsl(choice)` (bindings 1 to 3), call `shipSurface` in uniform control flow (it takes screen derivatives), bend the normal by its slope `g`, and light `c` with `surfLit`, as `PLATING` in `src/shaders/terrain.ts` does.
 
 ## Sites
 
