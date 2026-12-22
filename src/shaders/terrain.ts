@@ -23,7 +23,7 @@ const REEF = /*wgsl*/ `
   // the same rock far larger, for the ledges and hollows seen from a distance
   let big=sfTri(${ROCK},p.zxy,N.zxy,${per(7.3)},2.1,dx.zxy,dy.zxy);
   s.g+=big.g.yzx*1.9;s.c*=mix(vec3f(.55),vec3f(1.5),smoothstep(.25,.75,big.h));s.ao*=mix(1.,big.ao,.6);
-  s.c*=.74+.82*vn(i.p*.9);
+  s.c*=.84+.93*vn(i.p*.9);
   s.c=mix(s.c,s.c*vec3f(1.25,.86,.70),smoothstep(.45,.75,vn(i.p*.55+20.)));
   s=rockGrowth(s,p,N,i.l.y,dx,dy);
   if(near>0.){ // finer grain at arm's length
@@ -64,6 +64,9 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
 @fragment fn fs(i:O)->@location(0)vec4f{
  let d=distance(i.p,g.cam.xyz);let N=normalize(i.n);
 ${plating ? PLATING : REEF}
- let alb=s.c*mix(.55,1.,s.ao);
- return vec4f(fog(surfLit(alb,i.p,n,i.l.x,i.l.y,s.ao,gloss),i.p),1.);}
+ // Close to, the crevices are dark. Far off, where the mipmaps have averaged them away, they would only dull the
+ // whole reef, so they fade out and broad pale and dark patches take their place.
+ let far=smoothstep(5.,16.,d);let cav=mix(s.ao,1.,.7*far);
+ let alb=s.c*mix(.62,1.,cav)*mix(1.,.55+1.25*smoothstep(.25,.75,vn(i.p*.75+40.)),far);
+ return vec4f(fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss),i.p),1.);}
 `;
