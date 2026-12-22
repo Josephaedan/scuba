@@ -38,6 +38,10 @@ It runs both pages on a synthetic clock: an init script replaces `performance.no
 
 `npm run fps` compares the frame rate of the two at 2560 × 1440. Close other programs that use the GPU first.
 
+## Publishing
+
+Every merge to `main` is published to <https://josephaedan.github.io/scuba/> by GitHub Actions. Each pull request is typechecked and built first. The browser tests need a real graphics card, so run `npm test` locally before merging.
+
 ## Differences from the prototype
 
 A frame step can no longer be negative. In the prototype, the first frame after the reef is built could take a step of about -10 seconds, which threw the camera and the swimmer away. Nothing else in the simulation is changed.
