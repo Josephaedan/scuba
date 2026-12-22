@@ -11,6 +11,7 @@
     "test": "npm run build && playwright test",
     "equivalence": "node scripts/equivalence.mjs",
     "fps": "node scripts/fps.mjs",
+    "accuracy": "node scripts/accuracy.mjs",
     "format": "prettier --write src species sites tests scripts vite.config.ts playwright.config.ts",
     "schema": "node scripts/schema.mjs"
   },

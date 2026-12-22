@@ -1,7 +1,14 @@
 // Surface mesh extracted from the distance field.
 import { clamp } from "../maths/util";
-import { CELL, N, NX, NXY, O, createField, type Field } from "./field";
+import { CELL, createField, type Field } from "./field";
+import { detailMesh } from "./wreck-detail";
 import { reject, type Site } from "../config/parse";
+
+/**
+ * What a vertex is made of, where a site has more than rock. It is carried as the length of the normal, so that
+ * the vertex layout stays as it is. A wreck goes from 3 on its plates to 4 along its edges and rails.
+ */
+export const MATERIAL = { rock: 1, sand: 2, wreck: 3, edge: 4 } as const;
 
 /** The reef surface: vertices, indices and the index of the first sand vertex. */
 export interface Terrain {
@@ -13,7 +20,22 @@ export interface Terrain {
 }
 
 /** Rejects a site whose rock is cut open by the edge of the grid, or whose dive starts inside something solid. */
-function checkFits(site: Site, { D, floorY, smp }: Field): void {
+/** Directions up and around, for asking how open a place is. */
+const SKY = [
+  [0, 1, 0],
+  [0.8, 0.6, 0],
+  [-0.8, 0.6, 0],
+  [0, 0.6, 0.8],
+  [0, 0.6, -0.8],
+  [0.98, 0.2, 0],
+  [0, 0.2, 0.98],
+  [0, 0.2, -0.98],
+];
+
+function checkFits(site: Site, { block, floorY, smp }: Field): void {
+  const { values: D, size: N, origin: O } = block,
+    NX = N[0],
+    NXY = N[0] * N[1];
   let cutTop = false,
     cutSide = false;
   for (let k = 0; k < N[2]; k++)
@@ -43,7 +65,42 @@ function checkFits(site: Site, { D, floorY, smp }: Field): void {
 
 export function buildTerrain(site: Site): Terrain {
   const field = createField(site);
-  const { D, bakeLight, floorY, grad, rockD } = field;
+  const { D, bakeLight, floorY, grad, rockD, layered, ships } = field;
+  const { size: N, origin: O } = field.block,
+    NX = N[0],
+    NXY = N[0] * N[1];
+  /** The floor's unit normal, made as long as the number for sand. */
+  const sandNormal = (x: number, z: number) =>
+    (field.floorNormal?.(x, z) ?? [0, 1, 0]).map((n) => n * MATERIAL.sand);
+  const material = (p: number[]): number => {
+    const above = p[1] - floorY(p[0], p[2]);
+    for (const s of ships)
+      if (s.distance(p[0], p[1], p[2]) < Math.min(0.3, above))
+        return MATERIAL.wreck + s.edge([p[0], p[1], p[2]]);
+    return above < 0.7 ? MATERIAL.sand : MATERIAL.rock;
+  };
+  /**
+   * How much of the water above can be seen from a point of the wreck, 0 to 1. The holds are nearly black by
+   * day: the plain ambient light in the shaders knows nothing of the plating overhead.
+   */
+  const openness = (p: number[], n: number[]): number => {
+    let seen = 0;
+    for (const [x, y, z] of SKY) {
+      // Start off the surface, so that a ray does not stop at the plate it leaves.
+      let t = 1;
+      for (; t < 14;) {
+        const h = field.smp([
+          p[0] + n[0] * 0.6 + x * t,
+          p[1] + n[1] * 0.6 + y * t,
+          p[2] + n[2] * 0.6 + z * t,
+        ]);
+        if (h < 0.1) break;
+        t += Math.max(0.6, h);
+      }
+      if (t >= 14) seen++;
+    }
+    return seen / SKY.length;
+  };
   for (let k = 0, i = 0; k < N[2]; k++) {
     const z = O[2] + k * CELL;
     for (let j = 0; j < N[1]; j++) {
@@ -56,7 +113,7 @@ export function buildTerrain(site: Site): Terrain {
       const f = floorY(O[0] + a * CELL, O[2] + k * CELL);
       for (let j = 0; j < N[1]; j++) {
         const i = a + j * NX + k * NXY,
-          s = O[1] + j * CELL - f,
+          s = (O[1] + j * CELL - f) * field.floorSafe,
           h = clamp(0.5 + (0.5 * (s - D[i])) / 0.8, 0, 1);
         D[i] = s + (D[i] - s) * h - 0.8 * h * (1 - h);
       }
@@ -107,9 +164,15 @@ export function buildTerrain(site: Site): Terrain {
             O[2] + (k + z / n) * CELL,
           ],
           G = grad(P),
-          L = bakeLight(P, G);
+          L = bakeLight(P, G),
+          made = layered ? material(P) : MATERIAL.rock;
+        if (made >= MATERIAL.wreck) {
+          const open = Math.min(1, openness(P, G) * 1.5) ** 1.5;
+          L[0] *= 0.06 + 0.94 * open;
+          L[1] *= 0.15 + 0.85 * open;
+        }
         id[i] = V.length / 8;
-        V.push(...P, ...G, ...L);
+        V.push(...P, G[0] * made, G[1] * made, G[2] * made, ...L);
         if (a && j && k) {
           const s = D[i] < 0;
           const q4 = (
@@ -138,13 +201,35 @@ export function buildTerrain(site: Site): Terrain {
     for (let a = 0; a <= M; a++) {
       const x = (a - M / 2) * W,
         z = (k - M / 2) * W,
-        inn = Math.max(Math.abs(x), Math.abs(z)) < 54;
-      V.push(x, floorY(x, z) - (inn ? 1.5 : 0.05), z, 0, 1, 0, 1, 1);
+        // Where the sampled block has its own floor, this sheet lies under it.
+        inn =
+          x > O[0] + 4 &&
+          x < O[0] + (N[0] - 1) * CELL - 4 &&
+          z > O[2] + 4 &&
+          z < O[2] + (N[2] - 1) * CELL - 4;
+      const n = layered ? sandNormal(x, z) : [0, 1, 0];
+      V.push(x, floorY(x, z) - (inn ? 1.5 : 0.05), z, ...n, 1, 1);
     }
   for (let k = 0; k < M; k++)
     for (let a = 0; a < M; a++) {
       const i = b0 + a + k * (M + 1);
       I.push(i, i + M + 1, i + 1, i + 1, i + M + 1, i + M + 2);
     }
+  // The thin parts of wrecks, lit like the rest. Then they go into the field, to be bumped into.
+  for (const ship of ships) {
+    const d = detailMesh(ship.tubes);
+    for (let i = 0; i < d.length; i += 6) {
+      const p = d.slice(i, i + 3),
+        n = d.slice(i + 3, i + 6);
+      I.push(V.length / 8);
+      // Rails and rods carry thick pale growth.
+      V.push(
+        ...p,
+        ...n.map((x) => x * (MATERIAL.wreck + 0.6)),
+        ...bakeLight(p, n),
+      );
+    }
+  }
+  field.addStandIns();
   return { V: new Float32Array(V), I: new Uint32Array(I), reefN: b0, field };
 }

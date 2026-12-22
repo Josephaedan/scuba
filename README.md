@@ -39,7 +39,7 @@ It also compares the species list and reads back the painted skin, normal and fi
 
 It runs both pages on a synthetic clock: an init script replaces `performance.now` and `requestAnimationFrame`, so each frame advances exactly 1000 / 60 ms. It then runs a fixed 180 frames and compares the CPU state (build statistics, fish positions, school centres, terrain samples, every buffer and texture upload hashed) and the shader text of each module. It also compares three screenshot pairs with a noise floor: the original is rendered twice, and the candidate is compared with the original. The report prints the maximum channel difference and the percentage of differing pixels for each pair. Use `--original` and `--candidate` to pick the two files.
 
-`npm run fps` compares the frame rate of the two at 2560 × 1440. Close other programs that use the GPU first.
+`npm run fps` compares the frame rate of the two at 2560 × 1440, then measures the USAT Liberty site. Close other programs that use the GPU first.
 
 ## Sites
 
@@ -55,11 +55,17 @@ Any fact can have a `source`, or `"guess": true` if nobody knows it. In the Rich
 
 What is drawn today:
 
-- **Drawn:** `pinnacle` pieces, and one `bay` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels.
-- **Accepted, not drawn yet:** other terrain pieces (`wall`, `slope`, `flat`, `channel`, `cave`, `sand`, `wreck`), visibility by month, time slots, landmarks, vegetation and the macro rock.
-- **Limits of the current reef grid:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre. Roughness is added to the rock, so a shallow crest or rock near the edge can still be refused when the reef is built. So is a start point inside the rock.
+- **Drawn:** `pinnacle` and `wreck` pieces, one `bay` piece and one `slope` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels.
+- **Accepted, not drawn yet:** other terrain pieces (`wall`, `flat`, `channel`, `cave`, `sand`), visibility by month, time slots, landmarks, vegetation and the macro rock.
+- **Limits of the terrain grid, on a site with only pinnacles:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre. Roughness is added to the rock, so a shallow crest or rock near the edge can still be refused when the reef is built. So is a start point inside the rock.
 
 The `species` list chooses which animals live at the site, and a site without one has none. Each item has an `id` from `species/`, and may give `records`, `abundance` (multiplies the number of animals in the entry, up to 10 times) and a `station`: the point where a school gathers, or the loop a cruising animal swims. Without a station the module picks a spot outside the rock. A site can list up to 256 species. If its schools are too big together, all of them are thinned and a message says so. The order of the list is the order fish are placed in, so changing it moves every fish. A site with no anemones gets no anemonefish.
+
+## Wrecks and slopes
+
+A `wreck` piece is a ship built from data: where it lies, its heading, lean and trim, length, beam and hull depth, where it broke, how much has fallen in (for the whole ship, or for each section), its holes, and its named parts. A `slope` piece tilts the sand floor. A site with either sizes its terrain grid to fit, and needs no pinnacle. `disclaimer` puts a line under the site's name, `waterColour` can be `blue`, and `growth` multiplies the amount of each kind of growth.
+
+`sites/usat-liberty.json` is the first such site. `npm run accuracy` measures the wreck as built and writes `docs/accuracy/usat-liberty.md`, which sets each size and depth beside the researched value and lists what is disputed, guessed or weak.
 
 ## Species
 

@@ -1,0 +1,410 @@
+// The wreck piece, through the USAT Liberty site: it loads, its built size and depths are near the research,
+// its plates stop the diver, the ways through it can be swum, and bad wreck data is refused.
+import { expect, test, type Page } from "@playwright/test";
+import { mkdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { parseSite, type Site } from "../src/config/parse";
+import { createField } from "../src/terrain/field";
+import { measure } from "../src/terrain/measure";
+import { buildTerrain } from "../src/terrain/mesh";
+import { busy, capturesDir, guard, openDive, target } from "./helpers";
+import { root } from "./entries";
+
+mkdirSync(capturesDir, { recursive: true });
+
+/** The fields of the site file that these tests change. */
+interface RawWreck {
+  length: number;
+  bottom: number;
+  plate: number;
+  breaks: { aft: number }[];
+  parts: { id: string; kind: string; to?: unknown; at: { aft?: number } }[];
+}
+const siteJson = () =>
+  JSON.parse(
+    readFileSync(resolve(root, "sites/usat-liberty.json"), "utf8"),
+  ) as { terrain: { pieces: RawWreck[] } };
+const url = `${target.split("?")[0]}?site=usat-liberty&view=first`;
+
+type V = [number, number, number];
+const along = (a: V, b: V, t: number): V => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+];
+
+test("the site loads, named and marked as approximate", async ({ page }) => {
+  const g = guard(page);
+  await openDive(page, url);
+  await expect(page).toHaveTitle("USAT Liberty dive");
+  await expect(page.locator("h1")).toHaveText("USAT Liberty, Indonesia");
+  await expect(page.locator("#disclaimer")).toContainText(
+    "approximate reconstruction",
+  );
+  await expect(page.locator("#disclaimer")).toContainText(
+    "not an exact replica",
+  );
+  await expect(page.locator("#notice")).toHaveClass(/off/);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("the built wreck has the researched size, lie and depths", () => {
+  const m = measure(buildTerrain(parseSite(siteJson())));
+  const near = (value: number, want: number, within: number, what: string) =>
+    expect(
+      Math.abs(value - want),
+      `${what}: built ${value.toFixed(1)}`,
+    ).toBeLessThanOrEqual(within);
+  const depthOf = (part: string) => {
+    expect(m.parts[part], `${part} was built`).toBeDefined();
+    return m.parts[part].median;
+  };
+  near(m.hullLength, 125.4, 4, "length");
+  near(m.beam, 16.8, 1, "beam");
+  near(((m.heading + 180) % 360) - 180, 0, 6, "heading of the bow");
+  near(m.lean, 90, 4, "lean");
+  expect(m.leanTo).toBe("starboard");
+  near(m.slopeSeaward, 20, 2, "slope");
+  near(m.slopeBearing, 90, 4, "way the slope falls");
+  expect(m.shore, "metres from the beach").toBeGreaterThan(30);
+  expect(m.shore, "metres from the beach").toBeLessThan(50);
+  expect(m.shallowest).toBeGreaterThan(2);
+  expect(m.shallowest).toBeLessThan(6);
+  near(m.deepest, 30, 2.5, "deepest point");
+  near(depthOf("rudder"), 10, 2, "rudder swim-through");
+  near(depthOf("stern-porthole-111"), 15, 2, "portholes");
+  near(depthOf("stern-gun"), 25, 2, "stern gun");
+  near(depthOf("foredeck-gun"), 20, 2, "foredeck gun");
+  near(depthOf("winch"), 25, 2, "winch");
+  near(depthOf("ladder-shaft"), 16, 2, "ladder shaft");
+  near(depthOf("lower-boiler"), 17.5, 2.5, "lower boiler");
+  near(depthOf("gears"), 18, 2, "gears");
+  near(depthOf("hold-entry"), 18, 2.5, "lower hold entry");
+  near(depthOf("bulkhead"), 20, 3, "collapsed bulkhead");
+  near(depthOf("boom-upper"), 28, 2, "booms");
+  near(depthOf("anchor"), 28, 2, "anchor");
+  near(m.parts["anchor-chain"].max, 30, 2, "anchor chain");
+  for (const [name, width] of Object.entries(m.clearances))
+    expect(
+      width,
+      `width of the way through the ${name}`,
+    ).toBeGreaterThanOrEqual(2.5);
+});
+
+/** Puts the diver at a place, facing a compass direction, at rest. */
+async function place(page: Page, p: V, yaw: number): Promise<void> {
+  await page.evaluate(
+    ([at, turn]) => {
+      const s = window.__s;
+      window.__cam.p = [...at];
+      window.__cam.yaw = turn;
+      window.__cam.pit = 0;
+      window.__cam.v = [0, 0, 0];
+      s.yaw = turn;
+      s.v = [0, 0, 0];
+      s.w = s.pit = s.b = s.z = 0;
+    },
+    [p, yaw] as const,
+  );
+}
+
+/**
+ * Holds a key until `progress` metres have been made from `from` towards `to`, or for `ms`. Returns the furthest
+ * reached and the nearest the diver came to anything solid.
+ */
+async function swim(
+  page: Page,
+  key: string,
+  from: V,
+  to: V,
+  progress: number,
+  ms: number,
+) {
+  await page.keyboard.down(key);
+  const result = await page.evaluate(
+    ([a, b, want, limit]) =>
+      new Promise<{ far: number; closest: number }>((done) => {
+        const d = b.map((x, i) => x - a[i]),
+          length = Math.hypot(...d),
+          start = performance.now();
+        let far = 0,
+          closest = 1e3;
+        const tick = () => {
+          const p = window.__cam.p;
+          far = Math.max(
+            far,
+            p.reduce((s, x, i) => s + ((x - a[i]) * d[i]) / length, 0),
+          );
+          closest = Math.min(closest, window.__t.smp(p));
+          if (far >= want || performance.now() - start > limit)
+            done({ far, closest });
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      }),
+    [from, to, progress, ms] as const,
+  );
+  await page.keyboard.up(key);
+  return result;
+}
+
+/** Yaw that faces from one place to another. */
+const facing = (a: V, b: V) => Math.atan2(b[0] - a[0], -(b[2] - a[2]));
+
+test("the plates stop the diver at the deck, keel, side and both ends", async ({
+  page,
+}) => {
+  const site: Site = parseSite(siteJson()),
+    field = createField(site),
+    ship = field.ships[0];
+  const at = (aft: number, starboard: number, above: number) =>
+    ship.onShip(aft, starboard, above) as V;
+  // Each pair runs from open water, through plating, to the far side of it.
+  const walls: [string, V, V][] = [
+    ["deck amidships", at(81, 7, 15), at(81, 7, 7)],
+    ["keel amidships", at(62, 2, -5), at(62, 2, 4)],
+    ["keel of the bow section", at(30, 2, -5), at(30, 2, 4)],
+    ["stern end", at(130, -3, 8), at(113, -3, 8)],
+    ["stem", at(-6, 0, 6), at(8, 0, 6)],
+  ];
+  await openDive(page, url);
+  for (const [name, from, to] of walls) {
+    // The wall as the field has it: the first solid place on the line.
+    const length = Math.hypot(...to.map((x, i) => x - from[i]));
+    const hit = await page.evaluate(
+      ([a, b]) => {
+        for (let t = 0; t <= 1; t += 0.005)
+          if (window.__t.smp(a.map((x, i) => x + (b[i] - x) * t)) < 0) return t;
+        return null;
+      },
+      [from, to] as const,
+    );
+    expect(hit, `${name}: the test line must cross a plate`).not.toBeNull();
+    const wall = hit! * length;
+    await place(page, from, facing(from, to));
+    const run = await swim(page, "KeyW", from, to, wall + 0.5, 9000);
+    expect(run.far, `${name}: metres gained towards the plate`).toBeGreaterThan(
+      1,
+    );
+    expect(
+      run.far,
+      `${name}: stopped short of the plate at ${wall.toFixed(1)} m`,
+    ).toBeLessThan(wall);
+  }
+  // The port side is uppermost: sink onto it.
+  const above = at(69, -13, 6),
+    inside = at(69, -4, 6);
+  await place(page, above, 0);
+  const run = await swim(page, "ControlLeft", above, inside, 6, 12_000);
+  expect(run.far, "port side: metres sunk").toBeGreaterThan(1);
+  expect(run.far, "port side: stopped on the plate").toBeLessThan(4.6);
+});
+
+test("the doorway and the rudder gap are swum end to end with real key presses", async ({
+  page,
+}) => {
+  const ship = createField(parseSite(siteJson())).ships[0];
+  const way = (id: string) => ship.openings.find((o) => o.id === id)!;
+  const g = guard(page);
+  await openDive(page, url);
+
+  for (const id of ["bulkhead", "aft-bulkhead"]) {
+    const { from, to } = way(id) as { from: V; to: V };
+    const length = Math.hypot(...to.map((x, i) => x - from[i]));
+    await place(page, from, facing(from, to));
+    const run = await swim(page, "KeyW", from, to, length - 0.5, 40_000);
+    expect(
+      run.far,
+      `${id}: metres swum of ${length.toFixed(1)}`,
+    ).toBeGreaterThanOrEqual(length - 0.5);
+    expect(
+      run.closest,
+      `${id}: the diver was never inside anything`,
+    ).toBeGreaterThan(0.4);
+    await page.screenshot({ path: `${capturesDir}/wreck-${id}.png` });
+  }
+
+  // The rudder gap runs up and down while the ship lies on its side: sink through it.
+  const { from, to } = way("rudder") as { from: V; to: V };
+  const start = along(from, to, 0.1),
+    end = along(from, to, 0.85);
+  await place(page, start, 0);
+  const length = Math.hypot(...end.map((x, i) => x - start[i]));
+  const run = await swim(page, "ControlLeft", start, end, length - 0.3, 45_000);
+  expect(
+    run.far,
+    `rudder: metres sunk of ${length.toFixed(1)}`,
+  ).toBeGreaterThanOrEqual(length - 0.3);
+  expect(run.closest).toBeGreaterThan(0.4);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+/**
+ * Swims to a place with real key presses, steering all the way there as a diver does with the mouse. Returns the
+ * distance left and the nearest the diver came to anything solid.
+ */
+async function swimTo(page: Page, from: V, to: V) {
+  const flat = Math.hypot(to[0] - from[0], to[2] - from[2]),
+    rise = to[1] - from[1];
+  const key =
+    Math.abs(rise) < flat ? "KeyW" : rise > 0 ? "Space" : "ControlLeft";
+  await page.keyboard.down(key);
+  const result = await page.evaluate(
+    (b) =>
+      new Promise<{ left: number; closest: number }>((done) => {
+        const start = performance.now();
+        let closest = 1e3;
+        const tick = () => {
+          const p = window.__cam.p,
+            d = b.map((x, i) => x - p[i]),
+            left = Math.hypot(...d),
+            yaw = Math.atan2(d[0], -d[2]);
+          closest = Math.min(closest, window.__t.smp(p));
+          if (Math.hypot(d[0], d[2]) > 0.5) {
+            window.__cam.yaw = window.__s.yaw = yaw;
+            window.__cam.pit = window.__s.pit = Math.asin(d[1] / left);
+          }
+          if (left < 0.7 || performance.now() - start > 40_000)
+            done({ left, closest });
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      }),
+    to,
+  );
+  await page.keyboard.up(key);
+  return result;
+}
+
+test("every route through the holds is swum from open water to open water", async ({
+  page,
+}) => {
+  test.setTimeout(400_000);
+  const ship = createField(parseSite(siteJson())).ships[0];
+  expect(ship.routes.length, "ways through").toBeGreaterThanOrEqual(4);
+  const g = guard(page);
+  await openDive(page, url);
+  for (const route of ship.routes) {
+    const points = route.points as V[];
+    await place(page, points[0], facing(points[0], points[1]));
+    for (let i = 1; i < points.length; i++) {
+      const leg = await swimTo(page, points[i - 1], points[i]);
+      const where = `${route.id}, leg ${i} of ${points.length - 1}`;
+      expect(leg.left, `${where}: metres short of the mark`).toBeLessThan(0.7);
+      expect(leg.closest, `${where}: never inside anything`).toBeGreaterThan(
+        0.4,
+      );
+    }
+    await page.screenshot({ path: `${capturesDir}/wreck-${route.id}.png` });
+  }
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("fish swim inside the holds and never through the plating", async ({
+  page,
+}) => {
+  test.setTimeout(200_000);
+  // Lets the test copy the schools' positions back from the graphics card.
+  await page.addInitScript(() => {
+    const make = GPUDevice.prototype.createBuffer;
+    GPUDevice.prototype.createBuffer = function (d) {
+      (window as unknown as { __dev: GPUDevice }).__dev = this;
+      const storage =
+        d.usage & GPUBufferUsage.STORAGE &&
+        !(d.usage & GPUBufferUsage.INDIRECT);
+      return make.call(
+        this,
+        storage ? { ...d, usage: d.usage | GPUBufferUsage.COPY_SRC } : d,
+      );
+    };
+  });
+  const ship = createField(parseSite(siteJson())).ships[0];
+  await openDive(page, url);
+  let inside = 0,
+    looks = 0,
+    buried = 0;
+  for (let look = 0; look < 12; look++) {
+    await busy(page, 2500);
+    const seen = await page.evaluate(async () => {
+      const dev = (window as unknown as { __dev: GPUDevice }).__dev;
+      const fish: number[][] = window.__t.indiv.map((f) => [...f.p]);
+      for (const school of window.__t.sch)
+        for (const from of school.bufs) {
+          const to = dev.createBuffer({
+              size: from.size,
+              usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+            }),
+            code = dev.createCommandEncoder();
+          code.copyBufferToBuffer(from, 0, to, 0, from.size);
+          dev.queue.submit([code.finish()]);
+          await to.mapAsync(GPUMapMode.READ);
+          const d = new Float32Array(to.getMappedRange());
+          for (let i = 0; i < d.length; i += 16)
+            fish.push([d[i], d[i + 1], d[i + 2]]);
+          to.destroy();
+        }
+      return fish.map((p) => ({ p, solid: window.__t.smp(p) }));
+    });
+    for (const { p, solid } of seen) {
+      looks++;
+      if (solid < -0.25) buried++;
+      if (
+        ship.sections.some((sec) => {
+          const d = p.map((x, i) => x - sec.c[i]);
+          const along = (v: number[]) =>
+            d.reduce((sum, x, i) => sum + x * v[i], 0);
+          const aft = 125.4 / 2 - along(sec.f);
+          return (
+            aft > Math.max(sec.a0, 12) &&
+            aft < Math.min(sec.a1, 115) &&
+            Math.abs(along(sec.r)) < 7 &&
+            Math.abs(along(sec.u)) < 4
+          );
+        })
+      )
+        inside++;
+    }
+  }
+  expect(inside / 12, "fish inside the hull at a time").toBeGreaterThan(20);
+  expect(
+    buried / looks,
+    "share of sightings inside something solid",
+  ).toBeLessThan(0.002);
+});
+
+test("invalid wreck data is refused, naming the field", async ({ page }) => {
+  const broken = (change: (wreck: RawWreck) => void) => {
+    const site = siteJson();
+    change(site.terrain.pieces[1]);
+    return site;
+  };
+  const cases: [(w: RawWreck) => void, RegExp][] = [
+    [(w) => (w.length = -1), /terrain\.pieces\[1\]\.length/],
+    [(w) => (w.bottom = 9), /pieces\[1\]\.bottom: .*stay under water/],
+    [(w) => (w.breaks[0].aft = 124), /breaks\[0\]\.aft: must be at least 8 m/],
+    [(w) => (w.parts[0].at.aft = 300), /parts\[0\]\.at\.aft: is off the ship/],
+    [
+      (w) => delete w.parts.find((p) => p.kind === "chain")!.to,
+      /\.to: a chain needs/,
+    ],
+    [
+      (w) => (w.parts[1].id = w.parts[0].id),
+      /parts\[1\]\.id: ".*" is listed twice/,
+    ],
+    [(w) => (w.plate = 0.2), /pieces\[1\]\.plate/],
+  ];
+  for (const [change, message] of cases)
+    expect(() => parseSite(broken(change))).toThrow(message);
+
+  // And on the page, rather than a blank screen.
+  await page.addInitScript(
+    (site) => {
+      window.__bundle = { site, entries: [] };
+    },
+    broken((w) => (w.bottom = 9)),
+  );
+  await page.goto(url);
+  await expect(page.locator("#msg")).toContainText(
+    "Could not start: Invalid site configuration. terrain.pieces[1].bottom",
+  );
+});

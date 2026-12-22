@@ -50,6 +50,11 @@ export function showSite(site: Site): void {
   document.title = `${site.name} dive`;
   (document.querySelector("#title h1") as HTMLElement).textContent = heading;
   $("c").setAttribute("aria-label", `3D underwater view of ${site.name}`);
+  if (site.disclaimer) {
+    const note = element("p", site.disclaimer);
+    note.id = "disclaimer";
+    (document.querySelector("#title h1") as HTMLElement).after(note);
+  }
 }
 
 /**

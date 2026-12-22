@@ -48,13 +48,23 @@ export function buf(dev: GPUDevice, d: ArrayBufferView, u: number): GPUBuffer {
   return b;
 }
 
+/**
+ * Text to replace in each dive's shaders, for what differs from a pinnacle site: where the sampled block
+ * begins and the colour of the water. A pinnacle site's shaders are used as they are written.
+ */
+export const shaderEdits = new WeakMap<GPUDevice, [string, string][]>();
+
 /** A shader module. Compile errors are logged with their line numbers. */
 export function mod(
   dev: GPUDevice,
   code: string,
   label: string,
 ): GPUShaderModule {
-  const m = dev.createShaderModule({ code, label });
+  const placed = (shaderEdits.get(dev) ?? []).reduce(
+    (text, [from, to]) => text.replaceAll(from, to),
+    code,
+  );
+  const m = dev.createShaderModule({ code: placed, label });
   m.getCompilationInfo().then((i) =>
     i.messages.forEach(
       (x) =>

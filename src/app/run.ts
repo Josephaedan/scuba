@@ -8,7 +8,6 @@ import { createBuddies } from "../diver/buddies";
 import { diverMesh } from "../diver/mesh";
 import { makeDiver } from "../diver/pose";
 import { makeSwim } from "../swim/swim";
-import { N } from "../terrain/field";
 import { parseSite } from "../config/parse";
 import { buildTerrain } from "../terrain/mesh";
 import { growthKinds } from "../growth/shapes";
@@ -17,7 +16,8 @@ import { populate } from "../wildlife/population";
 import { createIdentifier } from "../wildlife/identify";
 import { setupSchools, uploadDistanceField } from "../wildlife/schools";
 import { B, arr, bg } from "../render/bindings";
-import { buf, openGpu, ST, VB } from "../render/gpu";
+import { buf, openGpu, shaderEdits, ST, VB } from "../render/gpu";
+import { siteEdits } from "../shaders/water";
 import {
   boidsPipeline,
   cullPipeline,
@@ -51,6 +51,11 @@ export async function run(bundle: DiveBundle): Promise<void> {
   // Terrain.
   const t0 = performance.now();
   const T = buildTerrain(site);
+  const { block } = T.field;
+  shaderEdits.set(
+    dev,
+    siteEdits(block.origin, site.waterColour, T.field.layered),
+  );
   const tv = buf(dev, T.V, VB),
     ti = buf(dev, T.I, GPUBufferUsage.INDEX);
 
@@ -61,7 +66,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
       return { b: buf(dev, v, VB), n: v.length / 8 };
     }),
   );
-  const { inst, vtx } = placeGrowth(T);
+  const { inst, vtx } = placeGrowth(T, site.growth);
   const { vis, VI } = growthBuckets(dev, kinds, inst);
 
   // Fish: every solitary fish is placed here.
@@ -76,9 +81,11 @@ export async function run(bundle: DiveBundle): Promise<void> {
   const { FB } = pop;
 
   // Pipelines.
-  const sp = scenePipelines(dev, fmt);
+  const sp = scenePipelines(dev, fmt, T.field.layered);
   const pB = boidsPipeline(dev, T.field.sand);
-  const h = N.map((n) => n >> 1),
+  // Half the field is enough for a reef. A wreck's openings need all of it.
+  const step = T.field.layered ? 1 : 2,
+    h = block.size.map((n) => n / step),
     sdf = dev.createTexture({
       size: h,
       dimension: "3d",
@@ -149,7 +156,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
     });
 
   // Distance field for the schools, then the schools themselves.
-  uploadDistanceField(dev, sdf, h, T.field.D);
+  uploadDistanceField(dev, sdf, h, block.values, block.size, step);
   for (const g of pop.groups) {
     g.gh = fb(g.b, g.hi);
     g.gl = fb(g.b, g.lo);

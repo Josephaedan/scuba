@@ -3,7 +3,7 @@ import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
-import { CELL, O, SUN } from "../terrain/field";
+import { SUN } from "../terrain/field";
 import { wrap } from "../swim/swim";
 import { hideMessage, readouts } from "../ui/hud";
 import type { Scene } from "./scene";
@@ -252,8 +252,8 @@ export function createFrame(sc: Scene): (now: number) => void {
           ...s.b,
           ...cam.p,
           t,
-          ...O,
-          CELL * 2,
+          ...T.field.block.origin,
+          T.field.block.cell * (T.field.layered ? 1 : 2),
         ]),
       );
       cpz.setBindGroup(0, s.cg[sc.flip]);

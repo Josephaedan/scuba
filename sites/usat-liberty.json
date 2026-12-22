@@ -1,0 +1,1418 @@
+{
+  "$schema": "../schema/site.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "usat-liberty",
+  "name": "USAT Liberty",
+  "disclaimer": "An approximate reconstruction from written descriptions, not an exact replica of the wreck.",
+  "waterColour": "blue",
+  "location": {
+    "country": "Indonesia",
+    "region": "Tulamben, Bali",
+    "latitude": -8.274667,
+    "longitude": 115.592992,
+    "source": "alertdiver.eu, the beach entry point"
+  },
+  "terrain": {
+    "source": "Wikipedia, ZuBlu, Alert Diver and the Tulamben dive map; see docs/accuracy/usat-liberty.md",
+    "sand": {
+      "depth": 35,
+      "source": "alertdiver.eu: the ship lies between 9 and 35 m"
+    },
+    "pieces": [
+      {
+        "type": "slope",
+        "x": 0,
+        "z": 0,
+        "depth": 21.3,
+        "angle": 20,
+        "bearing": 90,
+        "shore": 45,
+        "steepenAt": 6,
+        "guess": true
+      },
+      {
+        "type": "wreck",
+        "name": "Cargo ship wreck",
+        "position": {
+          "x": 0,
+          "z": 0,
+          "guess": true
+        },
+        "heading": 0,
+        "lean": 90,
+        "trim": 2.5,
+        "length": 125.4,
+        "beam": 16.8,
+        "hullDepth": 10.5,
+        "bottom": 22,
+        "plate": 1,
+        "collapse": 0.55,
+        "source": "navsource.net (length, beam); zubludiving.com (bow north); diveconcepts.com and duikersgids.nl (on the starboard side, deck to the sea). Hull depth, trim, depth it rests at and state of collapse are guesses",
+        "breaks": [
+          {
+            "aft": 45,
+            "gap": 5,
+            "swing": 5,
+            "drop": 1.5,
+            "shift": 4,
+            "collapse": 0.12,
+            "source": "zubludiving.com: broke in two; where and how is a guess"
+          }
+        ],
+        "holes": [
+          {
+            "id": "bow-hatch",
+            "at": {
+              "aft": 27,
+              "starboard": 0.5,
+              "above": 10.8
+            },
+            "size": [14, 11, 4],
+            "source": "photo supplied by the project owner (bow): large open holds"
+          },
+          {
+            "id": "bow-aft-hatch",
+            "at": {
+              "aft": 39,
+              "starboard": 0,
+              "above": 10.8
+            },
+            "size": [6, 9, 4],
+            "source": "photo supplied by the project owner (bow): large open holds"
+          },
+          {
+            "id": "hold-entry",
+            "at": {
+              "aft": 58,
+              "starboard": 4.4,
+              "above": 10.5
+            },
+            "size": [9, 6.5, 4],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): lower entry to the hold, 18 m"
+          },
+          {
+            "id": "hold-swim-through",
+            "at": {
+              "aft": 58,
+              "starboard": -8.6,
+              "above": 5.5
+            },
+            "size": [5, 4, 5],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): side and top swim-throughs into the hold"
+          },
+          {
+            "id": "engine-hatch",
+            "at": {
+              "aft": 66,
+              "starboard": 0,
+              "above": 10.5
+            },
+            "size": [7, 11, 4],
+            "guess": true
+          },
+          {
+            "id": "engine-aft-hatch",
+            "at": {
+              "aft": 89,
+              "starboard": -1,
+              "above": 10.8
+            },
+            "size": [6, 8, 4],
+            "guess": true
+          },
+          {
+            "id": "aft-hatch",
+            "at": {
+              "aft": 96,
+              "starboard": 1.5,
+              "above": 10.5
+            },
+            "size": [10, 9, 4],
+            "guess": true
+          },
+          {
+            "id": "stern-breach",
+            "at": {
+              "aft": 110,
+              "starboard": -8.4,
+              "above": 5
+            },
+            "size": [6, 4, 6],
+            "guess": true
+          },
+          {
+            "id": "stern-porthole-108",
+            "at": {
+              "aft": 108.5,
+              "starboard": 3.6,
+              "above": 12.1
+            },
+            "size": [1, 1, 3],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): portholes in the stern, 15 m"
+          },
+          {
+            "id": "stern-porthole-111",
+            "at": {
+              "aft": 111.5,
+              "starboard": 3.6,
+              "above": 12.1
+            },
+            "size": [1, 1, 3],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): portholes in the stern, 15 m"
+          },
+          {
+            "id": "stern-porthole-114",
+            "at": {
+              "aft": 114.5,
+              "starboard": 3.6,
+              "above": 12.1
+            },
+            "size": [1, 1, 3],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): portholes in the stern, 15 m"
+          },
+          {
+            "id": "port-rent-1",
+            "at": {
+              "aft": 20,
+              "starboard": -8.4,
+              "above": 5
+            },
+            "size": [2.4, 4, 1.6],
+            "guess": true
+          },
+          {
+            "id": "port-rent-2",
+            "at": {
+              "aft": 34,
+              "starboard": -8.4,
+              "above": 6.5
+            },
+            "size": [1.2, 4, 1.2],
+            "guess": true
+          },
+          {
+            "id": "port-rent-3",
+            "at": {
+              "aft": 50,
+              "starboard": -8.4,
+              "above": 3.5
+            },
+            "size": [3.6, 4, 3],
+            "guess": true
+          },
+          {
+            "id": "port-rent-4",
+            "at": {
+              "aft": 63,
+              "starboard": -8.4,
+              "above": 7
+            },
+            "size": [1.6, 4, 2.2],
+            "guess": true
+          },
+          {
+            "id": "port-breach-mid",
+            "at": {
+              "aft": 75,
+              "starboard": -8.4,
+              "above": 5
+            },
+            "size": [4.5, 4, 4],
+            "guess": true
+          },
+          {
+            "id": "port-rent-5",
+            "at": {
+              "aft": 84,
+              "starboard": -8.4,
+              "above": 3
+            },
+            "size": [1, 4, 1],
+            "guess": true
+          },
+          {
+            "id": "port-breach-aft",
+            "at": {
+              "aft": 94,
+              "starboard": -8.4,
+              "above": 6
+            },
+            "size": [5, 4, 4.5],
+            "guess": true
+          },
+          {
+            "id": "port-rent-6",
+            "at": {
+              "aft": 101,
+              "starboard": -8.4,
+              "above": 3
+            },
+            "size": [1.8, 4, 1.6],
+            "guess": true
+          },
+          {
+            "id": "keel-rent-1",
+            "at": {
+              "aft": 35,
+              "starboard": 2,
+              "above": 0
+            },
+            "size": [2, 2.4, 3],
+            "guess": true
+          },
+          {
+            "id": "keel-rent-2",
+            "at": {
+              "aft": 55,
+              "starboard": -3,
+              "above": 0
+            },
+            "size": [3.4, 3.6, 3],
+            "guess": true
+          },
+          {
+            "id": "keel-rent-3",
+            "at": {
+              "aft": 72,
+              "starboard": 3,
+              "above": 0
+            },
+            "size": [1.2, 1.4, 3],
+            "guess": true
+          },
+          {
+            "id": "keel-rent-4",
+            "at": {
+              "aft": 92,
+              "starboard": -2,
+              "above": 0
+            },
+            "size": [2.6, 2.2, 3],
+            "guess": true
+          },
+          {
+            "id": "shaft-opening",
+            "at": {
+              "aft": 113,
+              "starboard": 0,
+              "above": 1
+            },
+            "size": [3, 2.6, 3],
+            "guess": true
+          },
+          {
+            "id": "deck-rent-1",
+            "at": {
+              "aft": 18,
+              "starboard": -3,
+              "above": 12.7
+            },
+            "size": [1.6, 1.8, 3],
+            "guess": true
+          },
+          {
+            "id": "deck-rent-2",
+            "at": {
+              "aft": 48,
+              "starboard": -4,
+              "above": 10.5
+            },
+            "size": [3.6, 5, 3],
+            "guess": true
+          },
+          {
+            "id": "deck-rent-3",
+            "at": {
+              "aft": 74,
+              "starboard": 4,
+              "above": 10.5
+            },
+            "size": [1.4, 1.2, 3],
+            "guess": true
+          },
+          {
+            "id": "deck-rent-4",
+            "at": {
+              "aft": 101,
+              "starboard": -5,
+              "above": 10.5
+            },
+            "size": [2.2, 2, 3],
+            "guess": true
+          },
+          {
+            "id": "deck-rent-5",
+            "at": {
+              "aft": 118,
+              "starboard": -2,
+              "above": 12.1
+            },
+            "size": [1.2, 1.4, 3],
+            "guess": true
+          }
+        ],
+        "parts": [
+          {
+            "id": "rudder",
+            "kind": "rudder",
+            "at": {
+              "aft": 122.4,
+              "starboard": 0,
+              "above": 3
+            },
+            "size": [3.2, 1, 3.6],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): rudder swim-through"
+          },
+          {
+            "id": "foredeck-gun",
+            "kind": "gun",
+            "at": {
+              "aft": 12,
+              "starboard": 2.7,
+              "above": 12.7
+            },
+            "size": [5.5, 2.6, 3],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); zubludiving.com: foredeck gun at about 20 m"
+          },
+          {
+            "id": "stern-gun",
+            "kind": "gun",
+            "at": {
+              "x": 13,
+              "z": 52
+            },
+            "size": [6, 2.6, 3],
+            "heading": 110,
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): stern gun with fallen superstructure, 19 to 27 m"
+          },
+          {
+            "id": "stern-superstructure",
+            "kind": "debris",
+            "at": {
+              "x": 14,
+              "z": 48
+            },
+            "size": [11, 11, 1],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)"
+          },
+          {
+            "id": "poop-house",
+            "kind": "deckhouse",
+            "at": {
+              "aft": 112,
+              "starboard": 0,
+              "above": 12.1
+            },
+            "size": [10, 10, 2.8],
+            "guess": true
+          },
+          {
+            "id": "bridge-house",
+            "kind": "deckhouse",
+            "at": {
+              "aft": 79,
+              "starboard": 0,
+              "above": 10.5
+            },
+            "size": [13, 11, 4.2],
+            "source": "diveconcepts.com: the bridge is on the sea side; its size and place are a guess"
+          },
+          {
+            "id": "bulkhead",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 52,
+              "starboard": 5.2,
+              "above": 5.2
+            },
+            "size": [1, 7, 8.5],
+            "door": {
+              "width": 3.4,
+              "height": 3.4
+            },
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): collapsed bulkhead with portholes and doorway, 20 to 25 m"
+          },
+          {
+            "id": "aft-bulkhead",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 103,
+              "starboard": 4,
+              "above": 4.6
+            },
+            "size": [1, 11, 9],
+            "door": {
+              "width": 3.2,
+              "height": 3.2
+            },
+            "guess": true
+          },
+          {
+            "id": "lower-boiler",
+            "kind": "boiler",
+            "at": {
+              "aft": 70,
+              "starboard": 3.6,
+              "above": 3.2
+            },
+            "size": [6.5, 4.4, 4.4],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): lower boiler with valves, 15 to 20 m"
+          },
+          {
+            "id": "upper-boiler",
+            "kind": "boiler",
+            "at": {
+              "aft": 70,
+              "starboard": -2.4,
+              "above": 3.2
+            },
+            "size": [6.5, 4.4, 4.4],
+            "source": "research: engine boilers, no depth found; place is a guess"
+          },
+          {
+            "id": "gears",
+            "kind": "gear",
+            "at": {
+              "aft": 77,
+              "starboard": 5.2,
+              "above": 1
+            },
+            "size": [3.4, 3.4, 1],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): helical engine gears, 18 m"
+          },
+          {
+            "id": "pulley-blocks",
+            "kind": "gear",
+            "at": {
+              "aft": 57,
+              "starboard": 4.9,
+              "above": 10.6
+            },
+            "size": [1.8, 1.8, 1],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): pulley blocks, 18 m"
+          },
+          {
+            "id": "ladder-shaft",
+            "kind": "ladder",
+            "at": {
+              "aft": 89,
+              "starboard": 3.4,
+              "above": 1.2
+            },
+            "to": {
+              "aft": 89,
+              "starboard": 3.4,
+              "above": 10
+            },
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): ladder shaft, 16 m"
+          },
+          {
+            "id": "winch",
+            "kind": "winch",
+            "at": {
+              "x": 10.5,
+              "z": 24
+            },
+            "size": [2.8, 3.8, 2],
+            "heading": 20,
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): winch with steel cable, 25 m"
+          },
+          {
+            "id": "hold-reel",
+            "kind": "winch",
+            "at": {
+              "aft": 96,
+              "starboard": -2,
+              "above": 1
+            },
+            "size": [2.4, 3.6, 3],
+            "heading": 0,
+            "guess": true
+          },
+          {
+            "id": "boom-upper",
+            "kind": "boom",
+            "at": {
+              "x": 17,
+              "z": -30,
+              "above": 0.6
+            },
+            "to": {
+              "x": 21,
+              "z": -12,
+              "above": 0.8
+            },
+            "radius": 0.42,
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): booms, 28 m"
+          },
+          {
+            "id": "boom-lower",
+            "kind": "boom",
+            "at": {
+              "x": 19,
+              "z": -27,
+              "above": 0.5
+            },
+            "to": {
+              "x": 18,
+              "z": -9,
+              "above": 0.5
+            },
+            "radius": 0.38,
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): booms, 28 m"
+          },
+          {
+            "id": "anchor",
+            "kind": "anchor",
+            "at": {
+              "x": 17.5,
+              "z": -50
+            },
+            "size": [5, 3.8, 1],
+            "heading": 60,
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): Danforth anchor, 28 m"
+          },
+          {
+            "id": "anchor-chain",
+            "kind": "chain",
+            "at": {
+              "aft": 3,
+              "starboard": 4,
+              "above": 11
+            },
+            "to": {
+              "x": 23,
+              "z": -74
+            },
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): anchor chain on the sand at 30 m"
+          },
+          {
+            "id": "fore-mast",
+            "kind": "boom",
+            "at": {
+              "aft": 32,
+              "starboard": 0,
+              "above": 10.2
+            },
+            "to": {
+              "aft": 30,
+              "starboard": -6,
+              "above": 20
+            },
+            "radius": 0.45,
+            "guess": true
+          },
+          {
+            "id": "main-mast",
+            "kind": "boom",
+            "at": {
+              "aft": 93,
+              "starboard": 1,
+              "above": 10.2
+            },
+            "to": {
+              "aft": 96,
+              "starboard": -4,
+              "above": 21
+            },
+            "radius": 0.45,
+            "guess": true
+          },
+          {
+            "id": "samson-post",
+            "kind": "boom",
+            "at": {
+              "aft": 55,
+              "starboard": -3,
+              "above": 10.2
+            },
+            "to": {
+              "aft": 54,
+              "starboard": -6,
+              "above": 15
+            },
+            "radius": 0.35,
+            "guess": true
+          },
+          {
+            "id": "bow-derrick",
+            "kind": "boom",
+            "at": {
+              "aft": 20,
+              "starboard": -2,
+              "above": 10.5
+            },
+            "to": {
+              "aft": 9,
+              "starboard": -7,
+              "above": 16
+            },
+            "radius": 0.3,
+            "guess": true
+          },
+          {
+            "id": "hold-column-1",
+            "kind": "column",
+            "at": {
+              "aft": 22,
+              "starboard": -2.5,
+              "above": 0.6
+            },
+            "to": {
+              "aft": 22,
+              "starboard": -2.5,
+              "above": 10
+            },
+            "radius": 0.5,
+            "source": "research: hold with vertical columns; its place along the hull is a guess"
+          },
+          {
+            "id": "hold-column-2",
+            "kind": "column",
+            "at": {
+              "aft": 22,
+              "starboard": 3.5,
+              "above": 0.6
+            },
+            "to": {
+              "aft": 22,
+              "starboard": 3.5,
+              "above": 10
+            },
+            "radius": 0.5,
+            "guess": true
+          },
+          {
+            "id": "hold-column-3",
+            "kind": "column",
+            "at": {
+              "aft": 31,
+              "starboard": -2.5,
+              "above": 0.6
+            },
+            "to": {
+              "aft": 31,
+              "starboard": -2.5,
+              "above": 10
+            },
+            "radius": 0.5,
+            "guess": true
+          },
+          {
+            "id": "hold-column-4",
+            "kind": "column",
+            "at": {
+              "aft": 31,
+              "starboard": 3.5,
+              "above": 0.6
+            },
+            "to": {
+              "aft": 31,
+              "starboard": 3.5,
+              "above": 10
+            },
+            "radius": 0.5,
+            "guess": true
+          },
+          {
+            "id": "hatch-frame",
+            "kind": "ladder",
+            "at": {
+              "aft": 24,
+              "starboard": -5.4,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 24,
+              "starboard": 6,
+              "above": 11.2
+            },
+            "source": "photo supplied by the project owner: a slotted frame across the opening"
+          },
+          {
+            "id": "bow-reel",
+            "kind": "winch",
+            "at": {
+              "aft": 30,
+              "starboard": 4.8,
+              "above": 8
+            },
+            "size": [3.4, 5, 4.4],
+            "heading": 0,
+            "source": "photo supplied by the project owner: a drum lying in the opening"
+          },
+          {
+            "id": "bollard-stern",
+            "kind": "bollard",
+            "at": {
+              "aft": 115,
+              "starboard": -5.6,
+              "above": 12.1
+            },
+            "size": [1, 2.6, 1.3],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): bollard, the shallowest part"
+          },
+          {
+            "id": "bollard-bow",
+            "kind": "bollard",
+            "at": {
+              "aft": 8,
+              "starboard": -4.4,
+              "above": 12.7
+            },
+            "size": [1, 2.6, 1.2],
+            "guess": true
+          },
+          {
+            "id": "rail-port-mid",
+            "kind": "railing",
+            "at": {
+              "aft": 47,
+              "starboard": -7.9,
+              "above": 10.4
+            },
+            "to": {
+              "aft": 72,
+              "starboard": -7.9,
+              "above": 10.4
+            },
+            "source": "stingynomads.com: rails and ladders"
+          },
+          {
+            "id": "rail-starboard-mid",
+            "kind": "railing",
+            "at": {
+              "aft": 47,
+              "starboard": 7.9,
+              "above": 10.4
+            },
+            "to": {
+              "aft": 100,
+              "starboard": 7.9,
+              "above": 10.4
+            },
+            "guess": true
+          },
+          {
+            "id": "rail-port-bow",
+            "kind": "railing",
+            "at": {
+              "aft": 16,
+              "starboard": -7.2,
+              "above": 10.4
+            },
+            "to": {
+              "aft": 42,
+              "starboard": -7.9,
+              "above": 10.4
+            },
+            "guess": true
+          },
+          {
+            "id": "rail-port-aft",
+            "kind": "railing",
+            "at": {
+              "aft": 90,
+              "starboard": -7.9,
+              "above": 10.4
+            },
+            "to": {
+              "aft": 106,
+              "starboard": -7.6,
+              "above": 10.4
+            },
+            "guess": true
+          },
+          {
+            "id": "rail-bridge",
+            "kind": "railing",
+            "at": {
+              "aft": 73,
+              "starboard": -5.4,
+              "above": 14.7
+            },
+            "to": {
+              "aft": 85,
+              "starboard": -5.4,
+              "above": 14.7
+            },
+            "guess": true
+          },
+          {
+            "id": "toilets-showers",
+            "kind": "debris",
+            "at": {
+              "x": 23,
+              "z": 8
+            },
+            "size": [9, 9, 2],
+            "source": "zubludiving.com: toilets and showers on the sand at about 30 m"
+          },
+          {
+            "id": "midship-debris",
+            "kind": "debris",
+            "at": {
+              "x": 12,
+              "z": -4
+            },
+            "size": [10, 10, 1],
+            "guess": true
+          },
+          {
+            "id": "bow-stub-fore",
+            "kind": "boom",
+            "at": {
+              "aft": 21,
+              "starboard": -3,
+              "above": 10
+            },
+            "to": {
+              "aft": 18,
+              "starboard": -9,
+              "above": 13
+            },
+            "radius": 0.34,
+            "source": "photo supplied by the project owner (bow): broken masts and booms still sticking out; place and angle are a guess",
+            "guess": true
+          },
+          {
+            "id": "bow-stub-aft",
+            "kind": "boom",
+            "at": {
+              "aft": 34,
+              "starboard": -5,
+              "above": 10
+            },
+            "to": {
+              "aft": 37,
+              "starboard": -10,
+              "above": 13.5
+            },
+            "radius": 0.3,
+            "source": "photo supplied by the project owner (bow): broken masts and booms still sticking out; place and angle are a guess",
+            "guess": true
+          }
+        ],
+        "routes": [
+          {
+            "id": "bow-hold",
+            "name": "Through the bow hold",
+            "points": [
+              {
+                "aft": 26.4,
+                "starboard": 0.5,
+                "above": 15
+              },
+              {
+                "aft": 26.4,
+                "starboard": 0.5,
+                "above": 5.5
+              },
+              {
+                "aft": 39.6,
+                "starboard": 0.5,
+                "above": 5.5
+              },
+              {
+                "aft": 39.6,
+                "starboard": 0.5,
+                "above": 15
+              }
+            ],
+            "guess": true
+          },
+          {
+            "id": "across-break",
+            "name": "Across the break to the middle hold",
+            "points": [
+              {
+                "aft": 39.6,
+                "starboard": 1,
+                "above": 15
+              },
+              {
+                "aft": 39.6,
+                "starboard": 1,
+                "above": 2.8
+              },
+              {
+                "aft": 43,
+                "starboard": 2,
+                "above": 2.8
+              },
+              {
+                "aft": 48,
+                "starboard": 5.2,
+                "above": 5.3
+              },
+              {
+                "aft": 55,
+                "starboard": 5.2,
+                "above": 5.2
+              },
+              {
+                "aft": 57.2,
+                "starboard": 2.3,
+                "above": 5.2
+              },
+              {
+                "aft": 57.2,
+                "starboard": 2.3,
+                "above": 15
+              }
+            ],
+            "guess": true
+          },
+          {
+            "id": "engine-room",
+            "name": "Through the engine room",
+            "points": [
+              {
+                "aft": 66,
+                "starboard": 0,
+                "above": 15
+              },
+              {
+                "aft": 66,
+                "starboard": 0,
+                "above": 8.1
+              },
+              {
+                "aft": 88,
+                "starboard": -1,
+                "above": 8.1
+              },
+              {
+                "aft": 88,
+                "starboard": -1,
+                "above": 15
+              }
+            ],
+            "guess": true
+          },
+          {
+            "id": "stern",
+            "name": "Through the after hold and out of the stern",
+            "points": [
+              {
+                "aft": 96.8,
+                "starboard": 1.5,
+                "above": 15
+              },
+              {
+                "aft": 96.8,
+                "starboard": 1.5,
+                "above": 4.6
+              },
+              {
+                "aft": 100,
+                "starboard": 4,
+                "above": 4.6
+              },
+              {
+                "aft": 107,
+                "starboard": 4,
+                "above": 4.6
+              },
+              {
+                "aft": 110,
+                "starboard": 0,
+                "above": 4.6
+              },
+              {
+                "aft": 110,
+                "starboard": -10.5,
+                "above": 4.6
+              }
+            ],
+            "guess": true
+          }
+        ]
+      }
+    ]
+  },
+  "growth": {
+    "soft-coral": 0.8,
+    "sea-fan": 0.7,
+    "anemone": 0.5,
+    "hard-coral": 0.25,
+    "sun-coral": 0.4,
+    "turf": 1.8,
+    "guess": true
+  },
+  "conditions": {
+    "temperature": {
+      "celsius": [
+        29.1, 28.8, 29.2, 29.7, 29.8, 29.4, 28.6, 28.3, 28.5, 29.3, 29.9, 29.6
+      ],
+      "source": "NOAA Coral Reef Watch, 2021 to 2025, sea surface, grid cell 2 km away (public domain)"
+    },
+    "records": {
+      "counts": [
+        1399, 136, 446, 726, 1008, 868, 1066, 1460, 2862, 1362, 1583, 882
+      ],
+      "source": "iNaturalist observations of all taxa within 0.5 km, retrieved 2026-12-22"
+    },
+    "season": {
+      "notes": [
+        "Rainy season: visibility drops and seas can be rough.",
+        "Rainy season: visibility drops and seas can be rough.",
+        "Rainy season: visibility drops and seas can be rough.",
+        "Seas can still be rough.",
+        "Dry season.",
+        "Dry season.",
+        "Dry season.",
+        "Seas can be rough.",
+        "Seas can be rough.",
+        "Dry season.",
+        "Rainy season starts: visibility drops.",
+        "Rainy season: visibility drops and seas can be rough."
+      ],
+      "source": "alertdiver.eu and stingynomads.com"
+    },
+    "visibility": {
+      "metres": [10, 10, 12, 15, 18, 18, 18, 18, 20, 15, 19, 15],
+      "source": "September to December: Reef Life Survey diver measurements (CC BY 4.0). January to August: guesses",
+      "guess": true
+    }
+  },
+  "landmarks": [
+    {
+      "id": "rudder",
+      "name": "Rudder swim-through",
+      "x": -2.3,
+      "z": 60,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 10
+    },
+    {
+      "id": "stern-portholes",
+      "name": "Portholes in the stern",
+      "x": 2,
+      "z": 49,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 15
+    },
+    {
+      "id": "stern-gun",
+      "name": "Stern gun",
+      "x": 13,
+      "z": 52,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 25
+    },
+    {
+      "id": "winch",
+      "name": "Winch",
+      "x": 10.5,
+      "z": 24,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 25
+    },
+    {
+      "id": "ladder-shaft",
+      "name": "Ladder shaft",
+      "x": -4,
+      "z": 26,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 16
+    },
+    {
+      "id": "lower-boiler",
+      "name": "Lower boiler",
+      "x": -1.5,
+      "z": 7,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 18
+    },
+    {
+      "id": "gears",
+      "name": "Engine gears",
+      "x": -3,
+      "z": 14,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 18
+    },
+    {
+      "id": "hold-entry",
+      "name": "Lower hold entry",
+      "x": 5,
+      "z": -5,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 18
+    },
+    {
+      "id": "bulkhead",
+      "name": "Collapsed bulkhead and doorway",
+      "x": 0,
+      "z": -11,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 22
+    },
+    {
+      "id": "foredeck-gun",
+      "name": "Foredeck gun",
+      "x": 11,
+      "z": -55,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 20
+    },
+    {
+      "id": "boom-upper",
+      "name": "Booms",
+      "x": 19,
+      "z": -21,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 28
+    },
+    {
+      "id": "anchor",
+      "name": "Danforth anchor",
+      "x": 17.5,
+      "z": -50,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 28
+    },
+    {
+      "id": "anchor-chain",
+      "name": "Anchor chain",
+      "x": 23,
+      "z": -72,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 30
+    },
+    {
+      "id": "bollard-stern",
+      "name": "Stern bollard",
+      "x": -1,
+      "z": 52,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "depth": 2
+    }
+  ],
+  "corals": [
+    {
+      "id": "dendronephthya",
+      "kind": "soft-coral",
+      "name": "Carnation Coral",
+      "scientificName": "Dendronephthya sp.",
+      "records": 31,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "annella-mollis",
+      "kind": "sea-fan",
+      "name": "Giant Sea Fan",
+      "scientificName": "Annella mollis",
+      "records": 7,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "radianthus-magnifica",
+      "kind": "anemone",
+      "name": "Magnificent Sea Anemone",
+      "scientificName": "Radianthus magnifica",
+      "records": 40,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "pocillopora-verrucosa",
+      "kind": "hard-coral",
+      "name": "Cauliflower Coral",
+      "scientificName": "Pocillopora verrucosa",
+      "records": 9,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "tubastraea-diaphana",
+      "kind": "sun-coral",
+      "name": "Sun Coral",
+      "scientificName": "Tubastraea diaphana",
+      "records": 3,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    }
+  ],
+  "species": [
+    {
+      "id": "coral-grouper",
+      "records": 67,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "ocellaris-anemonefish",
+      "records": 60,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "emperor-angelfish",
+      "records": 59,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "moorish-idol",
+      "records": 54,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "blackspotted-puffer",
+      "records": 48,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "yellow-boxfish",
+      "records": 20,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "white-eyed-moray",
+      "records": 19,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "skunk-anemonefish",
+      "records": 12,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "bluering-angelfish",
+      "records": 10,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "bigeye-trevally",
+      "records": 8,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "abundance": 0.35,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 2,
+            "swing": 5,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": 13.8,
+          "z": {
+            "middle": 34.5,
+            "swing": 2,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        }
+      }
+    },
+    {
+      "id": "longnose-emperor",
+      "records": 3,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+    },
+    {
+      "id": "regal-demoiselle",
+      "records": 2,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "abundance": 0.2,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 6.5,
+            "swing": 5,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": 17,
+          "z": {
+            "middle": -35,
+            "swing": 3,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      }
+    },
+    {
+      "id": "rainbow-runner",
+      "records": 1,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "abundance": 0.5
+    },
+    {
+      "id": "giant-trevally",
+      "records": 1,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "abundance": 0.25
+    },
+    {
+      "id": "midnight-snapper",
+      "records": 69,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "family": "snapper",
+      "name": "Midnight Snapper",
+      "scientificName": "Macolor macularis"
+    },
+    {
+      "id": "clarks-anemonefish",
+      "records": 53,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "family": "clownfish",
+      "name": "Clark's Anemonefish",
+      "scientificName": "Amphiprion clarkii"
+    },
+    {
+      "id": "blacktip-grouper",
+      "records": 45,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "family": "grouper",
+      "name": "Blacktip Grouper",
+      "scientificName": "Epinephelus fasciatus"
+    },
+    {
+      "id": "golden-damselfish",
+      "records": 44,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "family": "damselfish",
+      "name": "Golden Damselfish",
+      "scientificName": "Amblyglyphidodon aureus"
+    },
+    {
+      "id": "spotfin-lionfish",
+      "records": 43,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "family": "lionfish",
+      "name": "Spotfin Lionfish",
+      "scientificName": "Pteropterus antennatus"
+    },
+    {
+      "id": "threespot-dascyllus",
+      "records": 42,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "family": "damselfish",
+      "name": "Three-spot Dascyllus",
+      "scientificName": "Dascyllus trimaculatus"
+    },
+    {
+      "id": "yellowmargin-moray",
+      "records": 40,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "family": "moray",
+      "name": "Yellowmargin Moray",
+      "scientificName": "Gymnothorax flavimarginatus"
+    },
+    {
+      "id": "great-barracuda",
+      "records": 30,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "family": "barracuda",
+      "name": "Great Barracuda",
+      "scientificName": "Sphyraena barracuda",
+      "abundance": 0.5
+    }
+  ],
+  "start": {
+    "x": 30,
+    "z": 46,
+    "depth": 13,
+    "yaw": -0.8,
+    "pitch": -0.12,
+    "guess": true
+  }
+}

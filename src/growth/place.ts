@@ -5,6 +5,7 @@ import { rr } from "../maths/util";
 import { add, len, norm, sub } from "../maths/vec";
 import { vn } from "../maths/noise";
 import type { Terrain } from "../terrain/mesh";
+import type { Site } from "../config/parse";
 import { VB } from "../render/gpu";
 
 /** One placed piece of growth. Kind k: 0 soft coral, 1 sea fan, 2 anemone, 3 hard coral, 4 sun coral, 5 turf. */
@@ -34,8 +35,17 @@ export interface Placement {
 }
 
 /** A surface point at random on the reef. */
-export function placeGrowth(T: Terrain): Placement {
-  const { floorY } = T.field;
+export function placeGrowth(T: Terrain, mix: Site["growth"] = {}): Placement {
+  const { floorY, layered, ships } = T.field;
+  /** How many of each kind to place, as the site asks. */
+  const amount = [
+    mix["soft-coral"],
+    mix["sea-fan"],
+    mix.anemone,
+    mix["hard-coral"],
+    mix["sun-coral"],
+    mix.turf,
+  ].map((m) => m ?? 1);
   const purple = [
       "#9c4aa0",
       "#8a4a9c",
@@ -60,12 +70,21 @@ export function placeGrowth(T: Terrain): Placement {
             if (len(sub(o.p, p)) < (r + o.r) * 0.62) return false;
     return true;
   };
+  const tones = ["#b08838", "#8c8434", "#d0b068", "#868252"].map(hex);
+  // By position, not by the random stream.
+  const muted = (c: number[], p: number[]) => {
+    const to = tones[Math.abs(Math.floor(p[0] * 7 + p[2] * 3 + p[1] * 5)) % 4];
+    return c.map((x, i) => (x + (to[i] - x) * 0.75) * 0.85);
+  };
   const vtx = () => {
     const i = Math.floor(R() * T.reefN) * 8,
       V = T.V;
+    let n = [V[i + 3], V[i + 4], V[i + 5]];
+    // Where the normal's length names the material, take the length back off.
+    if (layered) n = norm(n);
     return {
       p: [V[i], V[i + 1], V[i + 2]],
-      n: [V[i + 3], V[i + 4], V[i + 5]],
+      n,
       l: [V[i + 6], V[i + 7]],
     };
   };
@@ -79,9 +98,12 @@ export function placeGrowth(T: Terrain): Placement {
     flex: number,
   ) => {
     let c = 0;
+    want = Math.round(want * amount[k]);
     for (let t = 0; t < want * 60 && c < want; t++) {
       const v = vtx();
       if (v.p[1] - floorY(v.p[0], v.p[2]) < 0.7 || !ok(v)) continue;
+      // Ways through a wreck stay open.
+      if (!ships.every((s) => s.mayGrow(v.p))) continue;
       const s = rr(size[0], size[1]),
         r = s * (k == 0 ? 0.27 : k == 5 ? 0.2 : 0.5);
       if (!clear(v.p, r)) continue;
@@ -92,7 +114,8 @@ export function placeGrowth(T: Terrain): Placement {
         s,
         u: norm(up(v.n)),
         y: R() * 6.28,
-        c: col(v.p),
+        // Growth on a wreck is muted toward the olive and tan of the crust it sits in.
+        c: ships.length ? muted(col(v.p), v.p) : col(v.p),
         l: v.l,
         f: flex,
       };

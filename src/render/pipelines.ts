@@ -6,7 +6,7 @@ import { FISH, CULL } from "../shaders/fish";
 import { POST } from "../shaders/post";
 import { SKY } from "../shaders/sky";
 import { SNOW } from "../shaders/snow";
-import { TERR } from "../shaders/terrain";
+import { TERR, TERR_LAYERED } from "../shaders/terrain";
 import { DF, HF, mod } from "./gpu";
 
 /** Vertex attributes: [shader location, number of float32 components]. */
@@ -75,8 +75,12 @@ export interface Pipelines {
 }
 
 /** Terrain, coral, fish, sky, snow and post, in the prototype's order. */
-export function scenePipelines(dev: GPUDevice, fmt: GPUTextureFormat) {
-  const pT = pipe(dev, TERR, "terrain", [
+export function scenePipelines(
+  dev: GPUDevice,
+  fmt: GPUTextureFormat,
+  layered: boolean,
+) {
+  const pT = pipe(dev, layered ? TERR_LAYERED : TERR, "terrain", [
     { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
   ]);
   const pC = pipe(dev, CORAL, "coral", [

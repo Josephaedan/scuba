@@ -1,12 +1,12 @@
 // Shared WGSL: uniforms, water, fog and lighting.
-import { CELL, O } from "../terrain/field";
+import { CELL, ROCK_BLOCK } from "../terrain/field";
 
 /* ============================ shaders ============================ */
 export const COMMON = /*wgsl*/ `
 struct G{vp:mat4x4f,rt:vec4f,up:vec4f,cam:vec4f,fwd:vec4f,misc:vec4f,sun:vec4f,lamp:vec4f,ldir:vec4f,mouth:vec4f,vel:vec4f};
 @group(0)@binding(0) var<uniform> g:G; // cam.w time, fwd.w visibility, misc: torch, exposure, w, h; ldir.w: 1 = muted look
 @group(0)@binding(8) var sdf:texture_3d<f32>;@group(0)@binding(9) var sm:sampler;
-fn rockAt(p:vec3f)->f32{return textureSampleLevel(sdf,sm,(p-vec3f(${O}))/(vec3f(textureDimensions(sdf))*${CELL * 2}),0.).r;}
+fn rockAt(p:vec3f)->f32{return textureSampleLevel(sdf,sm,(p-vec3f(${ROCK_BLOCK.origin}))/(vec3f(textureDimensions(sdf))*${CELL * 2}),0.).r;}
 // soft shadow from the torch, marched through the reef's distance field
 fn lampShadow(p:vec3f,n:i32,bias:f32)->f32{let v=g.lamp.xyz-p;let L=length(v);let d=v/L;var s=1.;var t=bias;for(var i=0;i<n;i++){if(t>L-.5){break;}let h=rockAt(p+d*t);s=min(s,.5+5.*h/t);if(s<=0.){return 0.;}t+=max(h,L/f32(n)*.5);}return smoothstep(0.,1.,s);}
 fn cone(d:vec3f)->f32{return smoothstep(.86,.985,dot(d,g.ldir.xyz));}
