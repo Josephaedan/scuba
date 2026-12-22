@@ -24,6 +24,7 @@ import {
   scenePipelines,
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
+import { createSurfaces } from "../materials/surfaces";
 import { bindControls, type Camera } from "../input/controls";
 import { bindPanel, fail, notices, showSite, type Settings } from "../ui/hud";
 import { createFrame } from "./frame";
@@ -76,7 +77,12 @@ export async function run(bundle: DiveBundle): Promise<void> {
 
   // Pipelines.
   const lit = T.field.wgsl("sample");
-  const sp = scenePipelines(dev, fmt, lit);
+  const surfaces = createSurfaces(
+    dev,
+    site.surfaces,
+    q.get("surfaces") === "plating",
+  );
+  const sp = scenePipelines(dev, fmt, lit, surfaces.shader);
   const pB = boidsPipeline(dev, T.field.wgsl("load"));
   const sdf = T.field.createTexture(dev),
     smpl = dev.createSampler({ magFilter: "linear", minFilter: "linear" });
@@ -116,7 +122,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
         { binding: 9, resource: smpl },
       ],
     });
-  const bT = lg(sp.pT, B(gu)),
+  const bT = lg(sp.pT, B(gu), ...surfaces.bindings),
     bC = lg(sp.pC, B(gu)),
     bD = lg(pD, B(gu), B(dbn)),
     bX = buddies.map((b) => lg(pD, B(gu), B(b.b))),
@@ -259,6 +265,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
 
   // Hooks for the tests and for debugging.
   window.__site = site;
+  window.__surfaces = surfaces;
   window.__zoo = zoo.fish;
   window.__show = pop.show;
   window.__s = me;

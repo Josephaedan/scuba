@@ -9,6 +9,7 @@ import type { Fish } from "../fish/base";
 import type { School } from "../fish/types";
 import type { DiveBundle } from "../species/bundle";
 import type { Site } from "../config/parse";
+import type { Surfaces } from "../materials/surfaces";
 
 /** What window.__dive() returns: depth below the surface (m), position, species seen so far, frame rate, clock and torch. */
 export interface DiveReadout {
@@ -31,6 +32,7 @@ declare global {
     __zoom?: number;
     /** The loaded site, with its generated defaults. */
     __site: Site;
+    __surfaces: Surfaces;
     __cam: Camera;
     __s: SwimState;
     __ob: number[];

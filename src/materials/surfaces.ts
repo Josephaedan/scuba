@@ -1,0 +1,172 @@
+// The surface materials of one dive: painted once at load into two texture arrays with mipmaps, and the
+// terrain shader that uses them. Nothing is uploaded and no random numbers are drawn.
+import type { z } from "zod";
+import { MIPS } from "../fish/painter";
+import { mod } from "../render/gpu";
+import { arr } from "../render/bindings";
+import {
+  DERIVE_SURFACES,
+  LAYERS,
+  PAINT_SURFACES,
+  SIZE,
+  TILES,
+} from "../shaders/materials";
+import { terrainShader } from "../shaders/terrain";
+import { chosen } from "./presets";
+import type { Surfaces as Choice } from "./schema";
+
+export interface Surfaces {
+  /** Square roots of linear colour, with height in alpha. One layer per material. */
+  colour: GPUTexture;
+  /** Slope, occlusion and cover. */
+  detail: GPUTexture;
+  /** The terrain shader for this site, without the terrain query. */
+  shader: string;
+  /** Bindings 1 to 3 of the terrain bind group. */
+  bindings: GPUBindingResource[];
+  /** Texture memory held until `destroy`, in bytes. */
+  bytes: number;
+  destroy(): void;
+}
+
+/** Layers whose shapes stand on whatever is under them. */
+const SCATTERED = new Set(["barnacles", "oysters"]);
+
+/**
+ * Paints the materials. `choice` is the site's `surfaces`. `plating` draws the ground as ship plating, to
+ * look at that material on a site with no wreck.
+ */
+export function createSurfaces(
+  dev: GPUDevice,
+  choice?: z.infer<typeof Choice>,
+  plating = false,
+): Surfaces {
+  const mips = Math.floor(Math.log2(SIZE)) + 1,
+    make = () =>
+      dev.createTexture({
+        label: "surfaces",
+        size: [SIZE, SIZE, LAYERS.length],
+        mipLevelCount: mips,
+        format: "rgba8unorm",
+        // TEXTURE_BINDING, STORAGE_BINDING and COPY_SRC, so that tests can read them back.
+        usage: 4 | 8 | 1,
+      }),
+    colour = make(),
+    detail = make(),
+    // Height and colour before the slopes are worked out. Only needed while painting.
+    wet = dev.createTexture({
+      size: [SIZE, SIZE],
+      format: "rgba16float",
+      usage: 4 | 8,
+    });
+  const pipeline = (code: string, label: string) =>
+    dev.createComputePipeline({
+      layout: "auto",
+      compute: { module: mod(dev, code, label), entryPoint: "main" },
+    });
+  const paint = pipeline(PAINT_SURFACES, "surfaces-paint"),
+    derive = pipeline(DERIVE_SURFACES, "surfaces-derive"),
+    mip = pipeline(MIPS, "surfaces-mips");
+  const view = (t: GPUTexture, layer: number, level: number) =>
+    t.createView({
+      dimension: "2d",
+      baseArrayLayer: layer,
+      arrayLayerCount: 1,
+      baseMipLevel: level,
+      mipLevelCount: 1,
+    });
+  const group = (p: GPUComputePipeline, entries: [number, object][]) =>
+    dev.createBindGroup({
+      layout: p.getBindGroupLayout(0),
+      entries: entries.map(([binding, resource]) => ({
+        binding,
+        resource: resource as GPUBindingResource,
+      })),
+    });
+  const spent: GPUBuffer[] = [];
+  /** A uniform filled as it is made, so that nothing goes through the queue. */
+  const uniform = (words: number[], slope = 0) => {
+    const b = dev.createBuffer({
+      size: 16,
+      usage: GPUBufferUsage.UNIFORM,
+      mappedAtCreation: true,
+    });
+    const range = b.getMappedRange();
+    new Uint32Array(range).set(words);
+    if (slope) new Float32Array(range)[2] = slope;
+    b.unmap();
+    spent.push(b);
+    return { buffer: b };
+  };
+  const groups = Math.ceil(SIZE / 8);
+  LAYERS.forEach((name, layer) => {
+    // One submission per material, so that a slow GPU is never held for long.
+    const en = dev.createCommandEncoder(),
+      c = en.beginComputePass();
+    c.setPipeline(paint);
+    c.setBindGroup(
+      0,
+      group(paint, [
+        [0, uniform([layer])],
+        [1, wet.createView()],
+      ]),
+    );
+    c.dispatchWorkgroups(groups, groups);
+    c.setPipeline(derive);
+    c.setBindGroup(
+      0,
+      group(derive, [
+        [
+          0,
+          uniform(
+            [layer, SCATTERED.has(name) ? 1 : 0],
+            TILES[name].relief / TILES[name].size,
+          ),
+        ],
+        [1, wet.createView()],
+        [2, view(colour, layer, 0)],
+        [3, view(detail, layer, 0)],
+      ]),
+    );
+    c.dispatchWorkgroups(groups, groups);
+    c.setPipeline(mip);
+    for (const t of [colour, detail])
+      for (let level = 1; level < mips; level++) {
+        c.setBindGroup(
+          0,
+          group(mip, [
+            [0, view(t, layer, level - 1)],
+            [1, view(t, layer, level)],
+          ]),
+        );
+        const n = Math.ceil((SIZE >> level) / 8);
+        c.dispatchWorkgroups(n, n);
+      }
+    c.end();
+    dev.queue.submit([en.finish()]);
+  });
+  wet.destroy();
+  for (const b of spent) b.destroy();
+
+  const sampler = dev.createSampler({
+    addressModeU: "repeat",
+    addressModeV: "repeat",
+    magFilter: "linear",
+    minFilter: "linear",
+    mipmapFilter: "linear",
+    maxAnisotropy: 4,
+  });
+  let texels = 0;
+  for (let level = 0; level < mips; level++) texels += (SIZE >> level) ** 2;
+  return {
+    colour,
+    detail,
+    shader: terrainShader(chosen(choice), plating),
+    bindings: [arr(colour), arr(detail), sampler],
+    bytes: texels * 4 * LAYERS.length * 2,
+    destroy() {
+      colour.destroy();
+      detail.destroy();
+    },
+  };
+}

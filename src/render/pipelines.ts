@@ -6,7 +6,6 @@ import { FISH, CULL } from "../shaders/fish";
 import { POST } from "../shaders/post";
 import { SKY } from "../shaders/sky";
 import { SNOW } from "../shaders/snow";
-import { TERR } from "../shaders/terrain";
 import { DF, HF, mod } from "./gpu";
 
 /** Vertex attributes: [shader location, number of float32 components]. */
@@ -79,8 +78,9 @@ export function scenePipelines(
   dev: GPUDevice,
   fmt: GPUTextureFormat,
   query: string,
+  terrain: string,
 ) {
-  const pT = pipe(dev, TERR + query, "terrain", [
+  const pT = pipe(dev, terrain + query, "terrain", [
     { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
   ]);
   const pC = pipe(dev, CORAL + query, "coral", [
