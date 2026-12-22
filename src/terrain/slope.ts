@@ -16,7 +16,16 @@ export interface SlopePiece {
    */
   shore?: number;
   steepenAt?: number;
+  /** Sand heaped along a line: the depth of its flat top at each end, and how wide that is. */
+  banks?: {
+    from: { x: number; z: number; depth: number };
+    to: { x: number; z: number; depth: number };
+    width: number;
+  }[];
 }
+
+/** How steeply a bank's sides fall, m per m. */
+const BANK = 0.7;
 
 /** Shallowest the floor gets, m: a shelf stands in for the beach, so a diver is never pushed out of the water. */
 export const SHELF = 1.5;
@@ -56,17 +65,53 @@ export function createSlope(piece: SlopePiece, deepest: number): Slope {
   };
   const down = (x: number, z: number) =>
     (x - piece.x) * dx + (z - piece.z) * dz;
+  const banks = (piece.banks ?? []).map(({ from, to, width }) => {
+    const length = Math.hypot(to.x - from.x, to.z - from.z) || 1;
+    return {
+      from,
+      rise: to.depth - from.depth,
+      ux: (to.x - from.x) / length,
+      uz: (to.z - from.z) / length,
+      length,
+      half: width / 2,
+    };
+  });
+  /** Depth (positive) of the floor, with any sand heaped on it. */
+  const floor = (x: number, z: number) =>
+    banks.reduce(
+      (d, b) => {
+        const px = x - b.from.x,
+          pz = z - b.from.z,
+          t = Math.min(Math.max((px * b.ux + pz * b.uz) / b.length, 0), 1),
+          out = Math.hypot(px - b.ux * b.length * t, pz - b.uz * b.length * t);
+        return Math.min(
+          d,
+          b.from.depth + b.rise * t + BANK * Math.max(0, out - b.half),
+        );
+      },
+      profile(down(x, z))[0],
+    );
   // The same profile for the GPU.
   const f = (n: number) => `(${n.toExponential()})`,
     u = `((x-${f(piece.x)})*${f(dx)}+(z-${f(piece.z)})*${f(dz)})`;
   return {
-    height: (x, z) => -profile(down(x, z))[0],
-    safe: Math.cos(Math.atan(Math.max(fall, beach))),
-    wgsl: `-clamp(select(${f(atKnee)}+(${u}+${f(knee)})*${f(beach)},${f(piece.depth)}+${u}*${f(fall)},${u}>=${f(-knee)}),${f(SHELF)},${f(deepest)})`,
+    height: (x, z) => -floor(x, z),
+    safe: Math.cos(Math.atan(Math.max(fall, beach, banks.length ? BANK : 0))),
+    wgsl: banks.reduce(
+      (under, b) => {
+        const px = `(x-${f(b.from.x)})`,
+          pz = `(z-${f(b.from.z)})`,
+          t = `clamp((${px}*${f(b.ux)}+${pz}*${f(b.uz)})/${f(b.length)},0.,1.)`,
+          out = `length(vec2f(${px}-${f(b.ux * b.length)}*${t},${pz}-${f(b.uz * b.length)}*${t}))`;
+        return `max(${under},-(${f(b.from.depth)}+${f(b.rise)}*${t}+${f(BANK)}*max(0.,${out}-${f(b.half)})))`;
+      },
+      `-clamp(select(${f(atKnee)}+(${u}+${f(knee)})*${f(beach)},${f(piece.depth)}+${u}*${f(fall)},${u}>=${f(-knee)}),${f(SHELF)},${f(deepest)})`,
+    ),
     normal: (x, z) => {
-      const f = profile(down(x, z))[1],
-        l = Math.hypot(f, 1);
-      return [(f * dx) / l, 1 / l, (f * dz) / l];
+      const slopeX = (floor(x + 0.2, z) - floor(x - 0.2, z)) / 0.4,
+        slopeZ = (floor(x, z + 0.2) - floor(x, z - 0.2)) / 0.4,
+        l = Math.hypot(slopeX, slopeZ, 1);
+      return [slopeX / l, 1 / l, slopeZ / l];
     },
   };
 }

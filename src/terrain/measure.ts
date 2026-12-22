@@ -299,8 +299,8 @@ export function measure(T: Terrain): Measurements {
     return { angle: Math.atan(Math.hypot(gx, gz)) * DEG, gx, gz };
   };
   // Seaward is the side that falls away; try both and see which.
-  const one = fit(12, 26),
-    two = fit(-26, -12);
+  const one = fit(18, 30),
+    two = fit(-30, -18);
   const starboardIsDeeper = one.gx * right[0] + one.gz * right[1] > 0;
   const seaward = starboardIsDeeper ? one : two,
     shoreward = starboardIsDeeper ? two : one;

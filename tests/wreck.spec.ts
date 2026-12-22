@@ -60,23 +60,26 @@ test("the built wreck has the researched size, lie and depths", () => {
     expect(m.parts[part], `${part} was built`).toBeDefined();
     return m.parts[part].median;
   };
+  // Looser than the 4 m it was held to: each torn end at the break reaches about 2 m past it, and both pieces
+  // count that. It conflicts with Navsource and Wikipedia (125.4 m).
   near(m.hullLength, 125.4, 5, "length");
-  near(m.beam, 16.8, 1.5, "beam"); // part of the lower side is under the sand
+  near(m.beam, 16.8, 1, "beam");
   near(m.heading, 323, 6, "heading of the bow");
-  near(m.lean, 110, 4, "lean"); // on its side on a 20 degree slope
+  near(m.lean, 90, 4, "lean");
   expect(m.leanTo).toBe("starboard");
   near(m.slopeSeaward, 20, 2, "slope");
-  near(m.slopeBearing, 67, 7, "way the slope falls");
+  near(m.slopeBearing, 67, 4, "way the slope falls");
   expect(m.shore, "metres from the beach").toBeGreaterThan(30);
   expect(m.shore, "metres from the beach").toBeLessThan(50);
   expect(m.shallowest).toBeGreaterThan(2);
   expect(m.shallowest).toBeLessThan(6);
   near(m.deepest, 30, 2.5, "deepest point");
-  // The bow lies higher than the stern, so the stern's parts are deeper than the dive map has them. The
-  // accuracy sheet lists that; here they only have to stay below the foredeck.
-  expect(depthOf("rudder")).toBeGreaterThan(depthOf("foredeck-gun") - 3);
-  near(depthOf("stern-gun"), 25, 3, "stern gun");
-  near(depthOf("foredeck-gun"), 20, 2.5, "foredeck gun");
+  // Looser than 2 m: conflicts with the Tulamben dive map (10 m). The rudder is on the centreline, half way
+  // up a ship lying on its side, and the owner says the bow lies higher than the stern.
+  near(depthOf("rudder"), 10, 6, "rudder swim-through");
+  near(depthOf("stern-porthole-111"), 15, 2, "portholes");
+  near(depthOf("stern-gun"), 25, 2, "stern gun");
+  near(depthOf("foredeck-gun"), 20, 2, "foredeck gun");
   near(depthOf("winch"), 25, 2, "winch");
   near(depthOf("ladder-shaft"), 16, 2, "ladder shaft");
   near(depthOf("lower-boiler"), 17.5, 2.5, "lower boiler");
@@ -165,7 +168,7 @@ test("the plates stop the diver at the deck, keel, side and both ends", async ({
   const walls: [string, V, V][] = [
     ["deck amidships", at(81, 7, 15), at(81, 7, 7)],
     ["keel amidships", at(62, 2, -5), at(62, 2, 4)],
-    ["keel of the bow section", at(14, 2, -5), at(14, 2, 4)],
+    ["keel of the bow section", at(14, -3, -5), at(14, -3, 4)],
     ["stern end", at(130, -3, 8), at(113, -3, 8)],
     ["stem", at(-6, 0, 6), at(8, 0, 6)],
   ];
@@ -404,14 +407,14 @@ test("torchlight does not get through the plating", async ({ page }) => {
     blocked.push(
       [`deck, lamp ${far} m off`, at(81, 7, 8), at(81, 7, 11.5 + far)],
       [`keel amidships, lamp ${far} m off`, at(62, 2, 2.5), at(62, 2, -far)],
-      [`bow keel, lamp ${far} m off`, at(14, 2, 2.5), at(14, 2, -far)],
+      [`bow keel, lamp ${far} m off`, at(14, -3, 2.5), at(14, -3, -far)],
       [`port side, lamp ${far} m off`, at(69, -6, 6), at(69, -9.5 - far, 6)],
       [`deck at a slant, ${far} m`, at(79, 7, 8), at(79 + far, 7, 11.5 + far)],
     );
   }
   // Down a hatch there is nothing in the way.
   const open: [string, V, V][] = [
-    ["through the bow hatch", at(11, 0, 4), at(11, 0, 15)],
+    ["through the bow hatch", at(11, -1.6, 4), at(11, -1.6, 15)],
     ["through the after hatch", at(96.8, 1.5, 5), at(96.8, 1.5, 15)],
   ];
   await openDive(page, url);
@@ -545,6 +548,20 @@ test("invalid wreck data is refused, naming the field", async ({ page }) => {
   await page.goto(url);
   await expect(page.locator("#msg")).toContainText(
     "Could not start: Invalid site configuration. terrain.pieces[1].bottom",
+  );
+});
+
+test("a start inside a rail or a boom is refused", () => {
+  const site: Site = parseSite(siteJson()),
+    field = createField(site);
+  // The middle of a thin part that stands in open water, so that nothing else would refuse the start.
+  const [x, y, z] = field.ships[0].stops
+    .map((t) => t.a.map((v, i) => (v + t.b[i]) / 2))
+    .find((p) => field.distance(p) > 1)!;
+  const raw = siteJson() as ReturnType<typeof siteJson> & { start: object };
+  raw.start = { ...raw.start, x, z, depth: -y };
+  expect(() => buildTerrain(parseSite(raw))).toThrow(
+    "start: is inside a rail or a boom of the wreck",
   );
 });
 

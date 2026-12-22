@@ -326,6 +326,68 @@
                     "type": "number",
                     "minimum": 0
                   },
+                  "banks": {
+                    "description": "Sand heaped along a line, as against the underside of a wreck: the depth of its flat top at each end, and how wide that is, m.",
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "z": {
+                              "type": "number"
+                            },
+                            "depth": {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "z",
+                            "depth"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "to": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "z": {
+                              "type": "number"
+                            },
+                            "depth": {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "z",
+                            "depth"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "width": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to",
+                        "width"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
                   "source": {
                     "type": "string",
                     "minLength": 1
@@ -469,6 +531,12 @@
                           "description": "How far it moved to starboard of the old heading, m.",
                           "type": "number"
                         },
+                        "lean": {
+                          "description": "Degrees from upright of the hull forward of this break, if not the ship's.",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 140
+                        },
                         "crust": {
                           "description": "How far lumps of growth stand out from the forward half, m. Its outline breaks up with them.",
                           "type": "number",
@@ -541,6 +609,10 @@
                           "minItems": 3,
                           "maxItems": 3,
                           "description": "Along the ship, across it and up from the keel, m."
+                        },
+                        "rim": {
+                          "description": "A hatch in the deck: clean edges, inside a raised rim that is broken in places.",
+                          "type": "boolean"
                         },
                         "source": {
                           "type": "string",

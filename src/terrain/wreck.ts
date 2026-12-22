@@ -162,10 +162,10 @@ export function createWreck(
     H = w.hullDepth,
     T = w.plate ?? 1,
     collapse = w.collapse ?? 0;
-  // The counter stern stops short of the full length: the rudder and its frame fill the rest.
-  const LH = L - 5.5,
+  // The counter overhangs the rudder, and ends just short of the full length.
+  const LH = L - 1,
     BOW = 0.22 * L,
-    STERN = 0.12 * L;
+    STERN = 0.14 * L;
 
   /* ---------- where the hull is ---------- */
   const lean = w.lean * RAD,
@@ -198,7 +198,20 @@ export function createWreck(
       // The hull forward of a break may be in a different state from the rest.
       const state = breaks[i + 1]?.collapse ?? collapse;
       const crust = breaks[i + 1]?.crust ?? 0;
-      sections.push({ a0, a1, c, f: ff, u: uu, r: rr, collapse: state, crust });
+      // One part may have rolled further than the rest, about its own length.
+      const roll = ((breaks[i + 1]?.lean ?? w.lean) - w.lean) * RAD,
+        cos = Math.cos(roll),
+        sin = Math.sin(roll);
+      sections.push({
+        a0,
+        a1,
+        c,
+        f: ff,
+        u: add(scale(uu, cos), rr, sin),
+        r: add(scale(rr, cos), uu, -sin),
+        collapse: state,
+        crust,
+      });
       if (i < 0) break;
       const b = breaks[i],
         swing = b.swing ?? 0,
@@ -251,11 +264,11 @@ export function createWreck(
       // Comes to a point at the stem, full a little way aft.
       const t = Math.max(a, 0) / BOW;
       k = 1 - (1 - t) ** 2;
-    } else if (a > LH - STERN) k = 1 - 0.35 * ((a - LH + STERN) / STERN) ** 2;
+    } else if (a > LH - STERN) k = 1 - 0.5 * ((a - LH + STERN) / STERN) ** 3;
     return Math.max(0.5, (B / 2) * k);
   };
-  const keel = (a: number) =>
-    a > LH - 14 ? 0.55 * H * (Math.min(a - LH + 14, 14) / 14) ** 2 : 0;
+  // The keel sweeps up under the stern, leaving room below for the rudder.
+  const keel = (a: number) => 0.72 * H * ss(LH - 13, LH - 5, a);
   // A raised forecastle and poop.
   const deck = (a: number) =>
     H +
@@ -266,9 +279,14 @@ export function createWreck(
   /** Distance outside the hull's outline, never too large where it tapers. */
   function outline(a: number, s: number, h: number): number {
     const stem = rake(h),
-      half = halfBeam(a - stem),
       low = keel(a),
       high = deck(a),
+      // Aft, the sides draw in towards the keel.
+      pinch =
+        0.65 *
+        clamp((a - LH + 18) / 12, 0, 1) *
+        (1 - clamp((h - low) / (high - low), 0, 1)) ** 2,
+      half = halfBeam(a - stem) * (1 - pinch),
       mid = (low + high) / 2,
       tall = (high - low) / 2,
       bilge = h < mid ? Math.min(2.4, half * 0.8, tall * 0.8) : 0.2;
@@ -278,7 +296,7 @@ export function createWreck(
       Math.hypot(Math.max(qs, 0), Math.max(qh, 0)) +
       Math.min(Math.max(qs, qh), 0) -
       bilge;
-    const tapers = a < BOW + 2 || a > LH - 16;
+    const tapers = a < BOW + 2 || a > LH - 20;
     // The stem's curve is steep, so its distance is taken short.
     return Math.max(across * (tapers ? 0.72 : 1), (stem - a) * 0.45, a - LH);
   }
@@ -314,10 +332,14 @@ export function createWreck(
         continue;
       const q = box(da, ds, dh, along / 2, across / 2, tall / 2);
       if (-q > d - 0.4)
-        d = Math.max(d, -(q + 0.55 * vn(a * 0.9, s * 0.9, h * 0.9)));
+        d = Math.max(
+          d,
+          -(q + (hole.rim ? 0 : 0.55 * vn(a * 0.9, s * 0.9, h * 0.9))),
+        );
     }
     return d;
   }
+  const hatches = holes.filter((hole) => hole.rim);
   /** Where the deck and the upper (port) side have rusted through and fallen in. */
   const fallen = (collapse: number, a: number, s: number, h: number) =>
     (0.72 - 0.8 * collapse - vn(a * 0.14 + 3.1, s * 0.17, h * 0.17 + 7.3)) * 2;
@@ -366,6 +388,20 @@ export function createWreck(
               (Math.max(0, vn(x * 1.15, y * 1.15, z * 1.15) + 0.15) +
                 0.45 * vn(x * 2.6 + 5, y * 2.6, z * 2.6))) *
           0.9;
+      // Coamings: added after the crust, so that their lines stay straight.
+      for (const hole of hatches) {
+        const da = Math.abs(a - hole.at.aft) - hole.size[0] / 2,
+          ds = Math.abs(s - hole.at.starboard) - hole.size[1] / 2,
+          out = Math.max(da, ds);
+        if (out > 3) continue;
+        const rim = Math.max(
+          out - 0.8,
+          -out,
+          h - deck(a) - 1.1,
+          deck(a) - 0.5 - h,
+        );
+        if (rim < d && vn(a * 0.45, s * 0.45, 4.2) < 0.72) d = rim;
+      }
       // Beams and torn edges are broken back where a diver goes through.
       if (d < PASSAGE) d = Math.max(d, PASSAGE - toRoute(x, y, z));
       return d;
@@ -407,6 +443,12 @@ export function createWreck(
   const openings: Opening[] = [];
   /** Spheres where nothing grows, so that the ways through stay open. */
   const clearings: { c: Vec3; r: number }[] = [];
+
+  for (const { at, size } of hatches)
+    clearings.push({
+      c: onShip(at.aft, at.starboard, deck(at.aft)),
+      r: Math.max(size[0], size[1]) / 2 + 1.6,
+    });
 
   /** A part given in its own frame: `reach` bounds it, sdf takes (along, up, across). */
   function local(
@@ -497,110 +539,189 @@ export function createWreck(
 
   /** A house on deck: a hollow box, partly fallen in. `at` is the middle of its floor. */
   function deckhouse(p: Part, fr: Frame) {
+    if ((p.decks ?? 1) > 1) return bridge(p, fr);
     const [along, across, tall] = p.size ?? [10, 10, 3];
-    const at = "aft" in p.at ? p.at : undefined,
-      decks = p.decks ?? 1;
-    // Stacked decks, each smaller than the one below it.
-    const STOREY = 4.5;
-    const levels = [...Array(decks).keys()].map((k) => ({
-      long: along * (1 - 0.24 * k),
-      wide: across * (1 - 0.28 * k),
-      from: k ? tall + (k - 1) * STOREY - 0.95 * k : 0,
-      to: tall + k * STOREY - 0.95 * k,
-    }));
-    const height = levels[decks - 1].to;
+    const at = "aft" in p.at ? p.at : undefined;
+    local(p.id, fr, Math.hypot(along, across, tall * 2) / 2 + 2, (l, up, v) => {
+      const o = box(l, up - tall / 2, v, along / 2, tall / 2, across / 2);
+      let d = Math.max(o, -(o + 0.95));
+      if (d > 2) return d;
+      // Windows along both long sides.
+      const gap = (((l + along / 2) % 3) + 3) % 3;
+      d = Math.max(
+        d,
+        -box(
+          gap - 1.5,
+          up - tall / 2,
+          Math.abs(v) - across / 2,
+          0.6,
+          0.85,
+          1.4,
+        ),
+      );
+      if (collapse > 0)
+        d = Math.max(
+          d,
+          -Math.max(
+            tall - 1.6 - up,
+            fallen(collapse, (at?.aft ?? 0) + l * 1.9 + 20, v * 1.9, up),
+          ),
+        );
+      // The ship's holes go through its houses too.
+      if (at) d = cut(d, at.aft - l, at.starboard + v, at.above + up);
+      return d;
+    });
+  }
+
+  /**
+   * A bridge: stacked storeys under thin decks that overhang them, with rows of windows, doorways through the
+   * lowest, one upper corner gone and a bent rail along each forward edge.
+   */
+  function bridge(p: Part, fr: Frame) {
+    const [along, across, tall] = p.size ?? [15, 13, 4.5];
+    const at = "aft" in p.at ? p.at : undefined;
+    const storeys: {
+      long: number;
+      wide: number;
+      base: number;
+      high: number;
+    }[] = [];
+    for (let k = 0, base = 0; k < p.decks!; k++) {
+      const high = k ? 3.3 : tall;
+      storeys.push({
+        long: along * (1 - 0.23 * k),
+        wide: across * (1 - 0.23 * k),
+        base,
+        high,
+      });
+      base += high;
+    }
+    const top = storeys[storeys.length - 1],
+      height = top.base + top.high;
+    /** How far into a row of openings, one every 2.6 m, from the middle of the nearest. */
+    const row = (x: number) => (((x % 2.6) + 2.6) % 2.6) - 1.3;
     local(
       p.id,
       fr,
-      Math.hypot(along, across, height * 2) / 2 + 2,
+      Math.hypot(along, across, height * 2) / 2 + 3,
       (l, up, v) => {
         let d = 1e3;
-        for (const [k, { long, wide, from, to }] of levels.entries()) {
-          const mid = (from + to) / 2,
-            half = (to - from) / 2,
-            o = box(l, up - mid, v, long / 2, half, wide / 2);
-          let shell = Math.max(o, -(o + 0.95));
-          if (shell < 2) {
-            // Windows along both long sides.
-            const gap = (((l + long / 2) % 3) + 3) % 3;
-            shell = Math.max(
-              shell,
-              -box(gap - 1.5, up - mid, Math.abs(v) - wide / 2, 0.6, 0.85, 1.4),
-            );
-            // A stack is a bridge: a doorway through both ends of every deck, the lowest wide enough to swim.
-            if (decks > 1)
-              shell = Math.max(
-                shell,
-                -box(
-                  Math.abs(l) - long / 2,
-                  up - mid,
-                  v,
-                  4.5,
-                  k ? 1 : half - 0.95,
-                  k ? 1.1 : 2.4,
-                ),
+        for (const [k, { long, wide, base, high }] of storeys.entries()) {
+          const mid = base + high / 2;
+          // The deck over it, wider than its walls.
+          d = Math.min(
+            d,
+            box(l, up - base - high, v, long / 2 + 1.1, 0.4, wide / 2 + 1.1),
+          );
+          // The lowest storey's walls run a little way down, so that its own bottom is never the floor inside.
+          const sunk = k ? 0 : 1.5;
+          const o = box(
+            l,
+            up - mid + sunk,
+            v,
+            long / 2,
+            high / 2 + sunk,
+            wide / 2,
+          );
+          let wall = Math.max(o, -(o + 0.8));
+          if (!k) wall = Math.max(wall, -0.4 - up);
+          if (wall < 2) {
+            const sill = up - base - (k ? 1.7 : 2.6);
+            // Windows along the sides, and across the front and back.
+            if (Math.abs(l) < long / 2 - 1)
+              wall = Math.max(
+                wall,
+                -box(row(l), sill, Math.abs(v) - wide / 2, 0.7, 0.75, 1.3),
               );
+            if (Math.abs(v) < wide / 2 - 1 && (k || Math.abs(v) > 3))
+              wall = Math.max(
+                wall,
+                -box(Math.abs(l) - long / 2, sill, row(v), 1.3, 0.75, 0.7),
+              );
+            // Two doorways: one right through the lowest storey, one beside it in the front.
+            if (!k) {
+              wall = Math.max(
+                wall,
+                -box(Math.abs(l) - long / 2, up - 2, v, 4.5, 2.3, 2.3),
+                -box(l - long / 2, up - 1.6, v - wide / 2 + 2.4, 1.5, 1.7, 1),
+              );
+            }
           }
-          d = Math.min(d, shell);
+          d = Math.min(d, wall);
         }
         if (d > 2) return d;
-        if (collapse > 0)
-          d = Math.max(
-            d,
-            -Math.max(
-              (decks > 1 ? tall : tall - 1.6) - up,
-              fallen(collapse, (at?.aft ?? 0) + l * 1.9 + 20, v * 1.9, up),
-            ),
-          );
-        // A bridge is crusted over like the rest.
-        if (decks > 1 && d < 1.2)
-          d =
-            (d - 0.24 * Math.max(0, vn(l * 1.15, up * 1.15, v * 1.15) + 0.2)) *
-            0.9;
+        // The upper forward corner has fallen away.
+        const lost = box(
+          l - storeys[1].long / 2 - 1,
+          up - height,
+          v + storeys[1].wide / 2 + 1,
+          4,
+          height - storeys[1].base - 0.8,
+          4,
+        );
+        d = Math.max(d, -(lost + 0.9 * vn(l * 0.7, up * 0.7, v * 0.7)));
+        if (d < 1) d -= 0.1 * Math.max(0, vn(l * 1.15, up * 1.15, v * 1.15));
         // The ship's holes go through its houses too.
         if (at) d = cut(d, at.aft - l, at.starboard + v, at.above + up);
         return d;
       },
     );
+    clearings.push({
+      c: point(fr, 0, height / 2, 0),
+      r: Math.hypot(along, across, height) / 2 + 1,
+    });
+    // Rails along the forward edge of each deck. Towards one side they are bent down and outwards.
+    for (const [k, { long, wide, base, high }] of storeys.entries()) {
+      const half = wide / 2 + 0.8,
+        posts = Math.round((half * 2) / 2.2);
+      const head = (i: number): Vec3 => {
+        const v = -half + (i / posts) * half * 2,
+          bent = k === 0 ? Math.max(0, 1 - Math.abs(v - half * 0.45) / 3) : 0;
+        return point(
+          fr,
+          long / 2 + 0.8 + 2.2 * bent,
+          base + high + 1.6 - 1.7 * bent,
+          v,
+        );
+      };
+      for (let i = 0; i <= posts; i++) {
+        const v = -half + (i / posts) * half * 2;
+        // The top deck's rail is gone where the corner is.
+        if (k && v < -half * 0.3) continue;
+        tubes.push({
+          id: p.id,
+          a: point(fr, long / 2 + 0.8, base + high, v),
+          b: head(i),
+          radius: 0.14,
+        });
+        if (i < posts)
+          tubes.push({
+            id: p.id,
+            a: head(i),
+            b: head(i + 1),
+            radius: 0.17,
+            solid: 0.35,
+          });
+      }
+    }
   }
 
-  /** The frame around the propeller, with the rudder at its after end. `at` is the middle of the gap. */
+  /** A flat blade on a post under the counter. `at` is the middle of the blade, and the gap is above it. */
   function rudder(p: Part, fr: Frame) {
-    const [gapLong, thick, gapTall] = p.size ?? [3.2, 1, 3.6];
-    const hl = gapLong / 2,
-      ht = gapTall / 2,
-      half = thick / 2;
-    const slab = (
-      l: number,
-      up: number,
-      v: number,
-      l0: number,
-      l1: number,
-      u0: number,
-      u1: number,
-    ) =>
-      box(
-        l - (l0 + l1) / 2,
-        up - (u0 + u1) / 2,
-        v,
-        (l1 - l0) / 2,
-        (u1 - u0) / 2,
-        half,
-      );
-    local(p.id, fr, hl + ht + 4, (l, up, v) =>
+    const [long, thick, tall] = p.size ?? [5, 1, 4];
+    local(p.id, fr, long + tall + 4, (l, up, v) =>
       Math.min(
-        slab(l, up, v, -hl - 1.4, hl + 1.2, -ht - 1.1, -ht),
-        slab(l, up, v, -hl - 1.4, hl + 1.2, ht, ht + 1.1),
-        slab(l, up, v, -hl - 1.4, -hl, -ht - 1.1, ht + 1.1),
-        slab(l, up, v, hl, hl + 1.2, -ht - 1.1, ht + 1.1),
+        box(l, up, v, long / 2, tall / 2, thick / 2),
+        // The post runs up into the hull.
+        cylinder(up - 2, Math.hypot(l + long / 2, v), tall / 2 + 2, 0.55),
       ),
     );
     openings.push({
       id: p.id,
-      from: point(fr, 0, 0, -5),
-      to: point(fr, 0, 0, 5),
+      from: point(fr, 0.6, tall / 2 + 1.85, -5),
+      to: point(fr, 0.6, tall / 2 + 1.85, 5),
     });
-    clearings.push({ c: fr.o, r: hl + ht });
+    clearings.push({ c: point(fr, 0.6, tall / 2 + 1.85, 0), r: tall });
   }
 
   function thin(p: Part, radius: number, solid?: number) {
@@ -938,12 +1059,12 @@ export function createWreck(
      how small its answer may be. */
   const hulls = solids.slice(0, sections.length),
     others = solids.slice(sections.length);
-  /* A field sample is taken millions of times, so the other solids are sorted by where they are on the floor: in each
-     square, those within REACH of it, and the rest, which only matter when nothing closer is found. */
+  /* A field sample is taken millions of times, so the other solids are sorted by where they are on the floor: each
+     square lists those within REACH of it. None of the rest can be closer than that, so no answer is larger. */
   const SQUARE = 2,
     REACH = 3;
   const wide = Math.ceil((all.hi[0] - all.lo[0] + 4) / SQUARE) + 1;
-  const squares: ({ near: Solid[]; rest: Solid[] } | undefined)[] = [];
+  const squares: (Solid[] | undefined)[] = [];
   function square(x: number, z: number) {
     const i = Math.floor((x - all.lo[0] + 2) / SQUARE),
       k = Math.floor((z - all.lo[2] + 2) / SQUARE);
@@ -951,16 +1072,13 @@ export function createWreck(
     if (!found) {
       const x0 = all.lo[0] - 2 + i * SQUARE,
         z0 = all.lo[2] - 2 + k * SQUARE;
-      found = { near: [], rest: [] };
-      for (const s of others)
-        (s.lo[0] - REACH < x0 + SQUARE &&
-        s.hi[0] + REACH > x0 &&
-        s.lo[2] - REACH < z0 + SQUARE &&
-        s.hi[2] + REACH > z0
-          ? found.near
-          : found.rest
-        ).push(s);
-      squares[i + k * wide] = found;
+      found = squares[i + k * wide] = others.filter(
+        (s) =>
+          s.lo[0] - REACH < x0 + SQUARE &&
+          s.hi[0] + REACH > x0 &&
+          s.lo[2] - REACH < z0 + SQUARE &&
+          s.hi[2] + REACH > z0,
+      );
     }
     return found;
   }
@@ -988,9 +1106,13 @@ export function createWreck(
   function distance(x: number, y: number, z: number): number {
     const far = toBox(all.lo, all.hi, x, y, z);
     if (far > 2) return far;
-    const { near, rest } = square(x, z);
-    let d = nearer(near, nearer(hulls, 1e3, x, y, z), x, y, z);
-    if (d > REACH) d = nearer(rest, d, x, y, z);
+    let d = nearer(
+      square(x, z),
+      Math.min(nearer(hulls, 1e3, x, y, z), REACH),
+      x,
+      y,
+      z,
+    );
     if (d < 1.2)
       d =
         (d -

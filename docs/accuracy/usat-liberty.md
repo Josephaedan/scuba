@@ -9,36 +9,36 @@ value lies inside what the sources give.
 
 | What | Researched | Built | Difference | Source |
 |---|---|---|---|---|
-| Length, the hull as built end to end | 125.4 m (guides say about 120 m) | 129.8 m | +4.4 m | [Navsource](https://www.navsource.net/archives/12/173461.htm); [Wikipedia](https://en.wikipedia.org/wiki/USAT_Liberty); [Alert Diver](https://alertdiver.eu/en_US/articles/cult-dive-the-usat-liberty/); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck) |
-| Length as it lies, with the break open | not researched | 131.7 m | – | [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck) |
-| Beam | 16.8 m (16 m in one guide) | 15.6 m | -1.2 m | [Navsource](https://www.navsource.net/archives/12/173461.htm); [Wikipedia](https://en.wikipedia.org/wiki/USAT_Liberty); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck) |
-| Hull depth, keel to deck | not found (10.5 m guessed) | 12.0 m | +1.5 m | guess |
-| Bow heading | about 323°, north-west (measured by eye off the plan; older guides say north or west) | 324.4° | +1.4° | Neptune Scuba Diving's plan, sent by the project owner, facts only |
-| Lean from upright | about 90° to the sand it lies on, so about 110° from upright on the slope | 110.0° | 0.0° | [Dive Concepts](https://diveconcepts.com/bali/spot-usat-liberty.php); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck); the project owner, who supplied the photo |
+| Length, the hull as built end to end | 125.4 m (guides say about 120 m) | 130.1 m | +4.7 m | [Navsource](https://www.navsource.net/archives/12/173461.htm); [Wikipedia](https://en.wikipedia.org/wiki/USAT_Liberty); [Alert Diver](https://alertdiver.eu/en_US/articles/cult-dive-the-usat-liberty/); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck) |
+| Length as it lies, with the break open | not researched | 130.1 m | – | [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck) |
+| Beam | 16.8 m (16 m in one guide) | 16.6 m | -0.2 m | [Navsource](https://www.navsource.net/archives/12/173461.htm); [Wikipedia](https://en.wikipedia.org/wiki/USAT_Liberty); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck) |
+| Hull depth, keel to deck | not found (10.5 m guessed) | 12.3 m | +1.8 m | guess |
+| Bow heading | about 323°, north-west (measured by eye off the plan; older guides say north or west) | 324.3° | +1.3° | Neptune Scuba Diving's plan, sent by the project owner, facts only |
+| Lean from upright | about 90°, on its starboard side | 90.0° | 0.0° | [Dive Concepts](https://diveconcepts.com/bali/spot-usat-liberty.php); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck); the project owner, who supplied the photo |
 | Side it lies on | starboard | starboard | none | [Dive Concepts](https://diveconcepts.com/bali/spot-usat-liberty.php); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck); [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Sand slope beside the wreck | about 20° (measured by eye off a sketch) | 20.2° | +0.2° | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Slope falls toward | about 67°, east-north-east (by eye off the plan) | 62.0° | -5.0° | Neptune Scuba Diving's plan, sent by the project owner, facts only; the project owner, who supplied the photo |
-| Slope between the wreck and the beach | not found | 21.7° | – | guess |
-| Distance from the beach to the highest point | 30 to 50 m (35 m suggested) | 46.6 m | within range | [Alert Diver](https://alertdiver.eu/en_US/articles/cult-dive-the-usat-liberty/); [Wikipedia](https://en.wikipedia.org/wiki/USAT_Liberty); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck) |
-| Shallowest point | 2 to 6 m | 4.1 m | within range | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck); [Wikipedia](https://en.wikipedia.org/wiki/USAT_Liberty); [Alert Diver](https://alertdiver.eu/en_US/articles/cult-dive-the-usat-liberty/) |
-| Deepest point | about 30 m | 31.8 m | +1.8 m | [Wikipedia](https://en.wikipedia.org/wiki/USAT_Liberty); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck); [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Rudder swim-through | 10 m | 17.0 m (15.4 to 18.6) | +7.0 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Portholes in the stern | 15 m | 22.8 m (21.5 to 24.6) | +7.8 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Stern bollard (the map's shallowest part) | 2 m | 12.9 m (12.9 to 16.5) | +10.9 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Stern gun | 19 to 27 m (about 25 m) | 27.6 m (26.8 to 29.9) | +0.6 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck) |
-| Fallen superstructure by the stern gun | 19 to 27 m | 29.4 m (26.6 to 31.8) | +2.4 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Winch | 25 m | 25.4 m (24.4 to 27.4) | +0.4 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Ladder shaft | 16 m | 18.0 m (16.3 to 19.6) | +2.0 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Lower boiler | 15 to 20 m | 18.8 m (15.7 to 20.9) | within range | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Engine gears | 18 m | 19.0 m (16.9 to 20.9) | +1.0 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Pulley blocks | 18 m | 21.0 m (19.8 to 22.4) | +3.0 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Lower hold entry | 18 m | 18.8 m (15.2 to 23.1) | +0.8 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Collapsed bulkhead with doorway | 20 to 25 m | 17.4 m (13.6 to 21.5) | -2.6 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Foredeck gun | about 20 m | 19.8 m (18.2 to 21.0) | -0.2 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck) |
-| Booms | 28 m | 26.2 m (22.1 to 29.4) | -1.8 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Danforth anchor | 28 m | 27.9 m (27.4 to 29.2) | -0.1 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Anchor chain, its far end on the sand | 30 m | 29.0 m (16.0 to 29.0) | -1.0 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Toilets and showers on the sand | about 30 m | 29.3 m (27.1 to 31.5) | -0.7 m | [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck) |
+| Sand slope beside the wreck | about 20° (measured by eye off a sketch) | 18.1° | -1.9° | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Slope falls toward | about 67°, east-north-east (by eye off the plan) | 67.4° | +0.4° | Neptune Scuba Diving's plan, sent by the project owner, facts only; the project owner, who supplied the photo |
+| Slope between the wreck and the beach | not found | 22.8° | – | guess |
+| Distance from the beach to the highest point | 30 to 50 m (35 m suggested) | 45.3 m | within range | [Alert Diver](https://alertdiver.eu/en_US/articles/cult-dive-the-usat-liberty/); [Wikipedia](https://en.wikipedia.org/wiki/USAT_Liberty); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck) |
+| Shallowest point | 2 to 6 m | 2.9 m | within range | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck); [Wikipedia](https://en.wikipedia.org/wiki/USAT_Liberty); [Alert Diver](https://alertdiver.eu/en_US/articles/cult-dive-the-usat-liberty/) |
+| Deepest point | about 30 m | 31.4 m | +1.4 m | [Wikipedia](https://en.wikipedia.org/wiki/USAT_Liberty); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck); [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Rudder swim-through | 10 m | 15.2 m (14.5 to 16.0) | +5.2 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Portholes in the stern | 15 m | 14.7 m (13.4 to 15.6) | -0.3 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Stern bollard (the map's shallowest part) | 2 m | 7.8 m (7.8 to 11.0) | +5.8 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Stern gun | 19 to 27 m (about 25 m) | 26.6 m (25.7 to 28.0) | within range | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck) |
+| Fallen superstructure by the stern gun | 19 to 27 m | 27.2 m (22.3 to 30.9) | +0.2 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Winch | 25 m | 23.7 m (22.7 to 25.7) | -1.3 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Ladder shaft | 16 m | 16.7 m (16.5 to 16.8) | +0.7 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Lower boiler | 15 to 20 m | 18.0 m (15.6 to 20.6) | within range | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Engine gears | 18 m | 19.7 m (17.6 to 21.5) | +1.7 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Pulley blocks | 18 m | 19.1 m (17.8 to 20.2) | +1.1 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Lower hold entry | 18 m | 18.3 m (13.6 to 21.8) | +0.3 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Collapsed bulkhead with doorway | 20 to 25 m | 17.4 m (14.8 to 21.0) | -2.6 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Foredeck gun | about 20 m | 18.5 m (17.4 to 20.8) | -1.5 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck) |
+| Booms | 28 m | 27.0 m (22.8 to 29.9) | -1.0 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Danforth anchor | 28 m | 27.6 m (27.0 to 28.7) | -0.4 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Anchor chain, its far end on the sand | 30 m | 28.2 m (14.5 to 28.2) | -1.8 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Toilets and showers on the sand | about 30 m | 27.8 m (24.0 to 31.4) | -2.2 m | [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck) |
 
 The researched facts were gathered for issue #6, retrieved 2026-12-22.
 
@@ -49,8 +49,8 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 
 | Opening | Size | Where, m aft of the bow | Basis |
 |---|---|---|---|
-| bow-hatch | 5 × 5 × 6 m | 11 | the project owner, who supplied the photo: two hatch openings in an otherwise whole deck (size and place guessed) |
-| bow-aft-hatch | 5 × 6 × 4 m | 19 | the project owner, who supplied the photo: two hatch openings in an otherwise whole deck (size and place guessed) |
+| bow-hatch | 5 × 6 × 6 m | 11 | the project owner, who supplied the photo: two hatch openings in an otherwise whole deck (size and place guessed) |
+| bow-aft-hatch | 5 × 6 × 6 m | 19 | the project owner, who supplied the photo: two hatch openings in an otherwise whole deck (size and place guessed) |
 | open-mid-fore | 9 × 10 × 5 m | 34 | Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): the middle is broken open; size and place (size and place guessed) |
 | hold-entry | 9 × 6.5 × 4 m | 58 | Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): lower entry to the hold, 18 m (size and place guessed) |
 | hold-swim-through | 5 × 4 × 5 m | 58 | Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): side and top swim-throughs into the hold (size and place guessed) |
@@ -91,14 +91,14 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 
 | Opening | Width |
 |---|---|
-| rudder | 2.9 m |
-| bulkhead | 2.6 m |
-| aft-bulkhead | 2.6 m |
-| bow-hold | 3.1 m |
-| across-break | 2.8 m |
-| bridge | 3.5 m |
+| rudder | 3.0 m |
+| bulkhead | 3.0 m |
+| aft-bulkhead | 2.7 m |
+| bow-hold | 2.9 m |
+| across-break | 3.2 m |
+| bridge | 3.8 m |
 | engine-room | 3.1 m |
-| stern | 2.6 m |
+| stern | 2.7 m |
 
 ## Where the sources disagree
 
@@ -111,20 +111,19 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 - **Depth range:** Alert Diver says the ship lies between 9 and 35 m; the others give a deepest point of about 30 m. Duikersgids gives a deck range of 10 to 28 m.
 - **Currents, visibility:** the sources differ; the dive draws no current and uses the measured visibility where there is any, with the other months guessed.
 - **Where it lies from the beach entry:** OpenStreetMap puts the wreck about 94 m north-north-west of the beach entry point; the guide research puts it about 40 m out, on a hard-to-read bearing of 60°. Not settled: the researched distance from shore is kept.
-- **Depths along the ship:** the Tulamben map puts the rudder at 10 m and a stern bollard at 2 m. The owner says the bow lies a little higher than the stern, and on the slope that puts the stern parts deeper. The owner is followed; the rudder, portholes and stern bollard are left where the hull puts them.
+- **Depths along the ship:** the Tulamben map puts the rudder at 10 m and a stern bollard at 2 m. The rudder is on the centreline, half way up a ship lying on its side, and the owner says the bow lies a little higher than the stern. The rudder and the stern bollard are left where the hull puts them.
 
 ## Open questions
 
 - **The plan's 10, 20 and 30 m marks** are dashed lines that do not agree with its colour bands, so they are used only roughly.
-- **How much higher is the bow than the stern?** The owner says slightly. A 3° trim is built, about 6 m over the whole length.
 - **How far from the entry, and which way?** 94 m north-north-west (OpenStreetMap) against about 40 m (dive guides). Someone who has walked in from the beach could settle it.
+- **How much higher is the bow than the stern?** The owner says slightly. A 1° trim is built, about 2 m over the whole length.
 
 ## What is guessed
 
 - Hull depth (10.5 m), plate thickness (1 m, far thicker than real so that a diver cannot pass through it), and the depth the hull rests at.
 - From the project owner, who supplied the photo, not measured: the bow is mostly whole and lies on its side like the rest; its two hatches; the wreck rests on the incline; the bow is a little higher than the stern; a bridge stands tall in the front of the middle section.
 - Read by eye off Neptune Scuba Diving's plan, sent by the project owner, facts only (the drawing is not in the repository): the heading, the angle to the shore, the break about 23 m aft, the broken-open middle, boilers about two thirds aft, fallen booms and wreckage.
-- The lean: 110° from upright is 90° to a 20° slope. The trim of 3°, bow up, and the slope's 62° direction, which lets that trim lie on the sand.
 - The bridge's size, its three decks and its openings. The fallen plates' sizes and places. The rake of the stem.
 - The slope: 20°, steeper between the wreck and the beach, with a shelf in place of the beach.
 - The whole hull form: bow and stern curves, raised forecastle and poop, counter stern and bilge radius.
@@ -135,6 +134,11 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 - Growth amounts, start point, and how many of each animal.
 - Visibility from January to August (September to December are diver measurements from Reef Life Survey).
 - The bulwark, the slotted beam between the bow hatches and the drum, after the photo supplied by the project owner. The measured hull depth includes the bulwark.
+- The trim of 1°, bow up.
+- The bow section's lean of 77°, a little short of the rest, drawn from the photo supplied by the project owner, which looks down into its deck.
+- Sand heaped against the underside so that no gap shows under the hull on the slope. Its size and place are guesses.
+- The raised rims of the two bow hatches, the counter stern, the rudder's blade and post, and the bridge's deck edges, windows, doorways, missing corner and bent rail.
+- The foredeck gun lies on the sand to seaward of the bow, where the owner's plan shows the bow gun; how it got there is a guess.
 
 ## Where the reconstruction is weak
 

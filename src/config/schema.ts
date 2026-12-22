@@ -73,6 +73,19 @@ const Slope = fact({
     .describe(
       "Metres up the slope where the run to the waterline begins. Default 6.",
     ),
+  banks: z
+    .array(
+      z.strictObject({
+        from: z.strictObject({ x: metres, z: metres, depth }),
+        to: z.strictObject({ x: metres, z: metres, depth }),
+        width: z.number().positive(),
+      }),
+    )
+    .max(4)
+    .optional()
+    .describe(
+      "Sand heaped along a line, as against the underside of a wreck: the depth of its flat top at each end, and how wide that is, m.",
+    ),
 });
 
 /** A point on a wreck: metres aft of the bow, to starboard of the centreline and above the keel. */
@@ -223,6 +236,14 @@ const Wreck = fact({
           .number()
           .optional()
           .describe("How far it moved to starboard of the old heading, m."),
+        lean: z
+          .number()
+          .min(0)
+          .max(140)
+          .optional()
+          .describe(
+            "Degrees from upright of the hull forward of this break, if not the ship's.",
+          ),
         crust: z
           .number()
           .min(0)
@@ -243,6 +264,12 @@ const Wreck = fact({
         size: Size.describe(
           "Along the ship, across it and up from the keel, m.",
         ),
+        rim: z
+          .boolean()
+          .optional()
+          .describe(
+            "A hatch in the deck: clean edges, inside a raised rim that is broken in places.",
+          ),
       }),
     )
     .optional(),

@@ -44,12 +44,12 @@
     },
     {
       "label": "Lean from upright",
-      "researched": "about 90° to the sand it lies on, so about 110° from upright on the slope",
+      "researched": "about 90°, on its starboard side",
       "measure": "lean",
       "unit": "°",
       "sources": "[Dive Concepts](https://diveconcepts.com/bali/spot-usat-liberty.php); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck); the project owner, who supplied the photo",
-      "value": 110,
-      "guess": true
+      "value": 90,
+      "guess": false
     },
     {
       "label": "Side it lies on",
@@ -274,18 +274,17 @@
     "**Depth range:** Alert Diver says the ship lies between 9 and 35 m; the others give a deepest point of about 30 m. Duikersgids gives a deck range of 10 to 28 m.",
     "**Currents, visibility:** the sources differ; the dive draws no current and uses the measured visibility where there is any, with the other months guessed.",
     "**Where it lies from the beach entry:** OpenStreetMap puts the wreck about 94 m north-north-west of the beach entry point; the guide research puts it about 40 m out, on a hard-to-read bearing of 60°. Not settled: the researched distance from shore is kept.",
-    "**Depths along the ship:** the Tulamben map puts the rudder at 10 m and a stern bollard at 2 m. The owner says the bow lies a little higher than the stern, and on the slope that puts the stern parts deeper. The owner is followed; the rudder, portholes and stern bollard are left where the hull puts them."
+    "**Depths along the ship:** the Tulamben map puts the rudder at 10 m and a stern bollard at 2 m. The rudder is on the centreline, half way up a ship lying on its side, and the owner says the bow lies a little higher than the stern. The rudder and the stern bollard are left where the hull puts them."
   ],
   "open": [
     "**The plan's 10, 20 and 30 m marks** are dashed lines that do not agree with its colour bands, so they are used only roughly.",
-    "**How much higher is the bow than the stern?** The owner says slightly. A 3° trim is built, about 6 m over the whole length.",
-    "**How far from the entry, and which way?** 94 m north-north-west (OpenStreetMap) against about 40 m (dive guides). Someone who has walked in from the beach could settle it."
+    "**How far from the entry, and which way?** 94 m north-north-west (OpenStreetMap) against about 40 m (dive guides). Someone who has walked in from the beach could settle it.",
+    "**How much higher is the bow than the stern?** The owner says slightly. A 1° trim is built, about 2 m over the whole length."
   ],
   "guesses": [
     "Hull depth (10.5 m), plate thickness (1 m, far thicker than real so that a diver cannot pass through it), and the depth the hull rests at.",
     "From the project owner, who supplied the photo, not measured: the bow is mostly whole and lies on its side like the rest; its two hatches; the wreck rests on the incline; the bow is a little higher than the stern; a bridge stands tall in the front of the middle section.",
     "Read by eye off Neptune Scuba Diving's plan, sent by the project owner, facts only (the drawing is not in the repository): the heading, the angle to the shore, the break about 23 m aft, the broken-open middle, boilers about two thirds aft, fallen booms and wreckage.",
-    "The lean: 110° from upright is 90° to a 20° slope. The trim of 3°, bow up, and the slope's 62° direction, which lets that trim lie on the sand.",
     "The bridge's size, its three decks and its openings. The fallen plates' sizes and places. The rake of the stem.",
     "The slope: 20°, steeper between the wreck and the beach, with a shelf in place of the beach.",
     "The whole hull form: bow and stern curves, raised forecastle and poop, counter stern and bilge radius.",
@@ -295,7 +294,12 @@
     "Colour and encrustation: from the photo supplied by the project owner (bow, used for colour and condition), not from measurements. The photo is not in the repository.",
     "Growth amounts, start point, and how many of each animal.",
     "Visibility from January to August (September to December are diver measurements from Reef Life Survey).",
-    "The bulwark, the slotted beam between the bow hatches and the drum, after the photo supplied by the project owner. The measured hull depth includes the bulwark."
+    "The bulwark, the slotted beam between the bow hatches and the drum, after the photo supplied by the project owner. The measured hull depth includes the bulwark.",
+    "The trim of 1°, bow up.",
+    "The bow section's lean of 77°, a little short of the rest, drawn from the photo supplied by the project owner, which looks down into its deck.",
+    "Sand heaped against the underside so that no gap shows under the hull on the slope. Its size and place are guesses.",
+    "The raised rims of the two bow hatches, the counter stern, the rudder's blade and post, and the bridge's deck edges, windows, doorways, missing corner and bent rail.",
+    "The foredeck gun lies on the sand to seaward of the bow, where the owner's plan shows the bow gun; how it got there is a guess."
   ],
   "weak": [
     "The ship is one smooth parametric hull with cuts. It has no frames, ribs, propeller shaft tunnel, portholes through the side plating, stairs or deck fittings beyond those listed.",
