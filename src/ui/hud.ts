@@ -117,20 +117,38 @@ export function readouts(depth: number, start: number, yaw: number): void {
     ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(b / 45) % 8];
 }
 
-/** The label under the centre dot: the species in the crosshair, or nothing. */
+/** An element holding plain text. Names come from site files, so they are never parsed as HTML. */
+function element(tag: string, text: string): HTMLElement {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  return e;
+}
+
 /** A species name, scientific name and iNaturalist count, as shown on the label. */
 export type Label = [name: string, sci: string, seen: number];
 
+/** The label under the centre dot: the species in the crosshair, or nothing. */
 export function setLabel(inf: Label | null | undefined): void {
   $("label").style.opacity = inf ? "1" : "0";
   if (inf)
-    $("label").innerHTML =
-      `<b>${inf[0]}</b><em>${inf[1]}</em><small>${inf[2] ? inf[2] + " iNaturalist records here" : "Not in the records for this site"}</small>`;
+    $("label").replaceChildren(
+      element("b", inf[0]),
+      element("em", inf[1]),
+      element(
+        "small",
+        inf[2]
+          ? `${inf[2]} iNaturalist records here`
+          : "Not in the records for this site",
+      ),
+    );
 }
 
 /** The species found so far, newest first. */
 export function setLog(seen: Map<string, number>, total: number): void {
-  $("log").innerHTML =
-    `<b>${seen.size} of ${total} species found</b><br>` +
-    [...seen.keys()].reverse().join("<br>");
+  $("log").replaceChildren(
+    element("b", `${seen.size} of ${total} species found`),
+    ...[...seen.keys()]
+      .reverse()
+      .flatMap((name) => [document.createElement("br"), name]),
+  );
 }

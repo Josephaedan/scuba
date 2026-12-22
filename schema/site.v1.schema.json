@@ -711,7 +711,8 @@
       "properties": {
         "radius": {
           "type": "number",
-          "exclusiveMinimum": 0,
+          "minimum": 10,
+          "maximum": 200,
           "description": "How far from the centre the diver can swim, m."
         },
         "source": {

@@ -2,6 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { parseSite } from "../src/config/parse";
+import { buildTerrain } from "../src/terrain/mesh";
 import { publishedSchema } from "../src/config/schema";
 
 const read = (path: string): unknown =>
@@ -81,6 +82,55 @@ test("an invalid configuration names the field and the problem", () => {
   expect(rejection(noRock)).toMatch(/terrain\.pieces: .*pinnacle/);
 });
 
+test("values that would spoil the dive are rejected", () => {
+  const bay = (rise: number) => ({
+    ...small(),
+    terrain: {
+      ...small().terrain,
+      pieces: [
+        ...small().terrain.pieces,
+        { type: "bay", x: 0, z: 0, radius: 60, rise },
+      ],
+    },
+  });
+  expect(rejection(bay(100))).toMatch(/terrain: the floor must stay/);
+  expect(rejection(bay(11))).toMatch(/terrain: the floor must stay/);
+  // The generated start is above the raised floor.
+  expect(parseSite(bay(9)).start.depth).toBeLessThan(11);
+
+  for (const radius of [0.001, 1e300])
+    expect(rejection({ ...small(), boundary: { radius } })).toMatch(
+      /boundary\.radius: /,
+    );
+  expect(rejection({ ...small(), macroRock: { x: 1e300, z: 0 } })).toMatch(
+    /macroRock: is outside/,
+  );
+  const twice = [{ id: "moorish-idol" }, { id: "moorish-idol" }];
+  expect(rejection({ ...small(), species: twice })).toMatch(
+    /species\[1\]\.id: "moorish-idol" is listed twice/,
+  );
+});
+
+test("a start inside rock, or rock cut off by the grid, is rejected when the reef is built", () => {
+  const built = (change: (c: ReturnType<typeof small>) => unknown) => () => {
+    const c = small();
+    buildTerrain(parseSite(change(c) ?? c));
+  };
+  expect(
+    built((c) => ({
+      ...c,
+      start: { x: 0, z: 0, depth: 15, yaw: 0, pitch: 0 },
+    })),
+  ).toThrow(/start: is inside the rock or the floor/);
+  expect(
+    built((c) => {
+      c.terrain.pieces[0].crest.depth = 3;
+      c.terrain.pieces[0].radius = { top: 12, base: 20 };
+    }),
+  ).toThrow(/too close to the surface/);
+  expect(built(() => undefined)).not.toThrow();
+});
+
 test("shapes that are not drawn yet, and the other lists, are accepted", () => {
   const full = small();
   Object.assign(full.terrain, {
@@ -113,6 +163,7 @@ test("missing start, macro rock and boundary are generated, the same way each ti
 test("Richelieu Rock marks every fact as sourced or guessed", () => {
   const r = parseSite(read("sites/richelieu-rock.json"));
   const facts: [string, { source?: string; guess?: true }][] = [
+    ["location", r.location!],
     ["sand", r.terrain.sand],
     ...r.terrain.pieces.flatMap((p, i): typeof facts =>
       p.type === "pinnacle"
@@ -125,6 +176,7 @@ test("Richelieu Rock marks every fact as sourced or guessed", () => {
     ),
     ["temperature", r.conditions!.temperature!],
     ["records", r.conditions!.records!],
+    ["season", r.conditions!.season!],
     ...r.species!.map((s): (typeof facts)[0] => [s.id, s]),
     ...r.corals!.map((c): (typeof facts)[0] => [c.id, c]),
     ["start", r.start],

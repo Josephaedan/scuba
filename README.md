@@ -55,7 +55,7 @@ What is drawn today:
 
 - **Drawn:** `pinnacle` pieces, and one `bay` piece. Temperature, sighting records and season notes by month. The species and coral lists give the record counts on the labels.
 - **Accepted, not drawn yet:** other terrain pieces (`wall`, `slope`, `flat`, `channel`, `cave`, `sand`, `wreck`), visibility by month, time slots, landmarks, vegetation, abundance and the macro rock.
-- **Limits of the current reef grid:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre.
+- **Limits of the current reef grid:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre. Roughness is added to the rock, so a shallow crest or rock near the edge can still be refused when the reef is built. So is a start point inside the rock.
 
 The species list does not yet choose which fish appear. Every site gets the same fish, placed for its terrain, except that a site with no anemones gets no anemonefish. The school and patrol positions of some fish are still the ones chosen for Richelieu Rock.
 

@@ -96,10 +96,19 @@ const Species = fact({
   abundance: z.number().min(0).optional(),
 });
 
+/** The drawn growth shapes, in the order of the growth kinds in src/growth/shapes.ts. */
+export const CORAL_KINDS = [
+  "soft-coral",
+  "sea-fan",
+  "anemone",
+  "hard-coral",
+  "sun-coral",
+] as const;
+
 const Coral = fact({
   id,
   /** Which of the drawn growth shapes this is. */
-  kind: z.enum(["soft-coral", "sea-fan", "anemone", "hard-coral", "sun-coral"]),
+  kind: z.enum(CORAL_KINDS),
   name,
   scientificName: name,
   records: count.optional(),
@@ -141,7 +150,8 @@ export const SiteSchema = z.strictObject({
   boundary: fact({
     radius: z
       .number()
-      .positive()
+      .min(10)
+      .max(200)
       .describe("How far from the centre the diver can swim, m."),
   }).optional(),
 });

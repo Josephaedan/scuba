@@ -1,7 +1,7 @@
 // Surface mesh extracted from the distance field.
 import { clamp } from "../maths/util";
 import { CELL, N, NX, NXY, O, createField, type Field } from "./field";
-import type { Site } from "../config/parse";
+import { reject, type Site } from "../config/parse";
 
 /** The reef surface: vertices, indices and the index of the first sand vertex. */
 export interface Terrain {
@@ -10,6 +10,35 @@ export interface Terrain {
   reefN: number;
   /** The distance field the surface was extracted from. */
   field: Field;
+}
+
+/** Rejects a site whose rock is cut open by the edge of the grid, or whose dive starts inside something solid. */
+function checkFits(site: Site, { D, floorY, smp }: Field): void {
+  let cutTop = false,
+    cutSide = false;
+  for (let k = 0; k < N[2]; k++)
+    for (let a = 0; a < NX; a++) {
+      const column = a + k * NXY;
+      if (D[column + (N[1] - 1) * NX] < 0) cutTop = true;
+      if (a > 0 && a < NX - 1 && k > 0 && k < N[2] - 1) continue;
+      const floor = floorY(O[0] + a * CELL, O[2] + k * CELL);
+      for (let j = 0; j < N[1]; j++)
+        if (O[1] + j * CELL > floor + 1 && D[column + j * NX] < 0)
+          cutSide = true;
+    }
+  const problems: string[] = [];
+  if (cutTop)
+    problems.push(
+      "terrain.pieces: rock comes too close to the surface once roughness is added; use a deeper crest",
+    );
+  if (cutSide)
+    problems.push(
+      "terrain.pieces: rock reaches the edge of the reef; move it closer to the centre",
+    );
+  const { x, z, depth } = site.start;
+  if (smp([x, -depth, z]) < 0.4)
+    problems.push("start: is inside the rock or the floor");
+  if (problems.length) reject(problems);
 }
 
 export function buildTerrain(site: Site): Terrain {
@@ -32,6 +61,7 @@ export function buildTerrain(site: Site): Terrain {
         D[i] = s + (D[i] - s) * h - 0.8 * h * (1 - h);
       }
     }
+  checkFits(site, field);
   const id = new Int32Array(D.length).fill(-1),
     V: number[] = [],
     I: number[] = [];

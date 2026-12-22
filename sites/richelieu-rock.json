@@ -3,7 +3,12 @@
   "schemaVersion": 1,
   "id": "richelieu-rock",
   "name": "Richelieu Rock",
-  "location": { "country": "Thailand" },
+  "location": {
+    "country": "Thailand",
+    "latitude": 9.3634,
+    "longitude": 98.0221,
+    "source": "OpenStreetMap node 270804074, © OpenStreetMap contributors, ODbL"
+  },
   "terrain": {
     "source": "dive guides: horseshoe opening south, steep outer sides, gently sloping inner bay, small outcrops around it",
     "sand": { "depth": 34.5, "source": "dive guides" },

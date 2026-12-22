@@ -1,5 +1,6 @@
 // Identification: which species is in the crosshair, and the log of species seen.
-import { speciesId, type Coral, type Site } from "../config/parse";
+import { speciesId, type Site } from "../config/parse";
+import { CORAL_KINDS } from "../config/schema";
 import { ZOO } from "../fish/zoo";
 import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
@@ -17,18 +18,9 @@ type Target = Individual | SchoolEntry | Growth;
 const isFixed = (t: Target): t is Growth =>
   "k" in t && t.k !== undefined && "u" in t && !!t.u && !("a" in t && t.a);
 
-/** The coral shape each growth kind is drawn as. Turf (kind 5) is never labelled. */
-const SHAPES: Coral["kind"][] = [
-  "soft-coral",
-  "sea-fan",
-  "anemone",
-  "hard-coral",
-  "sun-coral",
-];
-
-/** The label for a growth shape: the first coral the site lists with that shape. */
+/** The label for a growth shape: the first coral the site lists with that shape. Turf (kind 5) has none. */
 function coralLabel(site: Site, k: number): Label | undefined {
-  const c = site.corals?.find((c) => c.kind === SHAPES[k]);
+  const c = site.corals?.find((c) => c.kind === CORAL_KINDS[k]);
   return c && [c.name, c.scientificName, c.records ?? 0];
 }
 
@@ -87,7 +79,7 @@ export function createIdentifier(getScene: () => Scene): Identifier {
     if (!best)
       for (const o of sc.growth.inst)
         if (
-          o.k < 5 &&
+          coralLabel(sc.site, o.k) &&
           Math.abs(o.p[0] - sc.cam.p[0]) < 6 &&
           Math.abs(o.p[2] - sc.cam.p[2]) < 6
         )
