@@ -10,6 +10,7 @@ import { makeSwim } from "../swim/swim";
 import { buildTerrain } from "../terrain/mesh";
 import { growthKinds } from "../growth/shapes";
 import { growthBuckets, placeGrowth } from "../growth/place";
+import { createCorals } from "../growth/render";
 import { populate } from "../wildlife/population";
 import { createIdentifier } from "../wildlife/identify";
 import { setupSchools } from "../wildlife/schools";
@@ -20,6 +21,7 @@ import {
   cullPipeline,
   diverPipeline,
   scenePipelines,
+  softCoralPipeline,
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
 import type { Camera } from "../input/controls";
@@ -42,6 +44,8 @@ export interface BuildOptions {
   camera?: { x: number; y: number; z: number; yaw: number; pitch: number };
   /** One species to show alone, or "all". */
   fish: string;
+  /** One soft coral or sea fan to show alone. */
+  coral: string;
   /** Where the simulation clock starts, in seconds. */
   time: number;
   /** Told when the diver picks a month (0 to 11) on the display. */
@@ -91,7 +95,7 @@ export function buildScene(o: BuildOptions): {
       return { b: buf(dev, v, VB), n: v.length / 8 };
     }),
   );
-  const { inst, vtx } = placeGrowth(T);
+  const { inst, vtx } = placeGrowth(T, site);
   const { vis, VI } = growthBuckets(dev, kinds, inst);
 
   // Fish: every solitary fish is placed here.
@@ -145,6 +149,17 @@ export function buildScene(o: BuildOptions): {
     bX = buddies.map((b) => lg(pD, B(gu), B(b.b))),
     bS = bg(dev, sp.pS, B(gu)),
     bN = bg(dev, sp.pN, B(gu));
+  const pR = softCoralPipeline(dev, lit),
+    corals = createCorals(
+      dev,
+      pR,
+      (...r) => bg(dev, pR, ...r),
+      gu,
+      inst,
+      site,
+      o.coral,
+    );
+  if (corals.specimen) settings.third = false;
   const fb = (b: GPUBuffer, i: GPUBuffer) =>
     dev.createBindGroup({
       layout: sp.pF.getBindGroupLayout(0),
@@ -247,7 +262,7 @@ export function buildScene(o: BuildOptions): {
     calm,
     swim: me,
     pop,
-    growth: { inst, vtx, vis, VI },
+    growth: { inst, vtx, vis, VI, corals },
     T,
     tv,
     ti,
@@ -278,7 +293,13 @@ export function buildScene(o: BuildOptions): {
   window.__cam = cam;
   window.__d = diver;
   window.__fps = () => 1000 / clock.ema;
-  window.__t = { indiv: pop.indiv, sch: schools, smp: T.field.distance };
+  window.__t = {
+    indiv: pop.indiv,
+    sch: schools,
+    smp: T.field.distance,
+    growth: inst,
+  };
+  window.__coral = corals.specimen;
   window.__dive = () => ({
     depth: -cam.p[1],
     position: [...cam.p],

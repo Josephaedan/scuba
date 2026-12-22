@@ -39,6 +39,8 @@ It also compares the species list and reads back the painted skin, normal and fi
 
 It runs both pages on a synthetic clock: an init script replaces `performance.now` and `requestAnimationFrame`, so each frame advances exactly 1000 / 60 ms. It then runs a fixed 180 frames and compares the CPU state (build statistics, fish positions, school centres, terrain samples, every buffer and texture upload hashed) and the shader text of each module. It also compares three screenshot pairs with a noise floor: the original is rendered twice, and the candidate is compared with the original. The report prints the maximum channel difference and the percentage of differing pixels for each pair. Use `--original` and `--candidate` to pick the two files.
 
+Soft corals and sea fans are deliberately unlike the prototype's now, so the check is no longer exact for them. It still requires, exactly: terrain, fish, the diver, and the place, size, turn and light of every piece of growth; the colour, flex, meshes and instance rows of the other four kinds; and every upload and shader module of the prototype apart from the three soft coral and sea fan meshes. It does not compare coral colours, sway, meshes, textures, shader or instance rows. To read the prototype's growth list, the script runs a copy of it that also puts the list on `window`.
+
 It also runs a scripted swim: a fixed sequence of held keys that takes the diver along the reef wall. Every 10 frames it compares the diver, the other divers and each individual fish, and at the end every schooling fish (read back from the GPU), the uploads and a screenshot. To check a change against the build before it, keep a copy of that `dist/index.html` and pass it as `--original`.
 
 Two comparisons are looser than "identical", because of the terrain query:
@@ -82,7 +84,7 @@ Any fact can have a `source`, or `"guess": true` if nobody knows it. In the Rich
 
 What is drawn today:
 
-- **Drawn:** `pinnacle` pieces, and one `bay` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels.
+- **Drawn:** `pinnacle` pieces, and one `bay` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels. Soft corals and sea fans grow only if listed, matched by `id` (`dendronephthya`, `annella-mollis`). Anemones, hard coral and sun coral grow on every site and are labelled when a coral of their `kind` is listed. Where growth goes does not depend on the list.
 - **Accepted, not drawn yet:** other terrain pieces (`wall`, `slope`, `flat`, `channel`, `cave`, `sand`, `wreck`), visibility by month, time slots, landmarks, vegetation and the macro rock.
 - **Limits of the current reef grid:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre. Roughness is added to the rock, so a shallow crest or rock near the edge can still be refused when the reef is built. So is a start point inside the rock.
 
@@ -136,7 +138,7 @@ Call `dive.close()` when you take the dive off the page.
 | `on(type, listener)`            | Listens. Returns a function that stops listening.                                                                                                                                 |
 | `close()`                       | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again.          |
 
-Options: `display` (`"shown"`, `"hidden"` until H is pressed, or `"off"`), `month`, `timeSlot`, `view` (`"first"` or `"third"`), `visibility` in metres, `torch`, and, for demos and tests, `camera`, `fish` and `time`.
+Options: `display` (`"shown"`, `"hidden"` until H is pressed, or `"off"`), `month`, `timeSlot`, `view` (`"first"` or `"third"`), `visibility` in metres, `torch`, and, for demos and tests, `camera`, `fish`, `coral` and `time`.
 
 | Event                                | Sent                                                                                                                                                                                                                           |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -144,7 +146,7 @@ Options: `display` (`"shown"`, `"hidden"` until H is pressed, or `"off"`), `mont
 | `depth` `{ depth }`                  | When the depth changes by 0.1 m, at most twice a second.                                                                                                                                                                       |
 | `timeSlot` `{ timeSlot }`            | When the slot changes.                                                                                                                                                                                                         |
 | `notice` `{ code, message }`         | During `load`, once for each thing in the bundle that could not be used as listed. `"invalid-species"` is an entry that failed its check; `"species"` is anything else about the species list. Sent even with the display off. |
-| `ended` `{ reason }`                 | A loaded dive is over: `"closed"`, `"replaced"` `"device-lost"` or `"failed"`.                                                                                                                                                 |
+| `ended` `{ reason }`                 | A loaded dive is over: `"closed"`, `"replaced"`, `"device-lost"` or `"failed"`.                                                                                                                                                |
 | `error` `{ error }`                  | Why a loaded dive failed, sent after its `ended`: `"device-lost"` or `"failed"` (a frame could not be drawn).                                                                                                                  |
 
 A `DiveError` has a `code`: `"no-webgpu"`, `"invalid-site"` (the message names the field), `"invalid-bundle"` (not `{ site, entries }`), `"device-lost"`, `"closed"` or `"failed"`. The diver also sees a message in the element. An invalid species entry does not fail the load: it is reported as a notice, and the diver sees it unless the display is off.
@@ -159,7 +161,19 @@ Every merge to `main` is published to <https://josephaedan.github.io/scuba/> by 
 
 ## Differences from the prototype
 
+Soft corals (_Dendronephthya_ sp.) and sea fans (_Annella mollis_) are new. See below.
+
 A frame step can no longer be negative. In the prototype, the first frame after the reef is built could take a step of about -10 seconds, which threw the camera and the swimmer away. Nothing else in the simulation is changed.
+
+## Soft corals and sea fans
+
+They follow the same approach as the fish: a family is a class (`SoftCoral`, `SeaFan`), a species is a data entry (`growth/species.ts`, no functions or shader code, so it can move to JSON), and meshes and textures are generated at load. Shapes come from their own seeded random generator, so the reef's ordered stream, and with it every position, is unchanged.
+
+- Each species has several shapes (four soft corals, three fans) and several colour forms. Which one a coral gets depends only on where it is.
+- There are three detail levels by distance. Where they change over, the new level dithers in over the old one and then the old one dithers out, so nothing pops and the coral never turns see-through.
+- One surge wave crosses the whole reef, so neighbours lean together. How far each bends is set per species (`sway`).
+- Placement uses each species' shallowest depth and range of rock slope. Light does not decide where they grow; it changes the drawn size.
+- The torch casts no shadow onto them. It is held by the eye, so shadows would mostly be hidden, and marching them cost more than the rest of the coral drawing.
 
 ## Map of `src/`
 
@@ -173,7 +187,7 @@ A frame step can no longer be negative. In the prototype, the first frame after 
 - `wildlife/`: where fish are placed (`population.ts`), schools (`schools.ts`), fish behaviour (`behaviour.ts`) and the species label (`identify.ts`).
 - `diver/`: the diver's skeleton, mesh, pose and the two buddy divers.
 - `swim/`: the swimming physics.
-- `growth/`: the corals, sea fans and anemones placed on the reef.
+- `growth/`: the growth placed on the reef (`place.ts`). Soft corals and sea fans: their species data (`species.ts`), families (`softcoral.ts`, `seafan.ts`), texture painting (`painter.ts`) and drawing (`render.ts`). Anemones, hard coral, sun coral and turf are in `shapes.ts`.
 - `shaders/`: the WGSL shader text.
 - `render/`: WebGPU setup, pipelines, render targets and bind groups.
 - `input/`: keys, mouse, pointer lock and full screen.
@@ -189,6 +203,7 @@ Add these to the end of the address. Several can be combined.
 - `site=id`: the site to dive. Default `richelieu-rock`.
 - `cam=x,y,z,yaw,pitch`: start the camera here. Default: the site's start point.
 - `fish=name`: show one of the site's species alone, slowly turning, in front of the camera. A name, an ID or a family works, and part of one too, for example `fish=clown` or `fish=shark`. `fish=all` shows every species.
+- `coral=name`: show one of the site's corals alone, slowly turning, in front of the camera: `coral=carnation`, `coral=dendronephthya`, `coral=sea fan` or `coral=annella`.
 - `hud=0`: hide the panel and the log.
 - `month=1` to `12`: the month for the sea temperature and sightings. Default `2` (February).
 - `t=seconds`: the start time of the simulation clock. Default `0`.

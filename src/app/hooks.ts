@@ -8,6 +8,8 @@ import type { DiverRig } from "../diver/pose";
 import type { Buddy } from "../diver/buddies";
 import type { Fish } from "../fish/base";
 import type { School } from "../fish/types";
+import type { Growth } from "../growth/place";
+import type { Specimen } from "../growth/render";
 import type { DiveBundle } from "../species/bundle";
 import type { Site } from "../config/parse";
 
@@ -46,7 +48,10 @@ declare global {
       indiv: Individual[];
       sch: School[];
       smp: (p: number[]) => number;
+      growth: Growth[];
     };
+    /** The coral shown alone by ?coral=. */
+    __coral?: Specimen;
   }
   interface Navigator {
     /** Keyboard lock (Chromium). Not in every TypeScript DOM library. */
@@ -72,6 +77,7 @@ const HOOKS = [
   "__fps",
   "__dive",
   "__t",
+  "__coral",
 ] as const satisfies readonly (keyof Window)[];
 
 let owner: object | null = null;

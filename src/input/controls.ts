@@ -88,6 +88,16 @@ export function bindControls(o: ControlBinding): void {
   };
   for (const n of ["pointerdown", "focusin"] as const)
     document.addEventListener(n, follow, { capture: true, signal });
+  // A closed shadow tree hides the dive from the document, so it is told here too, after the document.
+  for (const n of ["pointerdown", "focusin"] as const)
+    outer.addEventListener(
+      n,
+      () => {
+        keyOwner = signal;
+        engaged = true;
+      },
+      { signal },
+    );
   const keydown = (e: KeyboardEvent): void => {
     if (keyOwner !== signal) return;
     // Events from inside the shadow tree are retargeted at the window, so ask for the real target.
@@ -156,7 +166,7 @@ export function bindControls(o: ControlBinding): void {
     const lk = () => Promise.resolve(cv.requestPointerLock()).catch(() => {});
     lk();
     try {
-      if (!document.fullscreenElement) await outer.requestFullscreen();
+      if (!outer.matches(":fullscreen")) await outer.requestFullscreen();
       if (!signal.aborted) await navigator.keyboard?.lock?.(LOCKED_KEYS);
     } catch {
       // Full screen or keyboard lock may be refused. The dive still works without them.
@@ -167,7 +177,7 @@ export function bindControls(o: ControlBinding): void {
   /** Leaves full screen and lets go of the mouse and keyboard, if this dive holds them. */
   function leave(): void {
     if (root.pointerLockElement === cv) document.exitPointerLock();
-    if (document.fullscreenElement === outer) {
+    if (outer.matches(":fullscreen")) {
       navigator.keyboard?.unlock?.();
       document.exitFullscreen().catch(() => {});
     }

@@ -1,6 +1,6 @@
 // Identification: which species is in the crosshair, and the log of species seen.
 import type { Site } from "../config/parse";
-import { CORAL_KINDS } from "../config/schema";
+import { siteCoral } from "../growth/zoo";
 import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
 import type { Individual } from "./population";
@@ -16,9 +16,9 @@ type Target = Individual | SchoolEntry | Growth;
 const isFixed = (t: Target): t is Growth =>
   "k" in t && t.k !== undefined && "u" in t && !!t.u && !("a" in t && t.a);
 
-/** The label for a growth shape: the first coral the site lists with that shape. Turf (kind 5) has none. */
+/** The label for a growth shape, in the site's names and record counts. Turf (kind 5) has none. */
 function coralLabel(site: Site, k: number): Label | undefined {
-  const c = site.corals?.find((c) => c.kind === CORAL_KINDS[k]);
+  const c = siteCoral(site, k);
   return c && [c.name, c.scientificName, c.records ?? 0];
 }
 
@@ -75,6 +75,8 @@ export function createIdentifier(
     };
     for (const f of sc.pop.indiv) chk(f.p, f.z * 0.6, f);
     for (const s of sc.schools) chk(s.at, s.h * 0.6, s, 1.2);
+    const alone = sc.growth.corals.specimen?.o;
+    if (alone) chk(add(alone.p, alone.u, alone.s * 0.36), alone.s * 0.5, alone);
     if (!best)
       for (const o of sc.growth.inst)
         if (
@@ -101,7 +103,9 @@ export function createIdentifier(
     curT += dt;
     if (cur && curT > 0.5 && !seenLog.has(cur[0])) {
       seenLog.set(cur[0], cur);
-      const shapes = new Set(sc.site.corals?.map((c) => c.kind)).size;
+      const shapes = [0, 1, 2, 3, 4].filter((k) =>
+        siteCoral(sc.site, k),
+      ).length;
       display?.log(seenLog, species + shapes);
     }
   };

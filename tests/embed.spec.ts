@@ -145,6 +145,26 @@ test("events arrive with the display off", async ({ page }) => {
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
+test("a listener that sets another time slot leaves no one with the old one", async ({
+  page,
+}) => {
+  await openDive(page);
+  const got = await page.evaluate(() => {
+    const element = document.createElement("div");
+    const dive = window.__demo!.createDive(element);
+    const second: string[] = [];
+    dive.on("timeSlot", (e) => {
+      if (e.timeSlot === "night") dive.setTimeSlot("earlyMorning");
+    });
+    dive.on("timeSlot", (e) => second.push(e.timeSlot));
+    dive.setTimeSlot("night");
+    const slot = dive.timeSlot;
+    dive.close();
+    return { second, slot };
+  });
+  expect(got).toEqual({ second: ["earlyMorning"], slot: "earlyMorning" });
+});
+
 test("the host switches month and time slot", async ({ page }) => {
   const g = guard(page);
   await openDive(page);
@@ -1123,6 +1143,29 @@ test("a host page keeps its keyboard until the dive is clicked", async ({
   await clickDive();
   await page.mouse.click(700, 700);
   expect(await press(page, "Space")).toEqual({ dive: false, prevented: false });
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("a dive inside a closed shadow tree takes the keys when clicked", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(page);
+  await page.evaluate(async (bundle) => {
+    const demo = window.__demo!;
+    demo.dive?.close();
+    const host = document.getElementById("dive")!;
+    const inner = document.createElement("div");
+    inner.style.cssText = "position:absolute;inset:0";
+    host.attachShadow({ mode: "closed" }).append(inner);
+    const dive = demo.createDive(inner, { display: "off" });
+    window.__dives = [dive];
+    await dive.load(bundle);
+    dive.start();
+  }, minimal);
+  await page.waitForFunction(() => window.__K && window.__ready === 1);
+  await page.mouse.click(300, 300);
+  expect(await press(page, "KeyW")).toMatchObject({ dive: true });
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 

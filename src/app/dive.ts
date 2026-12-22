@@ -33,6 +33,8 @@ export interface DiveOptions {
   camera?: BuildOptions["camera"];
   /** One species to show alone, or "all". Part of a name works. */
   fish?: string;
+  /** One soft coral or sea fan to show alone, by name or id. */
+  coral?: string;
   /** Where the simulation clock starts, in seconds. Default 0. */
   time?: number;
 }
@@ -382,6 +384,7 @@ export function createDive(
           display: options.display ?? "shown",
           camera: options.camera,
           fish: options.fish ?? "",
+          coral: options.coral ?? "",
           time: options.time ?? 0,
           onMonth: (m) => (month = m + 1),
         });
@@ -429,7 +432,8 @@ export function createDive(
     setTimeSlot(next) {
       if (closed || checkTimeSlot(next) === timeSlot) return;
       timeSlot = next;
-      emit("timeSlot", { timeSlot });
+      // A listener may set another slot, and then this one is out of date.
+      emit("timeSlot", { timeSlot }, () => timeSlot === next);
     },
     get month() {
       return month;

@@ -32,6 +32,7 @@ function options(): DiveOptions {
         ? { x: cam[0], y: cam[1], z: cam[2], yaw: cam[3], pitch: cam[4] }
         : undefined,
     fish: q.get("fish") || "",
+    coral: q.get("coral") || "",
     time: +(q.get("t") || 0),
   };
 }
