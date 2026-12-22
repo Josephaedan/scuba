@@ -3,7 +3,7 @@ import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
-import { CELL, O, SUN } from "../terrain/field";
+import { SUN } from "../terrain/field";
 import { wrap } from "../swim/swim";
 import { hideMessage, readouts } from "../ui/hud";
 import type { Scene } from "./scene";
@@ -33,7 +33,7 @@ export function createFrame(sc: Scene): (now: number) => void {
   } = sc;
   const { gu, gd, T, tv, ti, identify, calm } = sc;
   const { groups, FB } = sc.pop;
-  const { smp, grad, sand } = T.field;
+  const { distance: smp, gradient: grad, sand } = T.field;
   const reach = sc.site.boundary.radius;
   const { inst, vis, VI } = growth;
   const schools = sc.schools;
@@ -252,8 +252,7 @@ export function createFrame(sc: Scene): (now: number) => void {
           ...s.b,
           ...cam.p,
           t,
-          ...O,
-          CELL * 2,
+          ...T.field.texelFrame,
         ]),
       );
       cpz.setBindGroup(0, s.cg[sc.flip]);

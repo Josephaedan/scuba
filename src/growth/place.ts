@@ -35,7 +35,7 @@ export interface Placement {
 
 /** A surface point at random on the reef. */
 export function placeGrowth(T: Terrain): Placement {
-  const { floorY } = T.field;
+  const { floorHeight: floorY } = T.field;
   const purple = [
       "#9c4aa0",
       "#8a4a9c",

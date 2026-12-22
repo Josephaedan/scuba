@@ -74,12 +74,16 @@ export interface Pipelines {
   pD: GPURenderPipeline;
 }
 
-/** Terrain, coral, fish, sky, snow and post, in the prototype's order. */
-export function scenePipelines(dev: GPUDevice, fmt: GPUTextureFormat) {
-  const pT = pipe(dev, TERR, "terrain", [
+/** Terrain, coral, fish, sky, snow and post, in the prototype's order. `query` is the terrain's WGSL. */
+export function scenePipelines(
+  dev: GPUDevice,
+  fmt: GPUTextureFormat,
+  query: string,
+) {
+  const pT = pipe(dev, TERR + query, "terrain", [
     { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
   ]);
-  const pC = pipe(dev, CORAL, "coral", [
+  const pC = pipe(dev, CORAL + query, "coral", [
     { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
     {
       arrayStride: 56,
@@ -89,13 +93,13 @@ export function scenePipelines(dev: GPUDevice, fmt: GPUTextureFormat) {
   ]);
   const pF = pipe(
     dev,
-    FISH,
+    FISH + query,
     "fish",
     [{ arrayStride: 40, attributes: fl([0, 3], [1, 3], [2, 4]) }],
     { a2c: 1 },
   );
-  const pS = pipe(dev, SKY, "sky", [], { nw: 1 });
-  const pN = pipe(dev, SNOW, "snow", [], {
+  const pS = pipe(dev, SKY + query, "sky", [], { nw: 1 });
+  const pN = pipe(dev, SNOW + query, "snow", [], {
     nw: 1,
     top: "triangle-strip",
     blend: {
@@ -103,32 +107,38 @@ export function scenePipelines(dev: GPUDevice, fmt: GPUTextureFormat) {
       alpha: { srcFactor: "one", dstFactor: "one" },
     },
   });
-  const pP = pipe(dev, POST, "post", [], { post: 1, fmt });
+  const pP = pipe(dev, POST + query, "post", [], { post: 1, fmt });
   return { pT, pC, pF, pS, pN, pP };
 }
 
 export function boidsPipeline(
   dev: GPUDevice,
-  sand: number,
+  query: string,
 ): GPUComputePipeline {
   return dev.createComputePipeline({
     layout: "auto",
     compute: {
-      module: mod(dev, boidShader(sand), "boids"),
+      module: mod(dev, boidShader + query, "boids"),
       entryPoint: "main",
     },
   });
 }
 
-export function cullPipeline(dev: GPUDevice): GPUComputePipeline {
+export function cullPipeline(
+  dev: GPUDevice,
+  query: string,
+): GPUComputePipeline {
   return dev.createComputePipeline({
     layout: "auto",
-    compute: { module: mod(dev, CULL, "cull"), entryPoint: "main" },
+    compute: { module: mod(dev, CULL + query, "cull"), entryPoint: "main" },
   });
 }
 
-export function diverPipeline(dev: GPUDevice): GPURenderPipeline {
-  return pipe(dev, DIVER, "diver", [
+export function diverPipeline(
+  dev: GPUDevice,
+  query: string,
+): GPURenderPipeline {
+  return pipe(dev, DIVER + query, "diver", [
     { arrayStride: 60, attributes: fl([0, 3], [1, 3], [2, 3], [3, 4], [4, 2]) },
   ]);
 }

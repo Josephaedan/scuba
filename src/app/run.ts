@@ -8,14 +8,13 @@ import { createBuddies } from "../diver/buddies";
 import { diverMesh } from "../diver/mesh";
 import { makeDiver } from "../diver/pose";
 import { makeSwim } from "../swim/swim";
-import { N } from "../terrain/field";
 import { parseSite } from "../config/parse";
 import { buildTerrain } from "../terrain/mesh";
 import { growthKinds } from "../growth/shapes";
 import { growthBuckets, placeGrowth } from "../growth/place";
 import { populate } from "../wildlife/population";
 import { createIdentifier } from "../wildlife/identify";
-import { setupSchools, uploadDistanceField } from "../wildlife/schools";
+import { setupSchools } from "../wildlife/schools";
 import { B, arr, bg } from "../render/bindings";
 import { buf, openGpu, ST, VB } from "../render/gpu";
 import {
@@ -69,22 +68,17 @@ export async function run(bundle: DiveBundle): Promise<void> {
     dev,
     vtx,
     inst,
-    T.field.floorY,
+    T.field.floorHeight,
     q.get("fish") || "",
     zoo.fish,
   );
   const { FB } = pop;
 
   // Pipelines.
-  const sp = scenePipelines(dev, fmt);
-  const pB = boidsPipeline(dev, T.field.sand);
-  const h = N.map((n) => n >> 1),
-    sdf = dev.createTexture({
-      size: h,
-      dimension: "3d",
-      format: "r16float",
-      usage: 6,
-    }),
+  const lit = T.field.wgsl("sample");
+  const sp = scenePipelines(dev, fmt, lit);
+  const pB = boidsPipeline(dev, T.field.wgsl("load"));
+  const sdf = T.field.createTexture(dev),
     smpl = dev.createSampler({ magFilter: "linear", minFilter: "linear" });
 
   // Diver and buddies.
@@ -105,9 +99,9 @@ export async function run(bundle: DiveBundle): Promise<void> {
   // Fish skins, painted once per species.
   const spb = buf(dev, fishParams(zoo.fish), ST),
     olb = buf(dev, fishOutline(zoo.fish), ST);
-  const { tC, tD, tF, fsm } = paintSkins(dev, zoo.fish, spb, olb);
-  const pK = cullPipeline(dev);
-  const pD = diverPipeline(dev);
+  const { tC, tD, tF, fsm } = paintSkins(dev, zoo.fish, spb, olb, lit);
+  const pK = cullPipeline(dev, lit);
+  const pD = diverPipeline(dev, lit);
 
   // Bind groups.
   const gd = new Float32Array(56),
@@ -149,7 +143,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
     });
 
   // Distance field for the schools, then the schools themselves.
-  uploadDistanceField(dev, sdf, h, T.field.D);
+  T.field.upload(dev, sdf);
   for (const g of pop.groups) {
     g.gh = fb(g.b, g.hi);
     g.gl = fb(g.b, g.lo);
@@ -273,7 +267,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
   window.__cam = cam;
   window.__d = diver;
   window.__fps = () => 1000 / clock.ema;
-  window.__t = { indiv: pop.indiv, sch: schools, smp: T.field.smp };
+  window.__t = { indiv: pop.indiv, sch: schools, smp: T.field.distance };
   window.__dive = () => ({
     depth: -cam.p[1],
     position: [...cam.p],
