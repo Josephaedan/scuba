@@ -1,0 +1,52 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "melichthys-indicus",
+  "family": "triggerfish",
+  "name": "Black-finned Triggerfish",
+  "scientificName": "Melichthys indicus",
+  "size": 0.22,
+  "proportions": {},
+  "colours": {
+    "iris": "#806840"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.012, 0.016, 0.022],
+      "flank": [0.016, 0.022, 0.028],
+      "belly": [0.02, 0.026, 0.034]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.78, 0.78, 0.74],
+        "at": 0.975,
+        "width": 0.012
+      },
+      {
+        "type": "net",
+        "colour": [0.03, 0.06, 0.08],
+        "density": 32,
+        "width": 0.08
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.018, 0.018, 0.022],
+      "pectoral": [0.3, 0.3, 0.3],
+      "edge": [0.66, 0.7, 0.72],
+      "tailEdge": [0.78, 0.78, 0.74]
+    },
+    "opacity": 0.98
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 2,
+    "speed": 0.6
+  }
+}

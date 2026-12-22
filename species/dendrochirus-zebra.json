@@ -1,0 +1,116 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "dendrochirus-zebra",
+  "family": "lionfish",
+  "name": "Zebra Lionfish",
+  "scientificName": "Dendrochirus zebra",
+  "size": 0.16,
+  "proportions": {
+    "body": 0.78,
+    "top": [
+      [0, 0.026],
+      [0.1, 0.062],
+      [0.22, 0.105],
+      [0.4, 0.115],
+      [0.65, 0.085],
+      [0.9, 0.042],
+      [1, 0.042]
+    ],
+    "bot": [
+      [0, -0.058],
+      [0.1, -0.075],
+      [0.28, -0.11],
+      [0.45, -0.108],
+      [0.65, -0.08],
+      [0.9, -0.04],
+      [1, -0.042]
+    ],
+    "wid": [
+      [0, 0.036],
+      [0.12, 0.06],
+      [0.3, 0.08],
+      [0.5, 0.062],
+      [0.8, 0.028],
+      [1, 0.011]
+    ],
+    "eye": {
+      "s": 0.155,
+      "y": 0.62,
+      "r": 0.019,
+      "pupil": 0.45
+    },
+    "mouth": {
+      "len": 0.11,
+      "y": -0.18
+    }
+  },
+  "colours": {
+    "iris": "#a04828"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.3, 0.07, 0.04],
+      "flank": [0.6, 0.42, 0.32],
+      "belly": [0.68, 0.6, 0.52]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.2, 0.025, 0.02],
+        "at": 0.12,
+        "width": 0.03,
+        "slant": 0.05
+      },
+      {
+        "type": "bar",
+        "colour": [0.2, 0.025, 0.02],
+        "at": 0.3,
+        "width": 0.035,
+        "slant": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.2, 0.025, 0.02],
+        "at": 0.48,
+        "width": 0.045
+      },
+      {
+        "type": "bar",
+        "colour": [0.2, 0.025, 0.02],
+        "at": 0.66,
+        "width": 0.035
+      },
+      {
+        "type": "bar",
+        "colour": [0.2, 0.025, 0.02],
+        "at": 0.83,
+        "width": 0.03
+      },
+      {
+        "type": "spot",
+        "colour": [0.018, 0.018, 0.022],
+        "at": [0.28, -0.05],
+        "radius": 0.022,
+        "rim": [0.78, 0.78, 0.74]
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.55, 0.36, 0.28],
+      "pectoral": [0.4, 0.14, 0.08],
+      "spots": [0.2, 0.025, 0.02]
+    },
+    "opacity": 0.75
+  },
+  "habitat": "ledge",
+  "behaviour": {
+    "movement": "stay",
+    "count": 1,
+    "speed": 0.15
+  }
+}

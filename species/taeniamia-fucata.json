@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "taeniamia-fucata",
+  "family": "cardinalfish",
+  "name": "Orangelined Cardinalfish",
+  "scientificName": "Taeniamia fucata",
+  "size": 0.075,
+  "proportions": {},
+  "colours": {
+    "iris": "#a09880"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.55, 0.36, 0.18],
+      "flank": [0.66, 0.54, 0.38],
+      "belly": [0.72, 0.66, 0.55]
+    },
+    "silver": 0.4,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "lines",
+        "colour": [0.75, 0.24, 0.015],
+        "frequency": 95,
+        "angle": 0.25,
+        "width": 0.14,
+        "from": 0.2,
+        "to": 0.9
+      },
+      {
+        "type": "lines",
+        "colour": [0.14, 0.4, 0.66],
+        "frequency": 70,
+        "angle": 0,
+        "width": 0.06,
+        "from": 0,
+        "to": 0.3
+      },
+      {
+        "type": "spot",
+        "colour": [0.018, 0.018, 0.022],
+        "at": [0.95, 0],
+        "radius": 0.02
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.7, 0.55, 0.35]
+    },
+    "opacity": 0.45
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "school",
+    "count": 60,
+    "spread": 0.7,
+    "speed": [0.1, 0.3],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

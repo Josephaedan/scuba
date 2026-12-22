@@ -1,0 +1,74 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "halichoeres-hortulanus",
+  "family": "wrasse",
+  "name": "Checkerboard Wrasse",
+  "scientificName": "Halichoeres hortulanus",
+  "size": 0.2,
+  "proportions": {},
+  "colours": {
+    "iris": "#c04830"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.45, 0.6, 0.5],
+      "flank": [0.68, 0.75, 0.68],
+      "belly": [0.75, 0.77, 0.72]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "dots",
+        "colour": [0.03, 0.14, 0.18],
+        "density": 30,
+        "radius": 0.3,
+        "from": 0.2
+      },
+      {
+        "type": "lines",
+        "colour": [0.65, 0.2, 0.2],
+        "frequency": 70,
+        "angle": 0.9,
+        "width": 0.18,
+        "from": 0,
+        "to": 0.25
+      },
+      {
+        "type": "spot",
+        "colour": [0.9, 0.7, 0.02],
+        "at": [0.33, 0.9],
+        "radius": 0.035
+      },
+      {
+        "type": "spot",
+        "colour": [0.018, 0.018, 0.022],
+        "at": [0.45, 0.9],
+        "radius": 0.04
+      },
+      {
+        "type": "spot",
+        "colour": [0.9, 0.7, 0.02],
+        "at": [0.57, 0.9],
+        "radius": 0.03
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.2, 0.3, 0.25],
+      "dorsal": [0.5, 0.3, 0.12],
+      "tail": [0.82, 0.56, 0.02],
+      "spots": [0.62, 0.2, 0.3]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 2,
+    "speed": 0.9
+  }
+}

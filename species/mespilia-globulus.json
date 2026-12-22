@@ -1,0 +1,50 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "mespilia-globulus",
+  "family": "urchin",
+  "name": "Globe Urchin",
+  "scientificName": "Mespilia globulus",
+  "size": 0.07,
+  "proportions": {
+    "spines": 420,
+    "spine": 0.09,
+    "spineWidth": 0.008
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.06, 0.025, 0.2],
+      "flank": [0.07, 0.03, 0.22],
+      "belly": [0.08, 0.04, 0.2]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.6, 0.2, 0.02],
+        "from": 0.6,
+        "to": 1.1,
+        "low": -1.4,
+        "high": 1.4,
+        "soft": 0.02
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.3, 0.3]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 3,
+    "speed": 0
+  }
+}

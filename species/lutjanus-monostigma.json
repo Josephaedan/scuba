@@ -1,0 +1,84 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "lutjanus-monostigma",
+  "family": "snapper",
+  "name": "Onespot Snapper",
+  "scientificName": "Lutjanus monostigma",
+  "size": 0.4,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.032],
+      [0.12, 0.1141],
+      [0.3, 0.18],
+      [0.5, 0.176],
+      [0.75, 0.1101],
+      [0.92, 0.0581],
+      [1, 0.0619]
+    ],
+    "bot": [
+      [0, -0.056],
+      [0.1, -0.1101],
+      [0.3, -0.16],
+      [0.5, -0.16],
+      [0.75, -0.1],
+      [0.92, -0.056],
+      [1, -0.0619]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.048],
+      [0.3, 0.068],
+      [0.5, 0.062],
+      [0.75, 0.032],
+      [0.92, 0.013],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.34,
+      "r": 0.022,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.075,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#d87838"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.34, 0.2, 0.14],
+      "flank": [0.62, 0.5, 0.42],
+      "belly": [0.72, 0.62, 0.55]
+    },
+    "silver": 0.45,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "spot",
+        "colour": [0.018, 0.018, 0.022],
+        "at": [0.66, 0.18],
+        "radius": 0.032
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.8, 0.68, 0.22],
+      "dorsal": [0.6, 0.45, 0.12],
+      "tail": [0.45, 0.28, 0.12]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 3,
+    "speed": 0.3
+  }
+}

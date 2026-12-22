@@ -98,6 +98,25 @@ export const pennant = fins(
 export const shaded = fins("shaded", { inner: rgb, outer: rgb, root: rgb }, {});
 export const gradient = fins("gradient", { inner: rgb, outer: rgb }, {});
 
+const paint = rgb.optional();
+/** Any fin its own colour, with an edge, an outer tail edge and spots. */
+export const painted = fins(
+  "painted",
+  {
+    base: rgb,
+    dorsal: paint,
+    anal: paint,
+    tail: paint,
+    pectoral: paint,
+    pelvic: paint,
+    /** The outer edge of the dorsal and anal fins. */
+    edge: paint,
+    tailEdge: paint,
+    spots: paint,
+  },
+  {},
+);
+
 export type FinPattern = z.infer<
   | typeof plain
   | typeof dorsalTip
@@ -114,6 +133,7 @@ export type FinPattern = z.infer<
   | typeof pennant
   | typeof shaded
   | typeof gradient
+  | typeof painted
 >;
 
 /** The WGSL that paints the fins with this pattern. */
@@ -162,6 +182,28 @@ export function finCode(p: FinPattern): string {
     case "pennant": {
       const k = p.colours;
       return `c=${v3(k.base)};m=${m};if(k==0u){c=mix(c,${v3(k.dorsalEdge)},ss_(.60,.66,a));}if(k==1u){c=mix(${v3(k.analRoot)},${v3(k.analTip)},ss_(.30,.36,a)*ss_(.72,.66,a));}if(k==2u){c=mix(${v3(k.tail)},${v3(k.tailTip)},ss_(.88,.93,b));}if(k==3u){c=${v3(k.pectoral)};m=.35;}if(k==4u){c=${v3(k.pelvic)};}`;
+    }
+    case "painted": {
+      const k = p.colours,
+        of = (cond: string, colour: typeof k.tail, extra = "") =>
+          colour ? `if(${cond}){c=${v3(colour)};${extra}}` : "";
+      return (
+        `c=${v3(k.base)};m=${m};` +
+        of("k==0u||k==5u", k.dorsal) +
+        of("k==1u", k.anal) +
+        of("k==2u", k.tail, `m=max(m,.8);`) +
+        of("k==3u", k.pectoral, "m=.4;") +
+        of("k==4u", k.pelvic) +
+        (k.spots
+          ? `if(k!=3u){c=mix(c,${v3(k.spots)},1.-ss_(.2,.28,cell(vec2f(b*6.,a*11.+f32(k)*3.)).x));}`
+          : "") +
+        (k.edge
+          ? `if(k==0u||k==1u||k==5u){c=mix(c,${v3(k.edge)},ss_(.74,.82,b));}`
+          : "") +
+        (k.tailEdge
+          ? `if(k==2u){c=mix(c,${v3(k.tailEdge)},ss_(.78,.86,b));}`
+          : "")
+      );
     }
     case "shaded":
       return `c=mix(${v3(p.colours.inner)},${v3(p.colours.outer)},b);m=${m};c=mix(c,${v3(p.colours.root)},ss_(.15,.0,b)*.7);`;

@@ -1,0 +1,99 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "lutjanus-rivulatus",
+  "family": "snapper",
+  "name": "Speckled Snapper",
+  "scientificName": "Lutjanus rivulatus",
+  "size": 0.55,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.0357],
+      [0.12, 0.1274],
+      [0.3, 0.2012],
+      [0.5, 0.1968],
+      [0.75, 0.1229],
+      [0.92, 0.0649],
+      [1, 0.0693]
+    ],
+    "bot": [
+      [0, -0.0626],
+      [0.1, -0.1229],
+      [0.3, -0.1788],
+      [0.5, -0.1788],
+      [0.75, -0.1118],
+      [0.92, -0.0626],
+      [1, -0.0693]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.048],
+      [0.3, 0.068],
+      [0.5, 0.062],
+      [0.75, 0.032],
+      [0.92, 0.013],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.34,
+      "r": 0.022,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.075,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#c89848"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.2, 0.14, 0.12],
+      "flank": [0.36, 0.28, 0.24],
+      "belly": [0.5, 0.42, 0.34]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "net",
+        "colour": [0.14, 0.09, 0.09],
+        "density": 32,
+        "width": 0.14
+      },
+      {
+        "type": "lines",
+        "colour": [0.14, 0.4, 0.66],
+        "frequency": 90,
+        "angle": 1.2,
+        "width": 0.14,
+        "from": 0,
+        "to": 0.3
+      },
+      {
+        "type": "dots",
+        "colour": [0.66, 0.7, 0.72],
+        "density": 34,
+        "radius": 0.18,
+        "from": 0.3
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.45, 0.34, 0.1],
+      "edge": [0.66, 0.7, 0.72]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 2,
+    "speed": 0.3
+  }
+}

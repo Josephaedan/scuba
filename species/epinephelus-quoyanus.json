@@ -1,0 +1,90 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "epinephelus-quoyanus",
+  "family": "grouper",
+  "name": "Longfin Rockcod",
+  "scientificName": "Epinephelus quoyanus",
+  "size": 0.3,
+  "proportions": {
+    "body": 0.81,
+    "top": [
+      [0, 0.022],
+      [0.12, 0.065],
+      [0.3, 0.12],
+      [0.5, 0.122],
+      [0.75, 0.086],
+      [0.92, 0.056],
+      [1, 0.056]
+    ],
+    "bot": [
+      [0, -0.058],
+      [0.1, -0.07],
+      [0.3, -0.115],
+      [0.5, -0.115],
+      [0.75, -0.078],
+      [0.92, -0.054],
+      [1, -0.056]
+    ],
+    "wid": [
+      [0, 0.04],
+      [0.12, 0.056],
+      [0.3, 0.08],
+      [0.5, 0.072],
+      [0.8, 0.034],
+      [1, 0.013]
+    ],
+    "eye": {
+      "s": 0.16,
+      "y": 0.52,
+      "r": 0.0175,
+      "pupil": 0.5
+    },
+    "mouth": {
+      "len": 0.13,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#c87a30"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.6, 0.55, 0.45],
+      "flank": [0.68, 0.62, 0.52],
+      "belly": [0.72, 0.66, 0.55]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "dots",
+        "colour": [0.11, 0.055, 0.025],
+        "density": 20,
+        "radius": 0.46
+      },
+      {
+        "type": "dots",
+        "colour": [0.11, 0.055, 0.025],
+        "density": 47,
+        "radius": 0.22
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.4, 0.3, 0.2],
+      "spots": [0.065, 0.035, 0.02],
+      "pectoral": [0.6, 0.45, 0.14],
+      "edge": [0.018, 0.018, 0.022]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 1,
+    "speed": 0.15
+  }
+}

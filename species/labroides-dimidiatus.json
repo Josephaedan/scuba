@@ -1,0 +1,83 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "labroides-dimidiatus",
+  "family": "wrasse",
+  "name": "Bluestreak Cleaner Wrasse",
+  "scientificName": "Labroides dimidiatus",
+  "size": 0.095,
+  "proportions": {},
+  "colours": {
+    "iris": "#404858"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.3, 0.45, 0.7],
+      "flank": [0.5, 0.62, 0.78],
+      "belly": [0.7, 0.72, 0.75]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.8, 0.68, 0.22],
+        "from": 0,
+        "to": 0.22,
+        "low": 0.2,
+        "high": 1.3
+      },
+      {
+        "type": "stripe",
+        "colour": [0.018, 0.018, 0.022],
+        "y": 0.05,
+        "width": 0.1,
+        "from": 0.02,
+        "to": 0.99,
+        "slope": -0.3,
+        "soft": 0.03
+      },
+      {
+        "type": "area",
+        "colour": [0.018, 0.018, 0.022],
+        "from": 0.5,
+        "to": 1.1,
+        "low": -0.25,
+        "high": 0.28,
+        "soft": 0.08
+      },
+      {
+        "type": "area",
+        "colour": [0.02, 0.11, 0.55],
+        "from": 0.68,
+        "to": 1.1,
+        "low": 0.45,
+        "high": 1.3
+      },
+      {
+        "type": "area",
+        "colour": [0.02, 0.11, 0.55],
+        "from": 0.68,
+        "to": 1.1,
+        "low": -1.3,
+        "high": -0.45
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.04, 0.1, 0.3],
+      "tail": [0.018, 0.018, 0.022],
+      "tailEdge": [0.14, 0.4, 0.66],
+      "pectoral": [0.7, 0.6, 0.42]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 3,
+    "speed": 0.5
+  }
+}

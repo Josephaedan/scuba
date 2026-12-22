@@ -1,0 +1,50 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "diadema-savignyi",
+  "family": "urchin",
+  "name": "Savigny's Longspine Sea Urchin",
+  "scientificName": "Diadema savignyi",
+  "size": 0.3,
+  "proportions": {
+    "spines": 260,
+    "spine": 0.36,
+    "spineWidth": 0.0045
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.008, 0.008, 0.012],
+      "flank": [0.01, 0.01, 0.016],
+      "belly": [0.012, 0.012, 0.018]
+    },
+    "silver": 0,
+    "gloss": 0.6,
+    "marks": [
+      {
+        "type": "lines",
+        "colour": [0.02, 0.11, 0.55],
+        "frequency": 36,
+        "angle": 1.57,
+        "width": 0.08,
+        "from": 0.02,
+        "to": 0.55
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.3, 0.3]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 2,
+    "speed": 0
+  }
+}

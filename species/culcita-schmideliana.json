@@ -1,0 +1,54 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "culcita-schmideliana",
+  "family": "sea-star",
+  "name": "Spiny Cushion Star",
+  "scientificName": "Culcita schmideliana",
+  "size": 0.22,
+  "proportions": {
+    "cushion": 1,
+    "spines": 90,
+    "spine": 0.03
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.62, 0.2, 0.025],
+      "flank": [0.68, 0.26, 0.035],
+      "belly": [0.6, 0.36, 0.14]
+    },
+    "silver": 0,
+    "gloss": 0.25,
+    "bumps": 1.8,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.45, 0.11, 0.02],
+        "scale": 8,
+        "cover": 0.3
+      },
+      {
+        "type": "dots",
+        "colour": [0.018, 0.018, 0.022],
+        "density": 22,
+        "radius": 0.22
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.3, 0.3]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 2,
+    "speed": 0
+  }
+}

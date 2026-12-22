@@ -1,0 +1,100 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "aethaloperca-rogaa",
+  "family": "grouper",
+  "name": "Redmouth Grouper",
+  "scientificName": "Aethaloperca rogaa",
+  "size": 0.4,
+  "proportions": {
+    "body": 0.81,
+    "top": [
+      [0, 0.0389],
+      [0.12, 0.1152],
+      [0.3, 0.2127],
+      [0.5, 0.2162],
+      [0.75, 0.1524],
+      [0.92, 0.0992],
+      [1, 0.0992]
+    ],
+    "bot": [
+      [0, -0.1028],
+      [0.1, -0.1241],
+      [0.3, -0.2038],
+      [0.5, -0.2038],
+      [0.75, -0.1383],
+      [0.92, -0.0957],
+      [1, -0.0992]
+    ],
+    "wid": [
+      [0, 0.04],
+      [0.12, 0.056],
+      [0.3, 0.08],
+      [0.5, 0.072],
+      [0.8, 0.034],
+      [1, 0.013]
+    ],
+    "eye": {
+      "s": 0.16,
+      "y": 0.52,
+      "r": 0.0175,
+      "pupil": 0.5
+    },
+    "mouth": {
+      "len": 0.13,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#c87a30"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.09, 0.055, 0.09],
+      "flank": [0.17, 0.11, 0.16],
+      "belly": [0.22, 0.15, 0.2]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.42, 0.34, 0.24],
+        "at": 0.5,
+        "width": 0.035,
+        "slant": 0.02,
+        "soft": 0.07
+      },
+      {
+        "type": "area",
+        "colour": [0.28, 0.06, 0.02],
+        "from": 0,
+        "to": 0.13,
+        "low": -1.2,
+        "high": 0,
+        "soft": 0.05
+      },
+      {
+        "type": "bar",
+        "colour": [0.78, 0.78, 0.74],
+        "at": 0.5,
+        "width": 0.012,
+        "slant": 0.03
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.035, 0.022, 0.018],
+      "tailEdge": [0.78, 0.78, 0.74]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 1,
+    "speed": 0.3
+  }
+}

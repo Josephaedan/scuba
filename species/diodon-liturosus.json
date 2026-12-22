@@ -1,0 +1,65 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "diodon-liturosus",
+  "family": "porcupinefish",
+  "name": "Blackblotched Porcupinefish",
+  "scientificName": "Diodon liturosus",
+  "size": 0.45,
+  "proportions": {},
+  "colours": {
+    "iris": "#8a7a40"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.3, 0.2, 0.1],
+      "flank": [0.5, 0.37, 0.2],
+      "belly": [0.76, 0.72, 0.6]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "spot",
+        "colour": [0.018, 0.018, 0.022],
+        "at": [0.17, -0.15],
+        "radius": 0.04,
+        "rim": [0.78, 0.78, 0.74]
+      },
+      {
+        "type": "spot",
+        "colour": [0.018, 0.018, 0.022],
+        "at": [0.4, 0.45],
+        "radius": 0.05,
+        "rim": [0.78, 0.78, 0.74]
+      },
+      {
+        "type": "spot",
+        "colour": [0.018, 0.018, 0.022],
+        "at": [0.62, 0.85],
+        "radius": 0.055,
+        "rim": [0.78, 0.78, 0.74]
+      },
+      {
+        "type": "spot",
+        "colour": [0.018, 0.018, 0.022],
+        "at": [0.72, 0.05],
+        "radius": 0.035,
+        "rim": [0.78, 0.78, 0.74]
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.55, 0.42, 0.2]
+    },
+    "opacity": 0.65
+  },
+  "habitat": "ledge",
+  "behaviour": {
+    "movement": "stay",
+    "count": 1,
+    "speed": 0.15
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "scorpaenopsis-diabolus",
+  "family": "scorpionfish",
+  "name": "Devil Scorpionfish",
+  "scientificName": "Scorpaenopsis diabolus",
+  "size": 0.2,
+  "proportions": {
+    "deep": 1.18,
+    "thick": 1.15,
+    "eye": {
+      "s": 0.16,
+      "y": 0.75,
+      "r": 0.02,
+      "pupil": 0.45
+    }
+  },
+  "colours": {
+    "iris": "#806030"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.2, 0.1, 0.09],
+      "flank": [0.3, 0.2, 0.15],
+      "belly": [0.45, 0.32, 0.24]
+    },
+    "silver": 0,
+    "gloss": 0.15,
+    "bumps": 2.2,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.065, 0.035, 0.02],
+        "scale": 15,
+        "cover": 0.32
+      },
+      {
+        "type": "mottle",
+        "colour": [0.62, 0.2, 0.3],
+        "scale": 24,
+        "cover": 0.2
+      },
+      {
+        "type": "mottle",
+        "colour": [0.2, 0.22, 0.12],
+        "scale": 40,
+        "cover": 0.25
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.24, 0.16, 0.11],
+      "pectoral": [0.55, 0.3, 0.05],
+      "spots": [0.018, 0.018, 0.022]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 1,
+    "speed": 0
+  }
+}

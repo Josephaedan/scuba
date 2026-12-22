@@ -1,0 +1,51 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "diodon-hystrix",
+  "family": "porcupinefish",
+  "name": "Spotted Porcupinefish",
+  "scientificName": "Diodon hystrix",
+  "size": 0.55,
+  "proportions": {},
+  "colours": {
+    "iris": "#3a8a70"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.2, 0.19, 0.13],
+      "flank": [0.36, 0.33, 0.22],
+      "belly": [0.72, 0.7, 0.62]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "dots",
+        "colour": [0.018, 0.018, 0.022],
+        "density": 36,
+        "radius": 0.26,
+        "from": 0.05
+      },
+      {
+        "type": "mottle",
+        "colour": [0.22, 0.2, 0.13],
+        "scale": 8,
+        "cover": 0.2
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.35, 0.3, 0.18],
+      "spots": [0.018, 0.018, 0.022]
+    },
+    "opacity": 0.75
+  },
+  "habitat": "ledge",
+  "behaviour": {
+    "movement": "stay",
+    "count": 1,
+    "speed": 0.15
+  }
+}

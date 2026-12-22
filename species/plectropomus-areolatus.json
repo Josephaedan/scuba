@@ -1,0 +1,91 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "plectropomus-areolatus",
+  "family": "grouper",
+  "name": "Squaretail Coralgrouper",
+  "scientificName": "Plectropomus areolatus",
+  "size": 0.55,
+  "proportions": {
+    "body": 0.81,
+    "top": [
+      [0, 0.0187],
+      [0.12, 0.0553],
+      [0.3, 0.102],
+      [0.5, 0.1037],
+      [0.75, 0.0731],
+      [0.92, 0.0476],
+      [1, 0.0476]
+    ],
+    "bot": [
+      [0, -0.0493],
+      [0.1, -0.0595],
+      [0.3, -0.0978],
+      [0.5, -0.0978],
+      [0.75, -0.0663],
+      [0.92, -0.0459],
+      [1, -0.0476]
+    ],
+    "wid": [
+      [0, 0.04],
+      [0.12, 0.056],
+      [0.3, 0.08],
+      [0.5, 0.072],
+      [0.8, 0.034],
+      [1, 0.013]
+    ],
+    "eye": {
+      "s": 0.16,
+      "y": 0.52,
+      "r": 0.0175,
+      "pupil": 0.5
+    },
+    "mouth": {
+      "len": 0.13,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#c87a30"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.18, 0.09, 0.055],
+      "flank": [0.34, 0.2, 0.12],
+      "belly": [0.5, 0.34, 0.24]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "dots",
+        "colour": [0.14, 0.4, 0.66],
+        "density": 27,
+        "radius": 0.34
+      },
+      {
+        "type": "dots",
+        "colour": [0.14, 0.4, 0.66],
+        "density": 59,
+        "radius": 0.2,
+        "from": 0,
+        "to": 0.4
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.24, 0.12, 0.07],
+      "spots": [0.14, 0.4, 0.66],
+      "tailEdge": [0.78, 0.78, 0.74]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 1,
+    "speed": 0.6
+  }
+}

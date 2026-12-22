@@ -1,0 +1,110 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "canthigaster-petersii",
+  "family": "pufferfish",
+  "name": "Peter's Toby",
+  "scientificName": "Canthigaster petersii",
+  "size": 0.07,
+  "proportions": {
+    "body": 0.81,
+    "top": [
+      [0, 0.05],
+      [0.07, 0.092],
+      [0.2, 0.128],
+      [0.4, 0.152],
+      [0.62, 0.125],
+      [0.85, 0.06],
+      [1, 0.044]
+    ],
+    "bot": [
+      [0, -0.056],
+      [0.07, -0.098],
+      [0.2, -0.14],
+      [0.42, -0.178],
+      [0.62, -0.14],
+      [0.85, -0.056],
+      [1, -0.044]
+    ],
+    "wid": [
+      [0, 0.056],
+      [0.08, 0.096],
+      [0.22, 0.128],
+      [0.42, 0.14],
+      [0.62, 0.106],
+      [0.85, 0.04],
+      [1, 0.018]
+    ],
+    "eye": {
+      "s": 0.175,
+      "y": 0.62,
+      "r": 0.024,
+      "pupil": 0.42
+    },
+    "mouth": {
+      "len": 0.028,
+      "y": -0.05,
+      "beak": 1
+    }
+  },
+  "colours": {
+    "iris": "#d07030"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.2, 0.13, 0.06],
+      "flank": [0.5, 0.42, 0.26],
+      "belly": [0.75, 0.72, 0.62]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "dots",
+        "colour": [0.14, 0.4, 0.66],
+        "density": 34,
+        "radius": 0.28
+      },
+      {
+        "type": "stripe",
+        "colour": [0.75, 0.24, 0.015],
+        "y": 0.75,
+        "width": 0.04,
+        "from": 0.02,
+        "to": 0.4
+      },
+      {
+        "type": "spot",
+        "colour": [0.018, 0.018, 0.022],
+        "at": [0.62, 0.9],
+        "radius": 0.04,
+        "rim": [0.14, 0.4, 0.66]
+      },
+      {
+        "type": "lines",
+        "colour": [0.14, 0.4, 0.66],
+        "frequency": 110,
+        "angle": 1.57,
+        "width": 0.14,
+        "from": 0,
+        "to": 0.25
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.8, 0.68, 0.22],
+      "dorsal": [0.7, 0.6, 0.42],
+      "anal": [0.7, 0.6, 0.42],
+      "pectoral": [0.7, 0.6, 0.42]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 3,
+    "speed": 0.2
+  }
+}

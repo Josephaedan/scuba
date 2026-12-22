@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "acanthaster-planci",
+  "family": "sea-star",
+  "name": "Long-spined Crown-of-Thorns",
+  "scientificName": "Acanthaster planci",
+  "size": 0.36,
+  "proportions": {
+    "arms": 15,
+    "armWidth": 0.05,
+    "spines": 420,
+    "spine": 0.085
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.13, 0.04, 0.13],
+      "flank": [0.17, 0.05, 0.14],
+      "belly": [0.3, 0.2, 0.2]
+    },
+    "silver": 0,
+    "gloss": 0.25,
+    "bumps": 1.4,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.35, 0.04, 0.05],
+        "scale": 9,
+        "cover": 0.3
+      },
+      {
+        "type": "area",
+        "colour": [0.55, 0.035, 0.015],
+        "from": 0.68,
+        "to": 1.1,
+        "low": -1.4,
+        "high": 1.4,
+        "soft": 0.04
+      },
+      {
+        "type": "area",
+        "colour": [0.018, 0.018, 0.022],
+        "from": 0.93,
+        "to": 1.1,
+        "low": -1.4,
+        "high": 1.4,
+        "soft": 0.02
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.3, 0.3]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 1,
+    "speed": 0
+  }
+}

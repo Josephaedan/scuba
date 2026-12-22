@@ -1,0 +1,68 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "echinothrix-calamaris",
+  "family": "urchin",
+  "name": "Banded Sea Urchin",
+  "scientificName": "Echinothrix calamaris",
+  "size": 0.22,
+  "proportions": {
+    "spines": 320,
+    "spine": 0.4,
+    "spineWidth": 0.007
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.018, 0.018, 0.022],
+      "flank": [0.018, 0.018, 0.022],
+      "belly": [0.018, 0.018, 0.022]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.78, 0.78, 0.74],
+        "from": 0.62,
+        "to": 0.655,
+        "low": -1.4,
+        "high": 1.4,
+        "soft": 0.006
+      },
+      {
+        "type": "area",
+        "colour": [0.78, 0.78, 0.74],
+        "from": 0.74,
+        "to": 0.775,
+        "low": -1.4,
+        "high": 1.4,
+        "soft": 0.006
+      },
+      {
+        "type": "area",
+        "colour": [0.78, 0.78, 0.74],
+        "from": 0.86,
+        "to": 0.895,
+        "low": -1.4,
+        "high": 1.4,
+        "soft": 0.006
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.3, 0.3]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 2,
+    "speed": 0
+  }
+}

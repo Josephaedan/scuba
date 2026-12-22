@@ -1,0 +1,38 @@
+{
+  "size": 0.18,
+  "colours": {
+    "iris": "#c03828"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.48, 0.045, 0.03],
+      "flank": [0.48, 0.045, 0.03],
+      "belly": [0.62, 0.2, 0.3]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "lines",
+        "colour": [0.78, 0.78, 0.74],
+        "frequency": 80,
+        "angle": 1.57,
+        "width": 0.12
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.48, 0.045, 0.03]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "ledge",
+  "behaviour": {
+    "movement": "stay",
+    "count": 3,
+    "speed": 0.2
+  }
+}

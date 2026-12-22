@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "chaetodon-andamanensis",
+  "family": "butterflyfish",
+  "name": "Andaman Butterflyfish",
+  "scientificName": "Chaetodon andamanensis",
+  "size": 0.13,
+  "proportions": {},
+  "colours": {
+    "iris": "#705818"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.82, 0.55, 0.01],
+      "flank": [0.82, 0.56, 0.02],
+      "belly": [0.82, 0.56, 0.02]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.215,
+        "width": 0.026,
+        "slant": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.78, 0.78, 0.74],
+        "at": 0.255,
+        "width": 0.007
+      },
+      {
+        "type": "spot",
+        "colour": [0.018, 0.018, 0.022],
+        "at": [0.9, 0.05],
+        "radius": 0.035,
+        "rim": [0.66, 0.7, 0.72]
+      },
+      {
+        "type": "lines",
+        "colour": [0.55, 0.35, 0],
+        "frequency": 120,
+        "angle": 1.57,
+        "width": 0.1,
+        "from": 0.3,
+        "to": 0.85
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.82, 0.56, 0.02],
+      "pectoral": [0.8, 0.68, 0.22]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 2,
+    "speed": 0.4
+  }
+}

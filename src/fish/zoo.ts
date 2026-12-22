@@ -1,5 +1,5 @@
 // The species roster of one dive: built from the bundle, in the order the site lists them.
-import { FAMILY_CLASSES } from "./families";
+import { FAMILY_CLASSES } from "./registry";
 import type { Fish } from "./base";
 import type { Life, Path, SchoolEntry, SchoolLife } from "./types";
 import { genericLook, speciesEntry } from "../species/schema";
@@ -106,10 +106,12 @@ function anyStation(i: number, site: Site) {
 /** Where and how the animals of one species live at this site. */
 function life(
   t: Traits<FamilyName>,
-  { abundance = 1, station }: SiteSpecies,
+  item: SiteSpecies,
   spare: ReturnType<typeof anyStation>,
 ): Life {
-  const { size, habitat, behaviour } = t;
+  const { abundance = 1, station } = item;
+  const { habitat, behaviour } = t,
+    size = item.size ?? t.size;
   const wanted = behaviour.count && Math.max(1, behaviour.count * abundance);
   if (behaviour.movement === "school")
     return {
@@ -124,6 +126,9 @@ function life(
     };
   const v = behaviour.speed,
     n = Math.round(Math.min(MOST_ALONE, wanted));
+  const { movement } = behaviour;
+  if (movement === "rest" || movement === "crawl" || movement === "drift")
+    return { n, size, v, b: movement };
   if (habitat === "anemone") return { n, size, v, b: "anem" };
   if (habitat === "crevice") return { n, size, v, b: "perch" };
   if (habitat === "ledge") return { n, size, v, b: "hover" };
@@ -166,6 +171,18 @@ function identity(
   };
 }
 
+/** How many of the first species a site lists are painted at full size. A site lists its main species first. */
+const FULL = 24;
+
+/** Each species takes graphics memory for its skin, so later and smaller ones get smaller textures. */
+function setTiers(fish: Fish[]): void {
+  const layers = [0, 0, 0];
+  for (const [i, F] of fish.entries()) {
+    F.tier = i < FULL ? 0 : F.life.size >= 0.3 ? 1 : 2;
+    F.layer = layers[F.tier]++;
+  }
+}
+
 /** The site is already checked, so only what its species list cannot know is reported here. */
 export function buildZoo(site: Site, entries: unknown[]): Zoo {
   const problems: string[] = [],
@@ -187,6 +204,8 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
       id: i,
       key: item.id,
       seen: item.records ?? 0,
+      own: item.stream === "own",
+      depths: item.depth,
       life: life(traits, item, anyStation(i, site)),
     });
     const { school } = F.life,
@@ -215,5 +234,6 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
       : [],
   );
   thin(schools, problems);
+  setTiers(fish);
   return { fish, schools, problems, rejected };
 }

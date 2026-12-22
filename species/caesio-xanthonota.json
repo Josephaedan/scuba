@@ -1,0 +1,52 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "caesio-xanthonota",
+  "family": "fusilier",
+  "name": "Yellowback Fusilier",
+  "scientificName": "Caesio xanthonota",
+  "size": 0.27,
+  "proportions": {},
+  "colours": {
+    "iris": "#cfd2c8"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.82, 0.55, 0.02],
+      "flank": [0.16, 0.36, 0.68],
+      "belly": [0.55, 0.64, 0.74]
+    },
+    "silver": 0.55,
+    "gloss": 0.75,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.82, 0.56, 0.02],
+        "from": 0,
+        "to": 1.1,
+        "low": 0.42,
+        "high": 1.3,
+        "soft": 0.02
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.6, 0.5, 0.2],
+      "dorsal": [0.82, 0.56, 0.02],
+      "tail": [0.82, 0.56, 0.02],
+      "anal": [0.66, 0.7, 0.72],
+      "pectoral": [0.66, 0.7, 0.72]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 22,
+    "spread": 1.8,
+    "speed": [0.7, 1.7],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

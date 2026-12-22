@@ -1,4 +1,5 @@
 // Render and compute pipelines. Attribute layouts and blend settings are the prototype's, unchanged.
+import { ANIMAL } from "../shaders/animal";
 import { boidShader } from "../shaders/boids";
 import { CORAL } from "../shaders/coral";
 import { SOFTCORAL } from "../shaders/softcoral";
@@ -72,6 +73,7 @@ export interface Pipelines {
   pB: GPUComputePipeline;
   pK: GPUComputePipeline;
   pD: GPURenderPipeline;
+  pA?: GPURenderPipeline;
 }
 
 /** Soft corals and sea fans: ten floats per vertex, sixteen per instance, with alpha to coverage for fine edges. */
@@ -144,6 +146,20 @@ export function boidsPipeline(
       entryPoint: "main",
     },
   });
+}
+
+/** For species that move in other ways than a fish. Made only when a site has one. */
+export function animalPipeline(
+  dev: GPUDevice,
+  query: string,
+): GPURenderPipeline {
+  return pipe(
+    dev,
+    ANIMAL + query,
+    "animal",
+    [{ arrayStride: 40, attributes: fl([0, 3], [1, 3], [2, 4]) }],
+    { a2c: 1 },
+  );
 }
 
 export function cullPipeline(

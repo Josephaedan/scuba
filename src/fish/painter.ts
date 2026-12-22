@@ -18,7 +18,7 @@ fn shade3(y:f32,b:vec3f,m:vec3f,v:vec3f)->vec3f{return mix(mix(v,m,ss_(-.85,-.15
 fn cell(p:vec2f)->vec2f{let i=floor(p);var b=vec2f(9.,0.);for(var y=-1;y<=1;y++){for(var x=-1;x<=1;x++){let c=i+vec2f(f32(x),f32(y));let o=vec2f(hash(vec3f(c,1.7)),hash(vec3f(c,8.3)));let d=distance(p,c+.2+.6*o);if(d<b.x){b=vec2f(d,hash(vec3f(c,4.1)));}}}return b;}
 fn at(s:f32,a:f32)->vec4f{let x=clamp(s,0.,1.)*127.;let i=u32(min(x,126.));let o=mix(ol[L.x*128u+i],ol[L.x*128u+i+1u],x-f32(i));let c=cos(a*3.14159);let n=sin(a*3.14159);let k=2./o.w;let yn=sign(c)*pow(abs(c),k);return vec4f(.5-sp[L.x].mov.w*s,mix(o.y,o.x,.5+.5*yn),o.z*pow(max(n,0.),k),yn);}
 fn skin0(l:u32,q:Q)->K{var c=vec3f(.5);var sil=0.;var gl=.4;var h=0.;switch(l){
-${zoo.map((F) => `case ${F.id}u:{${F.skin}}`).join("\n")}
+${zoo.map((F) => `case ${F.layer}u:{${F.skin}}`).join("\n")}
 default:{}}return K(c,sil,gl,h);}
 fn skin(l:u32,s:f32,a:f32)->K{let w=at(s,a);let P=sp[l];let sd=vec3f(f32(l)*7.3,0.,0.);let W=vec2f(vn(w.xyz*22.+sd)-.5,vn(w.xyz*22.+sd+40.)-.5)*.0055+vec2f(vn(w.xyz*75.+sd)-.5,vn(w.xyz*75.+sd+40.)-.5)*.0038+vec2f(vn(w.xyz*230.+sd)-.5,vn(w.xyz*230.+sd+40.)-.5)*.0024;
  let q=Q(s+W.x,w.w+W.y*4.,a,w.xyz+vec3f(-W.x,W.y,0.));var k=skin0(l,q);
@@ -41,7 +41,7 @@ fn skin(l:u32,s:f32,a:f32)->K{let w=at(s,a);let P=sp[l];let sd=vec3f(f32(l)*7.3,
  let sx=(skin(l,min(s+ds,1.),a).h-skin(l,max(s-ds,0.),a).h)/max(distance(p0,p1),2e-4);let sy=(skin(l,s,min(a+da,1.)).h-skin(l,s,max(a-da,0.)).h)/max(distance(q0,q1),2e-4)*ss_(.0,.10,s);
  textureStore(oc,id.xy,vec4f(sqrt(clamp(k.c,vec3f(0.),vec3f(1.))),clamp(k.sil,0.,1.)));textureStore(od,id.xy,vec4f(clamp(vec2f(sx,sy)*.5,vec2f(-1.),vec2f(1.))*.5+.5,clamp(k.gl,0.,1.),1.));}
 fn fin0(l:u32,k:u32,a:f32,b:f32)->vec4f{var c=vec3f(.5);var m=.6;switch(l){
-${zoo.map((F) => `case ${F.id}u:{${F.fin}}`).join("\n")}
+${zoo.map((F) => `case ${F.layer}u:{${F.fin}}`).join("\n")}
 default:{}}return vec4f(c,m);}
 @compute @workgroup_size(8,8) fn fins(@builtin(global_invocation_id)id:vec3u){let n=vec2f(L.yz);if(any(id.xy>=L.yz)){return;}let u=(vec2f(id.xy)+.5)/n;let l=L.x;let b=u.x;let kf=u.y*6.;let k=min(u32(kf),5u);let a=clamp((fract(kf)-.04)/.92,0.,1.);let P=sp[l];
  let fw=vec2f(vn(vec3f(a*16.,b*7.,f32(l)*3.+f32(k)))-.5,vn(vec3f(a*16.,b*7.,f32(l)*3.+f32(k)+30.))-.5);let f=fin0(l,k,clamp(a+fw.x*.03,0.,1.),clamp(b+fw.y*.07,0.,1.));var c=f.rgb;var al=f.a;let ry=select(P.rays2[(k-4u)&3u],P.rays[k&3u],k<4u);let x=a*ry;let d=abs(fract(x)-.5)*2.;var r=ss_(.66,.98,d);let br=ss_(.45,.65,b);let d2=abs(fract(x*2.+.5)-.5)*2.;r=mix(r,max(r*.6,ss_(.60,.95,d2)),br);
@@ -53,20 +53,59 @@ default:{}}return vec4f(c,m);}
 export const MIPS = /*wgsl*/ `@group(0)@binding(0) var a:texture_2d<f32>;@group(0)@binding(1) var o:texture_storage_2d<rgba8unorm,write>;
 @compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id)i:vec3u){let n=textureDimensions(o);if(any(i.xy>=n)){return;}let q=vec2i(i.xy)*2;let m=vec2i(textureDimensions(a))-1;var s=vec4f(0.);for(var y=0;y<2;y++){for(var x=0;x<2;x++){s+=textureLoad(a,min(q+vec2i(x,y),m),0);}}textureStore(o,i.xy,s*.25);}`;
 
+/** Skin texture sizes: body width and height, fin width and height, and the mip levels of each. */
+export const TIERS = [
+  { w: 1024, h: 384, levels: 7, fw: 256, fh: 768, flevels: 6 },
+  { w: 512, h: 192, levels: 6, fw: 128, fh: 384, flevels: 5 },
+  { w: 256, h: 96, levels: 5, fw: 64, fh: 192, flevels: 4 },
+];
+/** The most species one painting shader holds. */
+const PER_SHADER = 8;
+
 /**
- * Creates the skin and fin textures, one layer per species, and paints them once.
- * spb and olb are the per-species parameter and outline buffers.
+ * Starts compiling the painters for the species of one size. It runs off the main thread, so it can start as
+ * soon as the terrain's query is known and go on while the reef is built.
+ */
+export function compileSkins(dev: GPUDevice, zoo: Fish[], query: string) {
+  const mm = mod(dev, MIPS, "mips"),
+    cp = (m: GPUShaderModule, e: string) =>
+      dev.createComputePipelineAsync({
+        layout: "auto",
+        compute: { module: m, entryPoint: e },
+      }),
+    // A few species to a shader: the compiler's time grows much faster than the shader does.
+    chunks = Array.from(
+      { length: Math.ceil(zoo.length / PER_SHADER) },
+      (_, i) => zoo.slice(i * PER_SHADER, (i + 1) * PER_SHADER),
+    );
+  const ready = Promise.all([
+    cp(mm, "main"),
+    ...chunks.map((chunk) => {
+      const m = mod(dev, PAINT(chunk) + query, "skins");
+      return Promise.all([cp(m, "body"), cp(m, "fins")]);
+    }),
+  ] as const);
+  // A dive closed before it paints never asks for the pipelines, and then a failure is nobody's business.
+  ready.catch(() => {});
+  return { chunks, ready };
+}
+
+/**
+ * Creates the skin and fin textures of one size, one layer per species. zoo holds the species of that size, in
+ * layer order. spb and olb are their parameter and outline buffers.
+ *
+ * `paint` waits for the compiler, then paints every layer once. It does nothing if `stopped` says the dive is
+ * over by then. It draws nothing from any random stream.
  */
 export function paintSkins(
   dev: GPUDevice,
   zoo: Fish[],
   spb: GPUBuffer,
   olb: GPUBuffer,
-  query: string,
+  tier: number,
+  { chunks, ready }: ReturnType<typeof compileSkins>,
 ) {
-  const TW = 1024,
-    TH = 384,
-    LV = 7,
+  const { w: TW, h: TH, levels: LV, fw, fh, flevels } = TIERS[tier],
     tx = (w: number, h: number, n: number) =>
       dev.createTexture({
         size: [w, h, Math.max(1, zoo.length)],
@@ -76,91 +115,89 @@ export function paintSkins(
       }),
     tC = tx(TW, TH, LV),
     tD = tx(TW, TH, LV),
-    tF = tx(256, 768, 6),
+    tF = tx(fw, fh, flevels),
     fsm = dev.createSampler({
       magFilter: "linear",
       minFilter: "linear",
       mipmapFilter: "linear",
       maxAnisotropy: 8,
     });
-  {
-    const m = mod(dev, PAINT(zoo) + query, "skins"),
-      mm = mod(dev, MIPS, "mips"),
-      cp = (m: GPUShaderModule, e: string) =>
-        dev.createComputePipeline({
-          layout: "auto",
-          compute: { module: m, entryPoint: e },
-        }),
-      pb = cp(m, "body"),
-      pf = cp(m, "fins"),
-      pm = cp(mm, "main"),
-      en = dev.createCommandEncoder(),
-      c = en.beginComputePass(),
-      vw = (t: GPUTexture, l: number, n: number) =>
-        t.createView({
-          dimension: "2d",
-          baseArrayLayer: l,
-          arrayLayerCount: 1,
-          baseMipLevel: n,
-          mipLevelCount: 1,
-        }),
-      bgp = (p: GPUComputePipeline, e: [number, GPUBindingResource][]) =>
-        dev.createBindGroup({
-          layout: p.getBindGroupLayout(0),
-          entries: e.map(([binding, resource]) => ({ binding, resource })),
-        });
-    for (const F of zoo) {
-      const u = (w: number, h: number) => ({
-        buffer: buf(
-          dev,
-          new Uint32Array([F.id, w, h, 0]),
-          GPUBufferUsage.UNIFORM,
-        ),
+  // Each species' two sizes, uploaded while the reef is built, in the prototype's order.
+  const sizes = new Map(
+    zoo.map((F) => {
+      const u = (w: number, h: number) =>
+        buf(dev, new Uint32Array([F.layer, w, h, 0]), GPUBufferUsage.UNIFORM);
+      return [F, { body: u(TW, TH), fins: u(fw, fh) }];
+    }),
+  );
+  const vw = (t: GPUTexture, l: number, n: number) =>
+      t.createView({
+        dimension: "2d",
+        baseArrayLayer: l,
+        arrayLayerCount: 1,
+        baseMipLevel: n,
+        mipLevelCount: 1,
+      }),
+    bgp = (p: GPUComputePipeline, e: [number, GPUBindingResource][]) =>
+      dev.createBindGroup({
+        layout: p.getBindGroupLayout(0),
+        entries: e.map(([binding, resource]) => ({ binding, resource })),
       });
-      c.setPipeline(pb);
-      c.setBindGroup(
-        0,
-        bgp(pb, [
-          [1, { buffer: spb }],
-          [2, { buffer: olb }],
-          [3, u(TW, TH)],
-          [4, vw(tC, F.id, 0)],
-          [5, vw(tD, F.id, 0)],
-        ]),
-      );
-      c.dispatchWorkgroups(TW / 8, TH / 8);
-      c.setPipeline(pf);
-      c.setBindGroup(
-        0,
-        bgp(pf, [
-          [1, { buffer: spb }],
-          [3, u(256, 768)],
-          [4, vw(tF, F.id, 0)],
-        ]),
-      );
-      c.dispatchWorkgroups(32, 96);
-      c.setPipeline(pm);
-      for (const [t, w, h, n] of [
-        [tC, TW, TH, LV],
-        [tD, TW, TH, LV],
-        [tF, 256, 768, 6],
-      ] as [GPUTexture, number, number, number][])
-        for (let i = 1; i < n; i++) {
-          c.setBindGroup(
-            0,
-            bgp(pm, [
-              [0, vw(t, F.id, i - 1)],
-              [1, vw(t, F.id, i)],
-            ]),
-          );
-          c.dispatchWorkgroups(
-            Math.ceil((w >> i) / 8),
-            Math.ceil((h >> i) / 8),
-          );
-        }
+  const paint = async (stopped: () => boolean) => {
+    const [pm, ...painters] = await ready;
+    if (stopped()) return;
+    // one submission to a shader, so that no command runs long enough to be stopped
+    for (const [i, chunk] of chunks.entries()) {
+      const [pb, pf] = painters[i] as [GPUComputePipeline, GPUComputePipeline],
+        en = dev.createCommandEncoder(),
+        c = en.beginComputePass();
+      for (const F of chunk) {
+        const size = sizes.get(F)!;
+        c.setPipeline(pb);
+        c.setBindGroup(
+          0,
+          bgp(pb, [
+            [1, { buffer: spb }],
+            [2, { buffer: olb }],
+            [3, { buffer: size.body }],
+            [4, vw(tC, F.layer, 0)],
+            [5, vw(tD, F.layer, 0)],
+          ]),
+        );
+        c.dispatchWorkgroups(TW / 8, TH / 8);
+        c.setPipeline(pf);
+        c.setBindGroup(
+          0,
+          bgp(pf, [
+            [1, { buffer: spb }],
+            [3, { buffer: size.fins }],
+            [4, vw(tF, F.layer, 0)],
+          ]),
+        );
+        c.dispatchWorkgroups(fw / 8, fh / 8);
+        c.setPipeline(pm);
+        for (const [t, w, h, n] of [
+          [tC, TW, TH, LV],
+          [tD, TW, TH, LV],
+          [tF, fw, fh, flevels],
+        ] as [GPUTexture, number, number, number][])
+          for (let i = 1; i < n; i++) {
+            c.setBindGroup(
+              0,
+              bgp(pm, [
+                [0, vw(t, F.layer, i - 1)],
+                [1, vw(t, F.layer, i)],
+              ]),
+            );
+            c.dispatchWorkgroups(
+              Math.ceil((w >> i) / 8),
+              Math.ceil((h >> i) / 8),
+            );
+          }
+      }
+      c.end();
+      dev.queue.submit([en.finish()]);
     }
-    c.end();
-    dev.queue.submit([en.finish()]);
-  }
-  return { tC, tD, tF, fsm };
+  };
+  return { tC, tD, tF, fsm, paint };
 }
