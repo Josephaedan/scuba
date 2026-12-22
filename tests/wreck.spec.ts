@@ -403,7 +403,7 @@ test("torchlight does not get through the plating", async ({ page }) => {
       [`keel amidships, lamp ${far} m off`, at(62, 2, 2.5), at(62, 2, -far)],
       [`bow keel, lamp ${far} m off`, at(30, 2, 2.5), at(30, 2, -far)],
       [`port side, lamp ${far} m off`, at(69, -6, 6), at(69, -9.5 - far, 6)],
-      [`deck at a slant, ${far} m`, at(81, 6, 8), at(81 + far, 6, 11.5 + far)],
+      [`deck at a slant, ${far} m`, at(79, 7, 8), at(79 + far, 7, 11.5 + far)],
     );
   }
   // Down a hatch there is nothing in the way.
@@ -412,6 +412,24 @@ test("torchlight does not get through the plating", async ({ page }) => {
     ["through the after hatch", at(96.8, 1.5, 5), at(96.8, 1.5, 15)],
   ];
   await openDive(page, url);
+  // Each blocked line has to cross something solid, or it proves nothing about the shadow.
+  const solid = await page.evaluate(
+    (pairs) =>
+      pairs.map(([a, b]) => {
+        const long = Math.hypot(...b.map((x, i) => x - a[i]));
+        let inside = 0;
+        for (let t = 0; t <= long; t += 0.1)
+          if (window.__t.smp(a.map((x, i) => x + ((b[i] - x) * t) / long)) < 0)
+            inside += 0.1;
+        return inside;
+      }),
+    blocked.map(([, a, b]) => [a, b]),
+  );
+  blocked.forEach(([name], i) =>
+    expect(solid[i], `${name}: metres of plate on the line`).toBeGreaterThan(
+      0.35,
+    ),
+  );
   const light = await page.evaluate(
     async (pairs) => {
       const {

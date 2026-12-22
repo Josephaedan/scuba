@@ -32,7 +32,7 @@ value lies inside what the sources give.
 | Lower boiler | 15 to 20 m | 17.0 m (14.3 to 19.4) | within range | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
 | Engine gears | 18 m | 17.9 m (16.1 to 20.0) | -0.1 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
 | Pulley blocks | 18 m | 18.8 m (17.6 to 19.8) | +0.8 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Lower hold entry | 18 m | 20.6 m (14.2 to 22.4) | +2.6 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Lower hold entry | 18 m | 17.3 m (13.4 to 21.5) | -0.7 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
 | Collapsed bulkhead with doorway | 20 to 25 m | 17.5 m (14.9 to 21.3) | -2.5 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
 | Foredeck gun | about 20 m | 20.0 m (18.6 to 21.4) | 0.0 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck) |
 | Booms | 28 m | 27.7 m (26.1 to 28.8) | -0.3 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |

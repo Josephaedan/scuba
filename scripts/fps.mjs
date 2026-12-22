@@ -44,7 +44,9 @@ for (const t of [original, candidate, candidate, original, wreck, wreck]) {
     window.requestAnimationFrame = (f) => raf(() => f(performance.now()));
   });
   const page = await context.newPage();
-  await page.goto(t.url + (query ? "?" + query : ""));
+  await page.goto(
+    t.url + (query ? (t.url.includes("?") ? "&" : "?") + query : ""),
+  );
   await page.waitForFunction(() => window.__ready === 1, null, {
     timeout: 90_000,
   });
