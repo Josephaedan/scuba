@@ -1,0 +1,91 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "diagramma-pictum",
+  "family": "snapper",
+  "name": "Painted Sweetlips",
+  "scientificName": "Diagramma pictum",
+  "size": 0.6,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.02],
+      [0.12, 0.0713],
+      [0.3, 0.1125],
+      [0.5, 0.11],
+      [0.75, 0.0688],
+      [0.92, 0.0363],
+      [1, 0.0387]
+    ],
+    "bot": [
+      [0, -0.035],
+      [0.1, -0.0688],
+      [0.3, -0.1],
+      [0.5, -0.1],
+      [0.75, -0.0625],
+      [0.92, -0.035],
+      [1, -0.0387]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.048],
+      [0.3, 0.068],
+      [0.5, 0.062],
+      [0.75, 0.032],
+      [0.92, 0.013],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.34,
+      "r": 0.022,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.075,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#b0a070"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.3, 0.32, 0.33],
+      "flank": [0.52, 0.55, 0.56],
+      "belly": [0.7, 0.72, 0.72]
+    },
+    "silver": 0.45,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "dots",
+        "colour": [0.065, 0.035, 0.02],
+        "density": 30,
+        "radius": 0.22,
+        "from": 0.02,
+        "to": 0.35
+      },
+      {
+        "type": "mottle",
+        "colour": [0.42, 0.44, 0.46],
+        "scale": 9,
+        "cover": 0.25
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.4, 0.42, 0.42],
+      "spots": [0.07, 0.085, 0.09]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 2,
+    "speed": 0.3
+  }
+}

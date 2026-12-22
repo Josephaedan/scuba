@@ -1,0 +1,60 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "chlorurus-sordidus",
+  "family": "parrotfish",
+  "name": "Indian Bullethead Parrotfish",
+  "scientificName": "Chlorurus sordidus",
+  "size": 0.32,
+  "proportions": {},
+  "colours": {
+    "iris": "#c08840"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.02, 0.13, 0.12],
+      "flank": [0.05, 0.22, 0.18],
+      "belly": [0.1, 0.24, 0.22]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "net",
+        "colour": [0.34, 0.1, 0.12],
+        "density": 20,
+        "width": 0.18
+      },
+      {
+        "type": "spot",
+        "colour": [0.6, 0.35, 0.08],
+        "at": [0.87, -0.1],
+        "radius": 0.075
+      },
+      {
+        "type": "area",
+        "colour": [0.3, 0.2, 0.06],
+        "from": 0.14,
+        "to": 0.28,
+        "low": -0.8,
+        "high": -0.1,
+        "soft": 0.05
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.03, 0.2, 0.22],
+      "edge": [0.14, 0.4, 0.66],
+      "tailEdge": [0.02, 0.11, 0.55]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 2,
+    "speed": 0.8
+  }
+}

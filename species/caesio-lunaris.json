@@ -1,0 +1,40 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "caesio-lunaris",
+  "family": "fusilier",
+  "name": "Lunar Fusilier",
+  "scientificName": "Caesio lunaris",
+  "size": 0.26,
+  "proportions": {},
+  "colours": {
+    "iris": "#cfd2c8"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.02, 0.1, 0.4],
+      "flank": [0.1, 0.3, 0.68],
+      "belly": [0.45, 0.58, 0.72]
+    },
+    "silver": 0.55,
+    "gloss": 0.75,
+    "marks": []
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.18, 0.3, 0.6],
+      "tail": [0.14, 0.34, 0.62],
+      "pectoral": [0.66, 0.7, 0.72]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 22,
+    "spread": 1.8,
+    "speed": [0.7, 1.7],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

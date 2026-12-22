@@ -1,0 +1,115 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "gnathanodon-speciosus",
+  "family": "jack",
+  "name": "Golden Trevally",
+  "scientificName": "Gnathanodon speciosus",
+  "size": 0.6,
+  "proportions": {
+    "body": 0.79,
+    "top": [
+      [0, 0.0374],
+      [0.08, 0.0968],
+      [0.2, 0.143],
+      [0.4, 0.1705],
+      [0.65, 0.1155],
+      [0.9, 0.0242],
+      [1, 0.0165]
+    ],
+    "bot": [
+      [0, -0.0528],
+      [0.08, -0.099],
+      [0.25, -0.143],
+      [0.45, -0.1595],
+      [0.65, -0.1045],
+      [0.9, -0.0242],
+      [1, -0.0165]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.046],
+      [0.35, 0.062],
+      [0.6, 0.045],
+      [0.88, 0.014],
+      [1, 0.01]
+    ],
+    "eye": {
+      "s": 0.12,
+      "y": 0.16,
+      "r": 0.027,
+      "pupil": 0.6
+    },
+    "mouth": {
+      "len": 0.09,
+      "y": -0.35
+    }
+  },
+  "colours": {
+    "iris": "#c8c2a0"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.45, 0.45, 0.14],
+      "flank": [0.78, 0.66, 0.16],
+      "belly": [0.8, 0.74, 0.4]
+    },
+    "silver": 0.55,
+    "gloss": 0.8,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.13,
+        "width": 0.02,
+        "slant": 0.07
+      },
+      {
+        "type": "bar",
+        "colour": [0.07, 0.085, 0.09],
+        "at": 0.27,
+        "width": 0.018
+      },
+      {
+        "type": "bar",
+        "colour": [0.07, 0.085, 0.09],
+        "at": 0.4,
+        "width": 0.014
+      },
+      {
+        "type": "bar",
+        "colour": [0.07, 0.085, 0.09],
+        "at": 0.52,
+        "width": 0.016
+      },
+      {
+        "type": "bar",
+        "colour": [0.07, 0.085, 0.09],
+        "at": 0.64,
+        "width": 0.012
+      },
+      {
+        "type": "bar",
+        "colour": [0.07, 0.085, 0.09],
+        "at": 0.77,
+        "width": 0.013
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.82, 0.56, 0.02],
+      "tailEdge": [0.018, 0.018, 0.022]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 5,
+    "spread": 1.2,
+    "speed": [0.5, 1.4],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

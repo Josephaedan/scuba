@@ -1,0 +1,83 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "chaetodon-collare",
+  "family": "butterflyfish",
+  "name": "Red-tailed Butterflyfish",
+  "scientificName": "Chaetodon collare",
+  "size": 0.15,
+  "proportions": {},
+  "colours": {
+    "iris": "#584020"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.065, 0.035, 0.02],
+      "flank": [0.11, 0.075, 0.045],
+      "belly": [0.14, 0.095, 0.055]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "net",
+        "colour": [0.55, 0.45, 0.25],
+        "density": 26,
+        "width": 0.2
+      },
+      {
+        "type": "bar",
+        "colour": [0.78, 0.78, 0.74],
+        "at": 0.27,
+        "width": 0.018,
+        "slant": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.205,
+        "width": 0.035,
+        "slant": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.78, 0.78, 0.74],
+        "at": 0.14,
+        "width": 0.012,
+        "slant": 0
+      },
+      {
+        "type": "area",
+        "colour": [0.48, 0.045, 0.03],
+        "from": 0.93,
+        "to": 1.1,
+        "low": -1.2,
+        "high": 1.2
+      },
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.99,
+        "width": 0.01
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.14, 0.09, 0.05],
+      "tail": [0.48, 0.045, 0.03],
+      "tailEdge": [0.78, 0.78, 0.74],
+      "pelvic": [0.065, 0.035, 0.02]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "school",
+    "count": 10,
+    "spread": 0.9,
+    "speed": [0.2, 0.5],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

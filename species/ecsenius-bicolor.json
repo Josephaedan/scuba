@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "ecsenius-bicolor",
+  "family": "goby",
+  "name": "Bicolor Blenny",
+  "scientificName": "Ecsenius bicolor",
+  "size": 0.085,
+  "proportions": {
+    "blunt": 0.11,
+    "mouth": {
+      "len": 0.05,
+      "y": -0.5
+    },
+    "eye": {
+      "s": 0.085,
+      "y": 0.7,
+      "r": 0.026,
+      "pupil": 0.6
+    },
+    "deep": 0.95,
+    "thick": 0.85
+  },
+  "colours": {
+    "iris": "#c0602c"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.05, 0.05, 0.09],
+      "flank": [0.07, 0.06, 0.09],
+      "belly": [0.1, 0.08, 0.1]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.75, 0.24, 0.015],
+        "from": 0.55,
+        "to": 1.1,
+        "low": -1.4,
+        "high": 1.4,
+        "soft": 0.07
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.06, 0.05, 0.09],
+      "tail": [0.75, 0.24, 0.015],
+      "anal": [0.75, 0.24, 0.015],
+      "pectoral": [0.35, 0.18, 0.1]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 4,
+    "speed": 0.12
+  }
+}

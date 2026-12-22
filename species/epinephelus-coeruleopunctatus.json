@@ -1,0 +1,94 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "epinephelus-coeruleopunctatus",
+  "family": "grouper",
+  "name": "Whitespotted Grouper",
+  "scientificName": "Epinephelus coeruleopunctatus",
+  "size": 0.5,
+  "proportions": {
+    "body": 0.81,
+    "top": [
+      [0, 0.022],
+      [0.12, 0.065],
+      [0.3, 0.12],
+      [0.5, 0.122],
+      [0.75, 0.086],
+      [0.92, 0.056],
+      [1, 0.056]
+    ],
+    "bot": [
+      [0, -0.058],
+      [0.1, -0.07],
+      [0.3, -0.115],
+      [0.5, -0.115],
+      [0.75, -0.078],
+      [0.92, -0.054],
+      [1, -0.056]
+    ],
+    "wid": [
+      [0, 0.04],
+      [0.12, 0.056],
+      [0.3, 0.08],
+      [0.5, 0.072],
+      [0.8, 0.034],
+      [1, 0.013]
+    ],
+    "eye": {
+      "s": 0.16,
+      "y": 0.52,
+      "r": 0.0175,
+      "pupil": 0.5
+    },
+    "mouth": {
+      "len": 0.13,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#a89058"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.07, 0.07, 0.07],
+      "flank": [0.14, 0.135, 0.125],
+      "belly": [0.3, 0.28, 0.24]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.04, 0.04, 0.04],
+        "scale": 9,
+        "cover": 0.35
+      },
+      {
+        "type": "dots",
+        "colour": [0.66, 0.7, 0.72],
+        "density": 24,
+        "radius": 0.3
+      },
+      {
+        "type": "dots",
+        "colour": [0.78, 0.78, 0.74],
+        "density": 57,
+        "radius": 0.18
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.08, 0.08, 0.075],
+      "spots": [0.66, 0.7, 0.72]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 1,
+    "speed": 0.2
+  }
+}

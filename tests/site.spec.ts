@@ -162,7 +162,7 @@ test("species labels and the log count use the site's own lists", async ({
   await busy(page, 1500);
   await expect(page.locator("#label b")).toHaveText("Ocellaris Anemonefish");
   await expect(page.locator("#label small")).toHaveText(
-    "14 iNaturalist records here",
+    "12 iNaturalist records here",
   );
-  await expect(page.locator("#log b")).toHaveText("1 of 27 species found");
+  await expect(page.locator("#log b")).toHaveText("1 of 132 species found");
 });

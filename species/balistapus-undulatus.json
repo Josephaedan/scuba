@@ -1,0 +1,72 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "balistapus-undulatus",
+  "family": "triggerfish",
+  "name": "Orangestripe Triggerfish",
+  "scientificName": "Balistapus undulatus",
+  "size": 0.24,
+  "proportions": {},
+  "colours": {
+    "iris": "#d8a020"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.02, 0.1, 0.07],
+      "flank": [0.04, 0.16, 0.11],
+      "belly": [0.06, 0.2, 0.13]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "lines",
+        "colour": [0.75, 0.24, 0.015],
+        "frequency": 92,
+        "angle": 0.75,
+        "width": 0.16,
+        "from": 0.28,
+        "to": 0.9
+      },
+      {
+        "type": "stripe",
+        "colour": [0.75, 0.24, 0.015],
+        "y": -0.28,
+        "width": 0.05,
+        "from": 0.02,
+        "to": 0.32,
+        "slope": -1.2
+      },
+      {
+        "type": "stripe",
+        "colour": [0.14, 0.4, 0.66],
+        "y": -0.38,
+        "width": 0.03,
+        "from": 0.02,
+        "to": 0.32,
+        "slope": -1.2
+      },
+      {
+        "type": "spot",
+        "colour": [0.018, 0.018, 0.022],
+        "at": [0.86, 0],
+        "radius": 0.05
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.6, 0.4, 0.08],
+      "tail": [0.75, 0.24, 0.015],
+      "pectoral": [0.8, 0.68, 0.22]
+    },
+    "opacity": 0.7
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 2,
+    "speed": 0.6
+  }
+}

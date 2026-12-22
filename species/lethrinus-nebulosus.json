@@ -1,0 +1,94 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "lethrinus-nebulosus",
+  "family": "snapper",
+  "name": "Spangled Emperor",
+  "scientificName": "Lethrinus nebulosus",
+  "size": 0.55,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.0157],
+      [0.12, 0.0504],
+      [0.24, 0.0952],
+      [0.4, 0.1254],
+      [0.6, 0.103],
+      [0.9, 0.0358],
+      [1, 0.0381]
+    ],
+    "bot": [
+      [0, -0.0448],
+      [0.12, -0.0616],
+      [0.3, -0.0952],
+      [0.5, -0.0986],
+      [0.7, -0.0739],
+      [0.9, -0.0358],
+      [1, -0.0381]
+    ],
+    "wid": [
+      [0, 0.022],
+      [0.12, 0.038],
+      [0.33, 0.06],
+      [0.5, 0.056],
+      [0.75, 0.032],
+      [1, 0.008]
+    ],
+    "eye": {
+      "s": 0.225,
+      "y": 0.62,
+      "r": 0.017,
+      "pupil": 0.5
+    },
+    "mouth": {
+      "len": 0.085,
+      "y": -0.35
+    },
+    "blunt": 0.03,
+    "gill": 0.33
+  },
+  "colours": {
+    "iris": "#c89848"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.3, 0.26, 0.12],
+      "flank": [0.5, 0.46, 0.28],
+      "belly": [0.7, 0.68, 0.55]
+    },
+    "silver": 0.25,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "dots",
+        "colour": [0.14, 0.4, 0.66],
+        "density": 34,
+        "radius": 0.24,
+        "from": 0.2
+      },
+      {
+        "type": "lines",
+        "colour": [0.14, 0.4, 0.66],
+        "frequency": 70,
+        "angle": 1.35,
+        "width": 0.14,
+        "from": 0.04,
+        "to": 0.24
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.55, 0.4, 0.14],
+      "pectoral": [0.7, 0.6, 0.42]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 1,
+    "speed": 0.6
+  }
+}

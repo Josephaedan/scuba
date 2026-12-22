@@ -1,0 +1,52 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "linckia-multifora",
+  "family": "sea-star",
+  "name": "Spotted Linckia",
+  "scientificName": "Linckia multifora",
+  "size": 0.11,
+  "proportions": {
+    "armWidth": 0.04
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.55, 0.36, 0.3],
+      "flank": [0.6, 0.42, 0.34],
+      "belly": [0.65, 0.52, 0.42]
+    },
+    "silver": 0,
+    "gloss": 0.25,
+    "bumps": 1.3,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.48, 0.045, 0.03],
+        "scale": 14,
+        "cover": 0.35
+      },
+      {
+        "type": "mottle",
+        "colour": [0.1, 0.2, 0.45],
+        "scale": 22,
+        "cover": 0.25
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.3, 0.3]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 2,
+    "speed": 0
+  }
+}

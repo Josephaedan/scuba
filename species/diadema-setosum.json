@@ -1,0 +1,55 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "diadema-setosum",
+  "family": "urchin",
+  "name": "Black Longspine Urchin",
+  "scientificName": "Diadema setosum",
+  "size": 0.32,
+  "proportions": {
+    "spines": 260,
+    "spine": 0.37,
+    "spineWidth": 0.0045
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.006, 0.006, 0.008],
+      "flank": [0.008, 0.008, 0.01],
+      "belly": [0.012, 0.01, 0.012]
+    },
+    "silver": 0,
+    "gloss": 0.6,
+    "marks": [
+      {
+        "type": "spot",
+        "colour": [0.75, 0.24, 0.015],
+        "at": [0.02, 0],
+        "radius": 0.03
+      },
+      {
+        "type": "dots",
+        "colour": [0.02, 0.11, 0.55],
+        "density": 24,
+        "radius": 0.14,
+        "from": 0.02,
+        "to": 0.5
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.3, 0.3]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 4,
+    "speed": 0
+  }
+}

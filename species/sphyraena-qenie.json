@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "sphyraena-qenie",
+  "family": "barracuda",
+  "name": "Blackfin Barracuda",
+  "scientificName": "Sphyraena qenie",
+  "size": 0.9,
+  "proportions": {
+    "body": 0.84,
+    "top": [
+      [0, 0.006],
+      [0.1, 0.028],
+      [0.25, 0.048],
+      [0.5, 0.064],
+      [0.8, 0.045],
+      [0.95, 0.027],
+      [1, 0.027]
+    ],
+    "bot": [
+      [0, -0.01],
+      [0.1, -0.034],
+      [0.25, -0.05],
+      [0.5, -0.062],
+      [0.8, -0.042],
+      [0.95, -0.027],
+      [1, -0.027]
+    ],
+    "wid": [
+      [0, 0.008],
+      [0.1, 0.02],
+      [0.25, 0.035],
+      [0.5, 0.046],
+      [0.8, 0.03],
+      [1, 0.012]
+    ],
+    "eye": {
+      "s": 0.155,
+      "y": 0.3,
+      "r": 0.0145,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.13,
+      "y": -0.1
+    }
+  },
+  "colours": {
+    "iris": "#c9c6a8"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.08, 0.11, 0.13],
+      "flank": [0.42, 0.47, 0.49],
+      "belly": [0.72, 0.75, 0.74]
+    },
+    "silver": 0.75,
+    "gloss": 0.85,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.07, 0.085, 0.09],
+        "at": 0.3,
+        "width": 0.012,
+        "slant": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.07, 0.085, 0.09],
+        "at": 0.38,
+        "width": 0.012,
+        "slant": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.07, 0.085, 0.09],
+        "at": 0.46,
+        "width": 0.012,
+        "slant": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.07, 0.085, 0.09],
+        "at": 0.54,
+        "width": 0.012,
+        "slant": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.07, 0.085, 0.09],
+        "at": 0.62,
+        "width": 0.012,
+        "slant": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.07, 0.085, 0.09],
+        "at": 0.7,
+        "width": 0.012,
+        "slant": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.07, 0.085, 0.09],
+        "at": 0.78,
+        "width": 0.012,
+        "slant": 0.03
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.12, 0.13, 0.12],
+      "tail": [0.018, 0.018, 0.022],
+      "tailEdge": [0.66, 0.7, 0.72]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 14,
+    "spread": 2,
+    "speed": [0.5, 1.2],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

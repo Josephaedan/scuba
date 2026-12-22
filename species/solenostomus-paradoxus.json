@@ -1,0 +1,73 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "solenostomus-paradoxus",
+  "family": "pipefish",
+  "name": "Ornate Ghostpipefish",
+  "scientificName": "Solenostomus paradoxus",
+  "size": 0.11,
+  "proportions": {
+    "deep": 1.9,
+    "thick": 1.2,
+    "eye": {
+      "s": 0.22,
+      "y": 0.5,
+      "r": 0.016,
+      "pupil": 0.55
+    }
+  },
+  "colours": {
+    "iris": "#c08040"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.5, 0.06, 0.03],
+      "flank": [0.7, 0.5, 0.4],
+      "belly": [0.72, 0.6, 0.5]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "bumps": 1.5,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.48, 0.045, 0.03],
+        "scale": 34,
+        "cover": 0.32
+      },
+      {
+        "type": "mottle",
+        "colour": [0.018, 0.018, 0.022],
+        "scale": 60,
+        "cover": 0.18
+      },
+      {
+        "type": "mottle",
+        "colour": [0.78, 0.78, 0.74],
+        "scale": 44,
+        "cover": 0.2
+      },
+      {
+        "type": "dots",
+        "colour": [0.82, 0.56, 0.02],
+        "density": 30,
+        "radius": 0.25
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.55, 0.14, 0.08],
+      "spots": [0.78, 0.78, 0.74],
+      "pelvic": [0.48, 0.045, 0.03]
+    },
+    "opacity": 0.7
+  },
+  "habitat": "ledge",
+  "behaviour": {
+    "movement": "stay",
+    "count": 2,
+    "speed": 0.05
+  }
+}

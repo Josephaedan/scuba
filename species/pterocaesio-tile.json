@@ -1,0 +1,56 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "pterocaesio-tile",
+  "family": "fusilier",
+  "name": "Neon Fusilier",
+  "scientificName": "Pterocaesio tile",
+  "size": 0.21,
+  "proportions": {},
+  "colours": {
+    "iris": "#cfd2c8"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.02, 0.16, 0.24],
+      "flank": [0.1, 0.45, 0.55],
+      "belly": [0.6, 0.35, 0.36]
+    },
+    "silver": 0.55,
+    "gloss": 0.75,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.14, 0.4, 0.66],
+        "y": 0.28,
+        "width": 0.12,
+        "from": 0.05,
+        "to": 0.96
+      },
+      {
+        "type": "stripe",
+        "colour": [0.018, 0.018, 0.022],
+        "y": 0.02,
+        "width": 0.05,
+        "from": 0.1,
+        "to": 0.98
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.35, 0.3, 0.35],
+      "tail": [0.2, 0.3, 0.4]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 40,
+    "spread": 1.8,
+    "speed": [0.7, 1.7],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

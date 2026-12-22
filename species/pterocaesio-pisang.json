@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "pterocaesio-pisang",
+  "family": "fusilier",
+  "name": "Ruddy Fusilier",
+  "scientificName": "Pterocaesio pisang",
+  "size": 0.17,
+  "proportions": {},
+  "colours": {
+    "iris": "#cfd2c8"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.2, 0.09, 0.07],
+      "flank": [0.48, 0.22, 0.18],
+      "belly": [0.68, 0.46, 0.42]
+    },
+    "silver": 0.55,
+    "gloss": 0.75,
+    "marks": []
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.5, 0.28, 0.24],
+      "tailEdge": [0.48, 0.045, 0.03]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 34,
+    "spread": 1.8,
+    "speed": [0.7, 1.7],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

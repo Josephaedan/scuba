@@ -1,0 +1,130 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "plectorhinchus-vittatus",
+  "family": "snapper",
+  "name": "Oriental Sweetlips",
+  "scientificName": "Plectorhinchus vittatus",
+  "size": 0.45,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.02],
+      [0.12, 0.0713],
+      [0.3, 0.1125],
+      [0.5, 0.11],
+      [0.75, 0.0688],
+      [0.92, 0.0363],
+      [1, 0.0387]
+    ],
+    "bot": [
+      [0, -0.035],
+      [0.1, -0.0688],
+      [0.3, -0.1],
+      [0.5, -0.1],
+      [0.75, -0.0625],
+      [0.92, -0.035],
+      [1, -0.0387]
+    ],
+    "wid": [
+      [0, 0.0299],
+      [0.12, 0.0552],
+      [0.3, 0.0782],
+      [0.5, 0.0713],
+      [0.75, 0.0368],
+      [0.92, 0.0149],
+      [1, 0.008]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.34,
+      "r": 0.022,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.075,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#c89848"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.78, 0.78, 0.74],
+      "flank": [0.78, 0.78, 0.74],
+      "belly": [0.82, 0.8, 0.7]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.018, 0.018, 0.022],
+        "y": 0.72,
+        "width": 0.085,
+        "from": 0.02,
+        "to": 0.97,
+        "slope": 0.2
+      },
+      {
+        "type": "stripe",
+        "colour": [0.018, 0.018, 0.022],
+        "y": 0.4,
+        "width": 0.085,
+        "from": 0.02,
+        "to": 0.97,
+        "slope": 0.12
+      },
+      {
+        "type": "stripe",
+        "colour": [0.018, 0.018, 0.022],
+        "y": 0.08,
+        "width": 0.085,
+        "from": 0.02,
+        "to": 0.97
+      },
+      {
+        "type": "stripe",
+        "colour": [0.018, 0.018, 0.022],
+        "y": -0.24,
+        "width": 0.08,
+        "from": 0.02,
+        "to": 0.97
+      },
+      {
+        "type": "stripe",
+        "colour": [0.018, 0.018, 0.022],
+        "y": -0.56,
+        "width": 0.065,
+        "from": 0.1,
+        "to": 0.9
+      },
+      {
+        "type": "area",
+        "colour": [0.82, 0.56, 0.02],
+        "from": 0,
+        "to": 0.14,
+        "low": -1.2,
+        "high": 1.2
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.82, 0.56, 0.02],
+      "spots": [0.018, 0.018, 0.022],
+      "pectoral": [0.82, 0.56, 0.02]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "school",
+    "count": 8,
+    "spread": 0.9,
+    "speed": [0.15, 0.45],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "capillaster-multiradiatus",
+  "family": "feather-star",
+  "name": "Many-rayed Feather Star",
+  "scientificName": "Capillaster multiradiatus",
+  "size": 0.24,
+  "proportions": {
+    "arms": 24
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.5, 0.28, 0.03],
+      "flank": [0.4, 0.22, 0.04],
+      "belly": [0.3, 0.16, 0.04]
+    },
+    "silver": 0,
+    "gloss": 0.2,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.14, 0.07, 0.03],
+        "from": 0,
+        "to": 0.45,
+        "low": -1.2,
+        "high": 1.2
+      },
+      {
+        "type": "area",
+        "colour": [0.8, 0.62, 0.2],
+        "from": 0.88,
+        "to": 1.1,
+        "low": -1.2,
+        "high": 1.2
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.3, 0.3]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 2,
+    "speed": 0
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "sargocentron-rubrum",
+  "family": "squirrelfish",
+  "name": "Red Squirrelfish",
+  "scientificName": "Sargocentron rubrum",
+  "size": 0.22,
+  "proportions": {},
+  "colours": {
+    "iris": "#c03828"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.4, 0.015, 0.012],
+      "flank": [0.48, 0.045, 0.03],
+      "belly": [0.6, 0.2, 0.16]
+    },
+    "silver": 0.2,
+    "gloss": 0.6,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.78, 0.78, 0.74],
+        "y": 0.66,
+        "width": 0.055,
+        "from": 0.2,
+        "to": 0.93
+      },
+      {
+        "type": "stripe",
+        "colour": [0.78, 0.78, 0.74],
+        "y": 0.34,
+        "width": 0.06,
+        "from": 0.24,
+        "to": 0.95
+      },
+      {
+        "type": "stripe",
+        "colour": [0.78, 0.78, 0.74],
+        "y": 0.02,
+        "width": 0.06,
+        "from": 0.28,
+        "to": 0.96
+      },
+      {
+        "type": "stripe",
+        "colour": [0.78, 0.78, 0.74],
+        "y": -0.3,
+        "width": 0.06,
+        "from": 0.26,
+        "to": 0.95
+      },
+      {
+        "type": "stripe",
+        "colour": [0.78, 0.78, 0.74],
+        "y": -0.6,
+        "width": 0.055,
+        "from": 0.28,
+        "to": 0.9
+      },
+      {
+        "type": "bar",
+        "colour": [0.78, 0.78, 0.74],
+        "at": 0.27,
+        "width": 0.008,
+        "slant": 0.02
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.55, 0.12, 0.08],
+      "edge": [0.78, 0.78, 0.74],
+      "pelvic": [0.48, 0.045, 0.03]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "ledge",
+  "behaviour": {
+    "movement": "stay",
+    "count": 5,
+    "speed": 0.2
+  }
+}

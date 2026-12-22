@@ -298,83 +298,83 @@
   "species": [
     {
       "id": "giant-trevally",
-      "records": 29,
-      "source": "iNaturalist records within 3 km"
+      "records": 20,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "longnose-emperor",
-      "records": 20,
-      "source": "iNaturalist records within 3 km"
+      "records": 12,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "coral-grouper",
-      "records": 18,
-      "source": "iNaturalist records within 3 km"
+      "records": 12,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "white-eyed-moray",
-      "records": 15,
-      "source": "iNaturalist records within 3 km"
+      "records": 10,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "indian-lionfish",
-      "records": 15,
-      "source": "iNaturalist records within 3 km"
+      "records": 10,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "ocellaris-anemonefish",
-      "records": 14,
-      "source": "iNaturalist records within 3 km"
+      "records": 12,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "longfin-batfish",
-      "records": 13,
-      "source": "iNaturalist records within 3 km"
+      "records": 10,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "yellow-boxfish",
-      "records": 11,
-      "source": "iNaturalist records within 3 km"
+      "records": 4,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "red-saddleback-anemonefish",
-      "records": 10,
-      "source": "iNaturalist records within 3 km"
+      "records": 7,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "skunk-anemonefish",
-      "records": 10,
-      "source": "iNaturalist records within 3 km"
+      "records": 8,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "blackspotted-puffer",
-      "records": 10,
-      "source": "iNaturalist records within 3 km"
+      "records": 7,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "bluering-angelfish",
-      "records": 9,
-      "source": "iNaturalist records within 3 km"
+      "records": 8,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "rainbow-runner",
-      "records": 8,
-      "source": "iNaturalist records within 3 km"
+      "records": 5,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "emperor-angelfish",
-      "records": 7,
-      "source": "iNaturalist records within 3 km"
+      "records": 5,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "moorish-idol",
       "records": 3,
-      "source": "iNaturalist records within 3 km"
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
     },
     {
       "id": "bigeye-snapper",
-      "records": 5,
-      "source": "iNaturalist records within 3 km",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
       "station": {
         "school": {
           "x": {
@@ -401,8 +401,8 @@
     },
     {
       "id": "twospot-snapper",
-      "records": 12,
-      "source": "iNaturalist records within 3 km",
+      "records": 8,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
       "station": {
         "school": {
           "x": {
@@ -429,8 +429,8 @@
     },
     {
       "id": "regal-demoiselle",
-      "records": 4,
-      "source": "iNaturalist records within 3 km",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
       "station": {
         "school": {
           "x": {
@@ -452,8 +452,8 @@
     },
     {
       "id": "bigeye-trevally",
-      "records": 3,
-      "source": "iNaturalist records within 3 km",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
       "station": {
         "school": {
           "x": {
@@ -480,8 +480,8 @@
     },
     {
       "id": "pickhandle-barracuda",
-      "records": 6,
-      "source": "iNaturalist records within 3 km",
+      "records": 4,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
       "station": {
         "school": {
           "x": {
@@ -541,6 +541,1440 @@
         },
         "guess": true
       }
+    },
+    {
+      "id": "siganus-javus",
+      "records": 9,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 20
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": 15.7,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 16,
+          "z": {
+            "middle": 5.2,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "echinothrix-calamaris",
+      "records": 8,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 90
+      }
+    },
+    {
+      "id": "amphiprion-clarkii",
+      "records": 7,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 60
+      }
+    },
+    {
+      "id": "scorpaenopsis-oxycephala",
+      "records": 7,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "acanthaster-planci",
+      "records": 6,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 65
+      }
+    },
+    {
+      "id": "fistularia-commersonii",
+      "records": 6,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 132
+      }
+    },
+    {
+      "id": "gymnothorax-javanicus",
+      "records": 6,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 50
+      }
+    },
+    {
+      "id": "solenostomus-paradoxus",
+      "records": 6,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 4,
+        "deep": 35
+      }
+    },
+    {
+      "id": "balistapus-undulatus",
+      "records": 5,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 50
+      }
+    },
+    {
+      "id": "heniochus-singularius",
+      "records": 5,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 250
+      }
+    },
+    {
+      "id": "mespilia-globulus",
+      "records": 5,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 60
+      }
+    },
+    {
+      "id": "halichoeres-hortulanus",
+      "records": 4,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 30
+      }
+    },
+    {
+      "id": "lethrinus-microdon",
+      "records": 4,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 10,
+        "deep": 80
+      }
+    },
+    {
+      "id": "lutjanus-monostigma",
+      "records": 4,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 60
+      }
+    },
+    {
+      "id": "octopus-cyanea",
+      "records": 4,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 150
+      }
+    },
+    {
+      "id": "toxopneustes-pileolus",
+      "records": 4,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 90
+      }
+    },
+    {
+      "id": "aethaloperca-rogaa",
+      "records": 3,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 3,
+        "deep": 60
+      }
+    },
+    {
+      "id": "cirrhitichthys-oxycephalus",
+      "records": 3,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 40
+      }
+    },
+    {
+      "id": "culcita-schmideliana",
+      "records": 3,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "gymnothorax-fimbriatus",
+      "records": 3,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 7,
+        "deep": 50
+      }
+    },
+    {
+      "id": "lutjanus-rivulatus",
+      "records": 3,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 50,
+        "deep": 100
+      }
+    },
+    {
+      "id": "sufflamen-chrysopterum",
+      "records": 3,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 30
+      }
+    },
+    {
+      "id": "acanthosepion-pharaonis",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "acanthurus-xanthopterus",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 100
+      }
+    },
+    {
+      "id": "chaetodon-decussatus",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 30
+      }
+    },
+    {
+      "id": "ecsenius-bicolor",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 25
+      }
+    },
+    {
+      "id": "gymnomuraena-zebra",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 3,
+        "deep": 50
+      }
+    },
+    {
+      "id": "labroides-dimidiatus",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 40
+      }
+    },
+    {
+      "id": "linckia-laevigata",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 60
+      }
+    },
+    {
+      "id": "lutjanus-decussatus",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 35
+      }
+    },
+    {
+      "id": "lutjanus-fulviflamma",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 3,
+        "deep": 35
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": -24,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 18,
+          "z": {
+            "middle": -7,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "lutjanus-lemniscatus",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 80
+      }
+    },
+    {
+      "id": "lutjanus-quinquelineatus",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 40
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": 19.5,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 20,
+          "z": {
+            "middle": -27.4,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "parupeneus-macronemus",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 3,
+        "deep": 40
+      }
+    },
+    {
+      "id": "plectorhinchus-gibbosus",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 8,
+        "deep": 25
+      }
+    },
+    {
+      "id": "pterocaesio-pisang",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 100
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": -0.8,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 11,
+          "z": {
+            "middle": 9,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "pterocaesio-tile",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 60
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": -13.1,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 13,
+          "z": {
+            "middle": -23.7,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "sargocentron-rubrum",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 84
+      }
+    },
+    {
+      "id": "scarus-prasiognathos",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 25
+      }
+    },
+    {
+      "id": "scarus-rubroviolaceus",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 36
+      }
+    },
+    {
+      "id": "sphyraena-qenie",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 100
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": 23.8,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 20,
+          "z": {
+            "middle": -4.8,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "turrum-fulvoguttatum",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "abantennarius-coccineus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 10,
+        "deep": 75
+      },
+      "family": "scorpionfish",
+      "name": "Freckled Anglerfish",
+      "scientificName": "Abantennarius coccineus",
+      "size": 0.104
+    },
+    {
+      "id": "abudefduf-vaigiensis",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 15
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": -22.6,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 15,
+          "z": {
+            "middle": 7.7,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "acanthurus-lineatus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 15
+      }
+    },
+    {
+      "id": "amblyeleotris-periophthalmus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "amblyglyphidodon-aureus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 3,
+        "deep": 45
+      }
+    },
+    {
+      "id": "amphiprion-sebae",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 25
+      }
+    },
+    {
+      "id": "atule-mate",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 80
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": 3.7,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 18,
+          "z": {
+            "middle": -24.6,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "balistoides-viridescens",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 50
+      }
+    },
+    {
+      "id": "caesio-caerulaurea",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 50
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": 10.2,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 15,
+          "z": {
+            "middle": 9.8,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "caesio-cuning",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 60
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": -22.9,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 11,
+          "z": {
+            "middle": -15.3,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "caesio-lunaris",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 50
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": 25,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 13,
+          "z": {
+            "middle": -19.5,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "caesio-xanthonota",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 50
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": -6.6,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 15,
+          "z": {
+            "middle": 7.7,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "canthigaster-petersii",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 25
+      }
+    },
+    {
+      "id": "capillaster-multiradiatus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 300
+      }
+    },
+    {
+      "id": "cephalopholis-formosa",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 30
+      }
+    },
+    {
+      "id": "chaetodon-andamanensis",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 10,
+        "deep": 40
+      }
+    },
+    {
+      "id": "chaetodon-collare",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 20
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": -6.9,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 16,
+          "z": {
+            "middle": -27.3,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "chaetodon-trifasciatus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 30
+      }
+    },
+    {
+      "id": "cheilodipterus-macrodon",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 40
+      }
+    },
+    {
+      "id": "chlorurus-sordidus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 50
+      }
+    },
+    {
+      "id": "chlorurus-strongylocephalus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 35
+      }
+    },
+    {
+      "id": "concholabrus-fasciatus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "corythoichthys-benedetto",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 5,
+        "deep": 20
+      },
+      "family": "pipefish",
+      "name": "Benedetto's Pipefish",
+      "scientificName": "Corythoichthys benedetto",
+      "size": 0.054
+    },
+    {
+      "id": "ctenochaetus-striatus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 35
+      }
+    },
+    {
+      "id": "dascyllus-carneus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 5,
+        "deep": 40
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": 21.2,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 18,
+          "z": {
+            "middle": 3.2,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "dascyllus-trimaculatus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 55
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": -26.6,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 20,
+          "z": {
+            "middle": -1,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "dendrochirus-zebra",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 115
+      }
+    },
+    {
+      "id": "diadema-savignyi",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 70
+      }
+    },
+    {
+      "id": "diadema-setosum",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 70
+      }
+    },
+    {
+      "id": "diagramma-pictum",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 170
+      }
+    },
+    {
+      "id": "diodon-holocanthus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 200
+      }
+    },
+    {
+      "id": "diodon-hystrix",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 50
+      }
+    },
+    {
+      "id": "diodon-liturosus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 90
+      }
+    },
+    {
+      "id": "epinephelus-coeruleopunctatus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 65
+      }
+    },
+    {
+      "id": "epinephelus-quoyanus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 50
+      }
+    },
+    {
+      "id": "forcipiger-flavissimus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 145
+      }
+    },
+    {
+      "id": "gnathanodon-speciosus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 80
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": 9.2,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 16,
+          "z": {
+            "middle": -22.3,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "hemigymnus-fasciatus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 25
+      }
+    },
+    {
+      "id": "holothuria-atra",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 30
+      }
+    },
+    {
+      "id": "kyphosus-cinerascens",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 45
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": 3.5,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 18,
+          "z": {
+            "middle": 12.2,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "lethrinus-nebulosus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 10,
+        "deep": 75
+      }
+    },
+    {
+      "id": "linckia-multifora",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 0,
+        "deep": 69
+      }
+    },
+    {
+      "id": "lutjanus-bohar",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 4,
+        "deep": 180
+      }
+    },
+    {
+      "id": "lutjanus-fulvus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 75
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": -19,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 20,
+          "z": {
+            "middle": -22.7,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "lutjanus-indicus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 5,
+        "deep": 50
+      },
+      "family": "snapper",
+      "name": "Indian Snapper",
+      "scientificName": "Lutjanus indicus",
+      "size": 0.181
+    },
+    {
+      "id": "melichthys-indicus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 30
+      }
+    },
+    {
+      "id": "mulloidichthys-vanicolensis",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 113
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": 27.4,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 16,
+          "z": {
+            "middle": -10.3,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "ostracion-meleagris",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 30
+      }
+    },
+    {
+      "id": "parupeneus-barberinus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 100
+      }
+    },
+    {
+      "id": "plectorhinchus-macrospilus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 5,
+        "deep": 30
+      },
+      "family": "snapper",
+      "name": "Largespot Sweetlips",
+      "scientificName": "Plectorhinchus macrospilus",
+      "size": 0.228
+    },
+    {
+      "id": "plectorhinchus-vittatus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 25
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": -11.5,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 18,
+          "z": {
+            "middle": 4.5,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "plectropomus-areolatus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 20
+      }
+    },
+    {
+      "id": "pomacentrus-amboinensis",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 40
+      }
+    },
+    {
+      "id": "pseudodax-moluccanus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 3,
+        "deep": 60
+      }
+    },
+    {
+      "id": "pterocaesio-chrysozona",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 25
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": 0.1,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 15,
+          "z": {
+            "middle": -28.5,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "pteropterus-antennatus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "scarus-ghobban",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 90
+      }
+    },
+    {
+      "id": "scorpaenopsis-diabolus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 70
+      }
+    },
+    {
+      "id": "siganus-virgatus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "synodus-dermatogenys",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 91
+      }
+    },
+    {
+      "id": "taeniamia-fucata",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 60
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": 16.1,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 19,
+          "z": {
+            "middle": 9.8,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "thalassoma-lunare",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 1,
+        "deep": 20
+      }
+    },
+    {
+      "id": "verulux-cypselurus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 2,
+        "deep": 15
+      },
+      "family": "cardinalfish",
+      "name": "Schooling Cardinalfish",
+      "scientificName": "Verulux cypselurus",
+      "size": 0.048
     }
   ],
   "corals": [

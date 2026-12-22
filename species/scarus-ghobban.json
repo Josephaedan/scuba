@@ -1,0 +1,85 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "scarus-ghobban",
+  "family": "parrotfish",
+  "name": "Blue-barred Parrotfish",
+  "scientificName": "Scarus ghobban",
+  "size": 0.5,
+  "proportions": {},
+  "colours": {
+    "iris": "#c89830"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.6, 0.36, 0.04],
+      "flank": [0.72, 0.48, 0.07],
+      "belly": [0.7, 0.56, 0.3]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.1, 0.28, 0.6],
+        "at": 0.3,
+        "width": 0.018,
+        "slant": 0.04,
+        "soft": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.1, 0.28, 0.6],
+        "at": 0.45,
+        "width": 0.02,
+        "slant": 0.04,
+        "soft": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.1, 0.28, 0.6],
+        "at": 0.6,
+        "width": 0.02,
+        "slant": 0.04,
+        "soft": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.1, 0.28, 0.6],
+        "at": 0.74,
+        "width": 0.018,
+        "slant": 0.04,
+        "soft": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.1, 0.28, 0.6],
+        "at": 0.88,
+        "width": 0.016,
+        "slant": 0.04,
+        "soft": 0.03
+      },
+      {
+        "type": "net",
+        "colour": [0.45, 0.26, 0.04],
+        "density": 22,
+        "width": 0.08
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.65, 0.42, 0.05],
+      "edge": [0.14, 0.4, 0.66],
+      "tailEdge": [0.14, 0.4, 0.66]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 1,
+    "speed": 0.8
+  }
+}

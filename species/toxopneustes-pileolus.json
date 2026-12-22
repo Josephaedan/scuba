@@ -1,0 +1,72 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "toxopneustes-pileolus",
+  "family": "urchin",
+  "name": "Flower Urchin",
+  "scientificName": "Toxopneustes pileolus",
+  "size": 0.13,
+  "proportions": {
+    "spines": 420,
+    "spine": 0.14,
+    "spineWidth": 0.006,
+    "cups": 0.035
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.55, 0.45, 0.45],
+      "flank": [0.6, 0.52, 0.5],
+      "belly": [0.5, 0.45, 0.42]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.2, 0.25, 0.14],
+        "scale": 12,
+        "cover": 0.3
+      },
+      {
+        "type": "mottle",
+        "colour": [0.62, 0.2, 0.3],
+        "scale": 20,
+        "cover": 0.2
+      },
+      {
+        "type": "area",
+        "colour": [0.75, 0.62, 0.62],
+        "from": 0.58,
+        "to": 0.9,
+        "low": -1.4,
+        "high": 1.4,
+        "soft": 0.02
+      },
+      {
+        "type": "area",
+        "colour": [0.14, 0.045, 0.2],
+        "from": 0.9,
+        "to": 1.1,
+        "low": -1.4,
+        "high": 1.4,
+        "soft": 0.02
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.3, 0.3]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 2,
+    "speed": 0
+  }
+}

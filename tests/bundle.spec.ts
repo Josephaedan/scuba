@@ -291,34 +291,35 @@ test("names from a site file are shown as text, never as HTML", async ({
   expect(await page.evaluate(() => "__hacked" in window)).toBe(false);
 });
 
-test("the demo's own bundle has the prototype's 22 species and records", async ({
+test("the demo's own bundle lists the prototype's 22 species first, with refreshed records", async ({
   page,
 }) => {
   await openDive(page);
   const list = await page.evaluate(() =>
     window.__zoo.map((f) => `${f.name}:${f.seen}${f.approximate ? "~" : ""}`),
   );
-  expect(list).toEqual([
-    "Giant Trevally:29",
-    "Longnose Emperor:20",
-    "Coral Grouper:18",
-    "White-eyed Moray:15",
-    "Indian Lionfish:15",
-    "Ocellaris Anemonefish:14",
-    "Longfin Batfish:13",
-    "Yellow Boxfish:11",
-    "Red Saddleback Anemonefish:10",
-    "Skunk Anemonefish:10",
-    "Blackspotted Puffer:10",
-    "Bluering Angelfish:9",
-    "Rainbow Runner:8",
-    "Emperor Angelfish:7",
+  expect(list).toHaveLength(127);
+  expect(list.slice(0, 22)).toEqual([
+    "Giant Trevally:20",
+    "Longnose Emperor:12",
+    "Coral Grouper:12",
+    "White-eyed Moray:10",
+    "Indian Lionfish:10",
+    "Ocellaris Anemonefish:12",
+    "Longfin Batfish:10",
+    "Yellow Boxfish:4",
+    "Red Saddleback Anemonefish:7",
+    "Skunk Anemonefish:8",
+    "Blackspotted Puffer:7",
+    "Bluering Angelfish:8",
+    "Rainbow Runner:5",
+    "Emperor Angelfish:5",
     "Moorish Idol:3",
-    "Bigeye Snapper:5",
-    "Twospot Snapper:12",
-    "Regal Demoiselle:4",
-    "Bigeye Trevally:3",
-    "Pickhandle Barracuda:6",
+    "Bigeye Snapper:2",
+    "Twospot Snapper:8",
+    "Regal Demoiselle:2",
+    "Bigeye Trevally:2",
+    "Pickhandle Barracuda:4",
     "Blacktip Reef Shark:0",
     "Black Marlin:0",
   ]);

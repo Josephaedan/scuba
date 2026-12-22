@@ -1,0 +1,77 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "balistoides-viridescens",
+  "family": "triggerfish",
+  "name": "Titan Triggerfish",
+  "scientificName": "Balistoides viridescens",
+  "size": 0.6,
+  "proportions": {},
+  "colours": {
+    "iris": "#c09030"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.2, 0.23, 0.1],
+      "flank": [0.45, 0.4, 0.16],
+      "belly": [0.55, 0.5, 0.25]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "net",
+        "colour": [0.065, 0.035, 0.02],
+        "density": 24,
+        "width": 0.16
+      },
+      {
+        "type": "area",
+        "colour": [0.62, 0.55, 0.36],
+        "from": 0.05,
+        "to": 0.3,
+        "low": -1.2,
+        "high": 0.2
+      },
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.29,
+        "width": 0.028,
+        "slant": 0.14
+      },
+      {
+        "type": "stripe",
+        "colour": [0.018, 0.018, 0.022],
+        "y": -0.12,
+        "width": 0.05,
+        "from": 0,
+        "to": 0.14,
+        "slope": 0.9
+      },
+      {
+        "type": "dots",
+        "colour": [0.065, 0.035, 0.02],
+        "density": 40,
+        "radius": 0.25,
+        "from": 0.4
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.55, 0.5, 0.2],
+      "edge": [0.018, 0.018, 0.022],
+      "tailEdge": [0.018, 0.018, 0.022],
+      "spots": [0.065, 0.035, 0.02]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 1,
+    "speed": 0.5
+  }
+}

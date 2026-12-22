@@ -1,0 +1,81 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "hemigymnus-fasciatus",
+  "family": "wrasse",
+  "name": "Barred Thicklip",
+  "scientificName": "Hemigymnus fasciatus",
+  "size": 0.25,
+  "proportions": {
+    "deep": 1.35
+  },
+  "colours": {
+    "iris": "#a0a040"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.018, 0.018, 0.022],
+      "flank": [0.018, 0.018, 0.022],
+      "belly": [0.1, 0.1, 0.11]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.78, 0.78, 0.74],
+        "at": 0.29,
+        "width": 0.022
+      },
+      {
+        "type": "bar",
+        "colour": [0.78, 0.78, 0.74],
+        "at": 0.45,
+        "width": 0.016
+      },
+      {
+        "type": "bar",
+        "colour": [0.78, 0.78, 0.74],
+        "at": 0.62,
+        "width": 0.015
+      },
+      {
+        "type": "bar",
+        "colour": [0.78, 0.78, 0.74],
+        "at": 0.78,
+        "width": 0.013
+      },
+      {
+        "type": "area",
+        "colour": [0.3, 0.45, 0.35],
+        "from": 0,
+        "to": 0.24,
+        "low": -1.2,
+        "high": 1.2
+      },
+      {
+        "type": "lines",
+        "colour": [0.62, 0.2, 0.3],
+        "frequency": 85,
+        "angle": 0.6,
+        "width": 0.18,
+        "from": 0,
+        "to": 0.24
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.02, 0.025, 0.03],
+      "pectoral": [0.3, 0.35, 0.2]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 1,
+    "speed": 0.6
+  }
+}

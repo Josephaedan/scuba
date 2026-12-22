@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "chaetodon-decussatus",
+  "family": "butterflyfish",
+  "name": "Indian Vagabond Butterflyfish",
+  "scientificName": "Chaetodon decussatus",
+  "size": 0.17,
+  "proportions": {},
+  "colours": {
+    "iris": "#605030"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.66, 0.7, 0.72],
+      "flank": [0.78, 0.78, 0.74],
+      "belly": [0.78, 0.78, 0.74]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.02, 0.018, 0.02],
+        "from": 0.62,
+        "to": 1.1,
+        "low": -0.6,
+        "high": 1.3,
+        "soft": 0.09
+      },
+      {
+        "type": "lines",
+        "colour": [0.07, 0.085, 0.09],
+        "frequency": 130,
+        "angle": 0.85,
+        "width": 0.14,
+        "from": 0.26,
+        "to": 0.62
+      },
+      {
+        "type": "lines",
+        "colour": [0.07, 0.085, 0.09],
+        "frequency": 130,
+        "angle": -0.85,
+        "width": 0.14,
+        "from": 0.26,
+        "to": 0.62
+      },
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.215,
+        "width": 0.03,
+        "slant": 0.06
+      },
+      {
+        "type": "bar",
+        "colour": [0.82, 0.56, 0.02],
+        "at": 0.93,
+        "width": 0.02
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.82, 0.56, 0.02],
+      "dorsal": [0.065, 0.035, 0.02],
+      "anal": [0.065, 0.035, 0.02],
+      "tail": [0.8, 0.68, 0.22],
+      "pectoral": [0.7, 0.6, 0.42],
+      "pelvic": [0.82, 0.56, 0.02]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 2,
+    "speed": 0.5
+  }
+}

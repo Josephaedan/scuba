@@ -10,10 +10,12 @@
 // "skins" shader is not compared: the build makes it from species entries, so only what it paints has to match.
 // Each target runs twice, so the first
 // comparison (original against original) is the noise floor. Screenshots of three views are compared pixel by pixel.
+// The prototype has only its own species, so the candidate is given a bundle of those alone: the site's items that draw
+// from the shared random stream, without the later ones ("stream": "own").
 // Frame rate is measured separately, by scripts/fps.mjs.
 // Exit code 1 if any exact check differs.
 import { chromium } from "@playwright/test";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -34,10 +36,30 @@ const pairsDir = resolve(outDir, "pairs");
 mkdirSync(pairsDir, { recursive: true });
 
 const FRAMES = 180;
+const readJson = (path) =>
+  JSON.parse(readFileSync(resolve(root, path), "utf8"));
+const site = readJson("sites/richelieu-rock.json");
+site.species = site.species.filter((s) => s.stream !== "own");
+// The site's counts have been refreshed since the prototype was built, so its own counts are given back.
+const prototypeRecords = readJson("scripts/prototype-records.json");
+for (const s of site.species) s.records = prototypeRecords[s.id];
+const originals = {
+  site,
+  entries: site.species.flatMap((s) =>
+    existsSync(resolve(root, "species", `${s.id}.json`))
+      ? [readJson(`species/${s.id}.json`)]
+      : [],
+  ),
+};
+
 const targets = [
   { name: "original", url: pathToFileURL(originalFile).href },
   { name: "original2", url: pathToFileURL(originalFile).href },
-  { name: "candidate", url: pathToFileURL(candidateFile).href },
+  {
+    name: "candidate",
+    url: pathToFileURL(candidateFile).href,
+    bundle: originals,
+  },
 ];
 // Same camera and time on every page. Each view is a separate page load.
 const views = [
@@ -165,8 +187,12 @@ const sleepInPage = (page, ms) =>
   page.evaluate((m) => new Promise((r) => setTimeout(r, m)), ms);
 
 // Opens a page with the given setup scripts and returns it with its console output and errors.
-async function openPage(url, { synthetic, reportMs }) {
+async function openPage(url, { synthetic, reportMs, bundle }) {
   const context = await browser.newContext(contextOptions);
+  if (bundle)
+    await context.addInitScript((b) => {
+      window.__bundle = b;
+    }, bundle);
   await context.addInitScript(recordShaders);
   await context.addInitScript(keepSkins);
   if (synthetic) await context.addInitScript(syntheticFrames);
@@ -191,6 +217,7 @@ async function deterministicRun(target, query, screenshotPath) {
   const url = target.url + (query ? "?" + query : "");
   const { context, page, errors, logs } = await openPage(url, {
     synthetic: true,
+    bundle: target.bundle,
   });
   const readState = () =>
     page.evaluate(async () => {

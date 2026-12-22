@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "fistularia-commersonii",
+  "family": "pipefish",
+  "name": "Blue-spotted Cornetfish",
+  "scientificName": "Fistularia commersonii",
+  "size": 1,
+  "proportions": {
+    "filament": 0.17,
+    "thick": 0.9
+  },
+  "colours": {
+    "iris": "#b0b890"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.14, 0.2, 0.14],
+      "flank": [0.36, 0.45, 0.4],
+      "belly": [0.68, 0.72, 0.7]
+    },
+    "silver": 0.4,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.14, 0.4, 0.66],
+        "y": 0.55,
+        "width": 0.12,
+        "from": 0.2,
+        "to": 0.9
+      },
+      {
+        "type": "stripe",
+        "colour": [0.14, 0.4, 0.66],
+        "y": 0.05,
+        "width": 0.08,
+        "from": 0.25,
+        "to": 0.92
+      },
+      {
+        "type": "mottle",
+        "colour": [0.1, 0.16, 0.12],
+        "scale": 8,
+        "cover": 0.2
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.35, 0.3, 0.2],
+      "tail": [0.07, 0.085, 0.09]
+    },
+    "opacity": 0.5
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "roam",
+    "count": 2,
+    "speed": 0.6
+  }
+}

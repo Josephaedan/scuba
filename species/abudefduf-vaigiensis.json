@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "abudefduf-vaigiensis",
+  "family": "damselfish",
+  "name": "Indo-Pacific Sergeant Major",
+  "scientificName": "Abudefduf vaigiensis",
+  "size": 0.16,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.0414],
+      [0.1, 0.1058],
+      [0.3, 0.1495],
+      [0.5, 0.1495],
+      [0.75, 0.092],
+      [0.92, 0.0437],
+      [1, 0.0437]
+    ],
+    "bot": [
+      [0, -0.0483],
+      [0.1, -0.0978],
+      [0.3, -0.138],
+      [0.5, -0.138],
+      [0.75, -0.0862],
+      [0.92, -0.0414],
+      [1, -0.0437]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.048],
+      [0.3, 0.068],
+      [0.5, 0.062],
+      [0.75, 0.032],
+      [0.92, 0.013],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.22,
+      "r": 0.028,
+      "pupil": 0.58
+    },
+    "mouth": {
+      "len": 0.075,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#405060"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.6, 0.52, 0.1],
+      "flank": [0.55, 0.66, 0.66],
+      "belly": [0.72, 0.74, 0.74]
+    },
+    "silver": 0.45,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.24,
+        "width": 0.026
+      },
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.39,
+        "width": 0.028
+      },
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.54,
+        "width": 0.028
+      },
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.69,
+        "width": 0.024
+      },
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.83,
+        "width": 0.018
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.25, 0.3, 0.32],
+      "tail": [0.18, 0.2, 0.21]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 30,
+    "spread": 1.2,
+    "speed": [0.3, 0.8],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

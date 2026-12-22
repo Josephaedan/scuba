@@ -1,0 +1,102 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "gymnothorax-fimbriatus",
+  "family": "moray",
+  "name": "Fimbriated Moray",
+  "scientificName": "Gymnothorax fimbriatus",
+  "size": 0.65,
+  "proportions": {
+    "body": 0.985,
+    "top": [
+      [0, 0.004],
+      [0.03, 0.018],
+      [0.08, 0.036],
+      [0.13, 0.043],
+      [0.3, 0.04],
+      [0.6, 0.034],
+      [0.9, 0.018],
+      [1, 0.004]
+    ],
+    "bot": [
+      [0, -0.012],
+      [0.03, -0.022],
+      [0.08, -0.032],
+      [0.13, -0.04],
+      [0.3, -0.04],
+      [0.6, -0.032],
+      [0.9, -0.016],
+      [1, -0.004]
+    ],
+    "wid": [
+      [0, 0.006],
+      [0.03, 0.013],
+      [0.08, 0.022],
+      [0.14, 0.027],
+      [0.3, 0.026],
+      [0.6, 0.021],
+      [0.9, 0.009],
+      [1, 0.002]
+    ],
+    "eye": {
+      "s": 0.04,
+      "y": 0.42,
+      "r": 0.0062,
+      "pupil": 0.3
+    },
+    "mouth": {
+      "len": 0.075,
+      "y": -0.1
+    }
+  },
+  "colours": {
+    "iris": "#d8c060"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.45, 0.43, 0.16],
+      "flank": [0.55, 0.52, 0.24],
+      "belly": [0.7, 0.66, 0.42]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "dots",
+        "colour": [0.018, 0.018, 0.022],
+        "density": 17,
+        "radius": 0.34,
+        "from": 0.08
+      },
+      {
+        "type": "dots",
+        "colour": [0.065, 0.035, 0.02],
+        "density": 41,
+        "radius": 0.2
+      },
+      {
+        "type": "area",
+        "colour": [0.42, 0.45, 0.2],
+        "from": 0,
+        "to": 0.1,
+        "low": -1.2,
+        "high": 1.2
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.5, 0.48, 0.2],
+      "spots": [0.018, 0.018, 0.022],
+      "edge": [0.78, 0.78, 0.74]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "crevice",
+  "behaviour": {
+    "movement": "stay",
+    "count": 1,
+    "speed": 0
+  }
+}
