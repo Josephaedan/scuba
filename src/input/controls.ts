@@ -61,29 +61,52 @@ export function bindControls(o: ControlBinding): void {
     for (const k in K) K[k] = 0;
   };
   keyOwner = signal;
-  document.addEventListener(
-    "pointerdown",
-    (e) => {
-      if (e.composedPath().includes(outer)) keyOwner = signal;
-      else if (keyOwner === signal) {
+  // Until the diver has clicked or focused this dive, the keys are still the host page's too.
+  let engaged = root.activeElement !== null;
+  /** True for an element the dive sits in, such as a focusable wrapper that a click on the dive focuses. */
+  const holdsDive = (t: EventTarget): boolean => {
+    for (
+      let n: Node | null = outer;
+      n;
+      n = n instanceof ShadowRoot ? n.host : n.parentNode
+    )
+      if (n === t) return true;
+    return false;
+  };
+  const follow = (e: Event): void => {
+    const path = e.composedPath();
+    if (path.includes(outer)) {
+      keyOwner = signal;
+      engaged = true;
+    } else if (e.type === "pointerdown" || !holdsDive(path[0])) {
+      engaged = false;
+      if (keyOwner === signal) {
         keyOwner = null;
         release();
       }
-    },
-    { capture: true, signal },
-  );
+    }
+  };
+  for (const n of ["pointerdown", "focusin"] as const)
+    document.addEventListener(n, follow, { capture: true, signal });
   const keydown = (e: KeyboardEvent): void => {
     if (keyOwner !== signal) return;
     // Events from inside the shadow tree are retargeted at the window, so ask for the real target.
     const path = e.composedPath(),
       target = path[0] as HTMLElement;
     const tag = target.tagName;
+    // Before then, only keys pressed with nothing focused drive the dive, and the page keeps what they do.
+    if (
+      !engaged &&
+      target !== document.body &&
+      target !== document.documentElement
+    )
+      return;
     if (!path.includes(outer) && takesText(target)) return; // typing in the host page
     if (tag === "INPUT" && e.code.startsWith("Arrow")) return;
-    if (e.code === "Space" && tag !== "BUTTON") e.preventDefault();
+    if (engaged && e.code === "Space" && tag !== "BUTTON") e.preventDefault();
     if (
       e.ctrlKey &&
-      (document.pointerLockElement || document.fullscreenElement)
+      (root.pointerLockElement === cv || outer.matches(":fullscreen"))
     )
       e.preventDefault();
     if (e.repeat) return;

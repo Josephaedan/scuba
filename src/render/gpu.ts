@@ -22,10 +22,16 @@ export async function openGpu(cv: HTMLCanvasElement): Promise<Gpu | null> {
   dev.addEventListener("uncapturederror", (e) =>
     console.error("GPU: " + (e as GPUUncapturedErrorEvent).error.message),
   );
-  const ctx = cv.getContext("webgpu") as GPUCanvasContext;
-  const fmt = navigator.gpu.getPreferredCanvasFormat();
-  ctx.configure({ device: dev, format: fmt, alphaMode: "opaque" });
-  return { dev, ctx, fmt };
+  try {
+    const ctx = cv.getContext("webgpu");
+    if (!ctx) throw new Error("The canvas gave no WebGPU context.");
+    const fmt = navigator.gpu.getPreferredCanvasFormat();
+    ctx.configure({ device: dev, format: fmt, alphaMode: "opaque" });
+    return { dev, ctx, fmt };
+  } catch (e) {
+    dev.destroy(); // the caller never gets it, so no one else can
+    throw e;
+  }
 }
 
 /** A buffer holding d, created with the usage flags u plus COPY_DST. */

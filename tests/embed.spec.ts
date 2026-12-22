@@ -44,6 +44,7 @@ type Heard = {
 declare global {
   interface Window {
     __dives: Dive[];
+    __prevented?: boolean;
     __heard: Heard[];
   }
 }
@@ -227,6 +228,7 @@ test("close releases everything and is safe to repeat", async ({ page }) => {
   expect(open.openAudio).toBe(1);
   const before = await taken();
   expect(before.fullscreen, "full screen after the click").toBe(true);
+  expect(before.pointerLock, "pointer lock after the click").toBe(true);
   expect(before.elements).toBe(1);
   expect(before.hooks).toContain("__dive");
 
@@ -323,7 +325,14 @@ test("ten loads and closes leave memory steady", async ({ page }) => {
   };
 
   const loaded: Record<string, unknown> = {};
+  const counts: { nodes: number; jsEventListeners: number }[] = [];
   const heaps: number[] = [];
+  /** The probe keeps every device for other tests to destroy. Here that would keep each one's listeners. */
+  const forgetDevices = () =>
+    page.evaluate(() => {
+      window.__probe.devices.length = 0;
+      window.__probe.destroyedDevices = 0;
+    });
   for (let i = 0; i < 10; i++) {
     const [id, bundle] = (
       [
@@ -342,6 +351,7 @@ test("ten loads and closes leave memory steady", async ({ page }) => {
     await page.evaluate(() => window.__dives[0].close());
     await busy(page, 100);
     expect(await held(page), `cycle ${i + 1}, closed`).toEqual(NOTHING);
+    await forgetDevices();
     // A collection can come a moment late. A dive that is really kept never drops below this.
     let mb = 0;
     await expect
@@ -351,6 +361,12 @@ test("ten loads and closes leave memory steady", async ({ page }) => {
       })
       .toBeLessThan(15);
     heaps.push(mb);
+    // The DOM nodes and listeners the browser still has, after the collection above.
+    const { nodes, jsEventListeners } = await cdp.send("Memory.getDOMCounters");
+    counts.push({ nodes, jsEventListeners });
+    console.log(
+      `cycle ${i + 1}: ${nodes} DOM nodes, ${jsEventListeners} listeners`,
+    );
     console.log(
       `cycle ${i + 1} ${id}: loaded ${open.buffers} buffers ${(open.bufferBytes / 1e6).toFixed(1)} MB, ` +
         `${open.textures} textures ${(open.textureBytes / 1e6).toFixed(1)} MB; closed 0 and 0; ` +
@@ -361,6 +377,8 @@ test("ten loads and closes leave memory steady", async ({ page }) => {
   expect(Math.max(...heaps.slice(2)) - heaps[1], "MB of growth").toBeLessThan(
     2,
   );
+  // And no DOM node or listener is left from any cycle.
+  for (const c of counts.slice(2)) expect(c).toEqual(counts[1]);
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
@@ -692,5 +710,507 @@ test("the README's example runs as written", async ({ page }) => {
   expect(g.logs.some((l) => /^Depth \d+(\.\d)? m$/.test(l))).toBe(true);
   await page.evaluate(() => window.__dives[0].close());
   expect(g.logs).toContain("Dive ended: closed");
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("a listener that throws, closes or loads again", async ({ page }) => {
+  const g = guard(page);
+  await openDive(page);
+  await embed(page, minimal, { display: "off" }, false);
+
+  // A fault in one listener leaves the others and the dive alone.
+  const after = await page.evaluate(() => {
+    const dive = window.__dives[0];
+    let heard = "";
+    dive.on("timeSlot", () => {
+      throw new Error("listener fault");
+    });
+    dive.on("timeSlot", ({ timeSlot }) => (heard = timeSlot));
+    dive.setTimeSlot("night");
+    return heard;
+  });
+  expect(after).toBe("night");
+  await expect.poll(() => g.problems).toEqual(["pageerror: listener fault"]);
+  g.problems.length = 0;
+
+  // A listener removed by an earlier one, alone or with all the rest by close(), is not called.
+  const skipped = await page.evaluate(() => {
+    const dive = window.__dives[0];
+    const order: string[] = [];
+    let off = () => {};
+    const first = dive.on("timeSlot", () => {
+      order.push("removes one");
+      off();
+    });
+    off = dive.on("timeSlot", () => order.push("removed"));
+    dive.setTimeSlot("afternoon");
+    first();
+    dive.on("timeSlot", () => {
+      order.push("closes");
+      dive.close();
+    });
+    dive.on("timeSlot", () => order.push("after close"));
+    dive.setTimeSlot("night");
+    return order;
+  });
+  expect(skipped).toEqual(["removes one", "closes"]);
+  g.problems.length = 0; // the listener that throws was still listening
+
+  /** Two depth listeners, the first of which does `act`. Returns everything heard, in order. */
+  const interrupt = (act: "close" | "load") =>
+    page.evaluate(
+      async ([bundle, act]) => {
+        window.__dives.forEach((d) => d.close());
+        const dive = window.__demo!.createDive(
+          document.getElementById("dive")!,
+          { display: "off" },
+        );
+        window.__dives = [dive];
+        const order: string[] = [];
+        let acted = false;
+        dive.on("depth", () => {
+          order.push("first depth");
+          if (acted) return;
+          acted = true;
+          if (act === "close") dive.close();
+          else void dive.load(bundle as DiveBundle);
+        });
+        dive.on("depth", () => order.push("second depth"));
+        dive.on("ended", ({ reason }) => order.push(reason));
+        await dive.load(bundle as DiveBundle);
+        dive.start();
+        const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+        for (let i = 0; i < 500 && !/closed|replaced/.test(order.join()); i++)
+          await sleep(20);
+        await sleep(1000); // anything that should not follow has had time to
+
+        return order;
+      },
+      [minimal, act] as const,
+    );
+  expect(await interrupt("close")).toEqual(["first depth", "closed"]);
+  expect(await interrupt("load")).toEqual(["first depth", "replaced"]);
+
+  // Closing in answer to the end of a dive does not keep that end from the others.
+  const ends = await page.evaluate(
+    async ([bundle]) => {
+      const dive = window.__demo!.createDive(document.getElementById("dive")!);
+      window.__dives.push(dive);
+      const order: string[] = [];
+      dive.on("ended", () => {
+        order.push("first");
+        dive.close();
+      });
+      dive.on("ended", () => order.push("second"));
+      await dive.load(bundle);
+      const site = await dive.load(bundle);
+      return { order, site };
+    },
+    [minimal] as const,
+  );
+  expect(ends).toEqual({ order: ["first", "second"], site: null });
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("after a lost device, the error listener may close or load again", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await installProbes(page);
+  await openDive(page);
+  for (const act of ["close", "load"] as const) {
+    await embed(page, minimal, {}, false);
+    const order = await page.evaluate(
+      async ([bundle, act]) => {
+        const dive = window.__dives[0];
+        const order: string[] = [];
+        dive.on("ended", ({ reason }) => order.push("ended " + reason));
+        dive.on("error", () => {
+          order.push("error");
+          if (act === "close") dive.close();
+          else
+            void dive
+              .load(bundle as DiveBundle)
+              .then((site) => order.push("loaded " + site?.id));
+        });
+        window.__probe.devices.at(-1)!.destroy();
+        const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+        for (let i = 0; i < 500 && order.length < (act === "load" ? 3 : 2); i++)
+          await sleep(20);
+        await sleep(500); // anything that should not follow has had time to
+        return order;
+      },
+      [minimal, act] as const,
+    );
+    expect(order, act).toEqual([
+      "ended device-lost",
+      "error",
+      ...(act === "load" ? ["loaded minimal"] : []),
+    ]);
+  }
+  expect(g.problems.filter((p) => !p.includes("was lost"))).toEqual([]);
+});
+
+test("the lost message stays when the device goes as the dive starts", async ({
+  page,
+}) => {
+  await installProbes(page);
+  await openDive(page);
+  await embed(page, minimal, {}, false);
+  // As soon as the first frames are out, while the "Ready" message is still fading.
+  await page.evaluate(async () => {
+    window.__dives[0].start();
+    while (window.__ready !== 1) await new Promise((r) => setTimeout(r, 5));
+    window.__probe.devices.at(-1)!.destroy();
+  });
+  await busy(page, 900);
+  await expect(page.locator("#msg")).toBeVisible();
+  await expect(page.locator("#msg")).toContainText("lost");
+});
+
+test("a frame that throws ends the dive and says why", async ({ page }) => {
+  const g = guard(page);
+  await installProbes(page);
+  await openDive(page);
+  await embed(page, minimal);
+  await page.evaluate(() =>
+    // Every frame reads the page's zoom.
+    Object.defineProperty(window, "__zoom", {
+      configurable: true,
+      get: () => {
+        throw new Error("broken frame");
+      },
+    }),
+  );
+  await expect
+    .poll(async () => (await busy(page, 200), heard(page, "ended")))
+    .toHaveLength(1);
+  expect((await heard(page, "ended")).map((e) => e.reason)).toEqual(["failed"]);
+  expect(
+    await page.evaluate(() =>
+      window.__heard.flatMap((h) =>
+        h.type === "error"
+          ? [[(h.event as DiveEvents["error"]).error.code]]
+          : [],
+      ),
+    ),
+  ).toEqual([["failed"]]);
+  await expect(page.locator("#msg")).toHaveText(
+    "The dive stopped: broken frame",
+  );
+  await expect(page.locator("#msg")).toBeVisible();
+  expect(await held(page)).toEqual(NOTHING);
+  expect(g.problems).toEqual(["console.error: The dive stopped: broken frame"]);
+
+  // The same dive can load and run again.
+  await page.evaluate(async (bundle) => {
+    Reflect.deleteProperty(window, "__zoom");
+    window.__ready = undefined;
+    await window.__dives[0].load(bundle);
+    window.__dives[0].start();
+  }, minimal);
+  await page.waitForFunction(() => window.__ready === 1);
+});
+
+test("a failure part way through loading leaves nothing behind", async ({
+  page,
+}) => {
+  await installProbes(page);
+  await openDive(page);
+  await page.evaluate(() => window.__demo!.dive!.close());
+
+  // The device exists, but the canvas cannot be set up for it.
+  for (const how of ["no context", "configure throws"] as const) {
+    const code = await page.evaluate(
+      async ([bundle, how]) => {
+        const canvas = HTMLCanvasElement.prototype;
+        const get = canvas.getContext;
+        const configure = GPUCanvasContext.prototype.configure;
+        if (how === "no context")
+          canvas.getContext = (() => null) as typeof get;
+        else
+          GPUCanvasContext.prototype.configure = () => {
+            throw new Error("cannot configure");
+          };
+        const dive = window.__demo!.createDive(
+          document.getElementById("dive")!,
+        );
+        window.__dives = [dive];
+        try {
+          await dive.load(bundle as DiveBundle);
+          return "loaded";
+        } catch (e) {
+          return (e as { code: string }).code;
+        } finally {
+          canvas.getContext = get;
+          GPUCanvasContext.prototype.configure = configure;
+        }
+      },
+      [minimal, how] as const,
+    );
+    expect(code, how).toBe("failed");
+    expect(await page.evaluate(() => window.__probe.devices.length)).toBe(
+      how === "no context" ? 2 : 3,
+    );
+    expect(await held(page), how).toEqual(NOTHING);
+    await page.evaluate(() => window.__dives[0].close());
+  }
+
+  // Late in the build, when the reef, the fish and the schools are already on the device.
+  const late = await page.evaluate(
+    async ([bundle]) => {
+      const matchMedia = window.matchMedia;
+      let buffers = 0;
+      window.matchMedia = () => {
+        buffers = window.__probe.buffers.size;
+        throw new Error("late failure");
+      };
+      const dive = window.__demo!.createDive(document.getElementById("dive")!);
+      window.__dives = [dive];
+      const message = await dive.load(bundle).then(
+        () => "loaded",
+        (e: Error) => e.message,
+      );
+      window.matchMedia = matchMedia;
+      return { buffers, message };
+    },
+    [rock] as const,
+  );
+  expect(late.message).toBe("late failure");
+  expect(late.buffers).toBeGreaterThan(100);
+  expect(await held(page)).toEqual(NOTHING);
+  expect(await page.evaluate(() => "__zoo" in window)).toBe(false);
+  await expect(page.locator("#msg")).toHaveText(
+    "Could not start: late failure",
+  );
+});
+
+test("values the dive does not know are refused, and nothing changes after close", async ({
+  page,
+}) => {
+  await openDive(page);
+  const got = await page.evaluate(() => {
+    const element = document.getElementById("dive")!;
+    const thrown = (f: () => unknown) => {
+      try {
+        f();
+        return "nothing";
+      } catch (e) {
+        return (e as Error).name + ": " + (e as Error).message;
+      }
+    };
+    const noon = "noon" as "night";
+    const dive = window.__demo!.createDive(element);
+    let events = 0;
+    dive.on("timeSlot", () => events++);
+    const open = [
+      thrown(() => window.__demo!.createDive(element, { timeSlot: noon })),
+      thrown(() => dive.setTimeSlot(noon)),
+      thrown(() => dive.start()),
+    ];
+    const state = () => [dive.month, dive.timeSlot, events];
+    const before = state();
+    dive.close();
+    const closed = [
+      thrown(() => dive.setMonth(7)),
+      thrown(() => dive.setMonth(13)),
+      thrown(() => dive.setTimeSlot("night")),
+      thrown(() => dive.setTimeSlot(noon)),
+      thrown(() => dive.start()),
+    ];
+    return { open, before, closed, after: state() };
+  });
+  expect(got.open[0]).toContain("RangeError: timeSlot must be one of");
+  expect(got.open[1]).toContain("RangeError: timeSlot must be one of");
+  expect(got.open[2]).toContain("No site is loaded.");
+  expect(got.before).toEqual([2, "afternoon", 0]);
+  expect(got.closed.slice(0, 4)).toEqual(Array(4).fill("nothing"));
+  expect(got.closed[4]).toContain("No site is loaded.");
+  expect(got.after).toEqual(got.before);
+});
+
+/**
+ * Makes the demo page an ordinary scrolling page: the dive in a focusable wrapper, then a text field, a
+ * <summary> and plenty of space below.
+ */
+const hostPage = (page: Page) =>
+  page.evaluate(() => {
+    const style = document.createElement("style");
+    style.textContent =
+      "html,body{height:auto!important;overflow:auto!important}#dive{height:400px!important}";
+    document.head.append(style);
+    const element = document.getElementById("dive")!;
+    const wrapper = document.createElement("main");
+    wrapper.tabIndex = -1;
+    element.before(wrapper);
+    wrapper.append(element);
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<input id="field"><details><summary>More</summary>text</details><div style="height:3000px"></div>',
+    );
+  });
+
+/** Presses a key and says whether the dive took it, and whether the page was left to act on it. */
+async function press(page: Page, key: string) {
+  await page.evaluate(() => {
+    window.__K.Space = window.__K.KeyW = window.__K.KeyS = 0;
+    addEventListener(
+      "keydown",
+      (e) => (window.__prevented = e.defaultPrevented),
+      { once: true },
+    );
+  });
+  await page.keyboard.down(key);
+  const result = await page.evaluate(
+    (key) => ({ dive: !!window.__K[key], prevented: !!window.__prevented }),
+    key,
+  );
+  await page.keyboard.up(key);
+  return result;
+}
+
+test("a host page keeps its keyboard until the dive is clicked", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(page);
+  await hostPage(page);
+  await embed(page, minimal);
+  const pageTop = () => page.evaluate(() => scrollY);
+  const toTop = () => page.evaluate(() => scrollTo(0, 0));
+
+  // Nothing focused: the keys reach the dive, and Space still scrolls.
+  expect(await press(page, "Space")).toEqual({ dive: true, prevented: false });
+  await expect.poll(pageTop).toBeGreaterThan(0);
+  await toTop();
+
+  // A control of the page has the keys to itself.
+  await page.locator("summary").focus();
+  expect(await press(page, "Space")).toEqual({ dive: false, prevented: false });
+  await expect(page.locator("details")).toHaveAttribute("open", "");
+  await page.locator("#field").focus();
+  await page.keyboard.type("wasd v");
+  await expect(page.locator("#field")).toHaveValue("wasd v");
+  expect(await press(page, "KeyW")).toEqual({ dive: false, prevented: false });
+  await expect(page.locator("#bv")).toHaveText("Third person");
+
+  /** Clicks the dive, then gives back the mouse and the screen the click took. */
+  const clickDive = async () => {
+    await toTop();
+    await page.mouse.click(700, 200);
+    await busy(page, 500);
+    await page.evaluate(async () => {
+      document.exitPointerLock();
+      if (document.fullscreenElement) await document.exitFullscreen();
+    });
+    await busy(page, 300);
+    await toTop();
+  };
+
+  // Clicked, though the click focuses the page's wrapper: the keys are the diver's.
+  await clickDive();
+  expect(await press(page, "Space")).toEqual({ dive: true, prevented: true });
+  await busy(page, 300);
+  expect(await pageTop()).toBe(0);
+
+  // Focus elsewhere gives them back, and they stay given back with nothing focused.
+  await page.locator("#field").focus();
+  expect(await press(page, "KeyW")).toEqual({ dive: false, prevented: false });
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  expect(await press(page, "Space")).toEqual({ dive: false, prevented: false });
+
+  // So does a click elsewhere.
+  await clickDive();
+  await page.mouse.click(700, 700);
+  expect(await press(page, "Space")).toEqual({ dive: false, prevented: false });
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("Ctrl is kept from the browser only while the dive fills the screen", async ({
+  page,
+}) => {
+  await openDive(page);
+  await hostPage(page);
+  await embed(page, minimal);
+  await page.mouse.click(700, 200);
+  await expect
+    .poll(() => page.evaluate(() => !!document.fullscreenElement))
+    .toBe(true);
+  const ctrlS = async () => {
+    await page.keyboard.down("Control");
+    const result = await press(page, "KeyS");
+    await page.keyboard.up("Control");
+    return result;
+  };
+  expect(await ctrlS()).toEqual({ dive: true, prevented: true });
+  // The host's own element takes the screen instead.
+  await page.evaluate(() => document.exitFullscreen());
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        document.exitPointerLock();
+        return !!document.pointerLockElement;
+      }),
+    )
+    .toBe(false);
+  await page.evaluate(() =>
+    document.querySelector("details")!.requestFullscreen(),
+  );
+  await busy(page, 300);
+  expect(await page.evaluate(() => document.fullscreenElement?.tagName)).toBe(
+    "DETAILS",
+  );
+  // A lock the click asked for can still arrive late, and a locked dive rightly keeps Ctrl.
+  await expect
+    .poll(async () => {
+      await page.evaluate(() => document.exitPointerLock());
+      return ctrlS();
+    })
+    .toEqual({ dive: true, prevented: false });
+});
+
+test("the dive follows its host's size, down to nothing", async ({ page }) => {
+  const g = guard(page);
+  await installProbes(page);
+  await openDive(page);
+  await embed(page, minimal);
+  const size = (width: number, height: number) =>
+    page.evaluate(
+      ([width, height]) => {
+        const style = document.getElementById("dive")!.style;
+        style.width = width + "px";
+        style.height = height + "px";
+      },
+      [width, height],
+    );
+  const drawn = () =>
+    page.evaluate(() => {
+      const c = document.querySelector("scuba-dive")!.shadowRoot!;
+      const canvas = c.querySelector("canvas")!;
+      return [canvas.width, canvas.height];
+    });
+  for (const [width, height, pixels] of [
+    [600, 300, [600, 300]],
+    [0, 0, [2, 2]],
+    [800, 500, [800, 500]],
+  ] as const) {
+    await size(width, height);
+    // Frames come unevenly in headless Chrome, so wait for one rather than for a time.
+    await expect
+      .poll(async () => (await busy(page, 200), drawn()), {
+        message: `drawn at ${width} x ${height}`,
+        timeout: 30_000,
+      })
+      .toEqual(pixels);
+    // Still running: the dive's clock moves on.
+    const clock = () => page.evaluate(() => window.__dive().time);
+    const then = await clock();
+    await expect
+      .poll(async () => (await busy(page, 200), clock()), {
+        message: `frames at ${width} x ${height}`,
+        timeout: 30_000,
+      })
+      .toBeGreaterThan(then);
+  }
   expect(g.problems, "page or GPU errors").toEqual([]);
 });

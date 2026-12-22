@@ -41,19 +41,22 @@ export function createStage(element: HTMLElement): Stage {
   box.append(canvas, notice, message);
   root.append(style, box);
   element.append(outer);
+  let fading: ReturnType<typeof setTimeout> | undefined;
   return {
     outer,
     root,
     box,
     canvas,
     showMessage(text) {
+      clearTimeout(fading); // a fade still under way must not hide this one
       message.style.opacity = "1";
       message.classList.remove("off");
       message.textContent = text;
     },
     hideMessage() {
       message.style.opacity = "0";
-      setTimeout(() => message.classList.add("off"), 650);
+      clearTimeout(fading);
+      fading = setTimeout(() => message.classList.add("off"), 650);
     },
     showNotices(messages) {
       notice.textContent = messages.join("\n");

@@ -7,7 +7,7 @@ export interface Probe {
   /** Live buffers and textures, with their size in bytes. */
   buffers: Map<GPUBuffer, number>;
   textures: Map<GPUTexture, number>;
-  /** Listeners on window, document and canvases that have not been removed. */
+  /** Listeners on window, document, canvases and the dive's host, element and shadow root, not yet removed. */
   listeners: Set<string>;
   audio: AudioContext[];
   frames: number;
@@ -127,15 +127,23 @@ export async function installProbes(page: Page): Promise<void> {
     const ids = new WeakMap<object, number>();
     let next = 0;
     const id = (o: object) => ids.get(o) ?? (ids.set(o, ++next), next);
-    const watched = (t: EventTarget) =>
-      t === window || t === document || t instanceof HTMLCanvasElement;
+    /** What to call a target that is watched. The host element is the demo page's #dive. */
+    const watched = (t: EventTarget): string | null => {
+      if (t === window) return "window";
+      if (t === document) return "document";
+      if (t instanceof HTMLCanvasElement) return "canvas";
+      if (t instanceof ShadowRoot) return "shadow root";
+      if (!(t instanceof Element)) return null;
+      if (t.localName === "scuba-dive") return "dive element";
+      return t.id === "dive" ? "host element" : null;
+    };
     const key = (
       t: EventTarget,
       type: string,
       l: object,
       o?: boolean | EventListenerOptions,
     ) =>
-      `${t === window ? "window" : t === document ? "document" : "canvas"} ${type} ${id(t)} ${id(l)} ${typeof o === "boolean" ? o : !!o?.capture}`;
+      `${watched(t)} ${type} ${id(t)} ${id(l)} ${typeof o === "boolean" ? o : !!o?.capture}`;
     const add = EventTarget.prototype.addEventListener;
     const remove = EventTarget.prototype.removeEventListener;
     EventTarget.prototype.addEventListener = function (type, l, o) {

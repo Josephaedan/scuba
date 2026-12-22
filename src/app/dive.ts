@@ -74,8 +74,8 @@ export interface DiveEvents {
    */
   notice: Notice;
   /** The loaded dive is over. "replaced" means load() was called again. */
-  ended: { reason: "closed" | "replaced" | "device-lost" };
-  /** A failure after load() had succeeded. Failures during load() reject it instead. */
+  ended: { reason: "closed" | "replaced" | "device-lost" | "failed" };
+  /** Why a loaded dive failed, sent after its "ended". Failures during load() reject it instead. */
   error: { error: DiveError };
 }
 
@@ -86,9 +86,9 @@ export interface Dive {
    * Rejects with a DiveError, after showing the reason in the element.
    */
   load(bundle: DiveBundle): Promise<Site | null>;
-  /** Starts the dive that load() built. */
+  /** Starts the dive that load() built. Throws if none is loaded. */
   start(): void;
-  /** 1 (January) to 12. */
+  /** 1 (January) to 12. The setters do nothing after close(). */
   setMonth(month: number): void;
   setTimeSlot(timeSlot: TimeSlot): void;
   readonly month: number;
@@ -111,6 +111,16 @@ function checkMonth(month: number): number {
   if (!Number.isInteger(month) || month < 1 || month > 12)
     throw new RangeError(`month must be 1 to 12, not ${month}`);
   return month;
+}
+
+const TIME_SLOTS: readonly TimeSlot[] = ["earlyMorning", "afternoon", "night"];
+
+function checkTimeSlot(slot: TimeSlot): TimeSlot {
+  if (!TIME_SLOTS.includes(slot))
+    throw new RangeError(
+      `timeSlot must be one of ${TIME_SLOTS.join(", ")}, not ${slot}`,
+    );
+  return slot;
 }
 
 /** A host that is not type checked may pass anything, such as a site on its own. */
@@ -160,7 +170,11 @@ class Session {
     });
   }
 
-  start(afterFrame: (now: number, scene: Scene) => void): void {
+  /** Runs the frame loop. A frame that throws ends it, and is given to onFault. */
+  start(
+    afterFrame: (now: number, scene: Scene) => void,
+    onFault: (e: unknown) => void,
+  ): void {
     const scene = this.scene;
     if (!scene || this.running) return;
     this.running = true;
@@ -183,7 +197,12 @@ class Session {
     const frame = createFrame(scene);
     const tick = (now: number): void => {
       if (this.released) return;
-      frame(now);
+      try {
+        frame(now);
+      } catch (e) {
+        onFault(e);
+        return;
+      }
       // Asked for before the events, so that a listener that closes the dive cancels it.
       this.raf = requestAnimationFrame(tick);
       afterFrame(now, scene);
@@ -211,7 +230,7 @@ export function createDive(
   options: DiveOptions = {},
 ): Dive {
   let month = checkMonth(options.month ?? 2);
-  let timeSlot: TimeSlot = options.timeSlot ?? "afternoon";
+  let timeSlot = checkTimeSlot(options.timeSlot ?? "afternoon");
   let session: Session | null = null;
   let closed = false;
   let loads = 0;
@@ -226,16 +245,26 @@ export function createDive(
     error: new Set(),
   };
 
+  /**
+   * Calls each listener in turn. One removed by an earlier listener, as close() removes them all, is skipped, and
+   * so is every one left once `current` says the event is out of date.
+   */
   function emit<K extends keyof DiveEvents>(
     type: K,
     event: DiveEvents[K],
+    current = () => true,
   ): void {
-    for (const listener of [...listeners[type]])
+    for (const listener of [...listeners[type]]) {
+      // The end of a dive is still told to everyone when one of them answers it by closing.
+      const removed =
+        !listeners[type].has(listener) && !(type === "ended" && closed);
+      if (removed || !current()) continue;
       try {
         listener(event);
       } catch (e) {
         reportError(e); // a fault in the host's listener must not stop the dive
       }
+    }
   }
 
   /** Takes the current load off the page. */
@@ -249,14 +278,32 @@ export function createDive(
     if (wasDiving) emit("ended", { reason });
   }
 
+  /** Ends a loaded dive that cannot go on, leaving the reason on the screen. */
+  function fail(
+    s: Session,
+    reason: "device-lost" | "failed",
+    error: DiveError,
+  ): void {
+    s.stage.showMessage(error.message);
+    console.error(error.message);
+    s.release();
+    // "ended" first: a listener to "error" may load again or close.
+    emit("ended", { reason });
+    emit("error", { error });
+  }
+
   function lost(s: Session): void {
     // A loss during loading is reported by load() itself.
-    if (!s.scene) return;
-    s.stage.showMessage(LOST);
-    console.error(LOST);
-    s.release();
-    emit("error", { error: new DiveError("device-lost", LOST) });
-    emit("ended", { reason: "device-lost" });
+    if (s.scene) fail(s, "device-lost", new DiveError("device-lost", LOST));
+  }
+
+  function faulted(s: Session, e: unknown): void {
+    const why = e instanceof Error ? e.message : String(e);
+    fail(
+      s,
+      "failed",
+      new DiveError("failed", "The dive stopped: " + why, { cause: e }),
+    );
   }
 
   function toDiveError(e: unknown): DiveError {
@@ -283,10 +330,11 @@ export function createDive(
         depth = d;
         depthAt = now;
       }
-      // A listener may close the dive, so check before each event.
+      // A listener may close the dive or load again, and then nothing more of this one is sent.
+      const current = () => !s.released;
       for (const [name, scientificName] of found)
-        if (!s.released) emit("species", { name, scientificName });
-      if (due && !s.released) emit("depth", { depth: d });
+        emit("species", { name, scientificName }, current);
+      if (due) emit("depth", { depth: d }, current);
     };
   }
 
@@ -349,7 +397,7 @@ export function createDive(
         // A listener may load or close, which ends this load.
         for (const notice of built.notices) {
           if (superseded()) return null;
-          emit("notice", notice);
+          emit("notice", notice, () => !superseded());
         }
         return superseded() ? null : site;
       } catch (e) {
@@ -367,9 +415,11 @@ export function createDive(
     },
     start() {
       if (!session?.scene) throw new Error("No site is loaded.");
-      session.start(reporter(session));
+      const s = session;
+      s.start(reporter(s), (e) => faulted(s, e));
     },
     setMonth(m) {
+      if (closed) return;
       month = checkMonth(m);
       const scene = session?.scene;
       if (!scene) return;
@@ -377,7 +427,7 @@ export function createDive(
       else scene.settings.month = month - 1;
     },
     setTimeSlot(next) {
-      if (next === timeSlot || closed) return;
+      if (closed || checkTimeSlot(next) === timeSlot) return;
       timeSlot = next;
       emit("timeSlot", { timeSlot });
     },

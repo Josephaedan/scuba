@@ -130,8 +130,8 @@ Call `dive.close()` when you take the dive off the page.
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `createDive(element, options)`  | Makes a dive. Nothing is drawn until `load`.                                                                                                                                      |
 | `load(bundle)`                  | Checks the bundle and builds it, replacing any site loaded before. Resolves to the checked site, or to `null` if a later `load` or `close` took over. Rejects with a `DiveError`. |
-| `start()`                       | Starts the dive.                                                                                                                                                                  |
-| `setMonth(1 to 12)`, `month`    | The month for sea temperature and sightings. Kept across loads.                                                                                                                   |
+| `start()`                       | Starts the dive. Throws if no site is loaded, as before `load` and after `close`.                                                                                                 |
+| `setMonth(1 to 12)`, `month`    | The month for sea temperature and sightings. Kept across loads. The setters do nothing after `close`, and throw a `RangeError` for a value that is not listed.                    |
 | `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. Reported, but it does not change the picture yet.                                                                         |
 | `on(type, listener)`            | Listens. Returns a function that stops listening.                                                                                                                                 |
 | `close()`                       | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again.          |
@@ -144,12 +144,14 @@ Options: `display` (`"shown"`, `"hidden"` until H is pressed, or `"off"`), `mont
 | `depth` `{ depth }`                  | When the depth changes by 0.1 m, at most twice a second.                                                                                                                                                                       |
 | `timeSlot` `{ timeSlot }`            | When the slot changes.                                                                                                                                                                                                         |
 | `notice` `{ code, message }`         | During `load`, once for each thing in the bundle that could not be used as listed. `"invalid-species"` is an entry that failed its check; `"species"` is anything else about the species list. Sent even with the display off. |
-| `ended` `{ reason }`                 | A loaded dive is over: `"closed"`, `"replaced"` or `"device-lost"`.                                                                                                                                                            |
-| `error` `{ error }`                  | A failure after `load` succeeded: a lost graphics device.                                                                                                                                                                      |
+| `ended` `{ reason }`                 | A loaded dive is over: `"closed"`, `"replaced"` `"device-lost"` or `"failed"`.                                                                                                                                                 |
+| `error` `{ error }`                  | Why a loaded dive failed, sent after its `ended`: `"device-lost"` or `"failed"` (a frame could not be drawn).                                                                                                                  |
 
 A `DiveError` has a `code`: `"no-webgpu"`, `"invalid-site"` (the message names the field), `"invalid-bundle"` (not `{ site, entries }`), `"device-lost"`, `"closed"` or `"failed"`. The diver also sees a message in the element. An invalid species entry does not fail the load: it is reported as a notice, and the diver sees it unless the display is off.
 
-A page can hold several dives. The keys drive the one started or clicked last. Keys typed into the page's own text fields are left alone.
+A listener that throws is reported to the page and the others still run. One that closes the dive or removes a listener stops the event from reaching it.
+
+A page can hold several dives. The keys drive the one started, clicked or focused last. Until the diver has clicked or focused a dive, it acts only on keys pressed with nothing else focused, and the page keeps what they do, so Space still scrolls. A click or focus elsewhere gives the keys back. Keys typed into the page's own text fields are left alone.
 
 ## Publishing
 
