@@ -18,6 +18,8 @@ const AWAY = [".45,0.,0.", "0.,.45,0.", "0.,0.,.45"]
  */
 const WRECK: [string, string][] = [
   // The torch's shadow ray must not stride over a plate: short steps, and enough of them to reach the lamp.
+  // And a ray that goes into solid is stopped, or a plate far from the lit surface would only dim the light.
+  ["if(s<=0.){return 0.;}t+=", "if(s<=0.||h<-.1){return 0.;}t+="],
   ["t+=max(h,L/f32(n)*.5);}", "t+=max(h,.4);}"],
   ["lampShadow(p+n*.25,8,.7)", "lampShadow(p+n*.25,28,.7)"],
   ["lampShadow(p,5,.6)", "lampShadow(p,16,.6)"],
