@@ -1,5 +1,6 @@
 // Every fish and larger animal recorded at Richelieu Rock can be met: the site's list against the imported
 // catalogue, then the built page. The page tests give it bundles made from the site file and species/.
+import { parseSite } from "../src/config/parse";
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -219,6 +220,15 @@ test("later species are painted into smaller textures, within the memory budget"
   expect(bytes / 1048576).toBeLessThan(200);
 });
 
+test("a depth range that is upside down is refused by name", () => {
+  const list = site.species.map((s, i) =>
+    i === 3 ? { ...s, depth: { shallow: 30, deep: 5 } } : s,
+  );
+  expect(() => parseSite({ ...site, species: list })).toThrow(
+    /species\[3\]\.depth/,
+  );
+});
+
 test("animals that rest or crawl stay on the rock, and only the crawlers move", async ({
   page,
 }) => {
@@ -234,6 +244,7 @@ test("animals that rest or crawl stay on the rock, and only the crawlers move", 
           p: [...(f.p as number[])],
           from: window.__t.smp(f.p as number[]) as number,
           size: f.z as number,
+          motion: (f.F as { motion: number }).motion,
         })),
     );
   const before = await sample();
@@ -245,6 +256,9 @@ test("animals that rest or crawl stay on the rock, and only the crawlers move", 
     expect(Math.abs(f.from), `${f.name} off the rock`).toBeLessThan(
       0.35 + f.size,
     );
+  // Only shapes that have an underside can sit; 2 has arms and 3 sits on rock.
+  for (const f of after)
+    expect([2, 3], `${f.name} can sit`).toContain(f.motion);
   const moved = after.map((f, i) => ({
     b: f.b,
     d: Math.hypot(...f.p.map((x, k) => x - before[i].p[k])),

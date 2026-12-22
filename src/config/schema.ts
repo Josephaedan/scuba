@@ -1,7 +1,8 @@
 // The site configuration format, version 1. This one definition is the runtime check, the TypeScript types
 // (see parse.ts) and the published JSON schema (npm run schema writes schema/site.v1.schema.json).
-// It imports only zod, so Node can run it directly.
+// It imports only zod and other definitions that do, so it can be run on its own.
 import { z } from "zod";
+import { Surfaces } from "../materials/schema";
 
 export const VERSION = 1;
 
@@ -131,7 +132,10 @@ const Species = fact({
   /** Total length here, m, in place of the entry's or the family's. */
   size: z.number().positive().max(40).optional(),
   /** The depths it is found between, m. */
-  depth: z.strictObject({ shallow: depth, deep: depth }).optional(),
+  depth: z
+    .strictObject({ shallow: depth, deep: depth })
+    .refine((d) => d.shallow <= d.deep, "shallow must not be below deep")
+    .optional(),
   /** Placed from a random stream of its own, so that listing it moves no other animal. */
   stream: z.literal("own").optional(),
   /** A species that needs a station and has none gets one the module picks. */
@@ -175,6 +179,9 @@ export const SiteSchema = z.strictObject({
     longitude: z.number().min(-180).max(180).optional(),
   }).optional(),
   terrain: Terrain,
+  surfaces: Surfaces.optional().describe(
+    "What the rock and wrecks are covered with. Default: as at Richelieu Rock.",
+  ),
   conditions: Conditions.optional(),
   timeSlots: TimeSlots.optional(),
   landmarks: z.array(Landmark).optional(),

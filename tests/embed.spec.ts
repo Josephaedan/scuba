@@ -330,6 +330,57 @@ test("a later load or a close overtakes a load still running", async ({
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
+test("a close while the ground is being painted leaves nothing behind", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(page);
+  const got = await page.evaluate(async (bundle) => {
+    const demo = window.__demo!;
+    demo.dive?.close();
+    // Holds the painting back until told.
+    const compile = GPUDevice.prototype.createComputePipelineAsync;
+    let go = () => {};
+    const held = new Promise<void>((r) => (go = r));
+    GPUDevice.prototype.createComputePipelineAsync = async function (d) {
+      await held;
+      return compile.call(this, d);
+    };
+    const element = document.getElementById("dive")!;
+    const dive = demo.createDive(element);
+    let ended = 0;
+    dive.on("ended", () => ended++);
+    let settled = false;
+    const loading = dive.load(bundle).then((site) => {
+      settled = true;
+      return site;
+    });
+    while (!window.__surfaces) await new Promise((r) => setTimeout(r, 20));
+    await new Promise((r) => setTimeout(r, 200));
+    const waited = !settled;
+    dive.close();
+    go();
+    const site = await loading;
+    await new Promise((r) => setTimeout(r, 300));
+    GPUDevice.prototype.createComputePipelineAsync = compile;
+    return {
+      waited,
+      site,
+      ended,
+      children: element.childElementCount,
+      hooks: "__surfaces" in window,
+    };
+  }, minimal);
+  expect(got).toEqual({
+    waited: true,
+    site: null,
+    ended: 0,
+    children: 0,
+    hooks: false,
+  });
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
 test("ten loads and closes leave memory steady", async ({ page }) => {
   test.setTimeout(300_000);
   const g = guard(page);

@@ -21,6 +21,10 @@
 //     repeated its outermost layer, and the build gives the real distance.
 // The prototype has only its own species, so the candidate is given a bundle of those alone: the site's items that draw
 // from the shared random stream, without the later ones ("stream": "own").
+// The look of the ground was changed on purpose, so one thing is not compared at all: the "terrain" shader, and the
+// shaders that paint its materials once at load (labels beginning "surfaces", which the prototype does not have;
+// see src/materials/). Its textures are painted by compute shaders, so they add no uploads. The screenshot pairs
+// differ wherever the ground shows. Every other module, upload and state is still compared as before.
 // Frame rate is measured separately, by scripts/fps.mjs.
 //
 // Soft corals and sea fans are deliberately no longer the prototype's: new meshes, textures, shader, colours and
@@ -647,6 +651,11 @@ const labels = [...new Set([...ga.keys(), ...gc.keys()])].sort();
 for (const l of labels) {
   // Made from species entries. The painted textures, compared above, stand in for its text.
   if (l === "skins") continue;
+  // The ground's new look, and nothing else: see the top of this file.
+  if (l === "terrain" || l.startsWith("surfaces")) {
+    console.log(`EXEMPT shader module "${l}"`);
+    continue;
+  }
   const x = (ga.get(l) ?? []).map(withoutTerrainQuery),
     y = (gc.get(l) ?? []).map(withoutTerrainQuery);
   if (!x.length) {

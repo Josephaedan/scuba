@@ -26,6 +26,7 @@ import {
   softCoralPipeline,
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
+import { createSurfaces } from "../materials/surfaces";
 import type { Camera } from "../input/controls";
 import { createDisplay, type Settings } from "../ui/hud";
 import type { Stage } from "../ui/stage";
@@ -48,6 +49,8 @@ export interface BuildOptions {
   fish: string;
   /** One soft coral or sea fan to show alone. */
   coral: string;
+  /** Draws the ground as ship plating, to look at that material. */
+  plating: boolean;
   /** Where the simulation clock starts, in seconds. */
   time: number;
   /** Told when the diver picks a month (0 to 11) on the display. */
@@ -72,7 +75,7 @@ export function buildScene(o: BuildOptions): {
   scene: Scene;
   notices: Notice[];
   /**
-   * Paints the skins, then sets the test hooks. The dive can start when it resolves. `stopped` says that the
+   * Waits for the ground's materials and paints the skins, then sets the test hooks. The dive can start when it resolves. `stopped` says that the
    * dive is over, and then nothing more is done.
    */
   finish: (stopped: () => boolean) => Promise<void>;
@@ -88,6 +91,9 @@ export function buildScene(o: BuildOptions): {
     code: i < zoo.rejected ? "invalid-species" : "species",
     message,
   }));
+
+  // The ground's materials, compiling and painting while the reef is built.
+  const surfaces = createSurfaces(dev, site.surfaces, o.plating);
 
   // Terrain.
   const t0 = performance.now();
@@ -117,7 +123,7 @@ export function buildScene(o: BuildOptions): {
     return tier && !list.length ? undefined : list;
   });
   const compiled = tiers.map((list) => list && compileSkins(dev, list, lit));
-  const sp = scenePipelines(dev, fmt, lit);
+  const sp = scenePipelines(dev, fmt, lit, surfaces.shader);
   const pB = boidsPipeline(dev, T.field.wgsl("load"));
   const sdf = T.field.createTexture(dev),
     smpl = dev.createSampler({ magFilter: "linear", minFilter: "linear" });
@@ -166,7 +172,7 @@ export function buildScene(o: BuildOptions): {
         { binding: 9, resource: smpl },
       ],
     });
-  const bT = lg(sp.pT, B(gu)),
+  const bT = lg(sp.pT, B(gu), ...surfaces.bindings),
     bC = lg(sp.pC, B(gu)),
     bD = lg(pD, B(gu), B(dbn)),
     bX = buddies.map((b) => lg(pD, B(gu), B(b.b))),
@@ -307,6 +313,7 @@ export function buildScene(o: BuildOptions): {
     flip: 0,
   };
 
+  window.__surfaces = surfaces;
   // Hooks for the tests and for debugging, set once the skins are painted.
   const publish = () => {
     window.__b = buddies;
@@ -339,7 +346,11 @@ export function buildScene(o: BuildOptions): {
   /* The long work, left to run outside this function so that the build stays one unbroken run. The loading
      message stays until the graphics card is done, not a still picture. */
   const finish = async (stopped: () => boolean): Promise<void> => {
-    for (const skin of skins) if (skin && !stopped()) await skin.paint(stopped);
+    const paintSkins = async () => {
+      for (const skin of skins)
+        if (skin && !stopped()) await skin.paint(stopped);
+    };
+    await Promise.all([surfaces.painted, paintSkins()]);
     if (stopped()) return;
     await dev.queue.onSubmittedWorkDone();
     if (!stopped()) publish();

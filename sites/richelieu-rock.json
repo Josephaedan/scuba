@@ -545,7 +545,7 @@
     {
       "id": "siganus-javus",
       "records": 9,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -573,7 +573,7 @@
     {
       "id": "echinothrix-calamaris",
       "records": 8,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -583,7 +583,7 @@
     {
       "id": "amphiprion-clarkii",
       "records": 7,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -599,7 +599,7 @@
     {
       "id": "acanthaster-planci",
       "records": 6,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -609,7 +609,7 @@
     {
       "id": "fistularia-commersonii",
       "records": 6,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -619,7 +619,7 @@
     {
       "id": "gymnothorax-javanicus",
       "records": 6,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -629,7 +629,7 @@
     {
       "id": "solenostomus-paradoxus",
       "records": 6,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 4,
@@ -639,7 +639,7 @@
     {
       "id": "balistapus-undulatus",
       "records": 5,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -649,7 +649,7 @@
     {
       "id": "heniochus-singularius",
       "records": 5,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -659,7 +659,7 @@
     {
       "id": "mespilia-globulus",
       "records": 5,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -669,7 +669,7 @@
     {
       "id": "halichoeres-hortulanus",
       "records": 4,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -679,7 +679,7 @@
     {
       "id": "lethrinus-microdon",
       "records": 4,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 10,
@@ -689,7 +689,7 @@
     {
       "id": "lutjanus-monostigma",
       "records": 4,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -699,7 +699,7 @@
     {
       "id": "octopus-cyanea",
       "records": 4,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -709,7 +709,7 @@
     {
       "id": "toxopneustes-pileolus",
       "records": 4,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -719,7 +719,7 @@
     {
       "id": "aethaloperca-rogaa",
       "records": 3,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 3,
@@ -729,7 +729,7 @@
     {
       "id": "cirrhitichthys-oxycephalus",
       "records": 3,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -745,7 +745,7 @@
     {
       "id": "gymnothorax-fimbriatus",
       "records": 3,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 7,
@@ -756,16 +756,12 @@
       "id": "lutjanus-rivulatus",
       "records": 3,
       "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
-      "stream": "own",
-      "depth": {
-        "shallow": 50,
-        "deep": 100
-      }
+      "stream": "own"
     },
     {
       "id": "sufflamen-chrysopterum",
       "records": 3,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -781,7 +777,7 @@
     {
       "id": "acanthurus-xanthopterus",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -791,7 +787,7 @@
     {
       "id": "chaetodon-decussatus",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -801,7 +797,7 @@
     {
       "id": "ecsenius-bicolor",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -811,7 +807,7 @@
     {
       "id": "gymnomuraena-zebra",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 3,
@@ -821,7 +817,7 @@
     {
       "id": "labroides-dimidiatus",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -831,7 +827,7 @@
     {
       "id": "linckia-laevigata",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -841,7 +837,7 @@
     {
       "id": "lutjanus-decussatus",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -851,7 +847,7 @@
     {
       "id": "lutjanus-fulviflamma",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 3,
@@ -879,7 +875,7 @@
     {
       "id": "lutjanus-lemniscatus",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -889,7 +885,7 @@
     {
       "id": "lutjanus-quinquelineatus",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -917,7 +913,7 @@
     {
       "id": "parupeneus-macronemus",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 3,
@@ -927,7 +923,7 @@
     {
       "id": "plectorhinchus-gibbosus",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 8,
@@ -937,7 +933,7 @@
     {
       "id": "pterocaesio-pisang",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -965,7 +961,7 @@
     {
       "id": "pterocaesio-tile",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -993,7 +989,7 @@
     {
       "id": "sargocentron-rubrum",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1003,7 +999,7 @@
     {
       "id": "scarus-prasiognathos",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1013,7 +1009,7 @@
     {
       "id": "scarus-rubroviolaceus",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1023,7 +1019,7 @@
     {
       "id": "sphyraena-qenie",
       "records": 2,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1057,7 +1053,7 @@
     {
       "id": "abantennarius-coccineus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 10,
@@ -1071,7 +1067,7 @@
     {
       "id": "abudefduf-vaigiensis",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1099,7 +1095,7 @@
     {
       "id": "acanthurus-lineatus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1115,7 +1111,7 @@
     {
       "id": "amblyglyphidodon-aureus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 3,
@@ -1125,7 +1121,7 @@
     {
       "id": "amphiprion-sebae",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -1135,7 +1131,7 @@
     {
       "id": "atule-mate",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1163,7 +1159,7 @@
     {
       "id": "balistoides-viridescens",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1173,7 +1169,7 @@
     {
       "id": "caesio-caerulaurea",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1201,7 +1197,7 @@
     {
       "id": "caesio-cuning",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1229,7 +1225,7 @@
     {
       "id": "caesio-lunaris",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1257,7 +1253,7 @@
     {
       "id": "caesio-xanthonota",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1285,7 +1281,7 @@
     {
       "id": "canthigaster-petersii",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1295,7 +1291,7 @@
     {
       "id": "capillaster-multiradiatus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1305,7 +1301,7 @@
     {
       "id": "cephalopholis-formosa",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1315,7 +1311,7 @@
     {
       "id": "chaetodon-andamanensis",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 10,
@@ -1325,7 +1321,7 @@
     {
       "id": "chaetodon-collare",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1353,7 +1349,7 @@
     {
       "id": "chaetodon-trifasciatus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1363,7 +1359,7 @@
     {
       "id": "cheilodipterus-macrodon",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1373,7 +1369,7 @@
     {
       "id": "chlorurus-sordidus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1383,7 +1379,7 @@
     {
       "id": "chlorurus-strongylocephalus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -1399,7 +1395,7 @@
     {
       "id": "corythoichthys-benedetto",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 5,
@@ -1413,7 +1409,7 @@
     {
       "id": "ctenochaetus-striatus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1423,7 +1419,7 @@
     {
       "id": "dascyllus-carneus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 5,
@@ -1451,7 +1447,7 @@
     {
       "id": "dascyllus-trimaculatus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1479,7 +1475,7 @@
     {
       "id": "dendrochirus-zebra",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1489,7 +1485,7 @@
     {
       "id": "diadema-savignyi",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1499,7 +1495,7 @@
     {
       "id": "diadema-setosum",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1509,7 +1505,7 @@
     {
       "id": "diagramma-pictum",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1519,7 +1515,7 @@
     {
       "id": "diodon-holocanthus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -1529,7 +1525,7 @@
     {
       "id": "diodon-hystrix",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -1539,7 +1535,7 @@
     {
       "id": "diodon-liturosus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1549,7 +1545,7 @@
     {
       "id": "epinephelus-coeruleopunctatus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -1559,7 +1555,7 @@
     {
       "id": "epinephelus-quoyanus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1569,7 +1565,7 @@
     {
       "id": "forcipiger-flavissimus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -1579,7 +1575,7 @@
     {
       "id": "gnathanodon-speciosus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1607,7 +1603,7 @@
     {
       "id": "hemigymnus-fasciatus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1617,7 +1613,7 @@
     {
       "id": "holothuria-atra",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1627,7 +1623,7 @@
     {
       "id": "kyphosus-cinerascens",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1655,7 +1651,7 @@
     {
       "id": "lethrinus-nebulosus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 10,
@@ -1665,7 +1661,7 @@
     {
       "id": "linckia-multifora",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 0,
@@ -1675,7 +1671,7 @@
     {
       "id": "lutjanus-bohar",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 4,
@@ -1685,7 +1681,7 @@
     {
       "id": "lutjanus-fulvus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1713,7 +1709,7 @@
     {
       "id": "lutjanus-indicus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 5,
@@ -1727,7 +1723,7 @@
     {
       "id": "melichthys-indicus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1737,7 +1733,7 @@
     {
       "id": "mulloidichthys-vanicolensis",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1765,7 +1761,7 @@
     {
       "id": "ostracion-meleagris",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1775,7 +1771,7 @@
     {
       "id": "parupeneus-barberinus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1785,7 +1781,7 @@
     {
       "id": "plectorhinchus-macrospilus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 5,
@@ -1799,7 +1795,7 @@
     {
       "id": "plectorhinchus-vittatus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -1827,7 +1823,7 @@
     {
       "id": "plectropomus-areolatus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1837,7 +1833,7 @@
     {
       "id": "pomacentrus-amboinensis",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -1847,7 +1843,7 @@
     {
       "id": "pseudodax-moluccanus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 3,
@@ -1857,7 +1853,7 @@
     {
       "id": "pterocaesio-chrysozona",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -1891,7 +1887,7 @@
     {
       "id": "scarus-ghobban",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1901,7 +1897,7 @@
     {
       "id": "scorpaenopsis-diabolus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1917,7 +1913,7 @@
     {
       "id": "synodus-dermatogenys",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1927,7 +1923,7 @@
     {
       "id": "taeniamia-fucata",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,
@@ -1955,7 +1951,7 @@
     {
       "id": "thalassoma-lunare",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 1,
@@ -1965,7 +1961,7 @@
     {
       "id": "verulux-cypselurus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
       "depth": {
         "shallow": 2,

@@ -33,6 +33,7 @@ function options(): DiveOptions {
         : undefined,
     fish: q.get("fish") || "",
     coral: q.get("coral") || "",
+    plating: q.get("surfaces") === "plating",
     time: +(q.get("t") || 0),
   };
 }

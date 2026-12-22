@@ -122,7 +122,9 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
     q.l.forEach((f, i) => {
       const p = f.q || f.p,
         v = sub(p, eye),
-        L = len(v);
+        L = len(v),
+        // Only shapes with arms or that sit on rock are drawn by their way up; the others bend instead.
+        up = f.F.motion === 2 || f.F.motion === 3 ? f.up || [0, 1, 0] : null;
       q.d.set(
         [
           ...p,
@@ -131,11 +133,11 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
           f.ph,
           f.F.layer,
           f.tint,
-          f.up ? f.up[1] : f.bend,
+          up ? up[1] : f.bend,
           f.sd,
           f.inf,
-          f.up ? f.up[0] : 0,
-          f.up ? f.up[2] : 0,
+          up ? up[0] : 0,
+          up ? up[2] : 0,
           f.sp || 0,
         ],
         i * 16,

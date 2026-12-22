@@ -48,7 +48,7 @@
   },
   "habitat": "reef",
   "behaviour": {
-    "movement": "rest",
+    "movement": "stay",
     "count": 2,
     "speed": 0.03
   }
