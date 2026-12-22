@@ -55,6 +55,9 @@ export function fault(url, body) {
   return column.test(head) ? undefined : "not the expected CSV";
 }
 
+/** Statuses that say the server is busy or broken, not that there is no data. */
+const isPassing = (status) => status >= 500 || status === 408 || status === 429;
+
 /** A request the cache has no usable answer to, offline. */
 export class NotFetched extends Error {}
 
@@ -87,12 +90,17 @@ export function makeGet({ dir, live, retryFailed = false, gap = 1100 }) {
     let info = existsSync(meta)
       ? JSON.parse(readFileSync(meta, "utf8"))
       : undefined;
-    // A bad body kept by an earlier version counts as not fetched.
+    // A bad body or a passing fault kept by an earlier version counts as not fetched.
     const bad =
-      info?.status === 200 && fault(url, readFileSync(body)) !== undefined;
+      info !== undefined &&
+      (isPassing(info.status) ||
+        (info.status === 200 && fault(url, readFileSync(body)) !== undefined));
     if (live && (!info || bad || (retryFailed && info.status !== 200))) {
       // A network error is not kept, so the next run tries again.
       const response = await request(url);
+      // Nor is a passing fault. Kept, an outage would read as "nothing here" and remove good data.
+      if (isPassing(response.status))
+        throw new Error(`HTTP ${response.status}, try again later: ${url}`);
       if (response.status === 200) {
         const data = Buffer.from(await response.arrayBuffer());
         const wrong = fault(url, data);

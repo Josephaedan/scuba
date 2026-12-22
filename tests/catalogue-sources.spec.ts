@@ -552,3 +552,24 @@ test("an error sent as a success is refused and not kept", async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("an outage is not kept as missing data, but a definite refusal is", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "catalogue-cache-"));
+  const real = globalThis.fetch;
+  const url = "https://example.org/ows?outputFormat=csv";
+  try {
+    globalThis.fetch = async () => new Response("", { status: 503 });
+    await expect(makeGet({ dir, live: true })(url)).rejects.toThrow(
+      /503, try again later/,
+    );
+    expect(readdirSync(dir)).toEqual([]);
+    globalThis.fetch = async () => new Response("", { status: 404 });
+    await expect(makeGet({ dir, live: true })(url)).rejects.toThrow(/HTTP 404/);
+    await expect(makeGet({ dir, live: false })(url)).rejects.toThrow(
+      /HTTP 404/,
+    );
+  } finally {
+    globalThis.fetch = real;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
