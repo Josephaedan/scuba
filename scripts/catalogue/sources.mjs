@@ -34,6 +34,18 @@ const box = (site, r) => {
     east: round(site.lon + dLon, 4),
   };
 };
+/** Which wreck of a site with several a value is of; nothing where the site is one thing. */
+const part = (site, name) =>
+  site.wholeArea && name
+    ? {
+        of: name
+          .normalize("NFKD")
+          .replace(/\p{M}/gu, "")
+          .toUpperCase()
+          .replace(/^SMS /, "")
+          .replace("KOLN", "COLN"),
+      }
+    : {};
 const fact = (
   group,
   section,
@@ -76,9 +88,15 @@ async function diveSitesOpen(site, get) {
       latitude: lat,
       longitude: lon,
       note,
+      ...part(site, r.name),
     });
     if (Number(r.max_depth_m) > 0)
-      add("depth", { kind: "max", metres: Number(r.max_depth_m), note });
+      add("depth", {
+        kind: "max",
+        metres: Number(r.max_depth_m),
+        note,
+        ...part(site, r.name),
+      });
     if (r.description)
       add("text", { kind: "description", text: r.description, note });
   }
@@ -103,8 +121,19 @@ async function openDiving(site, get) {
     const add = (section, body) =>
       facts.push(fact(group, section, licence, response, body));
     const note = `record "${p.name}" (${from.source})`;
-    add("location", { latitude: lat, longitude: lon, note });
-    if (p.depth_to > 0) add("depth", { kind: "max", metres: p.depth_to, note });
+    add("location", {
+      latitude: lat,
+      longitude: lon,
+      note,
+      ...part(site, p.name),
+    });
+    if (p.depth_to > 0)
+      add("depth", {
+        kind: "max",
+        metres: p.depth_to,
+        note,
+        ...part(site, p.name),
+      });
     if (p.description)
       add("text", { kind: "description", text: p.description, note });
   }
@@ -187,18 +216,21 @@ async function ukho(site, get) {
       latitude: round(lat, 6),
       longitude: round(lon, 6),
       note: wreck,
+      ...part(site, p.name),
     });
     if (Number(p.water_dept) > 0)
       add("depth", {
         kind: "charted-seabed",
         metres: Number(p.water_dept),
         note: `approximate charted seabed depth, ${wreck}`,
+        ...part(site, p.name),
       });
     if (Number(p.depth) > 0)
       add("depth", {
         kind: "min",
         metres: Number(p.depth),
         note: `charted least depth over the wreck, ${wreck}`,
+        ...part(site, p.name),
       });
   }
   return facts;
@@ -216,13 +248,15 @@ const NOT_DIVING = new Set(
   `Pachygrapsus Hemigrapsus Grapsus Geograpsus Metopograpsus Ocypode Coenobita Birgus Cardisoma Discoplax
   Gecarcoidea Gecarcinus Uca Austruca Gelasimus Tubuca Minuca Leptuca Sesarma Metasesarma Parasesarma Episesarma
   Neosarmatium Mictyris Scopimera Dotilla Clibanarius Ligia Periophthalmus Periophthalmodon Boleophthalmus
-  Tegula Lottia Tetraclita Silvetia Fucus Pelvetiopsis Ascophyllum Postelsia Oligocottus Clinocottus`.split(
+  Pelvetia Pylaiella Himanthalia Elachista Splachnidium Bifurcariopsis Leathesia Parvulastra Guinusia
+  Bunodactis Actinia Carcinus Tegula Lottia Tetraclita Silvetia Fucus Pelvetiopsis Ascophyllum Postelsia Oligocottus Clinocottus`.split(
     /\s+/,
   ),
 );
 const INTERTIDAL = new Set([
   "Anthopleura elegantissima",
   "Anthopleura xanthogrammica",
+  "Anthopleura michaelseni",
 ]);
 const groupOf = (ancestors) =>
   ancestors.includes(47178)
@@ -234,6 +268,8 @@ const groupOf = (ancestors) =>
         : [372234, 152871, 372843, 46306].some((t) => ancestors.includes(t))
           ? "turtle-mammal"
           : "invertebrate";
+/** How far to look for animals whose exact place is hidden, km. */
+const HIDDEN_KM = 25;
 /** The most species kept per site, those seen most often. */
 const KEPT = 200;
 
@@ -273,6 +309,27 @@ async function inaturalist(site, get, known) {
         i < KEPT ||
         ["turtle-mammal", "shark-ray"].includes(groupOf(r.taxon.ancestor_ids)),
     );
+  // iNaturalist hides where threatened animals were seen, so a search this small misses turtles, mantas and
+  // whale sharks. Ask for those over a wider circle, and do not count them as seen at the site.
+  const wide = await get(
+    `${api}/species_counts?${query.replace(/radius=[\d.]+/, `radius=${HIDDEN_KM}`)}&taxon_geoprivacy=obscured&hrank=species&lrank=subspecies&per_page=500`,
+  );
+  const here = new Set(kept.map((r) => r.taxon.id));
+  for (const { taxon } of wide.json().results) {
+    const group = groupOf(taxon.ancestor_ids);
+    if (
+      here.has(taxon.id) ||
+      !["fish", "shark-ray", "turtle-mammal"].includes(group)
+    )
+      continue;
+    add("species", wide, {
+      id: known.get(taxon.name) ?? slug(taxon.name),
+      name: taxon.preferred_common_name ?? taxon.name,
+      scientificName: taxon.name,
+      group,
+      note: `seen somewhere within about ${HIDDEN_KM} km, not necessarily at this site: iNaturalist hides where this threatened species was seen`,
+    });
+  }
   if (!kept.length) return facts;
   const monthly = new Map(kept.map((r) => [r.taxon.id, MONTHS.map(() => 0)]));
   for (const m of MONTHS) {

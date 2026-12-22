@@ -13,8 +13,8 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | temperature by month | 12/12 months, mean 29.2 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 12/12 months, mean 16.7 m | guess |
 | sightings by month | 7578 observations | api.inaturalist.org |
-| species | 322 | api.inaturalist.org, geoserver-portal.aodn.org.au |
-| animal sizes and depth ranges | 297 species | huggingface.co |
+| species | 350 | api.inaturalist.org, geoserver-portal.aodn.org.au |
+| animal sizes and depth ranges | 325 species | huggingface.co |
 | waves by month | 12/12 months, mean 0.4 m | pae-paha.pacioos.hawaii.edu |
 | wind by month | 12/12 months, mean 4.3 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
@@ -26,4 +26,239 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 **Sources with no data:**
 - Wikivoyage: nothing for this site
+- UKHO wrecks (EMODnet): nothing for this site
+
+## Richelieu Rock
+
+| Value | Preferred | From |
+|---|---|---|
+| position | 9.3634, 98.0221 | raw.githubusercontent.com |
+| maximum depth | 33 m | en.wikivoyage.org |
+| description | yes | raw.githubusercontent.com |
+| hazards | yes | en.wikivoyage.org |
+| temperature by month | 12/12 months, mean 29.3 °C | pae-paha.pacioos.hawaii.edu |
+| visibility by month | 12/12 months, mean 32.5 m (satellite estimate) | oceanwatch.pifsc.noaa.gov |
+| sightings by month | 543 observations | api.inaturalist.org |
+| species | 168 | api.inaturalist.org |
+| animal sizes and depth ranges | 156 species | huggingface.co |
+| waves by month | 12/12 months, mean 0.6 m | pae-paha.pacioos.hawaii.edu |
+| wind by month | 12/12 months, mean 4.8 m/s | oceanwatch.pifsc.noaa.gov |
+| tropical storms by month | 0.1 days a year | www.ncei.noaa.gov |
+
+**Missing:** charted seabed depth (approximate), season notes, plants (kelp).
+
+**Sources disagree:** no conflict found by the automatic check.
+
+**Sources with no data:**
+- UKHO wrecks (EMODnet): nothing for this site
+- Reef Life Survey: nothing for this site
+
+## Whalers Cove (Point Lobos)
+
+| Value | Preferred | From |
+|---|---|---|
+| maximum depth | 9 m | correction |
+| description | yes | en.wikipedia.org |
+| temperature by month | 12/12 months, mean 13.1 °C | pae-paha.pacioos.hawaii.edu |
+| visibility by month | 12/12 months, mean 14.7 m (satellite estimate) | oceanwatch.pifsc.noaa.gov |
+| sightings by month | 2804 observations | api.inaturalist.org |
+| species | 204 | api.inaturalist.org, geoserver-portal.aodn.org.au |
+| plants (kelp) | 11 | api.inaturalist.org |
+| animal sizes and depth ranges | 179 species | huggingface.co |
+| waves by month | 12/12 months, mean 1.7 m | pae-paha.pacioos.hawaii.edu |
+| wind by month | 12/12 months, mean 4.4 m/s | oceanwatch.pifsc.noaa.gov |
+| tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
+
+**Missing:** position, charted seabed depth (approximate), hazards, season notes.
+
+**Sources disagree:** no conflict found by the automatic check.
+
+**Sources with no data:**
+- dive-sites-open: nothing for this site
+- opendiving-commons: nothing for this site
+- Wikivoyage: nothing for this site
+- UKHO wrecks (EMODnet): nothing for this site
+
+## SS Thistlegorm
+
+| Value | Preferred | From |
+|---|---|---|
+| position | 27.8141, 33.9200 | raw.githubusercontent.com |
+| maximum depth | 32 m | correction |
+| charted seabed depth (approximate) | 31 m | ows.emodnet-humanactivities.eu |
+| description | yes | en.wikipedia.org |
+| temperature by month | 12/12 months, mean 25.2 °C | pae-paha.pacioos.hawaii.edu |
+| visibility by month | 12/12 months, mean 38.0 m (satellite estimate) | oceanwatch.pifsc.noaa.gov |
+| sightings by month | 427 observations | api.inaturalist.org |
+| species | 132 | api.inaturalist.org |
+| animal sizes and depth ranges | 114 species | huggingface.co |
+| wind by month | 12/12 months, mean 5.4 m/s | oceanwatch.pifsc.noaa.gov |
+| tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
+
+**Missing:** hazards, season notes, plants (kelp), waves by month.
+
+**Sources disagree:** 
+- position: sources are up to 305 m away
+
+**Sources with no data:**
+- Wikivoyage: nothing for this site
+- Reef Life Survey: nothing for this site
+- WaveWatch III: nothing for this site
+
+## Silfra
+
+| Value | Preferred | From |
+|---|---|---|
+| position | 64.2552, -21.1169 | raw.githubusercontent.com |
+| maximum depth | 18 m | correction |
+| description | yes | raw.githubusercontent.com |
+| temperature by month | 12/12 months, mean 3.0 °C | correction |
+| visibility by month | 12/12 months, mean 100.0 m | correction |
+| sightings by month | 25 observations | api.inaturalist.org |
+| species | 4 | api.inaturalist.org |
+| animal sizes and depth ranges | 4 species | huggingface.co |
+
+**Missing:** charted seabed depth (approximate), hazards, season notes, plants (kelp), waves by month, wind by month, tropical storms by month.
+
+**Sources disagree:** no conflict found by the automatic check.
+
+**Sources with no data:**
+- Wikivoyage: nothing for this site
+- UKHO wrecks (EMODnet): nothing for this site
+- Reef Life Survey: nothing for this site
+- NOAA Coral Reef Watch: nothing for this site
+- ESA OC-CCI: nothing for this site
+- WaveWatch III: nothing for this site
+- CCMP: nothing for this site
+- IBTrACS: nothing for this site
+
+## Blue Corner
+
+| Value | Preferred | From |
+|---|---|---|
+| position | 7.1343, 134.2213 | raw.githubusercontent.com |
+| maximum depth | 30 m | raw.githubusercontent.com |
+| description | yes | en.wikipedia.org |
+| temperature by month | 12/12 months, mean 29.6 °C | pae-paha.pacioos.hawaii.edu |
+| visibility by month | 12/12 months, mean 22.0 m | guess |
+| sightings by month | 1025 observations | api.inaturalist.org |
+| species | 221 | api.inaturalist.org |
+| animal sizes and depth ranges | 218 species | huggingface.co |
+| waves by month | 12/12 months, mean 1.2 m | pae-paha.pacioos.hawaii.edu |
+| wind by month | 12/12 months, mean 5.2 m/s | oceanwatch.pifsc.noaa.gov |
+| tropical storms by month | 0.5 days a year | www.ncei.noaa.gov |
+
+**Missing:** charted seabed depth (approximate), hazards, season notes, plants (kelp).
+
+**Sources disagree:** 
+- visibility: yearly means of 22 / 6 m
+
+**Sources with no data:**
+- Wikivoyage: nothing for this site
+- UKHO wrecks (EMODnet): nothing for this site
+- Reef Life Survey: nothing for this site
+
+## Sipadan
+
+| Value | Preferred | From |
+|---|---|---|
+| position | 4.1147, 118.6288 | en.wikipedia.org |
+| description | yes | en.wikipedia.org |
+| temperature by month | 12/12 months, mean 29.5 °C | pae-paha.pacioos.hawaii.edu |
+| visibility by month | 12/12 months, mean 26.7 m (satellite estimate) | oceanwatch.pifsc.noaa.gov |
+| sightings by month | 2477 observations | api.inaturalist.org |
+| species | 221 | api.inaturalist.org |
+| animal sizes and depth ranges | 213 species | huggingface.co |
+| waves by month | 12/12 months, mean 0.4 m | pae-paha.pacioos.hawaii.edu |
+| wind by month | 12/12 months, mean 3.3 m/s | oceanwatch.pifsc.noaa.gov |
+| tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
+
+**Missing:** maximum depth, charted seabed depth (approximate), hazards, season notes, plants (kelp).
+
+**Sources disagree:** no conflict found by the automatic check.
+
+**Sources with no data:**
+- dive-sites-open: nothing for this site
+- opendiving-commons: nothing for this site
+- UKHO wrecks (EMODnet): nothing for this site
+- Reef Life Survey: nothing for this site
+
+## Poor Knights Islands
+
+| Value | Preferred | From |
+|---|---|---|
+| description | yes | en.wikipedia.org |
+| temperature by month | 12/12 months, mean 18.6 °C | pae-paha.pacioos.hawaii.edu |
+| visibility by month | 4/12 months, mean 22.0 m | geoserver-portal.aodn.org.au |
+| sightings by month | 4116 observations | api.inaturalist.org |
+| species | 209 | api.inaturalist.org, geoserver-portal.aodn.org.au |
+| plants (kelp) | 8 | api.inaturalist.org |
+| animal sizes and depth ranges | 163 species | huggingface.co |
+| waves by month | 12/12 months, mean 1.3 m | pae-paha.pacioos.hawaii.edu |
+| wind by month | 12/12 months, mean 6.9 m/s | oceanwatch.pifsc.noaa.gov |
+| tropical storms by month | 0.2 days a year | www.ncei.noaa.gov |
+
+**Missing:** position, maximum depth, charted seabed depth (approximate), hazards, season notes.
+
+**Sources disagree:** no conflict found by the automatic check.
+
+**Sources with no data:**
+- dive-sites-open: nothing for this site
+- opendiving-commons: nothing for this site
+- UKHO wrecks (EMODnet): nothing for this site
+
+## Scapa Flow
+
+| Value | Preferred | From |
+|---|---|---|
+| description | yes | en.wikipedia.org |
+| temperature by month | 12/12 months, mean 10.1 °C | pae-paha.pacioos.hawaii.edu |
+| visibility by month | 10/12 months, mean 13.8 m (satellite estimate) | oceanwatch.pifsc.noaa.gov |
+| values of separate wrecks | BRUMMER, COLN, DRESDEN, KARLSRUHE, KONIG, KRONPRINZ WILHELM, MARKGRAF | ows.emodnet-humanactivities.eu, raw.githubusercontent.com, codeload.github.com |
+| sightings by month | 329 observations | api.inaturalist.org |
+| species | 119 | api.inaturalist.org |
+| plants (kelp) | 4 | api.inaturalist.org |
+| animal sizes and depth ranges | 97 species | huggingface.co |
+| waves by month | 12/12 months, mean 1.3 m | pae-paha.pacioos.hawaii.edu |
+| wind by month | 12/12 months, mean 8.8 m/s | oceanwatch.pifsc.noaa.gov |
+| tropical storms by month | 0.1 days a year | www.ncei.noaa.gov |
+
+**Missing:** position, maximum depth, charted seabed depth (approximate), hazards, season notes.
+
+**Sources disagree:** 
+- KONIG position: sources are up to 1801 m away
+- DRESDEN position: sources are up to 2493 m away
+- COLN position: sources are up to 232 m away
+
+**Sources with no data:**
+- Wikivoyage: nothing for this site
+- Reef Life Survey: nothing for this site
+
+## SAS Pietermaritzburg
+
+| Value | Preferred | From |
+|---|---|---|
+| position | -34.2217, 18.4744 | en.wikivoyage.org |
+| maximum depth | 22 m | en.wikivoyage.org |
+| description | yes | en.wikivoyage.org |
+| hazards | yes | en.wikivoyage.org |
+| temperature by month | 12/12 months, mean 16.3 °C | pae-paha.pacioos.hawaii.edu |
+| visibility by month | 3/12 months, mean 6.3 m | geoserver-portal.aodn.org.au |
+| sightings by month | 3458 observations | api.inaturalist.org |
+| species | 208 | api.inaturalist.org, geoserver-portal.aodn.org.au |
+| plants (kelp) | 10 | api.inaturalist.org |
+| animal sizes and depth ranges | 135 species | huggingface.co |
+| waves by month | 12/12 months, mean 3.0 m | pae-paha.pacioos.hawaii.edu |
+| wind by month | 12/12 months, mean 7.3 m/s | oceanwatch.pifsc.noaa.gov |
+| tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
+
+**Missing:** charted seabed depth (approximate), season notes.
+
+**Sources disagree:** 
+- visibility: yearly means of 6 / 10 m
+
+**Sources with no data:**
+- dive-sites-open: nothing for this site
+- opendiving-commons: nothing for this site
+- Wikipedia: nothing for this site
 - UKHO wrecks (EMODnet): nothing for this site

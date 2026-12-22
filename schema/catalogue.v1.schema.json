@@ -59,6 +59,9 @@
             "type": "boolean",
             "const": true
           },
+          "of": {
+            "type": "string"
+          },
           "licence": {
             "type": "string",
             "enum": [
@@ -105,6 +108,9 @@
           "metres": {
             "type": "number",
             "minimum": 0
+          },
+          "of": {
+            "type": "string"
           },
           "guess": {
             "type": "boolean",

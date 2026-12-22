@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "silfra",
+  "name": "Silfra",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Iceland",
+      "latitude": 64.2551903,
+      "longitude": -21.1169415,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Silfra\" (osm:node/1817672135 wikidata:Q2286006)"
+    },
+    {
+      "latitude": 64.25519,
+      "longitude": -21.116941,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Silfra\" (openstreetmap)"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "Fissure that is part of the boundary between North American and Eurasian geological plates.",
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Silfra\" (osm:node/1817672135 wikidata:Q2286006)"
+    }
+  ]
+}

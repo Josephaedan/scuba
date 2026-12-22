@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "silfra",
+  "name": "Silfra",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 18,
+      "note": "the permitted diving limit; parts of the fissure reach about 60 m",
+      "source": "https://guidetoiceland.is/travel-iceland/drive/silfra",
+      "licence": "facts",
+      "retrieved": "2026-12-22"
+    }
+  ],
+  "temperature": [
+    {
+      "celsius": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+      "note": "2 to 4 °C all year; 3 is the middle",
+      "source": "https://guidetoiceland.is/travel-iceland/drive/silfra",
+      "licence": "facts",
+      "retrieved": "2026-12-22"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+      "note": "about 100 m in clear conditions, fresh water, the same all year",
+      "source": "https://guidetoiceland.is/travel-iceland/drive/silfra",
+      "licence": "facts",
+      "retrieved": "2026-12-22"
+    }
+  ]
+}

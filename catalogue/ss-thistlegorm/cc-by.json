@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ss-thistlegorm",
+  "name": "SS Thistlegorm",
+  "group": "cc-by",
+  "location": [
+    {
+      "latitude": 27.816722,
+      "longitude": 33.920917,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=27.8095,33.9149,27.8185,33.9251,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "UKHO wreck 43147 \"THISTLEGORM\""
+    }
+  ],
+  "depth": [
+    {
+      "kind": "charted-seabed",
+      "metres": 31,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=27.8095,33.9149,27.8185,33.9251,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "approximate charted seabed depth, UKHO wreck 43147 \"THISTLEGORM\""
+    },
+    {
+      "kind": "min",
+      "metres": 11,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=27.8095,33.9149,27.8185,33.9251,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "charted least depth over the wreck, UKHO wreck 43147 \"THISTLEGORM\""
+    }
+  ]
+}

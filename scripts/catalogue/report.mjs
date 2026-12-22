@@ -12,17 +12,17 @@ const months = (row) => {
 const WANTED = [
   [
     "position",
-    (r) => r.location.find((l) => l.latitude !== undefined),
+    (r) => r.location.find((l) => l.latitude !== undefined && !l.of),
     (l) => `${l.latitude.toFixed(4)}, ${l.longitude.toFixed(4)}`,
   ],
   [
     "maximum depth",
-    (r) => r.depth.find((d) => d.kind === "max"),
+    (r) => r.depth.find((d) => d.kind === "max" && !d.of),
     (d) => `${d.metres} m`,
   ],
   [
     "charted seabed depth (approximate)",
-    (r) => r.depth.find((d) => d.kind === "charted-seabed"),
+    (r) => r.depth.find((d) => d.kind === "charted-seabed" && !d.of),
     (d) => `${d.metres} m`,
   ],
   [
@@ -39,9 +39,18 @@ const WANTED = [
   [
     "visibility by month",
     (r) => r.visibility[0],
-    (v) => `${months(v.metres)} m`,
+    (v) =>
+      `${months(v.metres)} m${v.licence === "ESA-CCI-free-and-open" ? " (satellite estimate)" : ""}`,
   ],
   ["season notes", (r) => r.season[0], () => "yes"],
+  [
+    "values of separate wrecks",
+    (r) => {
+      const found = [...r.depth, ...r.location].filter((f) => f.of);
+      return found.length && found;
+    },
+    (found) => [...new Set(found.map((f) => f.of))].sort().join(", "),
+  ],
   [
     "sightings by month",
     (r) => r.records[0],
@@ -87,10 +96,11 @@ export function report(built) {
       "|---|---|---|",
     );
     const lacking = [];
+    const optional = ["values of separate wrecks"];
     for (const [name, pick, show] of WANTED) {
       const found = r && pick(r);
       if (!found) {
-        lacking.push(name);
+        if (!optional.includes(name)) lacking.push(name);
         continue;
       }
       const from = [

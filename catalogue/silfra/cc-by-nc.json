@@ -1,0 +1,112 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "silfra",
+  "name": "Silfra",
+  "group": "cc-by-nc",
+  "records": [
+    {
+      "counts": [0, 0, 0, 1, 0, 2, 6, 4, 8, 4, 0, 0],
+      "source": "https://api.inaturalist.org/v1/observations/histogram?lat=64.255&lng=-21.117&radius=0.5&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178&interval=month_of_year&date_field=observed",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22",
+      "note": "observations by month, within 0.5 km, CC0, CC BY and CC BY-NC observations only"
+    }
+  ],
+  "species": [
+    {
+      "id": "melanogrammus-aeglefinus",
+      "name": "Haddock",
+      "scientificName": "Melanogrammus aeglefinus",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=64.255&lng=-21.117&radius=25&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178&taxon_geoprivacy=obscured&hrank=species&lrank=subspecies&per_page=500",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22",
+      "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
+      "group": "fish"
+    },
+    {
+      "id": "salmo-trutta",
+      "records": 20,
+      "name": "Brown Trout",
+      "scientificName": "Salmo trutta",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=64.255&lng=-21.117&radius=0.5&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178&hrank=species&lrank=subspecies&per_page=500",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22",
+      "note": "sightings, not abundance, within 0.5 km, CC0, CC BY and CC BY-NC observations only",
+      "group": "fish",
+      "monthly": [0, 0, 0, 0, 0, 1, 5, 4, 6, 4, 0, 0]
+    },
+    {
+      "id": "gasterosteus-islandicus",
+      "records": 1,
+      "name": "Icelandic Threespine Stickleback",
+      "scientificName": "Gasterosteus islandicus",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=64.255&lng=-21.117&radius=0.5&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178&hrank=species&lrank=subspecies&per_page=500",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22",
+      "note": "sightings, not abundance, within 0.5 km, CC0, CC BY and CC BY-NC observations only",
+      "group": "fish",
+      "monthly": [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+    },
+    {
+      "id": "salvelinus-thingvallensis",
+      "records": 1,
+      "name": "Thingvallavatn Char",
+      "scientificName": "Salvelinus thingvallensis",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=64.255&lng=-21.117&radius=0.5&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178&hrank=species&lrank=subspecies&per_page=500",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22",
+      "note": "sightings, not abundance, within 0.5 km, CC0, CC BY and CC BY-NC observations only",
+      "group": "fish",
+      "monthly": [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
+    }
+  ],
+  "traits": [
+    {
+      "id": "melanogrammus-aeglefinus",
+      "scientificName": "Melanogrammus aeglefinus",
+      "lengthCm": 112,
+      "depthShallowM": 10,
+      "depthDeepM": 450,
+      "bodyShape": "fusiform / normal",
+      "position": "demersal",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "salmo-trutta",
+      "scientificName": "Salmo trutta",
+      "lengthCm": 140,
+      "depthShallowM": 0,
+      "depthDeepM": 28,
+      "bodyShape": "fusiform / normal",
+      "position": "pelagic-neritic",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "gasterosteus-islandicus",
+      "scientificName": "Gasterosteus islandicus",
+      "lengthCm": 5.5,
+      "bodyShape": "fusiform / normal",
+      "position": "benthopelagic",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "salvelinus-thingvallensis",
+      "scientificName": "Salvelinus thingvallensis",
+      "lengthCm": 24,
+      "depthShallowM": 0,
+      "depthDeepM": 10,
+      "bodyShape": "fusiform / normal",
+      "position": "benthopelagic",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ]
+}

@@ -53,7 +53,9 @@ const block = <S extends z.core.$ZodLooseShape>(shape: S) =>
     ...provenance,
   });
 
-const Location = z.strictObject({ ...location, ...provenance });
+/** Which part of a site with several wrecks a value is of. Without it, the value is of the site. */
+const of = z.string().optional();
+const Location = z.strictObject({ ...location, of, ...provenance });
 const Temperature = z.strictObject({
   ...conditions.temperature.unwrap().shape,
   celsius: month(z.number().nullable()),
@@ -80,6 +82,7 @@ const Storms = block({ daysPerYear: measured });
 const Depth = block({
   kind: z.enum(["max", "min", "charted-seabed", "sand", "crest"]),
   metres,
+  of,
 });
 const Text = block({
   kind: z.enum(["description", "hazards", "visibility", "conditions"]),
@@ -260,20 +263,32 @@ export function resolve(files: CatalogueFile[]): Resolved {
     } else (out[section] as unknown[]) = facts;
   }
 
-  const positions = out.location.filter((l) => l.latitude !== undefined);
-  const far = positions
-    .slice(1)
-    .map((l) => Math.round(metresApart(positions[0], l)))
-    .filter((d) => d > 200);
-  if (far.length)
-    out.conflicts.push(
-      `position: sources are up to ${Math.max(...far)} m away`,
+  // Values of different parts of a site do not disagree with each other.
+  const parts = <T extends { of?: string }>(facts: T[]) =>
+    [...new Set(facts.map((f) => f.of))].map(
+      (of) => [of ? `${of} ` : "", facts.filter((f) => f.of === of)] as const,
     );
-  for (const kind of ["max", "min", "charted-seabed"] as const) {
-    const v = out.depth.filter((d) => d.kind === kind).map((d) => d.metres);
-    if (v.length && Math.max(...v) - Math.min(...v) > 2)
-      out.conflicts.push(`${kind} depth: ${[...new Set(v)].join(" / ")} m`);
+  for (const [label, list] of parts(out.location)) {
+    const positions = list.filter((l) => l.latitude !== undefined);
+    const far = positions
+      .slice(1)
+      .map((l) => Math.round(metresApart(positions[0], l)))
+      .filter((d) => d > 200);
+    if (far.length)
+      out.conflicts.push(
+        `${label}position: sources are up to ${Math.max(...far)} m away`,
+      );
   }
+  for (const kind of ["max", "min", "charted-seabed"] as const)
+    for (const [label, list] of parts(
+      out.depth.filter((d) => d.kind === kind),
+    )) {
+      const v = list.map((d) => d.metres);
+      if (Math.max(...v) - Math.min(...v) > 2)
+        out.conflicts.push(
+          `${label}${kind} depth: ${[...new Set(v)].join(" / ")} m`,
+        );
+    }
   const vis = out.visibility.map((v) => mean(v.metres));
   if (vis.length && Math.max(...vis) > 1.3 * Math.min(...vis))
     out.conflicts.push(
@@ -302,9 +317,16 @@ export function toSiteParts(r: Resolved) {
       ? list[0]
       : undefined;
   const temperature = whole(r.temperature, "celsius");
-  const visibility = whole(r.visibility, "metres");
+  // A satellite estimate can be far out near shore, and the site format cannot label it, so it does not copy.
+  const visibility = whole(
+    r.visibility.filter((v) => v.licence !== "ESA-CCI-free-and-open"),
+    "metres",
+  );
   return {
-    location: first(r.location, location),
+    location: first(
+      r.location.filter((l) => !l.of),
+      location,
+    ),
     conditions: {
       ...(temperature && {
         temperature: only(temperature, conditions.temperature.unwrap().shape),

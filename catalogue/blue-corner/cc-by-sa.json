@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "blue-corner",
+  "name": "Blue Corner",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 7.13361111,
+      "longitude": 134.22027778,
+      "source": "https://en.wikipedia.org/wiki/Blue_Corner",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "Blue Corner is a section of Palau's barrier reef in the south-east of Koror, close to Ngerukewid and German Channel. Its triangular shape, with step walls on the Pacific Ocean sides, resembles a submerged peninsula. In the north part of the Blue Corner, there is a large underwater cavern called Blue Holes. Due to a high variety of corals and wildlife in the area, the Blue Corner is a popular recreational dive site. It is variously called \"the most requested dive in Palau\" and \"one of the most action-packed scuba dive sites in the world\".",
+      "source": "https://en.wikipedia.org/wiki/Blue_Corner",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ]
+}

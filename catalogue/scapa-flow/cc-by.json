@@ -1,0 +1,200 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "scapa-flow",
+  "name": "Scapa Flow",
+  "group": "cc-by",
+  "location": [
+    {
+      "latitude": 58.882672,
+      "longitude": -3.141343,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "of": "DRESDEN",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "UKHO wreck 1080 \"DRESDEN\""
+    },
+    {
+      "latitude": 58.886728,
+      "longitude": -3.153362,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "of": "KONIG",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "UKHO wreck 1083 \"KONIG\""
+    },
+    {
+      "latitude": 58.889083,
+      "longitude": -3.189383,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "of": "KARLSRUHE",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "UKHO wreck 1085 \"KARLSRUHE\""
+    },
+    {
+      "latitude": 58.896778,
+      "longitude": -3.153502,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "of": "BRUMMER",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "UKHO wreck 1089 \"BRUMMER\""
+    },
+    {
+      "latitude": 58.893732,
+      "longitude": -3.16525,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "of": "KRONPRINZ WILHELM",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "UKHO wreck 1088 \"KRONPRINZ WILHELM\""
+    },
+    {
+      "latitude": 58.897273,
+      "longitude": -3.142078,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "of": "COLN",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "UKHO wreck 1090 \"KOLN\""
+    },
+    {
+      "latitude": 58.891242,
+      "longitude": -3.166738,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "of": "MARKGRAF",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "UKHO wreck 1087 \"MARKGRAF\""
+    }
+  ],
+  "depth": [
+    {
+      "kind": "charted-seabed",
+      "metres": 27,
+      "of": "DRESDEN",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "approximate charted seabed depth, UKHO wreck 1080 \"DRESDEN\""
+    },
+    {
+      "kind": "min",
+      "metres": 16.6,
+      "of": "DRESDEN",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "charted least depth over the wreck, UKHO wreck 1080 \"DRESDEN\""
+    },
+    {
+      "kind": "charted-seabed",
+      "metres": 32,
+      "of": "KONIG",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "approximate charted seabed depth, UKHO wreck 1083 \"KONIG\""
+    },
+    {
+      "kind": "min",
+      "metres": 17.65,
+      "of": "KONIG",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "charted least depth over the wreck, UKHO wreck 1083 \"KONIG\""
+    },
+    {
+      "kind": "charted-seabed",
+      "metres": 22,
+      "of": "KARLSRUHE",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "approximate charted seabed depth, UKHO wreck 1085 \"KARLSRUHE\""
+    },
+    {
+      "kind": "min",
+      "metres": 12.5,
+      "of": "KARLSRUHE",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "charted least depth over the wreck, UKHO wreck 1085 \"KARLSRUHE\""
+    },
+    {
+      "kind": "charted-seabed",
+      "metres": 30,
+      "of": "BRUMMER",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "approximate charted seabed depth, UKHO wreck 1089 \"BRUMMER\""
+    },
+    {
+      "kind": "min",
+      "metres": 20.5,
+      "of": "BRUMMER",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "charted least depth over the wreck, UKHO wreck 1089 \"BRUMMER\""
+    },
+    {
+      "kind": "charted-seabed",
+      "metres": 34,
+      "of": "KRONPRINZ WILHELM",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "approximate charted seabed depth, UKHO wreck 1088 \"KRONPRINZ WILHELM\""
+    },
+    {
+      "kind": "min",
+      "metres": 12.2,
+      "of": "KRONPRINZ WILHELM",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "charted least depth over the wreck, UKHO wreck 1088 \"KRONPRINZ WILHELM\""
+    },
+    {
+      "kind": "charted-seabed",
+      "metres": 32,
+      "of": "COLN",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "approximate charted seabed depth, UKHO wreck 1090 \"KOLN\""
+    },
+    {
+      "kind": "min",
+      "metres": 19.2,
+      "of": "COLN",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "charted least depth over the wreck, UKHO wreck 1090 \"KOLN\""
+    },
+    {
+      "kind": "charted-seabed",
+      "metres": 40,
+      "of": "MARKGRAF",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "approximate charted seabed depth, UKHO wreck 1087 \"MARKGRAF\""
+    },
+    {
+      "kind": "min",
+      "metres": 22.5,
+      "of": "MARKGRAF",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=58.8001,-3.354,58.9799,-3.006,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "charted least depth over the wreck, UKHO wreck 1087 \"MARKGRAF\""
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "whalers-cove",
+  "name": "Whalers Cove (Point Lobos)",
+  "group": "cc-by-sa",
+  "text": [
+    {
+      "kind": "description",
+      "text": "Point Lobos and the Point Lobos State Natural Reserve is a state park in Central California, on the Pacific coast between the Carmel highlands and Big Sur.  Adjoining Point Lobos is \"one of the richest marine habitats in California\", which is safeguarded by two marine protected areas: Point Lobos State Marine Conservation Area and the Point Lobos State Marine Reserve. (See below) The sea near Point Lobos is considered one of the best locations for scuba diving on the Monterey Peninsula and along the California coast.",
+      "source": "https://en.wikipedia.org/wiki/Point_Lobos",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22",
+      "note": "describes Point Lobos State Natural Reserve, not one dive"
+    }
+  ]
+}
