@@ -119,7 +119,7 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
           f.z,
           ...f.d,
           f.ph,
-          f.F.id,
+          f.F.layer,
           f.tint,
           f.bend,
           f.sd,

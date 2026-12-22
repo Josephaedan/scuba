@@ -3,7 +3,8 @@
 import { buildZoo } from "../fish/zoo";
 import type { DiveBundle } from "../species/bundle";
 import { fishOutline, fishParams } from "../fish/mesh";
-import { paintSkins } from "../fish/painter";
+import type { Fish } from "../fish/base";
+import { paintSkins, TIERS } from "../fish/painter";
 import { createBuddies } from "../diver/buddies";
 import { diverMesh } from "../diver/mesh";
 import { makeDiver } from "../diver/pose";
@@ -103,9 +104,14 @@ export async function run(bundle: DiveBundle): Promise<void> {
   window.__b = buddies;
 
   // Fish skins, painted once per species.
-  const spb = buf(dev, fishParams(zoo.fish), ST),
-    olb = buf(dev, fishOutline(zoo.fish), ST);
-  const { tC, tD, tF, fsm } = paintSkins(dev, zoo.fish, spb, olb);
+  // Each texture size has its own parameter buffer, indexed by the species' layer among that size.
+  const skins = TIERS.map((_, tier) => {
+    const list = zoo.fish.filter((F) => F.tier === tier);
+    if (tier && !list.length) return undefined;
+    const spb = buf(dev, fishParams(list), ST),
+      olb = buf(dev, fishOutline(list), ST);
+    return { spb, ...paintSkins(dev, list, spb, olb, tier) };
+  });
   const pK = cullPipeline(dev);
   const pD = diverPipeline(dev);
 
@@ -128,8 +134,9 @@ export async function run(bundle: DiveBundle): Promise<void> {
     bX = buddies.map((b) => lg(pD, B(gu), B(b.b))),
     bS = bg(dev, sp.pS, B(gu)),
     bN = bg(dev, sp.pN, B(gu));
-  const fb = (b: GPUBuffer, i: GPUBuffer) =>
-    dev.createBindGroup({
+  const fb = (b: GPUBuffer, i: GPUBuffer, F: Fish) => {
+    const { spb, tC, tD, tF, fsm } = skins[F.tier]!;
+    return dev.createBindGroup({
       layout: sp.pF.getBindGroupLayout(0),
       entries: [
         B(gu),
@@ -147,12 +154,13 @@ export async function run(bundle: DiveBundle): Promise<void> {
         resource,
       })),
     });
+  };
 
   // Distance field for the schools, then the schools themselves.
   uploadDistanceField(dev, sdf, h, T.field.D);
   for (const g of pop.groups) {
-    g.gh = fb(g.b, g.hi);
-    g.gl = fb(g.b, g.lo);
+    g.gh = fb(g.b, g.hi, g.F);
+    g.gl = fb(g.b, g.lo, g.F);
   }
   const schools = setupSchools(dev, zoo.schools, {
     gu,

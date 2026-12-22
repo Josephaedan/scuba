@@ -68,6 +68,9 @@ export abstract class Fish<F extends FamilyName = FamilyName> {
   seen = 0;
   approximate = false;
   declare id: number;
+  /** Which size of skin texture it has (see TIERS in painter.ts), and its layer among those of that size. */
+  declare tier: number;
+  declare layer: number;
   declare puff?: number;
   declare web3?: number;
 

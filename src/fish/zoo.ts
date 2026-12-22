@@ -164,6 +164,18 @@ function identity(
   };
 }
 
+/** How many of the first species a site lists are painted at full size. A site lists its main species first. */
+const FULL = 24;
+
+/** Each species takes graphics memory for its skin, so later and smaller ones get smaller textures. */
+function setTiers(fish: Fish[]): void {
+  const layers = [0, 0, 0];
+  for (const [i, F] of fish.entries()) {
+    F.tier = i < FULL ? 0 : F.life.size >= 0.3 ? 1 : 2;
+    F.layer = layers[F.tier]++;
+  }
+}
+
 /** The site is already checked, so only what its species list cannot know is reported here. */
 export function buildZoo(site: Site, entries: unknown[]): Zoo {
   const problems: string[] = [],
@@ -212,5 +224,6 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
       : [],
   );
   thin(schools, problems);
+  setTiers(fish);
   return { fish, schools, problems };
 }

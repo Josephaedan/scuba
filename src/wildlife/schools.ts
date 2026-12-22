@@ -1,4 +1,5 @@
 // Schools: the flock buffers for each schooling species, and the distance field the flock steers by.
+import type { Fish } from "../fish/base";
 import type { School, SchoolEntry } from "../fish/types";
 import { R } from "../maths/random";
 import { rr } from "../maths/util";
@@ -37,7 +38,7 @@ export function setupSchools(
     pB: GPUComputePipeline;
     pK: GPUComputePipeline;
     FB: { b: GPUBuffer; n: number }[][];
-    fb: (b: GPUBuffer, i: GPUBuffer) => GPUBindGroup;
+    fb: (b: GPUBuffer, i: GPUBuffer, F: Fish) => GPUBindGroup;
   },
 ): School[] {
   const { gu, sdf, pB, pK, FB, fb } = env;
@@ -52,7 +53,7 @@ export function setupSchools(
           s.z * rr(0.8, 1.15),
           ...norm([rr(-1, 1), 0, rr(-1, 1)]),
           R() * 6,
-          s.fish.id,
+          s.fish.layer,
           rr(0.86, 1.1),
           0,
           R() * 6,
@@ -93,7 +94,7 @@ export function setupSchools(
     const kg = [0, 1].map((i) =>
       bg(dev, pK, B(gu), B(bufs[i]), B(hi), B(lo), B(ar)),
     );
-    const rg = [0, 1].map((i) => [fb(bufs[i], hi), fb(bufs[i], lo)]);
+    const rg = [0, 1].map((i) => [fb(bufs[i], hi, s.fish), fb(bufs[i], lo, s.fish)]);
     return Object.assign(s, { at: a, bufs, u, cg, hi, lo, ar, a0, kg, rg });
   });
 }
