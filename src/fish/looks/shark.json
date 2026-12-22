@@ -1,0 +1,31 @@
+{
+  "size": 1.65,
+  "colours": {
+    "iris": "#55513c"
+  },
+  "pattern": {
+    "name": "reef-shark",
+    "colours": {
+      "back": [0.1, 0.086, 0.066],
+      "belly": [0.62, 0.61, 0.57],
+      "flash": [0.52, 0.51, 0.47]
+    },
+    "gillSlits": 5,
+    "slitSpacing": 0.0155
+  },
+  "fins": {
+    "name": "black-tips",
+    "colours": {
+      "base": [0.105, 0.09, 0.07],
+      "band": [0.46, 0.45, 0.41],
+      "tips": [0.012, 0.012, 0.012]
+    },
+    "opacity": 1
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "cruise",
+    "count": 1,
+    "speed": 0.95
+  }
+}

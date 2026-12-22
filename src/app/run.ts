@@ -1,6 +1,7 @@
 // Start-up: builds the reef, the fish, the diver and the pipelines in the prototype's order, then starts the frame loop.
 // The order of random draws is fixed. Changing it changes the whole reef.
-import { ZOO, SCHOOLS } from "../fish/zoo";
+import { buildZoo } from "../fish/zoo";
+import type { DiveBundle } from "../species/bundle";
 import { fishOutline, fishParams } from "../fish/mesh";
 import { paintSkins } from "../fish/painter";
 import { createBuddies } from "../diver/buddies";
@@ -24,12 +25,12 @@ import {
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
 import { bindControls, type Camera } from "../input/controls";
-import { bindPanel, fail, type Settings } from "../ui/hud";
+import { bindPanel, fail, notices, type Settings } from "../ui/hud";
 import { createFrame } from "./frame";
 import type { Scene } from "./scene";
 
 /** Builds the dive and starts it. Returns once the first frame has been requested. */
-export async function run(): Promise<void> {
+export async function run(bundle: DiveBundle): Promise<void> {
   if (!navigator.gpu)
     return fail(
       "This dive needs WebGPU. Open it in a current version of Chrome or Edge.",
@@ -40,6 +41,9 @@ export async function run(): Promise<void> {
   const { dev, ctx, fmt } = gpu;
   const q = new URLSearchParams(location.search);
   await new Promise((r) => setTimeout(r, 40));
+
+  const zoo = buildZoo(bundle);
+  notices(zoo.problems);
 
   // Terrain.
   const t0 = performance.now();
@@ -58,7 +62,7 @@ export async function run(): Promise<void> {
   const { vis, VI } = growthBuckets(dev, kinds, inst);
 
   // Fish: every solitary fish is placed here.
-  const pop = populate(dev, vtx, inst, q.get("fish") || "");
+  const pop = populate(dev, vtx, inst, q.get("fish") || "", zoo.fish);
   const { FB } = pop;
 
   // Pipelines.
@@ -89,9 +93,9 @@ export async function run(): Promise<void> {
   window.__b = buddies;
 
   // Fish skins, painted once per species.
-  const spb = buf(dev, fishParams(), ST),
-    olb = buf(dev, fishOutline(), ST);
-  const { tC, tD, tF, fsm } = paintSkins(dev, spb, olb);
+  const spb = buf(dev, fishParams(zoo.fish), ST),
+    olb = buf(dev, fishOutline(zoo.fish), ST);
+  const { tC, tD, tF, fsm } = paintSkins(dev, zoo.fish, spb, olb);
   const pK = cullPipeline(dev);
   const pD = diverPipeline(dev);
 
@@ -140,13 +144,20 @@ export async function run(): Promise<void> {
     g.gh = fb(g.b, g.hi);
     g.gl = fb(g.b, g.lo);
   }
-  const schools = setupSchools(dev, { gu, sdf, pB, pK, FB, fb });
+  const schools = setupSchools(dev, zoo.schools, {
+    gu,
+    sdf,
+    pB,
+    pK,
+    FB,
+    fb,
+  });
 
   console.log(
-    `diver ${(dvn / 3) | 0} tris; fish ${ZOO.length} species, ${FB.map((b) => b.map((x) => (x.n / 3) | 0).join("/")).join(" ")} tris`,
+    `diver ${(dvn / 3) | 0} tris; fish ${zoo.fish.length} species, ${FB.map((b) => b.map((x) => (x.n / 3) | 0).join("/")).join(" ")} tris`,
   );
   console.log(
-    `built in ${(performance.now() - t0).toFixed(0)} ms, ${(T.I.length / 3) | 0} reef triangles, ${inst.length} corals (${kinds.map((_, k) => inst.filter((o) => o.k === k).length)}), ${pop.indiv.length} fish, ${SCHOOLS.reduce((a, s) => a + s.k, 0)} schooling`,
+    `built in ${(performance.now() - t0).toFixed(0)} ms, ${(T.I.length / 3) | 0} reef triangles, ${inst.length} corals (${kinds.map((_, k) => inst.filter((o) => o.k === k).length)}), ${pop.indiv.length} fish, ${zoo.schools.reduce((a, s) => a + s.k, 0)} schooling`,
   );
 
   // Camera, controls and panel.
@@ -234,12 +245,12 @@ export async function run(): Promise<void> {
     gu,
     gd,
     targets,
-    identify: createIdentifier(() => scene),
+    identify: createIdentifier(() => scene, zoo.fish.length),
     flip: 0,
   };
 
   // Hooks for the tests and for debugging.
-  window.__zoo = ZOO;
+  window.__zoo = zoo.fish;
   window.__show = pop.show;
   window.__s = me;
   window.__ob = ob;

@@ -13,16 +13,20 @@ import type {
   PairFin,
   FoilFin,
 } from "./types";
+import type { FamilyName, Traits } from "../species/schema";
+import { skinCode } from "../species/patterns";
+import { finCode } from "../species/fins";
 
 /* ============================ the fish ============================
-   Every species is a class. It declares anatomy (all lengths are fractions of total length), a skin, a way of
-   swimming and a way of behaving; the mesh and the skin textures are generated from that at load.
+   Families are classes (families.ts). A class declares anatomy (all lengths are fractions of total length) and a
+   way of swimming; a species entry says what differs, how it is painted and how it lives. The mesh and the skin
+   textures are generated from the two at load.
      body            snout to tail base            top/bot/wid   outline: [position along body, height or half width]
      fins            ray fins and fleshy foils     eye, mouth, gill, scales
      swim            a0 stiff sway, a1 tail beat, pow how far back the wave starts, k waves along the body, flap pectorals
-     skin, fin       WGSL that paints the hide and the fins. In scope for skin: q.s along, q.y belly -1 to back 1, q.p position
-     life            how many, size in metres, speed, behaviour. seen = iNaturalist records within 3 km (0 = none)
-   To add one: extend the nearest relative, change what differs, and put it in ZOO. */
+     skin, fin       WGSL that paints the hide and the fins, made from the entry's patterns
+     life            how many, size in metres, speed, behaviour
+     seen            iNaturalist records at this site (0 = none) */
 
 /** Median ray fin. */
 export const med = (
@@ -54,12 +58,15 @@ export const pair = (
 /** A foil fin. */
 export const foil = (k: FoilFin["k"], o: Foil): FoilFin => ({ k, foil: o });
 
-export abstract class Fish {
-  // Every species must set these three. Families such as Jack stay abstract, so they cannot be put in ZOO.
-  // `abstract` and `declare` fields emit nothing.
-  abstract name: string;
-  abstract sci: string;
-  abstract seen: number;
+export abstract class Fish<F extends FamilyName = FamilyName> {
+  /** Which family's traits this class accepts. */
+  abstract readonly family: F;
+  /** The species ID, its names, its records here, and whether the look is only the family's. Set by the zoo. */
+  key = "";
+  name = "";
+  sci = "";
+  seen = 0;
+  approximate = false;
   declare id: number;
   declare puff?: number;
   declare web3?: number;
@@ -121,7 +128,16 @@ export abstract class Fish {
     pair(3, 0.28, -0.15, [0.1, 0.15, 0.15, 0.09], [-0.55, 0.25], 0.45),
     pair(4, 0.33, -0.86, [0.06, 0.11, 0.07], [-1.0, -0.45], 0.18, 8),
   ];
-  skin: string = `c=shade3(q.y,vec3f(.20,.22,.18),vec3f(.45,.46,.40),vec3f(.75,.75,.70));`;
-  fin: string = `c=vec3f(.45,.44,.36);m=.55;`;
-  life: Life = { n: 4, size: 0.4, v: 0.5, b: "near" };
+  skin = "";
+  fin = "";
+  declare life: Life;
+
+  /** Takes on the look in a species entry, or a family's generic look. */
+  apply(t: Traits<F>): void {
+    const { eye, ...shape } = t.proportions ?? {};
+    Object.assign(this, shape);
+    this.eye = { ...this.eye, ...eye, iris: t.colours.iris };
+    this.skin = skinCode(t.pattern);
+    this.fin = finCode(t.fins);
+  }
 }

@@ -1,0 +1,38 @@
+{
+  "size": 0.3,
+  "colours": {
+    "iris": "#a86c20"
+  },
+  "pattern": {
+    "name": "rings",
+    "colours": {
+      "back": [0.27, 0.13, 0.025],
+      "belly": [0.5, 0.27, 0.055],
+      "lines": [0.03, 0.3, 0.95]
+    },
+    "centre": [-0.36, 0.42],
+    "frequency": 68,
+    "eyeRing": {
+      "at": [0.232, 0.15],
+      "radius": 0.026
+    }
+  },
+  "fins": {
+    "name": "trimmed",
+    "colours": {
+      "root": [0.42, 0.21, 0.04],
+      "tip": [0.1, 0.05, 0.03],
+      "edge": [0.03, 0.3, 0.95],
+      "tail": [0.88, 0.86, 0.78],
+      "tailTip": [0.8, 0.62, 0.12],
+      "pectoral": [0.55, 0.34, 0.1]
+    },
+    "opacity": 0.96
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 3,
+    "speed": 0.4
+  }
+}

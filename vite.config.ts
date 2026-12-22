@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 
 // One self-contained HTML file in dist/. Minification stays off so class names survive:
-// the URL option ?fish= matches species on constructor.name.
+// the URL option ?fish= also matches families on their class name.
 export default defineConfig({
   plugins: [viteSingleFile()],
   build: {

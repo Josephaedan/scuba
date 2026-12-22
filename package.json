@@ -11,15 +11,20 @@
     "test": "npm run build && playwright test",
     "equivalence": "node scripts/equivalence.mjs",
     "fps": "node scripts/fps.mjs",
-    "format": "prettier --write src tests scripts vite.config.ts playwright.config.ts"
+    "format": "prettier --write src species tests scripts vite.config.ts playwright.config.ts",
+    "schema": "node scripts/schema.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@webgpu/types": "^0.1.74",
+    "ajv": "^8.20.0",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vite-plugin-singlefile": "^2.3.4"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

@@ -5,21 +5,19 @@ const base = target.split("?")[0];
 
 test("?fish= aliases each show one species alone", async ({ page }) => {
   const g = guard(page);
-  // Alias, and the class it must resolve to.
+  // Alias, and the species it must resolve to.
   const cases: Array<[string, string]> = [
-    ["clown", "Ocellaris"],
-    ["puffer", "BlackspottedPuffer"],
-    ["marlin", "BlackMarlin"],
-    ["shark", "BlacktipReefShark"],
+    ["clown", "Ocellaris Anemonefish"],
+    ["puffer", "Blackspotted Puffer"],
+    ["marlin", "Black Marlin"],
+    ["shark", "Blacktip Reef Shark"],
   ];
-  for (const [alias, cls] of cases) {
+  for (const [alias, name] of cases) {
     await openDive(page, `${base}?fish=${alias}`);
     const shown = await page.evaluate(() =>
-      window.__t.indiv
-        .filter((f) => f.b === "show")
-        .map((f) => f.F.constructor.name),
+      window.__t.indiv.filter((f) => f.b === "show").map((f) => f.n),
     );
-    expect(shown, `?fish=${alias}`).toEqual([cls]);
+    expect(shown, `?fish=${alias}`).toEqual([name]);
     // With a species chosen, the view starts first person.
     await expect(page.locator("#bv")).toHaveText("First person");
   }

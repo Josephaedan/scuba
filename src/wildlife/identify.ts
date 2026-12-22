@@ -1,6 +1,5 @@
 // Identification: which species is in the crosshair, and the log of species seen.
 import { FIXED } from "../site/data";
-import { ZOO } from "../fish/zoo";
 import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
 import type { Individual } from "./population";
@@ -35,7 +34,10 @@ export interface Identifier {
 }
 
 /** Creates the identifier. It reads the scene's individuals, schools and growth, and the visibility setting. */
-export function createIdentifier(getScene: () => Scene): Identifier {
+export function createIdentifier(
+  getScene: () => Scene,
+  species: number,
+): Identifier {
   const seenLog = new Map<string, number>();
   let cur: Label | null | undefined = null,
     curT = 0;
@@ -68,7 +70,12 @@ export function createIdentifier(getScene: () => Scene): Identifier {
     const inf: Label | undefined = best
       ? isFixed(best)
         ? FIXED[best.k]
-        : [best.n, best.s, best.o]
+        : [
+            best.n,
+            best.s,
+            best.o,
+            ("F" in best ? best.F : best.fish).approximate,
+          ]
       : undefined;
     if (inf?.[0] !== cur?.[0]) {
       cur = inf;
@@ -78,7 +85,7 @@ export function createIdentifier(getScene: () => Scene): Identifier {
     curT += dt;
     if (cur && curT > 0.5 && !seenLog.has(cur[0])) {
       seenLog.set(cur[0], 1);
-      setLog(seenLog, ZOO.length + 5);
+      setLog(seenLog, species + 5);
     }
   };
   return { update, seen: seenLog };
