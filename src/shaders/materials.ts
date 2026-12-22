@@ -182,7 +182,7 @@ fn sand(u:vec2f)->P{
  let a=worley(u,170,181u);let b=worley(warp(u,60,182u,.004),90,183u);
  let low=fbp(u,6,184u,4);let gr=vnp(u,384,185u);
  var h=.28+.30*(low-.5)+.16*max(0.,1.-a.f1*a.f1*2.)*a.id.y+.10*gr;
- var c=vec3f(.47,.41,.30)*(.82+.36*a.id.x)*(.90+.20*low)*(.86+.28*gr);
+ var c=vec3f(.47,.41,.30)*(.86+.28*a.id.x)*(.90+.20*low)*(.93+.14*gr);
  if(a.id.z<.04){c=vec3f(.20,.16,.12);} else if(a.id.z>.93){c=vec3f(.68,.61,.49);}
  if(b.id.x<.10){let m=smoothstep(.46,.28,b.f1);c=mix(c,mix(vec3f(.42,.28,.20),vec3f(.74,.66,.52),b.id.y),m);h+=m*.22;}
  // shells and shards
