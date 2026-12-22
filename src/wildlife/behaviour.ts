@@ -1,0 +1,143 @@
+// Wildlife behaviour: each solitary fish picks targets, steers away from rock and the diver, and swims.
+import { rr } from "../maths/util";
+import { add, dot, len, norm, sub } from "../maths/vec";
+import { clamp } from "../maths/util";
+import { grad, smp } from "../terrain/field";
+import type { Scene } from "../app/scene";
+
+/** Advances every fish by dt seconds at time t, then writes each species' buffer for the GPU. */
+export function swimFish(sc: Scene, dt: number, t: number): void {
+  const { cam, pop, view, settings, dev } = sc;
+  const vtx = sc.growth.vtx;
+  const { indiv, show, sq, groups } = pop;
+  const eye = view.eye,
+    VF = view.VF;
+  for (const f of indiv) {
+    const pd = f.d;
+    f.act?.();
+    if (f.F.puff) {
+      const near =
+        f.b === "show" ? show.puff : len(sub(f.p, cam.p)) < 2.3 ? 1 : 0;
+      f.inf += (near - f.inf) * (1 - Math.exp(-dt * (near ? 2.2 : 0.35)));
+    }
+    if (f.b === "show") {
+      const a = show.ang ?? t * 0.35,
+        D = [Math.sin(cam.yaw), 0, -Math.cos(cam.yaw)];
+      f.p = f.q =
+        sq === "all" && show.id !== f.F.id
+          ? [0, 60, 0]
+          : add(eye, D, f.z * show.d + 0.12);
+      f.ph += dt * 5 * f.F.swim.rate;
+      f.d = [Math.cos(cam.yaw + a), 0, Math.sin(cam.yaw + a)];
+      continue;
+    }
+    if (f.b === "perch") {
+      f.ph += dt * 1.5;
+      f.q = add(f.p, f.d, (0.1 + 0.1 * Math.sin(t * 0.4 + f.z * 40)) * f.z);
+      continue;
+    }
+    if (f.b === "hover") {
+      f.ph += dt * 2;
+      f.q = add(f.h, [
+        0.1 * Math.sin(t * 0.3 + f.z * 50),
+        0.06 * Math.sin(t * 0.7 + f.z * 30),
+        0.1 * Math.cos(t * 0.27 + f.z * 20),
+      ]);
+      const a = t * 0.05 + f.z * 90;
+      f.d = [Math.cos(a), 0.05, Math.sin(a)];
+      f.p = f.q;
+      continue;
+    }
+    if (f.b === "cruise") {
+      const P = f.path!, // every cruise fish has a path, set in populate
+        q =
+          Math.atan2((f.p[2] - P.c[2]) / P.r[1], (f.p[0] - P.c[0]) / P.r[0]) +
+          0.55;
+      f.t = [
+        P.c[0] + Math.cos(q) * P.r[0],
+        P.c[1] + P.rise * Math.sin(t * 0.05 + f.sd),
+        P.c[2] + Math.sin(q) * P.r[1],
+      ];
+      f.to = 9;
+    }
+    f.to -= dt;
+    const D0 = sub(f.t, f.p);
+    if (
+      f.b !== "cruise" &&
+      (f.to < 0 || len(D0) < (f.b === "anem" ? 0.08 : 1))
+    ) {
+      f.to = f.b === "anem" ? rr(0.5, 2) : rr(8, 20);
+      if (f.b === "anem")
+        f.t = add(
+          add(f.h, [rr(-0.4, 0.4), rr(-0.05, 0.35), rr(-0.4, 0.4)]),
+          [0, 0, 0],
+        );
+      else
+        for (let i = 0; i < 30; i++) {
+          const w = vtx();
+          if (w.p[1] > -6 || w.p[1] < -33) continue;
+          const c = add(w.p, w.n, f.b === "near" ? rr(0.6, 1.4) : rr(2, 4.5));
+          if (
+            len(sub(c, f.b === "near" ? f.h : f.p)) < (f.b === "near" ? 6 : 22)
+          ) {
+            f.t = c;
+            break;
+          }
+        }
+    }
+    let w = norm(D0);
+    const s = smp(f.p),
+      m = f.b === "anem" ? 0.06 : 0.5 + f.z * (f.b === "cruise" ? 1.4 : 1);
+    if (s < m) w = add(w, grad(f.p), ((m - s) / m) * 3);
+    const c = sub(f.p, cam.p),
+      L = len(c);
+    if (L < 1.8 && f.b !== "anem") w = add(w, c, ((1.8 - L) * 1.5) / L);
+    f.d = norm(
+      add(f.d, w, dt * (f.b === "anem" ? 5 : f.b === "cruise" ? 0.9 : 1.6)),
+    );
+    f.d[1] = clamp(f.d[1], -0.45, 0.45);
+    {
+      const go = f.v * (0.78 + 0.38 * Math.sin(t * 0.7 + f.sd * 3)),
+        tn = -(pd[2] * f.d[0] - pd[0] * f.d[2]) / Math.max(dt, 0.004);
+      f.p = add(f.p, f.d, go * dt);
+      f.ph += dt * (2.2 + (go * 3.4) / Math.max(f.z, 0.3)) * f.F.swim.rate;
+      f.bend +=
+        (clamp(tn * 0.16, -0.24, 0.24) - f.bend) * (1 - Math.exp(-dt * 4));
+      f.sp = go;
+    }
+    f.q = f.p;
+  }
+  for (const q of groups) {
+    const hi: number[] = [],
+      lo: number[] = [];
+    q.l.forEach((f, i) => {
+      const p = f.q || f.p,
+        v = sub(p, eye),
+        L = len(v);
+      q.d.set(
+        [
+          ...p,
+          f.z,
+          ...f.d,
+          f.ph,
+          f.F.id,
+          f.tint,
+          f.bend,
+          f.sd,
+          f.inf,
+          0,
+          0,
+          f.sp || 0,
+        ],
+        i * 16,
+      );
+      if (L < settings.visR * 1.7 + 2 && (L < f.z * 1.5 || dot(v, VF) > -f.z))
+        (L < f.z * 13 ? hi : lo).push(i);
+    });
+    q.nh = hi.length;
+    q.nl = lo.length;
+    if (q.nh) dev.queue.writeBuffer(q.hi, 0, new Uint32Array(hi));
+    if (q.nl) dev.queue.writeBuffer(q.lo, 0, new Uint32Array(lo));
+    dev.queue.writeBuffer(q.b, 0, q.d);
+  }
+}

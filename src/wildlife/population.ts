@@ -1,0 +1,205 @@
+// Population: places every solitary fish at load, handles ?fish=, and builds the per-species GPU buffers.
+import { ZOO } from "../fish/zoo";
+import { buildFish } from "../fish/mesh";
+import { add, norm } from "../maths/vec";
+import { R } from "../maths/random";
+import { rr } from "../maths/util";
+import { floorY } from "../terrain/field";
+import { buf, ST, VB } from "../render/gpu";
+import type { Growth } from "../growth/place";
+import type { Fish } from "../fish/base";
+import type { Path } from "../fish/types";
+
+/** One fish, or the one shown alone by ?fish=. Fields keep the prototype's names. */
+export interface Individual {
+  F: Fish;
+  n: string;
+  s: string;
+  o: number;
+  z: number;
+  b: string;
+  v: number;
+  p: number[];
+  h: number[];
+  d: number[];
+  t: number[];
+  A?: Growth;
+  an?: number;
+  path?: Path;
+  ph: number;
+  to: number;
+  tint: number;
+  sd: number;
+  bend: number;
+  inf: number;
+  q?: number[];
+  sp?: number;
+  act?: () => void;
+}
+
+/** The torch-shown species controls. Read by the swimming code and the window hook. */
+export interface Show {
+  ang: number | null;
+  puff: number;
+  d: number;
+  id: number;
+}
+
+/** The species' individuals, the GPU buffers they are drawn from, and the ?fish= state. */
+export interface Group {
+  F: Fish;
+  l: Individual[];
+  d: Float32Array;
+  b: GPUBuffer;
+  hi: GPUBuffer;
+  lo: GPUBuffer;
+  nh: number;
+  nl: number;
+  /** Bind groups for the flock draw, set by run.ts once the buffers exist. */
+  gh?: GPUBindGroup;
+  gl?: GPUBindGroup;
+}
+
+export interface Population {
+  indiv: Individual[];
+  groups: Group[];
+  FB: { b: GPUBuffer; n: number }[][];
+  sq: string;
+  show: Show;
+}
+
+/** Places every fish, then the species chosen by ?fish=. Draws from the random stream in this order. */
+export function populate(
+  dev: GPUDevice,
+  vtx: () => { p: number[]; n: number[]; l: number[] },
+  inst: Growth[],
+  fishParam: string,
+): Population {
+  const anem = inst.filter((o) => o.k === 2),
+    indiv: Individual[] = [];
+  for (const Fi of ZOO)
+    if (Fi.life.school === undefined) {
+      const life = Fi.life;
+      const { n: q, size: z, v, b } = life;
+      for (let i = 0; i < q; i++) {
+        let a: number[],
+          h: number[],
+          d = norm([rr(-1, 1), 0, rr(-1, 1)]),
+          A: Growth | undefined,
+          an = 0;
+        if (b === "anem") {
+          A = anem[(i * 3 + Fi.id * 5) % anem.length];
+          a = add(A.p, A.u, 0.45 * A.s);
+          h = a;
+        } else if (life.b === "cruise") {
+          an = 3.9 + (i / q) * 6.283;
+          a = add(life.path.c, [
+            Math.cos(an) * life.path.r[0],
+            0,
+            Math.sin(an) * life.path.r[1],
+          ]);
+          h = a;
+          d = [-Math.sin(an), 0, Math.cos(an)];
+        } else {
+          let w: { p: number[]; n: number[]; l: number[] },
+            t = 0;
+          do {
+            w = vtx();
+            t++;
+          } while (
+            t < 4000 &&
+            (w.p[1] - floorY(w.p[0], w.p[2]) < 1.5 ||
+              w.p[1] > -7 ||
+              (b === "perch" && Math.abs(w.n[1]) > 0.6) ||
+              (b === "hover" && w.n[1] > 0.5))
+          );
+          a = add(w.p, w.n, b === "perch" ? -0.02 : b === "hover" ? 0.8 : 1.4);
+          if (b === "perch") d = norm(add(w.n, [0, 0.35, 0]));
+          h = a;
+        }
+        indiv.push({
+          F: Fi,
+          n: Fi.name,
+          s: Fi.sci,
+          o: Fi.seen,
+          z: z * rr(0.85, 1.12),
+          b,
+          v,
+          p: a,
+          h,
+          d,
+          t: a,
+          A,
+          an,
+          path: life.b === "cruise" ? life.path : undefined,
+          ph: R() * 9,
+          to: 0,
+          tint: rr(0.88, 1.1),
+          sd: R() * 6,
+          bend: 0,
+          inf: 0,
+        });
+      }
+    }
+
+  // ?fish=clown shows one species side on, slowly turning. ?fish=all shows every species.
+  const sq = (fishParam || "").toLowerCase().replace(/[^a-z]/g, "");
+  const has = (n: string) =>
+    n
+      .toLowerCase()
+      .replace(/[^a-z]/g, "")
+      .includes(sq);
+  const one =
+    sq &&
+    (ZOO.find((f) => has(f.name + f.constructor.name)) ||
+      ZOO.find((f) => has(Object.getPrototypeOf(f.constructor).name)));
+  const show: Show = { ang: null, puff: 0, d: 1.15, id: 0 };
+  for (const sf of sq === "all" ? ZOO : sq ? ZOO.filter((f) => f === one) : [])
+    indiv.push({
+      F: sf,
+      n: sf.name,
+      s: sf.sci,
+      o: sf.seen,
+      z: sf.life.size,
+      b: "show",
+      v: 0,
+      p: [0, -12, 24],
+      h: [0, 0, 0],
+      d: [1, 0, 0],
+      t: [0, 0, 0],
+      ph: 0,
+      to: 0,
+      tint: 1,
+      sd: 0,
+      bend: 0,
+      inf: 0,
+    });
+
+  // One group per species: its individuals, and the GPU buffers they are drawn from.
+  const byF = new Map<Fish, Individual[]>();
+  for (const f of indiv) {
+    if (!byF.has(f.F)) byF.set(f.F, []);
+    byF.get(f.F)!.push(f);
+  }
+  const groups = [...byF].map(([F, l]) => {
+    const mk = (n: number) =>
+      dev.createBuffer({ size: n, usage: ST | GPUBufferUsage.COPY_DST });
+    return {
+      F,
+      l,
+      d: new Float32Array(l.length * 16),
+      b: mk(l.length * 64),
+      hi: mk(l.length * 4),
+      lo: mk(l.length * 4),
+      nh: 0,
+      nl: 0,
+    };
+  });
+  const FB = ZOO.map((F) =>
+    [buildFish(F, true), buildFish(F, false)].map((v) => ({
+      b: buf(dev, v, VB),
+      n: v.length / 10,
+    })),
+  );
+  return { indiv, groups, FB, sq, show };
+}

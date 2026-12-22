@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Richelieu Rock dive</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#04222f;color:#e6f3f2;font:14px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px #00141dcc}
+#title{left:20px;top:16px;max-width:330px}
+h1{font-size:20px;line-height:1.2;margin:0 0 2px;font-weight:600}
+#title p{margin:0;color:#b9d6d6}
+#computer{left:20px;bottom:20px;display:flex;gap:22px;align-items:flex-end;font-variant-numeric:tabular-nums}
+#computer div span{display:block;color:#a9cccd;font-size:12px}
+#computer div b{font-weight:600;font-size:20px}
+#computer div:first-child b{font-size:42px;line-height:1}
+#panel{right:20px;bottom:20px;width:270px;pointer-events:auto;background:#062b3ad9;border-radius:8px;padding:14px;text-shadow:none}
+#panel label{display:flex;justify-content:space-between;margin-top:10px}
+#panel label:first-child{margin-top:0}
+input[type=range]{width:100%;accent-color:#f2b441;margin:4px 0 0}
+#bars{display:flex;height:42px;gap:3px;align-items:flex-end;margin-top:6px}
+#bars button{flex:1;height:100%;background:none;border:0;padding:0;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;color:#a9cccd;font:10px/1.3 inherit}
+#bars i{display:block;background:#5b97a0;min-height:1px}
+#bars button[aria-pressed=true] i{background:#f2b441}
+#bars button[aria-pressed=true]{color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid #f2b441;outline-offset:2px}
+#note{font-size:12px;color:#b9d6d6;margin:6px 0 0;min-height:34px}
+#sw{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin-top:12px}#sw button{font:inherit;color:#fff;background:#12495a;border:0;border-radius:6px;padding:5px 10px;cursor:pointer}#sw button:hover{background:#1a5d72}
+#dot{left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#ffffffb0}
+#label{left:50%;top:50%;transform:translate(-50%,92px);text-align:center;white-space:nowrap;background:#062b3ad9;border-radius:6px;padding:8px 12px;opacity:0;transition:opacity .15s}
+#label b{display:block;font-size:16px;font-weight:600}
+#label em{color:#cfe5e4}#label small{display:block;color:#f6c96f;font-size:12px}
+#log{right:20px;top:16px;text-align:right;font-size:13px;color:#cfe5e4;max-height:45vh;overflow:hidden}
+#log b{color:#fff}
+#msg{inset:0;display:grid;place-items:center;text-align:center;background:#04222f;padding:24px;font-size:16px;transition:opacity .6s}
+#keys{color:#b9d6d6;margin-top:8px!important;font-size:12px}
+.off{display:none!important}
+@media(max-width:700px){#log{display:none}#panel{width:auto;left:12px;right:12px;bottom:12px}#computer{bottom:225px;left:14px;gap:14px}#keys{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D underwater view of Richelieu Rock"></canvas>
+<div id="ui">
+<div class="hud" id="title"><h1>Richelieu Rock, Thailand</h1><p>Reconstruction from written descriptions. Not for dive planning.</p>
+<p id="keys">Click to dive (full screen) · W kick · S back-kick to stop · A / D pivot · Space add air, rise · Ctrl vent, sink · Mouse look · T torch · V view · hold R look around diver · M sound · H hide · Esc leaves</p></div>
+<div class="hud" id="computer"><div><span>Depth</span><b id="dep">–</b></div><div><span>Time</span><b id="tim">0:00</b></div><div><span>Water</span><b id="tmp">–</b></div><div><span>Heading</span><b id="hdg">–</b></div></div>
+<div class="hud" id="panel">
+<label><span>Wildlife sightings by month</span></label><div id="bars"></div><p id="note"></p>
+<label for="vis"><span>Visibility</span><output id="viso">22 m</output></label><input id="vis" type="range" min="6" max="40" value="22">
+<div id="sw"><span>View</span><button type="button" id="bv"></button></div>
+</div>
+<div class="hud" id="log"></div>
+<div class="hud" id="dot"></div><div class="hud" id="label"></div>
+</div>
+<div class="hud" id="msg">Building the reef…</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
