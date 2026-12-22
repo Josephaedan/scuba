@@ -42,7 +42,7 @@ const REEF = /*wgsl*/ `
  }
  let rip=cos(i.p.z*9.+4.*vn(i.p*.8)+i.p.x*2.)*.10;
  var n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035)+vec3f(.2,0.,1.)*rip*sandy*exp(-d*.12));
- let gloss=.05*(1.-sandy);
+ let rocky=1.-sandy;let gloss=.05*rocky;
 `;
 
 /** A test surface: all of the ground drawn as ship plating, with a rail's worth of edge every 2.4 m. */
@@ -52,7 +52,7 @@ const PLATING = /*wgsl*/ `
  let edge=smoothstep(.90,.99,abs(cos(hull.y*1.3)));
  let s=shipSurface(i.p,N,hull,edge);
  let n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035));
- let gloss=.03;
+ let rocky=1.;let gloss=.03;
 `;
 
 export const terrainShader = (choice: SurfaceChoice, plating = false) =>
@@ -67,6 +67,6 @@ ${plating ? PLATING : REEF}
  // Close to, the crevices are dark. Far off, where the mipmaps have averaged them away, they would only dull the
  // whole reef, so they fade out and broad pale and dark patches take their place.
  let far=smoothstep(5.,16.,d);let cav=mix(s.ao,1.,.7*far);
- let alb=s.c*mix(.62,1.,cav)*mix(1.,.55+1.25*smoothstep(.25,.75,vn(i.p*.75+40.)),far);
+ let alb=s.c*mix(.62,1.,cav)*mix(1.,.55+1.25*smoothstep(.25,.75,vn(i.p*.75+40.)),far*rocky);
  return vec4f(fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss),i.p),1.);}
 `;
