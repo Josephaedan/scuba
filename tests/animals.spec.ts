@@ -115,6 +115,16 @@ async function open(page: Page, species: Item[], query = "") {
         skins.push([s[0], s[1], s[2], d.mipLevelCount ?? 1]);
       return create.call(this, d);
     };
+    // what each buffer was first filled with: a school's fish start where its buffer says
+    const write = GPUQueue.prototype.writeBuffer;
+    const first = new Map<GPUBuffer, Float32Array>();
+    Object.assign(window, { __first: first });
+    GPUQueue.prototype.writeBuffer = function (...args) {
+      const [buffer, , data] = args;
+      if (data instanceof Float32Array && !first.has(buffer))
+        first.set(buffer, data.slice());
+      return write.apply(this, args as Parameters<typeof write>);
+    };
   }, bundleOf(species));
   await openDive(page, `${base}?${query}`);
 }
@@ -130,6 +140,20 @@ const placed = (page: Page) =>
     })),
   );
 
+/** Where each school's fish started, by species. */
+const flocks = (page: Page) =>
+  page.evaluate(() => {
+    const { __first } = window as unknown as {
+      __first: Map<GPUBuffer, Float32Array>;
+    };
+    return Object.fromEntries(
+      window.__t.sch.map((s) => [
+        s.n,
+        Array.from(__first.get(s.bufs[0])!).filter((_, i) => i % 16 < 3),
+      ]),
+    );
+  });
+
 test("the whole list loads with no error, and leaves the first species where they were", async ({
   page,
   context,
@@ -143,6 +167,11 @@ test("the whole list loads with no error, and leaves the first species where the
   const few = await placed(other);
   expect(all.filter((f) => !f.own)).toEqual(few);
   expect(all.length).toBeGreaterThan(few.length + 100);
+  const schools = await flocks(page);
+  const firstSchools = await flocks(other);
+  expect(Object.keys(firstSchools).length).toBeGreaterThan(3);
+  for (const [name, at] of Object.entries(firstSchools))
+    expect(schools[name], name).toEqual(at);
   await expect(page.locator("#msg")).toHaveClass(/off/);
   expect(g.problems).toEqual([]);
 
@@ -155,6 +184,19 @@ test("the whole list loads with no error, and leaves the first species where the
   );
   const name = entryJson(gone.id).name;
   expect(await placed(without)).toEqual(all.filter((f) => f.name !== name));
+
+  // Nor does leaving out a later school.
+  const fewer = await context.newPage();
+  const school = entryJson("siganus-javus").name;
+  await open(
+    fewer,
+    site.species.filter((s) => s.id !== "siganus-javus"),
+  );
+  const rest = Object.fromEntries(
+    Object.entries(schools).filter(([n]) => n !== school),
+  );
+  expect(Object.keys(rest).length).toBeLessThan(Object.keys(schools).length);
+  expect(await flocks(fewer)).toEqual(rest);
 });
 
 test("later species are painted into smaller textures, within the memory budget", async ({

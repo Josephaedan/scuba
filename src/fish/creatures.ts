@@ -298,7 +298,7 @@ export class Octopus extends Creature<"octopus"> {
     mesh((put) => {
       const arm = (k: number): Point => {
         const a = ((k + 0.5) / 8) * 6.28318,
-          curl = (k % 2 ? 1 : -1) * (0.7 + 1.1 * noise(k)),
+          curl = (k % 3 ? 1 : -1) * (0.3 + 0.55 * noise(k)),
           len = 0.4 + 0.11 * noise(k + 9);
         return (t) => {
           const g = a + curl * t * t * t,
@@ -316,7 +316,7 @@ export class Octopus extends Creature<"octopus"> {
         limb(
           put,
           arm(k),
-          (t) => 0.047 * (1 - t) ** 0.75 + 0.006 * (1 - t ** 6),
+          (t) => 0.052 * (1 - t) ** 0.7 + 0.008 * (1 - t ** 6),
           hi ? 36 : 10,
           hi ? 10 : 5,
           [0.35, 1],
