@@ -2,7 +2,7 @@
 import { hex } from "../maths/colour";
 import { R } from "../maths/random";
 import { rr } from "../maths/util";
-import { add, len, norm, sub } from "../maths/vec";
+import { add, norm } from "../maths/vec";
 import { vn } from "../maths/noise";
 import type { Terrain } from "../terrain/mesh";
 import type { Site } from "../config/parse";
@@ -59,15 +59,24 @@ export function placeGrowth(T: Terrain, mix: Site["growth"] = {}): Placement {
     fans = ["#c2452d", "#d9743a", "#b8324a", "#e0a050"].map(hex),
     hc = ["#6a5530", "#4d5a30", "#735c40", "#5a3a2a"].map(hex);
   const inst: Growth[] = [],
-    hash = new Map<string, Growth[]>(),
-    key = (p: number[]) =>
-      `${Math.floor(p[0])},${Math.floor(p[1])},${Math.floor(p[2])}`;
+    hash = new Map<number, Growth[]>();
+  // One number for each cubic metre. A wreck site makes millions of these lookups, too many to build text for.
+  const key = (x: number, y: number, z: number) =>
+    Math.floor(x) + 2048 + 4096 * (Math.floor(y) + 2048 + 4096 * Math.floor(z));
   const clear = (p: number[], r: number): boolean => {
     for (let x = -1; x < 2; x++)
       for (let y = -1; y < 2; y++)
-        for (let z = -1; z < 2; z++)
-          for (const o of hash.get(key([p[0] + x, p[1] + y, p[2] + z])) || [])
-            if (len(sub(o.p, p)) < (r + o.r) * 0.62) return false;
+        for (let z = -1; z < 2; z++) {
+          const near = hash.get(key(p[0] + x, p[1] + y, p[2] + z));
+          if (!near) continue;
+          for (const o of near) {
+            const dx = o.p[0] - p[0],
+              dy = o.p[1] - p[1],
+              dz = o.p[2] - p[2];
+            if (Math.sqrt(dx * dx + dy * dy + dz * dz) < (r + o.r) * 0.62)
+              return false;
+          }
+        }
     return true;
   };
   const tones = ["#b08838", "#8c8434", "#d0b068", "#868252"].map(hex);
@@ -120,7 +129,7 @@ export function placeGrowth(T: Terrain, mix: Site["growth"] = {}): Placement {
         f: flex,
       };
       inst.push(o);
-      const q = key(v.p);
+      const q = key(v.p[0], v.p[1], v.p[2]);
       hash.has(q) || hash.set(q, []);
       hash.get(q)!.push(o);
       c++;

@@ -293,14 +293,18 @@ export function createWreck(
   function cut(d: number, a: number, s: number, h: number): number {
     for (const hole of holes) {
       const [along, across, tall] = hole.size;
-      const q = box(
-        a - hole.at.aft,
-        s - hole.at.starboard,
-        h - hole.at.above,
-        along / 2,
-        across / 2,
-        tall / 2,
-      );
+      const da = a - hole.at.aft,
+        ds = s - hole.at.starboard,
+        dh = h - hole.at.above;
+      // Most holes are too far off to matter, which is quicker to see than to measure.
+      const out = 0.4 - d;
+      if (
+        Math.abs(da) - along / 2 >= out ||
+        Math.abs(ds) - across / 2 >= out ||
+        Math.abs(dh) - tall / 2 >= out
+      )
+        continue;
+      const q = box(da, ds, dh, along / 2, across / 2, tall / 2);
       if (-q > d - 0.4)
         d = Math.max(d, -(q + 0.55 * vn(a * 0.9, s * 0.9, h * 0.9)));
     }
@@ -837,16 +841,63 @@ export function createWreck(
     CRUST + 0.5,
   );
 
+  /* The hull's lengths come first and are always tried: they err short, so a box round one says nothing about
+     how small its answer may be. */
+  const hulls = solids.slice(0, sections.length),
+    others = solids.slice(sections.length);
+  /* A field sample is taken millions of times, so the other solids are sorted by where they are on the floor: in each
+     square, those within REACH of it, and the rest, which only matter when nothing closer is found. */
+  const SQUARE = 2,
+    REACH = 3;
+  const wide = Math.ceil((all.hi[0] - all.lo[0] + 4) / SQUARE) + 1;
+  const squares: ({ near: Solid[]; rest: Solid[] } | undefined)[] = [];
+  function square(x: number, z: number) {
+    const i = Math.floor((x - all.lo[0] + 2) / SQUARE),
+      k = Math.floor((z - all.lo[2] + 2) / SQUARE);
+    let found = squares[i + k * wide];
+    if (!found) {
+      const x0 = all.lo[0] - 2 + i * SQUARE,
+        z0 = all.lo[2] - 2 + k * SQUARE;
+      found = { near: [], rest: [] };
+      for (const s of others)
+        (s.lo[0] - REACH < x0 + SQUARE &&
+        s.hi[0] + REACH > x0 &&
+        s.lo[2] - REACH < z0 + SQUARE &&
+        s.hi[2] + REACH > z0
+          ? found.near
+          : found.rest
+        ).push(s);
+      squares[i + k * wide] = found;
+    }
+    return found;
+  }
+  /** The nearer of d and the distance to any of the solids listed. */
+  function nearer(
+    list: Solid[],
+    d: number,
+    x: number,
+    y: number,
+    z: number,
+  ): number {
+    for (const { lo, hi, sdf } of list) {
+      // Nothing in a box that is no closer than d can bring d down.
+      const bx = Math.max(lo[0] - x, 0, x - hi[0]),
+        by = Math.max(lo[1] - y, 0, y - hi[1]),
+        bz = Math.max(lo[2] - z, 0, z - hi[2]);
+      if (d <= 0 || bx * bx + by * by + bz * bz >= d * d) continue;
+      const q = sdf(x, y, z);
+      if (q < d) d = q;
+    }
+    return d;
+  }
+
   /** Distance to the meshed ship: its hull and solid parts. Never much too large. */
   function distance(x: number, y: number, z: number): number {
     const far = toBox(all.lo, all.hi, x, y, z);
     if (far > 2) return far;
-    let d = 1e3;
-    for (const s of solids) {
-      if (toBox(s.lo, s.hi, x, y, z) >= d) continue;
-      const q = s.sdf(x, y, z);
-      if (q < d) d = q;
-    }
+    const { near, rest } = square(x, z);
+    let d = nearer(near, nearer(hulls, 1e3, x, y, z), x, y, z);
+    if (d > REACH) d = nearer(rest, d, x, y, z);
     if (d < 1.2)
       d =
         (d -
