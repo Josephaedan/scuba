@@ -6,6 +6,7 @@ import type { Pipelines } from "../render/pipelines";
 import type { Targets } from "../render/targets";
 import type { Bucket, Growth, SurfacePoint } from "../growth/place";
 import type { Terrain } from "../terrain/mesh";
+import type { Site } from "../config/parse";
 import type { Buddy } from "../diver/buddies";
 import type { Identifier } from "../wildlife/identify";
 import type { SwimState } from "../swim/swim";
@@ -43,6 +44,7 @@ export interface Binds {
 }
 
 export interface Scene {
+  site: Site;
   dev: GPUDevice;
   ctx: GPUCanvasContext;
   cam: Camera;

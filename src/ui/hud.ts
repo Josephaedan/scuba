@@ -1,5 +1,20 @@
 // Display: the readouts, the wildlife panel, the view and visibility controls, the species label and the species log.
-import { MONTHS, SEEN, TEMP } from "../site/data";
+import type { Site } from "../config/parse";
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 export const $ = (id: string): HTMLElement =>
   document.getElementById(id) as HTMLElement;
@@ -28,27 +43,40 @@ export function hideMessage(): void {
   setTimeout(() => $("msg").classList.add("off"), 650);
 }
 
+/** Names the site in the tab, the heading and the canvas's description. */
+export function showSite(site: Site): void {
+  const country = site.location?.country;
+  const heading = country ? `${site.name}, ${country}` : site.name;
+  document.title = `${site.name} dive`;
+  (document.querySelector("#title h1") as HTMLElement).textContent = heading;
+  $("c").setAttribute("aria-label", `3D underwater view of ${site.name}`);
+}
+
 /**
  * Builds the sightings bars and wires the panel: month, view and visibility.
  * Returns the setters the controls need.
  */
-export function bindPanel(s: Settings, q: URLSearchParams) {
-  $("bars").innerHTML = SEEN.map(
-    (n, i) =>
-      `<button type="button" data-m="${i}" aria-label="${MONTHS[i]}, ${n} sightings"><i style="height:${(n / 282) * 26}px"></i>${MONTHS[i][0]}</button>`,
-  ).join("");
+export function bindPanel(s: Settings, q: URLSearchParams, site: Site) {
+  const { temperature, records, season } = site.conditions ?? {};
+  const most = Math.max(1, ...(records?.counts ?? []));
+  $("bars").innerHTML = MONTHS.map((month, i) => {
+    const n = records?.counts[i];
+    const about = n === undefined ? "no sighting records" : `${n} sightings`;
+    return `<button type="button" data-m="${i}" aria-label="${month}, ${about}"><i style="height:${((n ?? 0) / most) * 26}px"></i>${month[0]}</button>`;
+  }).join("");
   const setM = (m: number): void => {
     s.month = m;
     for (const b of Array.from($("bars").children) as HTMLElement[])
       b.setAttribute("aria-pressed", String(b.dataset.m == String(m)));
-    $("tmp").textContent = TEMP[m].toFixed(1) + "°C";
-    $("note").textContent =
-      `${MONTHS[m]}: ${SEEN[m]} iNaturalist records. ` +
-      (m > 4 && m < 9
-        ? "Monsoon season, when the park normally closes."
-        : m === 4 || m === 9
-          ? "Season change; check park dates."
-          : "Normal dive season.");
+    $("tmp").textContent = temperature
+      ? temperature.celsius[m].toFixed(1) + "°C"
+      : "–";
+    const sightings = records
+      ? `${records.counts[m]} iNaturalist records.`
+      : "no sighting records.";
+    $("note").textContent = [`${MONTHS[m]}: ${sightings}`, season?.notes[m]]
+      .filter(Boolean)
+      .join(" ");
   };
   const setView = (v: boolean): void => {
     s.third = v;
@@ -89,20 +117,38 @@ export function readouts(depth: number, start: number, yaw: number): void {
     ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(b / 45) % 8];
 }
 
-/** The label under the centre dot: the species in the crosshair, or nothing. */
+/** An element holding plain text. Names come from site files, so they are never parsed as HTML. */
+function element(tag: string, text: string): HTMLElement {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  return e;
+}
+
 /** A species name, scientific name and iNaturalist count, as shown on the label. */
 export type Label = [name: string, sci: string, seen: number];
 
+/** The label under the centre dot: the species in the crosshair, or nothing. */
 export function setLabel(inf: Label | null | undefined): void {
   $("label").style.opacity = inf ? "1" : "0";
   if (inf)
-    $("label").innerHTML =
-      `<b>${inf[0]}</b><em>${inf[1]}</em><small>${inf[2] ? inf[2] + " iNaturalist records here" : "Not in the records for this site"}</small>`;
+    $("label").replaceChildren(
+      element("b", inf[0]),
+      element("em", inf[1]),
+      element(
+        "small",
+        inf[2]
+          ? `${inf[2]} iNaturalist records here`
+          : "Not in the records for this site",
+      ),
+    );
 }
 
 /** The species found so far, newest first. */
 export function setLog(seen: Map<string, number>, total: number): void {
-  $("log").innerHTML =
-    `<b>${seen.size} of ${total} species found</b><br>` +
-    [...seen.keys()].reverse().join("<br>");
+  $("log").replaceChildren(
+    element("b", `${seen.size} of ${total} species found`),
+    ...[...seen.keys()]
+      .reverse()
+      .flatMap((name) => [document.createElement("br"), name]),
+  );
 }

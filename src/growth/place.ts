@@ -3,7 +3,6 @@ import { hex } from "../maths/colour";
 import { R } from "../maths/random";
 import { rr } from "../maths/util";
 import { add, len, norm, sub } from "../maths/vec";
-import { floorY } from "../terrain/field";
 import { vn } from "../maths/noise";
 import type { Terrain } from "../terrain/mesh";
 import { VB } from "../render/gpu";
@@ -36,6 +35,7 @@ export interface Placement {
 
 /** A surface point at random on the reef. */
 export function placeGrowth(T: Terrain): Placement {
+  const { floorY } = T.field;
   const purple = [
       "#9c4aa0",
       "#8a4a9c",

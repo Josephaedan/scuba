@@ -4,7 +4,6 @@ import { buildFish } from "../fish/mesh";
 import { add, norm } from "../maths/vec";
 import { R } from "../maths/random";
 import { rr } from "../maths/util";
-import { floorY } from "../terrain/field";
 import { buf, ST, VB } from "../render/gpu";
 import type { Growth, SurfacePoint } from "../growth/place";
 import type { Fish } from "../fish/base";
@@ -74,6 +73,7 @@ export function populate(
   dev: GPUDevice,
   vtx: () => SurfacePoint,
   inst: Growth[],
+  floorY: (x: number, z: number) => number,
   fishParam: string,
 ): Population {
   const anem = inst.filter((o) => o.k === 2),
@@ -82,7 +82,8 @@ export function populate(
     if (Fi.life.school === undefined) {
       const life = Fi.life;
       const { n: q, size: z, v, b } = life;
-      for (let i = 0; i < q; i++) {
+      // A site with no anemones has no anemonefish.
+      for (let i = 0; i < q && (b !== "anem" || anem.length); i++) {
         let a: number[],
           h: number[],
           d = norm([rr(-1, 1), 0, rr(-1, 1)]),

@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema/site.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "minimal",
+  "name": "Minimal reef",
+  "terrain": {
+    "sand": { "depth": 18 },
+    "pieces": [
+      {
+        "type": "pinnacle",
+        "position": { "x": 0, "z": 0 },
+        "crest": { "depth": 7 },
+        "radius": { "top": 4, "base": 12 }
+      }
+    ]
+  }
+}

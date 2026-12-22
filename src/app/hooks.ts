@@ -7,6 +7,7 @@ import type { DiverRig } from "../diver/pose";
 import type { Buddy } from "../diver/buddies";
 import type { Fish } from "../fish/base";
 import type { School } from "../fish/types";
+import type { Site } from "../config/parse";
 
 /** What window.__dive() returns: depth below the surface (m), position, species seen so far, frame rate, clock and torch. */
 export interface DiveReadout {
@@ -25,6 +26,8 @@ declare global {
     __ready?: number;
     /** Zoom factor set by the page, default 1. */
     __zoom?: number;
+    /** The loaded site, with its generated defaults. */
+    __site: Site;
     __cam: Camera;
     __s: SwimState;
     __ob: number[];
