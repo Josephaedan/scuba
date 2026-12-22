@@ -3,12 +3,11 @@ import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
-import { CELL, O, SUN } from "../terrain/field";
+import { SUN } from "../terrain/field";
 import { wrap } from "../swim/swim";
-import { hideMessage, readouts } from "../ui/hud";
 import type { Scene } from "./scene";
 
-/** Returns the per-frame function. The first call sets the clock's `last`, so the loop is driven by requestAnimationFrame. */
+/** Returns the per-frame function: one call steps the dive and draws it. The caller drives it with requestAnimationFrame. */
 export function createFrame(sc: Scene): (now: number) => void {
   const {
     dev,
@@ -33,9 +32,9 @@ export function createFrame(sc: Scene): (now: number) => void {
   } = sc;
   const { gu, gd, T, tv, ti, identify, calm } = sc;
   const { groups, FB } = sc.pop;
-  const { smp, grad, sand } = T.field;
+  const { distance: smp, gradient: grad, sand } = T.field;
   const reach = sc.site.boundary.radius;
-  const { inst, vis, VI } = growth;
+  const { inst, vis, VI, corals } = growth;
   const schools = sc.schools;
   const { pT, pC, pF, pS, pN, pP, pB, pK, pD, pA } = pipes;
   const targets = sc.targets;
@@ -207,17 +206,23 @@ export function createFrame(sc: Scene): (now: number) => void {
 
     for (const v of vis) v.n = 0;
     const far = settings.visR * 1.25 + 2;
+    corals.begin();
     for (const o of inst) {
-      const q = sub(o.p, e),
+      const coral = o.k < 2,
+        q = sub(o.p, e),
         L = len(q);
       if (
         L > far ||
-        L < 0.45 + o.s * 0.45 ||
+        L < (coral ? 0.2 + o.s * 0.15 : 0.45 + o.s * 0.45) || // corals are meant to be seen at arm's length
         (L > 3 && dot(q, F) / L < (asp > 2 ? 0.3 : 0.42))
       )
         continue;
       if (o.k === 5 && L > 17) continue;
-      const v = VI[o.k * 2 + (o.k === 0 && L > 9 ? 1 : 0)];
+      if (coral) {
+        corals.add(o, L);
+        continue;
+      }
+      const v = VI[o.k * 2];
       v.d.set(
         (o.row ||= new Float32Array([
           ...o.p,
@@ -233,6 +238,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     }
     for (const v of vis)
       if (v.n) dev.queue.writeBuffer(v.b, 0, v.d, 0, v.n * 14);
+    corals.end(e, F, t);
     swimFish(sc, dt, t);
 
     const en = dev.createCommandEncoder(),
@@ -252,8 +258,7 @@ export function createFrame(sc: Scene): (now: number) => void {
           ...s.b,
           ...cam.p,
           t,
-          ...O,
-          CELL * 2,
+          ...T.field.texelFrame,
         ]),
       );
       cpz.setBindGroup(0, s.cg[sc.flip]);
@@ -285,11 +290,6 @@ export function createFrame(sc: Scene): (now: number) => void {
         depthClearValue: 1,
       },
     });
-    p.setPipeline(pT);
-    p.setBindGroup(0, bind.bT);
-    p.setVertexBuffer(0, tv);
-    p.setIndexBuffer(ti, "uint32");
-    p.drawIndexed(T.I.length);
     p.setPipeline(pC);
     p.setBindGroup(0, bind.bC);
     for (const v of vis)
@@ -298,6 +298,7 @@ export function createFrame(sc: Scene): (now: number) => void {
         p.setVertexBuffer(1, v.b);
         p.draw(v.m.n, v.n);
       }
+    corals.draw(p);
     if (settings.third) {
       p.setPipeline(pD);
       p.setBindGroup(0, bind.bD);
@@ -337,6 +338,13 @@ export function createFrame(sc: Scene): (now: number) => void {
         p.setVertexBuffer(0, FB[s.fish.id][k].b);
         p.drawIndirect(s.ar, k * 16);
       }
+    // The rock is drawn after everything that stands in front of it: its pixels are by far the dearest to shade,
+    // and those already covered fail the depth test first.
+    p.setPipeline(pT);
+    p.setBindGroup(0, bind.bT);
+    p.setVertexBuffer(0, tv);
+    p.setIndexBuffer(ti, "uint32");
+    p.drawIndexed(T.I.length);
     p.setPipeline(pS);
     p.setBindGroup(0, bind.bS);
     p.draw(3);
@@ -362,13 +370,12 @@ export function createFrame(sc: Scene): (now: number) => void {
     if ((labT += dt) > 0.12) {
       identify.update(F, labT, view.eye);
       labT = 0;
-      readouts(-cam.p[1], clk.start, cam.yaw);
+      sc.hud?.readouts(-cam.p[1], clk.start, cam.yaw);
     }
     if (clk.fr === 2) {
-      hideMessage();
+      sc.stage.hideMessage();
       window.__ready = 1;
     }
-    requestAnimationFrame(frame);
   }
   return frame;
 }

@@ -52,7 +52,7 @@ export function updateBuddies(
   },
 ): void {
   const { cam, me, dt, t } = env;
-  const { smp, grad, sand } = field;
+  const { distance: smp, gradient: grad, sand } = field;
   const sy_ = Math.sin(env.diverYaw),
     cy_ = Math.cos(env.diverYaw);
   buddies.forEach((q, i) => {

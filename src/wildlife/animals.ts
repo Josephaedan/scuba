@@ -20,7 +20,7 @@ function rest(f: Individual, dt: number, t: number): void {
 
 /** Walks to a spot nearby, waits, walks again; jets away from a diver who comes too close. */
 function crawl(f: Individual, sc: Scene, dt: number): void {
-  const { smp, grad, sand } = sc.T.field;
+  const { distance: smp, gradient: grad, sand } = sc.T.field;
   f.ph += dt * 2;
   const up = f.up!,
     lift = f.F.sit * f.z,
@@ -65,7 +65,7 @@ function crawl(f: Individual, sc: Scene, dt: number): void {
 
 /** Hangs near its place, drifting a little, and turns to watch a diver who comes close. */
 function drift(f: Individual, sc: Scene, dt: number, t: number): void {
-  const { smp, grad } = sc.T.field;
+  const { distance: smp, gradient: grad } = sc.T.field;
   f.ph += dt * 3;
   const fromDiver = sub(f.p, sc.cam.p),
     near = len(fromDiver);

@@ -143,6 +143,8 @@ export abstract class Fish<F extends FamilyName = FamilyName> {
   sit = 0;
   /** Short spines standing on the hide: how many, and how long. */
   spikes?: [count: number, length: number];
+  /** How far the lower jaw hangs open, in fractions of the length. */
+  gape = 0;
   /** A shape that is not a body with fins builds its own mesh. */
   declare build?: (hi: boolean) => Float32Array;
   declare life: Life;

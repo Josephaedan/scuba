@@ -63,8 +63,39 @@ export const TIERS = [
 const PER_SHADER = 8;
 
 /**
- * Creates the skin and fin textures of one size, one layer per species, and paints them once.
- * zoo holds the species of that size, in layer order. spb and olb are their parameter and outline buffers.
+ * Starts compiling the painters for the species of one size. It runs off the main thread, so it can start as
+ * soon as the terrain's query is known and go on while the reef is built.
+ */
+export function compileSkins(dev: GPUDevice, zoo: Fish[], query: string) {
+  const mm = mod(dev, MIPS, "mips"),
+    cp = (m: GPUShaderModule, e: string) =>
+      dev.createComputePipelineAsync({
+        layout: "auto",
+        compute: { module: m, entryPoint: e },
+      }),
+    // A few species to a shader: the compiler's time grows much faster than the shader does.
+    chunks = Array.from(
+      { length: Math.ceil(zoo.length / PER_SHADER) },
+      (_, i) => zoo.slice(i * PER_SHADER, (i + 1) * PER_SHADER),
+    );
+  const ready = Promise.all([
+    cp(mm, "main"),
+    ...chunks.map((chunk) => {
+      const m = mod(dev, PAINT(chunk) + query, "skins");
+      return Promise.all([cp(m, "body"), cp(m, "fins")]);
+    }),
+  ] as const);
+  // A dive closed before it paints never asks for the pipelines, and then a failure is nobody's business.
+  ready.catch(() => {});
+  return { chunks, ready };
+}
+
+/**
+ * Creates the skin and fin textures of one size, one layer per species. zoo holds the species of that size, in
+ * layer order. spb and olb are their parameter and outline buffers.
+ *
+ * `paint` waits for the compiler, then paints every layer once. It does nothing if `stopped` says the dive is
+ * over by then. It draws nothing from any random stream.
  */
 export function paintSkins(
   dev: GPUDevice,
@@ -72,6 +103,7 @@ export function paintSkins(
   spb: GPUBuffer,
   olb: GPUBuffer,
   tier: number,
+  { chunks, ready }: ReturnType<typeof compileSkins>,
 ) {
   const { w: TW, h: TH, levels: LV, fw, fh, flevels } = TIERS[tier],
     tx = (w: number, h: number, n: number) =>
@@ -90,18 +122,15 @@ export function paintSkins(
       mipmapFilter: "linear",
       maxAnisotropy: 8,
     });
-  const mm = mod(dev, MIPS, "mips"),
-    cp = (m: GPUShaderModule, e: string) =>
-      dev.createComputePipelineAsync({
-        layout: "auto",
-        compute: { module: m, entryPoint: e },
-      }),
-    // A few species to a shader: the compiler's time grows much faster than the shader does.
-    chunks = Array.from(
-      { length: Math.ceil(zoo.length / PER_SHADER) },
-      (_, i) => zoo.slice(i * PER_SHADER, (i + 1) * PER_SHADER),
-    ),
-    vw = (t: GPUTexture, l: number, n: number) =>
+  // Each species' two sizes, uploaded while the reef is built, in the prototype's order.
+  const sizes = new Map(
+    zoo.map((F) => {
+      const u = (w: number, h: number) =>
+        buf(dev, new Uint32Array([F.layer, w, h, 0]), GPUBufferUsage.UNIFORM);
+      return [F, { body: u(TW, TH), fins: u(fw, fh) }];
+    }),
+  );
+  const vw = (t: GPUTexture, l: number, n: number) =>
       t.createView({
         dimension: "2d",
         baseArrayLayer: l,
@@ -114,35 +143,23 @@ export function paintSkins(
         layout: p.getBindGroupLayout(0),
         entries: e.map(([binding, resource]) => ({ binding, resource })),
       });
-  // Compiled off the main thread, so the shaders compile side by side. The caller paints when all have.
-  const ready = Promise.all([
-    cp(mm, "main"),
-    ...chunks.map((chunk) => {
-      const m = mod(dev, PAINT(chunk), "skins");
-      return Promise.all([cp(m, "body"), cp(m, "fins")]);
-    }),
-  ] as const);
-  const paint = ([pm, ...painters]: Awaited<typeof ready>) => {
+  const paint = async (stopped: () => boolean) => {
+    const [pm, ...painters] = await ready;
+    if (stopped()) return;
     // one submission to a shader, so that no command runs long enough to be stopped
     for (const [i, chunk] of chunks.entries()) {
       const [pb, pf] = painters[i] as [GPUComputePipeline, GPUComputePipeline],
         en = dev.createCommandEncoder(),
         c = en.beginComputePass();
       for (const F of chunk) {
-        const u = (w: number, h: number) => ({
-          buffer: buf(
-            dev,
-            new Uint32Array([F.layer, w, h, 0]),
-            GPUBufferUsage.UNIFORM,
-          ),
-        });
+        const size = sizes.get(F)!;
         c.setPipeline(pb);
         c.setBindGroup(
           0,
           bgp(pb, [
             [1, { buffer: spb }],
             [2, { buffer: olb }],
-            [3, u(TW, TH)],
+            [3, { buffer: size.body }],
             [4, vw(tC, F.layer, 0)],
             [5, vw(tD, F.layer, 0)],
           ]),
@@ -153,7 +170,7 @@ export function paintSkins(
           0,
           bgp(pf, [
             [1, { buffer: spb }],
-            [3, u(fw, fh)],
+            [3, { buffer: size.fins }],
             [4, vw(tF, F.layer, 0)],
           ]),
         );
@@ -182,5 +199,5 @@ export function paintSkins(
       dev.queue.submit([en.finish()]);
     }
   };
-  return { tC, tD, tF, fsm, ready: ready.then((p) => () => paint(p)) };
+  return { tC, tD, tF, fsm, paint };
 }

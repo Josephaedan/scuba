@@ -1,11 +1,13 @@
 // The shared state of a running dive. Each module gets the parts it needs from here, rather than sharing globals.
 import type { Camera, Keys } from "../input/controls";
-import type { Settings } from "../ui/hud";
+import type { Display, Settings } from "../ui/hud";
+import type { Stage } from "../ui/stage";
 import type { Population } from "../wildlife/population";
 import type { Pipelines } from "../render/pipelines";
 import type { Targets } from "../render/targets";
 import type { Bucket, Growth, SurfacePoint } from "../growth/place";
 import type { Terrain } from "../terrain/mesh";
+import type { Corals } from "../growth/render";
 import type { Site } from "../config/parse";
 import type { Buddy } from "../diver/buddies";
 import type { Identifier } from "../wildlife/identify";
@@ -45,6 +47,9 @@ export interface Binds {
 
 export interface Scene {
   site: Site;
+  stage: Stage;
+  /** The built-in display, or null when the host turned it off. */
+  hud: Display | null;
   dev: GPUDevice;
   ctx: GPUCanvasContext;
   cam: Camera;
@@ -63,6 +68,7 @@ export interface Scene {
     vtx: () => SurfacePoint;
     vis: Bucket[];
     VI: Bucket[];
+    corals: Corals;
   };
   T: Terrain;
   tv: GPUBuffer;

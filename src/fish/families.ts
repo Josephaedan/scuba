@@ -3,6 +3,7 @@
 // says which traits it accepts (src/species/schema.ts). To add a body type, extend its nearest relative.
 import { Fish, foil, med, pair, tailfin } from "./base";
 import type { Curve } from "./types";
+import type { Traits } from "../species/schema";
 import type { FamilyName } from "../species/schema";
 
 /* ---- open-water predators ---- */
@@ -378,6 +379,24 @@ export class Damselfish extends Fish<"damselfish"> {
     tailfin([0.26, 0.17, 0.1, 0.17, 0.26], [-0.55, 0.55]),
     ...(this as Fish).fins.slice(3),
   ];
+  apply(t: Traits<"damselfish">): void {
+    super.apply(t);
+    // damselfish with painted patterns (not the regal demoiselle) have rounded fins
+    if (t.pattern.name !== "marks") return;
+    this.fins = [
+      med(
+        0,
+        "top",
+        [0.26, 0.86],
+        [0.05, 0.08, 0.09, 0.095, 0.085, 0.04],
+        0.6,
+        22,
+      ),
+      med(1, "bot", [0.56, 0.86], [0.06, 0.095, 0.09, 0.04], 0.6, 12),
+      tailfin([0.15, 0.17, 0.155, 0.17, 0.15], [-0.6, 0.6]),
+      ...this.fins.slice(3),
+    ];
+  }
 }
 export class Clownfish extends Fish<"clownfish"> {
   readonly family = "clownfish";
@@ -764,6 +783,11 @@ export class Moray extends Fish<"moray"> {
   eye = { s: 0.04, y: 0.42, r: 0.0062, iris: "#f2f0e6", pupil: 0.3 };
   mouth = { len: 0.075, y: -0.1 };
   swim = { a0: 0.004, a1: 0.1, pow: 1.1, k: 11, flap: 0, rate: 0.5 };
+  apply(t: Traits<"moray">): void {
+    super.apply(t);
+    // the original white-eyed moray keeps the mouth it was drawn with
+    if (t.pattern.name === "marks") this.gape = 0.022;
+  }
   fins = [
     med(
       0,

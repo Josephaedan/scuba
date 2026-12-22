@@ -1,54 +1,93 @@
-// Start-up: builds the reef, the fish, the diver and the pipelines in the prototype's order, then starts the frame loop.
+// Start-up: builds the reef, the fish, the diver and the pipelines in the prototype's order.
 // The order of random draws is fixed. Changing it changes the whole reef.
 import { buildZoo } from "../fish/zoo";
-import type { DiveBundle } from "../species/bundle";
 import { fishOutline, fishParams } from "../fish/mesh";
 import type { Fish } from "../fish/base";
-import { paintSkins, TIERS } from "../fish/painter";
+import { compileSkins, paintSkins, TIERS } from "../fish/painter";
 import { createBuddies } from "../diver/buddies";
 import { diverMesh } from "../diver/mesh";
 import { makeDiver } from "../diver/pose";
 import { makeSwim } from "../swim/swim";
-import { N } from "../terrain/field";
-import { parseSite } from "../config/parse";
 import { buildTerrain } from "../terrain/mesh";
 import { growthKinds } from "../growth/shapes";
 import { growthBuckets, placeGrowth } from "../growth/place";
+import { createCorals } from "../growth/render";
 import { populate } from "../wildlife/population";
 import { createIdentifier } from "../wildlife/identify";
-import { setupSchools, uploadDistanceField } from "../wildlife/schools";
+import { setupSchools } from "../wildlife/schools";
 import { B, arr, bg } from "../render/bindings";
-import { buf, openGpu, ST, VB } from "../render/gpu";
+import { buf, ST, VB, type Gpu } from "../render/gpu";
 import {
   animalPipeline,
   boidsPipeline,
   cullPipeline,
   diverPipeline,
   scenePipelines,
+  softCoralPipeline,
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
-import { bindControls, type Camera } from "../input/controls";
-import { bindPanel, fail, notices, showSite, type Settings } from "../ui/hud";
-import { createFrame } from "./frame";
+import type { Camera } from "../input/controls";
+import { createDisplay, type Settings } from "../ui/hud";
+import type { Stage } from "../ui/stage";
+import type { Site } from "../config/parse";
+import { rewindToReefStart } from "../maths/noise";
 import type { Scene } from "./scene";
 
-/** Builds the dive and starts it. Returns once the first frame has been requested. */
-export async function run(bundle: DiveBundle): Promise<void> {
-  if (!navigator.gpu)
-    return fail(
-      "This dive needs WebGPU. Open it in a current version of Chrome or Edge.",
-    );
-  const q = new URLSearchParams(location.search);
-  const site = parseSite(bundle.site);
-  showSite(site);
-  const cv = document.getElementById("c") as HTMLCanvasElement;
-  const gpu = await openGpu(cv);
-  if (!gpu) return;
-  const { dev, ctx, fmt } = gpu;
-  await new Promise((r) => setTimeout(r, 40));
+export interface BuildOptions {
+  site: Site;
+  /** Species entries as data. Each is checked, and a bad one is reported in the notices. */
+  entries: unknown[];
+  gpu: Gpu;
+  stage: Stage;
+  settings: Settings;
+  /** "hidden" builds the display but hides it, "off" does not build it. */
+  display: "shown" | "hidden" | "off";
+  /** A starting camera in place of the site's start point. */
+  camera?: { x: number; y: number; z: number; yaw: number; pitch: number };
+  /** One species to show alone, or "all". */
+  fish: string;
+  /** One soft coral or sea fan to show alone. */
+  coral: string;
+  /** Where the simulation clock starts, in seconds. */
+  time: number;
+  /** Told when the diver picks a month (0 to 11) on the display. */
+  onMonth: (month: number) => void;
+}
 
-  const zoo = buildZoo(site, bundle.entries);
-  notices(zoo.problems);
+/** Something in the data the dive could not use as listed. The dive runs without it. */
+export interface Notice {
+  /** "invalid-species": an entry failed its check. "species": anything else about the species list. */
+  code: "invalid-species" | "species";
+  message: string;
+}
+
+/**
+ * Builds everything a dive draws. It does not await, so the draws from the shared random stream cannot
+ * be interleaved with another dive's, and every load of a site gives the same reef.
+ *
+ * Every buffer and texture must be made with `o.gpu.dev`: the session tracks what the device creates and
+ * destroys it on close.
+ */
+export function buildScene(o: BuildOptions): {
+  scene: Scene;
+  notices: Notice[];
+  /**
+   * Paints the skins, then sets the test hooks. The dive can start when it resolves. `stopped` says that the
+   * dive is over, and then nothing more is done.
+   */
+  finish: (stopped: () => boolean) => Promise<void>;
+} {
+  const { site, stage, settings } = o;
+  const { dev, ctx, fmt } = o.gpu;
+  const cv = stage.canvas;
+  cv.setAttribute("aria-label", `3D underwater view of ${site.name}`);
+  rewindToReefStart();
+
+  const zoo = buildZoo(site, o.entries);
+  const notices = zoo.problems.map((message, i): Notice => ({
+    code: i < zoo.rejected ? "invalid-species" : "species",
+    message,
+  }));
 
   // Terrain.
   const t0 = performance.now();
@@ -63,30 +102,24 @@ export async function run(bundle: DiveBundle): Promise<void> {
       return { b: buf(dev, v, VB), n: v.length / 8 };
     }),
   );
-  const { inst, vtx } = placeGrowth(T);
+  const { inst, vtx } = placeGrowth(T, site);
   const { vis, VI } = growthBuckets(dev, kinds, inst);
 
   // Fish: every solitary fish is placed here.
-  const pop = populate(
-    dev,
-    vtx,
-    inst,
-    T.field.floorY,
-    q.get("fish") || "",
-    zoo.fish,
-  );
+  const pop = populate(dev, vtx, inst, T.field.floorHeight, o.fish, zoo.fish);
   const { FB } = pop;
 
   // Pipelines.
-  const sp = scenePipelines(dev, fmt);
-  const pB = boidsPipeline(dev, T.field.sand);
-  const h = N.map((n) => n >> 1),
-    sdf = dev.createTexture({
-      size: h,
-      dimension: "3d",
-      format: "r16float",
-      usage: 6,
-    }),
+  const lit = T.field.wgsl("sample");
+  // The species of each texture size. The first size is always made, so that there is one to bind.
+  const tiers = TIERS.map((_, tier) => {
+    const list = zoo.fish.filter((F) => F.tier === tier);
+    return tier && !list.length ? undefined : list;
+  });
+  const compiled = tiers.map((list) => list && compileSkins(dev, list, lit));
+  const sp = scenePipelines(dev, fmt, lit);
+  const pB = boidsPipeline(dev, T.field.wgsl("load"));
+  const sdf = T.field.createTexture(dev),
     smpl = dev.createSampler({ magFilter: "linear", minFilter: "linear" });
 
   // Diver and buddies.
@@ -102,21 +135,23 @@ export async function run(bundle: DiveBundle): Promise<void> {
   diver.tip = dm.tip;
   const dbn = buf(dev, diver.out, ST);
   const buddies = createBuddies(dev, dm.tip);
-  window.__b = buddies;
 
   // Fish skins, painted once per species.
   // Each texture size has its own parameter buffer, indexed by the species' layer among that size.
-  const skins = TIERS.map((_, tier) => {
-    const list = zoo.fish.filter((F) => F.tier === tier);
-    if (tier && !list.length) return undefined;
+  const skins = tiers.map((list, tier) => {
+    if (!list) return undefined;
     const spb = buf(dev, fishParams(list), ST),
       olb = buf(dev, fishOutline(list), ST);
-    return { spb, ...paintSkins(dev, list, spb, olb, tier) };
+    return {
+      spb,
+      ...paintSkins(dev, list, spb, olb, tier, compiled[tier]!),
+    };
   });
-  for (const paint of await Promise.all(skins.map((s) => s?.ready))) paint?.();
-  const pK = cullPipeline(dev);
-  const pD = diverPipeline(dev);
-  const pA = zoo.fish.some((F) => F.motion) ? animalPipeline(dev) : undefined;
+  const pK = cullPipeline(dev, lit);
+  const pD = diverPipeline(dev, lit);
+  const pA = zoo.fish.some((F) => F.motion)
+    ? animalPipeline(dev, lit)
+    : undefined;
 
   // Bind groups.
   const gd = new Float32Array(56),
@@ -137,6 +172,17 @@ export async function run(bundle: DiveBundle): Promise<void> {
     bX = buddies.map((b) => lg(pD, B(gu), B(b.b))),
     bS = bg(dev, sp.pS, B(gu)),
     bN = bg(dev, sp.pN, B(gu));
+  const pR = softCoralPipeline(dev, lit),
+    corals = createCorals(
+      dev,
+      pR,
+      (...r) => bg(dev, pR, ...r),
+      gu,
+      inst,
+      site,
+      o.coral,
+    );
+  if (corals.specimen) settings.third = false;
   const fb = (b: GPUBuffer, i: GPUBuffer, F: Fish) => {
     const { spb, tC, tD, tF, fsm } = skins[F.tier]!;
     return dev.createBindGroup({
@@ -160,7 +206,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
   };
 
   // Distance field for the schools, then the schools themselves.
-  uploadDistanceField(dev, sdf, h, T.field.D);
+  T.field.upload(dev, sdf);
   for (const g of pop.groups) {
     g.gh = fb(g.b, g.hi, g.F);
     g.gl = fb(g.b, g.lo, g.F);
@@ -181,30 +227,23 @@ export async function run(bundle: DiveBundle): Promise<void> {
     `built in ${(performance.now() - t0).toFixed(0)} ms, ${(T.I.length / 3) | 0} reef triangles, ${inst.length} corals (${kinds.map((_, k) => inst.filter((o) => o.k === k).length)}), ${pop.indiv.length} fish, ${zoo.schools.reduce((a, s) => a + s.k, 0)} schooling`,
   );
 
-  // Camera, controls and panel.
-  const cq = (q.get("cam") || "").split(",").map(Number),
+  // Camera and display.
+  const cq = o.camera,
     cam: Camera = {
-      p:
-        cq.length > 4
-          ? cq.slice(0, 3)
-          : [site.start.x, -site.start.depth, site.start.z],
-      yaw: cq.length > 4 ? cq[3] : site.start.yaw,
-      pit: cq.length > 4 ? cq[4] : site.start.pitch,
+      p: cq
+        ? [cq.x, cq.y, cq.z]
+        : [site.start.x, -site.start.depth, site.start.z],
+      yaw: cq ? cq.yaw : site.start.yaw,
+      pit: cq ? cq.pitch : site.start.pitch,
       v: [0, 0, 0],
     };
   const K: Record<string, number> = {},
     tap: Record<string, number> = {},
     ob = [0, 0],
     me = makeSwim(cam.yaw);
-  const settings: Settings = {
-    torch: q.get("torch") === "0" ? 0 : 1,
-    visR: +(q.get("vis") || 22),
-    month: +(q.get("month") || 2) - 1,
-    third: q.get("view") !== "first" && !q.get("fish"),
-  };
   const clock = {
     last: 0,
-    t: +(q.get("t") || 0),
+    t: o.time,
     start: 0,
     ema: 16,
     fr: 0,
@@ -220,18 +259,10 @@ export async function run(bundle: DiveBundle): Promise<void> {
   };
   const input = { two: false };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const panel = bindPanel(settings, q, site);
-  bindControls({
-    cam,
-    K,
-    tap,
-    ob,
-    settings,
-    setView: panel.setView,
-    cv,
-    input,
-    clock,
-  });
+  const hud =
+    o.display === "off"
+      ? null
+      : createDisplay(stage, site, settings, o.display === "hidden", o.onMonth);
 
   // Render targets and the post-processing bind group.
   const targets = createTargets(dev, cv, (hdr, dep) =>
@@ -241,6 +272,8 @@ export async function run(bundle: DiveBundle): Promise<void> {
   // The identifier reads the scene when it updates, so it takes a getter. That lets the object be typed as Scene.
   const scene: Scene = {
     site,
+    stage,
+    hud,
     dev,
     ctx,
     cam,
@@ -254,7 +287,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
     calm,
     swim: me,
     pop,
-    growth: { inst, vtx, vis, VI },
+    growth: { inst, vtx, vis, VI, corals },
     T,
     tv,
     ti,
@@ -270,33 +303,47 @@ export async function run(bundle: DiveBundle): Promise<void> {
     gu,
     gd,
     targets,
-    identify: createIdentifier(() => scene, zoo.fish.length),
+    identify: createIdentifier(() => scene, zoo.fish.length, hud),
     flip: 0,
   };
 
-  // Painting is long work for the graphics card: the loading message stays until it is done, not a still picture.
-  await dev.queue.onSubmittedWorkDone();
+  // Hooks for the tests and for debugging, set once the skins are painted.
+  const publish = () => {
+    window.__b = buddies;
+    window.__site = site;
+    window.__zoo = zoo.fish;
+    window.__show = pop.show;
+    window.__s = me;
+    window.__ob = ob;
+    window.__K = K;
+    window.__cam = cam;
+    window.__d = diver;
+    window.__fps = () => 1000 / clock.ema;
+    window.__t = {
+      indiv: pop.indiv,
+      sch: schools,
+      smp: T.field.distance,
+      growth: inst,
+    };
+    window.__coral = corals.specimen;
+    window.__dive = () => ({
+      depth: -cam.p[1],
+      position: [...cam.p],
+      speciesSeen: [...scene.identify.seen.keys()],
+      fps: 1000 / clock.ema,
+      time: clock.t,
+      torch: settings.torch === 1,
+    });
+  };
 
-  // Hooks for the tests and for debugging.
-  window.__site = site;
-  window.__zoo = zoo.fish;
-  window.__show = pop.show;
-  window.__s = me;
-  window.__ob = ob;
-  window.__K = K;
-  window.__cam = cam;
-  window.__d = diver;
-  window.__fps = () => 1000 / clock.ema;
-  window.__t = { indiv: pop.indiv, sch: schools, smp: T.field.smp };
-  window.__dive = () => ({
-    depth: -cam.p[1],
-    position: [...cam.p],
-    speciesSeen: [...scene.identify.seen.keys()],
-    fps: 1000 / clock.ema,
-    time: clock.t,
-    torch: settings.torch === 1,
-  });
+  /* The long work, left to run outside this function so that the build stays one unbroken run. The loading
+     message stays until the graphics card is done, not a still picture. */
+  const finish = async (stopped: () => boolean): Promise<void> => {
+    for (const skin of skins) if (skin && !stopped()) await skin.paint(stopped);
+    if (stopped()) return;
+    await dev.queue.onSubmittedWorkDone();
+    if (!stopped()) publish();
+  };
 
-  clock.last = performance.now();
-  requestAnimationFrame(createFrame(scene));
+  return { scene, notices, finish };
 }

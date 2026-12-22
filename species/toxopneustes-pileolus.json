@@ -9,7 +9,7 @@
     "spines": 420,
     "spine": 0.14,
     "spineWidth": 0.006,
-    "cups": 0.035
+    "cups": 0.05
   },
   "colours": {
     "iris": "#101010"
@@ -17,38 +17,32 @@
   "pattern": {
     "name": "marks",
     "colours": {
-      "back": [0.55, 0.45, 0.45],
-      "flank": [0.6, 0.52, 0.5],
-      "belly": [0.5, 0.45, 0.42]
+      "back": [0.42, 0.28, 0.28],
+      "flank": [0.45, 0.3, 0.3],
+      "belly": [0.4, 0.3, 0.28]
     },
     "silver": 0,
     "gloss": 0.45,
     "marks": [
       {
         "type": "mottle",
-        "colour": [0.2, 0.25, 0.14],
+        "colour": [0.2, 0.2, 0.14],
         "scale": 12,
         "cover": 0.3
       },
       {
-        "type": "mottle",
-        "colour": [0.62, 0.2, 0.3],
-        "scale": 20,
-        "cover": 0.2
-      },
-      {
         "type": "area",
-        "colour": [0.75, 0.62, 0.62],
+        "colour": [0.55, 0.08, 0.2],
         "from": 0.58,
-        "to": 0.9,
+        "to": 0.72,
         "low": -1.4,
         "high": 1.4,
         "soft": 0.02
       },
       {
         "type": "area",
-        "colour": [0.14, 0.045, 0.2],
-        "from": 0.9,
+        "colour": [0.88, 0.7, 0.72],
+        "from": 0.72,
         "to": 1.1,
         "low": -1.4,
         "high": 1.4,

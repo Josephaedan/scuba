@@ -12,45 +12,46 @@
   "pattern": {
     "name": "marks",
     "colours": {
-      "back": [0.2, 0.34, 0.26],
-      "flank": [0.5, 0.62, 0.55],
-      "belly": [0.66, 0.7, 0.66]
+      "back": [0.45, 0.6, 0.5],
+      "flank": [0.68, 0.75, 0.68],
+      "belly": [0.75, 0.77, 0.72]
     },
     "silver": 0,
     "gloss": 0.45,
     "marks": [
       {
-        "type": "net",
-        "colour": [0.04, 0.2, 0.24],
-        "density": 22,
-        "width": 0.2
+        "type": "dots",
+        "colour": [0.03, 0.14, 0.18],
+        "density": 30,
+        "radius": 0.3,
+        "from": 0.2
       },
       {
         "type": "lines",
-        "colour": [0.55, 0.12, 0.18],
+        "colour": [0.65, 0.2, 0.2],
         "frequency": 70,
         "angle": 0.9,
-        "width": 0.14,
+        "width": 0.18,
         "from": 0,
         "to": 0.25
       },
       {
         "type": "spot",
-        "colour": [0.82, 0.56, 0.02],
+        "colour": [0.9, 0.7, 0.02],
         "at": [0.33, 0.9],
-        "radius": 0.03
-      },
-      {
-        "type": "spot",
-        "colour": [0.82, 0.56, 0.02],
-        "at": [0.55, 0.9],
-        "radius": 0.028
+        "radius": 0.035
       },
       {
         "type": "spot",
         "colour": [0.018, 0.018, 0.022],
-        "at": [0.44, 0.9],
-        "radius": 0.022
+        "at": [0.45, 0.9],
+        "radius": 0.04
+      },
+      {
+        "type": "spot",
+        "colour": [0.9, 0.7, 0.02],
+        "at": [0.57, 0.9],
+        "radius": 0.03
       }
     ]
   },

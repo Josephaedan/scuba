@@ -332,10 +332,10 @@ export class Goatfish extends Fish<"goatfish"> {
       side: 1,
       s: [0.055, 0.066],
       y: -0.96,
-      tip: [-0.13, -0.052, 0.012],
-      chord: 0.003,
-      curve: 0.02,
-      th: 0.004,
+      tip: [-0.11, -0.095, 0.016],
+      chord: 0.007,
+      curve: 0.025,
+      th: 0.008,
     }),
   ];
 }

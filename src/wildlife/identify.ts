@@ -1,13 +1,12 @@
 // Identification: which species is in the crosshair, and the log of species seen.
 import type { Site } from "../config/parse";
-import { CORAL_KINDS } from "../config/schema";
+import { siteCoral } from "../growth/zoo";
 import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
 import type { Individual } from "./population";
-import type { Label } from "../ui/hud";
+import type { Display, Label } from "../ui/hud";
 import { clamp } from "../maths/util";
 import { add, dot, len, norm, sub } from "../maths/vec";
-import { setLabel, setLog } from "../ui/hud";
 import type { Scene } from "../app/scene";
 
 /** Anything the eye can land on: a solitary fish, a school, or a growth shape. */
@@ -17,9 +16,9 @@ type Target = Individual | SchoolEntry | Growth;
 const isFixed = (t: Target): t is Growth =>
   "k" in t && t.k !== undefined && "u" in t && !!t.u && !("a" in t && t.a);
 
-/** The label for a growth shape: the first coral the site lists with that shape. Turf (kind 5) has none. */
+/** The label for a growth shape, in the site's names and record counts. Turf (kind 5) has none. */
 function coralLabel(site: Site, k: number): Label | undefined {
-  const c = site.corals?.find((c) => c.kind === CORAL_KINDS[k]);
+  const c = siteCoral(site, k);
   return c && [c.name, c.scientificName, c.records ?? 0];
 }
 
@@ -41,15 +40,17 @@ function clearLine(
 export interface Identifier {
   /** Called each frame: `F` is the view direction, `dt` the time since the last update, `eye` the viewpoint. */
   update(F: number[], dt: number, eye: number[]): void;
-  seen: Map<string, number>;
+  /** The species found, in the order they were found, by name. */
+  seen: Map<string, Label>;
 }
 
 /** Creates the identifier. It reads the scene's individuals, schools and growth, and the visibility setting. */
 export function createIdentifier(
   getScene: () => Scene,
   species: number,
+  display: Display | null,
 ): Identifier {
-  const seenLog = new Map<string, number>();
+  const seenLog = new Map<string, Label>();
   let cur: Label | null | undefined = null,
     curT = 0;
   const update = (F: number[], dt: number, eye: number[]): void => {
@@ -66,7 +67,7 @@ export function createIdentifier(
       if (
         a < lim &&
         (a / lim) * w * 0.06 < bs &&
-        clearLine(sc.T.field.smp, eye, L, u)
+        clearLine(sc.T.field.distance, eye, L, u)
       ) {
         bs = (a / lim) * w * 0.06;
         best = inf;
@@ -74,6 +75,8 @@ export function createIdentifier(
     };
     for (const f of sc.pop.indiv) chk(f.p, f.z * 0.6, f);
     for (const s of sc.schools) chk(s.at, s.h * 0.6, s, 1.2);
+    const alone = sc.growth.corals.specimen?.o;
+    if (alone) chk(add(alone.p, alone.u, alone.s * 0.36), alone.s * 0.5, alone);
     if (!best)
       for (const o of sc.growth.inst)
         if (
@@ -95,13 +98,15 @@ export function createIdentifier(
     if (inf?.[0] !== cur?.[0]) {
       cur = inf;
       curT = 0;
-      setLabel(inf);
+      display?.label(inf);
     }
     curT += dt;
     if (cur && curT > 0.5 && !seenLog.has(cur[0])) {
-      seenLog.set(cur[0], 1);
-      const shapes = new Set(sc.site.corals?.map((c) => c.kind)).size;
-      setLog(seenLog, species + shapes);
+      seenLog.set(cur[0], cur);
+      const shapes = [0, 1, 2, 3, 4].filter((k) =>
+        siteCoral(sc.site, k),
+      ).length;
+      display?.log(seenLog, species + shapes);
     }
   };
   return { update, seen: seenLog };

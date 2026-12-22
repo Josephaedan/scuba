@@ -6,7 +6,7 @@
   "scientificName": "Cirrhitichthys oxycephalus",
   "size": 0.085,
   "proportions": {
-    "deep": 1.45,
+    "deep": 1.9,
     "thick": 1.05,
     "eye": {
       "s": 0.13,
@@ -32,6 +32,12 @@
     "silver": 0,
     "gloss": 0.45,
     "marks": [
+      {
+        "type": "dots",
+        "colour": [0.8, 0.13, 0.01],
+        "density": 20,
+        "radius": 0.42
+      },
       {
         "type": "spot",
         "colour": [0.2, 0.025, 0.02],

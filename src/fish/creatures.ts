@@ -253,10 +253,11 @@ export class Cuttlefish extends Creature<"cuttlefish"> {
             (a, b) => {
               const s = 0.42 + 0.56 * a,
                 [t, bt, w] = A.sec(s),
-                out = 0.06 * Math.sin(Math.PI * Math.min(1, 0.1 + 0.88 * a));
+                out = 0.095 * Math.sin(Math.PI * Math.min(1, 0.1 + 0.88 * a));
               return [
                 0.5 - s,
-                (t + bt) / 2 + face * 0.0012,
+                // the skirt hangs a little, so that it shows from the side
+                (t + bt) / 2 + face * 0.0012 - out * b * 0.45,
                 side * (w * 0.94 + out * b),
               ];
             },
@@ -410,23 +411,23 @@ export class Urchin extends Creature<"urchin"> {
           0.4,
         );
         if (this.cups && hi && i % 2 === 0) {
-          // a flower of three jaws at the end of a stalk
+          // a round, scalloped flower of jaws at the end of a stalk
           const x = norm(cross(dir, [0, 1, 0.3])),
             z = cross(dir, x),
             rim = (j: number): Vec3 =>
               add(
                 add(
-                  add(tip, dir, this.cups * 0.4),
+                  add(tip, dir, this.cups * 0.3),
                   x,
-                  Math.cos(j * 1.0472) * this.cups,
+                  Math.cos(j * 0.5236) * this.cups * (j % 4 ? 1 : 0.82),
                 ),
                 z,
-                Math.sin(j * 1.0472) * this.cups,
+                Math.sin(j * 0.5236) * this.cups * (j % 4 ? 1 : 0.82),
               );
-          for (let j = 0; j < 6; j++) {
+          for (let j = 0; j < 12; j++) {
             put(tip, dir, 0.62, 0.5, 0, 0.4);
-            put(rim(j), dir, 0.98, j / 6, 0, 0.4);
-            put(rim(j + 1), dir, 0.98, (j + 1) / 6, 0, 0.4);
+            put(rim(j), dir, 0.98, j / 12, 0, 0.4);
+            put(rim(j + 1), dir, 0.98, (j + 1) / 12, 0, 0.4);
           }
         }
       }

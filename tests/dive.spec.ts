@@ -6,6 +6,7 @@ import {
   capturesDir,
   expectNoExtraRequests,
   guard,
+  lookAtFish,
   openDive,
   readDive,
 } from "./helpers";
@@ -112,39 +113,7 @@ test("builds the reef with the expected statistics, then swims with real key pre
   await expect(page.locator("#bv")).toHaveText("First person");
 
   // Look at a fish: place the diver two metres from a reef fish, facing it.
-  const target2 = await page.evaluate(() => {
-    const fish = window.__t.indiv.find((f) => f.o > 0 && f.b === "near")!;
-    const p = fish.p as number[];
-    const dirs = [
-      [0.6, 0.1, 0.8],
-      [-0.6, 0.1, 0.8],
-      [0.8, 0.1, -0.6],
-      [-0.8, 0.1, -0.6],
-      [0, 0.1, 1],
-      [1, 0.1, 0],
-      [-1, 0.1, 0],
-    ];
-    for (const d0 of dirs) {
-      const L0 = Math.hypot(d0[0], d0[1], d0[2]);
-      const d = d0.map((x) => x / L0);
-      const body = [p[0] - d[0] * 2.2, p[1] - d[1] * 2.2, p[2] - d[2] * 2.2];
-      if (window.__t.smp(body) > 1.2) {
-        const dx = p[0] - body[0],
-          dy = p[1] - body[1],
-          dz = p[2] - body[2];
-        const yaw = Math.atan2(dx, -dz),
-          pit = Math.asin(dy / Math.hypot(dx, dy, dz));
-        window.__cam.p = body;
-        window.__cam.v = [0, 0, 0];
-        window.__s.v = [0, 0, 0];
-        window.__cam.yaw = yaw;
-        window.__cam.pit = pit;
-        window.__s.yaw = yaw;
-        return { name: fish.n as string };
-      }
-    }
-    throw new Error("no clear spot to look from");
-  });
+  const target2 = await lookAtFish(page);
   await busy(page, 2000);
   const seen = await readDive(page);
   expect(seen.speciesSeen, "species seen after looking at a fish").toContain(

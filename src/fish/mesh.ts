@@ -63,10 +63,15 @@ export function anatomy(F: Fish) {
     const [t, b, w] = sec(s),
       c = Math.cos(a),
       n = Math.sin(a),
-      p = 2 / F.e;
+      p = 2 / F.e,
+      // a gaping mouth drops everything below the mouth line, most at the tip
+      open =
+        F.gape && s < F.mouth.len && c < F.mouth.y
+          ? F.gape * (1 - s / F.mouth.len)
+          : 0;
     return [
       0.5 - F.body * s,
-      (t + b) / 2 + ((t - b) / 2) * Math.sign(c) * Math.abs(c) ** p,
+      (t + b) / 2 + ((t - b) / 2) * Math.sign(c) * Math.abs(c) ** p - open,
       w * Math.sign(n) * Math.abs(n) ** p,
     ];
   };
