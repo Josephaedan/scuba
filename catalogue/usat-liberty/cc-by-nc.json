@@ -22,7 +22,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "turtle-mammal"
+      "group": "turtle-mammal",
+      "nearbyOnly": true
     },
     {
       "id": "hippocampus-histrix",
@@ -32,7 +33,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "hippocampus-bargibanti",
@@ -42,7 +44,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "eurypegasus-draconis",
@@ -52,7 +55,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "hippocampus-kuda",
@@ -62,7 +66,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "chelonia-mydas",
@@ -72,7 +77,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "turtle-mammal"
+      "group": "turtle-mammal",
+      "nearbyOnly": true
     },
     {
       "id": "epinephelus-fuscoguttatus",
@@ -82,27 +88,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
-    },
-    {
-      "id": "bolbometopon-muricatum",
-      "name": "Bumphead Parrotfish",
-      "scientificName": "Bolbometopon muricatum",
-      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=-8.274&lng=115.593&radius=25&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178,196614,47533,48921,47113,47186,49796,47459,47549,48824,130868,372234,152871,372843,46306,48220&taxon_geoprivacy=obscured&hrank=species&lrank=subspecies&per_page=500",
-      "licence": "CC-BY-NC-4.0",
-      "retrieved": "2026-12-22",
-      "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
-    },
-    {
-      "id": "chaetodon-trifascialis",
-      "name": "Chevron Butterflyfish",
-      "scientificName": "Chaetodon trifascialis",
-      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=-8.274&lng=115.593&radius=25&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178,196614,47533,48921,47113,47186,49796,47459,47549,48824,130868,372234,152871,372843,46306,48220&taxon_geoprivacy=obscured&hrank=species&lrank=subspecies&per_page=500",
-      "licence": "CC-BY-NC-4.0",
-      "retrieved": "2026-12-22",
-      "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "hippocampus-denise",
@@ -112,7 +99,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "bryaninops-natans",
@@ -122,7 +110,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "hippocampus-spinosissimus",
@@ -132,7 +121,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "chromileptes-altivelis",
@@ -142,7 +132,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "lepidochelys-olivacea",
@@ -152,7 +143,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "turtle-mammal"
+      "group": "turtle-mammal",
+      "nearbyOnly": true
     },
     {
       "id": "blacktip-reef-shark",
@@ -162,7 +154,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "hippocampus-comes",
@@ -172,7 +165,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "hippocampus-kelloggi",
@@ -182,7 +176,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "hippocampus-pontohi",
@@ -192,7 +187,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "hippocampus-trimaculatus",
@@ -202,7 +198,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "plectropomus-laevis",
@@ -212,7 +209,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "thunnus-obesus",
@@ -222,7 +220,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "rhina-ancylostomus",
@@ -232,7 +231,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "chiloscyllium-punctatum",
@@ -242,7 +242,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "hemipristis-elongata",
@@ -252,7 +253,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "hippocampus-barbouri",
@@ -262,7 +264,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "plectropomus-areolatus",
@@ -272,7 +275,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "plectropomus-leopardus",
@@ -282,7 +286,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "orectolobus-leptolineatus",
@@ -292,7 +297,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "mobula-alfredi",
@@ -302,7 +308,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "taenianotus-triacanthus",
@@ -2727,6 +2734,30 @@
       "note": "sightings, not abundance, within 0.5 km, CC0, CC BY and CC BY-NC observations only",
       "group": "shark-ray",
       "monthly": [0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0]
+    },
+    {
+      "id": "bolbometopon-muricatum",
+      "records": 1,
+      "name": "Bumphead Parrotfish",
+      "scientificName": "Bolbometopon muricatum",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=-8.274&lng=115.593&radius=0.5&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178,196614,47533,48921,47113,47186,49796,47459,47549,48824,130868,372234,152871,372843,46306,48220&hrank=species&lrank=subspecies&per_page=500",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22",
+      "note": "sightings, not abundance, within 0.5 km, CC0, CC BY and CC BY-NC observations only",
+      "group": "fish",
+      "monthly": [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+    },
+    {
+      "id": "pateobatis-jenkinsii",
+      "records": 1,
+      "name": "Jenkins' Whipray",
+      "scientificName": "Pateobatis jenkinsii",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=-8.274&lng=115.593&radius=0.5&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178,196614,47533,48921,47113,47186,49796,47459,47549,48824,130868,372234,152871,372843,46306,48220&hrank=species&lrank=subspecies&per_page=500",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22",
+      "note": "sightings, not abundance, within 0.5 km, CC0, CC BY and CC BY-NC observations only",
+      "group": "shark-ray",
+      "monthly": [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
     }
   ],
   "traits": [
@@ -2807,30 +2838,6 @@
       "depthShallowM": 1,
       "depthDeepM": 60,
       "bodyShape": "fusiform / normal",
-      "position": "reef-associated",
-      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
-      "licence": "CC-BY-NC-4.0",
-      "retrieved": "2026-12-22"
-    },
-    {
-      "id": "bolbometopon-muricatum",
-      "scientificName": "Bolbometopon muricatum",
-      "lengthCm": 130,
-      "depthShallowM": 1,
-      "depthDeepM": 40,
-      "bodyShape": "fusiform / normal",
-      "position": "reef-associated",
-      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
-      "licence": "CC-BY-NC-4.0",
-      "retrieved": "2026-12-22"
-    },
-    {
-      "id": "chaetodon-trifascialis",
-      "scientificName": "Chaetodon trifascialis",
-      "lengthCm": 18,
-      "depthShallowM": 2,
-      "depthDeepM": 30,
-      "bodyShape": "short and / or deep",
       "position": "reef-associated",
       "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
       "licence": "CC-BY-NC-4.0",
@@ -5061,6 +5068,30 @@
       "retrieved": "2026-12-22"
     },
     {
+      "id": "bolbometopon-muricatum",
+      "scientificName": "Bolbometopon muricatum",
+      "lengthCm": 130,
+      "depthShallowM": 1,
+      "depthDeepM": 40,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pateobatis-jenkinsii",
+      "scientificName": "Pateobatis jenkinsii",
+      "lengthCm": 130,
+      "depthShallowM": 33,
+      "depthDeepM": 50,
+      "bodyShape": "other",
+      "position": "demersal",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
       "id": "pycnochromis-margaritifer",
       "scientificName": "Pycnochromis margaritifer",
       "lengthCm": 10.199999809265137,
@@ -5679,6 +5710,18 @@
       "depthShallowM": 3,
       "depthDeepM": 60,
       "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "chaetodon-trifascialis",
+      "scientificName": "Chaetodon trifascialis",
+      "lengthCm": 18,
+      "depthShallowM": 2,
+      "depthDeepM": 30,
+      "bodyShape": "short and / or deep",
       "position": "reef-associated",
       "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
       "licence": "CC-BY-NC-4.0",
@@ -6468,6 +6511,1373 @@
       "lengthCm": 30,
       "depthShallowM": 0,
       "depthDeepM": 30,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "chaetodon-melannotus",
+      "scientificName": "Chaetodon melannotus",
+      "lengthCm": 18,
+      "depthShallowM": 2,
+      "depthDeepM": 20,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "chaetodon-oxycephalus",
+      "scientificName": "Chaetodon oxycephalus",
+      "lengthCm": 25,
+      "depthShallowM": 10,
+      "depthDeepM": 40,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "cheilinus-trilobatus",
+      "scientificName": "Cheilinus trilobatus",
+      "lengthCm": 45,
+      "depthShallowM": 1,
+      "depthDeepM": 30,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "cirrhilabrus-solorensis",
+      "scientificName": "Cirrhilabrus solorensis",
+      "lengthCm": 11,
+      "depthShallowM": 5,
+      "depthDeepM": 35,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "epibulus-insidiator",
+      "scientificName": "Epibulus insidiator",
+      "lengthCm": 54,
+      "depthShallowM": 1,
+      "depthDeepM": 42,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "eviota-sebreei",
+      "scientificName": "Eviota sebreei",
+      "lengthCm": 2.5,
+      "depthShallowM": 0,
+      "depthDeepM": 40,
+      "bodyShape": "elongated",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "eviota-teresae",
+      "scientificName": "Eviota teresae",
+      "lengthCm": 2.109999895095825,
+      "depthShallowM": 0,
+      "depthDeepM": 26,
+      "bodyShape": "elongated",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "halichoeres-biocellatus",
+      "scientificName": "Halichoeres biocellatus",
+      "lengthCm": 12,
+      "depthShallowM": 6,
+      "depthDeepM": 35,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "halichoeres-marginatus",
+      "scientificName": "Halichoeres marginatus",
+      "lengthCm": 18,
+      "depthShallowM": 0,
+      "depthDeepM": 30,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "halichoeres-trimaculatus",
+      "scientificName": "Halichoeres trimaculatus",
+      "lengthCm": 27,
+      "depthShallowM": 2,
+      "depthDeepM": 30,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "heniochus-acuminatus",
+      "scientificName": "Heniochus acuminatus",
+      "lengthCm": 25,
+      "depthShallowM": 2,
+      "depthDeepM": 178,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "heniochus-singularius",
+      "scientificName": "Heniochus singularius",
+      "lengthCm": 30,
+      "depthShallowM": 2,
+      "depthDeepM": 250,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "hologymnosus-annulatus",
+      "scientificName": "Hologymnosus annulatus",
+      "lengthCm": 40,
+      "depthShallowM": 8,
+      "depthDeepM": 40,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "lethrinus-atkinsoni",
+      "scientificName": "Lethrinus atkinsoni",
+      "lengthCm": 50,
+      "depthShallowM": 2,
+      "depthDeepM": 30,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "lutjanus-rivulatus",
+      "scientificName": "Lutjanus rivulatus",
+      "lengthCm": 80,
+      "depthShallowM": 50,
+      "depthDeepM": 100,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "plagiotremus-tapeinosoma",
+      "scientificName": "Plagiotremus tapeinosoma",
+      "lengthCm": 14,
+      "depthShallowM": 1,
+      "depthDeepM": 45,
+      "bodyShape": "elongated",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "plectorhinchus-albovittatus",
+      "scientificName": "Plectorhinchus albovittatus",
+      "lengthCm": 100,
+      "depthShallowM": 2,
+      "depthDeepM": 50,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "plectorhinchus-chaetodonoides",
+      "scientificName": "Plectorhinchus chaetodonoides",
+      "lengthCm": 72,
+      "depthShallowM": 1,
+      "depthDeepM": 30,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pomacentrus-nigromanus",
+      "scientificName": "Pomacentrus nigromanus",
+      "lengthCm": 9,
+      "depthShallowM": 6,
+      "depthDeepM": 60,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pseudanthias-hypselosoma",
+      "scientificName": "Pseudanthias hypselosoma",
+      "lengthCm": 19,
+      "depthShallowM": 6,
+      "depthDeepM": 50,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pterocaesio-pisang",
+      "scientificName": "Pterocaesio pisang",
+      "lengthCm": 21,
+      "depthShallowM": 1,
+      "depthDeepM": 100,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pycnochromis-amboinensis",
+      "scientificName": "Pycnochromis amboinensis",
+      "lengthCm": 10,
+      "depthShallowM": 5,
+      "depthDeepM": 70,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pycnochromis-caudalis",
+      "scientificName": "Pycnochromis caudalis",
+      "lengthCm": 7.5,
+      "depthShallowM": 15,
+      "depthDeepM": 55,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "scarus-forsteni",
+      "scientificName": "Scarus forsteni",
+      "lengthCm": 55,
+      "depthShallowM": 3,
+      "depthDeepM": 30,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "scarus-ghobban",
+      "scientificName": "Scarus ghobban",
+      "lengthCm": 75,
+      "depthShallowM": 1,
+      "depthDeepM": 90,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "siganus-argenteus",
+      "scientificName": "Siganus argenteus",
+      "lengthCm": 40,
+      "depthShallowM": 0,
+      "depthDeepM": 40,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "sufflamen-fraenatum",
+      "scientificName": "Sufflamen fraenatum",
+      "lengthCm": 38,
+      "depthShallowM": 8,
+      "depthDeepM": 186,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "abudefduf-sexfasciatus",
+      "scientificName": "Abudefduf sexfasciatus",
+      "lengthCm": 19,
+      "depthShallowM": 1,
+      "depthDeepM": 20,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "acanthurus-auranticavus",
+      "scientificName": "Acanthurus auranticavus",
+      "lengthCm": 45,
+      "depthShallowM": 1,
+      "depthDeepM": 20,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "acanthurus-dussumieri",
+      "scientificName": "Acanthurus dussumieri",
+      "lengthCm": 54,
+      "depthShallowM": 4,
+      "depthDeepM": 131,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "acanthurus-maculiceps",
+      "scientificName": "Acanthurus maculiceps",
+      "lengthCm": 40,
+      "depthShallowM": 1,
+      "depthDeepM": 15,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "amblyglyphidodon-leucogaster",
+      "scientificName": "Amblyglyphidodon leucogaster",
+      "lengthCm": 13,
+      "depthShallowM": 2,
+      "depthDeepM": 45,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "amphiprion-sandaracinos",
+      "scientificName": "Amphiprion sandaracinos",
+      "lengthCm": 14,
+      "depthShallowM": 3,
+      "depthDeepM": 20,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "anampses-caeruleopunctatus",
+      "scientificName": "Anampses caeruleopunctatus",
+      "lengthCm": 42,
+      "depthShallowM": 3,
+      "depthDeepM": 30,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "anampses-twistii",
+      "scientificName": "Anampses twistii",
+      "lengthCm": 18,
+      "depthShallowM": 5,
+      "depthDeepM": 30,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "arothron-stellatus",
+      "scientificName": "Arothron stellatus",
+      "lengthCm": 120,
+      "depthShallowM": 3,
+      "depthDeepM": 58,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "aspidontus-taeniatus",
+      "scientificName": "Aspidontus taeniatus",
+      "lengthCm": 11.5,
+      "depthShallowM": 1,
+      "depthDeepM": 25,
+      "bodyShape": "elongated",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "caesio-cuning",
+      "scientificName": "Caesio cuning",
+      "lengthCm": 60,
+      "depthShallowM": 1,
+      "depthDeepM": 60,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "caesio-xanthonota",
+      "scientificName": "Caesio xanthonota",
+      "lengthCm": 40,
+      "depthShallowM": 0,
+      "depthDeepM": 50,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "canthigaster-amboinensis",
+      "scientificName": "Canthigaster amboinensis",
+      "lengthCm": 15,
+      "depthShallowM": 1,
+      "depthDeepM": 16,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "carangoides-ferdau",
+      "scientificName": "Carangoides ferdau",
+      "lengthCm": 70,
+      "depthShallowM": 1,
+      "depthDeepM": 60,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "bigeye-trevally",
+      "scientificName": "Caranx sexfasciatus",
+      "lengthCm": 120,
+      "depthShallowM": 0,
+      "depthDeepM": 146,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "cephalopholis-cyanostigma",
+      "scientificName": "Cephalopholis cyanostigma",
+      "lengthCm": 40,
+      "depthShallowM": 1,
+      "depthDeepM": 50,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "cephalopholis-leopardus",
+      "scientificName": "Cephalopholis leopardus",
+      "lengthCm": 24,
+      "depthShallowM": 1,
+      "depthDeepM": 40,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "chaetodon-meyeri",
+      "scientificName": "Chaetodon meyeri",
+      "lengthCm": 20,
+      "depthShallowM": 2,
+      "depthDeepM": 25,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "chaetodon-triangulum",
+      "scientificName": "Chaetodon triangulum",
+      "lengthCm": 16,
+      "depthDeepM": 25,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "chaetodon-ulietensis",
+      "scientificName": "Chaetodon ulietensis",
+      "lengthCm": 15,
+      "depthShallowM": 2,
+      "depthDeepM": 30,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "cheilinus-chlorourus",
+      "scientificName": "Cheilinus chlorourus",
+      "lengthCm": 45,
+      "depthShallowM": 1,
+      "depthDeepM": 30,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "cheilinus-undulatus",
+      "scientificName": "Cheilinus undulatus",
+      "lengthCm": 229,
+      "depthShallowM": 1,
+      "depthDeepM": 100,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "chlorurus-microrhinos",
+      "scientificName": "Chlorurus microrhinos",
+      "lengthCm": 70,
+      "depthShallowM": 1,
+      "depthDeepM": 50,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "chromis-atripectoralis",
+      "scientificName": "Chromis atripectoralis",
+      "lengthCm": 12,
+      "depthShallowM": 1,
+      "depthDeepM": 29,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "chromis-xanthura",
+      "scientificName": "Chromis xanthura",
+      "lengthCm": 17,
+      "depthShallowM": 3,
+      "depthDeepM": 40,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "cirrhilabrus-cyanopleura",
+      "scientificName": "Cirrhilabrus cyanopleura",
+      "lengthCm": 15,
+      "depthShallowM": 2,
+      "depthDeepM": 30,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "cirrhilabrus-punctatus",
+      "scientificName": "Cirrhilabrus punctatus",
+      "lengthCm": 13,
+      "depthShallowM": 2,
+      "depthDeepM": 78,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "coris-caudimacula",
+      "scientificName": "Coris caudimacula",
+      "lengthCm": 20,
+      "depthShallowM": 1,
+      "depthDeepM": 57,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "crenimugil-crenilabis",
+      "scientificName": "Crenimugil crenilabis",
+      "lengthCm": 60,
+      "depthShallowM": 0,
+      "depthDeepM": 20,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "dascyllus-carneus",
+      "scientificName": "Dascyllus carneus",
+      "lengthCm": 7,
+      "depthShallowM": 5,
+      "depthDeepM": 40,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "epinephelus-corallicola",
+      "scientificName": "Epinephelus corallicola",
+      "lengthCm": 49,
+      "depthShallowM": 1,
+      "depthDeepM": 30,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "eviota-atriventris",
+      "scientificName": "Eviota atriventris",
+      "lengthCm": 1.7100000381469727,
+      "depthShallowM": 3,
+      "depthDeepM": 20,
+      "bodyShape": "elongated",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "fusigobius-duospilus",
+      "scientificName": "Fusigobius duospilus",
+      "lengthCm": 6,
+      "depthShallowM": 1,
+      "depthDeepM": 46,
+      "bodyShape": "elongated",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "gnatholepis-anjerensis",
+      "scientificName": "Gnatholepis anjerensis",
+      "lengthCm": 8.399999618530273,
+      "depthShallowM": 1,
+      "depthDeepM": 46,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "gnatholepis-cauerensis",
+      "scientificName": "Gnatholepis cauerensis",
+      "lengthCm": 6,
+      "depthShallowM": 2,
+      "depthDeepM": 50,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "gorgasia-barnesi",
+      "scientificName": "Gorgasia barnesi",
+      "lengthCm": 121,
+      "depthShallowM": 5,
+      "depthDeepM": 20,
+      "bodyShape": "eel-like",
+      "position": "demersal",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "gymnothorax-favagineus",
+      "scientificName": "Gymnothorax favagineus",
+      "lengthCm": 300,
+      "depthShallowM": 1,
+      "depthDeepM": 50,
+      "bodyShape": "eel-like",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "gymnothorax-isingteena",
+      "scientificName": "Gymnothorax isingteena",
+      "lengthCm": 180,
+      "depthShallowM": 3,
+      "depthDeepM": 30,
+      "bodyShape": "eel-like",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "halichoeres-margaritaceus",
+      "scientificName": "Halichoeres margaritaceus",
+      "lengthCm": 12.5,
+      "depthShallowM": 0,
+      "depthDeepM": 5,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "halichoeres-podostigma",
+      "scientificName": "Halichoeres podostigma",
+      "lengthCm": 18.5,
+      "depthShallowM": 2,
+      "depthDeepM": 25,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "halichoeres-richmondi",
+      "scientificName": "Halichoeres richmondi",
+      "lengthCm": 19,
+      "depthShallowM": 1,
+      "depthDeepM": 15,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "hemigymnus-melapterus",
+      "scientificName": "Hemigymnus melapterus",
+      "lengthCm": 39.599998474121094,
+      "depthShallowM": 1,
+      "depthDeepM": 30,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "heniochus-pleurotaenia",
+      "scientificName": "Heniochus pleurotaenia",
+      "lengthCm": 17,
+      "depthShallowM": 1,
+      "depthDeepM": 25,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "istigobius-ornatus",
+      "scientificName": "Istigobius ornatus",
+      "lengthCm": 11,
+      "depthShallowM": 0,
+      "depthDeepM": 5,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "koumansetta-rainfordi",
+      "scientificName": "Koumansetta rainfordi",
+      "lengthCm": 8.5,
+      "depthShallowM": 2,
+      "depthDeepM": 30,
+      "bodyShape": "elongated",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "longnose-emperor",
+      "scientificName": "Lethrinus olivaceus",
+      "lengthCm": 100,
+      "depthShallowM": 1,
+      "depthDeepM": 185,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "lethrinus-ornatus",
+      "scientificName": "Lethrinus ornatus",
+      "lengthCm": 45,
+      "depthShallowM": 5,
+      "depthDeepM": 30,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "lutjanus-rufolineatus",
+      "scientificName": "Lutjanus rufolineatus",
+      "lengthCm": 30,
+      "depthShallowM": 8,
+      "depthDeepM": 50,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "myripristis-berndti",
+      "scientificName": "Myripristis berndti",
+      "lengthCm": 30,
+      "depthShallowM": 3,
+      "depthDeepM": 159,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "myripristis-kuntee",
+      "scientificName": "Myripristis kuntee",
+      "lengthCm": 26,
+      "depthShallowM": 0,
+      "depthDeepM": 65,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "naso-caeruleacauda",
+      "scientificName": "Naso caeruleacauda",
+      "lengthCm": 40,
+      "depthShallowM": 15,
+      "depthDeepM": 45,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "naso-hexacanthus",
+      "scientificName": "Naso hexacanthus",
+      "lengthCm": 75,
+      "depthShallowM": 6,
+      "depthDeepM": 150,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "neotrygon-kuhlii",
+      "scientificName": "Neotrygon kuhlii",
+      "lengthCm": 70,
+      "depthShallowM": 0,
+      "depthDeepM": 170,
+      "bodyShape": "other",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "ostorhinchus-cookii",
+      "scientificName": "Ostorhinchus cookii",
+      "lengthCm": 10,
+      "depthShallowM": 1,
+      "depthDeepM": 10,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "ostorhinchus-hoevenii",
+      "scientificName": "Ostorhinchus hoevenii",
+      "lengthCm": 6,
+      "depthShallowM": 20,
+      "depthDeepM": 30,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "ostorhinchus-monospilus",
+      "scientificName": "Ostorhinchus monospilus",
+      "lengthCm": 7.800000190734863,
+      "depthShallowM": 2,
+      "depthDeepM": 41,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "ostorhinchus-properuptus",
+      "scientificName": "Ostorhinchus properuptus",
+      "lengthCm": 6,
+      "depthShallowM": 1,
+      "depthDeepM": 30,
+      "bodyShape": "elongated",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "parapercis-australis",
+      "scientificName": "Parapercis australis",
+      "lengthCm": 9.199999809265137,
+      "depthShallowM": 1,
+      "depthDeepM": 82,
+      "bodyShape": "elongated",
+      "position": "demersal",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "parapercis-pacifica",
+      "scientificName": "Parapercis pacifica",
+      "lengthCm": 18.579999923706055,
+      "depthShallowM": 0,
+      "depthDeepM": 6,
+      "bodyShape": "elongated",
+      "position": "benthopelagic",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "parupeneus-barberinoides",
+      "scientificName": "Parupeneus barberinoides",
+      "lengthCm": 30,
+      "depthShallowM": 1,
+      "depthDeepM": 100,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "parupeneus-cyclostomus",
+      "scientificName": "Parupeneus cyclostomus",
+      "lengthCm": 50,
+      "depthShallowM": 2,
+      "depthDeepM": 125,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "parupeneus-heptacanthus",
+      "scientificName": "Parupeneus heptacanthus",
+      "lengthCm": 36,
+      "depthShallowM": 12,
+      "depthDeepM": 350,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pentapodus-emeryii",
+      "scientificName": "Pentapodus emeryii",
+      "lengthCm": 35,
+      "depthShallowM": 2,
+      "depthDeepM": 35,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "plectropomus-maculatus",
+      "scientificName": "Plectropomus maculatus",
+      "lengthCm": 125,
+      "depthShallowM": 5,
+      "depthDeepM": 100,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pomacanthus-semicirculatus",
+      "scientificName": "Pomacanthus semicirculatus",
+      "lengthCm": 40,
+      "depthShallowM": 1,
+      "depthDeepM": 40,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pomacentrus-littoralis",
+      "scientificName": "Pomacentrus littoralis",
+      "lengthCm": 11,
+      "depthShallowM": 0,
+      "depthDeepM": 5,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pomacentrus-philippinus",
+      "scientificName": "Pomacentrus philippinus",
+      "lengthCm": 10,
+      "depthShallowM": 1,
+      "depthDeepM": 12,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pomacentrus-reidi",
+      "scientificName": "Pomacentrus reidi",
+      "lengthCm": 9,
+      "depthShallowM": 3,
+      "depthDeepM": 70,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pomacentrus-vaiuli",
+      "scientificName": "Pomacentrus vaiuli",
+      "lengthCm": 10,
+      "depthShallowM": 1,
+      "depthDeepM": 45,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pristiapogon-exostigma",
+      "scientificName": "Pristiapogon exostigma",
+      "lengthCm": 12,
+      "depthShallowM": 3,
+      "depthDeepM": 40,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pseudocheilinus-octotaenia",
+      "scientificName": "Pseudocheilinus octotaenia",
+      "lengthCm": 14,
+      "depthShallowM": 2,
+      "depthDeepM": 50,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pseudocoris-yamashiroi",
+      "scientificName": "Pseudocoris yamashiroi",
+      "lengthCm": 16,
+      "depthShallowM": 5,
+      "depthDeepM": 30,
+      "bodyShape": "elongated",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "pterocaesio-tessellata",
+      "scientificName": "Pterocaesio tessellata",
+      "lengthCm": 25,
+      "depthShallowM": 1,
+      "depthDeepM": 30,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "rhabdamia-gracilis",
+      "scientificName": "Rhabdamia gracilis",
+      "lengthCm": 7.400000095367432,
+      "depthShallowM": 3,
+      "depthDeepM": 91,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "sarda-orientalis",
+      "scientificName": "Sarda orientalis",
+      "lengthCm": 102,
+      "depthShallowM": 1,
+      "depthDeepM": 167,
+      "bodyShape": "fusiform / normal",
+      "position": "pelagic-neritic",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "saurida-nebulosa",
+      "scientificName": "Saurida nebulosa",
+      "lengthCm": 16.5,
+      "depthShallowM": 0,
+      "depthDeepM": 100,
+      "bodyShape": "elongated",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "scarus-spinus",
+      "scientificName": "Scarus spinus",
+      "lengthCm": 30,
+      "depthShallowM": 2,
+      "depthDeepM": 25,
+      "bodyShape": "elongated",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "scorpaenopsis-venosa",
+      "scientificName": "Scorpaenopsis venosa",
+      "lengthCm": 25,
+      "depthShallowM": 2,
+      "depthDeepM": 95,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "siganus-doliatus",
+      "scientificName": "Siganus doliatus",
+      "lengthCm": 25,
+      "depthShallowM": 2,
+      "depthDeepM": 15,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "siganus-fuscescens",
+      "scientificName": "Siganus fuscescens",
+      "lengthCm": 40,
+      "depthShallowM": 1,
+      "depthDeepM": 50,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "siganus-spinus",
+      "scientificName": "Siganus spinus",
+      "lengthCm": 28,
+      "depthShallowM": 1,
+      "depthDeepM": 50,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "siganus-vulpinus",
+      "scientificName": "Siganus vulpinus",
+      "lengthCm": 25,
+      "depthShallowM": 1,
+      "depthDeepM": 30,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "stethojulis-albovittata",
+      "scientificName": "Stethojulis albovittata",
+      "lengthCm": 14,
+      "depthShallowM": 2,
+      "depthDeepM": 15,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "stethojulis-trilineata",
+      "scientificName": "Stethojulis trilineata",
+      "lengthCm": 15,
+      "depthShallowM": 0,
+      "depthDeepM": 20,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "thalassoma-lutescens",
+      "scientificName": "Thalassoma lutescens",
+      "lengthCm": 30,
+      "depthShallowM": 1,
+      "depthDeepM": 30,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "valenciennea-sexguttata",
+      "scientificName": "Valenciennea sexguttata",
+      "lengthCm": 14,
+      "depthShallowM": 3,
+      "depthDeepM": 25,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "zebrasoma-velifer",
+      "scientificName": "Zebrasoma velifer",
+      "lengthCm": 40,
+      "depthShallowM": 1,
+      "depthDeepM": 45,
       "bodyShape": "short and / or deep",
       "position": "reef-associated",
       "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",

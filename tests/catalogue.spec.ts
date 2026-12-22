@@ -189,15 +189,23 @@ test("an import from the cache is repeatable and keeps corrections", () => {
     expect(first[join(work, "out", "REPORT.md")]).toContain(
       "| maximum depth | 20 m | correction |",
     );
+    expect(first[join(work, "out", "REPORT.md")]).toContain(
+      "checked by hand** (docs/catalogue-handcheck.md): \n- description:",
+    );
     // A source that answers with an error is missing, not invented.
     expect(first[join(folder, "missing.json")]).toContain("HTTP 404");
-    // With no cache there is no network to fall back on.
+    // With a request missing from the cache nothing is written: not one file is deleted or changed.
+    const entry = readdirSync(join(work, "cache")).find((f) =>
+      readFileSync(join(work, "cache", f), "utf8").includes("divesites.csv"),
+    )!;
+    rmSync(join(work, "cache", entry));
+    expect(() => run("build.mjs")).toThrow(
+      /Nothing written[\s\S]*divesites\.csv/,
+    );
+    expect(snapshot()).toEqual(first);
     rmSync(join(work, "cache"), { recursive: true });
-    run("build.mjs");
-    expect(readdirSync(folder).sort()).toEqual([
-      "corrections.json",
-      "missing.json",
-    ]);
+    expect(() => run("build.mjs")).toThrow(/Nothing written/);
+    expect(snapshot()).toEqual(first);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

@@ -22,7 +22,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "triakis-megalopterus",
@@ -32,7 +33,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "rostroraja-alba",
@@ -42,7 +44,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "heteromycteris-capensis",
@@ -52,7 +55,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "arothron-inconditus",
@@ -62,7 +66,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "mustelus-mustelus",
@@ -72,7 +77,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "caretta-caretta",
@@ -82,7 +88,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "turtle-mammal"
+      "group": "turtle-mammal",
+      "nearbyOnly": true
     },
     {
       "id": "sousa-plumbea",
@@ -92,7 +99,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "turtle-mammal"
+      "group": "turtle-mammal",
+      "nearbyOnly": true
     },
     {
       "id": "chelonia-mydas",
@@ -102,7 +110,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "turtle-mammal"
+      "group": "turtle-mammal",
+      "nearbyOnly": true
     },
     {
       "id": "rhincodon-typus",
@@ -112,7 +121,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "isurus-oxyrinchus",
@@ -122,7 +132,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "galeorhinus-galeus",
@@ -132,7 +143,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "cephalorhynchus-heavisidii",
@@ -142,7 +154,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "turtle-mammal"
+      "group": "turtle-mammal",
+      "nearbyOnly": true
     },
     {
       "id": "mobula-thurstoni",
@@ -152,7 +165,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "raja-straeleni",
@@ -162,17 +176,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
-    },
-    {
-      "id": "trachurus-trachurus",
-      "name": "Atlantic Horse Mackerel",
-      "scientificName": "Trachurus trachurus",
-      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=-34.2&lng=18.452&radius=25&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178,196614,47533,48921,47113,47186,49796,47459,47549,48824,130868,372234,152871,372843,46306,48220&taxon_geoprivacy=obscured&hrank=species&lrank=subspecies&per_page=500",
-      "licence": "CC-BY-NC-4.0",
-      "retrieved": "2026-12-22",
-      "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "argyrosomus-japonicus",
@@ -182,7 +187,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "raja-ocellifera",
@@ -192,7 +198,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "marthasterias-africana",
@@ -2735,18 +2742,6 @@
       "retrieved": "2026-12-22"
     },
     {
-      "id": "trachurus-trachurus",
-      "scientificName": "Trachurus trachurus",
-      "lengthCm": 70,
-      "depthShallowM": 0,
-      "depthDeepM": 1050,
-      "bodyShape": "fusiform / normal",
-      "position": "pelagic-neritic",
-      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
-      "licence": "CC-BY-NC-4.0",
-      "retrieved": "2026-12-22"
-    },
-    {
       "id": "argyrosomus-japonicus",
       "scientificName": "Argyrosomus japonicus",
       "lengthCm": 181,
@@ -3978,6 +3973,18 @@
       "scientificName": "Trachycladus spinispirulifer",
       "position": "sessile",
       "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/slb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "trachurus-trachurus",
+      "scientificName": "Trachurus trachurus",
+      "lengthCm": 70,
+      "depthShallowM": 0,
+      "depthDeepM": 1050,
+      "bodyShape": "fusiform / normal",
+      "position": "pelagic-neritic",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22"
     }

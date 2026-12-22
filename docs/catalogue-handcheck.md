@@ -6,7 +6,8 @@ Only facts were read; no guide text is copied into the catalogue.
 ## Rules used
 
 A value **agrees** if: temperature is within 2 °C of the guide's range; visibility's yearly mean is within 25% of the
-guide's range; depth is within 3 m; position is within 200 m. Anything no opened page covers is **not checked**.
+guide's range; depth is within 3 m; position is within 200 m. Anything no opened page covers is **not checked**, and so is a value
+for the whole year against a guide's figure for one dive (those rows are listed and not counted).
 
 ## Comparisons
 
@@ -25,6 +26,7 @@ guide's range; depth is within 3 m; position is within 200 m. Anything no opened
 | SS Thistlegorm | UKHO position, 305 m from the above | 27.81417, 33.92000 | **disagrees** | [Wikipedia](https://en.wikipedia.org/wiki/SS_Thistlegorm) |
 | SS Thistlegorm | charted seabed 31 m | seabed 30 to 33 m | agrees | [Dive The World](https://dive-the-world.com/diving-sites-egypt-thistlegorm.php) |
 | SS Thistlegorm | surface temperature 22.0 to 28.8 °C | 22 to 28 °C | agrees | [Dive The World](https://dive-the-world.com/diving-sites-egypt-thistlegorm.php) |
+| SS Thistlegorm | satellite visibility, mean 38 m | 15 to 25 m | **disagrees** | [Dive The World](https://dive-the-world.com/diving-sites-egypt-thistlegorm.php) |
 | Silfra | position 64.25519, -21.11694 | 64.25432, -21.11796, about 110 m away | agrees | [Wikipedia](https://en.wikipedia.org/wiki/Silfra) |
 | Silfra | fish: a Thingvellir char, brown trout | Arctic char visit in August and September | agrees | [Wikipedia](https://en.wikipedia.org/wiki/Silfra) |
 | Blue Corner | position 7.13432, 134.22131 | 7.13361, 134.22028 | agrees | [Wikipedia](https://en.wikipedia.org/wiki/Blue_Corner) |
@@ -35,10 +37,10 @@ guide's range; depth is within 3 m; position is within 200 m. Anything no opened
 | Sipadan | satellite visibility, mean 27 m | 15 to 30 m | agrees | [Bluewater](https://www.bluewaterdivetravel.com/sipadan-dive-travel-guide) |
 | Poor Knights | surface temperature 15.8 to 21.5 °C | 14 °C in winter to 22 °C in summer | agrees | [Wikivoyage](https://en.wikivoyage.org/wiki/Diving_the_Poor_Knights_Islands) |
 | Poor Knights | diver visibility 19 to 28 m (4 months) | 15 to 40 m, can fall to 5 to 10 m from September to November | agrees | [Wikivoyage](https://en.wikivoyage.org/wiki/Diving_the_Poor_Knights_Islands) |
-| Whalers Cove | surface temperature 11.6 to 15.1 °C | dive logs 10 to 11 °C, 7 °C at depth | agrees | [Zentacle](https://www.zentacle.com/Beach/1510/whalers-cove-point-lobos) |
+| Whalers Cove | surface temperature 11.6 to 15.1 °C | dive logs 10 to 11 °C, 7 °C at depth | **disagrees** | [Zentacle](https://www.zentacle.com/Beach/1510/whalers-cove-point-lobos) |
 | Whalers Cove | satellite visibility, mean 15 m | 1.5 to 15 m, "often over 50 feet" | agrees | [Zentacle](https://www.zentacle.com/Beach/1510/whalers-cove-point-lobos) |
-| Scapa Flow | surface temperature 7.2 to 13.4 °C | about 12 °C on one dive | agrees | [Tanked Up](https://tankedupmagazine.co.uk/archive/issue22/scapa-flow) |
-| Scapa Flow | satellite visibility, mean 14 m | more than 10 m on one dive | agrees | [Tanked Up](https://tankedupmagazine.co.uk/archive/issue22/scapa-flow) |
+| Scapa Flow | surface temperature 7.2 to 13.4 °C | about 12 °C on one dive | not checked | [Tanked Up](https://tankedupmagazine.co.uk/archive/issue22/scapa-flow) |
+| Scapa Flow | satellite visibility, mean 14 m | more than 10 m on one dive | not checked | [Tanked Up](https://tankedupmagazine.co.uk/archive/issue22/scapa-flow) |
 | Scapa Flow | Karlsruhe charted seabed 22 m | 25 m; 26 m | **disagrees** | [Scapa Flow Wrecks](https://scapaflowwrecks.com/wrecks/karlsruhe/diving.php), [Divernet](https://divernet.com/scuba-diving/wreck-tours/wreck-tour-122-the-karlsruhe/) |
 | Scapa Flow | Cöln charted seabed 32 m | 36 m | **disagrees** | [Tanked Up](https://tankedupmagazine.co.uk/archive/issue22/scapa-flow) |
 | SAS Pietermaritzburg | maximum depth 22 m (Wikivoyage) | 22 m | agrees | [taucher.net](https://taucher.net/tauchplatz-simonstown__millers_point____sas_pietermaritzburg-haz3920) |
@@ -47,32 +49,37 @@ guide's range; depth is within 3 m; position is within 200 m. Anything no opened
 
 ## Error rate
 
-**8 of 32 checked values disagree: 25%.**
+**10 of 31 checked values disagree: 32%.**
 
 | Kind | Checked | Disagree |
 |---|---|---|
 | Depth | 7 | 4 |
-| Satellite visibility | 7 | 3 |
+| Satellite visibility | 7 | 4 |
 | Position | 6 | 1 |
-| Surface temperature | 8 | 0 |
+| Surface temperature | 7 | 1 |
 | Diver-recorded visibility | 3 | 0 |
 | Species (Silfra) | 1 | 0 |
+
+A first version of this check gave 8 of 32. A review found that it lacked the Thistlegorm satellite visibility,
+passed a Whalers Cove temperature that breaks the 2 °C rule, and counted a Scapa Flow temperature from one dive.
+The Scapa Flow visibility row rests on the same single dive, so it is no longer counted either. The tolerances are
+unchanged.
 
 ## Animals the guides name
 
 | Site | Seen at the site | Only "within 25 km" | Missing |
 |---|---|---|---|
-| USAT Liberty | trevally, barracuda | turtle, bumphead parrotfish | Napoleon wrasse, eagle ray |
+| USAT Liberty | trevally, barracuda, Napoleon wrasse, bumphead parrotfish | turtle | eagle ray |
 | Richelieu Rock | barracuda, bigeye and giant trevally, pharaoh cuttlefish | whale shark, tigertail seahorse | manta ray, giant frogfish |
 | SS Thistlegorm | batfish, crocodilefish, moray, lionfish, stonefish | turtle | barracuda, tuna |
 | Silfra | Arctic char | | |
 | Blue Corner | whitetip reef shark, Napoleon wrasse, barracuda, bigeye trevally, eagle ray | grey reef shark, bumphead parrotfish, turtle | |
-| Sipadan | green turtle, barracuda, bigeye trevally, whitetip and grey reef shark | hawksbill turtle, bumphead parrotfish | |
+| Sipadan | green turtle, barracuda, bigeye trevally, whitetip and grey reef shark, bumphead parrotfish | hawksbill turtle | |
 | Poor Knights | stingray, kingfish, bronze whaler, manta ray, demoiselle, snapper | | sunfish |
 | Whalers Cove | giant kelp, wolf eel, harbour seal, leopard shark | | |
 | SAS Pietermaritzburg | shyshark, pipefish, klipfish, octopus, nudibranchs | | |
 
-Of 54 named animals, 37 are recorded at the site, 10 only nearby and 7 not at all. Animals were matched by genus or
+Of 54 named animals, 40 are recorded at the site, 8 only nearby and 6 not at all. Animals were matched by genus or
 species name. Scapa Flow has no list, as no opened page named its animals.
 
 ## Limits of this check

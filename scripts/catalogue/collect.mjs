@@ -13,8 +13,24 @@ const known = new Map(
   }),
 );
 
+const binomial = (name) => name.split(" ").slice(0, 2).join(" ");
+/** A species one source saw at the site is not also reported as only nearby. */
+function atSiteWins(facts) {
+  const animals = facts.filter((f) => f.section === "species");
+  const here = new Set(
+    animals
+      .filter((f) => !f.fact.nearbyOnly)
+      .flatMap((f) => [f.fact.id, binomial(f.fact.scientificName)]),
+  );
+  return facts.filter(
+    (f) =>
+      !f.fact.nearbyOnly ||
+      !(here.has(f.fact.id) || here.has(binomial(f.fact.scientificName))),
+  );
+}
+
 export async function collect(site, get) {
-  const facts = [];
+  let facts = [];
   const missing = [];
   const fail = (source, error) =>
     missing.push({ source, reason: `failed: ${error.message.split("\n")[0]}` });
@@ -27,6 +43,7 @@ export async function collect(site, get) {
       fail(source, error);
     }
   }
+  facts = atSiteWins(facts);
   const animals = new Map(
     facts
       .filter((f) => f.section === "species")

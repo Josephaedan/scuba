@@ -11,10 +11,10 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | maximum depth | 30 m | correction |
 | description | yes | raw.githubusercontent.com |
 | temperature by month | 12/12 months, mean 29.2 °C | pae-paha.pacioos.hawaii.edu |
-| visibility by month | 12/12 months, mean 16.7 m | guess |
+| visibility by month | 12/12 months, mean 17.1 m | geoserver-portal.aodn.org.au, gaps guessed |
 | sightings by month | 7578 observations | api.inaturalist.org |
-| species | 350 | api.inaturalist.org, geoserver-portal.aodn.org.au |
-| animal sizes and depth ranges | 325 species | huggingface.co |
+| species | 470 | api.inaturalist.org, geoserver-portal.aodn.org.au |
+| animal sizes and depth ranges | 440 species | huggingface.co |
 | waves by month | 12/12 months, mean 0.4 m | pae-paha.pacioos.hawaii.edu |
 | wind by month | 12/12 months, mean 4.3 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
@@ -23,6 +23,10 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 **Sources disagree:** 
 - visibility: yearly means of 17 / 17 / 33 m
+
+**Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): 
+- description: 4 m down to 35 m; guide says 25 to 100 ft (7.6 to 30.5 m), stern at 5 m
+- satellite visibility 28 to 38 m; guide says 10 to 25 m; 15 to 20 m
 
 **Sources with no data:**
 - Wikivoyage: nothing for this site
@@ -49,6 +53,9 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 **Sources disagree:** no conflict found by the automatic check.
 
+**Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): 
+- maximum depth 33 m (Wikivoyage); guide says dived to 40 m
+
 **Sources with no data:**
 - UKHO wrecks (EMODnet): nothing for this site
 - Reef Life Survey: nothing for this site
@@ -72,6 +79,9 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 **Missing:** position, charted seabed depth (approximate), hazards, season notes.
 
 **Sources disagree:** no conflict found by the automatic check.
+
+**Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): 
+- surface temperature 11.6 to 15.1 °C; guide says dive logs 10 to 11 °C, 7 °C at depth
 
 **Sources with no data:**
 - dive-sites-open: nothing for this site
@@ -100,6 +110,10 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 **Sources disagree:** 
 - position: sources are up to 305 m away
 
+**Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): 
+- UKHO position, 305 m from the above; guide says 27.81417, 33.92000
+- satellite visibility, mean 38 m; guide says 15 to 25 m
+
 **Sources with no data:**
 - Wikivoyage: nothing for this site
 - Reef Life Survey: nothing for this site
@@ -121,6 +135,8 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 **Missing:** charted seabed depth (approximate), hazards, season notes, plants (kelp), waves by month, wind by month, tropical storms by month.
 
 **Sources disagree:** no conflict found by the automatic check.
+
+**Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): nothing recorded.
 
 **Sources with no data:**
 - Wikivoyage: nothing for this site
@@ -153,6 +169,9 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 **Sources disagree:** 
 - visibility: yearly means of 22 / 6 m
 
+**Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): 
+- satellite visibility 5 to 7 m; guide says 16 m outgoing tide, 28 m or more incoming
+
 **Sources with no data:**
 - Wikivoyage: nothing for this site
 - UKHO wrecks (EMODnet): nothing for this site
@@ -176,6 +195,8 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 **Missing:** maximum depth, charted seabed depth (approximate), hazards, season notes, plants (kelp).
 
 **Sources disagree:** no conflict found by the automatic check.
+
+**Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): nothing recorded.
 
 **Sources with no data:**
 - dive-sites-open: nothing for this site
@@ -202,9 +223,12 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 **Sources disagree:** no conflict found by the automatic check.
 
+**Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): nothing recorded.
+
 **Sources with no data:**
 - dive-sites-open: nothing for this site
 - opendiving-commons: nothing for this site
+- Wikivoyage: nothing for this site
 - UKHO wrecks (EMODnet): nothing for this site
 
 ## Scapa Flow
@@ -221,7 +245,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | animal sizes and depth ranges | 97 species | huggingface.co |
 | waves by month | 12/12 months, mean 1.3 m | pae-paha.pacioos.hawaii.edu |
 | wind by month | 12/12 months, mean 8.8 m/s | oceanwatch.pifsc.noaa.gov |
-| tropical storms by month | 0.1 days a year | www.ncei.noaa.gov |
+| tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 
 **Missing:** position, maximum depth, charted seabed depth (approximate), hazards, season notes.
 
@@ -229,6 +253,10 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 - KONIG position: sources are up to 1801 m away
 - DRESDEN position: sources are up to 2493 m away
 - COLN position: sources are up to 232 m away
+
+**Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): 
+- Karlsruhe charted seabed 22 m; guide says 25 m; 26 m
+- Cöln charted seabed 32 m; guide says 36 m
 
 **Sources with no data:**
 - Wikivoyage: nothing for this site
@@ -256,6 +284,9 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 **Sources disagree:** 
 - visibility: yearly means of 6 / 10 m
+
+**Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): 
+- satellite visibility 8 to 13 m; guide says mostly 5 to 7 m
 
 **Sources with no data:**
 - dive-sites-open: nothing for this site

@@ -4,6 +4,9 @@ A proposal for the owner to approve (issue #27). Nothing here is imported yet. C
 
 - **In open lists**: a record with a matching name within 30 km in dive-sites-open or OpenDiving Commons. A name match, not a checked position.
 - **Source**: a page opened on 2026-12-22 about the site or its area. "Area only" means the page was not found to name the site itself, so the reason given still needs a source.
+- Checked again after review for things that have changed: the Darwin's Arch, Malapascua, Tofo and Navy Pier rows were
+  corrected, and a Myanmar heading with no Myanmar site was removed. The other rows were not each checked for recent
+  change (closures, storm damage, access).
 - The reasons are a short summary from general diving knowledge and the source pages; they are to be checked when each site is filled in.
 - Already in the trial set, so not repeated: USAT Liberty, Richelieu Rock, Whalers Cove, SS Thistlegorm, Silfra, Blue Corner, Sipadan, Poor Knights, Scapa Flow, SAS Pietermaritzburg.
 
@@ -44,7 +47,7 @@ A proposal for the owner to approve (issue #27). Nothing here is imported yet. C
 
 | Site | Country | Why it is notable | In open lists | Source |
 |---|---|---|---|---|
-| Darwin's Arch, Galápagos | Ecuador | schooling hammerheads and whale sharks | no | [wikipedia](https://en.wikipedia.org/wiki/Darwin_Island) |
+| Darwin Island (Darwin's Arch), Galápagos | Ecuador | schooling hammerheads and whale sharks; the arch itself collapsed in May 2021 and the dive is at the rock pillars left | no | [wikipedia](https://en.wikipedia.org/wiki/Darwin%27s_Arch) |
 | Cocos Island (Bajo Alcyone) | Costa Rica | seamount with schooling hammerheads | no | [wikipedia](https://en.wikipedia.org/wiki/Cocos_Island) |
 | Roca Partida, Revillagigedo | Mexico | isolated rock with sharks and mantas | no | [wikipedia](https://en.wikipedia.org/wiki/Revillagigedo_Islands) |
 
@@ -74,11 +77,11 @@ A proposal for the owner to approve (issue #27). Nothing here is imported yet. C
 
 | Site | Country | Why it is notable | In open lists | Source |
 |---|---|---|---|---|
-| Manta Reef, Tofo | Mozambique | manta cleaning stations | no | [wikipedia](https://en.wikipedia.org/wiki/Tofo) (area only) |
+| Manta Reef, Tofo | Mozambique | manta cleaning station, but sightings of reef mantas fell by about 99% over 2003 to 2023: decide whether it still belongs | no | [study](https://link.springer.com/article/10.1007/s10641-024-01576-5) (area only) |
 | Aliwal Shoal | South Africa | ragged tooth sharks and two wrecks | no | [wikipedia](https://en.wikipedia.org/wiki/Aliwal_Shoal) |
 | Sodwana Bay (Two Mile Reef) | South Africa | southern Africa's coral reefs | no | [wikivoyage](https://en.wikivoyage.org/wiki/Sodwana_Bay) |
 
-## Thailand and Myanmar
+## Thailand
 
 | Site | Country | Why it is notable | In open lists | Source |
 |---|---|---|---|---|
@@ -99,7 +102,7 @@ A proposal for the owner to approve (issue #27). Nothing here is imported yet. C
 | Site | Country | Why it is notable | In open lists | Source |
 |---|---|---|---|---|
 | Tubbataha Reefs | Philippines | remote atolls, World Heritage Site | no | [wikipedia](https://en.wikipedia.org/wiki/Tubbataha_Reef) |
-| Monad Shoal, Malapascua | Philippines | thresher sharks | yes | [wikipedia](https://en.wikipedia.org/wiki/Malapascua) |
+| Kimud Shoal and Monad Shoal, Malapascua | Philippines | thresher sharks, seen mostly at Kimud since about 2022 and no longer reliably at Monad | Monad only | [DAN](https://dan.org/?p=50334) |
 
 ## Micronesia
 
@@ -114,7 +117,7 @@ A proposal for the owner to approve (issue #27). Nothing here is imported yet. C
 |---|---|---|---|---|
 | SS Yongala | Australia | intact historic wreck covered in life | yes | [wikipedia](https://en.wikipedia.org/wiki/SS_Yongala) |
 | Cod Hole, Ribbon Reefs | Australia | large potato cod | yes | [wikipedia](https://en.wikipedia.org/wiki/Cod_Hole) |
-| Navy Pier, Exmouth | Australia | very dense fish life under a pier | no | [wikipedia](https://en.wikipedia.org/wiki/Exmouth,_Western_Australia) (area only) |
+| Navy Pier, Exmouth | Australia | very dense fish life under a pier; closed for maintenance when checked, with no reopening date | no | [operator](https://www.diveningaloo.com.au/scuba-diving-tours/the-exmouth-navy-pier/) |
 
 ## South Pacific
 

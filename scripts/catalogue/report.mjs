@@ -1,4 +1,15 @@
 // The report of what each site has, what it lacks and where the sources disagree.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/** The disagreements found by comparing with guide pages by hand, from the table that records them. */
+const BY_HAND = readFileSync(
+  join(import.meta.dirname, "..", "..", "docs", "catalogue-handcheck.md"),
+  "utf8",
+)
+  .split("\n")
+  .map((line) => line.split("|").map((cell) => cell.trim()))
+  .filter((cells) => cells[4] === "**disagrees**");
 const mean = (row) => {
   const v = row.filter((x) => x !== null);
   return v.reduce((a, b) => a + b, 0) / v.length;
@@ -108,11 +119,13 @@ export function report(built) {
           [found]
             .flat()
             .map((f) =>
-              f.guess
-                ? "guess"
-                : f.licence === "facts"
-                  ? "correction"
-                  : new URL(f.source).host,
+              f.measuredFrom
+                ? `${new URL(f.measuredFrom).host}, gaps guessed`
+                : f.guess
+                  ? "guess"
+                  : f.licence === "facts"
+                    ? "correction"
+                    : new URL(f.source).host,
             ),
         ),
       ].join(", ");
@@ -123,6 +136,13 @@ export function report(built) {
       `**Sources disagree:** ${r?.conflicts.length ? "" : "no conflict found by the automatic check."}`,
     );
     for (const c of r?.conflicts ?? []) out.push(`- ${c}`);
+    const hand = BY_HAND.filter((cells) => site.name.startsWith(cells[1]));
+    out.push(
+      "",
+      `**Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): ${hand.length ? "" : "nothing recorded."}`,
+    );
+    for (const [, , value, guide] of hand)
+      out.push(`- ${value}; guide says ${guide}`);
     out.push("", "**Sources with no data:**");
     for (const m of missing) out.push(`- ${m.source}: ${m.reason}`);
     out.push("");

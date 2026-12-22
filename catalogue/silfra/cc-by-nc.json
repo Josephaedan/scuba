@@ -22,7 +22,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "salmo-trutta",

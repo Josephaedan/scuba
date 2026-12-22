@@ -23,15 +23,27 @@ const km = (lat1, lon1, lat2, lon2) =>
     lat1 - lat2,
     (((lon1 - lon2 + 540) % 360) - 180) * Math.cos((lat1 * Math.PI) / 180),
   ) * 111.2;
+/** West and east edges `half` degrees either side, on an axis starting at `base`. A request cannot run over the
+ * end of the axis, so a site that close to it is refused rather than asked about the wrong place. */
+const lonSpan = (lon, half, base = -180) => {
+  if (lon - half < base || lon + half > base + 360)
+    throw new Error(
+      `longitude ${round(lon, 3)} is within ${round(half, 2)} degrees of where the data's axis ends (${base}), which is not supported`,
+    );
+  return [lon - half, lon + half];
+};
 /** A bounding box of `r` km round the site. */
 const box = (site, r) => {
   const dLat = r / 111.2;
-  const dLon = dLat / Math.cos((site.lat * Math.PI) / 180);
+  const [west, east] = lonSpan(
+    site.lon,
+    dLat / Math.cos((site.lat * Math.PI) / 180),
+  );
   return {
     south: round(site.lat - dLat, 4),
     north: round(site.lat + dLat, 4),
-    west: round(site.lon - dLon, 4),
-    east: round(site.lon + dLon, 4),
+    west: round(west, 4),
+    east: round(east, 4),
   };
 };
 /** Which wreck of a site with several a value is of; nothing where the site is one thing. */
@@ -142,12 +154,28 @@ async function openDiving(site, get) {
 
 // --- Wikipedia and Wikivoyage ----------------------------------------------------------------------------------
 
-/** The first paragraph, cut at the end of a sentence. */
+/** A paragraph about the page and not about the place: a disclaimer or a notice to the reader. */
+const DISCLAIMER =
+  /at your own risk|without prejudice|disclaimer|not guaranteed|no (warranty|liability|responsibility)|this (article|guide|page) (is|was) (intended|meant|provided|designed|written)|information (is|on this page is) provided/i;
+const withoutDisclaimers = (text) =>
+  text
+    .split("\n")
+    .filter((l) => !DISCLAIMER.test(l))
+    .join("\n")
+    .trim();
+/** The first paragraph before any heading, cut at the end of a sentence, or of a word if no sentence ends in
+ * time. */
 const opening = (text) => {
-  const first = text.split("\n").find((l) => l.trim().length > 40) ?? "";
-  return first.length <= 600
-    ? first.trim()
-    : first.slice(0, first.lastIndexOf(". ", 600) + 1).trim();
+  const intro = withoutDisclaimers(text.split(/^=+ /m)[0]);
+  const first = intro
+    .split("\n")
+    .map((l) => l.trim())
+    .find((l) => l.length > 40);
+  if (!first || first.length <= 600) return first ?? "";
+  const end = [...first.slice(0, 601).matchAll(/[.!?](?= )/g)].at(-1)?.index;
+  return end === undefined
+    ? `${first.slice(0, first.lastIndexOf(" ", 600))}…`
+    : first.slice(0, end + 1);
 };
 const section = (text, name) =>
   text
@@ -187,11 +215,13 @@ async function wikimedia(site, get, wiki) {
     ["visibility", "Visibility"],
     ["conditions", "Conditions"],
   ]) {
-    const found = section(page.extract, heading);
+    const found = withoutDisclaimers(section(page.extract, heading) ?? "");
     if (found) add("text", { kind, text: found.slice(0, 1200), ...about });
   }
   const depths = section(page.extract, "Depth");
-  const max = depths?.match(/maximum depth[^.]{0,60}?(\d+(?:\.\d+)?) ?m/i)?.[1];
+  const max = depths?.match(
+    /maximum depth[^.]{0,60}?(\d+(?:\.\d+)?) ?(?:m|met(?:er|re)s?)\b/i,
+  )?.[1];
   if (max && !site.wholeArea)
     add("depth", { kind: "max", metres: Number(max) });
   return facts;
@@ -225,7 +255,8 @@ async function ukho(site, get) {
         note: `approximate charted seabed depth, ${wreck}`,
         ...part(site, p.name),
       });
-    if (Number(p.depth) > 0)
+    // Otherwise the figure is, for example, only a clearance known to be safe.
+    if (Number(p.depth) > 0 && p.depth_qual === "least depth known")
       add("depth", {
         kind: "min",
         metres: Number(p.depth),
@@ -272,13 +303,29 @@ const groupOf = (ancestors) =>
 const HIDDEN_KM = 25;
 /** The most species kept per site, those seen most often. */
 const KEPT = 200;
+const PAGE = 500;
+
+const diveable = ({ taxon }) =>
+  !NOT_DIVING.has(taxon.name.split(" ")[0]) && !INTERTIDAL.has(taxon.name);
+const binomial = (name) => name.split(" ").slice(0, 2).join(" ");
+
+/** Every page of a species count, one request at a time. */
+async function speciesCounts(get, url) {
+  const response = await get(url);
+  const { total_results: total = 0, results } = response.json();
+  const all = [...results];
+  for (let page = 2; (page - 1) * PAGE < total; page++)
+    all.push(...(await get(`${url}&page=${page}`)).json().results);
+  return { response, results: all };
+}
 
 async function inaturalist(site, get, known) {
   const query =
     `lat=${site.lat}&lng=${site.lon}&radius=${site.radiusKm}&verifiable=true&captive=false` +
     `&license=cc0,cc-by,cc-by-nc&taxon_id=${site.fresh ? FRESH_TAXA : SEA_TAXA}`;
   const api = "https://api.inaturalist.org/v1/observations";
-  const counts = `${api}/species_counts?${query}&hrank=species&lrank=subspecies&per_page=500`;
+  const ranks = `hrank=species&lrank=subspecies&per_page=${PAGE}`;
+  const counts = `${api}/species_counts?${query}&${ranks}`;
   const note = `within ${site.radiusKm} km, CC0, CC BY and CC BY-NC observations only`;
   const facts = [];
   const add = (name, response, body) =>
@@ -295,46 +342,45 @@ async function inaturalist(site, get, known) {
       note: `observations by month, ${note}`,
     });
 
-  const all = await get(counts);
-  const kept = all
-    .json()
-    .results.filter(
-      (r) =>
-        !NOT_DIVING.has(r.taxon.name.split(" ")[0]) &&
-        !INTERTIDAL.has(r.taxon.name),
-    )
-    // The most seen, and every turtle, mammal and shark, which are rarely near the top.
-    .filter(
-      (r, i) =>
-        i < KEPT ||
-        ["turtle-mammal", "shark-ray"].includes(groupOf(r.taxon.ancestor_ids)),
-    );
+  const all = await speciesCounts(get, counts);
   // iNaturalist hides where threatened animals were seen, so a search this small misses turtles, mantas and
   // whale sharks. Ask for those over a wider circle, and do not count them as seen at the site.
-  const wide = await get(
-    `${api}/species_counts?${query.replace(/radius=[\d.]+/, `radius=${HIDDEN_KM}`)}&taxon_geoprivacy=obscured&hrank=species&lrank=subspecies&per_page=500`,
+  const wide = await speciesCounts(
+    get,
+    `${api}/species_counts?${query.replace(/radius=[\d.]+/, `radius=${HIDDEN_KM}`)}&taxon_geoprivacy=obscured&${ranks}`,
   );
-  const here = new Set(kept.map((r) => r.taxon.id));
-  for (const { taxon } of wide.json().results) {
+  const hidden = new Set(wide.results.map((r) => r.taxon.id));
+  const found = all.results.filter(diveable);
+  // The most seen; every turtle, mammal and shark, which are rarely near the top; and every species of the wide
+  // search that was also seen here, so that it is not called only nearby.
+  const kept = found.filter(
+    (r, i) =>
+      i < KEPT ||
+      hidden.has(r.taxon.id) ||
+      ["turtle-mammal", "shark-ray"].includes(groupOf(r.taxon.ancestor_ids)),
+  );
+  const here = new Set(found.map((r) => r.taxon.id));
+  for (const { taxon } of wide.results.filter(diveable)) {
     const group = groupOf(taxon.ancestor_ids);
     if (
       here.has(taxon.id) ||
       !["fish", "shark-ray", "turtle-mammal"].includes(group)
     )
       continue;
-    add("species", wide, {
+    add("species", wide.response, {
       id: known.get(taxon.name) ?? slug(taxon.name),
       name: taxon.preferred_common_name ?? taxon.name,
       scientificName: taxon.name,
       group,
+      nearbyOnly: true,
       note: `seen somewhere within about ${HIDDEN_KM} km, not necessarily at this site: iNaturalist hides where this threatened species was seen`,
     });
   }
   if (!kept.length) return facts;
   const monthly = new Map(kept.map((r) => [r.taxon.id, MONTHS.map(() => 0)]));
   for (const m of MONTHS) {
-    const found = await get(`${counts}&month=${m}`);
-    for (const r of found.json().results) {
+    const { results } = await speciesCounts(get, `${counts}&month=${m}`);
+    for (const r of results) {
       const seen = monthly.get(r.taxon.id);
       if (seen) seen[m - 1] = r.count;
     }
@@ -352,13 +398,28 @@ async function inaturalist(site, get, known) {
     if (taxon.ancestor_ids.includes(48220)) {
       // The site format's plant entry has no monthly row.
       const { monthly: _, ...plant } = body;
-      add("vegetation", all, plant);
-    } else add("species", all, { ...body, group: groupOf(taxon.ancestor_ids) });
+      add("vegetation", all.response, plant);
+    } else
+      add("species", all.response, {
+        ...body,
+        group: groupOf(taxon.ancestor_ids),
+      });
   }
   return facts;
 }
 
 // --- Reef Life Survey ------------------------------------------------------------------------------------------
+
+/** The group of an animal a survey diver recorded, from its class. The fish method also notes jellyfish and the
+ * like. */
+const surveyGroup = (name) =>
+  /Elasmobranchii|Chondrichthyes|Holocephali/.test(name)
+    ? "shark-ray"
+    : /Actinopterygii|Actinopteri|Teleostei|Myxini|Petromyzonti/.test(name)
+      ? "fish"
+      : /Mammalia|Reptilia/.test(name)
+        ? "turtle-mammal"
+        : "invertebrate";
 
 const AODN =
   "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv";
@@ -402,25 +463,23 @@ async function reefLifeSurvey(site, get, known) {
     const s = bySpecies.get(r.species_name) ?? {
       surveys: new Map(),
       max: 0,
-      shark: /Elasmobranchii|Chondrichthyes/.test(r.class),
+      group: surveyGroup(r.class),
     };
     s.surveys.set(r.survey_id, Number(r.survey_date.slice(5, 7)));
     s.max = Math.max(s.max, Number(r.size_class) || 0);
     bySpecies.set(r.species_name, s);
   }
-  const top = [...bySpecies]
-    .sort(
-      (a, b) =>
-        b[1].surveys.size - a[1].surveys.size || a[0].localeCompare(b[0]),
-    )
-    .slice(0, KEPT);
-  for (const [scientificName, s] of top)
+  // All of them: any one can show that an animal another source only places nearby was seen at the site.
+  const ranked = [...bySpecies].sort(
+    (a, b) => b[1].surveys.size - a[1].surveys.size || a[0].localeCompare(b[0]),
+  );
+  for (const [scientificName, s] of ranked)
     add("species", fish.response, {
       id: known.get(scientificName) ?? slug(scientificName),
       scientificName,
-      group: s.shark ? "shark-ray" : "fish",
-      records: s.surveys.size,
-      monthly: MONTHS.map(
+      group: s.group,
+      surveys: s.surveys.size,
+      monthlySurveys: MONTHS.map(
         (m) => [...s.surveys.values()].filter((v) => v === m).length,
       ),
       ...(s.max && { maxSeenCm: s.max }),
@@ -466,7 +525,9 @@ async function erddap(site, get, host, id, query) {
 }
 const span = (lo, hi, stride = 1) =>
   `[(${round(lo, 3)}):${stride}:(${round(hi, 3)})]`;
+/** Longitude on the 0 to 360 axis some grids use. */
 const east = (lon) => (lon + 360) % 360;
+const eastSpan = (lon, half) => span(...lonSpan(east(lon), half, 0));
 const monthly = (months, make, places = 1) =>
   months.map((v) => (v.length ? round(make(v), places) : null));
 const PACIOOS = "pae-paha.pacioos.hawaii.edu";
@@ -480,7 +541,7 @@ async function temperature(site, get) {
     get,
     PACIOOS,
     "dhw_5km",
-    `CRW_SST[(2021-01-01T12:00:00Z):10:(2025-12-31T12:00:00Z)]${span(site.lat + 0.1, site.lat - 0.1, 2)}${span(site.lon - 0.1, site.lon + 0.1, 2)}`,
+    `CRW_SST[(2021-01-01T12:00:00Z):10:(2025-12-31T12:00:00Z)]${span(site.lat + 0.1, site.lat - 0.1, 2)}${span(...lonSpan(site.lon, 0.1), 2)}`,
   );
   if (!g) return [];
   return [
@@ -498,7 +559,7 @@ async function visibility(site, get) {
     get,
     OCEANWATCH,
     "esa-cci-kd-monthly-v6-0",
-    `kd_490[(2016-01-01T00:00:00Z):1:(2025-12-31T00:00:00Z)]${span(site.lat + 0.1, site.lat - 0.1)}${span(east(site.lon) - 0.1, east(site.lon) + 0.1)}`,
+    `kd_490[(2016-01-01T00:00:00Z):1:(2025-12-31T00:00:00Z)]${span(site.lat + 0.1, site.lat - 0.1)}${eastSpan(site.lon, 0.1)}`,
   );
   if (!g) return [];
   return [
@@ -516,7 +577,7 @@ async function waves(site, get) {
     get,
     PACIOOS,
     "ww3_global",
-    `Thgt${YEARS}73:(2025-12-31T00:00:00Z)][(0.0):1:(0.0)]${span(site.lat - 0.5, site.lat + 0.5)}${span(east(site.lon) - 0.5, east(site.lon) + 0.5)}`,
+    `Thgt${YEARS}73:(2025-12-31T00:00:00Z)][(0.0):1:(0.0)]${span(site.lat - 0.5, site.lat + 0.5)}${eastSpan(site.lon, 0.5)}`,
   );
   if (!g) return [];
   return [
@@ -534,7 +595,7 @@ async function wind(site, get) {
     get,
     OCEANWATCH,
     "ccmp-monthly-v2-0",
-    `wspd[(2009-01-01T00:00:00Z):1:(2018-12-31T00:00:00Z)]${span(site.lat - 0.25, site.lat + 0.25)}${span(east(site.lon) - 0.25, east(site.lon) + 0.25)}`,
+    `wspd[(2009-01-01T00:00:00Z):1:(2018-12-31T00:00:00Z)]${span(site.lat - 0.25, site.lat + 0.25)}${eastSpan(site.lon, 0.25)}`,
   );
   if (!g) return [];
   return [
@@ -560,12 +621,16 @@ async function storms(site, get) {
         "LON",
         "USA_WIND",
         "WMO_WIND",
+        "NATURE",
       ]),
     ].filter(
       (r) =>
         r.SEASON >= 1996 &&
         r.SEASON <= 2025 &&
-        Number(r.USA_WIND || r.WMO_WIND) >= 34,
+        Number(r.USA_WIND || r.WMO_WIND) >= 34 &&
+        // Not extratropical, subtropical or a mere disturbance. NR (not reported) and MX (the agencies differ)
+        // are kept, or tropical storms of some basins would be lost.
+        !["ET", "SS", "DS"].includes(r.NATURE),
     ),
   );
   const days = new Set(
@@ -630,15 +695,19 @@ const text = (v) => (v && v !== "NA" ? String(v) : undefined);
 /** Sizes and depth ranges of the animals the other sources found. A freshwater-only fish at a sea site is a
  * record of something else, and is listed to be removed. */
 export async function traits(site, get, animals) {
-  const facts = [];
-  const freshOnly = new Set();
   const tables = [];
   for (const url of TABLES) tables.push(await traitTable(get, url));
+  return traitFacts(site, tables, animals);
+}
+
+export function traitFacts(site, tables, animals) {
+  const facts = [];
+  const freshOnly = new Set();
   for (const [scientificName, id] of animals) {
-    const binomial = scientificName.split(" ").slice(0, 2).join(" ");
-    const table = tables.find((t) => t.rows.has(binomial));
+    const name = binomial(scientificName);
+    const table = tables.find((t) => t.rows.has(name));
     if (!table) continue;
-    const r = table.rows.get(binomial);
+    const r = table.rows.get(name);
     if (!site.fresh && number(r.Saltwater) === 0 && number(r.Brack) === 0) {
       freshOnly.add(id);
       continue;

@@ -25,7 +25,7 @@
   "visibility": [
     {
       "metres": [12, 12, 12, 20, 20, 20, 20, 20, 20, 20, 12, 12],
-      "note": "12 m in the rainy months and 20 m otherwise, chosen from guides giving 15 to 20 m and 10 to 30 m (average 20); no guide gives monthly figures",
+      "note": "12 m in the rainy months and 20 m otherwise, chosen from one guide giving 15 to 20 m (zubludiving.com) and one giving 10 to 25 m (alertdiver.eu); neither gives monthly figures",
       "guess": true
     }
   ]

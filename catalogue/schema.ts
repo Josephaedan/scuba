@@ -102,6 +102,11 @@ const Species = z.strictObject({
   group: z.enum(GROUP_OF_ANIMAL).optional(),
   /** Sightings by month, January first. Not how common the animal is. */
   monthly: month(z.number().int().min(0)).optional(),
+  /** Diver surveys that saw it, and by month. Not the same count as `records`, which is of observations. */
+  surveys: z.number().int().min(0).optional(),
+  monthlySurveys: month(z.number().int().min(0)).optional(),
+  /** Seen only somewhere in the wider area, so not evidence that it is at the site. */
+  nearbyOnly: z.literal(true).optional(),
   /** Largest total length divers recorded in surveys. */
   maxSeenCm: z.number().positive().optional(),
 });
@@ -199,7 +204,7 @@ const ORDER: Group[] = [
   "open",
   "cc-by-nc",
 ];
-/** For animals, sightings (CC BY-NC) come before survey counts, so that `records` means one thing. */
+/** For animals, the sightings file (CC BY-NC), which has the common names, comes first. */
 const ANIMAL_ORDER: Group[] = [
   "corrections",
   "cc-by-nc",
@@ -212,11 +217,45 @@ const ANIMAL_ORDER: Group[] = [
 const metresApart = (
   a: { latitude?: number; longitude?: number },
   b: { latitude?: number; longitude?: number },
-) =>
-  Math.hypot(
-    a.latitude! - b.latitude!,
-    (a.longitude! - b.longitude!) * Math.cos((a.latitude! * Math.PI) / 180),
-  ) * 111_200;
+) => {
+  // The short way round, also across the 180 degree meridian.
+  const lon = ((((a.longitude! - b.longitude! + 180) % 360) + 360) % 360) - 180;
+  return (
+    Math.hypot(
+      a.latitude! - b.latitude!,
+      lon * Math.cos((a.latitude! * Math.PI) / 180),
+    ) * 111_200
+  );
+};
+const SATELLITE = "ESA-CCI-free-and-open";
+type Visibility = z.infer<typeof Visibility>;
+
+/** Figures a source gives come before a guess, and a guess before the satellite estimate. Where the preferred
+ * figures lack months and there is a guess, the first row is the two together: the guess fills only the gaps. */
+function fillGaps(rows: Visibility[]): Visibility[] {
+  const rank = (v: Visibility) =>
+    v.guess ? 1 : v.licence === SATELLITE ? 2 : 0;
+  const sorted = [...rows].sort((a, b) => rank(a) - rank(b));
+  const [best] = sorted;
+  const guess = sorted.find((v) => v.guess);
+  if (!best || !guess || best === guess || rank(best) !== 0) return sorted;
+  if (best.metres.every((v) => v !== null)) return sorted;
+  const measured = best.metres.flatMap((v, i) => (v === null ? [] : [i + 1]));
+  const merged = {
+    metres: best.metres.map((v, i) => v ?? guess.metres[i]),
+    // For the report; a site file has no place for it.
+    measuredFrom: best.source,
+  };
+  return [
+    {
+      ...merged,
+      guess: true,
+      note: `months ${measured.join(", ")}: ${best.note} (${best.source}, ${best.licence}). Other months are a guess: ${guess.note}`,
+    },
+    ...sorted,
+  ];
+}
+
 const mean = (row: (number | null)[]) => {
   const v = row.filter((x): x is number => x !== null);
   return v.reduce((a, b) => a + b, 0) / v.length;
@@ -290,6 +329,7 @@ export function resolve(files: CatalogueFile[]): Resolved {
         );
     }
   const vis = out.visibility.map((v) => mean(v.metres));
+  out.visibility = fillGaps(out.visibility);
   if (vis.length && Math.max(...vis) > 1.3 * Math.min(...vis))
     out.conflicts.push(
       `visibility: yearly means of ${vis.map((v) => Math.round(v)).join(" / ")} m`,
@@ -319,7 +359,7 @@ export function toSiteParts(r: Resolved) {
   const temperature = whole(r.temperature, "celsius");
   // A satellite estimate can be far out near shore, and the site format cannot label it, so it does not copy.
   const visibility = whole(
-    r.visibility.filter((v) => v.licence !== "ESA-CCI-free-and-open"),
+    r.visibility.filter((v) => v.licence !== SATELLITE),
     "metres",
   );
   return {
@@ -341,10 +381,14 @@ export function toSiteParts(r: Resolved) {
         season: first(r.season, conditions.season.unwrap().shape),
       }),
     },
-    species: [...r.species]
+    // A species only seen somewhere nearby cannot say so in a site file, so it does not copy.
+    species: r.species
+      .filter((s) => !s.nearbyOnly)
       .sort(
         (a, b) =>
-          (b.records ?? 0) - (a.records ?? 0) || a.id.localeCompare(b.id),
+          (b.records ?? 0) - (a.records ?? 0) ||
+          (b.surveys ?? 0) - (a.surveys ?? 0) ||
+          a.id.localeCompare(b.id),
       )
       .slice(0, 256)
       .map((s) => only(s, species)),

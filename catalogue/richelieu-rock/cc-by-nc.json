@@ -22,7 +22,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "eretmochelys-imbricata",
@@ -32,7 +33,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "turtle-mammal"
+      "group": "turtle-mammal",
+      "nearbyOnly": true
     },
     {
       "id": "chelonia-mydas",
@@ -42,7 +44,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "turtle-mammal"
+      "group": "turtle-mammal",
+      "nearbyOnly": true
     },
     {
       "id": "epinephelus-fuscoguttatus",
@@ -52,7 +55,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "blacktip-reef-shark",
@@ -62,7 +66,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "rhincodon-typus",
@@ -72,7 +77,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "plectropomus-pessuliferus",
@@ -82,7 +88,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "bolbometopon-muricatum",
@@ -92,7 +99,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "chaetodon-trifascialis",
@@ -102,7 +110,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "hippocampus-spinosissimus",
@@ -112,7 +121,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "fish"
+      "group": "fish",
+      "nearbyOnly": true
     },
     {
       "id": "mobula-mobular",
@@ -122,7 +132,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "rhynchobatus-australiae",
@@ -132,7 +143,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "urogymnus-granulatus",
@@ -142,7 +154,8 @@
       "licence": "CC-BY-NC-4.0",
       "retrieved": "2026-12-22",
       "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
-      "group": "shark-ray"
+      "group": "shark-ray",
+      "nearbyOnly": true
     },
     {
       "id": "giant-trevally",

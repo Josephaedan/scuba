@@ -6,11 +6,10 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
-  writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
 import { runnerImport } from "vite";
-import { makeGet } from "./cache.mjs";
+import { makeGet, NotFetched, writeAtomic } from "./cache.mjs";
 import { collect, options, ROOT } from "./collect.mjs";
 import { report } from "./report.mjs";
 import { SITES } from "./sites.mjs";
@@ -20,11 +19,20 @@ const { module: format } = await runnerImport("/catalogue/schema.ts", {
   logLevel: "error",
 });
 const { only, cache, out } = options();
-const get = makeGet({ dir: cache, live: false });
+const cached = makeGet({ dir: cache, live: false });
+const absent = new Set();
+const get = async (url) => {
+  try {
+    return await cached(url);
+  } catch (error) {
+    if (error instanceof NotFetched) absent.add(url);
+    throw error;
+  }
+};
 
 /** JSON with each row of numbers on one line. */
 const write = (path, value) =>
-  writeFileSync(
+  writeAtomic(
     path,
     JSON.stringify(value, null, 2).replace(
       /\[\s+(?:(?:-?[\d.]+|null),?\s+)+\]/g,
@@ -32,9 +40,21 @@ const write = (path, value) =>
     ) + "\n",
   );
 
+// Everything is read before anything is written: a cache that lacks a request must not delete what an earlier
+// import found.
+const collected = [];
 for (const site of SITES) {
   if (only && !only.includes(site.id)) continue;
-  const { facts, missing } = await collect(site, get);
+  collected.push({ site, ...(await collect(site, get)) });
+}
+if (absent.size) {
+  console.error(
+    `Nothing written: the cache ${cache} lacks ${absent.size} needed request(s). Run npm run catalogue:fetch.`,
+  );
+  for (const url of absent) console.error(`  ${url}`);
+  process.exit(1);
+}
+for (const { site, facts, missing } of collected) {
   const folder = join(out, site.id);
   mkdirSync(folder, { recursive: true });
   for (const group of format.GROUP_NAMES) {
@@ -80,4 +100,4 @@ const built = SITES.filter((s) => existsSync(join(out, s.id))).map((site) => {
     missing: read("missing.json"),
   };
 });
-writeFileSync(join(out, "REPORT.md"), report(built));
+writeAtomic(join(out, "REPORT.md"), report(built));
