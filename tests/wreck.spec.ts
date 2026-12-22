@@ -1,7 +1,7 @@
 // The wreck piece, through the USAT Liberty site: it loads, its built size and depths are near the research,
 // its plates stop the diver, the ways through it can be swum, and bad wreck data is refused.
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseSite, type Site } from "../src/config/parse";
 import { createField } from "../src/terrain/field";
@@ -9,6 +9,7 @@ import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
 import { busy, capturesDir, guard, openDive, target } from "./helpers";
 import { root } from "./entries";
+import { siteEdits } from "../src/shaders/water";
 
 mkdirSync(capturesDir, { recursive: true });
 
@@ -542,5 +543,36 @@ test("invalid wreck data is refused, naming the field", async ({ page }) => {
   await page.goto(url);
   await expect(page.locator("#msg")).toContainText(
     "Could not start: Invalid site configuration. terrain.pieces[1].bottom",
+  );
+});
+
+test("every shader edit for a wreck site finds the text it replaces", () => {
+  const dir = resolve(root, "src/shaders");
+  const shaders = readdirSync(dir)
+    .filter((file) => file !== "water.ts")
+    .map((file) => readFileSync(resolve(dir, file), "utf8"))
+    .join("\n");
+  for (const [from] of siteEdits("blue", true))
+    expect(shaders, from).toContain(from);
+});
+
+test("a wreck site with values that cannot be built is refused by name", () => {
+  const broken = (change: (pieces: any[]) => void) => {
+    const site = JSON.parse(
+      readFileSync(resolve(root, "sites/usat-liberty.json"), "utf8"),
+    );
+    change(site.terrain.pieces);
+    return () => parseSite(site);
+  };
+  expect(broken(() => {})).not.toThrow();
+  expect(broken(([slope]) => (slope.shore = 3))).toThrow(/shore: must be more/);
+  expect(broken(([slope]) => (slope.depth = 1))).toThrow(
+    /depth: is too shallow/,
+  );
+  expect(broken(([, ship]) => (ship.position.x = 1000))).toThrow(
+    /position: the ship must stay/,
+  );
+  expect(broken(([, ship]) => (ship.holes[3].at.aft = 500))).toThrow(
+    /holes\[3\]\.at: is off the ship/,
   );
 });

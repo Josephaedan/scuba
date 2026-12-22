@@ -47,7 +47,7 @@
         "bottom": 24.3,
         "plate": 1,
         "collapse": 0.55,
-        "source": "navsource.net (length, beam); zubludiving.com (bow north); diveconcepts.com and duikersgids.nl (on the starboard side, deck to the sea). Hull depth, trim, depth it rests at and state of collapse are guesses",
+        "source": "navsource.net (length, beam); zubludiving.com (bow north); diveconcepts.com and duikersgids.nl (on the starboard side, deck to the sea). Hull depth, trim, depth it rests at and state of collapse are guesses, and so are the size and exact place of every hole and part: a source on one says only that it is there, with its depth if given",
         "breaks": [
           {
             "aft": 23,
@@ -1046,7 +1046,7 @@
       "counts": [
         1399, 136, 446, 726, 1008, 868, 1066, 1460, 2862, 1362, 1583, 882
       ],
-      "source": "iNaturalist observations of all taxa within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist observations of all taxa within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     "season": {
       "notes": [
@@ -1077,7 +1077,7 @@
       "name": "Rudder swim-through",
       "x": -2.3,
       "z": 60,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 10
     },
     {
@@ -1085,7 +1085,7 @@
       "name": "Portholes in the stern",
       "x": 2,
       "z": 49,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 15
     },
     {
@@ -1093,7 +1093,7 @@
       "name": "Stern gun",
       "x": 13,
       "z": 52,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 25
     },
     {
@@ -1101,7 +1101,7 @@
       "name": "Winch",
       "x": 10.5,
       "z": 24,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 25
     },
     {
@@ -1109,7 +1109,7 @@
       "name": "Ladder shaft",
       "x": -4,
       "z": 26,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 16
     },
     {
@@ -1117,7 +1117,7 @@
       "name": "Lower boiler",
       "x": -1.5,
       "z": 7,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 18
     },
     {
@@ -1125,7 +1125,7 @@
       "name": "Engine gears",
       "x": -3,
       "z": 14,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 18
     },
     {
@@ -1133,7 +1133,7 @@
       "name": "Lower hold entry",
       "x": 5,
       "z": -5,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 18
     },
     {
@@ -1141,7 +1141,7 @@
       "name": "Collapsed bulkhead and doorway",
       "x": 0,
       "z": -11,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 22
     },
     {
@@ -1149,7 +1149,7 @@
       "name": "Foredeck gun",
       "x": 11,
       "z": -55,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 20
     },
     {
@@ -1157,7 +1157,7 @@
       "name": "Booms",
       "x": 19,
       "z": -21,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 28
     },
     {
@@ -1165,7 +1165,7 @@
       "name": "Danforth anchor",
       "x": 17.5,
       "z": -50,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 28
     },
     {
@@ -1173,7 +1173,7 @@
       "name": "Anchor chain",
       "x": 23,
       "z": -72,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 30
     },
     {
@@ -1181,7 +1181,7 @@
       "name": "Stern bollard",
       "x": -1,
       "z": 52,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)",
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
       "depth": 2
     }
   ],
@@ -1192,7 +1192,7 @@
       "name": "Carnation Coral",
       "scientificName": "Dendronephthya sp.",
       "records": 31,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "annella-mollis",
@@ -1200,7 +1200,7 @@
       "name": "Giant Sea Fan",
       "scientificName": "Annella mollis",
       "records": 7,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "radianthus-magnifica",
@@ -1208,7 +1208,7 @@
       "name": "Magnificent Sea Anemone",
       "scientificName": "Radianthus magnifica",
       "records": 40,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "pocillopora-verrucosa",
@@ -1216,7 +1216,7 @@
       "name": "Cauliflower Coral",
       "scientificName": "Pocillopora verrucosa",
       "records": 9,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "tubastraea-diaphana",
@@ -1224,59 +1224,59 @@
       "name": "Sun Coral",
       "scientificName": "Tubastraea diaphana",
       "records": 3,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     }
   ],
   "species": [
     {
       "id": "coral-grouper",
       "records": 67,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "ocellaris-anemonefish",
       "records": 60,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "emperor-angelfish",
       "records": 59,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "moorish-idol",
       "records": 54,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "blackspotted-puffer",
       "records": 48,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "yellow-boxfish",
       "records": 20,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "white-eyed-moray",
       "records": 19,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "skunk-anemonefish",
       "records": 12,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "bluering-angelfish",
       "records": 10,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "bigeye-trevally",
       "records": 8,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
       "abundance": 0.35,
       "station": {
         "school": {
@@ -1299,12 +1299,12 @@
     {
       "id": "longnose-emperor",
       "records": 3,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
       "id": "regal-demoiselle",
       "records": 2,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
       "abundance": 0.2,
       "station": {
         "school": {
@@ -1327,19 +1327,19 @@
     {
       "id": "rainbow-runner",
       "records": 1,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
       "abundance": 0.5
     },
     {
       "id": "giant-trevally",
       "records": 1,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
       "abundance": 0.25
     },
     {
       "id": "midnight-snapper",
       "records": 69,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
       "family": "snapper",
       "name": "Midnight Snapper",
       "scientificName": "Macolor macularis"
@@ -1347,7 +1347,7 @@
     {
       "id": "clarks-anemonefish",
       "records": 53,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
       "family": "clownfish",
       "name": "Clark's Anemonefish",
       "scientificName": "Amphiprion clarkii"
@@ -1355,7 +1355,7 @@
     {
       "id": "blacktip-grouper",
       "records": 45,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
       "family": "grouper",
       "name": "Blacktip Grouper",
       "scientificName": "Epinephelus fasciatus"
@@ -1363,7 +1363,7 @@
     {
       "id": "golden-damselfish",
       "records": 44,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
       "family": "damselfish",
       "name": "Golden Damselfish",
       "scientificName": "Amblyglyphidodon aureus"
@@ -1371,7 +1371,7 @@
     {
       "id": "spotfin-lionfish",
       "records": 43,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
       "family": "lionfish",
       "name": "Spotfin Lionfish",
       "scientificName": "Pteropterus antennatus"
@@ -1379,7 +1379,7 @@
     {
       "id": "threespot-dascyllus",
       "records": 42,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
       "family": "damselfish",
       "name": "Three-spot Dascyllus",
       "scientificName": "Dascyllus trimaculatus"
@@ -1387,7 +1387,7 @@
     {
       "id": "yellowmargin-moray",
       "records": 40,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
       "family": "moray",
       "name": "Yellowmargin Moray",
       "scientificName": "Gymnothorax flavimarginatus"
@@ -1395,7 +1395,7 @@
     {
       "id": "great-barracuda",
       "records": 30,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22",
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
       "family": "barracuda",
       "name": "Great Barracuda",
       "scientificName": "Sphyraena barracuda",
