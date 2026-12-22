@@ -1,26 +1,20 @@
 // Surface mesh extracted from the distance field.
 import { clamp } from "../maths/util";
-import {
-  CELL,
-  D,
-  N,
-  NX,
-  NXY,
-  O,
-  bakeLight,
-  floorY,
-  grad,
-  rockD,
-} from "./field";
+import { CELL, N, NX, NXY, O, createField, type Field } from "./field";
+import type { Site } from "../config/parse";
 
 /** The reef surface: vertices, indices and the index of the first sand vertex. */
 export interface Terrain {
   V: Float32Array;
   I: Uint32Array;
   reefN: number;
+  /** The distance field the surface was extracted from. */
+  field: Field;
 }
 
-export function buildTerrain() {
+export function buildTerrain(site: Site): Terrain {
+  const field = createField(site);
+  const { D, bakeLight, floorY, grad, rockD } = field;
   for (let k = 0, i = 0; k < N[2]; k++) {
     const z = O[2] + k * CELL;
     for (let j = 0; j < N[1]; j++) {
@@ -122,5 +116,5 @@ export function buildTerrain() {
       const i = b0 + a + k * (M + 1);
       I.push(i, i + M + 1, i + 1, i + 1, i + M + 1, i + M + 2);
     }
-  return { V: new Float32Array(V), I: new Uint32Array(I), reefN: b0 };
+  return { V: new Float32Array(V), I: new Uint32Array(I), reefN: b0, field };
 }

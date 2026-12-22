@@ -1,8 +1,8 @@
 # Richelieu Rock dive
 
-A WebGPU dive over the Richelieu Rock reef, written in TypeScript. The build makes one HTML file. You can double-click it to run the demo. No server is needed.
+A WebGPU dive over a reef described by a JSON configuration, written in TypeScript. Richelieu Rock is the default site. The build makes one HTML file. You can double-click it to run the demo. No server is needed.
 
-**Not for dive planning.** Parts of the reef shape are guessed, not surveyed. Fish positions are random. Do not use this to plan a dive.
+**Not for dive planning.** Parts of the reef shapes are guessed, not surveyed. Fish positions are random. Do not use this to plan a dive.
 
 The original single-file version is kept as `richelieu-rock.html`. It is the comparison baseline.
 
@@ -19,6 +19,7 @@ npm install          # once
 npm run dev          # development server, with reload
 npm run build        # writes dist/index.html, one file
 npm run typecheck    # TypeScript check, no output files
+npm run schema       # rewrites schema/site.v1.schema.json after a change to the schema
 npm test             # builds, then runs the browser tests in Chrome and Edge
 ```
 
@@ -38,6 +39,26 @@ It runs both pages on a synthetic clock: an init script replaces `performance.no
 
 `npm run fps` compares the frame rate of the two at 2560 × 1440. Close other programs that use the GPU first.
 
+## Sites
+
+Each site is one file, `sites/<id>.json`. The file name must match its `id`. All sites are built into the HTML file, and `?site=<id>` chooses one. The default is `richelieu-rock`. Under `npm run dev`, saving a site file reloads the page with the change. In a built file, run `npm run build` again.
+
+The format is checked when the site loads. A wrong value is reported on the page with the name of the field. The format is published as [`schema/site.v1.schema.json`](schema/site.v1.schema.json). It is generated from `src/config/schema.ts`, which also gives the TypeScript types. A test fails if the two differ. Put `"$schema": "../schema/site.v1.schema.json"` in a site file to get completion in your editor. The published schema cannot state rules that compare two fields, such as "a crest is shallower than the sand". Loading checks those.
+
+`sites/minimal.json` is the smallest useful configuration: `schemaVersion`, `id`, `name`, a sand depth and one pinnacle. A missing start point, macro rock or boundary is worked out from the rock, the same way on every visit.
+
+Distances are in metres. `x` is east and `z` is south of the centre. Depths are positive numbers below the surface.
+
+Any fact can have a `source`, or `"guess": true` if nobody knows it. In the Richelieu Rock file, "dive guides" means the general descriptions that the prototype was built from. No single guide is named.
+
+What is drawn today:
+
+- **Drawn:** `pinnacle` pieces, and one `bay` piece. Temperature, sighting records and season notes by month. The species and coral lists give the record counts on the labels.
+- **Accepted, not drawn yet:** other terrain pieces (`wall`, `slope`, `flat`, `channel`, `cave`, `sand`, `wreck`), visibility by month, time slots, landmarks, vegetation, abundance and the macro rock.
+- **Limits of the current reef grid:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre.
+
+The species list does not yet choose which fish appear. Every site gets the same fish, placed for its terrain, except that a site with no anemones gets no anemonefish. The school and patrol positions of some fish are still the ones chosen for Richelieu Rock.
+
 ## Differences from the prototype
 
 A frame step can no longer be negative. In the prototype, the first frame after the reef is built could take a step of about -10 seconds, which threw the camera and the swimmer away. Nothing else in the simulation is changed.
@@ -46,7 +67,7 @@ A frame step can no longer be negative. In the prototype, the first frame after 
 
 - `main.ts`: the entry point. It shows a message if the demo cannot start.
 - `app/`: the start-up (`run.ts`), the frame loop (`frame.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
-- `site/`: the written site description (`recipe.ts`) and the monthly temperature and sightings (`data.ts`).
+- `config/`: the site format (`schema.ts`), loading and defaults (`parse.ts`) and the bundled sites (`sites.ts`).
 - `terrain/`: the distance field of the rock and the surface mesh built from it.
 - `fish/`: the `Fish` base class (`base.ts`) and its types (`types.ts`). The species are in `predators.ts`, `reef.ts` and `slow.ts`. `zoo.ts` lists them. `mesh.ts` builds each fish. `painter.ts` paints the skins.
 - `wildlife/`: where fish are placed (`population.ts`), schools (`schools.ts`), fish behaviour (`behaviour.ts`) and the species label (`identify.ts`).
@@ -65,7 +86,8 @@ Tests are in `tests/`. The equivalence and frame rate checks are in `scripts/`.
 
 Add these to the end of the address. Several can be combined.
 
-- `cam=x,y,z,yaw,pitch`: start the camera here. Default `-1,-21,3,-0.35,0.24`.
+- `site=id`: the site to dive. Default `richelieu-rock`.
+- `cam=x,y,z,yaw,pitch`: start the camera here. Default: the site's start point.
 - `fish=name`: show one species alone, slowly turning, in front of the camera. Part of a name works, for example `fish=clown` or `fish=shark`. `fish=all` shows every species.
 - `hud=0`: hide the panel and the log.
 - `month=1` to `12`: the month for the sea temperature and sightings. Default `2` (February).

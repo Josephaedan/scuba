@@ -1,5 +1,5 @@
 // Render and compute pipelines. Attribute layouts and blend settings are the prototype's, unchanged.
-import { BOID } from "../shaders/boids";
+import { boidShader } from "../shaders/boids";
 import { CORAL } from "../shaders/coral";
 import { DIVER } from "../shaders/diver";
 import { FISH, CULL } from "../shaders/fish";
@@ -107,10 +107,16 @@ export function scenePipelines(dev: GPUDevice, fmt: GPUTextureFormat) {
   return { pT, pC, pF, pS, pN, pP };
 }
 
-export function boidsPipeline(dev: GPUDevice): GPUComputePipeline {
+export function boidsPipeline(
+  dev: GPUDevice,
+  sand: number,
+): GPUComputePipeline {
   return dev.createComputePipeline({
     layout: "auto",
-    compute: { module: mod(dev, BOID, "boids"), entryPoint: "main" },
+    compute: {
+      module: mod(dev, boidShader(sand), "boids"),
+      entryPoint: "main",
+    },
   });
 }
 
