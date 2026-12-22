@@ -4,10 +4,9 @@ import { siteCoral } from "../growth/zoo";
 import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
 import type { Individual } from "./population";
-import type { Label } from "../ui/hud";
+import type { Display, Label } from "../ui/hud";
 import { clamp } from "../maths/util";
 import { add, dot, len, norm, sub } from "../maths/vec";
-import { setLabel, setLog } from "../ui/hud";
 import type { Scene } from "../app/scene";
 
 /** Anything the eye can land on: a solitary fish, a school, or a growth shape. */
@@ -41,15 +40,17 @@ function clearLine(
 export interface Identifier {
   /** Called each frame: `F` is the view direction, `dt` the time since the last update, `eye` the viewpoint. */
   update(F: number[], dt: number, eye: number[]): void;
-  seen: Map<string, number>;
+  /** The species found, in the order they were found, by name. */
+  seen: Map<string, Label>;
 }
 
 /** Creates the identifier. It reads the scene's individuals, schools and growth, and the visibility setting. */
 export function createIdentifier(
   getScene: () => Scene,
   species: number,
+  display: Display | null,
 ): Identifier {
-  const seenLog = new Map<string, number>();
+  const seenLog = new Map<string, Label>();
   let cur: Label | null | undefined = null,
     curT = 0;
   const update = (F: number[], dt: number, eye: number[]): void => {
@@ -97,15 +98,15 @@ export function createIdentifier(
     if (inf?.[0] !== cur?.[0]) {
       cur = inf;
       curT = 0;
-      setLabel(inf);
+      display?.label(inf);
     }
     curT += dt;
     if (cur && curT > 0.5 && !seenLog.has(cur[0])) {
-      seenLog.set(cur[0], 1);
+      seenLog.set(cur[0], cur);
       const shapes = [0, 1, 2, 3, 4].filter((k) =>
         siteCoral(sc.site, k),
       ).length;
-      setLog(seenLog, species + shapes);
+      display?.log(seenLog, species + shapes);
     }
   };
   return { update, seen: seenLog };

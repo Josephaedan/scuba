@@ -5,10 +5,9 @@ import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
 import { SUN } from "../terrain/field";
 import { wrap } from "../swim/swim";
-import { hideMessage, readouts } from "../ui/hud";
 import type { Scene } from "./scene";
 
-/** Returns the per-frame function. The first call sets the clock's `last`, so the loop is driven by requestAnimationFrame. */
+/** Returns the per-frame function: one call steps the dive and draws it. The caller drives it with requestAnimationFrame. */
 export function createFrame(sc: Scene): (now: number) => void {
   const {
     dev,
@@ -364,13 +363,12 @@ export function createFrame(sc: Scene): (now: number) => void {
     if ((labT += dt) > 0.12) {
       identify.update(F, labT, view.eye);
       labT = 0;
-      readouts(-cam.p[1], clk.start, cam.yaw);
+      sc.hud?.readouts(-cam.p[1], clk.start, cam.yaw);
     }
     if (clk.fr === 2) {
-      hideMessage();
+      sc.stage.hideMessage();
       window.__ready = 1;
     }
-    requestAnimationFrame(frame);
   }
   return frame;
 }

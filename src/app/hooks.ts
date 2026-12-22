@@ -1,5 +1,6 @@
 // Window hooks: the globals the test suite and the equivalence script read. They are declared once here,
-// so the modules that set them need no casts. The dive reads only __zoom.
+// so the modules that set them need no casts. The dive reads only __zoom. With several dives on a page,
+// they belong to the one loaded last.
 import type { Camera, Keys } from "../input/controls";
 import type { Individual, Show } from "../wildlife/population";
 import type { SwimState } from "../swim/swim";
@@ -54,8 +55,42 @@ declare global {
   }
   interface Navigator {
     /** Keyboard lock (Chromium). Not in every TypeScript DOM library. */
-    keyboard?: { lock?: (keys?: string[]) => Promise<void> };
+    keyboard?: {
+      lock?: (keys?: string[]) => Promise<void>;
+      unlock?: () => void;
+    };
   }
 }
 
-export {};
+/** Every global a dive sets. */
+const HOOKS = [
+  "__ready",
+  "__site",
+  "__cam",
+  "__s",
+  "__ob",
+  "__K",
+  "__d",
+  "__b",
+  "__show",
+  "__zoo",
+  "__fps",
+  "__dive",
+  "__t",
+  "__coral",
+] as const satisfies readonly (keyof Window)[];
+
+let owner: object | null = null;
+
+/** Takes the hooks for one dive, dropping those of any dive before it. */
+export function claimHooks(dive: object): void {
+  owner = dive;
+  for (const name of HOOKS) Reflect.deleteProperty(window, name);
+}
+
+/** Drops the hooks, if they are still this dive's. */
+export function dropHooks(dive: object): void {
+  if (owner !== dive) return;
+  owner = null;
+  for (const name of HOOKS) Reflect.deleteProperty(window, name);
+}
