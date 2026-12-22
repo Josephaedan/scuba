@@ -1,0 +1,360 @@
+// Frame loop: steps the diver, the buddies, the fish and the schools, then draws one frame.
+import { SITE } from "../site/recipe";
+import { updateBuddies } from "../diver/buddies";
+import { swimFish } from "../wildlife/behaviour";
+import { clamp } from "../maths/util";
+import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
+import { CELL, grad, O, smp, SUN } from "../terrain/field";
+import { wrap } from "../swim/swim";
+import { hideMessage, readouts } from "../ui/hud";
+import type { Scene } from "./scene";
+
+/** Returns the per-frame function. The first call sets the clock's `last`, so the loop is driven by requestAnimationFrame. */
+export function createFrame(sc: Scene): (now: number) => void {
+  const {
+    dev,
+    cam,
+    K,
+    tap,
+    ob,
+    input,
+    settings,
+    clock: clk,
+    view,
+    swim: me,
+    growth,
+    pipes,
+    diver,
+    dvb,
+    dvn,
+    dm,
+    dbn,
+    buddies,
+    bind,
+  } = sc;
+  const { gu, gd, T, tv, ti, identify, calm } = sc;
+  const { groups, FB } = sc.pop;
+  const { inst, vis, VI } = growth;
+  const schools = sc.schools;
+  const { pT, pC, pF, pS, pN, pP, pB, pK, pD } = pipes;
+  const targets = sc.targets;
+  let labT = 0;
+
+  function frame(now: number): void {
+    const raw = Math.max(0, now - clk.last), // the first frame can be stamped before the build finished
+      dt = Math.min(0.05, raw / 1000);
+    clk.last = now;
+    clk.t += dt;
+    clk.start += dt;
+    clk.fr++;
+    clk.ema += (raw - clk.ema) * 0.05;
+    // Step resolution down on slower GPUs.
+    if (clk.fr > 120 && clk.ema > 27 && clk.scale > 0.55) {
+      if (++clk.slow > 90) {
+        clk.scale *= 0.82;
+        clk.slow = 0;
+        clk.ema = 18;
+      }
+    } else clk.slow = 0;
+    targets.resize(clk.scale);
+    const t = clk.t;
+    // A quick tap still earns a whole kick.
+    const dn = (...c: string[]) => c.some((k) => K[k]),
+      kk = (...c: string[]) =>
+        dn(...c) || c.some((k) => t - tap[k] < 0.45) ? 1 : 0;
+    me.v = cam.v;
+    const I = {
+      f: kk("KeyW", "ArrowUp") || (input.two ? 1 : 0),
+      s: kk("KeyS", "ArrowDown"),
+      t: kk("KeyD", "ArrowRight") - kk("KeyA", "ArrowLeft"),
+      z:
+        (dn("Space") ? 1 : 0) -
+        (dn("ControlLeft", "ControlRight", "KeyC") ? 1 : 0),
+      look: [cam.yaw, cam.pit],
+    };
+    cam.yaw += me.step(dt, I);
+    cam.v = me.v;
+    cam.p = add(cam.p, cam.v, dt);
+    cam.yaw = me.yaw + clamp(cam.yaw - me.yaw, -1.15, 1.15); // the neck only turns so far
+    const orb = K.KeyR && settings.third;
+    if (!orb) {
+      const e = Math.exp(-dt * 5);
+      ob[0] = wrap(ob[0]) * e;
+      ob[1] *= e;
+    }
+    const SF = dirOf(cam.yaw, cam.pit),
+      vy = cam.yaw + ob[0],
+      F = dirOf(vy, clamp(cam.pit + ob[1], -1.45, 1.45)),
+      Rt = [Math.cos(vy), 0, Math.sin(vy)],
+      U = cross(Rt, F);
+    for (let i = 0; i < 3; i++) {
+      const s = smp(cam.p);
+      if (s < 0.75) {
+        const n = grad(cam.p);
+        cam.p = add(cam.p, n, 0.75 - s);
+        const vn_ = dot(cam.v, n);
+        if (vn_ < 0) cam.v = add(cam.v, n, -vn_);
+      }
+    }
+    if (diver.feet && settings.third) {
+      const s = smp(diver.feet);
+      if (s < 0.4) cam.p = add(cam.p, grad(diver.feet), (0.4 - s) * 0.35); // keep the legs out of the rock
+    }
+    cam.p[1] = clamp(cam.p[1], SITE.sand + 0.4, -0.8);
+    const rad = Math.hypot(cam.p[0], cam.p[2]);
+    if (rad > 66) {
+      cam.p[0] *= 66 / rad;
+      cam.p[2] *= 66 / rad;
+    }
+    const body = calm
+      ? cam.p
+      : add(cam.p, [
+          0.05 * Math.sin(t * 0.5),
+          0.05 * Math.sin(t * 1.256),
+          0.04 * Math.cos(t * 0.43),
+        ]);
+    let e = body;
+    view.fol =
+      len(sub(view.fol, body)) > 4
+        ? [...body]
+        : add(view.fol, sub(body, view.fol), 1 - Math.exp(-dt * 4.5));
+    view.bv = add(view.bv, sub(cam.v, view.bv), 1 - Math.exp(-dt * 1.5));
+    if (settings.third) {
+      const piv = add(add(view.fol, [0, 0.62, 0]), Rt, 0.55);
+      let L = 0;
+      while (L < 3.1 && smp(add(piv, F, -L - 0.25)) > 0.32) L += 0.12;
+      L = Math.max(L, 0.9);
+      view.dist +=
+        (L - view.dist) * (1 - Math.exp(-dt * (L < view.dist ? 14 : 2)));
+      e = add(piv, F, -view.dist);
+      e[1] = Math.min(e[1], -0.35);
+    }
+    view.eye = e;
+    view.VF = F;
+    const aim = len(ob) > 0.05 ? add(body, SF, 12) : add(e, F, 13);
+    diver.pose(body, me, SF, aim, dt, t);
+    dev.queue.writeBuffer(dbn, 0, diver.out);
+    updateBuddies(dev, buddies, { cam, me, diverYaw: diver.yaw, dt, t });
+
+    const lp = settings.third ? diver.lamp : add(add(body, Rt, 0.35), U, -0.3),
+      ld = settings.third ? diver.ldir! : norm(sub(aim, lp)), // diver.pose sets ldir earlier in each frame
+      mo = settings.third
+        ? diver.mouth
+        : add(add(body, F, 0.35), [0, -0.45, 0]);
+    const W = targets.W,
+      H = targets.H;
+    const asp = W / H,
+      tn = (asp < 1 ? 0.95 : 0.66) * (window.__zoom || 1),
+      n = 0.1,
+      f = 200,
+      X = 1 / (tn * asp),
+      Y = 1 / tn,
+      A = f / (n - f),
+      C = (n * f) / (n - f),
+      d = (v: number[]) => -dot(v, e);
+    gd.set([
+      Rt[0] * X,
+      U[0] * Y,
+      -F[0] * A,
+      F[0],
+      Rt[1] * X,
+      U[1] * Y,
+      -F[1] * A,
+      F[1],
+      Rt[2] * X,
+      U[2] * Y,
+      -F[2] * A,
+      F[2],
+      d(Rt) * X,
+      d(U) * Y,
+      -d(F) * A + C,
+      d(F),
+      Rt[0] * tn * asp,
+      Rt[1] * tn * asp,
+      Rt[2] * tn * asp,
+      0,
+      U[0] * tn,
+      U[1] * tn,
+      U[2] * tn,
+      0,
+      ...e,
+      t,
+      ...F,
+      settings.visR,
+      settings.torch,
+      1.62 * Math.exp(-cam.p[1] * 0.021),
+      W,
+      H,
+      ...SUN,
+      1,
+      ...lp,
+      settings.third ? 1 : 0.3,
+      ...ld,
+      1,
+      ...mo,
+      0,
+      ...view.bv,
+      0,
+    ]);
+    dev.queue.writeBuffer(gu, 0, gd);
+
+    for (const v of vis) v.n = 0;
+    const far = settings.visR * 1.25 + 2;
+    for (const o of inst) {
+      const q = sub(o.p, e),
+        L = len(q);
+      if (
+        L > far ||
+        L < 0.45 + o.s * 0.45 ||
+        (L > 3 && dot(q, F) / L < (asp > 2 ? 0.3 : 0.42))
+      )
+        continue;
+      if (o.k === 5 && L > 17) continue;
+      const v = VI[o.k * 2 + (o.k === 0 && L > 9 ? 1 : 0)];
+      v.d.set(
+        (o.row ||= new Float32Array([
+          ...o.p,
+          o.s,
+          ...o.u,
+          o.y,
+          ...o.c,
+          o.f,
+          ...o.l,
+        ])),
+        v.n++ * 14,
+      );
+    }
+    for (const v of vis)
+      if (v.n) dev.queue.writeBuffer(v.b, 0, v.d, 0, v.n * 14);
+    swimFish(sc, dt, t);
+
+    const en = dev.createCommandEncoder(),
+      cpz = en.beginComputePass();
+    cpz.setPipeline(pB);
+    for (const s of schools) {
+      s.at = s.a(t);
+      dev.queue.writeBuffer(
+        s.u,
+        0,
+        new Float32Array([
+          ...s.at,
+          s.h,
+          s.k,
+          dt,
+          ...s.v,
+          ...s.b,
+          ...cam.p,
+          t,
+          ...O,
+          CELL * 2,
+        ]),
+      );
+      cpz.setBindGroup(0, s.cg[sc.flip]);
+      cpz.dispatchWorkgroups(Math.ceil(s.k / 64));
+    }
+    sc.flip = 1 - sc.flip;
+    cpz.setPipeline(pK);
+    for (const s of schools) {
+      dev.queue.writeBuffer(s.ar, 0, s.a0);
+      cpz.setBindGroup(0, s.kg[sc.flip]);
+      cpz.dispatchWorkgroups(Math.ceil(s.k / 64));
+    }
+    cpz.end();
+    const views = targets.views;
+    const p = en.beginRenderPass({
+      colorAttachments: [
+        {
+          view: views.ms,
+          resolveTarget: views.hdr,
+          loadOp: "clear",
+          storeOp: "discard",
+          clearValue: [0, 0, 0, 1],
+        },
+      ],
+      depthStencilAttachment: {
+        view: views.dep,
+        depthLoadOp: "clear",
+        depthStoreOp: "store",
+        depthClearValue: 1,
+      },
+    });
+    p.setPipeline(pT);
+    p.setBindGroup(0, bind.bT);
+    p.setVertexBuffer(0, tv);
+    p.setIndexBuffer(ti, "uint32");
+    p.drawIndexed(T.I.length);
+    p.setPipeline(pC);
+    p.setBindGroup(0, bind.bC);
+    for (const v of vis)
+      if (v.n) {
+        p.setVertexBuffer(0, v.m.b);
+        p.setVertexBuffer(1, v.b);
+        p.draw(v.m.n, v.n);
+      }
+    if (settings.third) {
+      p.setPipeline(pD);
+      p.setBindGroup(0, bind.bD);
+      p.setVertexBuffer(0, dvb);
+      p.draw(dvn);
+    }
+    p.setPipeline(pD);
+    p.setVertexBuffer(0, dvb);
+    for (const [i, x] of bind.bX.entries()) {
+      if (len(sub(buddies[i].p as number[], e)) < 2.1) continue;
+      p.setBindGroup(0, x);
+      p.draw(dm.torchAt);
+    }
+    p.setPipeline(pF);
+    for (const q of groups) {
+      const passes: [number, GPUBindGroup, number][] = [
+        [q.nh, q.gh!, 0],
+        [q.nl, q.gl!, 1],
+      ];
+      for (const [n, g, k] of passes)
+        if (n) {
+          p.setBindGroup(0, g);
+          p.setVertexBuffer(0, FB[q.F.id][k].b);
+          p.draw(FB[q.F.id][k].n, n);
+        }
+    }
+    for (const s of schools)
+      for (const k of [0, 1]) {
+        p.setBindGroup(0, s.rg[sc.flip][k]);
+        p.setVertexBuffer(0, FB[s.fish.id][k].b);
+        p.drawIndirect(s.ar, k * 16);
+      }
+    p.setPipeline(pS);
+    p.setBindGroup(0, bind.bS);
+    p.draw(3);
+    p.setPipeline(pN);
+    p.setBindGroup(0, bind.bN);
+    p.draw(4, 2645);
+    p.end();
+    const o = en.beginRenderPass({
+      colorAttachments: [
+        {
+          view: sc.ctx.getCurrentTexture().createView(),
+          loadOp: "clear",
+          storeOp: "store",
+        },
+      ],
+    });
+    o.setPipeline(pP);
+    o.setBindGroup(0, targets.bP);
+    o.draw(3);
+    o.end();
+    dev.queue.submit([en.finish()]);
+
+    if ((labT += dt) > 0.12) {
+      identify.update(F, labT, view.eye);
+      labT = 0;
+      readouts(-cam.p[1], clk.start, cam.yaw);
+    }
+    if (clk.fr === 2) {
+      hideMessage();
+      window.__ready = 1;
+    }
+    requestAnimationFrame(frame);
+  }
+  return frame;
+}

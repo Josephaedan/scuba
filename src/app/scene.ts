@@ -1,0 +1,82 @@
+// The shared state of a running dive. Each module gets the parts it needs from here, rather than sharing globals.
+import type { Camera, Keys } from "../input/controls";
+import type { Settings } from "../ui/hud";
+import type { Population } from "../wildlife/population";
+import type { Pipelines } from "../render/pipelines";
+import type { Targets } from "../render/targets";
+import type { Bucket, Growth, SurfacePoint } from "../growth/place";
+import type { Terrain } from "../terrain/mesh";
+import type { Buddy } from "../diver/buddies";
+import type { Identifier } from "../wildlife/identify";
+import type { SwimState } from "../swim/swim";
+import type { DiverRig } from "../diver/pose";
+import type { School } from "../fish/types";
+
+/** Time for the frame loop: `t` is the simulation clock, `last` the previous frame's timestamp. */
+export interface Clock {
+  last: number;
+  t: number;
+  start: number;
+  ema: number;
+  fr: number;
+  slow: number;
+  scale: number;
+}
+
+/** Where the viewpoint is, and how the camera is smoothed. */
+export interface View {
+  eye: number[];
+  VF: number[];
+  fol: number[];
+  bv: number[];
+  dist: number;
+}
+
+/** Bind groups the frame draws with. */
+export interface Binds {
+  bT: GPUBindGroup;
+  bC: GPUBindGroup;
+  bD: GPUBindGroup;
+  bX: GPUBindGroup[];
+  bS: GPUBindGroup;
+  bN: GPUBindGroup;
+}
+
+export interface Scene {
+  dev: GPUDevice;
+  ctx: GPUCanvasContext;
+  cam: Camera;
+  K: Keys;
+  tap: Record<string, number>;
+  ob: number[];
+  input: { two: boolean };
+  settings: Settings;
+  clock: Clock;
+  view: View;
+  calm: boolean;
+  swim: SwimState;
+  pop: Population;
+  growth: {
+    inst: Growth[];
+    vtx: () => SurfacePoint;
+    vis: Bucket[];
+    VI: Bucket[];
+  };
+  T: Terrain;
+  tv: GPUBuffer;
+  ti: GPUBuffer;
+  pipes: Pipelines;
+  diver: DiverRig;
+  dvb: GPUBuffer;
+  dvn: number;
+  dm: { torchAt: number; tip: number[] };
+  dbn: GPUBuffer;
+  buddies: Buddy[];
+  bind: Binds;
+  schools: School[];
+  gu: GPUBuffer;
+  gd: Float32Array;
+  targets: Targets;
+  identify: Identifier;
+  flip: number;
+}

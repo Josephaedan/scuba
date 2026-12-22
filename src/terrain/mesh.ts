@@ -1,0 +1,126 @@
+// Surface mesh extracted from the distance field.
+import { clamp } from "../maths/util";
+import {
+  CELL,
+  D,
+  N,
+  NX,
+  NXY,
+  O,
+  bakeLight,
+  floorY,
+  grad,
+  rockD,
+} from "./field";
+
+/** The reef surface: vertices, indices and the index of the first sand vertex. */
+export interface Terrain {
+  V: Float32Array;
+  I: Uint32Array;
+  reefN: number;
+}
+
+export function buildTerrain() {
+  for (let k = 0, i = 0; k < N[2]; k++) {
+    const z = O[2] + k * CELL;
+    for (let j = 0; j < N[1]; j++) {
+      const y = O[1] + j * CELL;
+      for (let a = 0; a < NX; a++, i++) D[i] = rockD(O[0] + a * CELL, y, z);
+    }
+  }
+  for (let k = 0; k < N[2]; k++)
+    for (let a = 0; a < NX; a++) {
+      const f = floorY(O[0] + a * CELL, O[2] + k * CELL);
+      for (let j = 0; j < N[1]; j++) {
+        const i = a + j * NX + k * NXY,
+          s = O[1] + j * CELL - f,
+          h = clamp(0.5 + (0.5 * (s - D[i])) / 0.8, 0, 1);
+        D[i] = s + (D[i] - s) * h - 0.8 * h * (1 - h);
+      }
+    }
+  const id = new Int32Array(D.length).fill(-1),
+    V: number[] = [],
+    I: number[] = [];
+  const C = [0, 1, NX, NX + 1, NXY, NXY + 1, NXY + NX, NXY + NX + 1],
+    E = [
+      [0, 1],
+      [2, 3],
+      [4, 5],
+      [6, 7],
+      [0, 2],
+      [1, 3],
+      [4, 6],
+      [5, 7],
+      [0, 4],
+      [1, 5],
+      [2, 6],
+      [3, 7],
+    ];
+  for (let k = 0; k < N[2] - 1; k++)
+    for (let j = 0; j < N[1] - 1; j++)
+      for (let a = 0; a < NX - 1; a++) {
+        const i = a + j * NX + k * NXY;
+        let m = 0;
+        for (let c = 0; c < 8; c++) if (D[i + C[c]] < 0) m |= 1 << c;
+        if (m === 0 || m === 255) continue;
+        let x = 0,
+          y = 0,
+          z = 0,
+          n = 0;
+        for (const [p, q] of E) {
+          if (((m >> p) & 1) === ((m >> q) & 1)) continue;
+          const u = D[i + C[p]],
+            w = D[i + C[q]],
+            t = u / (u - w);
+          x += (p & 1) + ((q & 1) - (p & 1)) * t;
+          y += ((p >> 1) & 1) + (((q >> 1) & 1) - ((p >> 1) & 1)) * t;
+          z += (p >> 2) + ((q >> 2) - (p >> 2)) * t;
+          n++;
+        }
+        const P = [
+            O[0] + (a + x / n) * CELL,
+            O[1] + (j + y / n) * CELL,
+            O[2] + (k + z / n) * CELL,
+          ],
+          G = grad(P),
+          L = bakeLight(P, G);
+        id[i] = V.length / 8;
+        V.push(...P, ...G, ...L);
+        if (a && j && k) {
+          const s = D[i] < 0;
+          const q4 = (
+            A: number,
+            B: number,
+            CC: number,
+            DD: number,
+            flip: boolean,
+          ) => {
+            if (A < 0 || B < 0 || CC < 0 || DD < 0) return;
+            flip ? I.push(A, B, CC, A, CC, DD) : I.push(A, CC, B, A, DD, CC);
+          };
+          if (s !== D[i + 1] < 0)
+            q4(id[i], id[i - NX], id[i - NX - NXY], id[i - NXY], s);
+          if (s !== D[i + NX] < 0)
+            q4(id[i], id[i - NXY], id[i - NXY - 1], id[i - 1], s);
+          if (s !== D[i + NXY] < 0)
+            q4(id[i], id[i - 1], id[i - 1 - NX], id[i - NX], s);
+        }
+      }
+  // coarse sand out to the visibility limit
+  const b0 = V.length / 8,
+    M = 100,
+    W = 2.6;
+  for (let k = 0; k <= M; k++)
+    for (let a = 0; a <= M; a++) {
+      const x = (a - M / 2) * W,
+        z = (k - M / 2) * W,
+        inn = Math.max(Math.abs(x), Math.abs(z)) < 54;
+      V.push(x, floorY(x, z) - (inn ? 1.5 : 0.05), z, 0, 1, 0, 1, 1);
+    }
+  for (let k = 0; k < M; k++)
+    for (let a = 0; a < M; a++) {
+      const i = b0 + a + k * (M + 1);
+      I.push(i, i + M + 1, i + 1, i + 1, i + M + 1, i + M + 2);
+    }
+  return { V: new Float32Array(V), I: new Uint32Array(I), reefN: b0 };
+}

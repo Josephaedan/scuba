@@ -1,0 +1,66 @@
+// WebGPU set-up: adapter, device and canvas, plus small buffer and shader helpers.
+import { fail } from "../ui/hud";
+
+export const HF = "rgba16float";
+export const DF = "depth32float";
+export const VB = GPUBufferUsage.VERTEX;
+export const ST = GPUBufferUsage.STORAGE;
+
+export interface Gpu {
+  dev: GPUDevice;
+  ctx: GPUCanvasContext;
+  fmt: GPUTextureFormat;
+}
+
+/**
+ * Get an adapter and device, and configure the canvas.
+ * Returns null after showing the reason on the page, if the browser cannot run the dive.
+ */
+export async function openGpu(cv: HTMLCanvasElement): Promise<Gpu | null> {
+  const ad = await navigator.gpu.requestAdapter({
+    powerPreference: "high-performance",
+  });
+  if (!ad) {
+    fail("No WebGPU graphics adapter is available in this browser.");
+    return null;
+  }
+  const dev = await ad.requestDevice();
+  dev.addEventListener("uncapturederror", (e) =>
+    console.error("GPU: " + (e as GPUUncapturedErrorEvent).error.message),
+  );
+  dev.lost.then((i) => {
+    if (i.reason !== "destroyed")
+      fail("The graphics device was lost. Reload to continue.");
+  });
+  const ctx = cv.getContext("webgpu") as GPUCanvasContext;
+  const fmt = navigator.gpu.getPreferredCanvasFormat();
+  ctx.configure({ device: dev, format: fmt, alphaMode: "opaque" });
+  return { dev, ctx, fmt };
+}
+
+/** A buffer holding d, created with the usage flags u plus COPY_DST. */
+export function buf(dev: GPUDevice, d: ArrayBufferView, u: number): GPUBuffer {
+  const b = dev.createBuffer({
+    size: Math.max(16, d.byteLength),
+    usage: u | GPUBufferUsage.COPY_DST,
+  });
+  dev.queue.writeBuffer(b, 0, d as ArrayBufferView<ArrayBuffer>);
+  return b;
+}
+
+/** A shader module. Compile errors are logged with their line numbers. */
+export function mod(
+  dev: GPUDevice,
+  code: string,
+  label: string,
+): GPUShaderModule {
+  const m = dev.createShaderModule({ code, label });
+  m.getCompilationInfo().then((i) =>
+    i.messages.forEach(
+      (x) =>
+        x.type === "error" &&
+        console.error(`${label}:${x.lineNum}: ${x.message}`),
+    ),
+  );
+  return m;
+}
