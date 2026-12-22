@@ -1,0 +1,129 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "whalers-cove",
+  "name": "Whalers Cove (Point Lobos)",
+  "group": "cc-by",
+  "species": [
+    {
+      "id": "embiotoca-jacksoni",
+      "scientificName": "Embiotoca jacksoni",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-121.9624%2C36.503%2C-121.9176%2C36.539)",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "surveys that saw it, of 1 within 2 km",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      "maxSeenCm": 30
+    },
+    {
+      "id": "embiotoca-lateralis",
+      "scientificName": "Embiotoca lateralis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-121.9624%2C36.503%2C-121.9176%2C36.539)",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "surveys that saw it, of 1 within 2 km",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      "maxSeenCm": 10
+    },
+    {
+      "id": "hexagrammos-decagrammus",
+      "scientificName": "Hexagrammos decagrammus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-121.9624%2C36.503%2C-121.9176%2C36.539)",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "surveys that saw it, of 1 within 2 km",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      "maxSeenCm": 35
+    },
+    {
+      "id": "oxylebius-pictus",
+      "scientificName": "Oxylebius pictus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-121.9624%2C36.503%2C-121.9176%2C36.539)",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "surveys that saw it, of 1 within 2 km",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      "maxSeenCm": 10
+    },
+    {
+      "id": "rhacochilus-vacca",
+      "scientificName": "Rhacochilus vacca",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-121.9624%2C36.503%2C-121.9176%2C36.539)",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "surveys that saw it, of 1 within 2 km",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      "maxSeenCm": 30
+    },
+    {
+      "id": "scorpaenichthys-marmoratus",
+      "scientificName": "Scorpaenichthys marmoratus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-121.9624%2C36.503%2C-121.9176%2C36.539)",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "surveys that saw it, of 1 within 2 km",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      "maxSeenCm": 40
+    },
+    {
+      "id": "sebastes-atrovirens",
+      "scientificName": "Sebastes atrovirens",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-121.9624%2C36.503%2C-121.9176%2C36.539)",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "surveys that saw it, of 1 within 2 km",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      "maxSeenCm": 35
+    },
+    {
+      "id": "sebastes-chrysomelas",
+      "scientificName": "Sebastes chrysomelas",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-121.9624%2C36.503%2C-121.9176%2C36.539)",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "surveys that saw it, of 1 within 2 km",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      "maxSeenCm": 7.5
+    },
+    {
+      "id": "sebastes-flavidus",
+      "scientificName": "Sebastes flavidus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-121.9624%2C36.503%2C-121.9176%2C36.539)",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "surveys that saw it, of 1 within 2 km",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      "maxSeenCm": 7.5
+    },
+    {
+      "id": "sebastes-mystinus",
+      "scientificName": "Sebastes mystinus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-121.9624%2C36.503%2C-121.9176%2C36.539)",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "surveys that saw it, of 1 within 2 km",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      "maxSeenCm": 7.5
+    }
+  ]
+}

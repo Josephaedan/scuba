@@ -109,6 +109,26 @@ test("values that would spoil the dive are rejected", () => {
   expect(rejection({ ...small(), species: twice })).toMatch(
     /species\[1\]\.id: "moorish-idol" is listed twice/,
   );
+  const sunk = (depth: unknown) => [
+    { id: "bigeye-trevally", station: { school: { x: 0, depth, z: 0 } } },
+  ];
+  expect(rejection({ ...small(), species: sunk(25) })).toMatch(
+    /species\[0\]\.station\.school: must stay/,
+  );
+  expect(rejection({ ...small(), species: sunk(-5) })).toMatch(
+    /species\[0\]\.station\.school: must stay/,
+  );
+  const loop = { x: 5000, depth: 10, z: 0, radius: { x: 5, z: 5 }, rise: 1 };
+  expect(
+    rejection({
+      ...small(),
+      species: [{ id: "black-marlin", station: { loop } }],
+    }),
+  ).toMatch(/species\[0\]\.station\.loop: is outside the boundary/);
+  const swinging = { middle: 18, swing: -3, wave: "sin", rate: 0.1 };
+  expect(rejection({ ...small(), species: sunk(swinging) })).toMatch(
+    /species\[0\]\.station\.school: must stay/,
+  );
 });
 
 test("a start inside rock, or rock cut off by the grid, is rejected when the reef is built", () => {
@@ -178,6 +198,9 @@ test("Richelieu Rock marks every fact as sourced or guessed", () => {
     ["records", r.conditions!.records!],
     ["season", r.conditions!.season!],
     ...r.species!.map((s): (typeof facts)[0] => [s.id, s]),
+    ...r.species!.flatMap((s): typeof facts =>
+      s.station ? [[`${s.id} station`, s.station]] : [],
+    ),
     ...r.corals!.map((c): (typeof facts)[0] => [c.id, c]),
     ["start", r.start],
     ["boundary", r.boundary],

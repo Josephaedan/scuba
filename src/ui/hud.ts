@@ -40,7 +40,13 @@ export interface Settings {
 }
 
 /** A species name, scientific name and iNaturalist count, as shown on the label. */
-export type Label = [name: string, sci: string, seen: number];
+export type Label = [
+  name: string,
+  sci: string,
+  seen: number,
+  /** The species has no entry of its own, so it wears its family's look. */
+  approximate?: boolean,
+];
 
 export interface Display {
   /** Shows a month, 0 to 11. */
@@ -157,9 +163,10 @@ export function createDisplay(
           element("em", inf[1]),
           element(
             "small",
-            inf[2]
+            (inf[2]
               ? `${inf[2]} iNaturalist records here`
-              : "Not in the records for this site",
+              : "Not in the records for this site") +
+              (inf[3] ? " · approximate appearance" : ""),
           ),
         );
     },

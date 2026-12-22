@@ -9,8 +9,10 @@ import { createFrame } from "./frame";
 import { claimHooks, dropHooks } from "./hooks";
 import { buildScene, type BuildOptions } from "./run";
 import type { Scene } from "./scene";
+import type { DiveBundle } from "../species/bundle";
+import type { Notice } from "./run";
 
-export type { Site };
+export type { DiveBundle, Notice, Site };
 
 export type TimeSlot = "earlyMorning" | "afternoon" | "night";
 
@@ -38,8 +40,10 @@ export interface DiveOptions {
 export type DiveErrorCode =
   /** The browser cannot run WebGPU. */
   | "no-webgpu"
-  /** The configuration is wrong. The message names the field. */
+  /** The site configuration is wrong. The message names the field. */
   | "invalid-site"
+  /** load() was not given { site, entries }. */
+  | "invalid-bundle"
   /** The graphics device was lost. Load again to continue. */
   | "device-lost"
   /** load() was called after close(). */
@@ -64,6 +68,11 @@ export interface DiveEvents {
   /** Metres below the surface, to 0.1. Sent when it changes, at most twice a second. */
   depth: { depth: number };
   timeSlot: { timeSlot: TimeSlot };
+  /**
+   * Something in the bundle the dive could not use as listed, such as an invalid species entry. Sent by load(),
+   * once for each, before it resolves, whether or not the display is on. The dive runs without it.
+   */
+  notice: Notice;
   /** The loaded dive is over. "replaced" means load() was called again. */
   ended: { reason: "closed" | "replaced" | "device-lost" };
   /** A failure after load() had succeeded. Failures during load() reject it instead. */
@@ -72,11 +81,11 @@ export interface DiveEvents {
 
 export interface Dive {
   /**
-   * Checks a site configuration and builds it, in place of any site loaded before.
+   * Checks a bundle (a site and the species entries it lists) and builds it, in place of any site loaded before.
    * Resolves to the site with its defaults filled in, or to null if a later load() or close() took over.
    * Rejects with a DiveError, after showing the reason in the element.
    */
-  load(config: unknown): Promise<Site | null>;
+  load(bundle: DiveBundle): Promise<Site | null>;
   /** Starts the dive that load() built. */
   start(): void;
   /** 1 (January) to 12. */
@@ -102,6 +111,21 @@ function checkMonth(month: number): number {
   if (!Number.isInteger(month) || month < 1 || month > 12)
     throw new RangeError(`month must be 1 to 12, not ${month}`);
   return month;
+}
+
+/** A host that is not type checked may pass anything, such as a site on its own. */
+function checkBundle(bundle: unknown): void {
+  if (
+    typeof bundle !== "object" ||
+    bundle === null ||
+    !("site" in bundle) ||
+    !("entries" in bundle) ||
+    !Array.isArray(bundle.entries)
+  )
+    throw new DiveError(
+      "invalid-bundle",
+      "A dive is loaded with { site, entries }, where entries is a list.",
+    );
 }
 
 /** One load of one site, and everything it holds: its part of the page, listeners, device and frame loop. */
@@ -197,6 +221,7 @@ export function createDive(
     species: new Set(),
     depth: new Set(),
     timeSlot: new Set(),
+    notice: new Set(),
     ended: new Set(),
     error: new Set(),
   };
@@ -266,7 +291,7 @@ export function createDive(
   }
 
   return {
-    async load(config) {
+    async load(bundle) {
       if (closed) throw new DiveError("closed", "This dive has been closed.");
       const mine = ++loads;
       discard("replaced");
@@ -277,7 +302,8 @@ export function createDive(
       const superseded = () => session !== s;
       try {
         if (!navigator.gpu) throw new DiveError("no-webgpu", NO_WEBGPU);
-        const site = parseSite(config);
+        checkBundle(bundle);
+        const site = parseSite(bundle.site);
         const gpu = await openGpu(s.stage.canvas);
         if (superseded()) {
           gpu?.dev.destroy();
@@ -294,8 +320,9 @@ export function createDive(
         if (superseded()) return null;
         if (s.lost) throw new DiveError("device-lost", LOST);
         claimHooks(s);
-        s.scene = buildScene({
+        const built = buildScene({
           site,
+          entries: bundle.entries,
           gpu,
           stage: s.stage,
           settings: {
@@ -310,12 +337,21 @@ export function createDive(
           time: options.time ?? 0,
           onMonth: (m) => (month = m + 1),
         });
+        s.scene = built.scene;
         // A host that waits to start is told the reef is ready.
         setTimeout(() => {
           if (s.scene && s.scene.clock.last === 0)
             s.stage.showMessage("Ready to dive.");
         }, 100);
-        return site;
+        const messages = built.notices.map((n) => n.message);
+        for (const message of messages) console.warn(message);
+        if (options.display !== "off") s.stage.showNotices(messages);
+        // A listener may load or close, which ends this load.
+        for (const notice of built.notices) {
+          if (superseded()) return null;
+          emit("notice", notice);
+        }
+        return superseded() ? null : site;
       } catch (e) {
         if (superseded()) return null;
         const error = toDiveError(e);

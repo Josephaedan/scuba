@@ -1,0 +1,33 @@
+{
+  "size": 0.3,
+  "colours": {
+    "iris": "#d9c890"
+  },
+  "pattern": {
+    "name": "striped-snapper",
+    "colours": {
+      "back": [0.4, 0.3, 0.13],
+      "flank": [0.74, 0.7, 0.6],
+      "belly": [0.88, 0.86, 0.84],
+      "stripe": [0.8, 0.52, 0.03],
+      "lines": [0.66, 0.47, 0.12]
+    },
+    "silver": 0.45,
+    "stripeHeight": 0.16,
+    "stripeSlope": 0.18,
+    "lineFrequency": 30
+  },
+  "fins": {
+    "name": "plain",
+    "colours": {
+      "base": [0.78, 0.58, 0.1]
+    },
+    "opacity": 0.55
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 5,
+    "speed": 0.3
+  }
+}

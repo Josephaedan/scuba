@@ -218,6 +218,18 @@ input:focus-visible {
   margin-top: 8px !important;
   font-size: 12px;
 }
+#notice {
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  max-width: min(560px, 90cqw);
+  white-space: pre-line;
+  background: #062b3ae6;
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: #f6c96f;
+  font-size: 13px;
+}
 .off {
   display: none !important;
 }

@@ -1,0 +1,85 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "emperor-angelfish",
+  "family": "angelfish",
+  "name": "Emperor Angelfish",
+  "scientificName": "Pomacanthus imperator",
+  "size": 0.33,
+  "proportions": {
+    "body": 0.82,
+    "top": [
+      [0, 0.026],
+      [0.09, 0.112],
+      [0.22, 0.21],
+      [0.42, 0.265],
+      [0.65, 0.23],
+      [0.86, 0.11],
+      [1, 0.055]
+    ],
+    "bot": [
+      [0, -0.054],
+      [0.09, -0.122],
+      [0.22, -0.2],
+      [0.42, -0.25],
+      [0.65, -0.215],
+      [0.86, -0.1],
+      [1, -0.055]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.055],
+      [0.32, 0.078],
+      [0.6, 0.05],
+      [0.88, 0.018],
+      [1, 0.01]
+    ],
+    "eye": {
+      "s": 0.155,
+      "y": 0.3,
+      "r": 0.0195,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.04,
+      "y": -0.2
+    }
+  },
+  "colours": {
+    "iris": "#a86c20"
+  },
+  "pattern": {
+    "name": "imperator",
+    "colours": {
+      "ground": [0.02, 0.045, 0.3],
+      "stripes": [0.74, 0.44, 0.07],
+      "front": [0.62, 0.68, 0.72],
+      "snout": [0.42, 0.46, 0.4],
+      "cheek": [0.62, 0.64, 0.62],
+      "mask": [0.01, 0.013, 0.045],
+      "edges": [0.04, 0.34, 0.95]
+    },
+    "stripeFrequency": 150,
+    "maskAt": 0.15,
+    "shoulderAt": 0.335,
+    "shoulderLine": 0.374
+  },
+  "fins": {
+    "name": "regal",
+    "colours": {
+      "base": [0.03, 0.08, 0.42],
+      "dorsalRoot": [0.7, 0.42, 0.07],
+      "dorsalTip": [0.66, 0.46, 0.18],
+      "analGround": [0.02, 0.04, 0.28],
+      "analStripes": [0.05, 0.35, 0.9],
+      "tail": [0.74, 0.42, 0.05],
+      "pectoral": [0.1, 0.12, 0.25]
+    },
+    "opacity": 0.96
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 5,
+    "speed": 0.4
+  }
+}

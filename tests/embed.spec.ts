@@ -4,14 +4,38 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Dive, DiveEvents, DiveOptions } from "../src/app/dive";
+import type { DiveBundle } from "../src/species/bundle";
+import { entryJson } from "./entries";
 import { busy, guard, lookAtFish, openDive, target } from "./helpers";
 import { held, installProbes, NOTHING } from "./probes";
 
 const root = resolve(import.meta.dirname, "..");
 const siteFile = (id: string): unknown =>
   JSON.parse(readFileSync(resolve(root, `sites/${id}.json`), "utf8"));
-const rock = siteFile("richelieu-rock");
-const minimal = siteFile("minimal");
+const rockSite = siteFile("richelieu-rock") as { species: { id: string }[] };
+/** Richelieu Rock with every species it lists. */
+const rock: DiveBundle = {
+  site: rockSite,
+  entries: rockSite.species.map((s) => entryJson(s.id)),
+};
+/** The smallest site, which has no species. */
+const minimal: DiveBundle = { site: siteFile("minimal"), entries: [] };
+/** A species with no entry, which wears its family's look. */
+const family: DiveBundle = {
+  site: {
+    ...(minimal.site as object),
+    name: "Family reef",
+    species: [
+      {
+        id: "peacock-grouper",
+        name: "Peacock Grouper",
+        scientificName: "Cephalopholis argus",
+        family: "grouper",
+      },
+    ],
+  },
+  entries: [],
+};
 
 type Heard = {
   [K in keyof DiveEvents]: { type: K; event: DiveEvents[K]; at: number };
@@ -30,12 +54,12 @@ declare global {
  */
 async function embed(
   page: Page,
-  config: unknown,
+  bundle: DiveBundle,
   options: DiveOptions = {},
   start = true,
 ): Promise<void> {
   await page.evaluate(
-    async ([config, options, start]) => {
+    async ([bundle, options, start]) => {
       const demo = window.__demo!;
       demo.dive?.close();
       window.__dives?.forEach((d) => d.close());
@@ -50,13 +74,13 @@ async function embed(
         dive.on(type, (event) =>
           window.__heard.push({ type, event, at: performance.now() } as Heard),
         );
-      (["species", "depth", "timeSlot", "ended", "error"] as const).forEach(
-        hear,
-      );
-      await dive.load(config);
+      (
+        ["species", "depth", "timeSlot", "notice", "ended", "error"] as const
+      ).forEach(hear);
+      await dive.load(bundle as DiveBundle);
       if (start) dive.start();
     },
-    [config, options, start] as const,
+    [bundle, options, start] as const,
   );
   if (start) await page.waitForFunction(() => window.__ready === 1);
 }
@@ -193,6 +217,12 @@ test("close releases everything and is safe to repeat", async ({ page }) => {
   expect(open.devices).toBe(1);
   expect(open.buffers).toBeGreaterThan(50);
   expect(open.textures).toBeGreaterThan(5);
+  // The terrain query's own texture is among them.
+  expect(
+    await page.evaluate(() =>
+      [...window.__probe.textures.keys()].some((t) => t.dimension === "3d"),
+    ),
+  ).toBe(true);
   expect(open.listeners).toBeGreaterThan(8);
   expect(open.openAudio).toBe(1);
   const before = await taken();
@@ -295,9 +325,14 @@ test("ten loads and closes leave memory steady", async ({ page }) => {
   const loaded: Record<string, unknown> = {};
   const heaps: number[] = [];
   for (let i = 0; i < 10; i++) {
-    const [id, config] =
-      i % 2 ? (["minimal", minimal] as const) : (["rock", rock] as const);
-    await embed(page, config);
+    const [id, bundle] = (
+      [
+        ["rock", rock],
+        ["minimal", minimal],
+        ["family", family],
+      ] as const
+    )[i % 3];
+    await embed(page, bundle);
     await page.keyboard.press("KeyM");
     await busy(page, 300);
     const open = await held(page);
@@ -335,17 +370,18 @@ test("a second load gives the same reef as the first", async ({ page }) => {
   await openDive(page);
   await embed(page, minimal, {}, false);
   /** Loads without starting, and returns what was built. */
-  const build = () =>
+  const build = (bundle = rock) =>
     page.evaluate(async (config) => {
       window.__probe.hash = 0x811c9dc5;
       window.__probe.bytes = 0;
       await window.__dives[0].load(config);
       return {
+        species: window.__zoo.map((f) => f.name),
         uploads: window.__probe.hash,
         bytes: window.__probe.bytes,
         fish: window.__t.indiv.map((f) => [f.n, f.z, f.p]),
       };
-    }, rock);
+    }, bundle);
   const first = await build();
   const stats = () =>
     g.logs
@@ -361,7 +397,11 @@ test("a second load gives the same reef as the first", async ({ page }) => {
   await busy(page, 3000);
   await page.keyboard.up("KeyW");
 
+  // Other sites in between leave nothing behind.
+  expect((await build(minimal)).species).toEqual([]);
+  expect((await build(family)).species).toEqual(["Peacock Grouper"]);
   const second = await build();
+  expect(second.species).toHaveLength(22);
   expect(second.bytes).toBeGreaterThan(1e7);
   expect(second).toEqual(first);
   expect(stats()).toBe(firstStats);
@@ -369,13 +409,13 @@ test("a second load gives the same reef as the first", async ({ page }) => {
 });
 
 /** Loads in the demo's element and returns how it failed. */
-const failure = (page: Page, config: unknown) =>
-  page.evaluate(async (config) => {
+const failure = (page: Page, bundle: unknown) =>
+  page.evaluate(async (bundle) => {
     const demo = window.__demo!;
     demo.dive?.close();
     const dive = demo.createDive(document.getElementById("dive")!);
     window.__dives = [dive];
-    return dive.load(config).then(
+    return dive.load(bundle as DiveBundle).then(
       () => null,
       (e: { name: string; code: string; message: string }) => ({
         name: e.name,
@@ -383,7 +423,7 @@ const failure = (page: Page, config: unknown) =>
         message: e.message,
       }),
     );
-  }, config);
+  }, bundle);
 
 for (const [name, remove] of [
   ["no WebGPU", "gpu"],
@@ -421,11 +461,11 @@ test("an invalid site: a typed error that names the field", async ({
 }) => {
   await installProbes(page);
   await openDive(page);
-  const bad = structuredClone(minimal) as {
+  const bad = structuredClone(minimal.site) as {
     terrain: { sand: { depth: number } };
   };
   bad.terrain.sand.depth = 900;
-  const error = await failure(page, bad);
+  const error = await failure(page, { site: bad, entries: [] });
   expect(error).toMatchObject({ name: "DiveError", code: "invalid-site" });
   expect(error!.message).toContain("terrain.sand.depth");
   await expect(page.locator("#msg")).toBeVisible();
@@ -433,17 +473,50 @@ test("an invalid site: a typed error that names the field", async ({
     "Could not start: " + error!.message,
   );
   expect(await held(page)).toEqual(NOTHING);
-  // Nothing at all, and a fault only found while the reef is built.
-  expect(await failure(page, null)).toMatchObject({ code: "invalid-site" });
+  // Not a bundle at all, no site, and a fault only found while the reef is built.
+  for (const not of [null, minimal.site, { site: minimal.site }])
+    expect(await failure(page, not)).toMatchObject({ code: "invalid-bundle" });
+  expect(await failure(page, { site: null, entries: [] })).toMatchObject({
+    code: "invalid-site",
+  });
   const buried = {
-    ...(minimal as object),
+    ...(minimal.site as object),
     start: { x: 0, z: 0, depth: 12, yaw: 0, pitch: 0 },
   };
-  expect(await failure(page, buried)).toMatchObject({
+  expect(await failure(page, { site: buried, entries: [] })).toMatchObject({
     code: "invalid-site",
     message: expect.stringContaining("start: is inside the rock"),
   });
   expect(await held(page)).toEqual(NOTHING);
+});
+
+test("the host is told of species the dive cannot use", async ({ page }) => {
+  const g = guard(page);
+  await openDive(page);
+  const broken = entryJson("black-marlin");
+  delete broken.size;
+  const bundle: DiveBundle = {
+    site: {
+      ...(minimal.site as object),
+      species: [{ id: "black-marlin" }, { id: "nameless" }],
+    },
+    entries: [broken],
+  };
+  for (const display of ["off", "shown", "hidden"] as const) {
+    await embed(page, bundle, { display });
+    const notices = await heard(page, "notice");
+    expect(notices.map((n) => n.code)).toEqual([
+      "invalid-species",
+      "species",
+      "species",
+    ]);
+    expect(notices[0].message).toContain('"black-marlin" is invalid. size');
+    expect(notices[2].message).toContain("nameless");
+    if (display === "off") await expect(page.locator("#notice")).toBeHidden();
+    else
+      await expect(page.locator("#notice")).toContainText(notices[0].message);
+  }
+  expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
 test("a lost graphics device: a typed error and a readable message", async ({
@@ -494,21 +567,24 @@ test("a lost graphics device: a typed error and a readable message", async ({
 test("two dives on one page keep apart", async ({ page }) => {
   const g = guard(page);
   await openDive(page);
-  await page.evaluate(async (config) => {
-    const demo = window.__demo!;
-    demo.dive!.close();
-    window.__dives = [];
-    for (const id of ["left", "right"]) {
-      const element = document.createElement("div");
-      element.id = id;
-      element.style.cssText = `position:absolute;top:0;${id}:0;width:50%;height:100%`;
-      document.body.append(element);
-      const dive = demo.createDive(element, { view: "first" });
-      window.__dives.push(dive);
-      await dive.load(config);
-      dive.start();
-    }
-  }, minimal);
+  await page.evaluate(
+    async (bundles) => {
+      const demo = window.__demo!;
+      demo.dive!.close();
+      window.__dives = [];
+      for (const [i, id] of ["left", "right"].entries()) {
+        const element = document.createElement("div");
+        element.id = id;
+        element.style.cssText = `position:absolute;top:0;${id}:0;width:50%;height:100%`;
+        document.body.append(element);
+        const dive = demo.createDive(element, { view: "first" });
+        window.__dives.push(dive);
+        await dive.load(bundles[i]);
+        dive.start();
+      }
+    },
+    [rock, family],
+  );
   await busy(page, 1000);
   const heading = async (side: string) =>
     parseFloat((await page.locator(`#${side} #hdg`).textContent())!);
@@ -560,6 +636,9 @@ test("two dives on one page keep apart", async ({ page }) => {
   };
   await turn("left", "right", 360);
   await turn("right", "left", 1080);
+  // Each keeps its own site and roster.
+  await expect(page.locator("#left h1")).toHaveText("Richelieu Rock, Thailand");
+  await expect(page.locator("#right h1")).toHaveText("Family reef");
 
   await page.evaluate(() => window.__dives[0].setMonth(5));
   await expect(page.locator("#left #note")).toContainText("May:");
@@ -571,6 +650,15 @@ test("two dives on one page keep apart", async ({ page }) => {
   await busy(page, 2000);
   expect(await page.locator("#right #tim").textContent()).not.toBe(time);
   expect(await page.evaluate(() => !!window.__dive)).toBe(true);
+  // The closed side can take another site while the other dives on.
+  await page.evaluate(async (bundle) => {
+    const dive = window.__demo!.createDive(document.getElementById("left")!);
+    window.__dives[0] = dive;
+    await dive.load(bundle);
+    dive.start();
+  }, minimal);
+  await expect(page.locator("#left h1")).toHaveText("Minimal reef");
+  await expect(page.locator("#right h1")).toHaveText("Family reef");
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
@@ -581,7 +669,7 @@ test("the README's example runs as written", async ({ page }) => {
   const g = guard(page);
   await openDive(page);
   await page.evaluate(
-    async ([code, siteJson]) => {
+    async ([code, siteJson, speciesJson]) => {
       window.__demo!.dive!.close();
       window.__ready = undefined;
       const element = document.getElementById("dive")!;
@@ -590,11 +678,14 @@ test("the README's example runs as written", async ({ page }) => {
       const run = new Function(
         "createDive",
         "siteJson",
+        "speciesJson",
         `return (async () => {\n${code as string}\nreturn dive;\n})();`,
       );
-      window.__dives = [await run(window.__demo!.createDive, siteJson)];
+      window.__dives = [
+        await run(window.__demo!.createDive, siteJson, speciesJson),
+      ];
     },
-    [code, rock] as const,
+    [code, rock.site, rock.entries] as const,
   );
   await page.waitForFunction(() => window.__ready === 1);
   await busy(page, 1500);

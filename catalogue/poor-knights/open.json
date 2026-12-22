@@ -1,0 +1,52 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "poor-knights",
+  "name": "Poor Knights Islands",
+  "group": "open",
+  "temperature": [
+    {
+      "celsius": [20.7, 21.5, 21.3, 20.4, 19.1, 17.7, 16.4, 15.8, 16, 16.4, 17.9, 19.6],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv?CRW_SST%5B(2021-01-01T12:00:00Z):10:(2025-12-31T12:00:00Z)%5D%5B(-35.368):2:(-35.568)%5D%5B(174.638):2:(174.838)%5D",
+      "licence": "public-domain",
+      "retrieved": "2026-12-22",
+      "note": "NOAA Coral Reef Watch satellite sea surface temperature 2021-2025, cell 1 km away; water at depth may be colder"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [30.3, 32.3, 31.6, 27.4, 22.5, 26.1, 25.1, 23.6, 22.6, 19.7, 23.3, 25.6],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/esa-cci-kd-monthly-v6-0.csv?kd_490%5B(2016-01-01T00:00:00Z):1:(2025-12-31T00:00:00Z)%5D%5B(-35.368):1:(-35.568)%5D%5B(174.638):1:(174.838)%5D",
+      "licence": "ESA-CCI-free-and-open",
+      "retrieved": "2026-12-22",
+      "note": "estimate from satellite water clarity (1.7 / Kd490), 2016-2025, cell 1 km away; unreliable near shore"
+    }
+  ],
+  "waves": [
+    {
+      "heightM": [1.4, 1.3, 1, 1.5, 1.4, 1.3, 1.4, 1.3, 1.1, 1.2, 1.2, 1.2],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv?Thgt%5B(2021-01-01T00:00:00Z):73:(2025-12-31T00:00:00Z)%5D%5B(0.0):1:(0.0)%5D%5B(-35.968):1:(-34.968)%5D%5B(174.238):1:(175.238)%5D",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-22",
+      "note": "WaveWatch III mean significant wave height 2021-2025, regional, cell 22 km away"
+    }
+  ],
+  "wind": [
+    {
+      "metresPerSecond": [6.1, 5.9, 6.6, 6.9, 7.5, 7.9, 8, 7.6, 7.6, 6.9, 6.3, 6],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ccmp-monthly-v2-0.csv?wspd%5B(2009-01-01T00:00:00Z):1:(2018-12-31T00:00:00Z)%5D%5B(-35.718):1:(-35.218)%5D%5B(174.488):1:(174.988)%5D",
+      "licence": "CCMP-public-use",
+      "retrieved": "2026-12-22",
+      "note": "CCMP mean wind speed 2009-2018, regional, cell 15 km away"
+    }
+  ],
+  "storms": [
+    {
+      "daysPerYear": [0.07, 0, 0, 0.03, 0.03, 0, 0, 0, 0, 0, 0, 0.03],
+      "source": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.since1980.list.v04r01.points.zip",
+      "licence": "IBTrACS-no-formal-licence",
+      "retrieved": "2026-12-22",
+      "note": "days a year with a tropical storm of 34 kt or more within 200 km, 1996-2025"
+    }
+  ]
+}

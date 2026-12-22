@@ -1,5 +1,4 @@
 // Population: places every solitary fish at load, handles ?fish=, and builds the per-species GPU buffers.
-import { ZOO } from "../fish/zoo";
 import { buildFish } from "../fish/mesh";
 import { add, norm } from "../maths/vec";
 import { R } from "../maths/random";
@@ -75,10 +74,11 @@ export function populate(
   inst: Growth[],
   floorY: (x: number, z: number) => number,
   fishParam: string,
+  zoo: Fish[],
 ): Population {
   const anem = inst.filter((o) => o.k === 2),
     indiv: Individual[] = [];
-  for (const Fi of ZOO)
+  for (const Fi of zoo)
     if (Fi.life.school === undefined) {
       const life = Fi.life;
       const { n: q, size: z, v, b } = life;
@@ -151,12 +151,15 @@ export function populate(
       .toLowerCase()
       .replace(/[^a-z]/g, "")
       .includes(sq);
+  // By exact ID, then part of a name or ID, then by family class.
   const one =
     sq &&
-    (ZOO.find((f) => has(f.name + f.constructor.name)) ||
-      ZOO.find((f) => has(Object.getPrototypeOf(f.constructor).name)));
+    (zoo.find((f) => f.key.replace(/[^a-z]/g, "") === sq) ||
+      zoo.find((f) => has(f.name) || has(f.key)) ||
+      zoo.find((f) => has(f.constructor.name)) ||
+      zoo.find((f) => has(Object.getPrototypeOf(f.constructor).name)));
   const show: Show = { ang: null, puff: 0, d: 1.15, id: 0 };
-  for (const sf of sq === "all" ? ZOO : sq ? ZOO.filter((f) => f === one) : [])
+  for (const sf of sq === "all" ? zoo : sq ? zoo.filter((f) => f === one) : [])
     indiv.push({
       F: sf,
       n: sf.name,
@@ -197,7 +200,7 @@ export function populate(
       nl: 0,
     };
   });
-  const FB = ZOO.map((F) =>
+  const FB = zoo.map((F) =>
     [buildFish(F, true), buildFish(F, false)].map((v) => ({
       b: buf(dev, v, VB),
       n: v.length / 10,

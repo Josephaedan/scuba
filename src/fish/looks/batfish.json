@@ -1,0 +1,45 @@
+{
+  "size": 0.48,
+  "colours": {
+    "iris": "#b89a3a"
+  },
+  "pattern": {
+    "name": "banded",
+    "colours": {
+      "back": [0.24, 0.22, 0.18],
+      "flank": [0.55, 0.53, 0.46],
+      "belly": [0.62, 0.6, 0.54],
+      "band": [0.03, 0.027, 0.024],
+      "rear": [0.05, 0.045, 0.035],
+      "spot": [0.015, 0.015, 0.015]
+    },
+    "silver": 0.4,
+    "eyeBand": {
+      "at": 0.12,
+      "halfWidth": 0.03
+    },
+    "bodyBand": {
+      "at": 0.345,
+      "halfWidth": 0.045
+    },
+    "spot": [0.19, -0.215]
+  },
+  "fins": {
+    "name": "sail",
+    "colours": {
+      "root": [0.26, 0.24, 0.19],
+      "tip": [0.03, 0.027, 0.022],
+      "pectoral": [0.45, 0.4, 0.22],
+      "pelvic": [0.1, 0.08, 0.03],
+      "tail": [0.42, 0.38, 0.24],
+      "tailTip": [0.03, 0.03, 0.03]
+    },
+    "opacity": 0.92
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 4,
+    "speed": 0.6
+  }
+}

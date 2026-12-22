@@ -48,19 +48,6 @@ test("Richelieu Rock is the default and comes from its configuration", async ({
     boundary: { radius: 66 },
   });
 
-  // The site's species list agrees with the fish the demo spawns.
-  const zoo = await page.evaluate(() =>
-    window.__zoo.map((f) => ({
-      id: f.name.toLowerCase().replace(/[^a-z]+/g, "-"),
-      records: f.seen,
-    })),
-  );
-  const listed = await page.evaluate(() =>
-    window.__site.species!.map(({ id, records }) => ({ id, records })),
-  );
-  const byId = (a: { id: string }, b: { id: string }) =>
-    a.id.localeCompare(b.id);
-  expect(listed.sort(byId)).toEqual(zoo.sort(byId));
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
@@ -78,6 +65,8 @@ test("a minimal configuration loads with generated defaults and can be swum", as
   expect(built(g.logs)).toMatch(/\d+ reef triangles/);
   expect(built(g.logs)).not.toMatch(/286678/);
   const first = await generated(page);
+  // It lists no species, so it has none.
+  expect(await page.evaluate(() => window.__zoo.length)).toBe(0);
 
   await busy(page, 2000);
   const start = await readDive(page);
@@ -148,14 +137,12 @@ test("an unsupported version is explained on the page", async ({ page }) => {
   );
 });
 
-test("an edited configuration changes the reef, even one with no room for anemones", async ({
-  page,
-}) => {
+test("an edited configuration changes the reef", async ({ page }) => {
   const g = guard(page);
   await openDive(page, `${base}?site=minimal`);
   const before = built(g.logs);
   g.logs.length = 0;
-  // Crest at 30 m: too deep for any anemone, so there is nowhere for anemonefish to live.
+  // Crest at 30 m: too deep for any anemone.
   const deep = edited(
     "deep.html",
     [/"sand": \{ "depth": 18 \}/, '"sand": { "depth": 34 }'],
@@ -167,19 +154,15 @@ test("an edited configuration changes the reef, even one with no room for anemon
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
-test("species labels and the log count use the site's own records", async ({
+test("species labels and the log count use the site's own lists", async ({
   page,
 }) => {
   // ?fish= puts one species in the crosshair.
-  const cases = [
-    ["richelieu-rock", "14 iNaturalist records here", "1 of 27 species found"],
-    ["minimal", "Not in the records for this site", "1 of 22 species found"],
-  ];
-  for (const [site, records, total] of cases) {
-    await openDive(page, `${base}?site=${site}&fish=ocellaris`);
-    await busy(page, 1500);
-    await expect(page.locator("#label b")).toHaveText("Ocellaris Anemonefish");
-    await expect(page.locator("#label small")).toHaveText(records);
-    await expect(page.locator("#log b")).toHaveText(total);
-  }
+  await openDive(page, `${base}?fish=ocellaris`);
+  await busy(page, 1500);
+  await expect(page.locator("#label b")).toHaveText("Ocellaris Anemonefish");
+  await expect(page.locator("#label small")).toHaveText(
+    "14 iNaturalist records here",
+  );
+  await expect(page.locator("#log b")).toHaveText("1 of 27 species found");
 });

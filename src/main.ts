@@ -1,6 +1,8 @@
-// The demo page: dives the bundled site chosen by ?site=, using only the public interface.
+// The demo page: dives the bundle the host page set, or the bundled site chosen by ?site=, using only the
+// public interface.
 import { createDive, DiveError, type DiveOptions } from "./app/dive";
-import { DEFAULT_SITE, siteConfig } from "./config/sites";
+import { DEFAULT_SITE, demoBundle } from "./demo/sites";
+import type { DiveBundle } from "./species/bundle";
 
 declare global {
   interface Window {
@@ -36,9 +38,9 @@ function options(): DiveOptions {
 
 async function demo(): Promise<void> {
   window.__demo = { createDive };
-  let config: unknown;
+  let bundle: DiveBundle;
   try {
-    config = siteConfig(q.get("site") || DEFAULT_SITE);
+    bundle = window.__bundle ?? demoBundle(q.get("site") || DEFAULT_SITE);
   } catch (e) {
     const text = "Could not start: " + (e as Error).message;
     const message = document.createElement("p");
@@ -50,7 +52,7 @@ async function demo(): Promise<void> {
   }
   const dive = createDive(element, options());
   window.__demo.dive = dive;
-  const site = await dive.load(config);
+  const site = await dive.load(bundle);
   if (!site) return;
   document.title = `${site.name} dive`;
   dive.start();

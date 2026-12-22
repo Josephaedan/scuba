@@ -1,19 +1,18 @@
 // Start-up: builds the reef, the fish, the diver and the pipelines in the prototype's order.
 // The order of random draws is fixed. Changing it changes the whole reef.
-import { ZOO, SCHOOLS } from "../fish/zoo";
+import { buildZoo } from "../fish/zoo";
 import { fishOutline, fishParams } from "../fish/mesh";
 import { paintSkins } from "../fish/painter";
 import { createBuddies } from "../diver/buddies";
 import { diverMesh } from "../diver/mesh";
 import { makeDiver } from "../diver/pose";
 import { makeSwim } from "../swim/swim";
-import { N } from "../terrain/field";
 import { buildTerrain } from "../terrain/mesh";
 import { growthKinds } from "../growth/shapes";
 import { growthBuckets, placeGrowth } from "../growth/place";
 import { populate } from "../wildlife/population";
 import { createIdentifier } from "../wildlife/identify";
-import { setupSchools, uploadDistanceField } from "../wildlife/schools";
+import { setupSchools } from "../wildlife/schools";
 import { B, arr, bg } from "../render/bindings";
 import { buf, ST, VB, type Gpu } from "../render/gpu";
 import {
@@ -32,6 +31,8 @@ import type { Scene } from "./scene";
 
 export interface BuildOptions {
   site: Site;
+  /** Species entries as data. Each is checked, and a bad one is reported in the notices. */
+  entries: unknown[];
   gpu: Gpu;
   stage: Stage;
   settings: Settings;
@@ -47,16 +48,35 @@ export interface BuildOptions {
   onMonth: (month: number) => void;
 }
 
+/** Something in the data the dive could not use as listed. The dive runs without it. */
+export interface Notice {
+  /** "invalid-species": an entry failed its check. "species": anything else about the species list. */
+  code: "invalid-species" | "species";
+  message: string;
+}
+
 /**
  * Builds everything a dive draws. It does not await, so the draws from the shared random stream cannot
  * be interleaved with another dive's, and every load of a site gives the same reef.
+ *
+ * Every buffer and texture must be made with `o.gpu.dev`: the session tracks what the device creates and
+ * destroys it on close.
  */
-export function buildScene(o: BuildOptions): Scene {
+export function buildScene(o: BuildOptions): {
+  scene: Scene;
+  notices: Notice[];
+} {
   const { site, stage, settings } = o;
   const { dev, ctx, fmt } = o.gpu;
   const cv = stage.canvas;
   cv.setAttribute("aria-label", `3D underwater view of ${site.name}`);
   rewindToReefStart();
+
+  const zoo = buildZoo(site, o.entries);
+  const notices = zoo.problems.map((message, i): Notice => ({
+    code: i < zoo.rejected ? "invalid-species" : "species",
+    message,
+  }));
 
   // Terrain.
   const t0 = performance.now();
@@ -75,19 +95,14 @@ export function buildScene(o: BuildOptions): Scene {
   const { vis, VI } = growthBuckets(dev, kinds, inst);
 
   // Fish: every solitary fish is placed here.
-  const pop = populate(dev, vtx, inst, T.field.floorY, o.fish);
+  const pop = populate(dev, vtx, inst, T.field.floorHeight, o.fish, zoo.fish);
   const { FB } = pop;
 
   // Pipelines.
-  const sp = scenePipelines(dev, fmt);
-  const pB = boidsPipeline(dev, T.field.sand);
-  const h = N.map((n) => n >> 1),
-    sdf = dev.createTexture({
-      size: h,
-      dimension: "3d",
-      format: "r16float",
-      usage: 6,
-    }),
+  const lit = T.field.wgsl("sample");
+  const sp = scenePipelines(dev, fmt, lit);
+  const pB = boidsPipeline(dev, T.field.wgsl("load"));
+  const sdf = T.field.createTexture(dev),
     smpl = dev.createSampler({ magFilter: "linear", minFilter: "linear" });
 
   // Diver and buddies.
@@ -105,11 +120,11 @@ export function buildScene(o: BuildOptions): Scene {
   const buddies = createBuddies(dev, dm.tip);
 
   // Fish skins, painted once per species.
-  const spb = buf(dev, fishParams(), ST),
-    olb = buf(dev, fishOutline(), ST);
-  const { tC, tD, tF, fsm } = paintSkins(dev, spb, olb);
-  const pK = cullPipeline(dev);
-  const pD = diverPipeline(dev);
+  const spb = buf(dev, fishParams(zoo.fish), ST),
+    olb = buf(dev, fishOutline(zoo.fish), ST);
+  const { tC, tD, tF, fsm } = paintSkins(dev, zoo.fish, spb, olb, lit);
+  const pK = cullPipeline(dev, lit);
+  const pD = diverPipeline(dev, lit);
 
   // Bind groups.
   const gd = new Float32Array(56),
@@ -151,18 +166,25 @@ export function buildScene(o: BuildOptions): Scene {
     });
 
   // Distance field for the schools, then the schools themselves.
-  uploadDistanceField(dev, sdf, h, T.field.D);
+  T.field.upload(dev, sdf);
   for (const g of pop.groups) {
     g.gh = fb(g.b, g.hi);
     g.gl = fb(g.b, g.lo);
   }
-  const schools = setupSchools(dev, { gu, sdf, pB, pK, FB, fb });
+  const schools = setupSchools(dev, zoo.schools, {
+    gu,
+    sdf,
+    pB,
+    pK,
+    FB,
+    fb,
+  });
 
   console.log(
-    `diver ${(dvn / 3) | 0} tris; fish ${ZOO.length} species, ${FB.map((b) => b.map((x) => (x.n / 3) | 0).join("/")).join(" ")} tris`,
+    `diver ${(dvn / 3) | 0} tris; fish ${zoo.fish.length} species, ${FB.map((b) => b.map((x) => (x.n / 3) | 0).join("/")).join(" ")} tris`,
   );
   console.log(
-    `built in ${(performance.now() - t0).toFixed(0)} ms, ${(T.I.length / 3) | 0} reef triangles, ${inst.length} corals (${kinds.map((_, k) => inst.filter((o) => o.k === k).length)}), ${pop.indiv.length} fish, ${SCHOOLS.reduce((a, s) => a + s.k, 0)} schooling`,
+    `built in ${(performance.now() - t0).toFixed(0)} ms, ${(T.I.length / 3) | 0} reef triangles, ${inst.length} corals (${kinds.map((_, k) => inst.filter((o) => o.k === k).length)}), ${pop.indiv.length} fish, ${zoo.schools.reduce((a, s) => a + s.k, 0)} schooling`,
   );
 
   // Camera and display.
@@ -241,14 +263,14 @@ export function buildScene(o: BuildOptions): Scene {
     gu,
     gd,
     targets,
-    identify: createIdentifier(() => scene, hud),
+    identify: createIdentifier(() => scene, zoo.fish.length, hud),
     flip: 0,
   };
 
   // Hooks for the tests and for debugging.
   window.__b = buddies;
   window.__site = site;
-  window.__zoo = ZOO;
+  window.__zoo = zoo.fish;
   window.__show = pop.show;
   window.__s = me;
   window.__ob = ob;
@@ -256,7 +278,7 @@ export function buildScene(o: BuildOptions): Scene {
   window.__cam = cam;
   window.__d = diver;
   window.__fps = () => 1000 / clock.ema;
-  window.__t = { indiv: pop.indiv, sch: schools, smp: T.field.smp };
+  window.__t = { indiv: pop.indiv, sch: schools, smp: T.field.distance };
   window.__dive = () => ({
     depth: -cam.p[1],
     position: [...cam.p],
@@ -266,5 +288,5 @@ export function buildScene(o: BuildOptions): Scene {
     torch: settings.torch === 1,
   });
 
-  return scene;
+  return { scene, notices };
 }

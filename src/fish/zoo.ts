@@ -1,67 +1,219 @@
-// The species roster and the schooling species.
-import {
-  Barracuda,
-  BigeyeTrevally,
-  BlackMarlin,
-  BlacktipReefShark,
-  GiantTrevally,
-  RainbowRunner,
-} from "./predators";
-import {
-  Batfish,
-  BigeyeSnapper,
-  BlueringAngelfish,
-  CoralGrouper,
-  Demoiselle,
-  EmperorAngelfish,
-  Lionfish,
-  LongnoseEmperor,
-  MoorishIdol,
-  Ocellaris,
-  SaddlebackAnemonefish,
-  SkunkAnemonefish,
-  TwospotSnapper,
-} from "./reef";
-import { BlackspottedPuffer, Boxfish, Moray } from "./slow";
+// The species roster of one dive: built from the bundle, in the order the site lists them.
+import { FAMILY_CLASSES } from "./families";
 import type { Fish } from "./base";
-import type { Life, SchoolEntry, SchoolLife } from "./types";
+import type { Life, Path, SchoolEntry, SchoolLife } from "./types";
+import { genericLook, speciesEntry } from "../species/schema";
+import type { FamilyName, SpeciesEntry, Traits } from "../species/schema";
+import { pinnacles } from "../config/parse";
+import type { Site, SiteSpecies, Station } from "../config/parse";
 
-export const ZOO: Fish[] = [
-  GiantTrevally,
-  LongnoseEmperor,
-  CoralGrouper,
-  Moray,
-  Lionfish,
-  Ocellaris,
-  Batfish,
-  Boxfish,
-  SaddlebackAnemonefish,
-  SkunkAnemonefish,
-  BlackspottedPuffer,
-  BlueringAngelfish,
-  RainbowRunner,
-  EmperorAngelfish,
-  MoorishIdol,
-  BigeyeSnapper,
-  TwospotSnapper,
-  Demoiselle,
-  BigeyeTrevally,
-  Barracuda,
-  BlacktipReefShark,
-  BlackMarlin,
-].map((C, i) => Object.assign(new C(), { id: i }));
-const hasSchool = (l: Life): l is SchoolLife => l.school !== undefined;
-export const SCHOOLS: SchoolEntry[] = ZOO.flatMap((f): SchoolEntry[] =>
-  hasSchool(f.life)
-    ? [
-        {
-          fish: f,
-          n: f.name,
-          s: f.sci,
-          o: f.seen,
-          z: f.life.size,
-          ...f.life.school,
-        },
-      ]
-    : [],
-);
+const looks = import.meta.glob("./looks/*.json", {
+  eager: true,
+  import: "default",
+});
+
+const isFamily = (s: string): s is FamilyName =>
+  Object.hasOwn(FAMILY_CLASSES, s);
+
+export interface Zoo {
+  fish: Fish[];
+  schools: SchoolEntry[];
+  /** Messages about species that cannot be shown as listed. */
+  problems: string[];
+  /** How many of the problems, from the first, are entries that failed their check. */
+  rejected: number;
+}
+
+const explain = (issues: { path: PropertyKey[]; message: string }[]) =>
+  issues.map((i) => `${i.path.map(String).join(".")}: ${i.message}`).join("; ");
+
+/** Checks each entry, and keeps the good ones by ID. Also returns the IDs of the bad ones. */
+function readEntries(entries: unknown[], problems: string[]) {
+  const byId = new Map<string, SpeciesEntry>(),
+    invalid = new Set<string>();
+  for (const raw of entries) {
+    const r = speciesEntry.safeParse(raw);
+    if (r.success) byId.set(r.data.id, r.data);
+    else {
+      const id =
+        typeof raw === "object" &&
+        raw !== null &&
+        "id" in raw &&
+        typeof raw.id === "string"
+          ? raw.id
+          : "?";
+      invalid.add(id);
+      problems.push(
+        `Species entry "${id}" is invalid. ${explain(r.error.issues)}`,
+      );
+    }
+  }
+  return { byId, invalid };
+}
+
+type Centre = NonNullable<Station["school"]>;
+
+/** Where a school's centre is at time t. */
+const centre = ({ x, depth, z }: Centre) => {
+  const at = (a: Centre["x"], t: number) =>
+    typeof a === "number" ? a : a.middle + a.swing * Math[a.wave](t * a.rate);
+  return (t: number) => [at(x, t), -at(depth, t), at(z, t)];
+};
+
+const loopPath = (l: NonNullable<Station["loop"]>): Path => ({
+  c: [l.x, -l.depth, l.z],
+  r: [l.radius.x, l.radius.z],
+  rise: l.rise,
+});
+
+/** The most animals of one kind that swim on their own, however abundant. */
+const MOST_ALONE = 200;
+/** Fish in a school each look at every other, every frame. This many looks for all schools together is the limit. */
+const MOST_LOOKS = 5000 ** 2;
+
+/** Thins every school alike when together they would be too much work for the graphics card. */
+function thin(schools: SchoolEntry[], problems: string[]): void {
+  const looks = schools.reduce((sum, s) => sum + s.k ** 2, 0);
+  if (looks <= MOST_LOOKS) return;
+  const keep = Math.sqrt(MOST_LOOKS / looks);
+  for (const s of schools) s.k = Math.max(1, Math.floor(s.k * keep));
+  problems.push(
+    `The schools at this site are too big together, so each has ${Math.round(keep * 100)}% of its fish.`,
+  );
+}
+
+/** A station for a species the site gives none: around the outside of the rock, the same on every visit. */
+function anyStation(i: number, site: Site) {
+  const rock = Math.max(
+      ...pinnacles(site).map(
+        ({ position: p, radius }) => Math.hypot(p.x, p.z) + radius.base,
+      ),
+    ),
+    out = Math.min(rock + 5 + (i % 3) * 1.5, site.boundary.radius - 4),
+    x = out * Math.cos(i * 2.4),
+    z = out * Math.sin(i * 2.4),
+    depth = Math.min(14, site.terrain.sand.depth * 0.6);
+  return {
+    school: {
+      x: { middle: x, swing: 3, wave: "sin", rate: 0.04 },
+      depth,
+      z: { middle: z, swing: 3, wave: "cos", rate: 0.04 },
+    },
+    loop: { x: 0, depth, z: 0, radius: { x: out, z: out }, rise: 1 },
+  } satisfies Station;
+}
+
+/** Where and how the animals of one species live at this site. */
+function life(
+  t: Traits<FamilyName>,
+  { abundance = 1, station }: SiteSpecies,
+  spare: ReturnType<typeof anyStation>,
+): Life {
+  const { size, habitat, behaviour } = t;
+  const wanted = behaviour.count && Math.max(1, behaviour.count * abundance);
+  if (behaviour.movement === "school")
+    return {
+      size,
+      school: {
+        k: Math.round(wanted),
+        a: centre(station?.school ?? spare.school),
+        h: behaviour.spread,
+        v: behaviour.speed,
+        b: behaviour.steering,
+      },
+    };
+  const v = behaviour.speed,
+    n = Math.round(Math.min(MOST_ALONE, wanted));
+  if (habitat === "anemone") return { n, size, v, b: "anem" };
+  if (habitat === "crevice") return { n, size, v, b: "perch" };
+  if (habitat === "ledge") return { n, size, v, b: "hover" };
+  if (behaviour.movement === "cruise")
+    return {
+      n,
+      size,
+      v,
+      b: "cruise",
+      path: loopPath(station?.loop ?? spare.loop),
+    };
+  return { n, size, v, b: behaviour.movement === "roam" ? "roam" : "near" };
+}
+
+/** The entry for a listed species, or its family's generic look. A string says why it cannot be shown. */
+function identity(
+  item: SiteSpecies,
+  entry: SpeciesEntry | undefined,
+  invalid: boolean,
+) {
+  if (entry)
+    return {
+      family: entry.family,
+      traits: entry,
+      name: entry.name,
+      sci: entry.scientificName,
+      approximate: false,
+    };
+  const { id, family, name, scientificName } = item;
+  if (!family || !name || !scientificName)
+    return `"${name ?? id}": ${invalid ? "its species entry is invalid" : "there is no species entry"}, and the site list does not give its family and names, so it cannot be shown.`;
+  if (!isFamily(family))
+    return `"${name}" (${scientificName}): no known family "${family}", so it cannot be shown.`;
+  return {
+    family,
+    traits: genericLook(family).parse(looks[`./looks/${family}.json`]),
+    name,
+    sci: scientificName,
+    approximate: true,
+  };
+}
+
+/** The site is already checked, so only what its species list cannot know is reported here. */
+export function buildZoo(site: Site, entries: unknown[]): Zoo {
+  const problems: string[] = [],
+    fish: Fish[] = [],
+    { byId, invalid } = readEntries(entries, problems),
+    rejected = problems.length;
+  for (const item of site.species ?? []) {
+    if (item.abundance === 0) continue;
+    const found = identity(item, byId.get(item.id), invalid.has(item.id));
+    if (typeof found === "string") {
+      problems.push(found);
+      continue;
+    }
+    const { family, traits, ...names } = found;
+    const F = new FAMILY_CLASSES[family]();
+    F.apply(traits);
+    const i = fish.length;
+    Object.assign(F, names, {
+      id: i,
+      key: item.id,
+      seen: item.records ?? 0,
+      life: life(traits, item, anyStation(i, site)),
+    });
+    const { school } = F.life,
+      { station } = item;
+    if (school && station && !station.school)
+      problems.push(
+        `"${item.id}" lives in a school, so its station needs a "school".`,
+      );
+    if (F.life.b === "cruise" && station && !station.loop)
+      problems.push(`"${item.id}" cruises, so its station needs a "loop".`);
+    fish.push(F);
+  }
+  const hasSchool = (l: Life): l is SchoolLife => l.school !== undefined;
+  const schools = fish.flatMap((f): SchoolEntry[] =>
+    hasSchool(f.life) && f.life.school.k
+      ? [
+          {
+            fish: f,
+            n: f.name,
+            s: f.sci,
+            o: f.seen,
+            z: f.life.size,
+            ...f.life.school,
+          },
+        ]
+      : [],
+  );
+  thin(schools, problems);
+  return { fish, schools, problems, rejected };
+}

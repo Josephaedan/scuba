@@ -1,7 +1,6 @@
 // Identification: which species is in the crosshair, and the log of species seen.
-import { speciesId, type Site } from "../config/parse";
+import type { Site } from "../config/parse";
 import { CORAL_KINDS } from "../config/schema";
-import { ZOO } from "../fish/zoo";
 import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
 import type { Individual } from "./population";
@@ -22,10 +21,6 @@ function coralLabel(site: Site, k: number): Label | undefined {
   const c = site.corals?.find((c) => c.kind === CORAL_KINDS[k]);
   return c && [c.name, c.scientificName, c.records ?? 0];
 }
-
-/** How often this site's records name a species. */
-const recordsOf = (site: Site, commonName: string): number =>
-  site.species?.find((s) => s.id === speciesId(commonName))?.records ?? 0;
 
 /** True if nothing blocks the way from the eye to a point L metres away along d. */
 function clearLine(
@@ -52,6 +47,7 @@ export interface Identifier {
 /** Creates the identifier. It reads the scene's individuals, schools and growth, and the visibility setting. */
 export function createIdentifier(
   getScene: () => Scene,
+  species: number,
   display: Display | null,
 ): Identifier {
   const seenLog = new Map<string, Label>();
@@ -71,7 +67,7 @@ export function createIdentifier(
       if (
         a < lim &&
         (a / lim) * w * 0.06 < bs &&
-        clearLine(sc.T.field.smp, eye, L, u)
+        clearLine(sc.T.field.distance, eye, L, u)
       ) {
         bs = (a / lim) * w * 0.06;
         best = inf;
@@ -90,7 +86,12 @@ export function createIdentifier(
     const inf: Label | undefined = best
       ? isFixed(best)
         ? coralLabel(sc.site, best.k)
-        : [best.n, best.s, recordsOf(sc.site, best.n)]
+        : [
+            best.n,
+            best.s,
+            best.o,
+            ("F" in best ? best.F : best.fish).approximate,
+          ]
       : undefined;
     if (inf?.[0] !== cur?.[0]) {
       cur = inf;
@@ -101,7 +102,7 @@ export function createIdentifier(
     if (cur && curT > 0.5 && !seenLog.has(cur[0])) {
       seenLog.set(cur[0], cur);
       const shapes = new Set(sc.site.corals?.map((c) => c.kind)).size;
-      display?.log(seenLog, ZOO.length + shapes);
+      display?.log(seenLog, species + shapes);
     }
   };
   return { update, seen: seenLog };

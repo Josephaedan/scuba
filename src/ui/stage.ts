@@ -13,6 +13,8 @@ export interface Stage {
   showMessage(text: string): void;
   /** Fades the message out. */
   hideMessage(): void;
+  /** Messages that stay on the screen, about data the dive could not use. */
+  showNotices(messages: string[]): void;
   /** Takes the dive off the page. */
   remove(): void;
 }
@@ -32,7 +34,11 @@ export function createStage(element: HTMLElement): Stage {
   message.id = "msg";
   message.className = "hud";
   message.setAttribute("role", "status");
-  box.append(canvas, message);
+  const notice = document.createElement("div");
+  notice.id = "notice";
+  notice.className = "hud off";
+  notice.setAttribute("role", "status");
+  box.append(canvas, notice, message);
   root.append(style, box);
   element.append(outer);
   return {
@@ -48,6 +54,10 @@ export function createStage(element: HTMLElement): Stage {
     hideMessage() {
       message.style.opacity = "0";
       setTimeout(() => message.classList.add("off"), 650);
+    },
+    showNotices(messages) {
+      notice.textContent = messages.join("\n");
+      notice.classList.toggle("off", messages.length === 0);
     },
     remove: () => outer.remove(),
   };

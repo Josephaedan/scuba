@@ -90,10 +90,46 @@ const Landmark = fact({
   depth: depth.optional(),
 });
 
+/** One coordinate of a school's centre: fixed, or swinging slowly about a middle value. */
+const Axis = z.union([
+  z.number(),
+  z.strictObject({
+    middle: z.number(),
+    swing: z.number(),
+    wave: z.enum(["sin", "cos"]),
+    rate: z.number().describe("Radians per second."),
+  }),
+]);
+
+/** Where at the site a school gathers, or the loop a cruising animal swims. */
+const Station = fact({
+  school: z.strictObject({ x: Axis, depth: Axis, z: Axis }).optional(),
+  loop: z
+    .strictObject({
+      x: metres,
+      depth,
+      z: metres,
+      radius: z.strictObject({
+        x: z.number().positive(),
+        z: z.number().positive(),
+      }),
+      rise: z.number().describe("How far it climbs and sinks on the way, m."),
+    })
+    .optional(),
+});
+
 const Species = fact({
   id,
+  /** Observations at this site. None, or 0, means it is not in the records here. */
   records: count.optional(),
-  abundance: z.number().min(0).optional(),
+  /** Multiplies the number of animals the species entry gives. Default 1, and 0 leaves the species out. */
+  abundance: z.number().min(0).max(10).optional(),
+  /** The family and names are only needed when there is no entry for the id in species/. */
+  family: name.optional(),
+  name: name.optional(),
+  scientificName: name.optional(),
+  /** A species that needs a station and has none gets one the module picks. */
+  station: Station.optional(),
 });
 
 /** The drawn growth shapes, in the order of the growth kinds in src/growth/shapes.ts. */
@@ -136,7 +172,11 @@ export const SiteSchema = z.strictObject({
   conditions: Conditions.optional(),
   timeSlots: TimeSlots.optional(),
   landmarks: z.array(Landmark).optional(),
-  species: z.array(Species).optional(),
+  species: z
+    .array(Species)
+    .max(256)
+    .describe("Each one is a texture layer, and 256 is what every GPU allows.")
+    .optional(),
   corals: z.array(Coral).optional(),
   vegetation: z.array(Vegetation).optional(),
   start: fact({

@@ -1,0 +1,55 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "sas-pietermaritzburg",
+  "name": "SAS Pietermaritzburg",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": -34.221716,
+      "longitude": 18.474417,
+      "source": "https://en.wikivoyage.org/wiki/Diving_the_Cape_Peninsula_and_False_Bay/SAS_Pietermaritzburg",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ],
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 22,
+      "source": "https://en.wikivoyage.org/wiki/Diving_the_Cape_Peninsula_and_False_Bay/SAS_Pietermaritzburg",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "The SAS Pietermaritzburg dive site is a recent wreck in the Miller's Point area on the False Bay coast of the Cape Peninsula, near Cape Town in the Western Cape province of South Africa.",
+      "source": "https://en.wikivoyage.org/wiki/Diving_the_Cape_Peninsula_and_False_Bay/SAS_Pietermaritzburg",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "kind": "hazards",
+      "text": "The wreck is breaking up and is structurally unstable. There are the usual wreck diving hazards of entanglement and fouling on structure, and if the surge is strong also a risk of injury on sharp edges of plates and other parts. It is possible that the wreckage may collapse further without notice, particularly in a heavy surge, and there may be surge induced flow into openings in the structure which could drag a diver into the wreckage, causing injury on sharp edged plating and frames, or entrapment in debris.\nThe visibility inside the wreckage may be poor due to disturbed silting, particularly during surgey conditions or after unskilled penetrations, and the interior is full of major snags and several rather narrow access points.",
+      "source": "https://en.wikivoyage.org/wiki/Diving_the_Cape_Peninsula_and_False_Bay/SAS_Pietermaritzburg",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "kind": "visibility",
+      "text": "Visibility is not often as much as 10 m, and frequently less than 8 m, but occasionally it can exceed 15 m, and there have been reports of divers spotting the wreck from the boat, which implies flat water and visibility of at least 18 m. Visibility at the surface is not always the same as at the bottom, and it is quite common to have a murky surface layer several metres deep, with better visibility below. This may result in good visibility but poor lighting on the wreck.",
+      "source": "https://en.wikivoyage.org/wiki/Diving_the_Cape_Peninsula_and_False_Bay/SAS_Pietermaritzburg",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "kind": "conditions",
+      "text": "The site is exposed to wind from all directions and waves from the south east and southwest. The site will usually be at its best in conditions of limited surge, particularly if penetration is intended, as the wreck is fairly shallow. Generally this means a low south-westerly component. If the south-easter is blowing there may be a slight current setting northwards, and the chop may make it difficult to see a diver on the surface. \nWind chop from the north does not usually reach to the depth of the wreck. The site is usually dived in the winter, as a south-easterly swell will often reduce visibility and make the surge unpleasant.",
+      "source": "https://en.wikivoyage.org/wiki/Diving_the_Cape_Peninsula_and_False_Bay/SAS_Pietermaritzburg",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ]
+}

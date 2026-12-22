@@ -19,7 +19,7 @@ npm install          # once
 npm run dev          # development server, with reload
 npm run build        # writes dist/index.html, one file
 npm run typecheck    # TypeScript check, no output files
-npm run schema       # rewrites schema/site.v1.schema.json after a change to the schema
+npm run schema       # rewrites schema/*.json after a change to the site or species definition
 npm test             # builds, then runs the browser tests in Chrome and Edge
 ```
 
@@ -35,9 +35,38 @@ The equivalence check compares a build with the original file. It is not part of
 npm run equivalence -- --out test-output/equivalence
 ```
 
+It also compares the species list and reads back the painted skin, normal and fin textures, which must be identical. The one shader it does not compare as text is `skins`, because the build makes it from species entries; the textures it paints are compared instead.
+
 It runs both pages on a synthetic clock: an init script replaces `performance.now` and `requestAnimationFrame`, so each frame advances exactly 1000 / 60 ms. It then runs a fixed 180 frames and compares the CPU state (build statistics, fish positions, school centres, terrain samples, every buffer and texture upload hashed) and the shader text of each module. It also compares three screenshot pairs with a noise floor: the original is rendered twice, and the candidate is compared with the original. The report prints the maximum channel difference and the percentage of differing pixels for each pair. Use `--original` and `--candidate` to pick the two files.
 
-`npm run fps` compares the frame rate of the two at 2560 × 1440. Close other programs that use the GPU first.
+It also runs a scripted swim: a fixed sequence of held keys that takes the diver along the reef wall. Every 10 frames it compares the diver, the other divers and each individual fish, and at the end every schooling fish (read back from the GPU), the uploads and a screenshot. To check a change against the build before it, keep a copy of that `dist/index.html` and pass it as `--original`.
+
+Two comparisons are looser than "identical", because of the terrain query:
+
+- **Shader text:** the terrain lookup is removed from both sides first (the appended query in the build; the lines that read the distance texture in the prototype). Every other character of every module must match.
+- **Terrain samples:** 199 of the 200 points are inside the prototype's grid and must match exactly. The one above it is printed, not compared: the prototype repeated its top layer there, and the query now gives the real distance.
+
+`npm run fps` compares the frame rate of the two at 2560 × 1440. Close other programs that use the GPU first. `npm run fps -- --original <file>` compares with another build.
+
+## Terrain query
+
+Everything that needs to know where the rock is asks `src/terrain/field.ts`: `distance(p)` (metres from rock or floor, negative inside), `gradient(p)` (the way out) and `floorHeight(x, z)`. It works at any position. The diver, the other divers, the fish, the species labels, growth placement and the reef mesh use it on the CPU. The schools and the torch shadows use its WGSL form, `terrainDistance(p)`, which is appended to their shaders.
+
+Around the centre, a block 116 m square from 37 m down to 2.4 m down is sampled every 0.45 m when the reef is built, and the answer is interpolated from it. Beyond the block, including above it, the answer is worked out from the site's own shapes. In the first 2 m outside, the two are blended, so there is no step at the edge. Callers cannot tell which answer they got.
+
+The reef mesh is still shaded from the block alone, as the prototype did it, so that the terrain is unchanged.
+
+**CPU and GPU agreement** (`tests/terrain.spec.ts` measures it on Richelieu Rock):
+
+| Where                                                | GPU against CPU, stated tolerance      | Measured worst |
+| ---------------------------------------------------- | -------------------------------------- | -------------- |
+| More than 2 m beyond the block                       | 0.005 m                                | 0.0001 m       |
+| Schools, inside the block and within 2 m of it       | 99 in 100 within 2.5 m, all within 4 m | 2.1 m, 3.5 m   |
+| Torch shadows, inside the block and within 2 m of it | 99 in 100 within 2 m, all within 3 m   | 1.6 m, 2.1 m   |
+
+The large figures inside the block are not rounding. The GPU reads a copy of the block at half resolution (0.9 m), as the prototype did: the schools take the nearest texel towards the block's corner, and the torch filters half a texel off. So the schools get the value of a point up to 0.9 m away on each axis, and the torch a blend of the eight samples around a point 0.45 m away on each axis. The test checks both, to within 2 mm and 2 cm. A wall thinner than about 1 m can be missed by either. The typical difference near rock is 0.5 m. This was kept on purpose, so that schools move and shadows fall exactly as before. A finer GPU lookup would change both.
+
+The GPU cannot use `vn` from the shaders for the roughness beyond the block: it is a different noise from the CPU's. The query rebuilds the CPU's noise table from the random seed instead.
 
 ## Sites
 
@@ -53,53 +82,72 @@ Any fact can have a `source`, or `"guess": true` if nobody knows it. In the Rich
 
 What is drawn today:
 
-- **Drawn:** `pinnacle` pieces, and one `bay` piece. Temperature, sighting records and season notes by month. The species and coral lists give the record counts on the labels.
-- **Accepted, not drawn yet:** other terrain pieces (`wall`, `slope`, `flat`, `channel`, `cave`, `sand`, `wreck`), visibility by month, time slots, landmarks, vegetation, abundance and the macro rock.
+- **Drawn:** `pinnacle` pieces, and one `bay` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels.
+- **Accepted, not drawn yet:** other terrain pieces (`wall`, `slope`, `flat`, `channel`, `cave`, `sand`, `wreck`), visibility by month, time slots, landmarks, vegetation and the macro rock.
 - **Limits of the current reef grid:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre. Roughness is added to the rock, so a shallow crest or rock near the edge can still be refused when the reef is built. So is a start point inside the rock.
 
-The species list does not yet choose which fish appear. Every site gets the same fish, placed for its terrain, except that a site with no anemones gets no anemonefish. The school and patrol positions of some fish are still the ones chosen for Richelieu Rock.
+The `species` list chooses which animals live at the site, and a site without one has none. Each item has an `id` from `species/`, and may give `records`, `abundance` (multiplies the number of animals in the entry, up to 10 times) and a `station`: the point where a school gathers, or the loop a cruising animal swims. Without a station the module picks a spot outside the rock. A site can list up to 256 species. If its schools are too big together, all of them are thinned and a message says so. The order of the list is the order fish are placed in, so changing it moves every fish. A site with no anemones gets no anemonefish.
+
+## Species
+
+A species is a data entry, `species/<id>.json`, shared between sites. The ID is its common name in kebab-case. An entry names a family and gives the names, size, proportions, colours, body pattern, fin pattern, habitat and behaviour (on its own, or as a school). It holds numbers and names only, never shader code.
+
+Each family is a class in `src/fish/families.ts` with the body shape, fins and way of swimming its species share: `jack`, `snapper`, `clownfish`, `angelfish`, `pufferfish`, `boxfish`, `billfish`, `shark`, `grouper`, `barracuda`, `damselfish`, `lionfish`, `batfish`, `moorish-idol` and `moray`. A family has one definition of the traits it accepts, in `src/species/schema.ts`, written with zod. It gives the check at run time, the TypeScript types and the published `schema/species.v1.schema.json`. The patterns are named, parameterised WGSL in `src/species/patterns.ts` and `fins.ts`.
+
+**To add a species that fits a family**, copy a relative's file in `species/`, change it, and list its ID in the site file. No code is needed. `proportions` must give the body length, outlines, eye and mouth; anything else left out comes from the family.
+
+The module is given one bundle (`DiveBundle`, in `src/species/bundle.ts`): the site configuration, and the entries for the species it lists.
+
+- A listed species with no entry, but with `family`, `name` and `scientificName` in the list, gets its family's generic look (`src/fish/looks/`) and the label "approximate appearance".
+- A species with no known family, or an invalid entry, is named in a message on the screen and in a `notice` event. The dive still runs.
+- A species with no records is labelled "Not in the records for this site".
+
+The demo page makes the bundle from `sites/` and `species/`, in `src/demo/sites.ts`. On the demo page only, a script can set `window.__bundle` before the dive starts to give another. The tests use this. A host of the module passes its bundle to `load`.
 
 ## Putting a dive on a page
 
 The dive is a TypeScript module with no framework: [`src/app/dive.ts`](src/app/dive.ts). Import it from the source with [Vite](https://vite.dev), which also bundles the module's stylesheet. No package is published.
 
-Give it an element with a size. It fills that element, and keeps its own styles and ids to itself. Give it a site configuration (see [Sites](#sites)) as a plain object.
+Give it an element with a size. It fills that element, and keeps its own styles and ids to itself. Give it a bundle: `{ site, entries }`, where `site` is a site configuration (see [Sites](#sites)) and `entries` holds the entries for the species it lists (see [Species](#species)), all as plain data.
 
 <!-- example -->
 
 ```js
 // import { createDive } from "./src/app/dive";
-// siteJson is a parsed site file, such as sites/richelieu-rock.json.
+// siteJson is a parsed site file, such as sites/richelieu-rock.json, and
+// speciesJson a list of the parsed species files for the species it lists.
 const dive = createDive(document.querySelector("#reef"), { month: 3 });
 dive.on("species", ({ name }) => console.log(`Saw ${name}`));
 dive.on("depth", ({ depth }) => console.log(`Depth ${depth} m`));
 dive.on("ended", ({ reason }) => console.log(`Dive ended: ${reason}`));
-if (await dive.load(siteJson)) dive.start();
+dive.on("notice", ({ message }) => console.log(message));
+if (await dive.load({ site: siteJson, entries: speciesJson })) dive.start();
 ```
 
 Call `dive.close()` when you take the dive off the page.
 
-| Call | What it does |
-| --- | --- |
-| `createDive(element, options)` | Makes a dive. Nothing is drawn until `load`. |
-| `load(config)` | Checks the configuration and builds it, replacing any site loaded before. Resolves to the checked site, or to `null` if a later `load` or `close` took over. Rejects with a `DiveError`. |
-| `start()` | Starts the dive. |
-| `setMonth(1 to 12)`, `month` | The month for sea temperature and sightings. Kept across loads. |
-| `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. Reported, but it does not change the picture yet. |
-| `on(type, listener)` | Listens. Returns a function that stops listening. |
-| `close()` | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again. |
+| Call                            | What it does                                                                                                                                                                      |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createDive(element, options)`  | Makes a dive. Nothing is drawn until `load`.                                                                                                                                      |
+| `load(bundle)`                  | Checks the bundle and builds it, replacing any site loaded before. Resolves to the checked site, or to `null` if a later `load` or `close` took over. Rejects with a `DiveError`. |
+| `start()`                       | Starts the dive.                                                                                                                                                                  |
+| `setMonth(1 to 12)`, `month`    | The month for sea temperature and sightings. Kept across loads.                                                                                                                   |
+| `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. Reported, but it does not change the picture yet.                                                                         |
+| `on(type, listener)`            | Listens. Returns a function that stops listening.                                                                                                                                 |
+| `close()`                       | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again.          |
 
 Options: `display` (`"shown"`, `"hidden"` until H is pressed, or `"off"`), `month`, `timeSlot`, `view` (`"first"` or `"third"`), `visibility` in metres, `torch`, and, for demos and tests, `camera`, `fish` and `time`.
 
-| Event | Sent |
-| --- | --- |
-| `species` `{ name, scientificName }` | Once for each species or coral, when the diver first identifies it. |
-| `depth` `{ depth }` | When the depth changes by 0.1 m, at most twice a second. |
-| `timeSlot` `{ timeSlot }` | When the slot changes. |
-| `ended` `{ reason }` | A loaded dive is over: `"closed"`, `"replaced"` or `"device-lost"`. |
-| `error` `{ error }` | A failure after `load` succeeded: a lost graphics device. |
+| Event                                | Sent                                                                                                                                                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `species` `{ name, scientificName }` | Once for each species or coral, when the diver first identifies it.                                                                                                                                                            |
+| `depth` `{ depth }`                  | When the depth changes by 0.1 m, at most twice a second.                                                                                                                                                                       |
+| `timeSlot` `{ timeSlot }`            | When the slot changes.                                                                                                                                                                                                         |
+| `notice` `{ code, message }`         | During `load`, once for each thing in the bundle that could not be used as listed. `"invalid-species"` is an entry that failed its check; `"species"` is anything else about the species list. Sent even with the display off. |
+| `ended` `{ reason }`                 | A loaded dive is over: `"closed"`, `"replaced"` or `"device-lost"`.                                                                                                                                                            |
+| `error` `{ error }`                  | A failure after `load` succeeded: a lost graphics device.                                                                                                                                                                      |
 
-A `DiveError` has a `code`: `"no-webgpu"`, `"invalid-site"` (the message names the field), `"device-lost"`, `"closed"` or `"failed"`. The diver also sees a message in the element.
+A `DiveError` has a `code`: `"no-webgpu"`, `"invalid-site"` (the message names the field), `"invalid-bundle"` (not `{ site, entries }`), `"device-lost"`, `"closed"` or `"failed"`. The diver also sees a message in the element. An invalid species entry does not fail the load: it is reported as a notice, and the diver sees it unless the display is off.
 
 A page can hold several dives. The keys drive the one started or clicked last. Keys typed into the page's own text fields are left alone.
 
@@ -115,9 +163,11 @@ A frame step can no longer be negative. In the prototype, the first frame after 
 
 - `main.ts`: the demo page. It uses only the public interface.
 - `app/`: the public interface (`dive.ts`), the start-up (`run.ts`), the frame loop (`frame.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
-- `config/`: the site format (`schema.ts`), loading and defaults (`parse.ts`) and the bundled sites (`sites.ts`).
-- `terrain/`: the distance field of the rock and the surface mesh built from it.
-- `fish/`: the `Fish` base class (`base.ts`) and its types (`types.ts`). The species are in `predators.ts`, `reef.ts` and `slow.ts`. `zoo.ts` lists them. `mesh.ts` builds each fish. `painter.ts` paints the skins.
+- `config/`: the site format (`schema.ts`) and the checks and defaults (`parse.ts`).
+- `terrain/`: the terrain query (`field.ts`, with its GPU form in `wgsl.ts`) and the surface mesh built from it (`mesh.ts`).
+- `fish/`: the `Fish` base class (`base.ts`), the families (`families.ts`) and their generic looks (`looks/`), and the types (`types.ts`). `zoo.ts` builds the roster from a bundle. `mesh.ts` builds each fish. `painter.ts` paints the skins.
+- `species/`: what a species entry holds (`schema.ts`), the patterns (`patterns.ts`, `fins.ts`) and the bundle (`bundle.ts`). The entries themselves are in `species/` at the top level.
+- `demo/`: the sites and species built into the demo page. The module does not import it.
 - `wildlife/`: where fish are placed (`population.ts`), schools (`schools.ts`), fish behaviour (`behaviour.ts`) and the species label (`identify.ts`).
 - `diver/`: the diver's skeleton, mesh, pose and the two buddy divers.
 - `swim/`: the swimming physics.
@@ -125,7 +175,7 @@ A frame step can no longer be negative. In the prototype, the first frame after 
 - `shaders/`: the WGSL shader text.
 - `render/`: WebGPU setup, pipelines, render targets and bind groups.
 - `input/`: keys, mouse, pointer lock and full screen.
-- `ui/`: the dive's own part of the page (`stage.ts`, `dive.css`), the on-screen panel and the species log.
+- `ui/`: the dive's own part of the page with its messages (`stage.ts`, `dive.css`), the on-screen panel and the species log.
 - `maths/`: random numbers, noise, vectors and colour.
 
 Tests are in `tests/`. The equivalence and frame rate checks are in `scripts/`.
@@ -136,7 +186,7 @@ Add these to the end of the address. Several can be combined.
 
 - `site=id`: the site to dive. Default `richelieu-rock`.
 - `cam=x,y,z,yaw,pitch`: start the camera here. Default: the site's start point.
-- `fish=name`: show one species alone, slowly turning, in front of the camera. Part of a name works, for example `fish=clown` or `fish=shark`. `fish=all` shows every species.
+- `fish=name`: show one of the site's species alone, slowly turning, in front of the camera. A name, an ID or a family works, and part of one too, for example `fish=clown` or `fish=shark`. `fish=all` shows every species.
 - `hud=0`: hide the panel and the log.
 - `month=1` to `12`: the month for the sea temperature and sightings. Default `2` (February).
 - `t=seconds`: the start time of the simulation clock. Default `0`.

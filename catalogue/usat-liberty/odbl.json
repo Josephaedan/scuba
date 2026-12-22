@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "usat-liberty",
+  "name": "USAT Liberty",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Indonesia",
+      "latitude": -8.2739054,
+      "longitude": 115.5926122,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"USAT Liberty Wreck\" (osm:node/2480654035)"
+    },
+    {
+      "latitude": -8.273905,
+      "longitude": 115.592612,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"USAT Liberty Wreck\" (openstreetmap)"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "From underwater 4m down to 35m",
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"USAT Liberty Wreck\" (osm:node/2480654035)"
+    }
+  ]
+}

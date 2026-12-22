@@ -1,0 +1,32 @@
+{
+  "size": 3.1,
+  "colours": {
+    "iris": "#4a5a66"
+  },
+  "pattern": {
+    "name": "billfish",
+    "colours": {
+      "back": [0.012, 0.03, 0.075],
+      "belly": [0.7, 0.74, 0.76],
+      "stripe": [0.02, 0.1, 0.22],
+      "bars": [0.1, 0.24, 0.34]
+    },
+    "silver": 0.75,
+    "barFrequency": 62,
+    "barStrength": 0.35
+  },
+  "fins": {
+    "name": "dorsal-fade",
+    "colours": {
+      "base": [0.012, 0.035, 0.085],
+      "tip": [0.02, 0.08, 0.2]
+    },
+    "opacity": 0.94
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "cruise",
+    "count": 1,
+    "speed": 2.4
+  }
+}

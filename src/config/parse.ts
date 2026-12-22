@@ -3,7 +3,8 @@ import { z } from "zod";
 import { SiteSchema, VERSION } from "./schema";
 
 export type SiteConfig = z.infer<typeof SiteSchema>;
-export type Coral = NonNullable<SiteConfig["corals"]>[number];
+export type SiteSpecies = NonNullable<SiteConfig["species"]>[number];
+export type Station = NonNullable<SiteSpecies["station"]>;
 export type Pinnacle = Extract<
   SiteConfig["terrain"]["pieces"][number],
   { type: "pinnacle" }
@@ -18,10 +19,6 @@ const REACH = 55;
 
 export const pinnacles = (site: SiteConfig): Pinnacle[] =>
   site.terrain.pieces.filter((p) => p.type === "pinnacle");
-
-/** The id a species is listed under: its common name in kebab-case. */
-export const speciesId = (commonName: string): string =>
-  commonName.toLowerCase().replace(/[^a-z]+/g, "-");
 
 /** "terrain.pieces[0].crest.depth" */
 const field = (path: PropertyKey[]): string =>
@@ -105,6 +102,49 @@ function defaultStart(c: SiteConfig): NonNullable<SiteConfig["start"]> {
   };
 }
 
+type Axis = NonNullable<Station["school"]>["x"];
+/** The lowest and highest value an axis reaches. */
+const reach = (a: Axis): [number, number] =>
+  typeof a === "number"
+    ? [a, a]
+    : [a.middle - Math.abs(a.swing), a.middle + Math.abs(a.swing)];
+
+/** Stations must stay in the water: below the surface, above the sand and inside the boundary. */
+function checkStations(c: SiteConfig, boundary: number): string[] {
+  const problems: string[] = [];
+  c.species?.forEach(({ station }, i) => {
+    const { school, loop } = station ?? {};
+    const places: [string, Axis, Axis, Axis][] = [];
+    if (school) places.push(["school", school.x, school.depth, school.z]);
+    if (loop) {
+      const about = (middle: number, swing: number): Axis => ({
+        middle,
+        swing,
+        wave: "sin",
+        rate: 0,
+      });
+      places.push([
+        "loop",
+        about(loop.x, loop.radius.x),
+        about(loop.depth, loop.rise),
+        about(loop.z, loop.radius.z),
+      ]);
+    }
+    for (const [kind, x, depth, z] of places) {
+      const at = field(["species", i, "station", kind]);
+      const [top, bottom] = reach(depth);
+      if (top < 1 || bottom >= c.terrain.sand.depth)
+        problems.push(
+          `${at}: must stay at least 1 m below the surface and above the sand`,
+        );
+      const far = (a: Axis) => Math.max(...reach(a).map(Math.abs));
+      if (Math.max(far(x), far(z)) > boundary)
+        problems.push(`${at}: is outside the boundary`);
+    }
+  });
+  return problems;
+}
+
 /** Parses a configuration. Throws an Error whose message names each field and problem. */
 export function parseSite(raw: unknown): Site {
   const version = z.object({ schemaVersion: z.number() }).safeParse(raw);
@@ -148,5 +188,7 @@ export function parseSite(raw: unknown): Site {
   };
   if (Math.hypot(macroRock.x, macroRock.z) > boundary.radius)
     reject(["macroRock: is outside the boundary"]);
+  const adrift = checkStations(c, boundary.radius);
+  if (adrift.length) reject(adrift);
   return { ...c, start, boundary, macroRock };
 }
