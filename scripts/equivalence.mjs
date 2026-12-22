@@ -7,6 +7,15 @@
 // frame), and after 180 frames. At both moments the script compares fish names, heights and positions, school
 // centres, and a hash of every buffer and texture upload made so far. Each target runs twice, so the first
 // comparison (original against original) is the noise floor. Screenshots of three views are compared pixel by pixel.
+// A scripted swim then holds keys for a fixed number of frames, along the rock, and compares the path, the other
+// divers, the fish, every schooling fish (read back from the GPU) and a last screenshot.
+//
+// Two things are compared less strictly than "identical", because the build answers "where is the rock" with one
+// query that also works beyond the prototype's grid (src/terrain/):
+//   - Shader text: the terrain lookup itself is removed from both sides (see `withoutTerrainQuery`). Every other
+//     character of every module must still match.
+//   - Terrain samples: points above or below the prototype's grid are listed, not compared. There the prototype
+//     repeated its outermost layer, and the build gives the real distance.
 // Frame rate is measured separately, by scripts/fps.mjs.
 // Exit code 1 if any exact check differs.
 import { chromium } from "@playwright/test";
@@ -68,6 +77,18 @@ const recordShaders = () => {
   };
 };
 
+/* Removes the terrain lookup from a shader module, on either side: the build's appended query, or the
+   prototype's few lines that read the distance texture. The calls are given one name. */
+function withoutTerrainQuery(code) {
+  return code
+    .replace(/\n\/\/terrain-query-begin[\s\S]*?\/\/terrain-query-end\n/g, "")
+    .replace(/^@group\(0\)@binding\(8\) var sdf.*\n/gm, "")
+    .replace(/^fn rockAt\(.*\n/gm, "")
+    .replace(/^fn D\(p:vec3f\).*\n/gm, "")
+    .replace("@group(0)@binding(3) var sd:texture_3d<f32>;", "")
+    .replace(/\b(rockAt|D)\(/g, "terrainDistance(");
+}
+
 // Synthetic clock and frame queue. Frames run only through window.__step(n), one step per 1000/60 ms.
 // Every buffer and texture upload is hashed (FNV-1a) so the whole CPU-side GPU state can be compared exactly.
 const syntheticFrames = () => {
@@ -86,6 +107,17 @@ const syntheticFrames = () => {
       cb(window.__now);
     }
     return n;
+  };
+  // Lets the check read the schooling fish back. Usage flags do not change what is drawn or uploaded.
+  const make = GPUDevice.prototype.createBuffer;
+  GPUDevice.prototype.createBuffer = function (d) {
+    window.__device = this;
+    return make.call(
+      this,
+      d.usage & GPUBufferUsage.STORAGE
+        ? { ...d, usage: d.usage | GPUBufferUsage.COPY_SRC }
+        : d,
+    );
   };
   window.__h = 0x811c9dc5;
   window.__bytes = 0;
@@ -181,6 +213,65 @@ async function deterministicRun(target, query, screenshotPath) {
   return { setup, end, built, diver, shaders, smp, errors };
 }
 
+// The swim: [frames, keys held]. It starts inside the bay and works along the wall, pressed against it.
+const SWIM = [
+  [60, []],
+  [300, ["KeyW"]],
+  [70, ["KeyW", "KeyD"]],
+  [240, ["KeyW"]],
+  [60, ["KeyW", "ControlLeft"]],
+  [70, ["KeyW", "KeyA"]],
+  [240, ["KeyW"]],
+  [90, ["KeyW", "Space"]],
+  [120, ["KeyS"]],
+];
+const SWIM_QUERY = "cam=-1,-21,3,-0.35,0.05&t=0";
+
+async function swimRun(target, screenshotPath) {
+  const { context, page, errors } = await openPage(
+    target.url + "?" + SWIM_QUERY,
+    { synthetic: true },
+  );
+  const path = [];
+  for (const [frames, keys] of SWIM) {
+    for (const k of keys) await page.keyboard.down(k);
+    for (let done = 0; done < frames; done += 10) {
+      await page.evaluate((n) => window.__step(n), 10);
+      path.push(
+        await page.evaluate(() => ({
+          diver: [...window.__cam.p, window.__cam.yaw, window.__cam.pit],
+          buddies: window.__b.map((b) => b.p),
+          fish: window.__t.indiv.map((f) => f.p),
+          rock: window.__t.smp(window.__cam.p),
+        })),
+      );
+    }
+    for (const k of keys) await page.keyboard.up(k);
+  }
+  const end = await page.evaluate(async () => {
+    const dev = window.__device;
+    await dev.queue.onSubmittedWorkDone();
+    const schools = [];
+    for (const s of window.__t.sch)
+      for (const b of s.bufs) {
+        const r = dev.createBuffer({
+          size: b.size,
+          usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+        });
+        const e = dev.createCommandEncoder();
+        e.copyBufferToBuffer(b, 0, r, 0, b.size);
+        dev.queue.submit([e.finish()]);
+        await r.mapAsync(GPUMapMode.READ);
+        schools.push(...new Float32Array(r.getMappedRange()));
+        r.destroy();
+      }
+    return { schools, hash: window.__h, bytes: window.__bytes };
+  });
+  await page.screenshot({ path: screenshotPath });
+  await context.close();
+  return { path, end, errors };
+}
+
 // Pixel comparison, done in a browser page so no image library is needed.
 async function comparePixels(pageCompare, fileA, fileB) {
   const uri = (f) =>
@@ -236,6 +327,10 @@ for (const t of targets) {
     runs[t.name][v.name] = await deterministicRun(t, v.query, shot);
   }
 }
+
+const swims = {};
+for (const t of targets)
+  swims[t.name] = await swimRun(t, resolve(pairsDir, `${t.name}-swim.png`));
 
 const a = runs.original,
   b = runs.original2,
@@ -293,10 +388,78 @@ for (const v of views) {
     [...x.errors, ...y.errors, ...z.errors].join("\n      "),
   );
 }
+// The same 200 points as `deterministicRun` draws. The prototype's grid runs from y = -37 up to y = -2.35.
+const sampleHeights = (() => {
+  let s = 12345;
+  const r = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  return Array.from({ length: 200 }, () => {
+    r();
+    const y = -36 + 34 * r();
+    r();
+    return y;
+  });
+})();
+const inGrid = sampleHeights.map((y) => y >= -37 && y <= -37 + 76.99 * 0.45);
+const kept = (list) => list.filter((_, i) => inGrid[i]);
 check(
-  "terrain samples (200 points)",
-  eq(first(a).smp, first(c).smp),
-  `original-vs-original stable: ${eq(first(a).smp, first(b).smp)}`,
+  `terrain samples (${inGrid.filter(Boolean).length} of 200 points inside the prototype's grid)`,
+  eq(kept(first(a).smp), kept(first(c).smp)),
+  `original-vs-original stable: ${eq(first(a).smp, first(b).smp)}; outside the grid, not compared: ` +
+    (sampleHeights
+      .map((y, i) =>
+        inGrid[i]
+          ? ""
+          : `y ${y.toFixed(2)}: ${first(a).smp[i].toFixed(3)} then, ${first(c).smp[i].toFixed(3)} now`,
+      )
+      .filter(Boolean)
+      .join(", ") || "none"),
+);
+
+const sa = swims.original,
+  sb = swims.original2,
+  sc = swims.candidate;
+const col = (s, k) => s.path.map((p) => p[k]);
+const moved = sa.path.reduce(
+  (m, p, i) =>
+    i
+      ? m +
+        Math.hypot(
+          ...[0, 1, 2].map((j) => p.diver[j] - sa.path[i - 1].diver[j]),
+        )
+      : 0,
+  0,
+);
+const alongRock = sa.path.filter((p) => p.rock < 1).length;
+check(
+  "swim: went far and along rock",
+  moved > 8 && alongRock > 20,
+  `${moved.toFixed(1)} m swum; ${alongRock} of ${sa.path.length} samples within 1 m of rock, closest ${Math.min(...col(sa, "rock")).toFixed(2)} m`,
+);
+for (const [k, what] of [
+  ["diver", "diver position and view"],
+  ["buddies", "other divers"],
+  ["fish", "individual fish"],
+  ["rock", "distance from rock at the diver"],
+])
+  check(
+    `swim: ${what}, every 10 frames`,
+    eq(col(sa, k), col(sc, k)),
+    `original-vs-original stable: ${eq(col(sa, k), col(sb, k))}`,
+  );
+check(
+  "swim: every schooling fish at the end (GPU buffers)",
+  eq(sa.end.schools, sc.end.schools),
+  `${sa.end.schools.length} numbers; original-vs-original stable: ${eq(sa.end.schools, sb.end.schools)}`,
+);
+check(
+  "swim: all buffer and texture uploads",
+  sa.end.hash === sc.end.hash && sa.end.bytes === sc.end.bytes,
+  `${sa.end.bytes} bytes; original-vs-original stable: ${sa.end.hash === sb.end.hash}`,
+);
+check(
+  "swim: no page or console errors",
+  sa.errors.length + sb.errors.length + sc.errors.length === 0,
+  [...sa.errors, ...sb.errors, ...sc.errors].join("\n      "),
 );
 const group = (list) => {
   const m = new Map();
@@ -307,11 +470,11 @@ const ga = group(first(a).shaders),
   gc = group(first(c).shaders);
 const labels = [...new Set([...ga.keys(), ...gc.keys()])].sort();
 for (const l of labels) {
-  const x = ga.get(l) ?? [],
-    y = gc.get(l) ?? [];
+  const x = (ga.get(l) ?? []).map(withoutTerrainQuery),
+    y = (gc.get(l) ?? []).map(withoutTerrainQuery);
   const same = x.length === y.length && x.every((s, i) => s === y[i]);
   check(
-    `shader module "${l}" (${x.length} vs ${y.length})`,
+    `shader module "${l}" (${x.length} vs ${y.length}), terrain lookup removed`,
     same,
     same ? `${x[0]?.length ?? 0} characters` : "",
   );
@@ -322,7 +485,7 @@ const pixels = {};
 const cmp = await browser.newContext({ viewport: { width: 400, height: 300 } });
 const pageCmp = await cmp.newPage();
 await pageCmp.setContent("<html><body></body></html>");
-for (const v of views) {
+for (const v of [...views, { name: "swim" }]) {
   const pa = resolve(pairsDir, `original-${v.name}.png`);
   const pb = resolve(pairsDir, `original2-${v.name}.png`);
   const pc = resolve(pairsDir, `candidate-${v.name}.png`);

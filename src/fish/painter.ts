@@ -57,7 +57,12 @@ export const MIPS = /*wgsl*/ `@group(0)@binding(0) var a:texture_2d<f32>;@group(
  * Creates the skin and fin textures, one layer per species, and paints them once.
  * spb and olb are the per-species parameter and outline buffers.
  */
-export function paintSkins(dev: GPUDevice, spb: GPUBuffer, olb: GPUBuffer) {
+export function paintSkins(
+  dev: GPUDevice,
+  spb: GPUBuffer,
+  olb: GPUBuffer,
+  query: string,
+) {
   const TW = 1024,
     TH = 384,
     LV = 7,
@@ -78,7 +83,7 @@ export function paintSkins(dev: GPUDevice, spb: GPUBuffer, olb: GPUBuffer) {
       maxAnisotropy: 8,
     });
   {
-    const m = mod(dev, PAINT(), "skins"),
+    const m = mod(dev, PAINT() + query, "skins"),
       mm = mod(dev, MIPS, "mips"),
       cp = (m: GPUShaderModule, e: string) =>
         dev.createComputePipeline({

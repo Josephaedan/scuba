@@ -1,7 +1,8 @@
 // Frame rate at 2560x1440: the prototype against the build. Not part of `npm test`.
 //
-//   npm run fps
+//   npm run fps [-- --original <file>]
 //
+// --original compares the build with another build instead of the prototype.//
 // Run it with nothing else using the GPU. The order is prototype, build, build, prototype, so that a machine
 // that is warming up or slowing down affects both alike.
 import { chromium } from "@playwright/test";
@@ -10,7 +11,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const url = (file) => pathToFileURL(resolve(root, file)).href;
-const original = { name: "original", url: url("richelieu-rock.html") };
+const at = process.argv.indexOf("--original");
+const original = {
+  name: "original",
+  url: url(at > 0 ? process.argv[at + 1] : "richelieu-rock.html"),
+};
 const candidate = { name: "candidate", url: url("dist/index.html") };
 
 const browser = await chromium.launch({

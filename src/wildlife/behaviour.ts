@@ -7,7 +7,7 @@ import type { Scene } from "../app/scene";
 export function swimFish(sc: Scene, dt: number, t: number): void {
   const { cam, pop, view, settings, dev } = sc;
   const vtx = sc.growth.vtx;
-  const { smp, grad, sand } = sc.T.field;
+  const { distance: smp, gradient: grad, sand } = sc.T.field;
   const { indiv, show, sq, groups } = pop;
   const eye = view.eye,
     VF = view.VF;
