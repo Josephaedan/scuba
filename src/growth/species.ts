@@ -1,6 +1,8 @@
 // Coral species as plain data. No functions and no shader code, so this can move to JSON later.
 // Lengths in `form` are fractions of a coral's size. Colours are sRGB hex.
 
+import type { CoralKind } from "../config/schema";
+
 /** Where a species grows. Placement rejects points outside `minDepth` and `normalY`. */
 export interface Habitat {
   /** Shallowest depth it grows at, in metres. */
@@ -17,9 +19,18 @@ export interface Morph {
   trunk: string;
 }
 
+/** The kinds a site's coral list uses, and turf, which it does not list. */
+export type Kind = CoralKind | "turf";
+
 export interface CoralData {
   /** Links it to the entry with this id in a site's coral list, which gives its names and record count. */
   id: string;
+  /** Used when the site lists only its kind: the label then says "approximate appearance". */
+  name: string;
+  scientificName: string;
+  kind: Kind;
+  /** A family look: labelled "approximate appearance". */
+  approximate?: true;
   /** Seeds its random shapes. */
   seed: string;
   habitat: Habitat;
@@ -71,6 +82,9 @@ export interface SeaFanData extends CoralData {
 
 export const DENDRONEPHTHYA: SoftCoralData = {
   id: "dendronephthya",
+  name: "Carnation Coral",
+  scientificName: "Dendronephthya sp.",
+  kind: "soft-coral",
   seed: "Dendronephthya sp.",
   habitat: { minDepth: 7, normalY: [-0.6, 1.01], sunShade: [0.9, 1.1] },
   size: [0.35, 1.2],
@@ -104,6 +118,9 @@ export const DENDRONEPHTHYA: SoftCoralData = {
 
 export const ANNELLA: SeaFanData = {
   id: "annella-mollis",
+  name: "Giant Sea Fan",
+  scientificName: "Annella mollis",
+  kind: "sea-fan",
   seed: "Annella mollis",
   habitat: { minDepth: 13, normalY: [-0.5, 0.5], sunShade: [0.95, 1.08] },
   size: [1.1, 2.6],
@@ -128,4 +145,27 @@ export const ANNELLA: SeaFanData = {
     cup: [0.05, 0.16],
     polyps: 7000,
   },
+};
+
+/**
+ * A small bushy sea fan, drawn by the sea fan family with the giant fan's painted nets: the same seed and
+ * proportions, so the nets fit.
+ */
+export const ANTHOGORGIA: SeaFanData = {
+  ...ANNELLA,
+  id: "anthogorgia-caerulea",
+  approximate: true,
+  name: "Blue Sea Fan",
+  scientificName: "Anthogorgia caerulea",
+  seed: ANNELLA.seed,
+  habitat: { minDepth: 15, normalY: [-0.4, 0.75], sunShade: [1, 1] },
+  size: [0.35, 0.75],
+  sway: 0.07,
+  variants: 2,
+  morphs: [
+    { polyp: "#9db4e6", trunk: "#8c9cc8" },
+    { polyp: "#e4e2d6", trunk: "#b4ac98" },
+    { polyp: "#b7a6d8", trunk: "#9a8cbc" },
+  ],
+  form: { ...ANNELLA.form, polyps: 2600 },
 };

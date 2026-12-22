@@ -10,6 +10,7 @@ import type { Fish } from "../fish/base";
 import type { School } from "../fish/types";
 import type { Growth } from "../growth/place";
 import type { Specimen } from "../growth/render";
+import type { ReefHook } from "./reefhook";
 import type { DiveBundle } from "../species/bundle";
 import type { Site } from "../config/parse";
 import type { Surfaces } from "../materials/surfaces";
@@ -54,6 +55,8 @@ declare global {
     };
     /** The coral shown alone by ?coral=. */
     __coral?: Specimen;
+    /** The growth added since the prototype, and what each piece is. */
+    __reef: ReefHook;
   }
   interface Navigator {
     /** Keyboard lock (Chromium). Not in every TypeScript DOM library. */
@@ -80,6 +83,7 @@ const HOOKS = [
   "__dive",
   "__t",
   "__coral",
+  "__reef",
   "__surfaces",
 ] as const satisfies readonly (keyof Window)[];
 
