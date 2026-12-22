@@ -66,6 +66,8 @@ The reef mesh is still shaded from the block alone, as the prototype did it, so 
 
 The large figures inside the block are not rounding. The GPU reads a copy of the block at half resolution (0.9 m), as the prototype did: the schools take the nearest texel towards the block's corner, and the torch filters half a texel off. So the schools get the value of a point up to 0.9 m away on each axis, and the torch a blend of the eight samples around a point 0.45 m away on each axis. The test checks both, to within 2 mm and 2 cm. A wall thinner than about 1 m can be missed by either. The typical difference near rock is 0.5 m. This was kept on purpose, so that schools move and shadows fall exactly as before. A finer GPU lookup would change both.
 
+A site with a wreck or a slope differs in three ways. Its block is fitted to the site rather than the fixed one above. The GPU gets every point of it (0.45 m), because half resolution misses a plate about 1 m thick: fish swim into it and the torch shines through it. And the torch's shadow ray takes shorter steps, more of them. `tests/wreck.spec.ts` checks that neither fish nor torchlight gets through the plating.
+
 The GPU cannot use `vn` from the shaders for the roughness beyond the block: it is a different noise from the CPU's. The query rebuilds the CPU's noise table from the random seed instead.
 
 ## Sites

@@ -733,11 +733,11 @@
             "id": "bow-reel",
             "kind": "winch",
             "at": {
-              "aft": 30,
-              "starboard": 4.8,
-              "above": 8
+              "aft": 29,
+              "starboard": 4.9,
+              "above": 6.8
             },
-            "size": [3.4, 5, 4.4],
+            "size": [4, 5, 5],
             "heading": 0,
             "source": "photo supplied by the project owner: a drum lying in the opening"
           },
@@ -891,6 +891,125 @@
             "radius": 0.3,
             "source": "photo supplied by the project owner (bow): broken masts and booms still sticking out; place and angle are a guess",
             "guess": true
+          },
+          {
+            "id": "slot-beam-fore",
+            "kind": "column",
+            "at": {
+              "aft": 33.6,
+              "starboard": -7.6,
+              "above": 10.4
+            },
+            "to": {
+              "aft": 33.6,
+              "starboard": 7.6,
+              "above": 10.4
+            },
+            "radius": 0.45,
+            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
+            "guess": true
+          },
+          {
+            "id": "slot-beam-aft",
+            "kind": "column",
+            "at": {
+              "aft": 35.8,
+              "starboard": -7.6,
+              "above": 10.4
+            },
+            "to": {
+              "aft": 35.8,
+              "starboard": 7.6,
+              "above": 10.4
+            },
+            "radius": 0.45,
+            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
+            "guess": true
+          },
+          {
+            "id": "slot-beam-tie-1",
+            "kind": "column",
+            "at": {
+              "aft": 33.6,
+              "starboard": -5.5,
+              "above": 10.4
+            },
+            "to": {
+              "aft": 35.8,
+              "starboard": -5.5,
+              "above": 10.4
+            },
+            "radius": 0.4,
+            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
+            "guess": true
+          },
+          {
+            "id": "slot-beam-tie-2",
+            "kind": "column",
+            "at": {
+              "aft": 33.6,
+              "starboard": -3,
+              "above": 10.4
+            },
+            "to": {
+              "aft": 35.8,
+              "starboard": -3,
+              "above": 10.4
+            },
+            "radius": 0.4,
+            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
+            "guess": true
+          },
+          {
+            "id": "slot-beam-tie-3",
+            "kind": "column",
+            "at": {
+              "aft": 33.6,
+              "starboard": -0.5,
+              "above": 10.4
+            },
+            "to": {
+              "aft": 35.8,
+              "starboard": -0.5,
+              "above": 10.4
+            },
+            "radius": 0.4,
+            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
+            "guess": true
+          },
+          {
+            "id": "slot-beam-tie-4",
+            "kind": "column",
+            "at": {
+              "aft": 33.6,
+              "starboard": 2,
+              "above": 10.4
+            },
+            "to": {
+              "aft": 35.8,
+              "starboard": 2,
+              "above": 10.4
+            },
+            "radius": 0.4,
+            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
+            "guess": true
+          },
+          {
+            "id": "slot-beam-tie-5",
+            "kind": "column",
+            "at": {
+              "aft": 33.6,
+              "starboard": 4.5,
+              "above": 10.4
+            },
+            "to": {
+              "aft": 35.8,
+              "starboard": 4.5,
+              "above": 10.4
+            },
+            "radius": 0.4,
+            "source": "photo supplied by the project owner (bow): a slotted beam crossing between the two openings",
+            "guess": true
           }
         ],
         "routes": [
@@ -1032,12 +1151,12 @@
     ]
   },
   "growth": {
-    "soft-coral": 0.8,
-    "sea-fan": 0.7,
+    "soft-coral": 0.2,
+    "sea-fan": 0.3,
     "anemone": 0.5,
     "hard-coral": 0.25,
     "sun-coral": 0.4,
-    "turf": 1.8,
+    "turf": 2.4,
     "guess": true
   },
   "conditions": {

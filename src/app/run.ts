@@ -1,5 +1,6 @@
 // Start-up: builds the reef, the fish, the diver and the pipelines in the prototype's order, then starts the frame loop.
 // The order of random draws is fixed. Changing it changes the whole reef.
+import { add } from "../maths/vec";
 import { buildZoo } from "../fish/zoo";
 import type { DiveBundle } from "../species/bundle";
 import { fishOutline, fishParams } from "../fish/mesh";
@@ -53,7 +54,8 @@ export async function run(bundle: DiveBundle): Promise<void> {
   const T = buildTerrain(site);
   shaderEdits.set(dev, siteEdits(site.waterColour, T.field.layered));
   const tv = buf(dev, T.V, VB),
-    ti = buf(dev, T.I, GPUBufferUsage.INDEX);
+    ti = buf(dev, T.I, GPUBufferUsage.INDEX),
+    th = T.hull && buf(dev, T.hull, VB);
 
   // Growth: the shapes, then where they go. Shapes draw from the random stream first.
   const kinds = growthKinds().map((a) =>
@@ -157,6 +159,14 @@ export async function run(bundle: DiveBundle): Promise<void> {
     pK,
     FB,
     fb,
+    // On a wreck site a school may gather against the plating: no fish starts inside it.
+    clear: T.field.layered
+      ? (p) => {
+          for (let i = 0; i < 12 && T.field.distance(p) < 0.3; i++)
+            p = add(p, T.field.gradient(p), 0.35);
+          return p;
+        }
+      : undefined,
   });
 
   console.log(
@@ -243,6 +253,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
     T,
     tv,
     ti,
+    th,
     pipes: { ...sp, pB, pK, pD },
     diver,
     dvb,

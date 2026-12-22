@@ -30,8 +30,8 @@ fn hgt(p:vec3f)->f32{return fbm(p*2.2)*.30+vn(vec3f(p.x*.8,p.y*5.5+1.5*vn(p*.9),
 export const TERR_LAYERED =
   COMMON +
   /*wgsl*/ `
-struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f};
-@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f)->O{return O(g.vp*vec4f(p,1.),p,n,l);}
+struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f};
+@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f)->O{return O(g.vp*vec4f(p,1.),p,n,l,h);}
 fn hgt(p:vec3f)->f32{return fbm(p*2.2)*.26+vn(p*7.)*.07+vn(p*19.)*.03;}
 @fragment fn fs(i:O)->@location(0)vec4f{
  let d=distance(i.p,g.cam.xyz);let m=length(i.n);var n=i.n/m;let e=.02;let h=hgt(i.p);
@@ -48,23 +48,15 @@ fn hgt(p:vec3f)->f32{return fbm(p*2.2)*.26+vn(p*7.)*.07+vn(p*19.)*.03;}
  var rock=mix(vec3f(.16,.13,.10),vec3f(.36,.31,.24),a);
  rock=mix(rock,vec3f(.40,.11,.23),smoothstep(.55,.68,b)*.7);
  rock*=.45+.5*c+.4*vn(i.p*27.);
- // A wreck long under water: hardly any bare rust, but a muted felt of olive, tan and grey-green, pale lumps of
- // it thickest along the edges and rails.
+ // The hull: the one place to put a surface material. ship says this is hull, i.h is where on the ship (m aft
+ // of the bow, to starboard, above the keel) and edge is 1 on a plate edge, falling to 0 a metre or two away.
+ // For now a plain muted colour, warmer than it should look because the water takes the red out.
  let edge=clamp(m-3.,0.,1.);
- // The water takes the red out, so these are warmer than the colours they are meant to be seen as.
- var crust=mix(vec3f(.085,.062,.020),vec3f(.225,.135,.048),smoothstep(-.35,.45,fbm(i.p*.55+11.)));  // olive to tan
- crust=mix(crust,vec3f(.125,.115,.065),smoothstep(.00,.45,vn(i.p*.9+40.))*.85);                     // grey-green
- crust=mix(crust,vec3f(.17,.062,.025),smoothstep(.42,.62,vn(i.p*2.6+31.))*.35);                      // a little rust
- crust=mix(crust,vec3f(.045,.040,.020),smoothstep(.10,.50,vn(i.p*1.9+63.))*.7);                     // dark felt
- // seams where the plates were riveted
- let seam=max(smoothstep(.95,.995,abs(cos(i.p.y*2.1))),smoothstep(.97,.998,abs(cos(i.p.z*.9))));
- crust*=1.-.35*seam;
- crust=mix(crust,vec3f(.24,.075,.10),smoothstep(.45,.65,vn(i.p*1.1))*.3);                           // coralline algae
- crust=mix(crust,vec3f(.40,.15,.03),smoothstep(.55,.70,vn(i.p*1.7+50.))*.3);                       // sponge
- crust=mix(crust,vec3f(.46,.36,.17),smoothstep(.50,.68,vn(i.p*3.7+3.))*.55);                        // pale growth
- crust=mix(crust,vec3f(.66,.50,.26),edge*smoothstep(-.35,.25,vn(i.p*2.4+19.)+.5*vn(i.p*6.)));       // cream crust
- crust=mix(crust,vec3f(.62,.50,.30),smoothstep(.62,.74,vn(i.p*8.+11.))*.55);                        // shell and grit
- crust*=(.45+.5*c+.4*vn(i.p*27.))*(1.+.5*(vn(i.p*64.)-.5)*exp(-d*.12))*(.4+1.4*smoothstep(-.25,.25,h));
+ var crust=mix(vec3f(.125,.098,.040),vec3f(.270,.190,.085),smoothstep(-.6,.6,fbm(i.p*.55+11.)));   // olive to tan
+ crust=mix(crust,vec3f(.165,.165,.105),smoothstep(-.3,.6,vn(i.p*.9+40.))*.7);                      // grey-green
+ crust=mix(crust,vec3f(.50,.42,.25),smoothstep(.2,.7,fbm(i.p*2.6+3.))*.6);                         // pale growth
+ crust=mix(crust,vec3f(.68,.55,.32),edge*smoothstep(-.5,.3,vn(i.p*2.4+19.)));                      // cream edges
+ crust*=(.65+.35*c+.25*vn(i.p*27.))*(.65+.7*smoothstep(-.25,.25,h));
  let alb=mix(mix(rock,sand,sandy),crust,ship);
  var col=fog(lit(alb,i.p,n,i.l.x,i.l.y,.1,.02*ship),i.p);
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.

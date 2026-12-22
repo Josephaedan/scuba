@@ -14,6 +14,8 @@ export interface Terrain {
   V: Float32Array;
   I: Uint32Array;
   reefN: number;
+  /** For a site with a wreck or slope: the hull coordinates of each vertex, the terrain's second buffer. */
+  hull?: Float32Array;
   /** The distance field the surface was extracted from. */
   field: Field;
 }
@@ -30,6 +32,21 @@ const SKY = [
   [0, 0.2, 0.98],
   [0, 0.2, -0.98],
 ];
+
+/** Three numbers per vertex: where it is on the wreck (see WreckShape.coords), or zeros off the wreck. */
+function hullCoords(V: Float32Array, field: Field): Float32Array {
+  const out = new Float32Array((V.length / 8) * 3);
+  for (let i = 0; i < V.length / 8; i++) {
+    const [x, y, z, nx, ny, nz] = V.subarray(i * 8, i * 8 + 6);
+    if (Math.hypot(nx, ny, nz) < MATERIAL.wreck - 0.5) continue;
+    const p = [x, y, z];
+    const ship = field.ships.reduce((a, b) =>
+      b.distance(x, y, z) < a.distance(x, y, z) ? b : a,
+    );
+    out.set(ship.coords(p), i * 3);
+  }
+  return out;
+}
 
 function checkFits(site: Site, field: Field): void {
   const { values: D, size: N, origin: O, cell: CELL } = field.block,
@@ -148,9 +165,9 @@ export function buildTerrain(site: Site): Terrain {
           { normal: G, light: L } = shade(P),
           made = layered ? material(P) : MATERIAL.rock;
         if (made >= MATERIAL.wreck) {
-          const open = Math.min(1, openness(P, G) * 1.5) ** 1.5;
-          L[0] *= 0.06 + 0.94 * open;
-          L[1] *= 0.15 + 0.85 * open;
+          const open = Math.min(1, openness(P, G) * 1.5) ** 1.3;
+          L[0] *= 0.16 + 0.84 * open;
+          L[1] *= 0.3 + 0.7 * open;
         }
         id[i] = V.length / 8;
         V.push(...P, G[0] * made, G[1] * made, G[2] * made, ...L);
@@ -206,11 +223,18 @@ export function buildTerrain(site: Site): Terrain {
       // Rails and rods carry thick pale growth.
       V.push(
         ...p,
-        ...n.map((x) => x * (MATERIAL.wreck + 0.6)),
+        ...n.map((x) => x * (MATERIAL.wreck + 0.35)),
         ...bakeLight(p, n),
       );
     }
   }
   field.addStandIns();
-  return { V: new Float32Array(V), I: new Uint32Array(I), reefN: b0, field };
+  const vertices = new Float32Array(V);
+  return {
+    V: vertices,
+    I: new Uint32Array(I),
+    reefN: b0,
+    field,
+    hull: layered ? hullCoords(vertices, field) : undefined,
+  };
 }

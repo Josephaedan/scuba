@@ -83,6 +83,7 @@ export function scenePipelines(
 ) {
   const pT = pipe(dev, (layered ? TERR_LAYERED : TERR) + query, "terrain", [
     { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
+    ...(layered ? [{ arrayStride: 12, attributes: fl([3, 3]) }] : []),
   ]);
   const pC = pipe(dev, CORAL + query, "coral", [
     { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },

@@ -67,6 +67,8 @@ export interface Scene {
   T: Terrain;
   tv: GPUBuffer;
   ti: GPUBuffer;
+  /** Hull coordinates, on a site with a wreck or slope. */
+  th?: GPUBuffer;
   pipes: Pipelines;
   diver: DiverRig;
   dvb: GPUBuffer;

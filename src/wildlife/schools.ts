@@ -11,6 +11,8 @@ export function setupSchools(
   dev: GPUDevice,
   entries: SchoolEntry[],
   env: {
+    /** Moves a starting place out of anything solid. */
+    clear?: (p: number[]) => number[];
     gu: GPUBuffer;
     sdf: GPUTexture;
     pB: GPUComputePipeline;
@@ -19,7 +21,7 @@ export function setupSchools(
     fb: (b: GPUBuffer, i: GPUBuffer) => GPUBindGroup;
   },
 ): School[] {
-  const { gu, sdf, pB, pK, FB, fb } = env;
+  const { clear = (p: number[]) => p, gu, sdf, pB, pK, FB, fb } = env;
   return entries.map((s) => {
     const d = new Float32Array(s.k * 16),
       a = s.a(0);
@@ -27,7 +29,7 @@ export function setupSchools(
       const q = norm([rr(-1, 1), rr(-0.5, 0.5), rr(-1, 1)]);
       d.set(
         [
-          ...add(a, q, rr(0, s.h)),
+          ...clear(add(a, q, rr(0, s.h))),
           s.z * rr(0.8, 1.15),
           ...norm([rr(-1, 1), 0, rr(-1, 1)]),
           R() * 6,

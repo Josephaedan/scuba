@@ -244,8 +244,11 @@ export function createWreck(
   /* ---------- the hull's shape ---------- */
   const halfBeam = (a: number) => {
     let k = 1;
-    if (a < BOW) k = 1 - (1 - Math.max(a, 0) / BOW) ** 2;
-    else if (a > LH - STERN) k = 1 - 0.35 * ((a - LH + STERN) / STERN) ** 2;
+    if (a < BOW) {
+      // Rounded at the stem, between a parabola and an ellipse.
+      const t = 0.04 + 0.96 * (Math.max(a, 0) / BOW);
+      k = (1 - (1 - t) ** 2 + Math.sqrt(1 - (1 - t) ** 2)) / 2;
+    } else if (a > LH - STERN) k = 1 - 0.35 * ((a - LH + STERN) / STERN) ** 2;
     return Math.max(0.5, (B / 2) * k);
   };
   const keel = (a: number) =>
@@ -271,6 +274,18 @@ export function createWreck(
       bilge;
     const tapers = a < BOW + 2 || a > LH - 16;
     return Math.max(across * (tapers ? 0.72 : 1), -a, a - LH);
+  }
+
+  /** The bulwark: a wall standing above the edge of the deck all the way round, which draws the ship's line. */
+  function bulwark(a: number, s: number, h: number): number {
+    const tapers = a < BOW + 2 || a > LH - 16,
+      plan = Math.max(
+        (Math.abs(s) - halfBeam(a)) * (tapers ? 0.72 : 1),
+        -a,
+        a - LH,
+      ),
+      top = deck(a);
+    return Math.max(plan, -(plan + 0.9), h - top - 1.2, top - 1 - h);
   }
 
   const holes = w.holes ?? [];
@@ -306,7 +321,7 @@ export function createWreck(
         s = dx * sec.r[0] + dy * sec.r[1] + dz * sec.r[2],
         h = dx * sec.u[0] + dy * sec.u[1] + dz * sec.u[2] + H / 2;
       const o = outline(a, s, h);
-      let d = Math.max(o, -(o + T));
+      let d = Math.min(Math.max(o, -(o + T)), bulwark(a, s, h));
       if (d > 2) return d;
       if (sec.collapse > 0) {
         const top = deck(a) - T - 0.6 - h,
@@ -836,7 +851,7 @@ export function createWreck(
       d =
         (d -
           // Lumps along the edges.
-          0.3 * edge([x, y, z]) * Math.max(0, vn(x * 1.3, y * 1.3, z * 1.3)) -
+          0.14 * edge([x, y, z]) * Math.max(0, vn(x * 1.3, y * 1.3, z * 1.3)) -
           0.11 -
           0.13 * vn(x * 0.9, y * 0.9, z * 0.9) -
           0.06 * vn(x * 2.3, y * 2.3, z * 2.3)) *
@@ -858,6 +873,25 @@ export function createWreck(
       if (a < sec.a0 - 2 || a > Math.min(sec.a1, LH) + 2) continue;
       const off = Math.hypot(Math.abs(s) - halfBeam(a), h - deck(a));
       best = Math.max(best, 1 - ss(0.7, 1.9, off));
+    }
+    return best;
+  }
+
+  /**
+   * Where a point is on the ship: metres aft of the bow, to starboard of the centreline and above the keel. A
+   * surface material can lay plates along and around the hull with these.
+   */
+  function coords(p: number[]): Vec3 {
+    let best: Vec3 = [0, 0, 0],
+      least = Infinity;
+    for (const sec of sections) {
+      const d = sub(p, sec.c),
+        a = L / 2 - dot(d, sec.f),
+        outside = Math.max(sec.a0 - a, a - Math.min(sec.a1, L), 0);
+      if (outside < least) {
+        least = outside;
+        best = [a, dot(d, sec.r), dot(d, sec.u) + H / 2];
+      }
     }
     return best;
   }
@@ -890,6 +924,7 @@ export function createWreck(
 
   return {
     holes: named,
+    coords,
     edge,
     centre,
     bounds: all,

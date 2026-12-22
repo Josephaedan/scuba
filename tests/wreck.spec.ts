@@ -372,6 +372,124 @@ test("fish swim inside the holds and never through the plating", async ({
   ).toBeLessThan(0.002);
 });
 
+test("torchlight does not get through the plating", async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen = window as unknown as {
+      __dev: GPUDevice;
+      __sdf: GPUTexture;
+      __terrain: string;
+    };
+    const texture = GPUDevice.prototype.createTexture;
+    GPUDevice.prototype.createTexture = function (d) {
+      const t = texture.call(this, d);
+      if (d.dimension === "3d") seen.__sdf = t;
+      return t;
+    };
+    const shader = GPUDevice.prototype.createShaderModule;
+    GPUDevice.prototype.createShaderModule = function (d) {
+      seen.__dev = this;
+      if (d.label === "terrain") seen.__terrain = d.code;
+      return shader.call(this, d);
+    };
+  });
+  const ship = createField(parseSite(siteJson())).ships[0];
+  const at = (aft: number, starboard: number, above: number) =>
+    ship.onShip(aft, starboard, above) as V;
+  // A surface inside or behind a plate, and where the torch is on the other side.
+  const blocked: [string, V, V][] = [];
+  for (const far of [4, 9, 16]) {
+    blocked.push(
+      [`deck, lamp ${far} m off`, at(81, 7, 8), at(81, 7, 11.5 + far)],
+      [`keel amidships, lamp ${far} m off`, at(62, 2, 2.5), at(62, 2, -far)],
+      [`bow keel, lamp ${far} m off`, at(30, 2, 2.5), at(30, 2, -far)],
+      [`port side, lamp ${far} m off`, at(69, -6, 6), at(69, -9.5 - far, 6)],
+      [`deck at a slant, ${far} m`, at(81, 6, 8), at(81 + far, 6, 11.5 + far)],
+    );
+  }
+  // Down a hatch there is nothing in the way.
+  const open: [string, V, V][] = [
+    ["through the bow hatch", at(39.6, 1, 4), at(39.6, 1, 15)],
+    ["through the after hatch", at(96.8, 1.5, 5), at(96.8, 1.5, 15)],
+  ];
+  await openDive(page, url);
+  const light = await page.evaluate(
+    async (pairs) => {
+      const {
+        __dev: dev,
+        __sdf: sdf,
+        __terrain: code,
+      } = window as unknown as {
+        __dev: GPUDevice;
+        __sdf: GPUTexture;
+        __terrain: string;
+      };
+      const query = code
+          .split("//terrain-query-begin")[1]
+          .split("//terrain-query-end")[0],
+        shadow = code.split("\n").find((l) => l.startsWith("fn lampShadow("))!,
+        steps = Number(/lampShadow\(p\+n\*\.25,(\d+)/.exec(code)![1]);
+      const module = dev.createShaderModule({
+        code: `struct G{lamp:vec4f};var<private> g:G;
+@group(0)@binding(1) var<storage,read> pts:array<vec4f>;@group(0)@binding(2) var<storage,read_write> res:array<f32>;
+${query}
+${shadow}
+@compute @workgroup_size(1) fn probe(@builtin(global_invocation_id)id:vec3u){g.lamp=pts[id.x*2u+1u];res[id.x]=lampShadow(pts[id.x*2u].xyz,${steps},.7);}`,
+      });
+      const pipeline = await dev.createComputePipelineAsync({
+        layout: "auto",
+        compute: { module, entryPoint: "probe" },
+      });
+      const make = (size: number, usage: number) =>
+        dev.createBuffer({ size, usage });
+      const n = pairs.length,
+        input = make(n * 32, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST),
+        output = make(n * 4, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC),
+        read = make(n * 4, GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST);
+      dev.queue.writeBuffer(
+        input,
+        0,
+        new Float32Array(pairs.flatMap(([a, b]) => [...a, 0, ...b, 0])),
+      );
+      const bind = dev.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 1, resource: { buffer: input } },
+          { binding: 2, resource: { buffer: output } },
+          { binding: 8, resource: sdf.createView() },
+          {
+            binding: 9,
+            resource: dev.createSampler({
+              magFilter: "linear",
+              minFilter: "linear",
+            }),
+          },
+        ],
+      });
+      const encoder = dev.createCommandEncoder(),
+        pass = encoder.beginComputePass();
+      pass.setPipeline(pipeline);
+      pass.setBindGroup(0, bind);
+      pass.dispatchWorkgroups(n);
+      pass.end();
+      encoder.copyBufferToBuffer(output, 0, read, 0, n * 4);
+      dev.queue.submit([encoder.finish()]);
+      await read.mapAsync(GPUMapMode.READ);
+      return [...new Float32Array(read.getMappedRange())];
+    },
+    [...blocked, ...open].map(([, a, b]) => [a, b]),
+  );
+  [...blocked, ...open].forEach(([name], i) => {
+    if (i < blocked.length)
+      expect(light[i], `${name}: share of the torch arriving`).toBeLessThan(
+        0.1,
+      );
+    else
+      expect(light[i], `${name}: share of the torch arriving`).toBeGreaterThan(
+        0.5,
+      );
+  });
+});
+
 test("invalid wreck data is refused, naming the field", async ({ page }) => {
   const broken = (change: (wreck: RawWreck) => void) => {
     const site = siteJson();
