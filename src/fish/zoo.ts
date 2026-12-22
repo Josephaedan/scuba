@@ -1,5 +1,5 @@
 // The species roster of one dive: built from the bundle, in the order the site lists them.
-import { FAMILY_CLASSES } from "./families";
+import { FAMILY_CLASSES } from "./registry";
 import type { Fish } from "./base";
 import type { Life, Path, SchoolEntry, SchoolLife } from "./types";
 import { genericLook, speciesEntry } from "../species/schema";
@@ -104,10 +104,12 @@ function anyStation(i: number, site: Site) {
 /** Where and how the animals of one species live at this site. */
 function life(
   t: Traits<FamilyName>,
-  { abundance = 1, station }: SiteSpecies,
+  item: SiteSpecies,
   spare: ReturnType<typeof anyStation>,
 ): Life {
-  const { size, habitat, behaviour } = t;
+  const { abundance = 1, station } = item;
+  const { habitat, behaviour } = t,
+    size = item.size ?? t.size;
   const wanted = behaviour.count && Math.max(1, behaviour.count * abundance);
   if (behaviour.movement === "school")
     return {
@@ -122,6 +124,9 @@ function life(
     };
   const v = behaviour.speed,
     n = Math.round(Math.min(MOST_ALONE, wanted));
+  const { movement } = behaviour;
+  if (movement === "rest" || movement === "crawl" || movement === "drift")
+    return { n, size, v, b: movement };
   if (habitat === "anemone") return { n, size, v, b: "anem" };
   if (habitat === "crevice") return { n, size, v, b: "perch" };
   if (habitat === "ledge") return { n, size, v, b: "hover" };
@@ -196,6 +201,8 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
       id: i,
       key: item.id,
       seen: item.records ?? 0,
+      own: item.stream === "own",
+      depths: item.depth,
       life: life(traits, item, anyStation(i, site)),
     });
     const { school } = F.life,

@@ -776,21 +776,3 @@ export class Moray extends Fish<"moray"> {
     med(1, "bot", [0.45, 0.995], [0.006, 0.014, 0.016, 0.014, 0.006], 0.3, 50),
   ];
 }
-
-export const FAMILY_CLASSES: Record<FamilyName, new () => Fish> = {
-  jack: Jack,
-  snapper: Snapper,
-  clownfish: Clownfish,
-  angelfish: Angelfish,
-  pufferfish: Pufferfish,
-  boxfish: Boxfish,
-  billfish: Billfish,
-  shark: Shark,
-  grouper: Grouper,
-  barracuda: Barracuda,
-  damselfish: Damselfish,
-  lionfish: Lionfish,
-  batfish: Batfish,
-  "moorish-idol": MoorishIdol,
-  moray: Moray,
-};

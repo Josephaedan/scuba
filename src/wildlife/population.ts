@@ -1,7 +1,8 @@
 // Population: places every solitary fish at load, handles ?fish=, and builds the per-species GPU buffers.
 import { buildFish } from "../fish/mesh";
-import { add, norm } from "../maths/vec";
-import { R } from "../maths/random";
+import { add, dot, norm } from "../maths/vec";
+import { R, drawingFrom, namedStream } from "../maths/random";
+import { findSpots } from "./spots";
 import { rr } from "../maths/util";
 import { buf, ST, VB } from "../render/gpu";
 import type { Growth, SurfacePoint } from "../growth/place";
@@ -33,6 +34,10 @@ export interface Individual {
   inf: number;
   q?: number[];
   sp?: number;
+  /** The way up of an animal that stands on the rock. */
+  up?: number[];
+  /** Its own random stream. Without one it draws from the shared stream. */
+  rng?: () => number;
   act?: () => void;
 }
 
@@ -78,70 +83,102 @@ export function populate(
 ): Population {
   const anem = inst.filter((o) => o.k === 2),
     indiv: Individual[] = [];
+  let spots: ReturnType<typeof findSpots> | undefined;
+  // The first animals come from the shared stream. Each later species draws from a stream of its own.
   for (const Fi of zoo)
     if (Fi.life.school === undefined) {
       const life = Fi.life;
-      const { n: q, size: z, v, b } = life;
-      // A site with no anemones has no anemonefish.
-      for (let i = 0; i < q && (b !== "anem" || anem.length); i++) {
-        let a: number[],
-          h: number[],
-          d = norm([rr(-1, 1), 0, rr(-1, 1)]),
-          A: Growth | undefined,
-          an = 0;
-        if (b === "anem") {
-          A = anem[(i * 3 + Fi.id * 5) % anem.length];
-          a = add(A.p, A.u, 0.45 * A.s);
-          h = a;
-        } else if (life.b === "cruise") {
-          an = 3.9 + (i / q) * 6.283;
-          a = add(life.path.c, [
-            Math.cos(an) * life.path.r[0],
-            0,
-            Math.sin(an) * life.path.r[1],
-          ]);
-          h = a;
-          d = [-Math.sin(an), 0, Math.cos(an)];
-        } else {
-          let w: SurfacePoint,
-            t = 0;
-          do {
-            w = vtx();
-            t++;
-          } while (
-            t < 4000 &&
-            (w.p[1] - floorY(w.p[0], w.p[2]) < 1.5 ||
-              w.p[1] > -7 ||
-              (b === "perch" && Math.abs(w.n[1]) > 0.6) ||
-              (b === "hover" && w.n[1] > 0.5))
-          );
-          a = add(w.p, w.n, b === "perch" ? -0.02 : b === "hover" ? 0.8 : 1.4);
-          if (b === "perch") d = norm(add(w.n, [0, 0.35, 0]));
-          h = a;
+      const rng = Fi.own ? namedStream(Fi.key) : undefined;
+      drawingFrom(rng, () => {
+        const { n: q, size: z, v, b } = life;
+        // Only spots in the species' depth range. A site whose rock has none takes any.
+        const inRange = (y: number) =>
+          !Fi.depths || (-y >= Fi.depths.shallow && -y <= Fi.depths.deep);
+        // A site with no anemones has no anemonefish.
+        for (let i = 0; i < q && (b !== "anem" || anem.length); i++) {
+          let a: number[],
+            h: number[],
+            d = norm([rr(-1, 1), 0, rr(-1, 1)]),
+            A: Growth | undefined,
+            up: number[] | undefined,
+            size: number | undefined,
+            an = 0;
+          if (b === "anem") {
+            // a later species picks from its own stream, so that its place in the list does not move it
+            A =
+              anem[
+                (Fi.own ? Math.floor(R() * anem.length) : i * 3 + Fi.id * 5) %
+                  anem.length
+              ];
+            a = add(A.p, A.u, 0.45 * A.s);
+            h = a;
+          } else if (life.b === "cruise") {
+            an = 3.9 + (i / q) * 6.283;
+            a = add(life.path.c, [
+              Math.cos(an) * life.path.r[0],
+              0,
+              Math.sin(an) * life.path.r[1],
+            ]);
+            h = a;
+            d = [-Math.sin(an), 0, Math.cos(an)];
+          } else if (b === "rest" || b === "crawl") {
+            spots ??= findSpots(vtx, inst, floorY);
+            // the spot depends on the size, so this animal's is drawn first
+            size = z * rr(0.85, 1.12);
+            const w = spots(size, Fi.sit === 0, inRange);
+            a = add(w.p, w.n, Fi.sit * size);
+            up = w.n;
+            // facing any way along the slope
+            d = norm(add(d, up, -dot(d, up)));
+            h = a;
+          } else {
+            let w: SurfacePoint,
+              t = 0;
+            do {
+              w = vtx();
+              t++;
+            } while (
+              t < 4000 &&
+              (w.p[1] - floorY(w.p[0], w.p[2]) < 1.5 ||
+                w.p[1] > -7 ||
+                (t < 2000 && !inRange(w.p[1])) ||
+                (b === "perch" && Math.abs(w.n[1]) > 0.6) ||
+                (b === "hover" && w.n[1] > 0.5))
+            );
+            a = add(
+              w.p,
+              w.n,
+              b === "perch" ? -0.02 : b === "hover" ? 0.8 : 1.4,
+            );
+            if (b === "perch") d = norm(add(w.n, [0, 0.35, 0]));
+            h = a;
+          }
+          indiv.push({
+            F: Fi,
+            n: Fi.name,
+            s: Fi.sci,
+            o: Fi.seen,
+            z: size ?? z * rr(0.85, 1.12),
+            b,
+            v,
+            p: a,
+            h,
+            d,
+            t: a,
+            A,
+            an,
+            up,
+            rng,
+            path: life.b === "cruise" ? life.path : undefined,
+            ph: R() * 9,
+            to: 0,
+            tint: rr(0.88, 1.1),
+            sd: R() * 6,
+            bend: 0,
+            inf: 0,
+          });
         }
-        indiv.push({
-          F: Fi,
-          n: Fi.name,
-          s: Fi.sci,
-          o: Fi.seen,
-          z: z * rr(0.85, 1.12),
-          b,
-          v,
-          p: a,
-          h,
-          d,
-          t: a,
-          A,
-          an,
-          path: life.b === "cruise" ? life.path : undefined,
-          ph: R() * 9,
-          to: 0,
-          tint: rr(0.88, 1.1),
-          sd: R() * 6,
-          bend: 0,
-          inf: 0,
-        });
-      }
+      });
     }
 
   // ?fish=clown shows one species side on, slowly turning. ?fish=all shows every species.
@@ -201,10 +238,12 @@ export function populate(
     };
   });
   const FB = zoo.map((F) =>
-    [buildFish(F, true), buildFish(F, false)].map((v) => ({
-      b: buf(dev, v, VB),
-      n: v.length / 10,
-    })),
+    [true, false]
+      .map((hi) => (F.build ? F.build(hi) : buildFish(F, hi)))
+      .map((v) => ({
+        b: buf(dev, v, VB),
+        n: v.length / 10,
+      })),
   );
   return { indiv, groups, FB, sq, show };
 }

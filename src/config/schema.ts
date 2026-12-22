@@ -128,6 +128,12 @@ const Species = fact({
   family: name.optional(),
   name: name.optional(),
   scientificName: name.optional(),
+  /** Total length here, m, in place of the entry's or the family's. */
+  size: z.number().positive().max(40).optional(),
+  /** The depths it is found between, m. */
+  depth: z.strictObject({ shallow: depth, deep: depth }).optional(),
+  /** Placed from a random stream of its own, so that listing it moves no other animal. */
+  stream: z.literal("own").optional(),
   /** A species that needs a station and has none gets one the module picks. */
   station: Station.optional(),
 });

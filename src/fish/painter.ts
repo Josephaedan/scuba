@@ -59,8 +59,8 @@ export const TIERS = [
   { w: 512, h: 192, levels: 6, fw: 128, fh: 384, flevels: 5 },
   { w: 256, h: 96, levels: 5, fw: 64, fh: 192, flevels: 4 },
 ];
-/** One submission paints at most this many species, so that no command runs long enough to be stopped. */
-const PER_SUBMIT = 16;
+/** The most species one painting shader holds. */
+const PER_SHADER = 8;
 
 /**
  * Creates the skin and fin textures of one size, one layer per species, and paints them once.
@@ -90,34 +90,45 @@ export function paintSkins(
       mipmapFilter: "linear",
       maxAnisotropy: 8,
     });
-  {
-    const m = mod(dev, PAINT(zoo), "skins"),
-      mm = mod(dev, MIPS, "mips"),
-      cp = (m: GPUShaderModule, e: string) =>
-        dev.createComputePipeline({
-          layout: "auto",
-          compute: { module: m, entryPoint: e },
-        }),
-      pb = cp(m, "body"),
-      pf = cp(m, "fins"),
-      pm = cp(mm, "main"),
-      vw = (t: GPUTexture, l: number, n: number) =>
-        t.createView({
-          dimension: "2d",
-          baseArrayLayer: l,
-          arrayLayerCount: 1,
-          baseMipLevel: n,
-          mipLevelCount: 1,
-        }),
-      bgp = (p: GPUComputePipeline, e: [number, GPUBindingResource][]) =>
-        dev.createBindGroup({
-          layout: p.getBindGroupLayout(0),
-          entries: e.map(([binding, resource]) => ({ binding, resource })),
-        });
-    for (let first = 0; first < zoo.length; first += PER_SUBMIT) {
-      const en = dev.createCommandEncoder(),
+  const mm = mod(dev, MIPS, "mips"),
+    cp = (m: GPUShaderModule, e: string) =>
+      dev.createComputePipelineAsync({
+        layout: "auto",
+        compute: { module: m, entryPoint: e },
+      }),
+    // A few species to a shader: the compiler's time grows much faster than the shader does.
+    chunks = Array.from(
+      { length: Math.ceil(zoo.length / PER_SHADER) },
+      (_, i) => zoo.slice(i * PER_SHADER, (i + 1) * PER_SHADER),
+    ),
+    vw = (t: GPUTexture, l: number, n: number) =>
+      t.createView({
+        dimension: "2d",
+        baseArrayLayer: l,
+        arrayLayerCount: 1,
+        baseMipLevel: n,
+        mipLevelCount: 1,
+      }),
+    bgp = (p: GPUComputePipeline, e: [number, GPUBindingResource][]) =>
+      dev.createBindGroup({
+        layout: p.getBindGroupLayout(0),
+        entries: e.map(([binding, resource]) => ({ binding, resource })),
+      });
+  // Compiled off the main thread, so the shaders compile side by side. The caller paints when all have.
+  const ready = Promise.all([
+    cp(mm, "main"),
+    ...chunks.map((chunk) => {
+      const m = mod(dev, PAINT(chunk), "skins");
+      return Promise.all([cp(m, "body"), cp(m, "fins")]);
+    }),
+  ] as const);
+  const paint = ([pm, ...painters]: Awaited<typeof ready>) => {
+    // one submission to a shader, so that no command runs long enough to be stopped
+    for (const [i, chunk] of chunks.entries()) {
+      const [pb, pf] = painters[i] as [GPUComputePipeline, GPUComputePipeline],
+        en = dev.createCommandEncoder(),
         c = en.beginComputePass();
-      for (const F of zoo.slice(first, first + PER_SUBMIT)) {
+      for (const F of chunk) {
         const u = (w: number, h: number) => ({
           buffer: buf(
             dev,
@@ -170,6 +181,6 @@ export function paintSkins(
       c.end();
       dev.queue.submit([en.finish()]);
     }
-  }
-  return { tC, tD, tF, fsm };
+  };
+  return { tC, tD, tF, fsm, ready: ready.then((p) => () => paint(p)) };
 }

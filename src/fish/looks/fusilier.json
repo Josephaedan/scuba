@@ -1,0 +1,32 @@
+{
+  "size": 0.2,
+  "colours": {
+    "iris": "#cfd2c8"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.03, 0.15, 0.3],
+      "flank": [0.16, 0.4, 0.6],
+      "belly": [0.66, 0.68, 0.7]
+    },
+    "silver": 0.55,
+    "gloss": 0.75,
+    "marks": []
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.66, 0.7, 0.72]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 20,
+    "spread": 1.6,
+    "speed": [0.6, 1.5],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

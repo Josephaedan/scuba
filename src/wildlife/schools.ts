@@ -1,7 +1,7 @@
 // Schools: the flock buffers for each schooling species, and the distance field the flock steers by.
 import type { Fish } from "../fish/base";
 import type { School, SchoolEntry } from "../fish/types";
-import { R } from "../maths/random";
+import { R, drawingFrom, namedStream } from "../maths/random";
 import { rr } from "../maths/util";
 import { add, norm } from "../maths/vec";
 import { NX, NXY } from "../terrain/field";
@@ -44,8 +44,10 @@ export function setupSchools(
   const { gu, sdf, pB, pK, FB, fb } = env;
   return entries.map((s) => {
     const d = new Float32Array(s.k * 16),
-      a = s.a(0);
-    for (let i = 0; i < s.k; i++) {
+      a = s.a(0),
+      // a later species starts from a stream of its own, so that no other school moves with it
+      rng = s.fish.own ? namedStream(`${s.fish.key} school`) : undefined;
+    const place = (i: number) => {
       const q = norm([rr(-1, 1), rr(-0.5, 0.5), rr(-1, 1)]);
       d.set(
         [
@@ -64,7 +66,10 @@ export function setupSchools(
         ],
         i * 16,
       );
-    }
+    };
+    drawingFrom(rng, () => {
+      for (let i = 0; i < s.k; i++) place(i);
+    });
     // Built in locals, then attached to the entry. The creation order is the same as before.
     const bufs = [buf(dev, d, ST), buf(dev, d, ST)];
     const u = dev.createBuffer({
@@ -94,7 +99,10 @@ export function setupSchools(
     const kg = [0, 1].map((i) =>
       bg(dev, pK, B(gu), B(bufs[i]), B(hi), B(lo), B(ar)),
     );
-    const rg = [0, 1].map((i) => [fb(bufs[i], hi, s.fish), fb(bufs[i], lo, s.fish)]);
+    const rg = [0, 1].map((i) => [
+      fb(bufs[i], hi, s.fish),
+      fb(bufs[i], lo, s.fish),
+    ]);
     return Object.assign(s, { at: a, bufs, u, cg, hi, lo, ar, a0, kg, rg });
   });
 }

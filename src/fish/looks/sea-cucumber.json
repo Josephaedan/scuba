@@ -1,0 +1,38 @@
+{
+  "size": 0.3,
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.065, 0.035, 0.02],
+      "flank": [0.22, 0.11, 0.045],
+      "belly": [0.5, 0.38, 0.2]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "bumps": 1.8,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.018, 0.018, 0.022],
+        "scale": 20,
+        "cover": 0.3
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.3, 0.3]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 2,
+    "speed": 0
+  }
+}

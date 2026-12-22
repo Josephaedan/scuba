@@ -1,4 +1,5 @@
 // Render and compute pipelines. Attribute layouts and blend settings are the prototype's, unchanged.
+import { ANIMAL } from "../shaders/animal";
 import { boidShader } from "../shaders/boids";
 import { CORAL } from "../shaders/coral";
 import { DIVER } from "../shaders/diver";
@@ -72,6 +73,7 @@ export interface Pipelines {
   pB: GPUComputePipeline;
   pK: GPUComputePipeline;
   pD: GPURenderPipeline;
+  pA?: GPURenderPipeline;
 }
 
 /** Terrain, coral, fish, sky, snow and post, in the prototype's order. */
@@ -118,6 +120,17 @@ export function boidsPipeline(
       entryPoint: "main",
     },
   });
+}
+
+/** For species that move in other ways than a fish. Made only when a site has one. */
+export function animalPipeline(dev: GPUDevice): GPURenderPipeline {
+  return pipe(
+    dev,
+    ANIMAL,
+    "animal",
+    [{ arrayStride: 40, attributes: fl([0, 3], [1, 3], [2, 4]) }],
+    { a2c: 1 },
+  );
 }
 
 export function cullPipeline(dev: GPUDevice): GPUComputePipeline {

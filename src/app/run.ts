@@ -20,6 +20,7 @@ import { setupSchools, uploadDistanceField } from "../wildlife/schools";
 import { B, arr, bg } from "../render/bindings";
 import { buf, openGpu, ST, VB } from "../render/gpu";
 import {
+  animalPipeline,
   boidsPipeline,
   cullPipeline,
   diverPipeline,
@@ -112,8 +113,10 @@ export async function run(bundle: DiveBundle): Promise<void> {
       olb = buf(dev, fishOutline(list), ST);
     return { spb, ...paintSkins(dev, list, spb, olb, tier) };
   });
+  for (const paint of await Promise.all(skins.map((s) => s?.ready))) paint?.();
   const pK = cullPipeline(dev);
   const pD = diverPipeline(dev);
+  const pA = zoo.fish.some((F) => F.motion) ? animalPipeline(dev) : undefined;
 
   // Bind groups.
   const gd = new Float32Array(56),
@@ -137,7 +140,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
   const fb = (b: GPUBuffer, i: GPUBuffer, F: Fish) => {
     const { spb, tC, tD, tF, fsm } = skins[F.tier]!;
     return dev.createBindGroup({
-      layout: sp.pF.getBindGroupLayout(0),
+      layout: (F.motion ? pA! : sp.pF).getBindGroupLayout(0),
       entries: [
         B(gu),
         B(b),
@@ -255,7 +258,7 @@ export async function run(bundle: DiveBundle): Promise<void> {
     T,
     tv,
     ti,
-    pipes: { ...sp, pB, pK, pD },
+    pipes: { ...sp, pB, pK, pD, pA },
     diver,
     dvb,
     dvn,
@@ -270,6 +273,9 @@ export async function run(bundle: DiveBundle): Promise<void> {
     identify: createIdentifier(() => scene, zoo.fish.length),
     flip: 0,
   };
+
+  // Painting is long work for the graphics card: the loading message stays until it is done, not a still picture.
+  await dev.queue.onSubmittedWorkDone();
 
   // Hooks for the tests and for debugging.
   window.__site = site;

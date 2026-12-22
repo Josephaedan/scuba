@@ -1,0 +1,37 @@
+{
+  "size": 0.3,
+  "colours": {
+    "iris": "#c8b878"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.22, 0.11, 0.045],
+      "flank": [0.5, 0.38, 0.2],
+      "belly": [0.7, 0.6, 0.42]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.065, 0.035, 0.02],
+        "scale": 14,
+        "cover": 0.3
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.7, 0.6, 0.42]
+    },
+    "opacity": 0.55
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "drift",
+    "count": 1,
+    "speed": 0.2
+  }
+}

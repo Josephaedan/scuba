@@ -1,5 +1,7 @@
 // Wildlife behaviour: each solitary fish picks targets, steers away from rock and the diver, and swims.
 import { clamp, rr } from "../maths/util";
+import { drawingFrom } from "../maths/random";
+import { moveAnimal } from "./animals";
 import { add, dot, len, norm, sub } from "../maths/vec";
 import type { Scene } from "../app/scene";
 
@@ -11,7 +13,7 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
   const { indiv, show, sq, groups } = pop;
   const eye = view.eye,
     VF = view.VF;
-  for (const f of indiv) {
+  const step = (f: (typeof indiv)[number]) => {
     const pd = f.d;
     f.act?.();
     if (f.F.puff) {
@@ -28,12 +30,19 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
           : add(eye, D, f.z * show.d + 0.12);
       f.ph += dt * 5 * f.F.swim.rate;
       f.d = [Math.cos(cam.yaw + a), 0, Math.sin(cam.yaw + a)];
-      continue;
+      // an animal that stands on the rock is tipped towards the camera, to be seen from above
+      if (f.F.motion === 2 || f.F.motion === 3)
+        f.up = f.F.sit ? [0, 1, 0] : norm([-D[0], 0.9, -D[2]]);
+      return;
+    }
+    if (f.b === "rest" || f.b === "crawl" || f.b === "drift") {
+      moveAnimal(f, f.b, sc, dt, t);
+      return;
     }
     if (f.b === "perch") {
       f.ph += dt * 1.5;
       f.q = add(f.p, f.d, (0.1 + 0.1 * Math.sin(t * 0.4 + f.z * 40)) * f.z);
-      continue;
+      return;
     }
     if (f.b === "hover") {
       f.ph += dt * 2;
@@ -45,7 +54,7 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
       const a = t * 0.05 + f.z * 90;
       f.d = [Math.cos(a), 0.05, Math.sin(a)];
       f.p = f.q;
-      continue;
+      return;
     }
     if (f.b === "cruise") {
       const P = f.path!, // every cruise fish has a path, set in populate
@@ -105,7 +114,8 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
       f.sp = go;
     }
     f.q = f.p;
-  }
+  };
+  for (const f of indiv) drawingFrom(f.rng, () => step(f));
   for (const q of groups) {
     const hi: number[] = [],
       lo: number[] = [];
@@ -121,17 +131,21 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
           f.ph,
           f.F.layer,
           f.tint,
-          f.bend,
+          f.up ? f.up[1] : f.bend,
           f.sd,
           f.inf,
-          0,
-          0,
+          f.up ? f.up[0] : 0,
+          f.up ? f.up[2] : 0,
           f.sp || 0,
         ],
         i * 16,
       );
-      if (L < settings.visR * 1.7 + 2 && (L < f.z * 1.5 || dot(v, VF) > -f.z))
-        (L < f.z * 13 ? hi : lo).push(i);
+      // a later species is not drawn once it would be a speck, and takes the coarse mesh sooner
+      const far = f.F.own
+        ? Math.min(settings.visR * 1.7 + 2, Math.max(7, f.z * 70))
+        : settings.visR * 1.7 + 2;
+      if (L < far && (L < f.z * 1.5 || dot(v, VF) > -f.z))
+        (L < f.z * (f.F.own ? 8 : 13) ? hi : lo).push(i);
     });
     q.nh = hi.length;
     q.nl = lo.length;

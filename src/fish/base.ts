@@ -67,6 +67,9 @@ export abstract class Fish<F extends FamilyName = FamilyName> {
   sci = "";
   seen = 0;
   approximate = false;
+  /** The depths it is found between here, m, and whether it is placed from a random stream of its own. */
+  depths?: { shallow: number; deep: number };
+  own = false;
   declare id: number;
   /** Which size of skin texture it has (see TIERS in painter.ts), and its layer among those of that size. */
   declare tier: number;
@@ -133,12 +136,27 @@ export abstract class Fish<F extends FamilyName = FamilyName> {
   ];
   skin = "";
   fin = "";
+  /** How the shape moves (see shaders/animal.ts): 0 as a fish, 1 rippling fins, 2 arms, 3 sitting on rock, 4 a
+   * cuttlefish's skirt. Fish that move as fish use the fish shader. */
+  motion = 0;
+  /** How far above the rock its middle is when it rests there, in fractions of its length. */
+  sit = 0;
+  /** Short spines standing on the hide: how many, and how long. */
+  spikes?: [count: number, length: number];
+  /** A shape that is not a body with fins builds its own mesh. */
+  declare build?: (hi: boolean) => Float32Array;
   declare life: Life;
 
   /** Takes on the look in a species entry, or a family's generic look. */
   apply(t: Traits<F>): void {
-    const { eye, ...shape } = t.proportions ?? {};
+    const { eye, deep, thick, ...shape } = t.proportions ?? {};
     Object.assign(this, shape);
+    const scale = (c: Curve, k: number): Curve => c.map(([s, v]) => [s, v * k]);
+    if (deep) {
+      this.top = scale(this.top, deep);
+      this.bot = scale(this.bot, deep);
+    }
+    if (thick) this.wid = scale(this.wid, thick);
     this.eye = { ...this.eye, ...eye, iris: t.colours.iris };
     this.skin = skinCode(t.pattern);
     this.fin = finCode(t.fins);
