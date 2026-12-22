@@ -1,0 +1,131 @@
+// Coral species as plain data. No functions and no shader code, so this can move to JSON later.
+// Lengths in `form` are fractions of a coral's size. Colours are sRGB hex.
+
+/** Where a species grows. Placement rejects points outside `minDepth` and `normalY`. */
+export interface Habitat {
+  /** Shallowest depth it grows at, in metres. */
+  minDepth: number;
+  /** Range of the rock normal's upward part: 1 is a flat top, 0 a wall, -1 a ceiling. Both ends excluded. */
+  normalY: [number, number];
+  /** Drawn size in full sun and in full shade, as a factor of the placed size. */
+  sunShade: [number, number];
+}
+
+/** One colour form: the polyps and the trunk or main branches. */
+export interface Morph {
+  polyp: string;
+  trunk: string;
+}
+
+export interface CoralData {
+  /** Links it to the entry with this id in a site's coral list, which gives its names and record count. */
+  id: string;
+  /** Seeds its random shapes. */
+  seed: string;
+  habitat: Habitat;
+  /** Size in metres. */
+  size: [number, number];
+  /** How far it bends in the surge: larger is softer. */
+  sway: number;
+  /** How many different shapes are built. */
+  variants: number;
+  morphs: Morph[];
+  /** Distances in metres where the detail level changes. Each pair is the start and end of the crossfade. Keep them
+   * short: a coral caught part way through looks speckled.
+   */
+  lods: [[number, number], [number, number]];
+}
+
+export interface SoftCoralData extends CoralData {
+  form: {
+    trunkHeight: [number, number];
+    trunkRadius: [number, number];
+    branches: [number, number];
+    /** Side shoots on each branch. */
+    twigs: [number, number];
+    branchLength: [number, number];
+    /** Radius of a bundle of polyps. */
+    bundle: [number, number];
+    /** Polyps in each bundle, up close. */
+    polyps: number;
+    /** Small tufts sprouting straight from the trunk. */
+    tufts: number;
+  };
+}
+
+export interface SeaFanData extends CoralData {
+  form: {
+    /** Half angle of the fan, in radians. */
+    spread: number;
+    height: [number, number];
+    primaries: [number, number];
+    /** Gap between neighbouring strands of the net. */
+    spacing: number;
+    strand: number;
+    /** How far the fan cups out of its plane. */
+    cup: [number, number];
+    /** Polyps drawn up close. */
+    polyps: number;
+  };
+}
+
+export const DENDRONEPHTHYA: SoftCoralData = {
+  id: "dendronephthya",
+  seed: "Dendronephthya sp.",
+  habitat: { minDepth: 7, normalY: [-0.6, 1.01], sunShade: [0.9, 1.1] },
+  size: [0.35, 1.2],
+  sway: 0.17,
+  variants: 4,
+  lods: [
+    [2.85, 3.15],
+    [7.5, 8],
+  ],
+  morphs: [
+    { polyp: "#e2306a", trunk: "#dc8fa4" },
+    { polyp: "#c81e50", trunk: "#d27d90" },
+    { polyp: "#f4609c", trunk: "#e6a9bd" },
+    { polyp: "#a8328f", trunk: "#c192bd" },
+    { polyp: "#f27aa0", trunk: "#ecc0b8" },
+    { polyp: "#e03440", trunk: "#dc9486" },
+    { polyp: "#d81c24", trunk: "#d0706c" },
+    { polyp: "#f5821e", trunk: "#ead0b4" },
+  ],
+  form: {
+    trunkHeight: [0.24, 0.34],
+    trunkRadius: [0.052, 0.074],
+    branches: [6, 8],
+    twigs: [2, 4],
+    branchLength: [0.22, 0.34],
+    bundle: [0.038, 0.052],
+    polyps: 40,
+    tufts: 22,
+  },
+};
+
+export const ANNELLA: SeaFanData = {
+  id: "annella-mollis",
+  seed: "Annella mollis",
+  habitat: { minDepth: 13, normalY: [-0.5, 0.5], sunShade: [0.95, 1.08] },
+  size: [1.1, 2.6],
+  sway: 0.035,
+  variants: 3,
+  lods: [
+    [2.85, 3.15],
+    [9.7, 10.3],
+  ],
+  morphs: [
+    { polyp: "#c8381f", trunk: "#c4603f" },
+    { polyp: "#dd7420", trunk: "#d29a62" },
+    { polyp: "#b82c4c", trunk: "#bc6670" },
+    { polyp: "#c98a26", trunk: "#d0ac70" },
+  ],
+  form: {
+    spread: 1.75,
+    height: [0.82, 0.98],
+    primaries: [5, 7],
+    spacing: 0.0165,
+    strand: 0.0027,
+    cup: [0.05, 0.16],
+    polyps: 7000,
+  },
+};

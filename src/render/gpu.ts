@@ -1,10 +1,10 @@
 // WebGPU set-up: adapter, device and canvas, plus small buffer and shader helpers.
-import { fail } from "../ui/hud";
 
 export const HF = "rgba16float";
 export const DF = "depth32float";
-export const VB = GPUBufferUsage.VERTEX;
-export const ST = GPUBufferUsage.STORAGE;
+// Written as numbers: GPUBufferUsage does not exist in a browser without WebGPU, and importing this must not throw.
+export const VB = 0x20; // GPUBufferUsage.VERTEX
+export const ST = 0x80; // GPUBufferUsage.STORAGE
 
 export interface Gpu {
   dev: GPUDevice;
@@ -12,30 +12,26 @@ export interface Gpu {
   fmt: GPUTextureFormat;
 }
 
-/**
- * Get an adapter and device, and configure the canvas.
- * Returns null after showing the reason on the page, if the browser cannot run the dive.
- */
+/** Get an adapter and device, and configure the canvas. Returns null if the browser offers no adapter. */
 export async function openGpu(cv: HTMLCanvasElement): Promise<Gpu | null> {
   const ad = await navigator.gpu.requestAdapter({
     powerPreference: "high-performance",
   });
-  if (!ad) {
-    fail("No WebGPU graphics adapter is available in this browser.");
-    return null;
-  }
+  if (!ad) return null;
   const dev = await ad.requestDevice();
   dev.addEventListener("uncapturederror", (e) =>
     console.error("GPU: " + (e as GPUUncapturedErrorEvent).error.message),
   );
-  dev.lost.then((i) => {
-    if (i.reason !== "destroyed")
-      fail("The graphics device was lost. Reload to continue.");
-  });
-  const ctx = cv.getContext("webgpu") as GPUCanvasContext;
-  const fmt = navigator.gpu.getPreferredCanvasFormat();
-  ctx.configure({ device: dev, format: fmt, alphaMode: "opaque" });
-  return { dev, ctx, fmt };
+  try {
+    const ctx = cv.getContext("webgpu");
+    if (!ctx) throw new Error("The canvas gave no WebGPU context.");
+    const fmt = navigator.gpu.getPreferredCanvasFormat();
+    ctx.configure({ device: dev, format: fmt, alphaMode: "opaque" });
+    return { dev, ctx, fmt };
+  } catch (e) {
+    dev.destroy(); // the caller never gets it, so no one else can
+    throw e;
+  }
 }
 
 /** A buffer holding d, created with the usage flags u plus COPY_DST. */

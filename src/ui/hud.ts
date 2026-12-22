@@ -1,5 +1,7 @@
 // Display: the readouts, the wildlife panel, the view and visibility controls, the species label and the species log.
+// It is built inside the dive's own shadow tree, so its ids never meet the host page's or another dive's.
 import type { Site } from "../config/parse";
+import type { Stage } from "./stage";
 
 const MONTHS = [
   "January",
@@ -16,10 +18,18 @@ const MONTHS = [
   "December",
 ];
 
-export const $ = (id: string): HTMLElement =>
-  document.getElementById(id) as HTMLElement;
-const input = (id: string): HTMLInputElement =>
-  document.getElementById(id) as HTMLInputElement;
+const MARKUP = `
+<div class="hud" id="title"><h1></h1><p>Reconstruction from written descriptions. Not for dive planning.</p>
+<p id="keys">Click to dive (full screen) · W kick · S back-kick to stop · A / D pivot · Space add air, rise · Ctrl vent, sink · Mouse look · T torch · V view · hold R look around diver · M sound · H hide · Esc leaves</p></div>
+<div class="hud" id="computer"><div><span>Depth</span><b id="dep">–</b></div><div><span>Time</span><b id="tim">0:00</b></div><div><span>Water</span><b id="tmp">–</b></div><div><span>Heading</span><b id="hdg">–</b></div></div>
+<div class="hud" id="panel">
+<label><span>Wildlife sightings by month</span></label><div id="bars"></div><p id="note"></p>
+<label for="vis"><span>Visibility</span><output id="viso">22 m</output></label><input id="vis" type="range" min="6" max="40" value="22">
+<div id="sw"><span>View</span><button type="button" id="bv"></button></div>
+</div>
+<div class="hud" id="log"></div>
+<div class="hud" id="dot"></div><div class="hud" id="label"></div>
+`;
 
 /** Settings the URL and the panel control. */
 export interface Settings {
@@ -29,39 +39,66 @@ export interface Settings {
   torch: number;
 }
 
-/** Shows a message over the scene and logs it. Used for start-up and device failures. */
-export function fail(m: string): void {
-  $("msg").style.opacity = "1";
-  $("msg").classList.remove("off");
-  $("msg").textContent = m;
-  console.error(m);
+/** A species name, scientific name and iNaturalist count, as shown on the label. */
+export type Label = [
+  name: string,
+  sci: string,
+  seen: number,
+  /** The species has no entry of its own, so it wears its family's look. */
+  approximate?: boolean,
+];
+
+export interface Display {
+  /** Shows a month, 0 to 11. */
+  setMonth(month: number): void;
+  setView(third: boolean): void;
+  /** Hides or shows the whole interface, on H. */
+  toggle(): void;
+  /** The depth, time and heading readouts. */
+  readouts(depth: number, start: number, yaw: number): void;
+  /** The label under the centre dot: the species in the crosshair, or nothing. */
+  label(inf: Label | null | undefined): void;
+  /** The species found so far, newest first. */
+  log(seen: ReadonlyMap<string, unknown>, total: number): void;
 }
 
-/** Fades the start-up message out once the first frames have run. */
-export function hideMessage(): void {
-  $("msg").style.opacity = "0";
-  setTimeout(() => $("msg").classList.add("off"), 650);
-}
-
-/** Names the site in the tab, the heading and the canvas's description. */
-export function showSite(site: Site): void {
-  const country = site.location?.country;
-  const heading = country ? `${site.name}, ${country}` : site.name;
-  document.title = `${site.name} dive`;
-  (document.querySelector("#title h1") as HTMLElement).textContent = heading;
-  $("c").setAttribute("aria-label", `3D underwater view of ${site.name}`);
-  if (site.disclaimer) {
-    const note = element("p", site.disclaimer);
-    note.id = "disclaimer";
-    (document.querySelector("#title h1") as HTMLElement).after(note);
-  }
+/** An element holding plain text. Names come from site files, so they are never parsed as HTML. */
+function element(tag: string, text: string): HTMLElement {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  return e;
 }
 
 /**
- * Builds the sightings bars and wires the panel: month, view and visibility.
- * Returns the setters the controls need.
+ * Builds the display and wires its panel: month, view and visibility.
+ * `onMonth` is told when the diver picks a month.
  */
-export function bindPanel(s: Settings, q: URLSearchParams, site: Site) {
+export function createDisplay(
+  stage: Stage,
+  site: Site,
+  s: Settings,
+  hidden: boolean,
+  onMonth: (month: number) => void,
+): Display {
+  const ui = document.createElement("div");
+  ui.id = "ui";
+  ui.innerHTML = MARKUP;
+  stage.canvas.after(ui);
+  const $ = (id: string): HTMLElement => {
+    const e = stage.root.getElementById(id);
+    if (!e) throw new Error(`The display has no #${id}.`);
+    return e;
+  };
+  const country = site.location?.country;
+  (ui.querySelector("#title h1") as HTMLElement).textContent = country
+    ? `${site.name}, ${country}`
+    : site.name;
+  if (site.disclaimer) {
+    const note = element("p", site.disclaimer);
+    note.id = "disclaimer";
+    (ui.querySelector("#title h1") as HTMLElement).after(note);
+  }
+
   const { temperature, records, season } = site.conditions ?? {};
   const most = Math.max(1, ...(records?.counts ?? []));
   $("bars").innerHTML = MONTHS.map((month, i) => {
@@ -69,7 +106,7 @@ export function bindPanel(s: Settings, q: URLSearchParams, site: Site) {
     const about = n === undefined ? "no sighting records" : `${n} sightings`;
     return `<button type="button" data-m="${i}" aria-label="${month}, ${about}"><i style="height:${((n ?? 0) / most) * 26}px"></i>${month[0]}</button>`;
   }).join("");
-  const setM = (m: number): void => {
+  const setMonth = (m: number): void => {
     s.month = m;
     for (const b of Array.from($("bars").children) as HTMLElement[])
       b.setAttribute("aria-pressed", String(b.dataset.m == String(m)));
@@ -91,83 +128,60 @@ export function bindPanel(s: Settings, q: URLSearchParams, site: Site) {
   setView(s.third);
   $("bars").onclick = (e) => {
     const b = (e.target as HTMLElement).closest("button");
-    if (b) setM(+(b.dataset.m as string));
+    if (!b) return;
+    const m = +(b.dataset.m as string);
+    setMonth(m);
+    onMonth(m);
   };
-  setM(s.month);
+  setMonth(s.month);
+  const vis = $("vis") as HTMLInputElement;
   const setV = (v: number | string): void => {
     s.visR = +v;
-    input("vis").value = String(v);
+    vis.value = String(v);
     $("viso").textContent = v + " m";
   };
-  input("vis").oninput = (e) => setV((e.target as HTMLInputElement).value);
+  vis.oninput = () => setV(vis.value);
   setV(s.visR);
-  if (q.get("hud") === "0") $("ui").classList.add("off");
-  return { setM, setView };
-}
+  if (hidden) ui.classList.add("off");
 
-/** Toggles the whole interface, on H. */
-export function toggleInterface(): void {
-  $("ui").classList.toggle("off");
-}
-
-/** The depth, time and heading readouts. */
-export function readouts(depth: number, start: number, yaw: number): void {
-  $("dep").textContent = depth.toFixed(1) + " m";
-  $("tim").textContent =
-    `${(start / 60) | 0}:${String((start % 60) | 0).padStart(2, "0")}`;
-  const b = (((yaw * 57.2958) % 360) + 360) % 360;
-  $("hdg").textContent =
-    (Math.round(b) % 360) +
-    "° " +
-    ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(b / 45) % 8];
-}
-
-/** An element holding plain text. Names come from site files, so they are never parsed as HTML. */
-function element(tag: string, text: string): HTMLElement {
-  const e = document.createElement(tag);
-  e.textContent = text;
-  return e;
-}
-
-/** A species name, scientific name and iNaturalist count, as shown on the label. */
-export type Label = [
-  name: string,
-  sci: string,
-  seen: number,
-  /** The species has no entry of its own, so it wears its family's look. */
-  approximate?: boolean,
-];
-
-/** The label under the centre dot: the species in the crosshair, or nothing. */
-export function setLabel(inf: Label | null | undefined): void {
-  $("label").style.opacity = inf ? "1" : "0";
-  if (inf)
-    $("label").replaceChildren(
-      element("b", inf[0]),
-      element("em", inf[1]),
-      element(
-        "small",
-        (inf[2]
-          ? `${inf[2]} iNaturalist records here`
-          : "Not in the records for this site") +
-          (inf[3] ? " · approximate appearance" : ""),
-      ),
-    );
-}
-
-/** Messages that stay on the screen, about data the dive could not use. */
-export function notices(messages: string[]): void {
-  for (const m of messages) console.warn(m);
-  $("notice").textContent = messages.join("\n");
-  $("notice").classList.toggle("off", messages.length === 0);
-}
-
-/** The species found so far, newest first. */
-export function setLog(seen: Map<string, number>, total: number): void {
-  $("log").replaceChildren(
-    element("b", `${seen.size} of ${total} species found`),
-    ...[...seen.keys()]
-      .reverse()
-      .flatMap((name) => [document.createElement("br"), name]),
-  );
+  return {
+    setMonth,
+    setView,
+    toggle: () => {
+      ui.classList.toggle("off");
+    },
+    readouts(depth, start, yaw) {
+      $("dep").textContent = depth.toFixed(1) + " m";
+      $("tim").textContent =
+        `${(start / 60) | 0}:${String((start % 60) | 0).padStart(2, "0")}`;
+      const b = (((yaw * 57.2958) % 360) + 360) % 360;
+      $("hdg").textContent =
+        (Math.round(b) % 360) +
+        "° " +
+        ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(b / 45) % 8];
+    },
+    label(inf) {
+      $("label").style.opacity = inf ? "1" : "0";
+      if (inf)
+        $("label").replaceChildren(
+          element("b", inf[0]),
+          element("em", inf[1]),
+          element(
+            "small",
+            (inf[2]
+              ? `${inf[2]} iNaturalist records here`
+              : "Not in the records for this site") +
+              (inf[3] ? " · approximate appearance" : ""),
+          ),
+        );
+    },
+    log(seen, total) {
+      $("log").replaceChildren(
+        element("b", `${seen.size} of ${total} species found`),
+        ...[...seen.keys()]
+          .reverse()
+          .flatMap((name) => [document.createElement("br"), name]),
+      );
+    },
+  };
 }

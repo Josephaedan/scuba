@@ -63,7 +63,12 @@ for (const t of [original, candidate, candidate, original, wreck, wreck]) {
           else
             done({
               fps: (1000 * (times.length - 1)) / (times.at(-1) - times[0]),
-              width: document.querySelector("canvas").width,
+              width: (
+                document.querySelector("canvas") ??
+                document
+                  .querySelector("scuba-dive")
+                  .shadowRoot.querySelector("canvas")
+              ).width,
               at: window.__cam.p.map((x) => +x.toFixed(1)),
             });
         };

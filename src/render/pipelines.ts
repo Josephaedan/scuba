@@ -1,12 +1,13 @@
 // Render and compute pipelines. Attribute layouts and blend settings are the prototype's, unchanged.
 import { boidShader } from "../shaders/boids";
 import { CORAL } from "../shaders/coral";
+import { SOFTCORAL } from "../shaders/softcoral";
 import { DIVER } from "../shaders/diver";
 import { FISH, CULL } from "../shaders/fish";
 import { POST } from "../shaders/post";
 import { SKY } from "../shaders/sky";
 import { SNOW } from "../shaders/snow";
-import { TERR, TERR_LAYERED } from "../shaders/terrain";
+import { TERR_LAYERED } from "../shaders/terrain";
 import { DF, HF, mod } from "./gpu";
 
 /** Vertex attributes: [shader location, number of float32 components]. */
@@ -74,14 +75,36 @@ export interface Pipelines {
   pD: GPURenderPipeline;
 }
 
+/** Soft corals and sea fans: ten floats per vertex, sixteen per instance, with alpha to coverage for fine edges. */
+export function softCoralPipeline(
+  dev: GPUDevice,
+  query: string,
+): GPURenderPipeline {
+  return pipe(
+    dev,
+    SOFTCORAL + query,
+    "soft coral",
+    [
+      { arrayStride: 40, attributes: fl([0, 3], [1, 3], [2, 2], [3, 2]) },
+      {
+        arrayStride: 64,
+        stepMode: "instance",
+        attributes: fl([4, 4], [5, 4], [6, 4], [7, 4]),
+      },
+    ],
+    { a2c: 1 },
+  );
+}
+
 /** Terrain, coral, fish, sky, snow and post, in the prototype's order. `query` is the terrain's WGSL. */
 export function scenePipelines(
   dev: GPUDevice,
   fmt: GPUTextureFormat,
   query: string,
+  terrain: string,
   layered: boolean,
 ) {
-  const pT = pipe(dev, (layered ? TERR_LAYERED : TERR) + query, "terrain", [
+  const pT = pipe(dev, (layered ? TERR_LAYERED : terrain) + query, "terrain", [
     { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
     ...(layered ? [{ arrayStride: 12, attributes: fl([3, 3]) }] : []),
   ]);

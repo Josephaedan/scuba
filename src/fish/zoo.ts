@@ -20,6 +20,8 @@ export interface Zoo {
   schools: SchoolEntry[];
   /** Messages about species that cannot be shown as listed. */
   problems: string[];
+  /** How many of the problems, from the first, are entries that failed their check. */
+  rejected: number;
 }
 
 const explain = (issues: { path: PropertyKey[]; message: string }[]) =>
@@ -172,7 +174,8 @@ function identity(
 export function buildZoo(site: Site, entries: unknown[]): Zoo {
   const problems: string[] = [],
     fish: Fish[] = [],
-    { byId, invalid } = readEntries(entries, problems);
+    { byId, invalid } = readEntries(entries, problems),
+    rejected = problems.length;
   for (const item of site.species ?? []) {
     if (item.abundance === 0) continue;
     const found = identity(item, byId.get(item.id), invalid.has(item.id));
@@ -216,5 +219,5 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
       : [],
   );
   thin(schools, problems);
-  return { fish, schools, problems };
+  return { fish, schools, problems, rejected };
 }

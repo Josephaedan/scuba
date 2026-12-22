@@ -39,9 +39,13 @@ It also compares the species list and reads back the painted skin, normal and fi
 
 It runs both pages on a synthetic clock: an init script replaces `performance.now` and `requestAnimationFrame`, so each frame advances exactly 1000 / 60 ms. It then runs a fixed 180 frames and compares the CPU state (build statistics, fish positions, school centres, terrain samples, every buffer and texture upload hashed) and the shader text of each module. It also compares three screenshot pairs with a noise floor: the original is rendered twice, and the candidate is compared with the original. The report prints the maximum channel difference and the percentage of differing pixels for each pair. Use `--original` and `--candidate` to pick the two files.
 
+Soft corals and sea fans are deliberately unlike the prototype's now, so the check is no longer exact for them. It still requires, exactly: terrain, fish, the diver, and the place, size, turn and light of every piece of growth; the colour, flex, meshes and instance rows of the other four kinds; and every upload and shader module of the prototype apart from the three soft coral and sea fan meshes. It does not compare coral colours, sway, meshes, textures, shader or instance rows. To read the prototype's growth list, the script runs a copy of it that also puts the list on `window`.
+
 It also runs a scripted swim: a fixed sequence of held keys that takes the diver along the reef wall. Every 10 frames it compares the diver, the other divers and each individual fish, and at the end every schooling fish (read back from the GPU), the uploads and a screenshot. To check a change against the build before it, keep a copy of that `dist/index.html` and pass it as `--original`.
 
-Two comparisons are looser than "identical", because of the terrain query:
+**The ground looks different on purpose** (see Surfaces), so one thing is not compared: the `terrain` shader, and the new shaders that paint its materials (labels beginning `surfaces`). They are printed as `EXEMPT`. The materials are painted on the GPU, so they add no uploads, and every other shader, upload and state is compared as before. The screenshot pairs differ wherever the ground shows.
+
+Two more comparisons are looser than "identical", because of the terrain query:
 
 - **Shader text:** the terrain lookup is removed from both sides first (the appended query in the build; the lines that read the distance texture in the prototype). Every other character of every module must match.
 - **Terrain samples:** 199 of the 200 points are inside the prototype's grid and must match exactly. The one above it is printed, not compared: the prototype repeated its top layer there, and the query now gives the real distance.
@@ -58,17 +62,37 @@ The reef mesh is still shaded from the block alone, as the prototype did it, so 
 
 **CPU and GPU agreement** (`tests/terrain.spec.ts` measures it on Richelieu Rock):
 
-| Where | GPU against CPU, stated tolerance | Measured worst |
-| --- | --- | --- |
-| More than 2 m beyond the block | 0.005 m | 0.0001 m |
-| Schools, inside the block and within 2 m of it | 99 in 100 within 2.5 m, all within 4 m | 2.1 m, 3.5 m |
-| Torch shadows, inside the block and within 2 m of it | 99 in 100 within 2 m, all within 3 m | 1.6 m, 2.1 m |
+| Where                                                | GPU against CPU, stated tolerance      | Measured worst |
+| ---------------------------------------------------- | -------------------------------------- | -------------- |
+| More than 2 m beyond the block                       | 0.005 m                                | 0.0001 m       |
+| Schools, inside the block and within 2 m of it       | 99 in 100 within 2.5 m, all within 4 m | 2.1 m, 3.5 m   |
+| Torch shadows, inside the block and within 2 m of it | 99 in 100 within 2 m, all within 3 m   | 1.6 m, 2.1 m   |
 
 The large figures inside the block are not rounding. The GPU reads a copy of the block at half resolution (0.9 m), as the prototype did: the schools take the nearest texel towards the block's corner, and the torch filters half a texel off. So the schools get the value of a point up to 0.9 m away on each axis, and the torch a blend of the eight samples around a point 0.45 m away on each axis. The test checks both, to within 2 mm and 2 cm. A wall thinner than about 1 m can be missed by either. The typical difference near rock is 0.5 m. This was kept on purpose, so that schools move and shadows fall exactly as before. A finer GPU lookup would change both.
 
 A site with a wreck or a slope differs in three ways. Its block is fitted to the site rather than the fixed one above. The GPU gets every point of it (0.45 m), because half resolution misses a plate about 1 m thick: fish swim into it and the torch shines through it. And the torch's shadow ray takes shorter steps, more of them. `tests/wreck.spec.ts` checks that neither fish nor torchlight gets through the plating.
 
 The GPU cannot use `vn` from the shaders for the roughness beyond the block: it is a different noise from the CPU's. The query rebuilds the CPU's noise table from the random seed instead.
+
+## Surfaces
+
+The rock, the sand and wrecks are covered with materials painted once, at load, by compute shaders: bare rock, coralline crust, turf algae, encrusting sponge, barnacles, oysters, sand with shell pieces, ship plating and rust. No image is downloaded or copied. They are two arrays of 768-pixel tiles with mipmaps (about 54 MB of graphics memory). `src/materials/` creates and releases them, `src/shaders/materials.ts` paints them, and `src/shaders/surfaces.ts` lays them on the ground: by world position from the sides a surface faces, one over another by height, placed by slope, depth, light and broad noise.
+
+A site may choose what grows on its rock and its wrecks with `surfaces`. A site that says nothing gets Richelieu Rock's choice (`src/materials/presets.ts`). Each list is laid on in order:
+
+```json
+"surfaces": {
+  "rock": [
+    { "material": "coralline", "colour": [0.46, 0.11, 0.25] },
+    { "material": "barnacles", "amount": 0.5 }
+  ],
+  "wreck": [{ "material": "oysters" }]
+}
+```
+
+`material` is `turf`, `coralline`, `sponge`, `barnacles` or `oysters`. `amount` runs from 0 to 2 and `colour` is linear red, green and blue.
+
+**Ship plating** is a WGSL function, `shipSurface(p, n, hull, edge)`: the position, the smooth normal, a coordinate along and round the hull in metres, and how close the point is to a plate edge or rail (0 to 1). It returns albedo, slope and crevice shading. `surfaces=plating` in the address shows the material on the ground of any site. To put it on a wreck, give that shader `surfaceWgsl(choice)` (bindings 1 to 3), call `shipSurface` in uniform control flow (it takes screen derivatives), bend the normal by its slope `g`, and light `c` with `surfLit`, as `PLATING` in `src/shaders/terrain.ts` does.
 
 ## Sites
 
@@ -84,7 +108,7 @@ Any fact can have a `source`, or `"guess": true` if nobody knows it. In the Rich
 
 What is drawn today:
 
-- **Drawn:** `pinnacle` and `wreck` pieces, one `bay` piece and one `slope` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels.
+- **Drawn:** `pinnacle` and `wreck` pieces, one `bay` piece and one `slope` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels. Soft corals and sea fans grow only if listed, matched by `id` (`dendronephthya`, `annella-mollis`). Anemones, hard coral and sun coral grow on every site and are labelled when a coral of their `kind` is listed. Where growth goes does not depend on the list.
 - **Accepted, not drawn yet:** other terrain pieces (`wall`, `flat`, `channel`, `cave`, `sand`), visibility by month, time slots, landmarks, vegetation and the macro rock.
 - **Limits of the terrain grid, on a site with only pinnacles:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre. Roughness is added to the rock, so a shallow crest or rock near the edge can still be refused when the reef is built. So is a start point inside the rock.
 
@@ -107,10 +131,59 @@ Each family is a class in `src/fish/families.ts` with the body shape, fins and w
 The module is given one bundle (`DiveBundle`, in `src/species/bundle.ts`): the site configuration, and the entries for the species it lists.
 
 - A listed species with no entry, but with `family`, `name` and `scientificName` in the list, gets its family's generic look (`src/fish/looks/`) and the label "approximate appearance".
-- A species with no known family, or an invalid entry, is named in a message on the screen. The dive still runs.
+- A species with no known family, or an invalid entry, is named in a message on the screen and in a `notice` event. The dive still runs.
 - A species with no records is labelled "Not in the records for this site".
 
-The demo page makes the bundle from `sites/` and `species/`, in `src/demo/sites.ts`. A host page can set `window.__bundle` before the dive starts to give its own.
+The demo page makes the bundle from `sites/` and `species/`, in `src/demo/sites.ts`. On the demo page only, a script can set `window.__bundle` before the dive starts to give another. The tests use this. A host of the module passes its bundle to `load`.
+
+## Putting a dive on a page
+
+The dive is a TypeScript module with no framework: [`src/app/dive.ts`](src/app/dive.ts). Import it from the source with [Vite](https://vite.dev), which also bundles the module's stylesheet. No package is published.
+
+Give it an element with a size. It fills that element, and keeps its own styles and ids to itself. Give it a bundle: `{ site, entries }`, where `site` is a site configuration (see [Sites](#sites)) and `entries` holds the entries for the species it lists (see [Species](#species)), all as plain data.
+
+<!-- example -->
+
+```js
+// import { createDive } from "./src/app/dive";
+// siteJson is a parsed site file, such as sites/richelieu-rock.json, and
+// speciesJson a list of the parsed species files for the species it lists.
+const dive = createDive(document.querySelector("#reef"), { month: 3 });
+dive.on("species", ({ name }) => console.log(`Saw ${name}`));
+dive.on("depth", ({ depth }) => console.log(`Depth ${depth} m`));
+dive.on("ended", ({ reason }) => console.log(`Dive ended: ${reason}`));
+dive.on("notice", ({ message }) => console.log(message));
+if (await dive.load({ site: siteJson, entries: speciesJson })) dive.start();
+```
+
+Call `dive.close()` when you take the dive off the page.
+
+| Call                            | What it does                                                                                                                                                                      |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createDive(element, options)`  | Makes a dive. Nothing is drawn until `load`.                                                                                                                                      |
+| `load(bundle)`                  | Checks the bundle and builds it, replacing any site loaded before. Resolves to the checked site, or to `null` if a later `load` or `close` took over. Rejects with a `DiveError`. |
+| `start()`                       | Starts the dive. Throws if no site is loaded, as before `load` and after `close`.                                                                                                 |
+| `setMonth(1 to 12)`, `month`    | The month for sea temperature and sightings. Kept across loads. The setters do nothing after `close`, and throw a `RangeError` for a value that is not listed.                    |
+| `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. Reported, but it does not change the picture yet.                                                                         |
+| `on(type, listener)`            | Listens. Returns a function that stops listening.                                                                                                                                 |
+| `close()`                       | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again.          |
+
+Options: `display` (`"shown"`, `"hidden"` until H is pressed, or `"off"`), `month`, `timeSlot`, `view` (`"first"` or `"third"`), `visibility` in metres, `torch`, and, for demos and tests, `camera`, `fish`, `coral`, `time` and `plating` (draws the ground as ship plating).
+
+| Event                                | Sent                                                                                                                                                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `species` `{ name, scientificName }` | Once for each species or coral, when the diver first identifies it.                                                                                                                                                            |
+| `depth` `{ depth }`                  | When the depth changes by 0.1 m, at most twice a second.                                                                                                                                                                       |
+| `timeSlot` `{ timeSlot }`            | When the slot changes.                                                                                                                                                                                                         |
+| `notice` `{ code, message }`         | During `load`, once for each thing in the bundle that could not be used as listed. `"invalid-species"` is an entry that failed its check; `"species"` is anything else about the species list. Sent even with the display off. |
+| `ended` `{ reason }`                 | A loaded dive is over: `"closed"`, `"replaced"`, `"device-lost"` or `"failed"`.                                                                                                                                                |
+| `error` `{ error }`                  | Why a loaded dive failed, sent after its `ended`: `"device-lost"` or `"failed"` (a frame could not be drawn).                                                                                                                  |
+
+A `DiveError` has a `code`: `"no-webgpu"`, `"invalid-site"` (the message names the field), `"invalid-bundle"` (not `{ site, entries }`), `"device-lost"`, `"closed"` or `"failed"`. The diver also sees a message in the element. An invalid species entry does not fail the load: it is reported as a notice, and the diver sees it unless the display is off.
+
+A listener that throws is reported to the page and the others still run. One that closes the dive or removes a listener stops the event from reaching it.
+
+A page can hold several dives. The keys drive the one started, clicked or focused last. Until the diver has clicked or focused a dive, it acts only on keys pressed with nothing else focused, and the page keeps what they do, so Space still scrolls. A click or focus elsewhere gives the keys back. Keys typed into the page's own text fields are left alone.
 
 ## Publishing
 
@@ -118,25 +191,38 @@ Every merge to `main` is published to <https://josephaedan.github.io/scuba/> by 
 
 ## Differences from the prototype
 
+Soft corals (_Dendronephthya_ sp.) and sea fans (_Annella mollis_) are new. See below.
+
 A frame step can no longer be negative. In the prototype, the first frame after the reef is built could take a step of about -10 seconds, which threw the camera and the swimmer away. Nothing else in the simulation is changed.
+
+## Soft corals and sea fans
+
+They follow the same approach as the fish: a family is a class (`SoftCoral`, `SeaFan`), a species is a data entry (`growth/species.ts`, no functions or shader code, so it can move to JSON), and meshes and textures are generated at load. Shapes come from their own seeded random generator, so the reef's ordered stream, and with it every position, is unchanged.
+
+- Each species has several shapes (four soft corals, three fans) and several colour forms. Which one a coral gets depends only on where it is.
+- There are three detail levels by distance. Where they change over, the new level dithers in over the old one and then the old one dithers out, so nothing pops and the coral never turns see-through.
+- One surge wave crosses the whole reef, so neighbours lean together. How far each bends is set per species (`sway`).
+- Placement uses each species' shallowest depth and range of rock slope. Light does not decide where they grow; it changes the drawn size.
+- The torch casts no shadow onto them. It is held by the eye, so shadows would mostly be hidden, and marching them cost more than the rest of the coral drawing.
 
 ## Map of `src/`
 
-- `main.ts`: the entry point. It shows a message if the demo cannot start.
-- `app/`: the start-up (`run.ts`), the frame loop (`frame.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
+- `main.ts`: the demo page. It uses only the public interface.
+- `app/`: the public interface (`dive.ts`), the start-up (`run.ts`), the frame loop (`frame.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
 - `config/`: the site format (`schema.ts`) and the checks and defaults (`parse.ts`).
 - `terrain/`: the terrain query (`field.ts`, with its GPU form in `wgsl.ts`) and the surface mesh built from it (`mesh.ts`).
 - `fish/`: the `Fish` base class (`base.ts`), the families (`families.ts`) and their generic looks (`looks/`), and the types (`types.ts`). `zoo.ts` builds the roster from a bundle. `mesh.ts` builds each fish. `painter.ts` paints the skins.
 - `species/`: what a species entry holds (`schema.ts`), the patterns (`patterns.ts`, `fins.ts`) and the bundle (`bundle.ts`). The entries themselves are in `species/` at the top level.
-- `demo/`: the sites and species built into the demo page.
+- `demo/`: the sites and species built into the demo page. The module does not import it.
 - `wildlife/`: where fish are placed (`population.ts`), schools (`schools.ts`), fish behaviour (`behaviour.ts`) and the species label (`identify.ts`).
 - `diver/`: the diver's skeleton, mesh, pose and the two buddy divers.
 - `swim/`: the swimming physics.
-- `growth/`: the corals, sea fans and anemones placed on the reef.
+- `growth/`: the growth placed on the reef (`place.ts`). Soft corals and sea fans: their species data (`species.ts`), families (`softcoral.ts`, `seafan.ts`), texture painting (`painter.ts`) and drawing (`render.ts`). Anemones, hard coral, sun coral and turf are in `shapes.ts`.
+- `materials/`: the surface materials, what a site may choose, and the default choice.
 - `shaders/`: the WGSL shader text.
 - `render/`: WebGPU setup, pipelines, render targets and bind groups.
 - `input/`: keys, mouse, pointer lock and full screen.
-- `ui/`: the on-screen panel and the species log.
+- `ui/`: the dive's own part of the page with its messages (`stage.ts`, `dive.css`), the on-screen panel and the species log.
 - `maths/`: random numbers, noise, vectors and colour.
 
 Tests are in `tests/`. The equivalence and frame rate checks are in `scripts/`.
@@ -148,10 +234,12 @@ Add these to the end of the address. Several can be combined.
 - `site=id`: the site to dive. Default `richelieu-rock`.
 - `cam=x,y,z,yaw,pitch`: start the camera here. Default: the site's start point.
 - `fish=name`: show one of the site's species alone, slowly turning, in front of the camera. A name, an ID or a family works, and part of one too, for example `fish=clown` or `fish=shark`. `fish=all` shows every species.
+- `coral=name`: show one of the site's corals alone, slowly turning, in front of the camera: `coral=carnation`, `coral=dendronephthya`, `coral=sea fan` or `coral=annella`.
 - `hud=0`: hide the panel and the log.
 - `month=1` to `12`: the month for the sea temperature and sightings. Default `2` (February).
 - `t=seconds`: the start time of the simulation clock. Default `0`.
 - `torch=0`: start with the torch off.
+- `surfaces=plating`: draw the ground as ship plating, to look at that material.
 - `view=first`: start in first person. Default is third person.
 - `vis=metres`: how far the view reaches. Default `22`.
 

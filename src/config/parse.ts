@@ -129,9 +129,12 @@ const field = (path: PropertyKey[]): string =>
     )
     .join("") || "(the whole configuration)";
 
+/** A site configuration that cannot be dived. The message names the problem. */
+export class SiteError extends Error {}
+
 /** Stops the load with every problem found. */
 export const reject = (problems: string[]): never => {
-  throw new Error("Invalid site configuration. " + problems.join("; "));
+  throw new SiteError("Invalid site configuration. " + problems.join("; "));
 };
 
 /** Open water needed between the shallowest crest and the highest floor, so there is room to swim and to start. */
@@ -290,7 +293,7 @@ function checkStations(c: SiteConfig, boundary: number): string[] {
 export function parseSite(raw: unknown): Site {
   const version = z.object({ schemaVersion: z.number() }).safeParse(raw);
   if (version.success && version.data.schemaVersion !== VERSION)
-    throw new Error(
+    throw new SiteError(
       `Unsupported site configuration version ${version.data.schemaVersion}. This build reads version ${VERSION}.`,
     );
 
