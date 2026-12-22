@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ss-thistlegorm",
+  "name": "SS Thistlegorm",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 32,
+      "note": "at the propeller; seabed given as 30 to 33 m",
+      "source": "https://dive-the-world.com/diving-sites-egypt-thistlegorm.php",
+      "licence": "facts",
+      "retrieved": "2026-12-22"
+    }
+  ]
+}

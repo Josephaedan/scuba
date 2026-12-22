@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "blue-corner",
+  "name": "Blue Corner",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Palau",
+      "latitude": 7.1343222,
+      "longitude": 134.2213095,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Blue Corner\" (osm:node/4031041872)"
+    },
+    {
+      "latitude": 7.134322,
+      "longitude": 134.221309,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Blue Corner\" (openstreetmap)"
+    }
+  ],
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 30,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Blue Corner\" (osm:node/4031041872)"
+    }
+  ]
+}

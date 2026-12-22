@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "whalers-cove",
+  "name": "Whalers Cove (Point Lobos)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 9,
+      "note": "the cove itself, about 30 feet; dives go deeper outside it",
+      "source": "https://www.zentacle.com/Beach/1510/whalers-cove-point-lobos",
+      "licence": "facts",
+      "retrieved": "2026-12-22"
+    }
+  ]
+}
