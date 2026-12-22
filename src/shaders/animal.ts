@@ -29,7 +29,7 @@ export const ANIMAL =
  if(mode==2u){
   let jet=clamp((f.c2.w-.35)*1.4,0.,1.);
   if(w>0.){let arm=floor(w)-1.;let t=fract(w);let g=(arm+.5)*.7853982;let side=vec3f(-sin(g),0.,cos(g));
-   q+=side*sin(time*.55+arm*1.9+t*7.)*t*.05;q.y+=pow(max(sin(time*.31+arm*2.6+t*4.),0.),2.)*t*t*.1;
+   q+=side*sin(time*.55+arm*1.9+t*7.)*t*.09;q.y+=pow(max(sin(time*.31+arm*2.6+t*4.),0.),2.)*t*t*.16;
    let trail=vec3f(.04+t*.46,.13+(p.y-.06)*.4+.025*sin(time*1.7+arm+t*5.)*t,p.z*.22*(1.-t*.7));
    q=mix(q,trail,jet*smoothstep(.02,.22,t));}
   if(w<0.){let swell=1.+.05*sin(time*.9)+.06*jet*sin(time*3.);q=vec3f(q.x,(q.y-.2)*swell+.2,q.z*swell);}
