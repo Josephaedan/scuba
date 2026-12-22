@@ -286,6 +286,95 @@
       ],
       "additionalProperties": false
     },
+    "surfaces": {
+      "description": "What the rock and wrecks are covered with. Default: as at Richelieu Rock.",
+      "type": "object",
+      "properties": {
+        "rock": {
+          "description": "Growth over the bare rock, laid on in this order.",
+          "maxItems": 12,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "type": "string",
+                "enum": [
+                  "turf",
+                  "coralline",
+                  "sponge",
+                  "barnacles",
+                  "oysters"
+                ]
+              },
+              "amount": {
+                "description": "How much of the surface it takes. Default 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "colour": {
+                "description": "Linear red, green and blue. Tints the material. Default: its own colour.",
+                "minItems": 3,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "required": [
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "wreck": {
+          "description": "Growth over the plating and rust of wrecks, in this order.",
+          "maxItems": 12,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "type": "string",
+                "enum": [
+                  "turf",
+                  "coralline",
+                  "sponge",
+                  "barnacles",
+                  "oysters"
+                ]
+              },
+              "amount": {
+                "description": "How much of the surface it takes. Default 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "colour": {
+                "description": "Linear red, green and blue. Tints the material. Default: its own colour.",
+                "minItems": 3,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "required": [
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "conditions": {
       "type": "object",
       "properties": {

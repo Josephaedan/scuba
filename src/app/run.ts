@@ -24,6 +24,7 @@ import {
   softCoralPipeline,
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
+import { createSurfaces } from "../materials/surfaces";
 import type { Camera } from "../input/controls";
 import { createDisplay, type Settings } from "../ui/hud";
 import type { Stage } from "../ui/stage";
@@ -46,6 +47,8 @@ export interface BuildOptions {
   fish: string;
   /** One soft coral or sea fan to show alone. */
   coral: string;
+  /** Draws the ground as ship plating, to look at that material. */
+  plating: boolean;
   /** Where the simulation clock starts, in seconds. */
   time: number;
   /** Told when the diver picks a month (0 to 11) on the display. */
@@ -69,6 +72,8 @@ export interface Notice {
 export function buildScene(o: BuildOptions): {
   scene: Scene;
   notices: Notice[];
+  /** Settles once the ground's materials are painted. Until then it would be drawn black. */
+  painted: Promise<void>;
 } {
   const { site, stage, settings } = o;
   const { dev, ctx, fmt } = o.gpu;
@@ -81,6 +86,9 @@ export function buildScene(o: BuildOptions): {
     code: i < zoo.rejected ? "invalid-species" : "species",
     message,
   }));
+
+  // The ground's materials, compiling and painting while the reef is built.
+  const surfaces = createSurfaces(dev, site.surfaces, o.plating);
 
   // Terrain.
   const t0 = performance.now();
@@ -104,7 +112,7 @@ export function buildScene(o: BuildOptions): {
 
   // Pipelines.
   const lit = T.field.wgsl("sample");
-  const sp = scenePipelines(dev, fmt, lit);
+  const sp = scenePipelines(dev, fmt, lit, surfaces.shader);
   const pB = boidsPipeline(dev, T.field.wgsl("load"));
   const sdf = T.field.createTexture(dev),
     smpl = dev.createSampler({ magFilter: "linear", minFilter: "linear" });
@@ -143,7 +151,7 @@ export function buildScene(o: BuildOptions): {
         { binding: 9, resource: smpl },
       ],
     });
-  const bT = lg(sp.pT, B(gu)),
+  const bT = lg(sp.pT, B(gu), ...surfaces.bindings),
     bC = lg(sp.pC, B(gu)),
     bD = lg(pD, B(gu), B(dbn)),
     bX = buddies.map((b) => lg(pD, B(gu), B(b.b))),
@@ -285,6 +293,7 @@ export function buildScene(o: BuildOptions): {
   // Hooks for the tests and for debugging.
   window.__b = buddies;
   window.__site = site;
+  window.__surfaces = surfaces;
   window.__zoo = zoo.fish;
   window.__show = pop.show;
   window.__s = me;
@@ -309,5 +318,5 @@ export function buildScene(o: BuildOptions): {
     torch: settings.torch === 1,
   });
 
-  return { scene, notices };
+  return { scene, notices, painted: surfaces.painted };
 }

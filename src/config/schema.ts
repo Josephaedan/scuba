@@ -1,7 +1,8 @@
 // The site configuration format, version 1. This one definition is the runtime check, the TypeScript types
 // (see parse.ts) and the published JSON schema (npm run schema writes schema/site.v1.schema.json).
-// It imports only zod, so Node can run it directly.
+// It imports only zod and other definitions that do, so it can be run on its own.
 import { z } from "zod";
+import { Surfaces } from "../materials/schema";
 
 export const VERSION = 1;
 
@@ -169,6 +170,9 @@ export const SiteSchema = z.strictObject({
     longitude: z.number().min(-180).max(180).optional(),
   }).optional(),
   terrain: Terrain,
+  surfaces: Surfaces.optional().describe(
+    "What the rock and wrecks are covered with. Default: as at Richelieu Rock.",
+  ),
   conditions: Conditions.optional(),
   timeSlots: TimeSlots.optional(),
   landmarks: z.array(Landmark).optional(),

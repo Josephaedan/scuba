@@ -35,6 +35,8 @@ export interface DiveOptions {
   fish?: string;
   /** One soft coral or sea fan to show alone, by name or id. */
   coral?: string;
+  /** Draws the ground as ship plating, to look at that material. */
+  plating?: boolean;
   /** Where the simulation clock starts, in seconds. Default 0. */
   time?: number;
 }
@@ -385,10 +387,20 @@ export function createDive(
           camera: options.camera,
           fish: options.fish ?? "",
           coral: options.coral ?? "",
+          plating: options.plating ?? false,
           time: options.time ?? 0,
           onMonth: (m) => (month = m + 1),
         });
+        await built.painted;
+        if (superseded()) return null;
+        if (s.lost) throw new DiveError("device-lost", LOST);
         s.scene = built.scene;
+        // The host may have chosen another month while the materials were painted.
+        const { hud, settings } = built.scene;
+        if (settings.month !== month - 1) {
+          if (hud) hud.setMonth(month - 1);
+          else settings.month = month - 1;
+        }
         // A host that waits to start is told the reef is ready.
         setTimeout(() => {
           if (s.scene && s.scene.clock.last === 0)
