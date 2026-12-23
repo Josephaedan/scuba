@@ -1,0 +1,56 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "tiputa-pass",
+  "name": "Tiputa Pass (Rangiroa)",
+  "group": "corrections",
+  "location": [
+    {
+      "country": "French Polynesia",
+      "latitude": -14.973,
+      "longitude": -147.629,
+      "source": "https://en.wikipedia.org/wiki/Tiputa_Pass",
+      "licence": "facts",
+      "retrieved": "2026-12-23",
+      "note": "the pass"
+    }
+  ],
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 46,
+      "note": "dive about 12 to 46 m",
+      "source": "https://tahititourisme.pf/en-pf/touristic_sheet/passe-de-tiputa-rangiroa-en-en-pf-3337195/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 12,
+      "note": "dive about 12 to 46 m",
+      "source": "https://tahititourisme.pf/en-pf/touristic_sheet/passe-de-tiputa-rangiroa-en-en-pf-3337195/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [
+        27,
+        27,
+        27,
+        27,
+        27,
+        27,
+        27,
+        27,
+        27,
+        27,
+        27,
+        27
+      ],
+      "note": "27 m all year, the middle of 15 to 40 m, from https://www.bluewaterdivetravel.com/destination/rangiroa-diving; monthly figures are not given",
+      "guess": true
+    }
+  ]
+}

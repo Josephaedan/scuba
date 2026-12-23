@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "shaab-rumi",
+  "name": "Sha'ab Rumi (Precontinent II)",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 19.928783,
+      "longitude": 37.4132,
+      "source": "https://en.wikipedia.org/wiki/Continental_Shelf_Station_Two",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "Continental Shelf Station Two or Conshelf Two was an attempt at creating an environment in which people could live and work on the sea floor. It was the successor to Continental Shelf Station One (Conshelf One).",
+      "source": "https://en.wikipedia.org/wiki/Continental_Shelf_Station_Two",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "tubbataha-reefs",
+  "name": "Tubbataha Reefs",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 40,
+      "note": "dives about 5 to 40 m and more; walls go far deeper",
+      "source": "https://zubludiving.com/destination/philippines/palawan/tubbataha",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 5,
+      "note": "dives about 5 to 40 m",
+      "source": "https://zubludiving.com/destination/philippines/palawan/tubbataha",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "zenobia",
+  "name": "Zenobia",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Cyprus",
+      "latitude": 34.8972437,
+      "longitude": 33.6576205,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Zenobia Shipwreck\" (osm:node/5021578905)"
+    },
+    {
+      "latitude": 34.897244,
+      "longitude": 33.657621,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Zenobia Shipwreck\" (openstreetmap)"
+    }
+  ]
+}

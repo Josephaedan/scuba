@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "roca-partida",
+  "name": "Roca Partida (Revillagigedo)",
+  "group": "corrections",
+  "location": [
+    {
+      "country": "Mexico",
+      "latitude": 18.99722,
+      "longitude": -112.065,
+      "source": "https://en.wikipedia.org/wiki/Roca_Partida",
+      "licence": "facts",
+      "retrieved": "2026-12-23",
+      "note": "the rock"
+    }
+  ]
+}

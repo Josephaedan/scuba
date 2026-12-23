@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "crystal-bay",
+  "name": "Crystal Bay (Nusa Penida)",
+  "group": "odbl",
+  "location": [
+    {
+      "latitude": -8.715517,
+      "longitude": 115.457486,
+      "source": "https://www.openstreetmap.org/node/4742534377",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: a point named for the bay"
+    }
+  ]
+}

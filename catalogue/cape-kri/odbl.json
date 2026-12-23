@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "cape-kri",
+  "name": "Cape Kri (Raja Ampat)",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Indonesia",
+      "latitude": -0.5562761,
+      "longitude": 130.6915275,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Cape Kri\" (osm:way/565524431)"
+    },
+    {
+      "latitude": -0.556276,
+      "longitude": 130.691528,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Cape Kri\" (openstreetmap)"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "Good corals, a lot of turtles but not a big variety of fishes. But still this spot worth a try. The stream kindly bring you to the west, so you can look the coral around the south of the island.",
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Cape Kri\" (osm:way/565524431)"
+    }
+  ]
+}

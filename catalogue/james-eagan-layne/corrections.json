@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "james-eagan-layne",
+  "name": "James Eagan Layne",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 22,
+      "note": "lies in about 22 m; another guide says about 26 m, depending on the tide",
+      "source": "https://en.wikipedia.org/wiki/SS_James_Eagan_Layne",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

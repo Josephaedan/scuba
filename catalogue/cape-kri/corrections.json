@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "cape-kri",
+  "name": "Cape Kri (Raja Ampat)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 40,
+      "note": "about 5 to 40 m",
+      "source": "https://www.southeastasiadiving.com/blog/-deep-dive-series-cape-kri-raja-ampat-indonesia",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 5,
+      "note": "about 5 to 40 m",
+      "source": "https://www.southeastasiadiving.com/blog/-deep-dive-series-cape-kri-raja-ampat-indonesia",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

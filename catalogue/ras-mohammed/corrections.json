@@ -1,0 +1,37 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ras-mohammed",
+  "name": "Ras Mohammed (Shark and Yolanda Reefs)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 40,
+      "note": "usual dive range 5 to 40 m; the wall goes far deeper",
+      "source": "https://scubadiverlife.com/dive-site-yolanda-reef-shark-reef-2/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "note": "30 m all year, from https://scubadiverlife.com/dive-site-yolanda-reef-shark-reef-2/; monthly figures are not given",
+      "guess": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "uss-spiegel-grove",
+  "name": "USS Spiegel Grove",
+  "group": "odbl",
+  "location": [
+    {
+      "latitude": 25.06667,
+      "longitude": -80.31084,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Spiegel Grove\" (openstreetmap)"
+    }
+  ]
+}

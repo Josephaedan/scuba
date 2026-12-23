@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "uk-ireland",
+  "name": "UK and Ireland",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "Cold-water diving around Britain: the Channel, the Farne Islands and Scapa Flow in Orkney.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
+      "guess": true,
+      "note": "a rough figure for the region, the middle of 5 to 15 m; monthly figures are not given"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "Scapa Flow: off season, though diveable",
+        "Scapa Flow: off season, though diveable",
+        "Scapa Flow: off season, though diveable",
+        "Scapa Flow: diving season",
+        "Scapa Flow: diving season",
+        "Scapa Flow: diving season",
+        "Scapa Flow: diving season",
+        "Scapa Flow: diving season",
+        "Scapa Flow: diving season",
+        "Scapa Flow: diving season",
+        "Scapa Flow: off season, though diveable",
+        "Scapa Flow: off season, though diveable"
+      ],
+      "note": "At Scapa Flow the diving season is April to October, though diving goes on all year; visibility is best from December to March.",
+      "source": "https://www.scubatravel.co.uk/europe/uk-diving.html",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

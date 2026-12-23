@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ss-yongala",
+  "name": "SS Yongala",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": -19.30444444,
+      "longitude": 147.62527778,
+      "source": "https://en.wikipedia.org/wiki/SS_Yongala",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "SS Yongala was a passenger steamship that was built in England in 1903 for the Adelaide Steamship Company. She sank in a cyclone off the coast of Queensland on 23 March 1911, with the loss of all 122 passengers and crew aboard.",
+      "source": "https://en.wikipedia.org/wiki/SS_Yongala",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

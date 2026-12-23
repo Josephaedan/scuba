@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "uss-oriskany",
+  "name": "USS Oriskany",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 65,
+      "note": "seabed about 65 m; flight deck about 45 m",
+      "source": "https://www.visitflorida.com/travel-ideas/articles/outdoors-nature-diving-oriskany/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 25,
+      "note": "shallowest structure about 24 to 26 m",
+      "source": "https://www.visitflorida.com/travel-ideas/articles/outdoors-nature-diving-oriskany/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

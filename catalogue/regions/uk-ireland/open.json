@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "uk-ireland",
+  "name": "UK and Ireland",
+  "group": "open",
+  "sites": [
+    "scapa-flow",
+    "james-eagan-layne",
+    "farne-islands"
+  ],
+  "countries": [
+    "United Kingdom"
+  ],
+  "temperature": [
+    {
+      "celsius": [8.6, 7.8, 7.9, 8.5, 10.3, 12.8, 14.4, 14.9, 14.7, 13.2, 11.9, 10.1],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv",
+      "licence": "public-domain",
+      "retrieved": "2026-12-23",
+      "note": "sea surface temperature, °C: mean of 3 listed site(s), scapa-flow, james-eagan-layne, farne-islands; their yearly means run from 10.1 to 13.3"
+    }
+  ],
+  "waves": [
+    {
+      "heightM": [1.8, 1.7, 1.4, 1.3, 1.1, 0.9, 0.9, 0.9, 1.2, 1.6, 1.7, 1.7],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "significant wave height, m: mean of 3 listed site(s), scapa-flow, james-eagan-layne, farne-islands; their yearly means run from 1.3 to 1.4"
+    }
+  ],
+  "wind": [
+    {
+      "metresPerSecond": [9.8, 9, 7.9, 6.7, 6.3, 5.5, 5.7, 6.2, 7.1, 8.1, 9.3, 9.7],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ccmp-monthly-v2-0.csv",
+      "licence": "CCMP-public-use",
+      "retrieved": "2026-12-23",
+      "note": "mean wind speed, m/s: mean of 3 listed site(s), scapa-flow, james-eagan-layne, farne-islands; their yearly means run from 6.9 to 8.9"
+    }
+  ],
+  "storms": [
+    {
+      "daysPerYear": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "source": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.since1980.list.v04r01.points.zip",
+      "licence": "IBTrACS-no-formal-licence",
+      "retrieved": "2026-12-22",
+      "note": "tropical storm days within 200 km: mean of 3 listed site(s), scapa-flow, james-eagan-layne, farne-islands; their yearly means run from 0 to 0"
+    }
+  ]
+}

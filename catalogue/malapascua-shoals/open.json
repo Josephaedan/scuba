@@ -1,0 +1,52 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "malapascua-shoals",
+  "name": "Kimud and Monad Shoals (Malapascua)",
+  "group": "open",
+  "temperature": [
+    {
+      "celsius": [27.9, 27.8, 28.1, 28.9, 29.8, 30.3, 29.9, 30.1, 30, 29.9, 29.4, 28.7],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv?CRW_SST%5B(2021-01-01T12:00:00Z):10:(2025-12-31T12:00:00Z)%5D%5B(11.413):2:(11.213)%5D%5B(124.095):2:(124.295)%5D",
+      "licence": "public-domain",
+      "retrieved": "2026-12-23",
+      "note": "NOAA Coral Reef Watch satellite sea surface temperature 2021-2025, cell 3 km away; water at depth may be colder"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [25.9, 28.6, 32.2, 34.9, 34, 29.4, 28.9, 28.8, 30.1, 31.3, 27.3, 23.4],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/esa-cci-kd-monthly-v6-0.csv?kd_490%5B(2016-01-01T00:00:00Z):1:(2025-12-31T00:00:00Z)%5D%5B(11.413):1:(11.213)%5D%5B(124.095):1:(124.295)%5D",
+      "licence": "ESA-CCI-free-and-open",
+      "retrieved": "2026-12-23",
+      "note": "estimate from satellite water clarity (1.7 / Kd490), 2016-2025, cell 1 km away; unreliable near shore"
+    }
+  ],
+  "waves": [
+    {
+      "heightM": [0.5, 0.5, 0.3, 0.3, 0.2, 0.1, 0.4, 0.3, 0.3, 0.3, 0.2, 0.4],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv?Thgt%5B(2021-01-01T00:00:00Z):73:(2025-12-31T00:00:00Z)%5D%5B(0.0):1:(0.0)%5D%5B(10.813):1:(11.813)%5D%5B(123.695):1:(124.695)%5D",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "WaveWatch III mean significant wave height 2021-2025, regional, cell 30 km away"
+    }
+  ],
+  "wind": [
+    {
+      "metresPerSecond": [7.4, 6.7, 6.1, 4.9, 3.7, 3.6, 4.6, 4.8, 4.5, 4.8, 5.9, 6.6],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ccmp-monthly-v2-0.csv?wspd%5B(2009-01-01T00:00:00Z):1:(2018-12-31T00:00:00Z)%5D%5B(11.063):1:(11.563)%5D%5B(123.945):1:(124.445)%5D",
+      "licence": "CCMP-public-use",
+      "retrieved": "2026-12-23",
+      "note": "CCMP mean wind speed 2009-2018, regional, cell 10 km away"
+    }
+  ],
+  "storms": [
+    {
+      "daysPerYear": [0.03, 0, 0.07, 0.1, 0.1, 0.17, 0.07, 0, 0.2, 0.07, 0.43, 0.43],
+      "source": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.since1980.list.v04r01.points.zip",
+      "licence": "IBTrACS-no-formal-licence",
+      "retrieved": "2026-12-22",
+      "note": "days a year with a tropical storm of 34 kt or more within 200 km, 1996-2025"
+    }
+  ]
+}

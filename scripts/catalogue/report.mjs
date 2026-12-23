@@ -91,7 +91,80 @@ const WANTED = [
   ],
 ];
 
-export function report(built) {
+/** The region files read together: corrections first, so that a hand-made row is the one shown. */
+const REGION_ORDER = ["corrections", "cc-by", "open", "cc-by-nc"];
+const REGION_WANTED = [
+  ["where it is", "area", (a) => a.summary],
+  ["temperature by month", "temperature", (t) => `${months(t.celsius)} °C`],
+  ["visibility by month", "visibility", (v) => `${months(v.metres)} m`],
+  ["waves by month", "waves", (w) => `${months(w.heightM)} m`],
+  [
+    "tropical storms by month",
+    "storms",
+    (s) => `${s.daysPerYear.reduce((a, b) => a + b).toFixed(1)} days a year`,
+  ],
+  ["season notes", "season", () => "yes"],
+];
+
+/** How a value was come by. */
+const origin = (f) =>
+  f.guess
+    ? "guess"
+    : f.licence === "facts"
+      ? "by hand"
+      : new URL(f.source).host;
+
+function regionReport(regions) {
+  const out = [];
+  for (const { files } of regions) {
+    const ordered = REGION_ORDER.flatMap((g) =>
+      files.filter((f) => f.group === g),
+    );
+    const first = (section) => ordered.find((f) => f[section])?.[section][0];
+    const head = files.find((f) => f.sites);
+    out.push(
+      `## Region: ${files[0].name}`,
+      "",
+      `Listed sites: ${head.sites.join(", ")}.`,
+      "",
+      "| Value | Preferred | From |",
+      "|---|---|---|",
+    );
+    const lacking = [];
+    const wide = [];
+    for (const [name, section, show] of REGION_WANTED) {
+      const found = first(section);
+      if (!found) {
+        lacking.push(name);
+        continue;
+      }
+      let value = show(found);
+      // Rows of single sites mean there is no figure for the region: show how far apart they are.
+      if (found.of) {
+        const rows = ordered.find((f) => f[section])[section];
+        const key = section === "waves" ? "heightM" : "celsius";
+        const years = rows.map((r) => mean(r[key]));
+        value = `by site, yearly means ${Math.min(...years).toFixed(1)} to ${Math.max(...years).toFixed(1)} ${section === "waves" ? "m" : "°C"}`;
+        wide.push(`${name}: ${value}`);
+      }
+      out.push(`| ${name} | ${value} | ${origin(found)} |`);
+    }
+    const species = new Set(
+      ordered.flatMap((f) => (f.species ?? []).map((s) => s.id)),
+    );
+    if (species.size)
+      out.push(`| typical species | ${species.size} | listed sites |`);
+    else lacking.push("typical species");
+    out.push("", `**Missing:** ${lacking.join(", ") || "nothing"}.`, "");
+    out.push(
+      `**Sites differ widely:** ${wide.length ? wide.join("; ") : "no"}.`,
+      "",
+    );
+  }
+  return out;
+}
+
+export function report(built, regions = []) {
   const out = [
     "# Catalogue import report",
     "",
@@ -147,5 +220,6 @@ export function report(built) {
     for (const m of missing) out.push(`- ${m.source}: ${m.reason}`);
     out.push("");
   }
+  out.push(...regionReport(regions));
   return out.join("\n");
 }

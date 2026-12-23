@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "chumphon-pinnacle",
+  "name": "Chumphon Pinnacle (Koh Tao)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 36,
+      "note": "about 14 to 36 m",
+      "source": "https://www.bigbluediving.com/blog/diving-chumphon-pinnacle/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 14,
+      "note": "about 14 to 36 m",
+      "source": "https://www.bigbluediving.com/blog/diving-chumphon-pinnacle/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

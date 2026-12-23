@@ -1,6 +1,7 @@
-// The catalogue format: facts about dive sites, with where each one comes from. One folder per site and one file
-// per licence group. This one definition is the runtime check, the types and the published JSON schema
-// (npm run schema writes schema/catalogue.v1.schema.json). Field shapes are taken from the site format, so a
+// The catalogue format: facts about dive sites and diving regions, with where each one comes from. One folder per
+// site, and per region under regions/, and one file per licence group. This one definition is the runtime check, the types and the published JSON schema
+// (npm run schema writes schema/catalogue.v1.schema.json
+// and schema/catalogue-region.v1.schema.json). Field shapes are taken from the site format, so a
 // fact copies into a site file once `licence`, `retrieved` and the other catalogue-only fields are removed.
 import { z } from "zod";
 import { SiteSchema } from "../src/config/schema";
@@ -167,10 +168,22 @@ export const SECTIONS = [
 ] as const;
 export type Section = (typeof SECTIONS)[number];
 
-export const FileSchema = FileShape.superRefine((file, ctx) => {
+/** Every fact says where it is from or that it is a guess, and sits in the file of its licence. */
+function checkProvenance(
+  file: { group: Group } & Record<string, unknown>,
+  sections: readonly string[],
+  ctx: z.RefinementCtx,
+) {
   const allowed: readonly string[] = GROUPS[file.group];
-  for (const section of SECTIONS)
-    (file[section] ?? []).forEach((f, i) => {
+  for (const section of sections)
+    (
+      (file[section] ?? []) as {
+        source?: string;
+        guess?: boolean;
+        licence?: string;
+        retrieved?: string;
+      }[]
+    ).forEach((f, i) => {
       const fail = (message: string) =>
         ctx.addIssue({ code: "custom", path: [section, i], message });
       if (!!f.source === !!f.guess) fail("needs a source or a guess mark");
@@ -179,6 +192,10 @@ export const FileSchema = FileShape.superRefine((file, ctx) => {
       if (f.licence && !allowed.includes(f.licence))
         fail(`${f.licence} does not belong in the ${file.group} file`);
     });
+}
+
+export const FileSchema = FileShape.superRefine((file, ctx) => {
+  checkProvenance(file, SECTIONS, ctx);
   if (file.exclude && file.group !== "corrections")
     ctx.addIssue({
       code: "custom",
@@ -186,6 +203,53 @@ export const FileSchema = FileShape.superRefine((file, ctx) => {
       message: "only corrections can exclude",
     });
 });
+
+// --- Regions ---------------------------------------------------------------------------------------------------
+
+/** Where a region is, in the catalogue's own words. */
+const Area = block({ summary: z.string().min(1) });
+/** A species typical of a region: at how many of its listed sites it was seen. Sightings and surveys are the
+ * sums over those sites, so they say where divers looked as much as what lives there. */
+const RegionSpecies = z.strictObject({
+  ...Species.shape,
+  atSites: z.number().int().min(1),
+});
+
+const RegionShape = z.strictObject({
+  $schema: z.string().optional(),
+  schemaVersion: z.literal(VERSION),
+  id: site.id,
+  name: site.name,
+  group: FileShape.shape.group,
+  /** The listed sites of the region, each a catalogue folder. */
+  sites: z.array(site.id).optional(),
+  countries: z.array(z.string()).optional(),
+  area: z.array(Area).optional(),
+  temperature: z.array(z.strictObject({ ...Temperature.shape, of })).optional(),
+  visibility: z.array(Visibility).optional(),
+  season: z.array(Season).optional(),
+  waves: z.array(z.strictObject({ ...Waves.shape, of })).optional(),
+  wind: z.array(Wind).optional(),
+  storms: z.array(Storms).optional(),
+  species: z.array(RegionSpecies).optional(),
+});
+
+export const REGION_SECTIONS = [
+  "area",
+  "temperature",
+  "visibility",
+  "season",
+  "waves",
+  "wind",
+  "storms",
+  "species",
+] as const;
+
+export const RegionFileSchema = RegionShape.superRefine((file, ctx) =>
+  checkProvenance(file, REGION_SECTIONS, ctx),
+);
+export type RegionFile = z.infer<typeof RegionShape>;
+
 export type CatalogueFile = z.infer<typeof FileShape>;
 type Fact<S extends Section> = NonNullable<CatalogueFile[S]>[number];
 export type Resolved = { [S in Section]: Fact<S>[] } & {
@@ -398,3 +462,4 @@ export function toSiteParts(r: Resolved) {
 
 /** The published form of the schema. The rules that compare fields (above) are not part of it. */
 export const publishedSchema = () => z.toJSONSchema(FileShape);
+export const publishedRegionSchema = () => z.toJSONSchema(RegionShape);

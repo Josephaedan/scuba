@@ -1,0 +1,138 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "shaab-rumi",
+  "name": "Sha'ab Rumi (Precontinent II)",
+  "group": "cc-by-nc",
+  "records": [
+    {
+      "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3],
+      "source": "https://api.inaturalist.org/v1/observations/histogram?lat=19.939&lng=37.4042&radius=1&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178,196614,47533,48921,47113,47186,49796,47459,47549,48824,130868,372234,152871,372843,46306,48220&interval=month_of_year&date_field=observed",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-23",
+      "note": "observations by month, within 1 km, CC0, CC BY and CC BY-NC observations only"
+    }
+  ],
+  "species": [
+    {
+      "id": "bolbometopon-muricatum",
+      "name": "Bumphead Parrotfish",
+      "scientificName": "Bolbometopon muricatum",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=19.939&lng=37.4042&radius=25&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178,196614,47533,48921,47113,47186,49796,47459,47549,48824,130868,372234,152871,372843,46306,48220&taxon_geoprivacy=obscured&hrank=species&lrank=subspecies&per_page=500",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-23",
+      "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
+      "group": "fish",
+      "nearbyOnly": true
+    },
+    {
+      "id": "lethrinus-mahsena",
+      "name": "Mahsena Emperor",
+      "scientificName": "Lethrinus mahsena",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=19.939&lng=37.4042&radius=25&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178,196614,47533,48921,47113,47186,49796,47459,47549,48824,130868,372234,152871,372843,46306,48220&taxon_geoprivacy=obscured&hrank=species&lrank=subspecies&per_page=500",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-23",
+      "note": "seen somewhere within about 25 km, not necessarily at this site: iNaturalist hides where this threatened species was seen",
+      "group": "fish",
+      "nearbyOnly": true
+    },
+    {
+      "id": "yellow-boxfish",
+      "records": 1,
+      "name": "Yellow Boxfish",
+      "scientificName": "Ostracion cubicum",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=19.939&lng=37.4042&radius=1&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178,196614,47533,48921,47113,47186,49796,47459,47549,48824,130868,372234,152871,372843,46306,48220&hrank=species&lrank=subspecies&per_page=500",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-23",
+      "note": "sightings, not abundance, within 1 km, CC0, CC BY and CC BY-NC observations only",
+      "group": "fish",
+      "monthly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+    },
+    {
+      "id": "taeniura-lymma",
+      "records": 1,
+      "name": "Bluespotted Fantail Ray",
+      "scientificName": "Taeniura lymma",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=19.939&lng=37.4042&radius=1&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178,196614,47533,48921,47113,47186,49796,47459,47549,48824,130868,372234,152871,372843,46306,48220&hrank=species&lrank=subspecies&per_page=500",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-23",
+      "note": "sightings, not abundance, within 1 km, CC0, CC BY and CC BY-NC observations only",
+      "group": "shark-ray",
+      "monthly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+    },
+    {
+      "id": "balistoides-viridescens",
+      "records": 1,
+      "name": "Titan Triggerfish",
+      "scientificName": "Balistoides viridescens",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=19.939&lng=37.4042&radius=1&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47178,196614,47533,48921,47113,47186,49796,47459,47549,48824,130868,372234,152871,372843,46306,48220&hrank=species&lrank=subspecies&per_page=500",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-23",
+      "note": "sightings, not abundance, within 1 km, CC0, CC BY and CC BY-NC observations only",
+      "group": "fish",
+      "monthly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+    }
+  ],
+  "traits": [
+    {
+      "id": "bolbometopon-muricatum",
+      "scientificName": "Bolbometopon muricatum",
+      "lengthCm": 130,
+      "depthShallowM": 1,
+      "depthDeepM": 40,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "lethrinus-mahsena",
+      "scientificName": "Lethrinus mahsena",
+      "lengthCm": 65,
+      "depthShallowM": 2,
+      "depthDeepM": 100,
+      "bodyShape": "fusiform / normal",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "yellow-boxfish",
+      "scientificName": "Ostracion cubicum",
+      "lengthCm": 45,
+      "depthShallowM": 1,
+      "depthDeepM": 280,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "taeniura-lymma",
+      "scientificName": "Taeniura lymma",
+      "lengthCm": 35,
+      "depthShallowM": 1,
+      "depthDeepM": 20,
+      "bodyShape": "other",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    },
+    {
+      "id": "balistoides-viridescens",
+      "scientificName": "Balistoides viridescens",
+      "lengthCm": 75,
+      "depthShallowM": 1,
+      "depthDeepM": 50,
+      "bodyShape": "short and / or deep",
+      "position": "reef-associated",
+      "source": "https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/fb/v23.05/parquet/species.parquet",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22"
+    }
+  ]
+}
