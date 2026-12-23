@@ -415,6 +415,10 @@ test("ten loads and closes leave memory steady", async ({ page }) => {
         ["family", family],
       ] as const
     )[i % 3];
+    if (id === "rock")
+      await page.evaluate(() =>
+        localStorage.removeItem("scuba:macro-dive:richelieu-rock"),
+      );
     await embed(page, bundle);
     await page.keyboard.press("KeyM");
     await busy(page, 300);
@@ -464,6 +468,8 @@ test("a second load gives the same reef as the first", async ({ page }) => {
   /** Loads without starting, and returns what was built. */
   const build = (bundle = rock) =>
     page.evaluate(async (config) => {
+      // Macro rock species rotate between dives via localStorage; pin dive 0 to test determinism.
+      localStorage.removeItem("scuba:macro-dive:richelieu-rock");
       window.__probe.hash = 0x811c9dc5;
       window.__probe.bytes = 0;
       await window.__dives[0].load(config);

@@ -20,6 +20,8 @@ import { openness, SPECIES, speciesOf } from "../growth/zoo";
 import { createCorals } from "../growth/render";
 import { populate } from "../wildlife/population";
 import { createMacro, pickMacro } from "../macro/macro";
+import { selectRockSpecies, MACRO_DIVER } from "../macro/place";
+import { buildMacroRock } from "../macro/rock";
 import { meshSurface } from "../macro/surface";
 import { createIdentifier } from "../wildlife/identify";
 import { setupSchools } from "../wildlife/schools";
@@ -32,6 +34,7 @@ import {
   cullPipeline,
   diverPipeline,
   macroPipelines,
+  macroRockPipeline,
   scenePipelines,
   reefPipeline,
   seatPipeline,
@@ -143,6 +146,12 @@ export function buildScene(o: BuildOptions): {
     reefPipeline(dev, lit),
     T.field.layered ? undefined : seatPipeline(dev, lit, surfaces.shader),
     zoo.macro.length ? macroPipelines(dev, lit) : undefined,
+    macroRockPipeline(
+      dev,
+      lit,
+      T.field.layered ? surfaces.layered : surfaces.shader,
+      T.field.layered,
+    ),
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
 
@@ -170,6 +179,27 @@ export function buildScene(o: BuildOptions): {
   );
 
   // Small animals, from streams of their own.
+  // Pick a rotating subset of the site's own macro species for the macro rock (never invent species).
+  const diveNum = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get("dive");
+      if (q !== null && /^\d+$/.test(q)) return +q;
+      const key = `scuba:macro-dive:${site.id}`;
+      const n = +(localStorage.getItem(key) ?? "0") || 0;
+      localStorage.setItem(key, String(n + 1));
+      return n;
+    } catch {
+      return 0;
+    }
+  })();
+  const rockSpecies = selectRockSpecies(zoo.macro, diveNum);
+  const needAnemone = rockSpecies.some((s) => s.entry.habitat === "anemone");
+  const rock = buildMacroRock(site, T.field, needAnemone);
+  T.field.addMacroRock(rock);
+  const rockV = buf(dev, rock.V, VB),
+    rockI = buf(dev, rock.I, GPUBufferUsage.INDEX),
+    rockH = rock.hull && buf(dev, rock.hull, VB);
+
   const macro = createMacro({
     dev,
     species: zoo.macro,
@@ -179,10 +209,24 @@ export function buildScene(o: BuildOptions): {
       floorY: T.field.floorHeight,
       distance: T.field.distance,
     },
+    rock: rockSpecies.length
+      ? {
+          ground: {
+            surface: rock.surface,
+            growth: rock.growth,
+            floorY: T.field.floorHeight,
+            distance: T.field.distance,
+            clearance: MACRO_DIVER,
+          },
+          species: new Set(rockSpecies.map((s) => s.key)),
+        }
+      : undefined,
     shown,
     all: pop.sq === "all",
     firstId: zoo.fish.length,
   });
+  // Add the macro rock's small growth after createMacro so it never alters reef anemone hosts.
+  added.push(...rock.growth);
   if (shown) settings.third = false;
 
   const sdf = T.field.createTexture(dev),
@@ -337,6 +381,13 @@ export function buildScene(o: BuildOptions): {
     swim: me,
     pop,
     macro,
+    macroRock: {
+      rock,
+      v: rockV,
+      i: rockI,
+      h: rockH,
+      species: rockSpecies.map((s) => s.key),
+    },
     growth: { inst, added, vtx, corals },
     T,
     reef,
@@ -372,6 +423,10 @@ export function buildScene(o: BuildOptions): {
     window.__zoo = zoo.fish;
     window.__show = pop.show;
     window.__macro = macro;
+    window.__macroRock = scene.macroRock && {
+      rock: scene.macroRock.rock,
+      species: scene.macroRock.species,
+    };
     window.__s = me;
     window.__ob = ob;
     window.__K = K;
@@ -414,7 +469,7 @@ export function buildScene(o: BuildOptions): {
   };
 
   /** The bind groups, once there are pipelines to make them for. */
-  const bind = ([sp, pB, pK, pD, pA, pSoft, pReef, , pM]: Awaited<
+  const bind = ([sp, pB, pK, pD, pA, pSoft, pReef, , pM, pMR]: Awaited<
     typeof compiling
   >): void => {
     // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
@@ -465,6 +520,10 @@ export function buildScene(o: BuildOptions): {
     };
     post = (hdr, dep) => lg(sp.pP, B(gu), hdr, dep);
     if (pM) macro.use(pM, lg(pM.body, B(gu)), gu);
+    if (scene.macroRock) {
+      scene.macroRock.pipe = pMR;
+      scene.macroRock.bind = lg(pMR, B(gu), ...surfaces.bindings);
+    }
     corals.use(pSoft, pReef);
     for (const g of pop.groups) {
       g.gh = fb(g.b, g.hi, g.F);

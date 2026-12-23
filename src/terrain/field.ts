@@ -164,8 +164,8 @@ export function createField(site: Site) {
       z,
     );
   }
-  /** Metres from rock or floor at p, negative inside. Correct anywhere. */
-  function distance(p: Vec) {
+  /** The distance without the macro rock, for letting the diver come closer to it than to other rock. */
+  const baseDistance = (p: Vec) => {
     const x = (p[0] - O[0]) / CELL,
       y = (p[1] - O[1]) / CELL,
       z = (p[2] - O[2]) / CELL;
@@ -179,6 +179,50 @@ export function createField(site: Site) {
     // Just outside, carry over the block's interpolation error at the nearest point of its edge.
     const edge = exact(O[0] + cx * CELL, O[1] + cy * CELL, O[2] + cz * CELL);
     return d + (sample(cx, cy, cz) - edge) * w;
+  };
+  let macroRock:
+    { centre: Vec; radius: number; distance: (p: Vec) => number } | undefined;
+  /** Metres from rock or floor at p, negative inside. Correct anywhere. */
+  function distance(p: Vec) {
+    const d = baseDistance(p);
+    if (
+      macroRock &&
+      Math.hypot(
+        p[0] - macroRock.centre[0],
+        p[1] - macroRock.centre[1],
+        p[2] - macroRock.centre[2],
+      ) <
+        macroRock.radius + 1
+    )
+      return Math.min(d, macroRock.distance(p));
+    return d;
+  }
+  /** Registers the site's macro rock into the terrain query and the sampled block. */
+  function addMacroRock(rock: {
+    centre: Vec;
+    radius: number;
+    distance: (p: Vec) => number;
+  }): void {
+    macroRock = rock;
+    const reach = rock.radius + 1;
+    const [from, to] = [-1, 1].map((side) =>
+      O.map((o, i) =>
+        clamp(
+          Math.round((rock.centre[i] + side * reach - o) / CELL),
+          0,
+          N[i] - 1,
+        ),
+      ),
+    );
+    for (let k = from[2]; k <= to[2]; k++)
+      for (let j = from[1]; j <= to[1]; j++)
+        for (let a = from[0]; a <= to[0]; a++) {
+          const i = a + j * NX + k * NXY;
+          D[i] = Math.min(
+            D[i],
+            rock.distance([O[0] + a * CELL, O[1] + j * CELL, O[2] + k * CELL]),
+          );
+        }
   }
   const slopeAt = (at: (p: Vec) => number, p: Vec, e: number) =>
     norm([
@@ -331,6 +375,7 @@ export function createField(site: Site) {
   return {
     sand,
     distance,
+    baseDistance,
     gradient,
     floorHeight,
     floorPlain,
@@ -340,6 +385,7 @@ export function createField(site: Site) {
     layered,
     ships,
     addStandIns,
+    addMacroRock,
     bakeLight,
     shade,
     /** The sampled block, for the mesh builder: values in x, then y, then z order. Read only. */

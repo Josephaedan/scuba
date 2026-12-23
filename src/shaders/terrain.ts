@@ -15,7 +15,7 @@ const REEF = /*wgsl*/ `
  let near=1.-smoothstep(3.5,9.,d);
  // a slow bend of the coordinates, so that no tile lies on a straight grid
  var p=i.p+(vec3f(vn(i.p*.8),vn(i.p*.8+31.7),vn(i.p*.8+73.1))-.5)*.45;
- let flatness=smoothstep(.72,.92,N.y)*smoothstep(-21.,-26.,i.p.y+3.*vn(i.p*.4));
+ let flatness=select(0.,smoothstep(.72,.92,N.y)*smoothstep(-21.,-26.,i.p.y+3.*vn(i.p*.4)),i.b.w>=0.);
  var s=Surf(vec3f(0.),0.,vec3f(0.),1.,1.);
  if(flatness<.999){
   // near by, look into the relief: shift the sample along the view by the height of the rock
@@ -70,7 +70,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  var face=normalize(cross(dpdy(i.p),dpdx(i.p)));if(dot(face,g.cam.xyz-i.p)<0.){face=-face;}
  let N=normalize(mix(normalize(i.n),face,.6*smoothstep(0.,.05,distance(i.p,i.b.xyz))));
  // the cracks, drawn again for each pixel so that their lines stay sharp
- let line=crackAt(i.b.xyz)*i.b.w;
+ let line=crackAt(i.b.xyz)*max(i.b.w,0.);
 ${plating ? PLATING : REEF}
  // Close to, the crevices are dark. Far off, where the mipmaps have averaged them away, they would only dull the
  // whole reef, so they fade out and broad pale and dark patches take their place.

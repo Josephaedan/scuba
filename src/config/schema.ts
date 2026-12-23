@@ -561,7 +561,11 @@ export const SiteSchema = z.strictObject({
     yaw: z.number().describe("Heading in radians. 0 is north, positive east."),
     pitch: z.number().min(-1).max(1),
   }).optional(),
-  macroRock: fact({ x: metres, z: metres }).optional(),
+  macroRock: fact({ x: metres, z: metres })
+    .optional()
+    .describe(
+      "Horizontal position of the site's macro rock (or wreck debris on a wreck site). If omitted, placed deterministically within about 5 m of the start.",
+    ),
   boundary: fact({
     radius: z
       .number()

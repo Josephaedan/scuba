@@ -3010,6 +3010,11 @@
     "pitch": -0.18,
     "guess": true
   },
+  "macroRock": {
+    "x": 29,
+    "z": 10.5,
+    "guess": true
+  },
   "surfaces": {
     "rock": [
       {
