@@ -68,6 +68,8 @@ export interface BuildOptions {
   plating: boolean;
   /** Where the simulation clock starts, in seconds. */
   time: number;
+  /** Which dive number rotates the macro rock's species selection. */
+  dive: number;
   /** Told when the diver picks a month (0 to 11) on the display. */
   onMonth: (month: number) => void;
 }
@@ -180,19 +182,7 @@ export function buildScene(o: BuildOptions): {
 
   // Small animals, from streams of their own.
   // Pick a rotating subset of the site's own macro species for the macro rock (never invent species).
-  const diveNum = (() => {
-    try {
-      const q = new URLSearchParams(location.search).get("dive");
-      if (q !== null && /^\d+$/.test(q)) return +q;
-      const key = `scuba:macro-dive:${site.id}`;
-      const n = +(localStorage.getItem(key) ?? "0") || 0;
-      localStorage.setItem(key, String(n + 1));
-      return n;
-    } catch {
-      return 0;
-    }
-  })();
-  const rockSpecies = selectRockSpecies(zoo.macro, diveNum);
+  const rockSpecies = selectRockSpecies(zoo.macro, o.dive);
   const needAnemone = rockSpecies.some((s) => s.entry.habitat === "anemone");
   const rock = buildMacroRock(site, T.field, needAnemone);
   T.field.addMacroRock(rock);

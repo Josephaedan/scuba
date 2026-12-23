@@ -1928,7 +1928,7 @@
       "additionalProperties": false
     },
     "macroRock": {
-      "description": "Horizontal position of the site's macro rock (or wreck debris on a wreck site). If omitted, placed deterministically within about 5 m of the start.",
+      "description": "Horizontal position of the site's macro rock (or wreck debris on a wreck site). If omitted, placed deterministically within about 5 m of the start. Sites with no macro species still show the rock, without a marker.",
       "type": "object",
       "properties": {
         "x": {

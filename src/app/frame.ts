@@ -385,6 +385,7 @@ export function createFrame(sc: Scene): (now: number) => void {
 
     if (sc.hud && sc.macroRock) {
       const hide =
+        sc.macroRock.species.length === 0 ||
         sc.pop.sq !== "" ||
         !!sc.growth.corals.specimen ||
         sc.macro.animals.some((a) => a.show);

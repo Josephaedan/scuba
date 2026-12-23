@@ -13,22 +13,25 @@ const per = (metres: number) => (1 / metres).toFixed(5);
 const REEF = /*wgsl*/ `
  let dx=dpdx(i.p);let dy=dpdy(i.p);let V=(g.cam.xyz-i.p)/max(d,.001);
  let near=1.-smoothstep(3.5,9.,d);
+ let isMacro=i.b.w<0.;
+ let mScale=select(1.,3.2,isMacro);
  // a slow bend of the coordinates, so that no tile lies on a straight grid
- var p=i.p+(vec3f(vn(i.p*.8),vn(i.p*.8+31.7),vn(i.p*.8+73.1))-.5)*.45;
- let flatness=select(0.,smoothstep(.72,.92,N.y)*smoothstep(-21.,-26.,i.p.y+3.*vn(i.p*.4)),i.b.w>=0.);
+ var p=i.p*mScale+(vec3f(vn(i.p*.8*mScale),vn(i.p*.8*mScale+31.7),vn(i.p*.8*mScale+73.1))-.5)*.45;
+ let dxs=dx*mScale;let dys=dy*mScale;
+ let flatness=select(0.,smoothstep(.72,.92,N.y)*smoothstep(-21.,-26.,i.p.y+3.*vn(i.p*.4)),!isMacro);
  var s=Surf(vec3f(0.),0.,vec3f(0.),1.,1.);
  if(flatness<.999){
   // near by, look into the relief: shift the sample along the view by the height of the rock
-  if(near>0.){let h=sfHeight(${ROCK},p,N,${per(TILES.rock.size)},dx,dy);p+=(V-N*dot(V,N))/max(dot(V,N),.4)*(h-.5)*${(TILES.rock.relief * 0.8).toFixed(3)}*near;}
-  s=sfTri(${ROCK},p,N,${per(TILES.rock.size)},0.,dx,dy);
+  if(near>0.){let h=sfHeight(${ROCK},p,N,${per(TILES.rock.size)},dxs,dys);p+=(V-N*dot(V,N))/max(dot(V,N),.4)*(h-.5)*${(TILES.rock.relief * 0.8).toFixed(3)}*near;}
+  s=sfTri(${ROCK},p,N,${per(TILES.rock.size)},0.,dxs,dys);
   // the same rock far larger, for the ledges and hollows seen from a distance
-  let big=sfTri(${ROCK},p.zxy,N.zxy,${per(7.3)},2.1,dx.zxy,dy.zxy);
+  let big=sfTri(${ROCK},p.zxy,N.zxy,${per(7.3)},2.1,dxs.zxy,dys.zxy);
   s.g+=big.g.yzx*1.9;s.c*=mix(vec3f(.55),vec3f(1.5),smoothstep(.25,.75,big.h));s.ao*=mix(1.,big.ao,.6);
-  s.c*=.84+.93*vn(i.p*.9);
-  s.c=mix(s.c,s.c*vec3f(1.25,.86,.70),smoothstep(.45,.75,vn(i.p*.55+20.)));
-  s=rockGrowth(s,p,N,i.l.y,dx,dy);
+  s.c*=.84+.93*vn(i.p*.9*mScale);
+  s.c=mix(s.c,s.c*vec3f(1.25,.86,.70),smoothstep(.45,.75,vn(i.p*.55*mScale+20.)));
+  s=rockGrowth(s,p,N,i.l.y,dxs,dys);
   if(near>0.){ // finer grain at arm's length
-   let fine=sfTri(${ROCK},p.yzx,N.yzx,${per(0.29)},.9,dx.yzx,dy.yzx);
+   let fine=sfTri(${ROCK},p.yzx,N.yzx,${per(0.29)},.9,dxs.yzx,dys.yzx);
    s.g+=fine.g.zxy*.75*near;s.c*=mix(1.,clamp(dot(fine.c,vec3f(.3,.55,.15))*6.5,.45,1.7),.6*near);s.ao*=mix(1.,fine.ao,.5*near);}
  }
  var sandy=0.;

@@ -39,6 +39,18 @@ function options(): DiveOptions {
     coral: q.get("coral") || "",
     plating: q.get("surfaces") === "plating",
     time: +(q.get("t") || 0),
+    dive: (() => {
+      const d = q.get("dive");
+      if (d !== null && /^\d+$/.test(d)) return +d;
+      try {
+        const key = `scuba:macro-dive:${q.get("site") || DEFAULT_SITE}`;
+        const n = +(localStorage.getItem(key) ?? "0") || 0;
+        localStorage.setItem(key, String(n + 1));
+        return n;
+      } catch {
+        return 0;
+      }
+    })(),
   };
 }
 

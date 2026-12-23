@@ -78,17 +78,18 @@ function apply(c: Vec3, m: Mark, q: Place, seed: number): Vec3 {
       let skin = m.colour;
       if (m.veins) {
         const { colour, scale, width } = m.veins;
-        // blotches drawn out of shape, so that they run into one another as veins, clear of the edge
-        const bent = (k: number) => (noise(scale * 1.7 + k) - 0.35) / scale,
+        // broad warm ochre/gold strokes inside the patch, kept clear of the rim
+        const bent = (k: number) =>
+            (noise(scale * 1.1 + k) - 0.5) / (scale * 0.8),
           warped: Vec3 = [p[0] + bent(1), p[1] + bent(5), p[2] + bent(9)],
           spot = spots(
             warped,
             1 / scale,
-            [(width * 0.6) / scale, width / scale],
+            [(width * 0.45) / scale, (width * 0.85) / scale],
             seed + 5,
           ),
-          vein = inside(spot, 0, 0.003) * inside(d, m.radius * 0.72, 0.01);
-        skin = mix(skin, colour, vein);
+          vein = inside(spot, 0, 0.008) * inside(d, m.radius * 0.72, 0.012);
+        skin = mix(skin, colour, vein * 0.92);
       }
       return mix(c, skin, inside(d, m.radius));
     }

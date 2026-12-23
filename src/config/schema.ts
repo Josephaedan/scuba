@@ -564,7 +564,7 @@ export const SiteSchema = z.strictObject({
   macroRock: fact({ x: metres, z: metres })
     .optional()
     .describe(
-      "Horizontal position of the site's macro rock (or wreck debris on a wreck site). If omitted, placed deterministically within about 5 m of the start.",
+      "Horizontal position of the site's macro rock (or wreck debris on a wreck site). If omitted, placed deterministically within about 5 m of the start. Sites with no macro species still show the rock, without a marker.",
     ),
   boundary: fact({
     radius: z

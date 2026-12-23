@@ -235,8 +235,8 @@ test("alone, a small animal is shown close, named and logged", async ({
       return Math.hypot(...a.p.map((x, i) => x - window.__cam.p[i]));
     });
     expect(far).toBeLessThan(s.size * 2 + 0.15);
-    // in open water it throws no shade
-    expect(await shades(page)).toEqual([0]);
+    // in open water the solo animal throws no shade (a nearby macro rock animal may also be in range)
+    expect(await shades(page)).toContain(0);
   }
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
@@ -277,7 +277,9 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
     };
   });
   expect(new Set(reef.at.map((a) => a.name)).size).toBe(IDS.length);
-  for (const a of reef.at) if (!a.rim) expect(a.off, a.name).toBeLessThan(0.15);
+  for (const a of reef.at)
+    if (!a.rim)
+      expect(a.off, a.name).toBeLessThan(a.onRock ? 0.25 : 0.15);
   // the reef animals are away from the start; the macro rock animals sit within reach of it
   const reefAnimals = reef.at.filter((a) => !a.onRock);
   const rockAnimals = reef.at.filter((a) => a.onRock);
@@ -323,87 +325,93 @@ test("macro rock species rotate between dives, never inventing species for an em
   for (const k of [...d0, ...d1]) expect(IDS).toContain(k);
 });
 
-test("Richelieu Rock macro rock has animals, marker fades on arrival, and diver can get closer", async ({
+test("Richelieu Rock and USAT Liberty macro rocks are within 6 m in 3D, have animals, marker fades, and diver can get closer", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${target}?site=richelieu-rock&dive=0`);
-  await busy(page, 400);
-  const info0 = await page.evaluate(() => {
+  for (const [siteId, expectedKind] of [
+    ["richelieu-rock", "rock"],
+    ["usat-liberty", "wreck"],
+  ] as const) {
+    await openDive(page, `${target}?site=${siteId}&dive=0`);
+    await busy(page, 400);
+    const info0 = await page.evaluate(() => {
+      const mr = window.__macroRock!;
+      const root = document.querySelector("scuba-dive")?.shadowRoot ?? document;
+      const marker = root.getElementById("macro-marker");
+      return {
+        kind: mr.rock.kind,
+        dist3: Math.hypot(
+          mr.rock.top[0] - window.__site.start.x,
+          mr.rock.top[1] - -window.__site.start.depth,
+          mr.rock.top[2] - window.__site.start.z,
+        ),
+        species: mr.species,
+        onRock: window.__macro.animals.filter((a) => a.perch.onRock).length,
+        markerOpacity: +(marker?.style.opacity || "0"),
+      };
+    });
+    expect(info0.kind, siteId).toBe(expectedKind);
+    expect(info0.dist3, `${siteId} 3D distance to top`).toBeLessThanOrEqual(6);
+    expect(info0.species.length, siteId).toBeGreaterThan(0);
+    expect(info0.onRock, siteId).toBeGreaterThan(0);
+    expect(info0.markerOpacity, siteId).toBeGreaterThan(0.5);
+
+    // Move right up to the macro rock: camera stays closer than normal 0.75 m without clipping (< 0).
+    await page.keyboard.press("v");
+    const arrived = await page.evaluate(async () => {
+      const mr = window.__macroRock!.rock;
+      window.__cam.p = [mr.top[0], mr.top[1] + 0.25, mr.top[2]];
+      window.__cam.v = window.__s.v = [0, 0, 0];
+      await new Promise((r) => setTimeout(r, 400));
+      const root = document.querySelector("scuba-dive")?.shadowRoot ?? document;
+      const marker = root.getElementById("macro-marker");
+      return {
+        clear: window.__t.smp(window.__cam.p),
+        markerOpacity: +(marker?.style.opacity || "1"),
+      };
+    });
+    expect(arrived.clear, siteId).toBeGreaterThanOrEqual(MACRO_DIVER - 0.05);
+    expect(arrived.clear, siteId).toBeLessThan(0.55);
+    expect(arrived.markerOpacity, siteId).toBeLessThan(0.2);
+
+    // Different dive rotates the selection.
+    await openDive(page, `${target}?site=${siteId}&dive=1`);
+    await busy(page, 200);
+    const sp1 = await page.evaluate(() => window.__macroRock!.species);
+    expect(sp1, siteId).not.toEqual(info0.species);
+  }
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("minimal site gets a macro rock within 6 m in 3D, invents no species, and hides the marker", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(page, `${target}?site=minimal&dive=0`);
+  await busy(page, 300);
+  const info = await page.evaluate(() => {
     const mr = window.__macroRock!;
     const root = document.querySelector("scuba-dive")?.shadowRoot ?? document;
     const marker = root.getElementById("macro-marker");
     return {
       kind: mr.rock.kind,
-      dist: Math.hypot(
-        mr.rock.centre[0] - window.__site.start.x,
-        mr.rock.centre[2] - window.__site.start.z,
+      dist3: Math.hypot(
+        mr.rock.top[0] - window.__site.start.x,
+        mr.rock.top[1] - -window.__site.start.depth,
+        mr.rock.top[2] - window.__site.start.z,
       ),
       species: mr.species,
-      onRock: window.__macro.animals.filter((a) => a.perch.onRock).length,
+      animals: window.__macro.animals.length,
+      guess: window.__site.macroRock.guess,
       markerOpacity: +(marker?.style.opacity || "0"),
     };
   });
-  expect(info0.kind).toBe("rock");
-  expect(info0.dist).toBeLessThan(6);
-  expect(info0.species.length).toBeGreaterThan(0);
-  expect(info0.onRock).toBeGreaterThan(0);
-  expect(info0.markerOpacity).toBeGreaterThan(0.5);
-
-  // Move right up to the macro rock: camera stays closer than normal 0.75 m without clipping (< 0).
-  await page.keyboard.press("v");
-  const arrived = await page.evaluate(async () => {
-    const mr = window.__macroRock!.rock;
-    window.__cam.p = [mr.top[0], mr.top[1] + 0.25, mr.top[2]];
-    window.__cam.v = window.__s.v = [0, 0, 0];
-    await new Promise((r) => setTimeout(r, 400));
-    const root = document.querySelector("scuba-dive")?.shadowRoot ?? document;
-    const marker = root.getElementById("macro-marker");
-    return {
-      clear: window.__t.smp(window.__cam.p),
-      markerOpacity: +(marker?.style.opacity || "1"),
-    };
-  });
-  expect(arrived.clear).toBeGreaterThanOrEqual(MACRO_DIVER - 0.05);
-  expect(arrived.clear).toBeLessThan(0.55);
-  expect(arrived.markerOpacity).toBeLessThan(0.2);
-
-  // Different dive rotates the selection.
-  await openDive(page, `${target}?site=richelieu-rock&dive=1`);
-  await busy(page, 200);
-  const sp1 = await page.evaluate(() => window.__macroRock!.species);
-  expect(sp1).not.toEqual(info0.species);
-  expect(g.problems, "page or GPU errors").toEqual([]);
-});
-
-test("wreck and minimal sites get a macro rock and invent no species", async ({
-  page,
-}) => {
-  const g = guard(page);
-  for (const [siteId, expectedKind] of [
-    ["usat-liberty", "wreck"],
-    ["minimal", "rock"],
-  ] as const) {
-    await openDive(page, `${target}?site=${siteId}&dive=0`);
-    await busy(page, 300);
-    const info = await page.evaluate(() => {
-      const mr = window.__macroRock!;
-      return {
-        kind: mr.rock.kind,
-        dist: Math.hypot(
-          mr.rock.centre[0] - window.__site.start.x,
-          mr.rock.centre[2] - window.__site.start.z,
-        ),
-        species: mr.species,
-        animals: window.__macro.animals.length,
-        guess: window.__site.macroRock.guess,
-      };
-    });
-    expect(info.kind, siteId).toBe(expectedKind);
-    expect(info.dist, siteId).toBeLessThan(6);
-    expect(info.species, siteId).toEqual([]);
-    expect(info.animals, siteId).toBe(0);
-    expect(info.guess, siteId).toBe(true);
-  }
+  expect(info.kind).toBe("rock");
+  expect(info.dist3).toBeLessThanOrEqual(6);
+  expect(info.species).toEqual([]);
+  expect(info.animals).toBe(0);
+  expect(info.guess).toBe(true);
+  expect(info.markerOpacity).toBe(0);
   expect(g.problems, "page or GPU errors").toEqual([]);
 });

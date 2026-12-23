@@ -181,7 +181,13 @@ export function createField(site: Site) {
     return d + (sample(cx, cy, cz) - edge) * w;
   };
   let macroRock:
-    { centre: Vec; radius: number; distance: (p: Vec) => number } | undefined;
+    | {
+        centre: Vec;
+        radius: number;
+        bounds?: { lo: Vec; hi: Vec };
+        distance: (p: Vec) => number;
+      }
+    | undefined;
   /** Metres from rock or floor at p, negative inside. Correct anywhere. */
   function distance(p: Vec) {
     const d = baseDistance(p);
@@ -201,18 +207,20 @@ export function createField(site: Site) {
   function addMacroRock(rock: {
     centre: Vec;
     radius: number;
+    bounds?: { lo: Vec; hi: Vec };
     distance: (p: Vec) => number;
   }): void {
     macroRock = rock;
     const reach = rock.radius + 1;
     const [from, to] = [-1, 1].map((side) =>
-      O.map((o, i) =>
-        clamp(
-          Math.round((rock.centre[i] + side * reach - o) / CELL),
-          0,
-          N[i] - 1,
-        ),
-      ),
+      O.map((o, i) => {
+        const edge = rock.bounds
+          ? side < 0
+            ? rock.bounds.lo[i]
+            : rock.bounds.hi[i]
+          : rock.centre[i] + side * reach;
+        return clamp(Math.round((edge - o) / CELL), 0, N[i] - 1);
+      }),
     );
     for (let k = from[2]; k <= to[2]; k++)
       for (let j = from[1]; j <= to[1]; j++)
