@@ -30,6 +30,29 @@ import {
 const ROW = 20;
 const LEVELS = [0, 1, 2] as const;
 
+/** A share of the fine or coarse part of the rock's shape, as the reef's vertex shader fades it. */
+const share = ([from, to]: readonly number[], d: number): number => {
+  const t = Math.min(1, Math.max(0, (d - from) / (to - from)));
+  return 1 - t * t * (3 - 2 * t);
+};
+
+/**
+ * Where a piece is drawn when seen from this far, written to the start of `out`: it moves with the shape of the
+ * rock under it.
+ */
+export function drawnAt<T extends number[] | Float32Array>(
+  o: Growth,
+  distance: number,
+  out: T,
+): T {
+  const s = o.seat,
+    coarse = s ? share(COARSE, distance) : 0,
+    fine = s ? share(FINE, distance) : 0;
+  for (let k = 0; k < 3; k++)
+    out[k] = o.p[k] + (s ? s[k] * coarse + s[k + 4] * fine : 0);
+  return out;
+}
+
 /**
  * One detail level of one piece drawn this frame. `fade` is 1 when whole. Otherwise it is dithered: a positive
  * value is the share of pixels drawn, a negative one the share left out.
@@ -327,12 +350,6 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     return p.s * (shade + (sun - shade) * p.l[1]);
   };
 
-  /** A share of the fine or coarse part of the rock's shape, as the reef's vertex shader fades it. */
-  const share = ([from, to]: readonly number[], d: number): number => {
-    const t = Math.min(1, Math.max(0, (d - from) / (to - from)));
-    return 1 - t * t * (3 - 2 * t);
-  };
-
   let specimen: Specimen | undefined;
   if (shown >= 0) {
     const d = SPECIES[shown].data;
@@ -412,13 +429,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
           }),
         );
       }
-      const s = p.seat;
-      if (s) {
-        const coarse = share(COARSE, distance),
-          fine = share(FINE, distance);
-        for (let k = 0; k < 3; k++)
-          r.row[k] = p.p[k] + s[k] * coarse + s[k + 4] * fine;
-      }
+      if (p.seat) drawnAt(p, distance, r.row);
       select(r.sp, r.variant, r.row, distance);
     },
     end(eye, F, t) {

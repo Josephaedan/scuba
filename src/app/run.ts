@@ -237,6 +237,9 @@ export function buildScene(o: BuildOptions): {
   for (const { show, home, z, perch } of macro.animals)
     if (perch.rim) still.push(...perch.rim.centre, perch.rim.radius);
     else if (!show) still.push(...home, 0.3 + z);
+  // so do the fish of an anemone
+  for (const { b, A } of pop.indiv)
+    if (b === "anem" && A) still.push(...A.p, 0.5 * A.s);
   const reef = T.field.layered
     ? undefined
     : createReefChunks(dev, T, rests, [...inst, ...added], still);

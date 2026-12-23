@@ -33,26 +33,29 @@ export async function seatGrowth(
       size,
       usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST,
     });
-  dev.queue.writeBuffer(given, 0, seats);
-  const encoder = dev.createCommandEncoder(),
-    pass = encoder.beginComputePass();
-  pass.setPipeline(pipeline);
-  pass.setBindGroup(
-    0,
-    dev.createBindGroup({
-      layout: pipeline.getBindGroupLayout(0),
-      entries: [
-        { binding: 10, resource: { buffer: given } },
-        { binding: 11, resource: { buffer: moved } },
-      ],
-    }),
-  );
-  pass.dispatchWorkgroups(Math.ceil(on.length / 64));
-  pass.end();
-  encoder.copyBufferToBuffer(moved, 0, read, 0, size);
-  dev.queue.submit([encoder.finish()]);
-  await read.mapAsync(GPUMapMode.READ);
-  const all = new Float32Array(read.getMappedRange().slice(0));
-  on.forEach((o, i) => (o.seat = all.subarray(i * 8, i * 8 + 8)));
-  for (const b of [given, moved, read]) b.destroy();
+  try {
+    dev.queue.writeBuffer(given, 0, seats);
+    const encoder = dev.createCommandEncoder(),
+      pass = encoder.beginComputePass();
+    pass.setPipeline(pipeline);
+    pass.setBindGroup(
+      0,
+      dev.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 10, resource: { buffer: given } },
+          { binding: 11, resource: { buffer: moved } },
+        ],
+      }),
+    );
+    pass.dispatchWorkgroups(Math.ceil(on.length / 64));
+    pass.end();
+    encoder.copyBufferToBuffer(moved, 0, read, 0, size);
+    dev.queue.submit([encoder.finish()]);
+    await read.mapAsync(GPUMapMode.READ);
+    const all = new Float32Array(read.getMappedRange().slice(0));
+    on.forEach((o, i) => (o.seat = all.subarray(i * 8, i * 8 + 8)));
+  } finally {
+    for (const b of [given, moved, read]) b.destroy();
+  }
 }

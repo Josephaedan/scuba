@@ -538,6 +538,10 @@ test("wide growth and resting animals lie on the rock as drawn", async ({
     r.small.worst,
     "drawn rock off the mesh under a nudibranch or shrimp, m",
   ).toBeLessThan(0.01);
+  expect(r.fish.count).toBeGreaterThan(0);
+  expect(r.fish.moved, "an anemone with fish in it moved, m").toBeLessThan(
+    1e-6,
+  );
   expect(r.small.anemones).toBeGreaterThan(0);
   expect(r.small.moved, "an anemone with shrimps on it moved, m").toBeLessThan(
     0.01,
@@ -1063,6 +1067,16 @@ async function probeGaps() {
     small.count++;
     small.worst = Math.max(small.worst, g.off);
   }
+  // the fish of an anemone, too, keep to where it was placed
+  const fish = { count: 0, moved: 0 };
+  for (const { b, A } of window.__t.indiv) {
+    if (b !== "anem" || !A) continue;
+    const host = window.__t.growth.find(
+      (o) => Math.hypot(...o.p.map((x, k) => x - A.p[k])) < 1e-6,
+    )!;
+    fish.count++;
+    fish.moved = Math.max(fish.moved, ...(host.seat ?? []).map(Math.abs));
+  }
   const share = (v: { gap: number; buried: number }[]) => ({
     count: v.length,
     floating: v.filter((g) => g.gap > 0.12).length / v.length,
@@ -1075,5 +1089,6 @@ async function probeGaps() {
     flat: share(flat),
     animals: share(animals),
     small,
+    fish,
   };
 }
