@@ -15,13 +15,13 @@ import type { Notice } from "./run";
 export type { DiveBundle, Notice, Site };
 
 import type { TimeSlot } from "../growth/zoo";
-import { resolveVisibility } from "../lighting/slots";
+import { clearestMonth, resolveVisibility } from "../lighting/slots";
 export type { TimeSlot };
 
 export interface DiveOptions {
   /** The built-in display. "hidden" starts hidden and H shows it; "off" never builds it. Default "shown". */
   display?: BuildOptions["display"];
-  /** 1 (January) to 12. Default 2. */
+  /** 1 (January) to 12. Default: the month with the clearest water at the site, or 2 if that is not known. */
   month?: number;
   /** Default "afternoon". */
   timeSlot?: TimeSlot;
@@ -236,6 +236,7 @@ export function createDive(
   options: DiveOptions = {},
 ): Dive {
   let month = checkMonth(options.month ?? 2);
+  let monthChosen = options.month !== undefined;
   let timeSlot = checkTimeSlot(options.timeSlot ?? "afternoon");
   let session: Session | null = null;
   let closed = false;
@@ -360,6 +361,7 @@ export function createDive(
         if (!navigator.gpu) throw new DiveError("no-webgpu", NO_WEBGPU);
         checkBundle(bundle);
         const site = parseSite(bundle.site);
+        if (!monthChosen) month = clearestMonth(site) + 1;
         const gpu = await openGpu(s.stage.canvas);
         if (superseded()) {
           gpu?.dev.destroy();
@@ -399,7 +401,10 @@ export function createDive(
           coral: options.coral ?? "",
           plating: options.plating ?? false,
           time: options.time ?? 0,
-          onMonth: (m) => (month = m + 1),
+          onMonth: (m) => {
+            month = m + 1;
+            monthChosen = true;
+          },
           onTimeSlot: (next) => {
             if (closed || next === timeSlot) return;
             timeSlot = next;
@@ -459,6 +464,7 @@ export function createDive(
     setMonth(m) {
       if (closed) return;
       month = checkMonth(m);
+      monthChosen = true;
       const scene = session?.scene;
       if (!scene) return;
       if (scene.hud) scene.hud.setMonth(month - 1);

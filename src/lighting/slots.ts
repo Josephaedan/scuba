@@ -181,6 +181,12 @@ export function resolveVisibility(
   return Math.max(6, Math.min(40, Math.round(base * factor)));
 }
 
+/** The month (0..11) a dive opens in when none is chosen: the first with the clearest water, or February. */
+export function clearestMonth(site: Site): number {
+  const metres = site.conditions?.visibility?.metres;
+  return metres ? metres.indexOf(Math.max(...metres)) : 1;
+}
+
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const lerp3 = (a: Vec3, b: Vec3, t: number): Vec3 => [
   lerp(a[0], b[0], t),
