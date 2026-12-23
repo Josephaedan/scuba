@@ -38,6 +38,8 @@ export function fl(...n: [number, number][]): GPUVertexAttribute[] {
 }
 
 export interface PipeOpts {
+  /** The vertex shader, where the module has more than one. */
+  vs?: string;
   fmt?: GPUTextureFormat;
   blend?: GPUBlendState;
   top?: GPUPrimitiveTopology;
@@ -57,7 +59,7 @@ export function pipe(
   const pipeline = dev.createRenderPipelineAsync({
     label,
     layout: "auto",
-    vertex: { module: m, buffers },
+    vertex: { module: m, buffers, entryPoint: o.vs },
     fragment: { module: m, targets: [{ format: o.fmt || HF, blend: o.blend }] },
     primitive: { topology: o.top || "triangle-list", cullMode: "none" },
     ...(o.post
@@ -76,6 +78,7 @@ export function pipe(
 
 export interface Pipelines {
   pT: GPURenderPipeline;
+  pSea?: GPURenderPipeline;
   pF: GPURenderPipeline;
   pS: GPURenderPipeline;
   pN: GPURenderPipeline;
@@ -139,10 +142,33 @@ export function scenePipelines(
   terrain: string,
   layered: boolean,
 ) {
-  const pT = pipe(dev, terrain + query, "terrain", [
-    { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
-    ...(layered ? [{ arrayStride: 12, attributes: fl([3, 3]) }] : []),
-  ]);
+  // The ground, reef and seabed alike. Each instance is a triangle of the reef mesh, or marks a seabed tile.
+  const pT = pipe(
+    dev,
+    terrain + query,
+    "terrain",
+    [
+      ...(layered
+        ? [
+            { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
+            { arrayStride: 12, attributes: fl([3, 3]) },
+          ]
+        : [
+            {
+              arrayStride: 4,
+              stepMode: "instance" as const,
+              attributes: [
+                { shaderLocation: 0, offset: 0, format: "uint32" as const },
+              ],
+            },
+          ]),
+    ],
+    { vs: layered ? "vs" : "vsReef" },
+  );
+  // Where the ground is drawn from vertex buffers, the seabed tiles, which are not, have a pipeline of their own.
+  const pSea = layered
+    ? pipe(dev, terrain + query, "terrain", [], { vs: "vsSea" })
+    : undefined;
   const pF = pipe(
     dev,
     FISH + query,
@@ -161,13 +187,33 @@ export function scenePipelines(
   });
   const pP = pipe(dev, POST + query, "post", [], { post: 1, fmt });
   return quiet(
-    Promise.all([pT, pF, pS, pN, pP]).then(([pT, pF, pS, pN, pP]) => ({
-      pT,
-      pF,
-      pS,
-      pN,
-      pP,
-    })),
+    Promise.all([pT, pF, pS, pN, pP, pSea]).then(
+      ([pT, pF, pS, pN, pP, pSea]) => ({
+        pT,
+        pSea,
+        pF,
+        pS,
+        pN,
+        pP,
+      }),
+    ),
+  );
+}
+
+/** Asks where the drawn rock is under each piece of growth. `terrain` is the ground's shader. */
+export function seatPipeline(
+  dev: GPUDevice,
+  query: string,
+  terrain: string,
+): Promise<GPUComputePipeline> {
+  return quiet(
+    dev.createComputePipelineAsync({
+      layout: "auto",
+      compute: {
+        module: mod(dev, terrain + query, "seat"),
+        entryPoint: "seat",
+      },
+    }),
   );
 }
 

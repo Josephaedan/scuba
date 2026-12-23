@@ -18,6 +18,8 @@ export interface Terrain {
   V: Float32Array;
   I: Uint32Array;
   reefN: number;
+  /** The indices of the coarse sand sheet, far and under the sampled block. */
+  sheet: { first: number; count: number };
   /** For a site with a wreck or slope: the hull coordinates of each vertex, the terrain's second buffer. */
   hull?: Float32Array;
   /** The distance field the surface was extracted from. */
@@ -95,7 +97,7 @@ function checkFits(site: Site, field: Field): void {
 /** `bare` leaves the growth off a wreck, to compare its form with its plans. */
 export function buildTerrain(site: Site, bare = false): Terrain {
   const field = createField(site);
-  const { floorHeight, shade, bakeLight, layered, ships } = field;
+  const { floorHeight, floorPlain, shade, bakeLight, layered, ships } = field;
   const { values: D, size: N, origin: O, cell: CELL } = field.block,
     NX = N[0],
     NXY = N[0] * N[1];
@@ -245,8 +247,9 @@ export function buildTerrain(site: Site, bare = false): Terrain {
           z > O[2] + 4 &&
           z < O[2] + (N[2] - 1) * CELL - 4;
       const n = layered ? sandNormal(x, z) : [0, 1, 0];
-      V.push(x, floorHeight(x, z) - (inn ? 1.5 : 0.05), z, ...n, 1, 1);
+      V.push(x, floorPlain(x, z) - (inn ? 1.5 : 0.05), z, ...n, 1, 1);
     }
+  const sheet = { first: I.length, count: M * M * 6 };
   for (let k = 0; k < M; k++)
     for (let a = 0; a < M; a++) {
       const i = b0 + a + k * (M + 1);
@@ -362,6 +365,7 @@ export function buildTerrain(site: Site, bare = false): Terrain {
     V: vertices,
     I: new Uint32Array(I),
     reefN: b0,
+    sheet,
     field,
     hull: layered ? hullCoords(vertices, field) : undefined,
   };

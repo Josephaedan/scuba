@@ -78,6 +78,7 @@ export function placeExtras(
       const o: Growth = {
         k: 6,
         sp,
+        at: i / 8,
         p,
         r,
         s,

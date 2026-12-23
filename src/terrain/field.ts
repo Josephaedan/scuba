@@ -10,6 +10,7 @@ import { pinnacles, slopeOf, wrecks, type Site } from "../config/parse";
 import { createSlope } from "./slope";
 import { createWreck, type WreckShape } from "./wreck";
 import { terrainWgsl } from "./wgsl";
+import { moundHeight } from "./mounds";
 
 /* The sampled block. A site of pinnacles has the prototype's, which src/config keeps its rock inside. A site
    with a wreck or a slope gets one fitted to it. Nothing outside this file knows these numbers. */
@@ -71,7 +72,10 @@ export function createField(site: Site) {
     slope = piece && createSlope(piece, site.terrain.sand.depth),
     // Turns a height above the floor into a distance that is never too large.
     floorSafe = slope ? slope.safe : 1;
-  const floorHeight = (x: number, z: number) => {
+  /** Outcrops begin here, beyond the boundary and outside the sampled block. */
+  const moundsFrom = Math.ceil(Math.max(site.boundary.radius + 8, 90));
+  /** The floor without the far outcrops. */
+  const floorPlain = (x: number, z: number) => {
     const d = Math.hypot(x - bay.x, z - bay.z);
     return (
       (slope ? slope.height(x, z) : sand) +
@@ -80,6 +84,8 @@ export function createField(site: Site) {
       0.15 * vn(x * 0.3, 9, z * 0.3)
     );
   };
+  const floorHeight = (x: number, z: number) =>
+    floorPlain(x, z) + moundHeight(x, z, moundsFrom);
   const ships = wrecks(site).map((w) => createWreck(w, floorHeight));
   /** True where the floor slopes or there is a wreck: then rock, sand and ship are told apart. */
   const layered = !!slope || ships.length > 0;
@@ -311,6 +317,7 @@ export function createField(site: Site) {
     peaks,
     bay,
     noiseSeed: PT_SEED,
+    moundsFrom,
     blend: BLEND,
     fade: FADE,
     origin: O,
@@ -326,6 +333,8 @@ export function createField(site: Site) {
     distance,
     gradient,
     floorHeight,
+    floorPlain,
+    moundsFrom,
     /** Unit normal of the sloping floor, where there is one. */
     floorNormal: slope?.normal,
     layered,

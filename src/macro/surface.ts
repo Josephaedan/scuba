@@ -67,7 +67,7 @@ export function meshSurface(
 }
 
 /** The closest point of the triangle abc to p. */
-function onTriangle(p: Vec3, a: Vec3, b: Vec3, c: Vec3): Vec3 {
+export function onTriangle(p: Vec3, a: Vec3, b: Vec3, c: Vec3): Vec3 {
   const ab = sub(b, a),
     ac = sub(c, a),
     ap = sub(p, a),

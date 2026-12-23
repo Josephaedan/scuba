@@ -3,6 +3,7 @@ import { COMMON } from "./common";
 import type { SurfaceChoice } from "../materials/presets";
 import { LAYERS, TILES } from "./materials";
 import { surfaceWgsl } from "./surfaces";
+import { DETAIL, REACH, SEA_SHAPE } from "./detail";
 
 const ROCK = LAYERS.indexOf("rock"),
   SAND = LAYERS.indexOf("sand");
@@ -58,17 +59,28 @@ const PLATING = /*wgsl*/ `
 export const terrainShader = (choice: SurfaceChoice, plating = false) =>
   COMMON +
   surfaceWgsl(choice) +
+  DETAIL +
   /*wgsl*/ `
-struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f};
-@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f)->O{return O(g.vp*vec4f(p,1.),p,n,l);}
+struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,
+ // where the point was before it was shaped, and the weight of the fine shape there
+ @location(3)b:vec4f};
 @fragment fn fs(i:O)->@location(0)vec4f{
- let d=distance(i.p,g.cam.xyz);let N=normalize(i.n);
+ let d=distance(i.p,g.cam.xyz);
+ // Where the rock is shaped, its materials are laid by the faces actually drawn, so that none is smeared along one.
+ var face=normalize(cross(dpdy(i.p),dpdx(i.p)));if(dot(face,g.cam.xyz-i.p)<0.){face=-face;}
+ let N=normalize(mix(normalize(i.n),face,.6*smoothstep(0.,.05,distance(i.p,i.b.xyz))));
+ // the cracks, drawn again for each pixel so that their lines stay sharp
+ let line=crackAt(i.b.xyz)*i.b.w;
 ${plating ? PLATING : REEF}
  // Close to, the crevices are dark. Far off, where the mipmaps have averaged them away, they would only dull the
  // whole reef, so they fade out and broad pale and dark patches take their place.
- let far=smoothstep(5.,16.,d);let cav=mix(s.ao,1.,.7*far);
- let alb=s.c*mix(.62,1.,cav)*mix(1.,.55+1.25*smoothstep(.25,.75,vn(i.p*.75+40.)),far*rocky);
- return vec4f(fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss),i.p),1.);}
+ let far=smoothstep(5.,16.,d);let cav=mix(s.ao,1.,.7*far)*(1.-.7*line);
+ let alb=s.c*(1.-.4*line)*mix(.62,1.,cav)*mix(1.,.55+1.25*smoothstep(.25,.75,vn(i.p*.75+40.)),far*rocky);
+
+ var col=fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss),i.p);
+ // in water so clear that the ground would be seen to end, it fades into the water before it does
+ if(g.fwd.w*1.25+8.>${REACH}.){col=mix(col,water(normalize(i.p-g.cam.xyz)),smoothstep(${REACH - 16}.,${REACH - 2}.,distance(i.p.xz,g.cam.xz)));}
+ return vec4f(col,1.);}
 `;
 
 // Terrain where rock, sand and wreck meet. The length of the normal says which a vertex is: 1, 2, or 3 to 4 from
@@ -77,8 +89,13 @@ ${plating ? PLATING : REEF}
 export const terrainLayered = (choice: SurfaceChoice) =>
   COMMON +
   surfaceWgsl(choice) +
+  SEA_SHAPE +
   /*wgsl*/ `
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f};
+// a point of a seabed tile, which is in the open: its normal's length already says sand or rock, and its light is
+// baked as the block's was, so that no edge shows between them. Its points are ten numbers, the last two that light.
+@vertex fn vsSea(@builtin(vertex_index)v:u32)->O{let o=v*10u;let q=seaShape(o);
+ return O(g.vp*vec4f(q,1.),q,vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]),vec2f(reefV[o+8u],reefV[o+9u]),vec3f(0.));}
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f)->O{return O(g.vp*vec4f(p,1.),p,n,l,h);}
 @fragment fn fs(i:O)->@location(0)vec4f{
  let d=distance(i.p,g.cam.xyz);let m=length(i.n);let N=i.n/m;
@@ -157,6 +174,8 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
  col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
+ // where one could see as far as the ground is made, it goes into the water
+ if(g.fwd.w*1.25+8.>${REACH}.){col=mix(col,water(away),smoothstep(${REACH - 16}.,${REACH - 2}.,distance(i.p.xz,g.cam.xz)));}
  return vec4f(col,1.);}
 `
     .replaceAll("SAND_LAYER", `${SAND}`)

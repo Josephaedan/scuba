@@ -24,6 +24,10 @@ export interface Growth {
   c: number[];
   l: number[];
   f: number;
+  /** The reef mesh vertex it stands on, if it stands on one. */
+  at?: number;
+  /** How far the drawn rock under it moves: the coarse part's x, y, z, one spare, then the fine part's. */
+  seat?: Float32Array;
   sp?: number;
   /** Its colour form, where that is not chosen from its place. */
   morph?: number;
@@ -40,12 +44,30 @@ export interface SurfacePoint {
   p: number[];
   n: number[];
   l: number[];
+  i: number;
 }
 
 export interface Placement {
   inst: Growth[];
   vtx: () => SurfacePoint;
 }
+
+const listOf = (...c: string[]) => c.map(hex);
+/** Colours of hard coral and of turf. Sun coral is green, or orange. */
+export const HARD = listOf("#6a5530", "#4d5a30", "#735c40", "#5a3a2a"),
+  SUNCORAL = listOf("#1f3a24", "#e8791c"),
+  ANEMONE = listOf("#b9a06a", "#a98fc0"),
+  TURF = listOf(
+    "#7a6a34",
+    "#5c6636",
+    "#8a7440",
+    "#4c5a4a",
+    "#6a7c86",
+    "#94804e",
+    "#7a4c56",
+    "#a8925a",
+    "#3f5234",
+  );
 
 /** A surface point at random on the reef. */
 export function placeGrowth(T: Terrain, site: Site): Placement {
@@ -68,8 +90,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
   }
   const [soft, seaFan] = SOFT,
     purple = soft.data.morphs.map((m) => hex(m.polyp)),
-    fans = seaFan.data.morphs.map((m) => hex(m.polyp)),
-    hc = ["#6a5530", "#4d5a30", "#735c40", "#5a3a2a"].map(hex);
+    fans = seaFan.data.morphs.map((m) => hex(m.polyp));
   // A species' depth and slope limits, from its data.
   const habitat = (h: Habitat, v: { p: number[]; n: number[] }): boolean =>
     v.n[1] > h.normalY[0] && v.n[1] < h.normalY[1] && v.p[1] < -h.minDepth;
@@ -123,6 +144,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     // Where the normal's length names the material, take the length back off.
     if (layered) n = norm(n);
     return {
+      i: i / 8,
       p: [V[i], V[i + 1], V[i + 2]],
       n,
       l: [V[i + 6], V[i + 7]],
@@ -149,6 +171,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
       if (!clear(v.p, r)) continue;
       const o: Growth = {
         k,
+        at: v.i,
         p: v.p,
         r,
         s,
@@ -171,7 +194,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     [0.7, 1.5],
     (v) => v.n[1] > 0.62 && v.p[1] > -27,
     (n) => add(n, [0, 1, 0]),
-    () => (R() < 0.6 ? hex("#b9a06a") : hex("#a98fc0")),
+    () => ANEMONE[R() < 0.6 ? 0 : 1],
     0.22,
   );
   place(
@@ -189,7 +212,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     [0.6, 1.3],
     (v) => v.n[1] < 0.45 && v.p[1] < -10,
     (n) => add(n, [0, 0.3, 0]),
-    () => hex(R() < 0.7 ? "#1f3a24" : "#e8791c"),
+    () => SUNCORAL[R() < 0.7 ? 0 : 1],
     0.03,
   );
   place(
@@ -212,27 +235,16 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     [0.35, 1.0],
     (v) => v.n[1] > 0.35 && v.p[1] > -26,
     (n) => add(n, [0, 0.6, 0]),
-    () => hc[(R() * 4) | 0],
+    () => HARD[(R() * 4) | 0],
     0,
   );
-  const grow = [
-    "#7a6a34",
-    "#5c6636",
-    "#8a7440",
-    "#4c5a4a",
-    "#6a7c86",
-    "#94804e",
-    "#7a4c56",
-    "#a8925a",
-    "#3f5234",
-  ].map(hex);
   place(
     5,
     26000,
     [0.2, 0.55],
     (v) => v.n[1] > -0.55,
     (n) => add(n, [0, 0.3, 0]),
-    () => grow[(R() * 9) | 0],
+    () => TURF[(R() * 9) | 0],
     0.1,
   );
   /**

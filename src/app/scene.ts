@@ -7,6 +7,8 @@ import type { Pipelines } from "../render/pipelines";
 import type { Targets } from "../render/targets";
 import type { Growth, SurfacePoint } from "../growth/place";
 import type { Terrain } from "../terrain/mesh";
+import type { Reef } from "../terrain/reef-chunks";
+import type { Seabed } from "../terrain/seabed";
 import type { Corals } from "../growth/render";
 import type { Site } from "../config/parse";
 import type { Buddy } from "../diver/buddies";
@@ -72,6 +74,9 @@ export interface Scene {
     corals: Corals;
   };
   T: Terrain;
+  /** The reef mesh in chunks. None on a site with a wreck or slope, whose ground is drawn as it is. */
+  reef?: Reef;
+  seabed: Seabed;
   tv: GPUBuffer;
   ti: GPUBuffer;
   /** Hull coordinates, on a site with a wreck or slope. */

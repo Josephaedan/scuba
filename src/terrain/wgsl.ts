@@ -6,11 +6,14 @@
 // the CPU, including its value noise, so the two agree closely. The noise here is not COMMON's `vn`, which is a
 // different hash: `terrainHash` rebuilds the CPU's table entries from the seed of the random stream.
 
+import { moundWgsl } from "./mounds";
+
 export interface TerrainShapes {
   sand: number;
   peaks: { px: number; pz: number; top: number; rt: number; rb: number }[];
   bay: { x: number; z: number; radius: number; rise: number };
   noiseSeed: number;
+  moundsFrom: number;
   blend: number;
   fade: number;
   origin: number[];
@@ -59,7 +62,8 @@ fn terrainHash(i:u32)->f32{let seed=${t.noiseSeed >>> 0}u+(i+1u)*0x6d2b79f5u;var
 fn terrainH3(p:vec3i)->f32{return terrainHash(bitcast<u32>((p.x*374761)^(p.y*668265)^(p.z*127413))&4095u);}
 fn terrainNoise(p:vec3f)->f32{let w=floor(p);let i=vec3i(w);var f=p-w;f=f*f*(3.-2.*f);
  return mix(mix(mix(terrainH3(i),terrainH3(i+vec3i(1,0,0)),f.x),mix(terrainH3(i+vec3i(0,1,0)),terrainH3(i+vec3i(1,1,0)),f.x),f.y),mix(mix(terrainH3(i+vec3i(0,0,1)),terrainH3(i+vec3i(1,0,1)),f.x),mix(terrainH3(i+vec3i(0,1,1)),terrainH3(i+vec3i(1,1,1)),f.x),f.y),f.z)*2.-1.;}
-fn terrainFloor(x:f32,z:f32)->f32{return ${floor}+${t.bay.rise}*(1.-smoothstep(0.,${t.bay.radius},length(vec2f(x-(${t.bay.x}),z-(${t.bay.z})))))+.5*terrainNoise(vec3f(x*.07,3.,z*.07))+.15*terrainNoise(vec3f(x*.3,9.,z*.3));}
+${moundWgsl(t.moundsFrom).trim()}
+fn terrainFloor(x:f32,z:f32)->f32{return ${floor}+${t.bay.rise}*(1.-smoothstep(0.,${t.bay.radius},length(vec2f(x-(${t.bay.x}),z-(${t.bay.z})))))+.5*terrainNoise(vec3f(x*.07,3.,z*.07))+.15*terrainNoise(vec3f(x*.3,9.,z*.3))+terrainMound(x,z);}
 fn terrainPeak(d:f32,p:vec3f,at:vec2f,top:f32,rt:f32,rb:f32)->f32{let f=clamp((top-p.y)/(top-(${t.sand})),0.,1.);let q=length(p.xz-at)-(rt+(rb-rt)*pow(max(f,1e-7),.8));let v=p.y-top;
  let e=min(max(q,v),0.)+length(vec2f(max(q+1.5,0.),max(v+1.5,0.)))-select(0.,1.5,q>-1.5||v>-1.5);let h=clamp(.5+.5*(d-e)/2.2,0.,1.);return d+(e-d)*h-2.2*h*(1.-h);}
 fn terrainRock(p:vec3f)->f32{var d=1000.;

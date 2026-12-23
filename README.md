@@ -61,6 +61,22 @@ Around the centre, a block 116 m square from 37 m down to 2.4 m down is sampled 
 
 The reef mesh is still shaded from the block alone, as the prototype did it, so that the terrain is unchanged.
 
+## Terrain as you swim
+
+The diver is not stopped at the site's `boundary`. Past it the display asks them to turn back (not with `display: "off"`, and not while it is hidden), and the seabed goes on for as far as they care to swim.
+
+**Near rock** (`src/terrain/reef-chunks.ts`, `src/shaders/detail.ts`). The reef mesh is built once, at load, from the 0.45 m grid: growth and fish are placed on its points, so it must not change. Its triangles are sorted into 6 m chunks. Each frame the chunks in view are split by distance, into 16 within 10 m and into 4 within 20 m, and the vertex shader gives the new points their shape: undercut ledges with overhangs, cracks and knobs. The shape fades with distance before each change of split, and a point the coarser split lacks slides onto its edge, so levels meet with no gap and nothing pops. Sand, and rock by the floor, are left flat.
+
+**The fine shape is drawn, not queried.** The terrain query does not know it, so fish, divers and the torch behave as before. It was made shallow where that matters: it stands out from the queried surface by 0.06 m at most, far less than anything keeps from rock, and otherwise carves inwards, by up to about 0.7 m.
+
+**Growth and animals on the shaped rock** (`src/terrain/seat.ts`). Growth is placed on the mesh's points, and the shape carves the rock from around them. At load the graphics card is asked once how far the rock moves under each piece; the piece moves with it, and sinks by up to 0.15 m towards the deepest rock under its rim. A piece that lies flat, such as an encrusting sponge, is raised towards the highest instead, or the rock would cover it. The shape is also held back at each piece's point, a little around the largest ones, and all the way where an animal lies or walks. Nudibranchs and shrimps are too small for any of it: where one creeps or hops, and under an anemone that has shrimps on it, the rock is drawn exactly as the mesh has it. Holding it back under every whole piece was not possible: growth covers nearly all of a wall, and no ledges would be left. So some gaps remain: about 1 in 10 of the wider corals and sponges, and 2 in 10 of the turf, have a rim more than 0.12 m off the rock, at most about 0.26 m. The raised flat pieces stand as far off at their lower edge.
+
+**Beyond the sampled block** (`src/terrain/seabed.ts`) the seabed is made in 8 m tiles as the diver moves: 0.5 m cells near, 1 m from about 18 m and 2 m from about 36 m, morphing from one to the next. A tile is made finer 12 m before it must be and made coarser only well past, so that swimming to and fro rebuilds nothing. Tiles reach as far as can be seen, up to 96 m, where the ground fades into the water; tiles far behind are freed. A tile takes a fraction of a millisecond, so they are made on the main thread, a couple of milliseconds a frame. The reef mesh itself covers the block and is not unloaded.
+
+**Wreck and slope sites** draw their own ground as before: the shaping of near rock, its chunks and the moving of growth are for reefs only. The seabed tiles replace the far sheet of sand outside the block, follow the slope, and are lit by light baked as the block's was.
+
+**Outcrops** (`src/terrain/mounds.ts`) stand on the seabed at least 8 m past the boundary and never within 90 m of the centre. They are part of `floorHeight`, so the CPU and GPU queries, the diver and the mesh agree on them. They and their growth depend only on position: each tile has a random stream of its own, seeded by where it is, so leaving and returning gives the same seabed. The reef's own random stream is not touched.
+
 **CPU and GPU agreement** (`tests/terrain.spec.ts` measures it on Richelieu Rock):
 
 | Where                                                | GPU against CPU, stated tolerance      | Measured worst |
@@ -269,7 +285,7 @@ The species not marked are recorded at Richelieu Rock (`catalogue/richelieu-rock
 - `main.ts`: the demo page. It uses only the public interface.
 - `app/`: the public interface (`dive.ts`), the start-up (`run.ts`), the frame loop (`frame.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
 - `config/`: the site format (`schema.ts`) and the checks and defaults (`parse.ts`).
-- `terrain/`: the terrain query (`field.ts`, with its GPU form in `wgsl.ts`) and the surface mesh built from it (`mesh.ts`).
+- `terrain/`: the terrain query (`field.ts`, with its GPU form in `wgsl.ts`), the surface mesh built from it (`mesh.ts`), that mesh in chunks (`reef-chunks.ts`), the streamed seabed (`seabed.ts`) and its outcrops (`mounds.ts`).
 - `fish/`: the `Fish` base class (`base.ts`), the families (`families.ts`, `reef-families.ts`, `creatures.ts`, listed in `registry.ts`) and their generic looks (`looks/`), and the types (`types.ts`). `zoo.ts` builds the roster from a bundle. `mesh.ts` builds each fish. `painter.ts` paints the skins.
 - `species/`: what a species entry holds (`schema.ts`), the patterns (`patterns.ts`, `fins.ts`) and the bundle (`bundle.ts`). The entries themselves are in `species/` at the top level.
 - `demo/`: the sites and species built into the demo page. The module does not import it.

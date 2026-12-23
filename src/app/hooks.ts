@@ -15,6 +15,8 @@ import type { DiveBundle } from "../species/bundle";
 import type { Site } from "../config/parse";
 import type { Macro } from "../macro/macro";
 import type { Surfaces } from "../materials/surfaces";
+import type { Reef } from "../terrain/reef-chunks";
+import type { Seabed } from "../terrain/seabed";
 
 /** What window.__dive() returns: depth below the surface (m), position, species seen so far, frame rate, clock and torch. */
 export interface DiveReadout {
@@ -58,6 +60,14 @@ declare global {
     };
     /** The coral shown alone by ?coral=. */
     __coral?: Specimen;
+    /** The reef's chunks, the seabed's tiles and the floor, for the tests. */
+    __stream: {
+      mesh: { V: Float32Array; I: Uint32Array };
+      reef: Reef;
+      seabed: Seabed;
+      floorHeight: (x: number, z: number) => number;
+      distance: (p: number[]) => number;
+    };
     /** The growth added since the prototype, and what each piece is. */
     __reef: ReefHook;
   }
@@ -87,6 +97,7 @@ const HOOKS = [
   "__dive",
   "__t",
   "__coral",
+  "__stream",
   "__reef",
   "__surfaces",
 ] as const satisfies readonly (keyof Window)[];

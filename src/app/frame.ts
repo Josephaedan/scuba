@@ -4,7 +4,9 @@ import { swimFish } from "../wildlife/behaviour";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
 import { SUN } from "../terrain/field";
+import { REACH } from "../shaders/detail";
 import { wrap } from "../swim/swim";
+import { concat } from "../maths/util";
 import type { Scene } from "./scene";
 import type { Vec3 } from "../maths/types";
 
@@ -31,7 +33,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     buddies,
     bind,
   } = sc;
-  const { gu, gd, T, tv, ti, th, identify, calm } = sc;
+  const { gu, gd, T, tv, ti, th, reef, seabed, identify, calm } = sc;
   const { groups, FB } = sc.pop;
   const { distance: smp, gradient: grad, sand } = T.field;
   const reach = sc.site.boundary.radius;
@@ -39,9 +41,10 @@ export function createFrame(sc: Scene): (now: number) => void {
   // the added pieces are drawn after the prototype's, which keeps their order
   const pieces = [...inst, ...added];
   const schools = sc.schools;
-  const { pT, pF, pS, pN, pP, pB, pK, pD, pA } = pipes;
+  const { pT, pSea, pF, pS, pN, pP, pB, pK, pD, pA } = pipes;
   const targets = sc.targets;
-  let labT = 0;
+  let labT = 0,
+    outside = false;
 
   function frame(now: number): void {
     const raw = Math.max(0, now - clk.last), // the first frame can be stamped before the build finished
@@ -104,11 +107,10 @@ export function createFrame(sc: Scene): (now: number) => void {
       if (s < 0.4) cam.p = add(cam.p, grad(diver.feet), (0.4 - s) * 0.35); // keep the legs out of the rock
     }
     cam.p[1] = clamp(cam.p[1], sand + 0.4, -0.8);
+    // Nothing stops the diver at the site's boundary: beyond it they are asked to turn back.
     const rad = Math.hypot(cam.p[0], cam.p[2]);
-    if (rad > reach) {
-      cam.p[0] *= reach / rad;
-      cam.p[2] *= reach / rad;
-    }
+    if (rad > reach) outside = true;
+    else if (rad < reach - 2) outside = false;
     const body = calm
       ? cam.p
       : add(cam.p, [
@@ -206,10 +208,14 @@ export function createFrame(sc: Scene): (now: number) => void {
       0,
     ]);
     dev.queue.writeBuffer(gu, 0, gd);
+    seabed.update(e, settings.visR);
+    reef?.select(e, F, Math.atan(tn * Math.hypot(asp, 1)));
 
-    const far = settings.visR * 1.25 + 2;
+    // no further than there is ground for it to stand on
+    const far = Math.min(settings.visR * 1.25 + 2, REACH - 2);
     corals.begin(settings.timeSlot);
-    for (const o of pieces) {
+    // The reef's growth, then that of the seabed tiles held now.
+    for (const o of concat(pieces, seabed.growth())) {
       const q = sub(o.p, e),
         L = len(q);
       if (
@@ -320,10 +326,18 @@ export function createFrame(sc: Scene): (now: number) => void {
     // and those already covered fail the depth test first.
     p.setPipeline(pT);
     p.setBindGroup(0, bind.bT);
-    p.setVertexBuffer(0, tv);
-    if (th) p.setVertexBuffer(1, th);
-    p.setIndexBuffer(ti, "uint32");
-    p.drawIndexed(T.I.length);
+    if (reef) reef.draw(p);
+    else {
+      // A wreck or slope site's ground is drawn whole, but for the far sheet, which the seabed tiles replace.
+      p.setVertexBuffer(0, tv);
+      p.setVertexBuffer(1, th!);
+      p.setIndexBuffer(ti, "uint32");
+      p.drawIndexed(T.sheet.first);
+      const after = T.sheet.first + T.sheet.count;
+      p.drawIndexed(T.I.length - after, 1, after);
+      p.setPipeline(pSea!);
+    }
+    seabed.draw(p);
     sc.macro.drawShade(p);
     p.setPipeline(pS);
     p.setBindGroup(0, bind.bS);
@@ -349,6 +363,7 @@ export function createFrame(sc: Scene): (now: number) => void {
 
     if ((labT += dt) > 0.12) {
       identify.update(F, labT, view.eye);
+      sc.hud?.turnBack(outside);
       labT = 0;
       sc.hud?.readouts(-cam.p[1], clk.start, cam.yaw);
     }

@@ -12,6 +12,9 @@ import { makeSwim } from "../swim/swim";
 import { buildTerrain } from "../terrain/mesh";
 import { skipShapes } from "../growth/shapes";
 import { placeGrowth } from "../growth/place";
+import { createReefChunks } from "../terrain/reef-chunks";
+import { seatGrowth } from "../terrain/seat";
+import { createSeabed } from "../terrain/seabed";
 import { placeExtras } from "../growth/extras";
 import { openness, SPECIES, speciesOf } from "../growth/zoo";
 import { createCorals } from "../growth/render";
@@ -31,6 +34,7 @@ import {
   macroPipelines,
   scenePipelines,
   reefPipeline,
+  seatPipeline,
   softCoralPipeline,
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
@@ -117,8 +121,8 @@ export function buildScene(o: BuildOptions): {
   const t0 = performance.now();
   const T = buildTerrain(site);
   shaderEdits.set(dev, siteEdits(site.waterColour, T.field.layered));
-  const tv = buf(dev, T.V, VB),
-    ti = buf(dev, T.I, GPUBufferUsage.INDEX),
+  const tv = buf(dev, T.V, VB | ST),
+    ti = buf(dev, T.I, ST | GPUBufferUsage.INDEX),
     th = T.hull && buf(dev, T.hull, VB);
 
   // The rest of the pipelines need only the terrain's query.
@@ -137,6 +141,7 @@ export function buildScene(o: BuildOptions): {
     zoo.fish.some((F) => F.motion) ? animalPipeline(dev, lit) : undefined,
     softCoralPipeline(dev, lit),
     reefPipeline(dev, lit),
+    T.field.layered ? undefined : seatPipeline(dev, lit, surfaces.shader),
     zoo.macro.length ? macroPipelines(dev, lit) : undefined,
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
@@ -218,6 +223,35 @@ export function buildScene(o: BuildOptions): {
     normal: T.field.gradient,
   });
   if (corals.specimen) settings.third = false;
+  // The reef mesh in chunks, to be drawn finer near the eye. Its fine shape leaves the rock whole where animals
+  // lie or walk; growth moves with the rock instead (terrain/seat.ts).
+  // A wreck or slope site's ground is drawn as it is, so there is nothing to shape or to seat.
+  const rests: number[] = [];
+  for (const f of pop.indiv)
+    if (f.b === "rest" || f.b === "perch") rests.push(...f.h, f.z * 0.5);
+    // a walker keeps within a couple of metres of home each way
+    else if (f.b === "crawl") rests.push(...f.h, 2);
+  // Small animals creep and hop within a few times their length of home, on the mesh's own surface. One on an
+  // anemone goes with it, so the anemone must not be moved either.
+  const still: number[] = [];
+  for (const { show, home, z, perch } of macro.animals)
+    if (perch.rim) still.push(...perch.rim.centre, perch.rim.radius);
+    else if (!show) still.push(...home, 0.3 + z);
+  // so do the fish of an anemone
+  for (const { b, A } of pop.indiv)
+    if (b === "anem" && A) still.push(...A.p, 0.5 * A.s);
+  const reef = T.field.layered
+    ? undefined
+    : createReefChunks(dev, T, rests, [...inst, ...added], still);
+
+  // The seabed beyond the reef mesh. finish() makes what is near the start, the rest as the diver swims.
+  let ground: (points: GPUBuffer) => GPUBindGroup;
+  const seabed = createSeabed(dev, T.field, {
+    layered: T.field.layered,
+    grows: [0, 1, 2, 3, 4, 5].map((k) => inst.some((g) => g.k === k)),
+    removed: (g) => corals.forget(g),
+    group: (points) => ground(points),
+  });
 
   // Distance field for the schools, then the schools themselves.
   T.field.upload(dev, sdf);
@@ -305,6 +339,8 @@ export function buildScene(o: BuildOptions): {
     macro,
     growth: { inst, added, vtx, corals },
     T,
+    reef,
+    seabed,
     tv,
     ti,
     th,
@@ -359,6 +395,14 @@ export function buildScene(o: BuildOptions): {
         ),
     };
     window.__coral = corals.specimen;
+    window.__stream = {
+      mesh: { V: T.V, I: T.I },
+      // none on a wreck or slope site, whose ground is not shaped
+      reef: reef!,
+      seabed,
+      floorHeight: T.field.floorHeight,
+      distance: T.field.distance,
+    };
     window.__dive = () => ({
       depth: -cam.p[1],
       position: [...cam.p],
@@ -370,7 +414,7 @@ export function buildScene(o: BuildOptions): {
   };
 
   /** The bind groups, once there are pipelines to make them for. */
-  const bind = ([sp, pB, pK, pD, pA, pSoft, pReef, pM]: Awaited<
+  const bind = ([sp, pB, pK, pD, pA, pSoft, pReef, , pM]: Awaited<
     typeof compiling
   >): void => {
     // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
@@ -404,9 +448,16 @@ export function buildScene(o: BuildOptions): {
         })),
       });
     };
+    // The ground reads its points from a buffer: the reef mesh's, or a seabed tile's.
+    ground = (points) =>
+      reef
+        ? lg(sp.pT, B(gu), ...surfaces.bindings, B(points), B(reef.pin), B(ti))
+        : lg(sp.pSea!, B(gu), ...surfaces.bindings, B(points));
+    // The seabed near the start is made now.
+    seabed.update(cam.p, settings.visR, Infinity);
     scene.pipes = { ...sp, pB, pK, pD, pA };
     scene.bind = {
-      bT: lg(sp.pT, B(gu), ...surfaces.bindings),
+      bT: reef ? ground(tv) : lg(sp.pT, B(gu), ...surfaces.bindings),
       bD: lg(pD, B(gu), B(dbn)),
       bX: buddies.map((b) => lg(pD, B(gu), B(b.b))),
       bS: bg(dev, sp.pS, B(gu)),
@@ -429,13 +480,31 @@ export function buildScene(o: BuildOptions): {
       for (const skin of skins)
         if (skin && !stopped()) await skin.paint(stopped);
     };
+    // Asks where the drawn rock is under the growth, while the skins are still being painted.
+    const seating = compiling.then(async (p) => {
+      if (reef && !stopped())
+        await seatGrowth(
+          dev,
+          p[7]!,
+          T,
+          reef.pins,
+          [...inst, ...added],
+          corals.footing,
+        ).catch((e) => {
+          // closing while this waits rejects it, which is of no account then
+          if (!stopped()) throw e;
+        });
+    });
     const [pipelines] = await Promise.all([
       compiling,
+      seating,
       surfaces.painted,
       paintSkins(),
     ]);
     if (stopped()) return;
     bind(pipelines);
+    // closing while this waits rejects it, which is of no account then
+    if (stopped()) return;
     await dev.queue.onSubmittedWorkDone();
     if (!stopped()) publish();
   };

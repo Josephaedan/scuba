@@ -3,6 +3,7 @@ import type { Site } from "../config/parse";
 import { siteCoral, SPECIES, speciesOf } from "../growth/zoo";
 import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
+import { drawnAt } from "../growth/render";
 import type { Individual } from "./population";
 import { nameRange, type MacroAnimal } from "../macro/macro";
 import type { Display, Label } from "../ui/hud";
@@ -98,14 +99,18 @@ export function createIdentifier(
     const alone = sc.growth.corals.specimen?.o;
     if (alone) chk(add(alone.p, alone.u, alone.s * 0.36), alone.s * 0.5, alone);
     if (!best)
-      for (const list of [sc.growth.inst, sc.growth.added])
+      for (const list of [sc.growth.inst, sc.growth.added, sc.seabed.growth()])
         for (const o of list)
           if (
             Math.abs(o.p[0] - sc.cam.p[0]) < 6 &&
             Math.abs(o.p[2] - sc.cam.p[2]) < 6 &&
             coralLabel(sc.site, o)
           )
-            chk(add(o.p, o.u, o.s * 0.4), o.s * 0.35, o);
+            chk(
+              add(drawnAt(o, len(sub(o.p, eye)), [0, 0, 0]), o.u, o.s * 0.4),
+              o.s * 0.35,
+              o,
+            );
     const inf: Label | undefined = best
       ? isFixed(best)
         ? coralLabel(sc.site, best, best === alone)

@@ -85,13 +85,14 @@ test("a minimal configuration loads with generated defaults and can be swum", as
   ).toBeGreaterThan(0.5);
   await page.screenshot({ path: join(capturesDir, "minimal.png") });
 
-  // The boundary holds the diver in.
+  // Past the boundary the diver is asked to turn back, and is not stopped.
+  await expect(page.locator("#turn")).toHaveClass(/\boff\b/);
   await page.evaluate(() => {
     window.__cam.p = [500, -10, 0];
   });
   await busy(page, 600);
-  const [x, , z] = (await readDive(page)).position;
-  expect(Math.hypot(x, z)).toBeLessThanOrEqual(first.boundary.radius + 0.001);
+  await expect(page.locator("#turn")).not.toHaveClass(/\boff\b/);
+  expect((await readDive(page)).position[0]).toBeGreaterThan(499);
 
   // The same site is generated on every visit.
   await page.reload();
