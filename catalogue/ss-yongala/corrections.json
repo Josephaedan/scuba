@@ -1,0 +1,45 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ss-yongala",
+  "name": "SS Yongala",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 30,
+      "note": "seabed about 28 to 30 m",
+      "source": "https://www.spiritoffreedom.com.au/diving-the-great-barrier-reef/ss-yongala-wreck-diving/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 16,
+      "note": "highest point about 16 m down",
+      "source": "https://www.spiritoffreedom.com.au/diving-the-great-barrier-reef/ss-yongala-wreck-diving/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "note": "16 m all year, the middle of 8 to 25 m, from https://50greatdives.com/50gtdives/entry/23/; monthly figures are not given",
+      "guess": true
+    }
+  ]
+}

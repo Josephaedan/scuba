@@ -1,0 +1,37 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "bloody-bay-wall",
+  "name": "Bloody Bay Wall",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "min",
+      "metres": 6,
+      "note": "the wall starts at about 6 m and drops far beyond diving depths",
+      "source": "https://www.scubago.com/en/explore/divesite/bloody-bay-wall-129975",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "note": "30 m all year, the lower of a guide's usual 30 to 33 m, from https://scubadiverlife.com/bloody-bay-marine-park-little-caymans-biggest-attraction/; monthly figures are not given",
+      "guess": true
+    }
+  ]
+}

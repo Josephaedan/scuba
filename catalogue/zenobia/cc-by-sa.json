@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "zenobia",
+  "name": "Zenobia",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 34.8894,
+      "longitude": 33.6508,
+      "source": "https://en.wikipedia.org/wiki/MS_Zenobia",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "MS Zenobia was a Swedish-built Challenger-class RO-RO ferry launched in 1979 that capsized and sank in the Mediterranean Sea, close to Larnaca, Cyprus, in June 1980. She now rests on her port side in approximately 42 meters (138 ft) of water and was named by The Times, and many others, as one of the top ten wreck diving sites in the world.",
+      "source": "https://en.wikipedia.org/wiki/MS_Zenobia",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

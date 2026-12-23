@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "thailand",
+  "name": "Thailand",
+  "group": "open",
+  "sites": [
+    "richelieu-rock",
+    "koh-bon",
+    "chumphon-pinnacle"
+  ],
+  "countries": [
+    "Thailand"
+  ],
+  "temperature": [
+    {
+      "celsius": [28.3, 28.9, 29.5, 30.3, 30.5, 29.8, 29.4, 29.5, 29.1, 29.2, 29.1, 28.5],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv",
+      "licence": "public-domain",
+      "retrieved": "2026-12-23",
+      "note": "sea surface temperature, °C: mean of 3 listed site(s), richelieu-rock, koh-bon, chumphon-pinnacle; their yearly means run from 29.3 to 29.4"
+    }
+  ],
+  "waves": [
+    {
+      "heightM": [0.5, 0.4, 0.4, 0.3, 0.6, 0.8, 0.9, 0.8, 0.8, 0.6, 0.5, 0.5],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "significant wave height, m: mean of 3 listed site(s), richelieu-rock, koh-bon, chumphon-pinnacle; their yearly means run from 0.6 to 0.6"
+    }
+  ],
+  "wind": [
+    {
+      "metresPerSecond": [4.8, 4, 3.7, 3.2, 4.1, 5.8, 6, 5.7, 5.3, 4.1, 4.3, 5.2],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ccmp-monthly-v2-0.csv",
+      "licence": "CCMP-public-use",
+      "retrieved": "2026-12-23",
+      "note": "mean wind speed, m/s: mean of 3 listed site(s), richelieu-rock, koh-bon, chumphon-pinnacle; their yearly means run from 4.5 to 4.8"
+    }
+  ],
+  "storms": [
+    {
+      "daysPerYear": [0.02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.03, 0],
+      "source": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.since1980.list.v04r01.points.zip",
+      "licence": "IBTrACS-no-formal-licence",
+      "retrieved": "2026-12-22",
+      "note": "tropical storm days within 200 km: mean of 3 listed site(s), richelieu-rock, koh-bon, chumphon-pinnacle; their yearly means run from 0 to 0.01"
+    }
+  ]
+}

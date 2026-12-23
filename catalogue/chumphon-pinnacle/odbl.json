@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "chumphon-pinnacle",
+  "name": "Chumphon Pinnacle (Koh Tao)",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Thailand",
+      "latitude": 10.1719265,
+      "longitude": 99.7783071,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Chumphon Pinnacle\" (osm:node/865081862)"
+    },
+    {
+      "latitude": 10.171926,
+      "longitude": 99.778307,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Chumphon Pinnacle\" (openstreetmap)"
+    }
+  ],
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 35,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Chumphon Pinnacle\" (osm:node/865081862)"
+    }
+  ]
+}

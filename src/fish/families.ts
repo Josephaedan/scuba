@@ -126,7 +126,7 @@ export class Billfish extends Fish<"billfish"> {
     [0.31, 0.088],
     [0.38, 0.1],
     [0.55, 0.08],
-    [0.8, 0.036],
+    [0.8, 0.024],
     [0.95, 0.014],
     [1, 0.013],
   ];
@@ -785,8 +785,31 @@ export class Moray extends Fish<"moray"> {
   swim = { a0: 0.004, a1: 0.1, pow: 1.1, k: 11, flap: 0, rate: 0.5 };
   apply(t: Traits<"moray">): void {
     super.apply(t);
-    // the original white-eyed moray keeps the mouth it was drawn with
-    if (t.pattern.name === "marks") this.gape = 0.022;
+    // the original white-eyed moray keeps the body and mouth it was drawn with
+    if (t.pattern.name !== "marks") return;
+    this.gape = 0.036;
+    this.jaws = true;
+    // only the head and neck stand out of the hole
+    this.sink = 0.24;
+    // one high fin from behind the head to the tail, and another below
+    this.fins = [
+      med(
+        0,
+        "top",
+        [0.1, 0.995],
+        [0.018, 0.034, 0.042, 0.042, 0.038, 0.03, 0.012],
+        0.45,
+        90,
+      ),
+      med(
+        1,
+        "bot",
+        [0.45, 0.995],
+        [0.012, 0.026, 0.028, 0.022, 0.01],
+        0.45,
+        56,
+      ),
+    ];
   }
   fins = [
     med(

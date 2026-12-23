@@ -22,9 +22,9 @@
       {
         "type": "lines",
         "colour": [0.75, 0.24, 0.015],
-        "frequency": 92,
+        "frequency": 135,
         "angle": 0.75,
-        "width": 0.16,
+        "width": 0.2,
         "from": 0.28,
         "to": 0.9
       },

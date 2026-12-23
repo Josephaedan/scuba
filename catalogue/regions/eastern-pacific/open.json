@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "eastern-pacific",
+  "name": "Eastern Pacific",
+  "group": "open",
+  "sites": [
+    "darwin-arch",
+    "cocos-bajo-alcyone",
+    "roca-partida"
+  ],
+  "countries": [
+    "Ecuador",
+    "Costa Rica",
+    "Mexico"
+  ],
+  "temperature": [
+    {
+      "celsius": [26.4, 26.9, 27.1, 27.1, 26.8, 26.5, 27, 27.4, 27.1, 26.9, 26.5, 26.2],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv",
+      "licence": "public-domain",
+      "retrieved": "2026-12-23",
+      "note": "sea surface temperature, °C: mean of 3 listed site(s), darwin-arch, cocos-bajo-alcyone, roca-partida; their yearly means run from 25.9 to 28.2"
+    }
+  ],
+  "waves": [
+    {
+      "heightM": [1.9, 1.7, 1.6, 1.7, 1.7, 1.7, 1.6, 1.7, 1.8, 1.8, 1.6, 1.7],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "significant wave height, m: mean of 3 listed site(s), darwin-arch, cocos-bajo-alcyone, roca-partida; their yearly means run from 1.5 to 2"
+    }
+  ],
+  "wind": [
+    {
+      "metresPerSecond": [4.5, 3.9, 3.6, 4, 5, 5.3, 5.5, 5.7, 5.8, 5.9, 5.9, 5.2],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ccmp-monthly-v2-0.csv",
+      "licence": "CCMP-public-use",
+      "retrieved": "2026-12-23",
+      "note": "mean wind speed, m/s: mean of 3 listed site(s), darwin-arch, cocos-bajo-alcyone, roca-partida; their yearly means run from 4.8 to 5.2"
+    }
+  ],
+  "storms": [
+    {
+      "daysPerYear": [0, 0, 0, 0, 0.01, 0.23, 0.37, 0.59, 0.61, 0.23, 0.01, 0],
+      "source": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.since1980.list.v04r01.points.zip",
+      "licence": "IBTrACS-no-formal-licence",
+      "retrieved": "2026-12-22",
+      "note": "tropical storm days within 200 km: mean of 3 listed site(s), darwin-arch, cocos-bajo-alcyone, roca-partida; their yearly means run from 0 to 0.51"
+    }
+  ]
+}

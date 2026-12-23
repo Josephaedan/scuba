@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "hanifaru-bay",
+  "name": "Hanifaru Bay",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 15,
+      "note": "about 15 m; used for snorkelling",
+      "source": "https://www.snorkeling-report.com/spot/snorkeling-hanifaru-bay-baa-atoll/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

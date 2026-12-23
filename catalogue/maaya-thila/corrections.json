@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "maaya-thila",
+  "name": "Maaya Thila",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 30,
+      "note": "about 6 to 30 m",
+      "source": "https://amaldives.com/activities/diving/maaya-thila-diving",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 6,
+      "note": "reef top about 6 m",
+      "source": "https://amaldives.com/activities/diving/maaya-thila-diving",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

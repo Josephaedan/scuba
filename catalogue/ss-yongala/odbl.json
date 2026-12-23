@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ss-yongala",
+  "name": "SS Yongala",
+  "group": "odbl",
+  "location": [
+    {
+      "latitude": -19.307348,
+      "longitude": 147.625414,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SS Yongala\" (openstreetmap)"
+    }
+  ],
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 30,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SS Yongala\" (openstreetmap)"
+    }
+  ]
+}

@@ -17,7 +17,8 @@
     "mouth": {
       "len": 0.06,
       "y": -0.3
-    }
+    },
+    "spiny": true
   },
   "colours": {
     "iris": "#c04030"

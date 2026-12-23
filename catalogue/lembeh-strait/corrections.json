@@ -1,0 +1,45 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "lembeh-strait",
+  "name": "Lembeh Strait",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 30,
+      "note": "most sites about 5 to 30 m",
+      "source": "https://zubludiving.com/destination/indonesia/north-sulawesi/lembeh-strait",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 5,
+      "note": "most sites about 5 to 30 m",
+      "source": "https://zubludiving.com/destination/indonesia/north-sulawesi/lembeh-strait",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "note": "10 m all year, the middle of 5 to 15 m, from https://zubludiving.com/destination/indonesia/north-sulawesi/lembeh-strait; monthly figures are not given",
+      "guess": true
+    }
+  ]
+}

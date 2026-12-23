@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "caribbean-mexico",
+  "name": "Caribbean and Mexico",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "The western Caribbean (Cozumel, Belize, Cayman, Bonaire) and the Yucatan cenotes.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25],
+      "guess": true,
+      "note": "a rough figure for the region, the middle of 20 to 30 m; monthly figures are not given"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "Cayman: outside hurricane season",
+        "Cayman: outside hurricane season",
+        "Cayman: outside hurricane season",
+        "Cayman: outside hurricane season",
+        "Cayman: outside hurricane season",
+        "Cayman: hurricane season",
+        "Cayman: hurricane season",
+        "Cayman: hurricane season",
+        "Cayman: hurricane season",
+        "Cayman: hurricane season",
+        "Cayman: hurricane season",
+        "Cayman: outside hurricane season"
+      ],
+      "note": "The Cayman Islands are warm all year; June to November is hurricane season, when seas may be rougher.",
+      "source": "https://www.scubatravel.co.uk/americas/cayman-diving.html",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

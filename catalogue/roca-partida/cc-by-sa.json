@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "roca-partida",
+  "name": "Roca Partida (Revillagigedo)",
+  "group": "cc-by-sa",
+  "text": [
+    {
+      "kind": "description",
+      "text": "The Revillagigedo Islands (Spanish: Islas Revillagigedo, IPA: [reˈβiʝa xiˈxeðo]) or Revillagigedo Archipelago are a group of four volcanic islands in the Pacific Ocean, known for their unique ecosystem. They lie approximately 458 kilometres (285 mi) from Socorro Island south and southwest of Cabo San Lucas, the southern tip of the Baja California Peninsula, and 698 to 1,092 kilometres (434 to 679 mi) west of Manzanillo.",
+      "source": "https://en.wikipedia.org/wiki/Revillagigedo_Islands",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "describes the whole island group, not one dive"
+    }
+  ]
+}

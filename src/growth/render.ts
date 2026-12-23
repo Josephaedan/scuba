@@ -79,6 +79,8 @@ export interface Corals {
   /** Adds the ?coral= specimen in front of the eye, then uploads the frame's instances. */
   end(eye: Vec, F: Vec, t: number): void;
   draw(p: GPURenderPassEncoder): void;
+  /** Gives it its two pipelines, which may compile after the corals are made. Called before any draw. */
+  use(soft: GPURenderPipeline, reef: GPURenderPipeline): void;
   /** How high a species' tentacles stand and how far they reach, in units of a piece's size. */
   reach(sp: number): { top: number; radius: number };
 }
@@ -87,8 +89,6 @@ export interface Corals {
 const TONES = ["#a89660", "#8a8a50", "#c4b48a", "#767a48", "#98683c"].map(hex);
 
 export interface CoralOptions {
-  soft: GPURenderPipeline;
-  reef: GPURenderPipeline;
   globals: GPUBuffer;
   /** Every placed piece. */
   pieces: Growth[];
@@ -123,18 +123,8 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       addressModeV: "repeat",
       maxAnisotropy: 2,
     });
-  const group = (pipeline: GPURenderPipeline, r: GPUBindingResource[]) =>
-    dev.createBindGroup({
-      layout: pipeline.getBindGroupLayout(0),
-      entries: r.map((resource, binding) => ({ binding, resource })),
-    });
-  const softGroup = group(o.soft, [
-      { buffer: o.globals },
-      small.createView({ dimension: "2d-array" }),
-      nets.createView({ dimension: "2d-array" }),
-      sampler,
-    ]),
-    reefGroup = group(o.reef, [{ buffer: o.globals }]);
+  let soft: GPURenderPipeline, reef: GPURenderPipeline;
+  let softGroup: GPUBindGroup, reefGroup: GPUBindGroup;
 
   const reaches: { top: number; radius: number }[] = [];
   const build = (sp: number, v: number, level: 0 | 1 | 2): Mesh => {
@@ -325,6 +315,25 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
 
   return {
     specimen,
+    use(s, r) {
+      const group = (
+        pipeline: GPURenderPipeline,
+        entries: GPUBindingResource[],
+      ) =>
+        dev.createBindGroup({
+          layout: pipeline.getBindGroupLayout(0),
+          entries: entries.map((resource, binding) => ({ binding, resource })),
+        });
+      soft = s;
+      reef = r;
+      softGroup = group(s, [
+        { buffer: o.globals },
+        small.createView({ dimension: "2d-array" }),
+        nets.createView({ dimension: "2d-array" }),
+        sampler,
+      ]);
+      reefGroup = group(r, [{ buffer: o.globals }]);
+    },
     reach: (sp) => reaches[sp] ?? { top: 0, radius: 0 },
     begin(slot) {
       for (const b of byLevel) b.n = 0;
@@ -377,13 +386,13 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         if (b.n) dev.queue.writeBuffer(b.b, 0, b.d, 0, b.n * ROW);
     },
     draw(p) {
-      let soft: boolean | undefined;
+      let last: boolean | undefined;
       for (const b of byLevel) {
         if (!b.n) continue;
-        if (b.soft !== soft) {
-          soft = b.soft;
-          p.setPipeline(soft ? o.soft : o.reef);
-          p.setBindGroup(0, soft ? softGroup : reefGroup);
+        if (b.soft !== last) {
+          last = b.soft;
+          p.setPipeline(last ? soft : reef);
+          p.setBindGroup(0, last ? softGroup : reefGroup);
         }
         const { mesh } = b;
         p.setVertexBuffer(0, mesh.vertices);

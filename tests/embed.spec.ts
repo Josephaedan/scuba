@@ -653,7 +653,56 @@ test("a lost graphics device: a typed error and a readable message", async ({
   }, minimal);
   expect(code).toBe("device-lost");
   await expect(page.locator("#msg")).toContainText("lost");
+
+  // Lost while compiling, so that a compile fails too: the lost device is still what load() names.
+  const compiling = await page.evaluate(async (c) => {
+    const real = GPUDevice.prototype.createRenderPipelineAsync;
+    GPUDevice.prototype.createRenderPipelineAsync = async function () {
+      this.destroy();
+      await this.lost;
+      await new Promise((r) => setTimeout(r, 50));
+      throw new Error("compile failed");
+    };
+    const out = await window.__dives[0].load(c).then(
+      () => "loaded",
+      (e: { code: string }) => e.code,
+    );
+    GPUDevice.prototype.createRenderPipelineAsync = real;
+    return out;
+  }, minimal);
+  expect(compiling).toBe("device-lost");
   expect(g.problems.filter((p) => !p.includes("was lost"))).toEqual([]);
+});
+
+test("slow frames do not bring depth events closer together", async ({
+  page,
+}) => {
+  await openDive(page);
+  await embed(page, minimal, { display: "off" }, false);
+  // Runs before the dive in each frame, and holds up those in which a depth event falls due.
+  await page.evaluate(() => {
+    const hold = () => {
+      requestAnimationFrame(hold);
+      const last = window.__heard.findLast((h) => h.type === "depth"),
+        start = performance.now();
+      if (last && start - last.at > 440)
+        while (performance.now() - start < 330);
+    };
+    requestAnimationFrame(hold);
+    window.__dives[0].start();
+  });
+  await page.keyboard.down("Space");
+  await busy(page, 6000);
+  await page.keyboard.up("Space");
+  const depths = await heard(page, "depth");
+  expect(depths.length).toBeGreaterThan(3);
+  depths
+    .slice(1)
+    .forEach((d, i) =>
+      expect(d.at - depths[i].at, "ms between depth events").toBeGreaterThan(
+        450,
+      ),
+    );
 });
 
 test("two dives on one page keep apart", async ({ page }) => {

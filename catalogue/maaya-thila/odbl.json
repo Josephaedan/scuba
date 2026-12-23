@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "maaya-thila",
+  "name": "Maaya Thila",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Maldives",
+      "latitude": 4.0913626,
+      "longitude": 72.8619718,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Maaya Thila\" (osm:node/8584458555)"
+    },
+    {
+      "latitude": 4.091363,
+      "longitude": 72.861972,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Maaya Thila\" (openstreetmap)"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "One of the most popular diving site in atoll. Water is not clear",
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Maaya Thila\" (osm:node/8584458555)"
+    }
+  ]
+}

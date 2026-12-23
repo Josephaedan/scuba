@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "cod-hole",
+  "name": "Cod Hole (Ribbon Reefs)",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": -14.66416667,
+      "longitude": 145.66361111,
+      "source": "https://en.wikipedia.org/wiki/Cod_Hole",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "Cod Hole is one of the best known dive sites in the world and is located on the northern end of the Great Barrier Reef in Queensland, Australia on ribbon reef number 10. It is notable for and is named after the dozen or so potato cod that live there. The sanctioned feeding of these fish and number of visitors to the site has also made it a focal point in the debate over reef management.",
+      "source": "https://en.wikipedia.org/wiki/Cod_Hole",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

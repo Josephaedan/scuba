@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "uss-oriskany",
+  "name": "USS Oriskany",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 30.0425,
+      "longitude": -87.00638889,
+      "source": "https://en.wikipedia.org/wiki/USS_Oriskany",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "USS Oriskany (CV/CVA-34) ( or  ) was one of the few Essex-class aircraft carriers completed after World War II for the United States Navy. The ship was named for the Battle of Oriskany during the Revolutionary War.",
+      "source": "https://en.wikipedia.org/wiki/USS_Oriskany",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "monterey-breakwater",
+  "name": "Monterey Breakwater",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 18,
+      "note": "about 3 to 18 m",
+      "source": "https://cadivingnews.com/a-pinniped-playground-diving-with-sea-lions-at-san-carlos-beach",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 3,
+      "note": "about 3 to 18 m",
+      "source": "https://cadivingnews.com/a-pinniped-playground-diving-with-sea-lions-at-san-carlos-beach",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

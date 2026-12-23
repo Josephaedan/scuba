@@ -57,6 +57,11 @@ const shape = z.strictObject({
   /** A long trailing dorsal filament, and a long thread from the tail, in fractions of length. */
   banner: num.optional(),
   filament: num.optional(),
+  /** Ragged flaps of skin (how many), and how far it hangs head down when still (0 to 1). */
+  frills: z.int().min(0).max(200).optional(),
+  headDown: z.number().min(0).max(0.95).optional(),
+  /** A tall first dorsal fin of separate spines (gobies and hawkfish). */
+  spiny: z.boolean().optional(),
 });
 const urchinShape = z.strictObject({
   ...outline,
@@ -66,6 +71,8 @@ const urchinShape = z.strictObject({
   spineWidth: num.positive().optional(),
   /** Flower-like cups instead of points. */
   cups: num.optional(),
+  /** Bare bands running down from the top. */
+  bands: z.int().min(0).max(10).optional(),
 });
 const starShape = z.strictObject({
   ...outline,
@@ -226,6 +233,7 @@ export const families = {
   cardinalfish: animal("cardinalfish", shape),
   goby: animal("goby", shape),
   scorpionfish: animal("scorpionfish", shape),
+  anglerfish: animal("anglerfish", shape),
   pipefish: animal("pipefish", shape),
   porcupinefish: animal("porcupinefish", shape),
   cuttlefish: animal("cuttlefish", shape),
@@ -265,6 +273,7 @@ export const speciesEntry = z.discriminatedUnion("family", [
   families.cardinalfish,
   families.goby,
   families.scorpionfish,
+  families.anglerfish,
   families.pipefish,
   families.porcupinefish,
   families.cuttlefish,

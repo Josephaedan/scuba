@@ -1,0 +1,46 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "brother-islands",
+  "name": "Brother Islands",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 90,
+      "of": "NUMIDIA",
+      "note": "stern of the Numidia about 90 m",
+      "source": "https://www.dive-the-world.com/diving-sites-egypt-brothers-islands.php",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "max",
+      "metres": 40,
+      "note": "usual maximum on the reef walls; they go far deeper",
+      "source": "https://alertdiver.eu/en_US/articles/cult-dive-brothers-islands-red-sea/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "note": "25 m all year, the middle of 20 to 30 m, from https://www.dive-the-world.com/diving-sites-egypt-brothers-islands.php; monthly figures are not given",
+      "guess": true
+    }
+  ]
+}

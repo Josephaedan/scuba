@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "monterey-breakwater",
+  "name": "Monterey Breakwater",
+  "group": "odbl",
+  "location": [
+    {
+      "latitude": 36.610115,
+      "longitude": -121.895753,
+      "source": "https://www.openstreetmap.org/relation/7037895",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: San Carlos Beach, the shore entry"
+    }
+  ]
+}

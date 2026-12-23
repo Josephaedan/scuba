@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "1000-steps",
+  "name": "1000 Steps (Bonaire)",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Netherlands",
+      "latitude": 12.2108655,
+      "longitude": -68.3218727,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"1000 Steps\" (osm:way/1495901720)"
+    },
+    {
+      "latitude": 12.210866,
+      "longitude": -68.321873,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"1000 Steps\" (openstreetmap)"
+    }
+  ]
+}

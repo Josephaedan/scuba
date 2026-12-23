@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "batu-bolong",
+  "name": "Batu Bolong (Komodo)",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Indonesia",
+      "latitude": -8.5370022,
+      "longitude": 119.6135648,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Batu Bolong Dive Site\" (osm:node/5409736127)"
+    },
+    {
+      "latitude": -8.537002,
+      "longitude": 119.613565,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Batu Bolong Dive Site\" (openstreetmap)"
+    }
+  ]
+}

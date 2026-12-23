@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "brother-islands",
+  "name": "Brother Islands",
+  "group": "cc-by",
+  "location": [
+    {
+      "latitude": 26.308333,
+      "longitude": 34.836667,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=26.292,34.8299,26.328,34.8701,urn:ogc:def:crs:EPSG::4326",
+      "of": "NUMIDIA",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "UKHO wreck 76451 \"NUMIDIA\""
+    }
+  ],
+  "depth": [
+    {
+      "kind": "charted-seabed",
+      "metres": 50,
+      "of": "NUMIDIA",
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=26.292,34.8299,26.328,34.8701,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate charted seabed depth, UKHO wreck 76451 \"NUMIDIA\""
+    }
+  ]
+}

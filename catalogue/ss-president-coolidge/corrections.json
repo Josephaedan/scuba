@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ss-president-coolidge",
+  "name": "SS President Coolidge",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 73,
+      "note": "stern about 73 m",
+      "source": "https://en.wikipedia.org/wiki/SS_President_Coolidge",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 21,
+      "note": "bow about 21 m",
+      "source": "https://en.wikipedia.org/wiki/SS_President_Coolidge",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

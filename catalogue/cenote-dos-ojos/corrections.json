@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "cenote-dos-ojos",
+  "name": "Cenote Dos Ojos",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 10,
+      "note": "about 10 m in the cenotes visited by guided cavern dives",
+      "source": "https://en.wikipedia.org/wiki/Sistema_Dos_Ojos",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "temperature": [
+    {
+      "celsius": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "source": "https://en.wikipedia.org/wiki/Sistema_Dos_Ojos",
+      "licence": "facts",
+      "retrieved": "2026-12-23",
+      "note": "25 °C all year, one figure for the water of the cave system"
+    }
+  ]
+}

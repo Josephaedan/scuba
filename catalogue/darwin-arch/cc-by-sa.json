@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "darwin-arch",
+  "name": "Darwin Island (Darwin's Arch)",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 1.672,
+      "longitude": -91.99072222,
+      "source": "https://en.wikipedia.org/wiki/Darwin%27s_Arch",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "Darwin's Arch (Spanish: Arco de Darwin) was a natural rock arch feature to the south-east of Darwin Island in the Galápagos Archipelago in the Pacific Ocean, and is now a pillar formation. The arch sat on an irregularly shaped, rocky, submerged plateau, nicknamed \"the theatre\". The arch collapsed into the sea on 17 May 2021 from natural erosion.",
+      "source": "https://en.wikipedia.org/wiki/Darwin%27s_Arch",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

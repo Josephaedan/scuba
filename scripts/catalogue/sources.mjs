@@ -200,15 +200,13 @@ async function wikimedia(site, get, wiki) {
     facts.push(
       fact("cc-by-sa", name, "CC-BY-SA-4.0", response, body, page.fullurl),
     );
-  const about = site.wholeArea
-    ? { note: `describes ${site.wholeArea}, not one dive` }
-    : {};
+  const broad = site.articleOn ?? site.wholeArea;
+  const about = broad ? { note: `describes ${broad}, not one dive` } : {};
   const text = opening(page.extract);
   if (text) add("text", { kind: "description", text, ...about });
   const at = page.coordinates?.[0];
   // The article on a whole reserve or bay is positioned at its middle, not at the dive.
-  if (at && !site.wholeArea)
-    add("location", { latitude: at.lat, longitude: at.lon });
+  if (at && !broad) add("location", { latitude: at.lat, longitude: at.lon });
   if (wiki !== "wikivoyage") return facts;
   for (const [kind, heading] of [
     ["hazards", "Hazards"],
@@ -222,9 +220,60 @@ async function wikimedia(site, get, wiki) {
   const max = depths?.match(
     /maximum depth[^.]{0,60}?(\d+(?:\.\d+)?) ?(?:m|met(?:er|re)s?)\b/i,
   )?.[1];
-  if (max && !site.wholeArea)
-    add("depth", { kind: "max", metres: Number(max) });
+  if (max && !broad) add("depth", { kind: "max", metres: Number(max) });
   return facts;
+}
+
+// --- Positions named in the site list ---------------------------------------------------------------------------
+
+/** OpenStreetMap objects picked by hand for a site. A way or relation is taken at the middle of its points, so
+ * it is the place as a whole. */
+async function openStreetMap(site, get) {
+  const facts = [];
+  for (const { type = "node", id, of, note } of site.osm ?? []) {
+    const response = await get(
+      `https://api.openstreetmap.org/api/0.6/${type}/${id}${type === "node" ? "" : "/full"}.json`,
+    );
+    const nodes = response.json().elements.filter((e) => e.type === "node");
+    facts.push(
+      fact(
+        "odbl",
+        "location",
+        "ODbL-1.0",
+        response,
+        {
+          latitude: round(mean(nodes.map((n) => n.lat)), 6),
+          longitude: round(mean(nodes.map((n) => n.lon)), 6),
+          ...(of && { of }),
+          note,
+        },
+        `https://www.openstreetmap.org/${type}/${id}`,
+      ),
+    );
+  }
+  return facts;
+}
+
+/** The coordinates of an English Wikipedia article about an area: approximate, never a particular dive. */
+async function areaPoint(site, get) {
+  if (!site.areaArticle) return [];
+  const { title, note } = site.areaArticle;
+  const response = await get(
+    `https://en.wikipedia.org/w/api.php?action=query&prop=coordinates%7Cinfo&inprop=url&redirects=1&format=json&titles=${encodeURIComponent(title)}`,
+  );
+  const page = Object.values(response.json().query.pages)[0];
+  const at = page.coordinates?.[0];
+  if (!at) throw new Error(`no coordinates for "${title}"`);
+  return [
+    fact(
+      "cc-by-sa",
+      "location",
+      "CC-BY-SA-4.0",
+      response,
+      { latitude: at.lat, longitude: at.lon, note },
+      page.fullurl,
+    ),
+  ];
 }
 
 // --- UKHO wrecks through EMODnet -------------------------------------------------------------------------------
@@ -736,6 +785,8 @@ export const SOURCES = {
   "opendiving-commons": openDiving,
   Wikipedia: (site, get) => wikimedia(site, get, "wikipedia"),
   Wikivoyage: (site, get) => wikimedia(site, get, "wikivoyage"),
+  OpenStreetMap: openStreetMap,
+  "Wikipedia area point": areaPoint,
   "UKHO wrecks (EMODnet)": ukho,
   iNaturalist: inaturalist,
   "Reef Life Survey": reefLifeSurvey,

@@ -1,0 +1,45 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "fujikawa-maru",
+  "name": "Fujikawa Maru (Chuuk Lagoon)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 37,
+      "note": "seabed about 34 to 37 m",
+      "source": "https://www.liveaboard.com/diving/micronesia/fujikawa-maru",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 5,
+      "note": "shallowest point 5 to 9 m",
+      "source": "https://www.liveaboard.com/diving/micronesia/fujikawa-maru",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+      ],
+      "note": "21 m all year, chosen between 25 m at the wreck and 12 to 18 m for the lagoon, from https://www.liveaboard.com/diving/micronesia/fujikawa-maru; monthly figures are not given",
+      "guess": true
+    }
+  ]
+}

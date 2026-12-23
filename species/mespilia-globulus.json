@@ -6,9 +6,10 @@
   "scientificName": "Mespilia globulus",
   "size": 0.07,
   "proportions": {
-    "spines": 420,
+    "spines": 600,
     "spine": 0.09,
-    "spineWidth": 0.008
+    "spineWidth": 0.008,
+    "bands": 5
   },
   "colours": {
     "iris": "#101010"

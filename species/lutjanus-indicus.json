@@ -1,0 +1,154 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "lutjanus-indicus",
+  "family": "snapper",
+  "name": "Indian Snapper",
+  "scientificName": "Lutjanus indicus",
+  "size": 0.181,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.016],
+      [0.12, 0.057],
+      [0.3, 0.09],
+      [0.5, 0.088],
+      [0.75, 0.055],
+      [0.92, 0.029],
+      [1, 0.031]
+    ],
+    "bot": [
+      [0, -0.028],
+      [0.1, -0.055],
+      [0.3, -0.08],
+      [0.5, -0.08],
+      [0.75, -0.05],
+      [0.92, -0.028],
+      [1, -0.031]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.048],
+      [0.3, 0.068],
+      [0.5, 0.062],
+      [0.75, 0.032],
+      [0.92, 0.013],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.34,
+      "r": 0.022,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.075,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#c8a040"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.5, 0.4, 0.36],
+      "flank": [0.66, 0.56, 0.54],
+      "belly": [0.75, 0.68, 0.66]
+    },
+    "silver": 0.35,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.55, 0.32, 0.03],
+        "y": 0.62,
+        "width": 0.035,
+        "from": 0.2,
+        "to": 0.97,
+        "slope": 0.25
+      },
+      {
+        "type": "stripe",
+        "colour": [0.55, 0.32, 0.03],
+        "y": 0.42,
+        "width": 0.035,
+        "from": 0.2,
+        "to": 0.97,
+        "slope": 0.18
+      },
+      {
+        "type": "stripe",
+        "colour": [0.55, 0.32, 0.03],
+        "y": 0.22,
+        "width": 0.035,
+        "from": 0.2,
+        "to": 0.97,
+        "slope": 0.1
+      },
+      {
+        "type": "stripe",
+        "colour": [0.55, 0.32, 0.03],
+        "y": 0.02,
+        "width": 0.035,
+        "from": 0.2,
+        "to": 0.97,
+        "slope": 0
+      },
+      {
+        "type": "stripe",
+        "colour": [0.55, 0.32, 0.03],
+        "y": -0.18,
+        "width": 0.035,
+        "from": 0.2,
+        "to": 0.97,
+        "slope": 0
+      },
+      {
+        "type": "stripe",
+        "colour": [0.55, 0.32, 0.03],
+        "y": -0.38,
+        "width": 0.035,
+        "from": 0.2,
+        "to": 0.97,
+        "slope": 0
+      },
+      {
+        "type": "stripe",
+        "colour": [0.55, 0.32, 0.03],
+        "y": -0.56,
+        "width": 0.035,
+        "from": 0.2,
+        "to": 0.97,
+        "slope": 0
+      },
+      {
+        "type": "stripe",
+        "colour": [0.55, 0.32, 0.03],
+        "y": -0.72,
+        "width": 0.035,
+        "from": 0.2,
+        "to": 0.97,
+        "slope": 0
+      },
+      {
+        "type": "spot",
+        "colour": [0.02, 0.016, 0.016],
+        "at": [0.66, 0.34],
+        "radius": 0.045
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.78, 0.55, 0.05]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 5,
+    "speed": 0.3
+  }
+}
