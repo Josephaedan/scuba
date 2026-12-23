@@ -52,7 +52,7 @@
       "edge": [0.6, 0.6, 0.75],
       "pectoral": [0.01, 0.008, 0.006]
     },
-    "opacity": 1
+    "opacity": 0.55
   },
   "habitat": "open-water",
   "behaviour": {

@@ -1,7 +1,7 @@
 // Render and compute pipelines. Attribute layouts and blend settings are the prototype's, unchanged.
 import { ANIMAL } from "../shaders/animal";
 import { boidShader } from "../shaders/boids";
-import { CORAL } from "../shaders/coral";
+import { REEF } from "../shaders/reef";
 import { SOFTCORAL } from "../shaders/softcoral";
 import { DIVER } from "../shaders/diver";
 import { FISH, CULL } from "../shaders/fish";
@@ -23,7 +23,7 @@ export function fl(...n: [number, number][]): GPUVertexAttribute[] {
   let o = 0;
   const f = [
     "",
-    "",
+    "float32",
     "float32x2",
     "float32x3",
     "float32x4",
@@ -74,7 +74,6 @@ export function pipe(
 
 export interface Pipelines {
   pT: GPURenderPipeline;
-  pC: GPURenderPipeline;
   pF: GPURenderPipeline;
   pS: GPURenderPipeline;
   pN: GPURenderPipeline;
@@ -97,7 +96,7 @@ export function softCoralPipeline(
     [
       { arrayStride: 40, attributes: fl([0, 3], [1, 3], [2, 2], [3, 2]) },
       {
-        arrayStride: 64,
+        arrayStride: 80,
         stepMode: "instance",
         attributes: fl([4, 4], [5, 4], [6, 4], [7, 4]),
       },
@@ -106,7 +105,31 @@ export function softCoralPipeline(
   );
 }
 
-/** Terrain, coral, fish, sky, snow and post, in the prototype's order. `query` is the terrain's WGSL. */
+/** Every other coral, sponge and the turf: fourteen floats per vertex, twenty per instance. */
+export function reefPipeline(
+  dev: GPUDevice,
+  query: string,
+): Promise<GPURenderPipeline> {
+  return pipe(
+    dev,
+    REEF + query,
+    "reef growth",
+    [
+      {
+        arrayStride: 56,
+        attributes: fl([0, 3], [1, 3], [2, 2], [3, 2], [8, 3], [9, 1]),
+      },
+      {
+        arrayStride: 80,
+        stepMode: "instance",
+        attributes: fl([4, 4], [5, 4], [6, 4], [7, 4], [10, 4]),
+      },
+    ],
+    { a2c: 1 },
+  );
+}
+
+/** Terrain, fish, sky, snow and post, in the prototype's order. `query` is the terrain's WGSL. */
 export function scenePipelines(
   dev: GPUDevice,
   fmt: GPUTextureFormat,
@@ -115,14 +138,6 @@ export function scenePipelines(
 ) {
   const pT = pipe(dev, terrain + query, "terrain", [
     { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
-  ]);
-  const pC = pipe(dev, CORAL + query, "coral", [
-    { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
-    {
-      arrayStride: 56,
-      stepMode: "instance",
-      attributes: fl([3, 4], [4, 4], [5, 4], [6, 2]),
-    },
   ]);
   const pF = pipe(
     dev,
@@ -142,9 +157,8 @@ export function scenePipelines(
   });
   const pP = pipe(dev, POST + query, "post", [], { post: 1, fmt });
   return quiet(
-    Promise.all([pT, pC, pF, pS, pN, pP]).then(([pT, pC, pF, pS, pN, pP]) => ({
+    Promise.all([pT, pF, pS, pN, pP]).then(([pT, pF, pS, pN, pP]) => ({
       pT,
-      pC,
       pF,
       pS,
       pN,

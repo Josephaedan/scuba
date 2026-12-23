@@ -23,6 +23,10 @@ function options(): DiveOptions {
   const cam = (q.get("cam") || "").split(",").map(Number);
   return {
     display: q.get("hud") === "0" ? "hidden" : "shown",
+    timeSlot:
+      q.get("slot") === "night" || q.get("slot") === "earlyMorning"
+        ? (q.get("slot") as "night" | "earlyMorning")
+        : "afternoon",
     month: Number.isInteger(month) && month >= 1 && month <= 12 ? month : 2,
     view: q.get("view") === "first" ? "first" : "third",
     visibility: +(q.get("vis") || 22),

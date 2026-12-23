@@ -258,7 +258,7 @@ export class Cuttlefish extends Creature<"cuttlefish"> {
             (a, b) => {
               const s = 0.4 + 0.59 * a,
                 [t, bt, w] = A.sec(s),
-                out = 0.072 * Math.sin(Math.PI * (0.06 + 0.9 * a)) ** 0.5;
+                out = 0.1 * Math.sin(Math.PI * (0.06 + 0.9 * a)) ** 0.5;
               return [
                 0.5 - s,
                 // the skirt hangs a little, so that it shows from the side

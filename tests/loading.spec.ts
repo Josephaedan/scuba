@@ -70,6 +70,10 @@ test("every large pipeline compiles off the graphics thread, the skins first", a
     "createRenderPipeline coral paint",
   ]);
 
+  // Both coral pipelines are among those compiled off the graphics thread.
+  expect(asked).toContain("createRenderPipelineAsync soft coral");
+  expect(asked).toContain("createRenderPipelineAsync reef growth");
+
   // The longest compile starts before the reef is built, so that the two run side by side.
   const skins = asked.indexOf("createComputePipelineAsync skins");
   expect(skins).toBeGreaterThanOrEqual(0);
@@ -85,25 +89,32 @@ test("a compile that fails or is abandoned leaves nothing behind", async ({
   await openDive(page);
   await page.evaluate(() => window.__demo!.dive!.close());
 
-  // One scene pipeline is refused: load() says why.
-  const failed = await page.evaluate(async (bundle) => {
-    const real = GPUDevice.prototype.createRenderPipelineAsync;
-    GPUDevice.prototype.createRenderPipelineAsync = function (d) {
-      return d.label === "fish"
-        ? Promise.reject(new Error("no fish pipeline"))
-        : real.call(this, d);
-    };
-    const dive = window.__demo!.createDive(document.getElementById("dive")!);
-    const out = await dive.load(bundle).then(
-      () => "loaded",
-      (e: { code: string; message: string }) => `${e.code}: ${e.message}`,
+  // One scene or coral pipeline is refused: load() says why.
+  for (const label of ["fish", "soft coral", "reef growth"]) {
+    const failed = await page.evaluate(
+      async ({ bundle, label }) => {
+        const real = GPUDevice.prototype.createRenderPipelineAsync;
+        GPUDevice.prototype.createRenderPipelineAsync = function (d) {
+          return d.label === label
+            ? Promise.reject(new Error("no " + label + " pipeline"))
+            : real.call(this, d);
+        };
+        const dive = window.__demo!.createDive(
+          document.getElementById("dive")!,
+        );
+        const out = await dive.load(bundle).then(
+          () => "loaded",
+          (e: { code: string; message: string }) => `${e.code}: ${e.message}`,
+        );
+        GPUDevice.prototype.createRenderPipelineAsync = real;
+        dive.close();
+        return out;
+      },
+      { bundle: rock, label },
     );
-    GPUDevice.prototype.createRenderPipelineAsync = real;
-    dive.close();
-    return out;
-  }, rock);
-  expect(failed).toBe("failed: no fish pipeline");
-  expect(await held(page)).toEqual(NOTHING);
+    expect(failed).toBe(`failed: no ${label} pipeline`);
+    expect(await held(page)).toEqual(NOTHING);
+  }
 
   // The build fails after the compiles have started, and then they fail too, with nobody waiting for them.
   const early = await page.evaluate(async (bundle) => {
@@ -156,11 +167,11 @@ test("a compile that fails or is abandoned leaves nothing behind", async ({
   expect(abandoned).toEqual({ results: [null, null], children: 0 });
   expect(await held(page)).toEqual(NOTHING);
   // An unhandled rejection would be among these.
-  // The two failures the page was meant to report are all it says.
+  // The failures the page was meant to report are all it says.
   expect(
     g.problems.filter(
       (p) =>
-        !/^console\.error: Could not start: (no fish pipeline|late failure)$/.test(
+        !/^console\.error: Could not start: (no (fish|soft coral|reef growth) pipeline|late failure)$/.test(
           p,
         ),
     ),

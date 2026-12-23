@@ -385,7 +385,7 @@ function jaws(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
     const tooth: Put = (q, n) => put(q, n, 0.5, (3 + 0.5) / 6, 3, 0);
     for (let i = 0; i < 6; i++) {
       const s = F.mouth.len * (0.1 + 0.12 * i),
-        long = F.gape * 0.42 * (1 - s / F.mouth.len) * (i % 2 ? 0.7 : 1);
+        long = F.gape * 0.55 * (1 - s / F.mouth.len) * (i % 2 ? 0.7 : 1);
       // one row hangs from the upper lip and one stands on the lower
       for (const [a, up] of [
         [lip - 0.2, -1],
@@ -393,7 +393,7 @@ function jaws(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
       ]) {
         const base = A.pt(s, side * a);
         base[2] *= 0.94;
-        cone(tooth, base, add(base, [0, up * long, 0]), 0.0022, [0, 0], 0, 0);
+        cone(tooth, base, add(base, [0, up * long, 0]), 0.003, [0, 0], 0, 0);
       }
     }
   }
