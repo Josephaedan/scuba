@@ -13,6 +13,7 @@ import type {
 } from "../species/schema";
 import { pinnacles, wrecks } from "../config/parse";
 import type { Site, SiteSpecies, Station } from "../config/parse";
+import { resolveActivity } from "../wildlife/activity";
 
 const looks = import.meta.glob("./looks/*.json", {
   eager: true,
@@ -252,6 +253,11 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
       seen: item.records ?? 0,
       own: item.stream === "own",
       depths: item.depth,
+      activity: resolveActivity(
+        family,
+        (traits as { activity?: Parameters<typeof resolveActivity>[1] })
+          .activity,
+      ),
       life: life(traits as Traits<FishFamily>, item, anyStation(i, site)),
     });
     const { school } = F.life,

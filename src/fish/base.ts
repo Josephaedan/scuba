@@ -14,6 +14,7 @@ import type {
   FoilFin,
 } from "./types";
 import type { FishFamily, Traits } from "../species/schema";
+import type { ResolvedActivity } from "../wildlife/activity";
 import { skinCode } from "../species/patterns";
 import { finCode } from "../species/fins";
 
@@ -69,6 +70,8 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   approximate = false;
   /** The depths it is found between here, m, and whether it is placed from a random stream of its own. */
   depths?: { shallow: number; deep: number };
+  /** Effective diel activity pattern and provenance (from entry or family default). */
+  activity?: ResolvedActivity;
   own = false;
   declare id: number;
   /** Which size of skin texture it has (see TIERS in painter.ts), and its layer among those of that size. */

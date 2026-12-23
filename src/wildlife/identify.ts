@@ -8,6 +8,7 @@ import { growthFade, growthKeep } from "../app/quality";
 import { REACH } from "../shaders/detail";
 import type { Individual } from "./population";
 import { nameRange, type MacroAnimal } from "../macro/macro";
+import { schoolSchedule } from "./schedule";
 import type { Display, Label, LandmarkLabel } from "../ui/hud";
 import { clamp } from "../maths/util";
 import { add, dot, len, norm, sub } from "../maths/vec";
@@ -125,8 +126,13 @@ export function createIdentifier(
         best = inf;
       }
     };
-    for (const f of sc.pop.indiv) chk(f.p, f.z * 0.6, f);
-    for (const s of sc.schools) chk(s.at, s.h * 0.6, s, 1.2);
+    for (const f of sc.pop.indiv)
+      if (f.sched?.state !== "hidden") chk(f.p, f.z * 0.6, f);
+    for (const s of sc.schools) {
+      const ss = schoolSchedule(s);
+      if (ss?.absent && Math.hypot(...ss.offset) > 6) continue;
+      chk(s.at, s.h * 0.6, s, 1.2);
+    }
     // a small animal is named only from close by, and may be looked at from closer than a fish
     for (const a of sc.macro.animals)
       if (a.fade)

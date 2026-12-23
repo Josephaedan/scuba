@@ -2860,27 +2860,62 @@
     {
       "id": "emperor-angelfish",
       "records": 59,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "monthlyRecords": {
+        "counts": [15, 5, 14, 18, 22, 26, 24, 39, 39, 33, 49, 30],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=84181&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=-10&swlng=113&nelat=-6&nelng=118",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Bali region (10-6S, 113-118E) by month of year"
+      }
     },
     {
       "id": "moorish-idol",
       "records": 54,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "monthlyRecords": {
+        "counts": [29, 14, 22, 33, 40, 44, 45, 55, 67, 52, 52, 33],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=83290&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=-10&swlng=113&nelat=-6&nelng=118",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Bali region (10-6S, 113-118E) by month of year"
+      }
     },
     {
       "id": "blackspotted-puffer",
       "records": 48,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "monthlyRecords": {
+        "counts": [26, 9, 25, 29, 38, 33, 37, 33, 48, 21, 42, 53],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=119385&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=-10&swlng=113&nelat=-6&nelng=118",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Bali region (10-6S, 113-118E) by month of year"
+      }
     },
     {
       "id": "yellow-boxfish",
       "records": 20,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "monthlyRecords": {
+        "counts": [15, 5, 14, 11, 16, 9, 14, 18, 20, 10, 20, 30],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=49378&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=-10&swlng=113&nelat=-6&nelng=118",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Bali region (10-6S, 113-118E) by month of year"
+      }
     },
     {
       "id": "white-eyed-moray",
       "records": 19,
-      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "monthlyRecords": {
+        "counts": [13, 5, 14, 9, 10, 17, 13, 23, 19, 13, 32, 18],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=119390&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=-10&swlng=113&nelat=-6&nelng=118",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Bali region (10-6S, 113-118E) by month of year"
+      }
     },
     {
       "id": "skunk-anemonefish",
@@ -2913,6 +2948,13 @@
             "rate": 0.05
           }
         }
+      },
+      "monthlyRecords": {
+        "counts": [0, 0, 0, 4, 3, 4, 4, 8, 4, 8, 5, 1],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=47228&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=-10&swlng=113&nelat=-6&nelng=118",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Bali region (10-6S, 113-118E) by month of year"
       }
     },
     {

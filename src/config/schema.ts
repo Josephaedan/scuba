@@ -649,6 +649,16 @@ const Species = fact({
   stream: z.literal("own").optional(),
   /** A species that needs a station and has none gets one the module picks. */
   station: Station.optional(),
+  /** Recorded sightings of THIS species by month (January first), with provenance. */
+  monthlyRecords: fact({
+    counts: month(count),
+    licence: z.string().min(1).optional(),
+    retrieved: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
+    note: z.string().min(1).optional(),
+  }).optional(),
 });
 
 /** The kinds of coral and other fixed life that are drawn. */

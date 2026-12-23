@@ -1,6 +1,7 @@
 // Frame loop: steps the diver, the buddies, the fish and the schools, then draws one frame.
 import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
+import { schoolThreatPos, updateSchoolSchedule } from "../wildlife/schedule";
 import { edgeFade } from "./quality";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
@@ -294,7 +295,27 @@ export function createFrame(sc: Scene): (now: number) => void {
       cpz = en.beginComputePass();
     cpz.setPipeline(pB);
     for (const s of schools) {
-      s.at = s.a(t);
+      const baseAt = s.a(t);
+      const ss = updateSchoolSchedule(
+        s,
+        baseAt,
+        sc.site,
+        settings.month,
+        settings.timeSlot,
+        view.eye,
+        settings.visR,
+        T.field,
+        dt,
+      );
+      s.at = [
+        baseAt[0] + ss.offset[0],
+        baseAt[1] + ss.offset[1],
+        baseAt[2] + ss.offset[2],
+      ];
+      const threat =
+        settings.timeSlot === "earlyMorning"
+          ? schoolThreatPos(s.at, sc.pop.indiv, cam.p)
+          : cam.p;
       dev.queue.writeBuffer(
         s.u,
         0,
@@ -303,9 +324,10 @@ export function createFrame(sc: Scene): (now: number) => void {
           s.h,
           s.k,
           dt,
-          ...s.v,
+          s.v[0] * ss.speedMul,
+          s.v[1] * ss.speedMul,
           ...s.b,
-          ...cam.p,
+          ...threat,
           t,
           ...T.field.texelFrame,
         ]),

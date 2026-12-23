@@ -114,6 +114,23 @@ const animalBehaviour = z.discriminatedUnion("movement", [
   behaviour.options[1],
 ]);
 
+export const TIME_SLOTS = ["earlyMorning", "afternoon", "night"] as const;
+export type TimeSlot = (typeof TIME_SLOTS)[number];
+
+/** When a species is active, with provenance. Without a source, mark as a guess. */
+export const activity = z.strictObject({
+  pattern: z.enum(["diurnal", "nocturnal", "crepuscular", "cathemeral"]),
+  slots: z
+    .strictObject({
+      earlyMorning: z.number().min(0).max(1).optional(),
+      afternoon: z.number().min(0).max(1).optional(),
+      night: z.number().min(0).max(1).optional(),
+    })
+    .optional(),
+  source: z.string().min(1).optional(),
+  guess: z.literal(true).optional(),
+});
+
 /** A family painted with marks, whose shape the entry need not give. */
 function animal<Name extends string, Shape extends z.ZodType>(
   name: Name,
@@ -132,6 +149,7 @@ function animal<Name extends string, Shape extends z.ZodType>(
     fins: F.painted,
     habitat,
     behaviour: animalBehaviour,
+    activity: activity.optional(),
   });
 }
 
@@ -154,6 +172,7 @@ function family<
     fins,
     habitat,
     behaviour,
+    activity: activity.optional(),
   });
 }
 
