@@ -24,6 +24,15 @@ export interface TerrainShapes {
   slope?: { floor: string; safe: number };
   /** The box around each wreck. Beyond the block, the distance to a wreck is the distance to its box. */
   ships?: { lo: number[]; hi: number[] }[];
+  /** WGSL snippets from registered terrain pieces (empty for Richelieu Rock and USAT Liberty). */
+  pieces?: {
+    rock: string[];
+    carve: string[];
+    noiseScale: string[];
+    floor: string[];
+  };
+  pieceBlend?: number;
+  carveBlend?: number;
 }
 
 /* "load": the schooling compute shader, nearest texel at binding 3. It takes the origin and texel size from the
@@ -53,8 +62,34 @@ export function terrainWgsl(
         ` d=min(d,length(max(max(vec3f(${s.lo})-p,p-vec3f(${s.hi})),vec3f(0.))));`,
     )
     .join("\n");
+  const pc = t.pieces;
+  const pieceBlend = t.pieceBlend ?? 2.0;
+  const carveBlend = t.carveBlend ?? 0.8;
+  const pieceRocks = pc?.rock.length
+    ? pc.rock
+        .map((expr) => {
+          return ` {let e=${expr};let h=clamp(.5+.5*(d-e)/${pieceBlend},0.,1.);d=d+(e-d)*h-${pieceBlend}*h*(1.-h);}`;
+        })
+        .join("\n")
+    : "";
+  const pieceNoise = pc?.noiseScale.length
+    ? `let ns=${pc.noiseScale.reduce((acc, e) => `min(${acc},${e})`, "1.")};`
+    : "let ns=1.;";
+  const pieceCarves = pc?.carve.length
+    ? pc.carve
+        .map((expr) => {
+          return ` {let c=-${expr};let h=clamp(.5+.5*(c-d)/${carveBlend},0.,1.);d=d+(c-d)*h+${carveBlend}*h*(1.-h);}`;
+        })
+        .join("\n")
+    : "";
+  const floorMods = pc?.floor.length
+    ? pc.floor.map((expr) => ` fl=${expr};`).join("\n")
+    : "";
   const floor = t.slope?.floor ?? `${t.sand}`,
     safe = t.slope ? `*${t.slope.safe}` : "";
+  const floorBody = floorMods
+    ? `{var fl=${floor}+${t.bay.rise}*(1.-smoothstep(0.,${t.bay.radius},length(vec2f(x-(${t.bay.x}),z-(${t.bay.z})))));\n${floorMods}\n return fl+.5*terrainNoise(vec3f(x*.07,3.,z*.07))+.15*terrainNoise(vec3f(x*.3,9.,z*.3))+terrainMound(x,z);}`
+    : `{return ${floor}+${t.bay.rise}*(1.-smoothstep(0.,${t.bay.radius},length(vec2f(x-(${t.bay.x}),z-(${t.bay.z})))))+.5*terrainNoise(vec3f(x*.07,3.,z*.07))+.15*terrainNoise(vec3f(x*.3,9.,z*.3))+terrainMound(x,z);}`;
   return `
 //terrain-query-begin
 ${cached(t, lookup)}
@@ -63,13 +98,15 @@ fn terrainH3(p:vec3i)->f32{return terrainHash(bitcast<u32>((p.x*374761)^(p.y*668
 fn terrainNoise(p:vec3f)->f32{let w=floor(p);let i=vec3i(w);var f=p-w;f=f*f*(3.-2.*f);
  return mix(mix(mix(terrainH3(i),terrainH3(i+vec3i(1,0,0)),f.x),mix(terrainH3(i+vec3i(0,1,0)),terrainH3(i+vec3i(1,1,0)),f.x),f.y),mix(mix(terrainH3(i+vec3i(0,0,1)),terrainH3(i+vec3i(1,0,1)),f.x),mix(terrainH3(i+vec3i(0,1,1)),terrainH3(i+vec3i(1,1,1)),f.x),f.y),f.z)*2.-1.;}
 ${moundWgsl(t.moundsFrom).trim()}
-fn terrainFloor(x:f32,z:f32)->f32{return ${floor}+${t.bay.rise}*(1.-smoothstep(0.,${t.bay.radius},length(vec2f(x-(${t.bay.x}),z-(${t.bay.z})))))+.5*terrainNoise(vec3f(x*.07,3.,z*.07))+.15*terrainNoise(vec3f(x*.3,9.,z*.3))+terrainMound(x,z);}
+fn terrainFloor(x:f32,z:f32)->f32${floorBody}
 fn terrainPeak(d:f32,p:vec3f,at:vec2f,top:f32,rt:f32,rb:f32)->f32{let f=clamp((top-p.y)/(top-(${t.sand})),0.,1.);let q=length(p.xz-at)-(rt+(rb-rt)*pow(max(f,1e-7),.8));let v=p.y-top;
  let e=min(max(q,v),0.)+length(vec2f(max(q+1.5,0.),max(v+1.5,0.)))-select(0.,1.5,q>-1.5||v>-1.5);let h=clamp(.5+.5*(d-e)/2.2,0.,1.);return d+(e-d)*h-2.2*h*(1.-h);}
 fn terrainRock(p:vec3f)->f32{var d=1000.;
 ${peaks}
- if(d<7.&&d>-7.){let n=terrainNoise(p*vec3f(.11,.13,.11));let m=terrainNoise(vec3f(p.x*.27+9.,p.y*.33,p.z*.27));let c=terrainNoise(vec3f(p.x*.7,p.y*.8+5.,p.z*.7));
-  d+=2.6*n+1.25*m+.45*c+.35*sin(p.y*1.5+n*4.);d+=(1.9*max(0.,.2-abs(m+.1*c))/.2)*smoothstep(-.2,.5,n);}
+${pieceRocks}
+ if(d<7.&&d>-7.){${pieceNoise}let n=terrainNoise(p*vec3f(.11,.13,.11));let m=terrainNoise(vec3f(p.x*.27+9.,p.y*.33,p.z*.27));let c=terrainNoise(vec3f(p.x*.7,p.y*.8+5.,p.z*.7));
+  d+=ns*(2.6*n+1.25*m+.45*c+.35*sin(p.y*1.5+n*4.)+(1.9*max(0.,.2-abs(m+.1*c))/.2)*smoothstep(-.2,.5,n));}
+${pieceCarves}
 ${ships}
  return d;}
 fn terrainExact(p:vec3f)->f32{let rock=terrainRock(p);let above=(p.y-terrainFloor(p.x,p.z))${safe};let h=clamp(.5+.5*(above-rock)/${t.blend},0.,1.);return above+(rock-above)*h-${t.blend}*h*(1.-h);}

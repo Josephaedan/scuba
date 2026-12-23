@@ -43,9 +43,9 @@ const Pinnacle = fact({
 const Bay = fact({
   type: z.literal("bay"),
   name: name.optional(),
-  x: metres,
-  z: metres,
-  radius: z.number().positive(),
+  x: metres.describe("Centre of the bay floor, m east of the site centre."),
+  z: metres.describe("Centre of the bay floor, m south of the site centre."),
+  radius: z.number().positive().describe("Radius of the raised bay floor, m."),
   rise: z.number().min(0).describe("How far the bay floor rises, m."),
 });
 
@@ -378,20 +378,155 @@ const Wreck = fact({
     .describe("Ways a diver can swim through. Growth keeps out of them."),
 });
 
-/** Shapes that a configuration may describe but that are not drawn yet. */
-const Undrawn = fact({
-  type: z.enum(["wall", "flat", "channel", "cave", "sand"]),
+const bearing = z
+  .number()
+  .min(0)
+  .lt(360)
+  .describe("Compass direction, degrees. 0 is north, 90 is east.");
+
+/** A steep reef wall / drop-off rising from the floor to its crest. */
+const Wall = fact({
+  type: z.literal("wall"),
   name: name.optional(),
-  x: metres.optional(),
-  z: metres.optional(),
-  depth: depth.optional(),
-  notes: z.string().optional(),
+  position: fact({ x: metres, z: metres }).describe(
+    "Middle of the wall face at its base.",
+  ),
+  length: z.number().positive().describe("Length along the wall ridge, m."),
+  thickness: z
+    .number()
+    .positive()
+    .describe("How far the rock mass extends back behind the face, m."),
+  crest: fact({
+    depth: z.number().min(2).describe("Depth of the top edge of the wall, m."),
+  }),
+  bottom: fact({
+    depth: z
+      .number()
+      .min(2)
+      .describe(
+        "Depth where the wall meets the floor, m. Defaults to the sand depth.",
+      ),
+  }).optional(),
+  bearing: bearing.describe(
+    "Compass direction the wall face looks out into open water, degrees.",
+  ),
+  batter: z
+    .number()
+    .min(0)
+    .max(45)
+    .optional()
+    .describe("Degrees the face leans back from vertical. Default 8."),
+});
+
+/** A broad, nearly level submerged reef plateau. */
+const Flat = fact({
+  type: z.literal("flat"),
+  name: name.optional(),
+  position: fact({ x: metres, z: metres }).describe("Centre of the reef flat."),
+  width: z.number().positive().describe("Extent across the flat, m."),
+  length: z
+    .number()
+    .positive()
+    .describe("Extent along the bearing axis of the flat, m."),
+  depth: z.number().min(2).describe("Depth of the top surface, m."),
+  bearing: bearing.optional(),
+  edgeSlope: z
+    .number()
+    .min(0.2)
+    .max(10)
+    .optional()
+    .describe("Horizontal metres over which the rim rounds down. Default 2."),
+});
+
+/** A spur-and-groove channel carved through rock and flanked by parallel spurs. */
+const Channel = fact({
+  type: z.literal("channel"),
+  name: name.optional(),
+  position: fact({ x: metres, z: metres }).describe(
+    "Centre of the channel floor.",
+  ),
+  length: z.number().positive().describe("Length of the channel, m."),
+  width: z
+    .number()
+    .positive()
+    .describe("Clear open width between the flanking walls, m."),
+  floorDepth: z.number().min(2).describe("Depth of the channel floor, m."),
+  wallHeight: z
+    .number()
+    .positive()
+    .describe("Height of the flanking rock spurs above the channel floor, m."),
+  spurWidth: z
+    .number()
+    .positive()
+    .optional()
+    .describe("Width of each flanking rock spur, m. Default 4."),
+  bearing: bearing.describe(
+    "Compass direction the channel runs along, degrees.",
+  ),
+});
+
+/** A rock massif with a swim-through tunnel open at both ends. */
+const Cave = fact({
+  type: z.literal("cave"),
+  name: name.optional(),
+  position: fact({ x: metres, z: metres }).describe(
+    "Centre of the cave tunnel.",
+  ),
+  length: z
+    .number()
+    .positive()
+    .describe("Tunnel length from entrance to exit, m."),
+  width: z.number().positive().describe("Clear horizontal tunnel width, m."),
+  height: z
+    .number()
+    .positive()
+    .describe("Clear vertical height from tunnel floor to ceiling, m."),
+  floorDepth: z.number().min(2).describe("Depth of the tunnel floor, m."),
+  shellThickness: z
+    .number()
+    .positive()
+    .optional()
+    .describe("Thickness of solid rock around the tunnel, m. Default 4.5."),
+  bearing: bearing.describe(
+    "Compass direction the tunnel runs along, degrees.",
+  ),
+});
+
+/** A localized sandy patch that gently shapes the sea floor depth. */
+const SandPatch = fact({
+  type: z.literal("sand"),
+  name: name.optional(),
+  position: fact({ x: metres, z: metres }).describe(
+    "Centre of the sandy patch.",
+  ),
+  width: z.number().positive().describe("Extent across the patch, m."),
+  length: z
+    .number()
+    .positive()
+    .describe("Extent along the bearing axis of the patch, m."),
+  depth: z.number().min(2).describe("Floor depth at the centre, m."),
+  bearing: bearing.optional(),
+  blend: z
+    .number()
+    .positive()
+    .optional()
+    .describe("Metres over which the patch blends into the floor. Default 4."),
 });
 
 const Terrain = fact({
   sand: Sand,
   pieces: z.array(
-    z.discriminatedUnion("type", [Pinnacle, Bay, Slope, Wreck, Undrawn]),
+    z.discriminatedUnion("type", [
+      Pinnacle,
+      Bay,
+      Slope,
+      Wreck,
+      Wall,
+      Flat,
+      Channel,
+      Cave,
+      SandPatch,
+    ]),
   ),
 });
 
