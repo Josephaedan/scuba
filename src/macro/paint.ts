@@ -73,8 +73,24 @@ function apply(c: Vec3, m: Mark, q: Place, seed: number): Vec3 {
           ),
         );
       d += (noise(14) - 0.5) * 2 * (m.ragged ?? 0) * m.radius;
-      if (m.rim) c = mix(c, m.rim, inside(d, m.radius * 1.3));
-      return mix(c, m.colour, inside(d, m.radius));
+      if (m.rim)
+        c = mix(c, m.rim, inside(d, m.radius + (m.rimWidth ?? m.radius * 0.3)));
+      let skin = m.colour;
+      if (m.veins) {
+        const { colour, scale, width } = m.veins;
+        // blotches drawn out of shape, so that they run into one another as veins, clear of the edge
+        const bent = (k: number) => (noise(scale * 1.7 + k) - 0.35) / scale,
+          warped: Vec3 = [p[0] + bent(1), p[1] + bent(5), p[2] + bent(9)],
+          spot = spots(
+            warped,
+            1 / scale,
+            [(width * 0.6) / scale, width / scale],
+            seed + 5,
+          ),
+          vein = inside(spot, 0, 0.003) * inside(d, m.radius * 0.72, 0.01);
+        skin = mix(skin, colour, vein);
+      }
+      return mix(c, skin, inside(d, m.radius));
     }
     case "bands": {
       let d = 1e9;
@@ -129,11 +145,30 @@ function apply(c: Vec3, m: Mark, q: Place, seed: number): Vec3 {
   }
 }
 
-export function colourAt(paint: Paint, q: Place): Vec3 {
+/** A colour, with the light given back for blue where a mark is fluorescent. */
+export type Colour = Vec3 & { glow?: Vec3 };
+
+const BLACK: Vec3 = [0, 0, 0];
+
+/** The same marks painted in what they give back, black where they give nothing. */
+function glowAt(paint: Paint, q: Place): Vec3 {
+  let c = BLACK;
+  for (const [i, m] of paint.marks.entries()) {
+    const given = { ...m, colour: m.fluorescence ?? BLACK } as Mark;
+    if ("rim" in given && given.rim) given.rim = BLACK;
+    if (given.type === "patches") given.veins = undefined;
+    c = apply(c, given, q, i * 17 + 3);
+  }
+  return c;
+}
+
+export function colourAt(paint: Paint, q: Place): Colour {
   let c: Vec3 = [...paint.base];
   for (const [i, m] of paint.marks.entries()) c = apply(c, m, q, i * 17 + 3);
   // skin is never one even colour
   const shade =
     0.86 + 0.28 * vn(q.p[0] * 31, q.p[1] * 31 + 5, q.p[2] * 31 + 11);
-  return [c[0] * shade, c[1] * shade, c[2] * shade];
+  const out: Colour = [c[0] * shade, c[1] * shade, c[2] * shade];
+  if (paint.marks.some((m) => m.fluorescence)) out.glow = glowAt(paint, q);
+  return out;
 }

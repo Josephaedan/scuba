@@ -240,6 +240,7 @@ export function macroPipelines(
         ...fl([0, 3], [1, 3]),
         { shaderLocation: 2, offset: 24, format: "unorm8x4" },
         { shaderLocation: 3, offset: 28, format: "float32x4" },
+        { shaderLocation: 8, offset: 44, format: "unorm8x4" },
       ],
     },
     macroRows,

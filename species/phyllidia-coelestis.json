@@ -18,7 +18,7 @@
       "marks": []
     },
     "mantle": {
-      "base": [0.13, 0.38, 0.66],
+      "base": [0.15, 0.36, 0.72],
       "marks": [
         {
           "type": "speckle",
@@ -35,7 +35,7 @@
           "type": "stripes",
           "colour": [0.004, 0.004, 0.005],
           "at": [0.3],
-          "width": 0.036,
+          "width": 0.024,
           "from": 0.1,
           "to": 0.92,
           "wobble": 0.05

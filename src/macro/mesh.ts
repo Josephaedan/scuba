@@ -3,6 +3,7 @@
 // built, and how it moves (see shaders/macro.ts).
 import type { Vec3 } from "../maths/types";
 import { add, cross, len, norm, sub } from "../maths/vec";
+import type { Colour } from "./paint";
 
 /** How a part moves. */
 export const Move = {
@@ -27,7 +28,7 @@ export interface Vertex {
   p: Vec3;
   n: Vec3;
   /** Linear red, green and blue. */
-  c: Vec3;
+  c: Colour;
   gloss: number;
   move: Move;
   /** How much it moves, 0 to 1, and a number that keeps like parts out of step. */
@@ -37,8 +38,11 @@ export interface Vertex {
   thin: number;
 }
 
-/** Bytes of one vertex: position, normal, colour and gloss, and the four numbers of its movement. */
-export const STRIDE = 44;
+/**
+ * Bytes of one vertex: position, normal, colour and gloss, the four numbers of its movement, and what it
+ * gives back of blue light.
+ */
+export const STRIDE = 48;
 
 export interface MacroMesh {
   vertices: ArrayBuffer;
@@ -230,6 +234,7 @@ export class Builder {
         k * STRIDE + 24,
       );
       f.set([v.move, v.weight, v.phase, v.thin], at + 7);
+      if (v.c.glow) b.set(v.c.glow.map(byte), k * STRIDE + 44);
     });
     return { vertices, indices: new Uint32Array(this.i) };
   }

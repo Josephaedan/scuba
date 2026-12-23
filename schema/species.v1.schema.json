@@ -4706,6 +4706,9 @@
                 },
                 "colour": {
                   "$ref": "#/$defs/__schema13"
+                },
+                "cap": {
+                  "$ref": "#/$defs/__schema13"
                 }
               },
               "required": [
@@ -5862,6 +5865,9 @@
             "colour": {
               "$ref": "#/$defs/__schema13"
             },
+            "fluorescence": {
+              "$ref": "#/$defs/__schema13"
+            },
             "spacing": {
               "type": "number",
               "minimum": 0.01,
@@ -5895,6 +5901,9 @@
             "colour": {
               "$ref": "#/$defs/__schema13"
             },
+            "fluorescence": {
+              "$ref": "#/$defs/__schema13"
+            },
             "at": {
               "minItems": 1,
               "maxItems": 60,
@@ -5908,6 +5917,30 @@
             },
             "rim": {
               "$ref": "#/$defs/__schema13"
+            },
+            "rimWidth": {
+              "exclusiveMinimum": 0,
+              "$ref": "#/$defs/__schema2"
+            },
+            "veins": {
+              "type": "object",
+              "properties": {
+                "colour": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "width": {
+                  "$ref": "#/$defs/__schema2"
+                }
+              },
+              "required": [
+                "colour",
+                "scale",
+                "width"
+              ],
+              "additionalProperties": false
             },
             "stretch": {
               "exclusiveMinimum": 0,
@@ -5933,6 +5966,9 @@
               "const": "bands"
             },
             "colour": {
+              "$ref": "#/$defs/__schema13"
+            },
+            "fluorescence": {
               "$ref": "#/$defs/__schema13"
             },
             "at": {
@@ -5962,6 +5998,9 @@
               "const": "stripes"
             },
             "colour": {
+              "$ref": "#/$defs/__schema13"
+            },
+            "fluorescence": {
               "$ref": "#/$defs/__schema13"
             },
             "at": {
@@ -6003,6 +6042,9 @@
             "colour": {
               "$ref": "#/$defs/__schema13"
             },
+            "fluorescence": {
+              "$ref": "#/$defs/__schema13"
+            },
             "count": {
               "type": "integer",
               "minimum": 2,
@@ -6034,6 +6076,9 @@
             "colour": {
               "$ref": "#/$defs/__schema13"
             },
+            "fluorescence": {
+              "$ref": "#/$defs/__schema13"
+            },
             "width": {
               "$ref": "#/$defs/__schema2"
             }
@@ -6053,6 +6098,9 @@
               "const": "web"
             },
             "colour": {
+              "$ref": "#/$defs/__schema13"
+            },
+            "fluorescence": {
               "$ref": "#/$defs/__schema13"
             },
             "scale": {
@@ -6080,6 +6128,9 @@
             "colour": {
               "$ref": "#/$defs/__schema13"
             },
+            "fluorescence": {
+              "$ref": "#/$defs/__schema13"
+            },
             "density": {
               "$ref": "#/$defs/__schema2"
             },
@@ -6103,6 +6154,9 @@
               "const": "mottle"
             },
             "colour": {
+              "$ref": "#/$defs/__schema13"
+            },
+            "fluorescence": {
               "$ref": "#/$defs/__schema13"
             },
             "scale": {

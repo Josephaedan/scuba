@@ -9,8 +9,8 @@ const INSTANCE = /*wgsl*/ `@location(4)at:vec4f,@location(5)head:vec4f,@location
 export const MACRO =
   COMMON +
   /*wgsl*/ `
-struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)col:vec4f,@location(3)q:vec3f,@location(4)@interpolate(flat)fade:f32};
-@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)col:vec4f,@location(3)m:vec4f,${INSTANCE})->O{
+struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)col:vec4f,@location(3)q:vec3f,@location(4)@interpolate(flat)fade:f32,@location(5)glow:vec3f};
+@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)col:vec4f,@location(3)m:vec4f,@location(8)gl:vec4f,${INSTANCE})->O{
  let kind=u32(m.x+.5);let w=m.y;let ph=m.z;let t=g.cam.w+own.x*40.;let walk=head.w;let stride=up.w;var q=p;
  if(kind==1u){q.y+=sin(q.x*19.-walk*3.-t*.9+ph*6.28)*w*.011;q.z+=sin(q.x*13.-t*.7+ph*6.28)*w*.006*sign(q.z);q.x+=sin(q.x*11.-walk*4.)*.007*stride;}
  if(kind==2u){q+=vec3f(sin(t*1.1+ph)*.8,sin(t*2.3+ph*2.)*.2,sin(t*1.5+ph*1.3))*w*.017;}
@@ -26,7 +26,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  // a thread thinner than a pixel is widened to stay whole
  if(m.w>0.){let far=distance(at.xyz,g.cam.xyz);q+=n*max(0.,far*.00055/at.w-m.w);}
  let wp=at.xyz+(X*q.x+U*q.y+Z*q.z)*at.w;
- return O(g.vp*vec4f(wp,1.),wp,X*n.x+U*n.y+Z*n.z,col,p,own.y);}
+ return O(g.vp*vec4f(wp,1.),wp,X*n.x+U*n.y+Z*n.z,col,p,own.y,gl.rgb*gl.rgb);}
 @fragment fn fs(i:O)->@location(0)vec4f{
  let noise=fract(52.9829189*fract(dot(floor(i.c.xy),vec2f(.06711056,.00583715))));
  let foot=length(fwidth(i.q));
@@ -38,7 +38,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  n=normalize(n+(vec3f(vn(q*.8+17.),vn(q*.8+31.),vn(q*.8+53.))-.5)*.34*near);
  if(dot(n,V)<0.){n=normalize(n+V*(.02-dot(n,V)));}
  let c=i.col.rgb*i.col.rgb;let gloss=i.col.a;
- let al=c*(1.+grain*.34)*.42;
+ let skin=c*(1.+grain*.34);let al=skin*.5;
  let ao=mix(.55,1.,smoothstep(0.,.1,i.q.y));
  let L=down(i.p.y);
  var out_=lit(al,i.p,n,ao,1.,.35,.03+gloss*.12);
@@ -49,7 +49,22 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let lv=g.lamp.xyz-i.p;out_+=vec3f(1.,.97,.9)*g.misc.x*cone(-normalize(lv))*pow(max(dot(n,normalize(V+normalize(lv))),0.),120.)*gloss*.35;
  // thin flesh lets the light through
  out_+=al*L*(.10+.8*pow(max(dot(-V,g.sun.xyz),0.),3.))*fr;
- return vec4f(fog(out_,i.p),1.);}
+ // Seen from close by it is lit as for a photograph: a lamp just off the eye gives the reds and oranges back,
+ // which the water has taken from the sunlight. It is set against the exposure, so that white keeps its shape at
+ // every depth.
+ let flash=1.-smoothstep(1.1,3.2,distance(i.p,g.cam.xyz));
+ let S=normalize(V+normalize(g.up.xyz)*.7-normalize(g.rt.xyz)*.45);
+ let d=clamp((dot(n,S)+.3)/1.3,0.,1.);
+ var photo=skin*(.14+.72*d*d+.1*d)*mix(.75,1.,ao)+vec3f(pow(max(dot(n,normalize(S+V)),0.),60.)*gloss*.22);
+ photo+=skin*water(n)*.6;
+ // thin flesh is redder at its edges, where the lamp shines through it
+ photo+=skin*(1.-skin)*fr*1.6;
+ photo=photo/g.misc.y+out_*.08;
+ // with the torch off only a little of it is left, so that nothing shines in a dark place
+ var col=mix(fog(out_,i.p),photo*mix(.6,1.,g.misc.x),flash*mix(.5,.93,g.misc.x));
+ // fluorescence: given back for the blue that reaches it, so none in the dark
+ if(any(i.glow>vec3f(0.))){col+=i.glow*lit(vec3f(1.),i.p,n,ao,1.,.35,0.).b;}
+ return vec4f(col,1.);}
 `;
 
 /** A soft patch of shade on the rock under each animal, so that it does not look to float. */

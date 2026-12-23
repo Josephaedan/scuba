@@ -519,10 +519,17 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
           0.999,
           u[0] * 0.2 + u[1] * 0.75 + u[2] * side * 0.63,
         );
+      const cap = E.cap
+        ? Math.max(
+            smooth(0.3, 0.42, facing) * (1 - smooth(0.62, 0.7, facing)),
+            smooth(0.55, 0.68, u[1]),
+          )
+        : 0;
       return {
-        c: [0, 1, 2].map(
-          (i) => E.colour[i] * (1 - dark) + 0.004 * dark + speck * 0.8,
-        ) as Vec3,
+        c: [0, 1, 2].map((i) => {
+          const own = E.colour[i] * (1 - dark) + 0.004 * dark;
+          return own + ((E.cap?.[i] ?? own) - own) * cap + speck * 0.8;
+        }) as Vec3,
         gloss: 1,
         move: Move.eye,
         weight: 1,

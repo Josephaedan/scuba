@@ -151,6 +151,25 @@ const ground: Ground = {
   distance: () => 2,
 };
 
+/** What each vertex gives back for blue light, as stored. */
+function glows(id: string): number {
+  const b = new Uint8Array(mesh(id).vertices);
+  let n = 0;
+  for (let i = 44; i < b.length; i += STRIDE)
+    if (b[i] + b[i + 1] + b[i + 2] > 0) n++;
+  return n;
+}
+
+test("only the two aeolids give anything back for blue light, and only at the tips of their cerata", () => {
+  for (const id of IDS) {
+    const share = glows(id) / points(mesh(id)).length;
+    if (id === "phestilla-sibogae" || id === "pteraeolidia-semperi") {
+      expect(share, id).toBeGreaterThan(0.01);
+      expect(share, id).toBeLessThan(0.3);
+    } else expect(share, id).toBe(0);
+  }
+});
+
 test("each species is put by its own stream, shade lovers on the sides, and nothing else moves", () => {
   const all = IDS.map(species);
   const rewind = mark();

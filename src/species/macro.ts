@@ -13,7 +13,16 @@ const span = z.tuple([num, num]);
 const spot = z.tuple([unit, z.number().min(-1).max(1)]);
 
 const part = <N extends string, S extends z.ZodRawShape>(type: N, shape: S) =>
-  z.strictObject({ type: z.literal(type), colour: rgb, ...shape });
+  z.strictObject({
+    type: z.literal(type),
+    colour: rgb,
+    /**
+     * Light the mark gives back for the blue light that reaches it, linear red, green and blue. It fades with
+     * depth and darkness and lights nothing else.
+     */
+    fluorescence: rgb.optional(),
+    ...shape,
+  });
 
 /** One marking, painted over those before it. */
 export const mark = z.discriminatedUnion("type", [
@@ -33,6 +42,10 @@ export const mark = z.discriminatedUnion("type", [
     at: z.array(spot).min(1).max(60),
     radius: num,
     rim: rgb.optional(),
+    /** How far the rim reaches past the patch. Left out, three tenths of the radius. */
+    rimWidth: num.positive().optional(),
+    /** Veins and blotches inside each patch: their colour, how many to a body length and how much each fills. */
+    veins: z.strictObject({ colour: rgb, scale: num, width: num }).optional(),
     /** How much longer than wide, along the body. */
     stretch: num.positive().optional(),
     /** How ragged the edge is, 0 to 1. */
@@ -181,7 +194,13 @@ export const shrimpBody = z.strictObject({
   abdomen: z.strictObject({ length: num, bend: num, width: num }),
   /** The fan at the end. */
   fan: z.strictObject({ length: num, spread: num }),
-  eyes: z.strictObject({ radius: num, stalk: num, colour: rgb }),
+  /** Eyes on stalks, each with a dark pupil; `cap` is a ring round the pupil and a crown on top. */
+  eyes: z.strictObject({
+    radius: num,
+    stalk: num,
+    colour: rgb,
+    cap: rgb.optional(),
+  }),
   /** How high the body stands on its legs. */
   stance: num,
   /** How far the whole body is tipped, nose up. */
