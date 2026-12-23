@@ -402,6 +402,7 @@ export function buildScene(o: BuildOptions): {
       seabed,
       floorHeight: T.field.floorHeight,
       distance: T.field.distance,
+      eye: () => [...view.eye],
     };
     window.__dive = () => ({
       depth: -cam.p[1],

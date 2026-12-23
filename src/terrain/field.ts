@@ -9,11 +9,19 @@ import { add, dot, len, norm, sub } from "../maths/vec";
 import { pinnacles, slopeOf, wrecks, type Site } from "../config/parse";
 import { createSlope } from "./slope";
 import { createWreck, type WreckShape } from "./wreck";
+import {
+  CARVE_BLEND,
+  MAX_PIECE_HALF,
+  PIECE_BLEND,
+  compilePieces,
+  type CompiledPiece,
+} from "./pieces";
 import { terrainWgsl } from "./wgsl";
 import { moundHeight } from "./mounds";
 
 /* The sampled block. A site of pinnacles has the prototype's, which src/config keeps its rock inside. A site
-   with a wreck or a slope gets one fitted to it. Nothing outside this file knows these numbers. */
+   with a wreck, a slope, or registered pieces gets one fitted to it (capped horizontally so memory stays bounded;
+   past the edge, distance queries fall back to the exact analytical pieces). Nothing outside this file knows these numbers. */
 const CELL = 0.45,
   REEF_BLOCK = { origin: [-58, -37, -58], size: [258, 78, 258] },
   // Least distance from the middle of a wreck to a side of its block, and open water beyond its ends.
@@ -24,8 +32,8 @@ const CELL = 0.45,
   // How rounded the joint between rock and floor is.
   BLEND = 0.8;
 
-function blockFor(site: Site, ships: WreckShape[]) {
-  if (!ships.length && !slopeOf(site)) return REEF_BLOCK;
+function blockFor(site: Site, ships: WreckShape[], extra: CompiledPiece[]) {
+  if (!ships.length && !slopeOf(site) && !extra.length) return REEF_BLOCK;
   const lo = [Infinity, -(site.terrain.sand.depth + 2), Infinity],
     hi = [-Infinity, -0.55, -Infinity];
   const include = (i: number, from: number, to: number) => {
@@ -39,6 +47,15 @@ function blockFor(site: Site, ships: WreckShape[]) {
         Math.min(ship.bounds.lo[i] - MARGIN, ship.centre[i] - HALF),
         Math.max(ship.bounds.hi[i] + MARGIN, ship.centre[i] + HALF),
       );
+  for (const p of extra) {
+    for (const i of [0, 2])
+      include(
+        i,
+        Math.max(-MAX_PIECE_HALF, p.bounds.lo[i] - 4),
+        Math.min(MAX_PIECE_HALF, p.bounds.hi[i] + 4),
+      );
+    lo[1] = Math.min(lo[1], p.bounds.lo[1]);
+  }
   if (pinnacles(site).length || !ships.length)
     for (const i of [0, 2]) include(i, -58, 57.65);
   const size = lo.map((from, i) => {
@@ -72,24 +89,33 @@ export function createField(site: Site) {
     slope = piece && createSlope(piece, site.terrain.sand.depth),
     // Turns a height above the floor into a distance that is never too large.
     floorSafe = slope ? slope.safe : 1;
+  const extraPieces = compilePieces(
+    site.terrain.pieces,
+    site.terrain.sand.depth,
+  );
+  const rockPieces = extraPieces.filter((p) => p.rock);
+  const carvePieces = extraPieces.filter((p) => p.carve);
+  const noisePieces = extraPieces.filter((p) => p.noiseScale);
+  const floorPieces = extraPieces.filter((p) => p.floor);
   /** Outcrops begin here, beyond the boundary and outside the sampled block. */
   const moundsFrom = Math.ceil(Math.max(site.boundary.radius + 8, 90));
   /** The floor without the far outcrops. */
   const floorPlain = (x: number, z: number) => {
     const d = Math.hypot(x - bay.x, z - bay.z);
-    return (
+    let fl =
       (slope ? slope.height(x, z) : sand) +
-      bay.rise * (1 - ss(0, bay.radius, d)) +
-      0.5 * vn(x * 0.07, 3, z * 0.07) +
-      0.15 * vn(x * 0.3, 9, z * 0.3)
+      bay.rise * (1 - ss(0, bay.radius, d));
+    for (const p of floorPieces) fl = p.floor!(x, z, fl);
+    return (
+      fl + 0.5 * vn(x * 0.07, 3, z * 0.07) + 0.15 * vn(x * 0.3, 9, z * 0.3)
     );
   };
   const floorHeight = (x: number, z: number) =>
     floorPlain(x, z) + moundHeight(x, z, moundsFrom);
   const ships = wrecks(site).map((w) => createWreck(w, floorHeight));
-  /** True where the floor slopes or there is a wreck: then rock, sand and ship are told apart. */
-  const layered = !!slope || ships.length > 0;
-  const { origin: O, size: N } = blockFor(site, ships),
+  /** True where the floor slopes, there is a wreck, or registered terrain pieces are present. */
+  const layered = !!slope || ships.length > 0 || extraPieces.length > 0;
+  const { origin: O, size: N } = blockFor(site, ships, extraPieces),
     NX = N[0],
     NXY = N[0] * N[1],
     // Last grid coordinates answered from the block. The y limit is the prototype's clamp.
@@ -107,15 +133,38 @@ export function createField(site: Site) {
       const h = clamp(0.5 + (0.5 * (d - e)) / 2.2, 0, 1);
       d = d + (e - d) * h - 2.2 * h * (1 - h);
     }
+    for (const p of rockPieces) {
+      const e = p.rock!(x, y, z);
+      const h = clamp(0.5 + (0.5 * (d - e)) / PIECE_BLEND, 0, 1);
+      d = d + (e - d) * h - PIECE_BLEND * h * (1 - h);
+    }
     if (d < 7 && d > -7) {
+      let ns = 1;
+      for (const p of noisePieces) ns = Math.min(ns, p.noiseScale!(x, y, z));
       const n = vn(x * 0.11, y * 0.13, z * 0.11),
         m = vn(x * 0.27 + 9, y * 0.33, z * 0.27),
         s = vn(x * 0.7, y * 0.8 + 5, z * 0.7);
-      d += 2.6 * n + 1.25 * m + 0.45 * s + 0.35 * Math.sin(y * 1.5 + n * 4) - 0;
-      d +=
-        ((1.9 * Math.max(0, 0.2 - Math.abs(m + 0.1 * s))) / 0.2) *
-        ss(-0.2, 0.5, n);
+      const raw =
+        ns *
+        (2.6 * n +
+          1.25 * m +
+          0.45 * s +
+          0.35 * Math.sin(y * 1.5 + n * 4) +
+          ((1.9 * Math.max(0, 0.2 - Math.abs(m + 0.1 * s))) / 0.2) *
+            ss(-0.2, 0.5, n));
+      if (extraPieces.length) {
+        // Bound ledge noise so it corrugates surfaces without detaching floating slabs of rock.
+        const r = raw * 0.65;
+        d += (r / (1 + Math.abs(r))) * 0.9;
+      } else {
+        d += raw;
+      }
     } // ledges and crevices
+    for (const p of carvePieces) {
+      const c = -p.carve!(x, y, z);
+      const h = clamp(0.5 + (0.5 * (c - d)) / CARVE_BLEND, 0, 1);
+      d = d + (c - d) * h + CARVE_BLEND * h * (1 - h);
+    }
     for (const ship of ships) d = Math.min(d, ship.distance(x, y, z));
     return d;
   }
@@ -326,6 +375,16 @@ export function createField(site: Site) {
     high: O.map((o, i) => o + TOP[i] * CELL),
     slope: slope && { floor: slope.wgsl, safe: floorSafe },
     ships: ships.map((s) => s.bounds),
+    pieces: extraPieces.length
+      ? {
+          rock: rockPieces.map((p) => p.wgsl!.rock!),
+          carve: carvePieces.map((p) => p.wgsl!.carve!),
+          noiseScale: noisePieces.map((p) => p.wgsl!.noiseScale!),
+          floor: floorPieces.map((p) => p.wgsl!.floor!),
+        }
+      : undefined,
+    pieceBlend: PIECE_BLEND,
+    carveBlend: CARVE_BLEND,
   };
 
   return {

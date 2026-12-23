@@ -67,6 +67,7 @@ declare global {
       seabed: Seabed;
       floorHeight: (x: number, z: number) => number;
       distance: (p: number[]) => number;
+      eye?: () => number[];
     };
     /** The growth added since the prototype, and what each piece is. */
     __reef: ReefHook;
