@@ -20,6 +20,7 @@ separate and must stay separate: ODbL records are not merged with CC BY-SA or CC
 | `open.json` | WaveWatch III, served by PacIOOS | WaveWatch III global wave model, via the Pacific Islands Ocean Observing System (PacIOOS), funded through NOAA. Not for legal use; may contain inaccuracies. | Free to use and redistribute |
 | `open.json` | CCMP winds, served by NOAA OceanWatch | Cross-Calibrated Multi-Platform (CCMP) wind vector analysis, Remote Sensing Systems, https://www.remss.com | Public use with citation |
 | `open.json` | IBTrACS (www.ncei.noaa.gov) | Knapp, K. R., et al. (2010), The International Best Track Archive for Climate Stewardship (IBTrACS), Bull. Amer. Meteor. Soc., 91, 363-376; NOAA NCEI | No formal licence stated |
+| `species/`, `sites/` | Fishes of Australia (fishesofaustralia.net.au), for the colours and markings of the species whose site entry names it | Bray, D.J. and Gomon, M.F. (eds), Fishes of Australia, Museums Victoria and OzFishNet, https://fishesofaustralia.net.au | CC BY 4.0 |
 | `corrections.json` | Dive guides and reference pages, linked by each value | Facts read from the linked page; none of its text or drawings is copied | Not applicable |
 
 Files under `regions/` are summed up from the site files above and keep their licence groups and these credits:

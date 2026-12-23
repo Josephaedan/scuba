@@ -132,7 +132,7 @@ Each family is a class with the body shape, fins and way of moving its species s
 
 A family has one definition of the traits it accepts, in `src/species/schema.ts`, written with zod. It gives the check at run time, the TypeScript types and the published `schema/species.v1.schema.json`. The patterns are named, parameterised WGSL in `src/species/patterns.ts` and `fins.ts`; `marks` and `painted` describe an animal as a list of bars, stripes, spots and nets. Animals that do not only swim by beating a tail (rippling fins, arms, sitting on rock) are drawn by `src/shaders/animal.ts`.
 
-**To add a species that fits a family**, copy a relative's file in `species/`, change it, and list its ID in the site file. No code is needed. A few shape options add what one outline cannot: `frills` (ragged flaps of skin) and `headDown` (how steeply a hovering animal hangs), `spiny` (a hawkfish's first dorsal fin, on `goby`) and, on urchins, `bands` (bare bands between the spines). `proportions` must give the body length, outlines, eye and mouth; anything else left out comes from the family.
+**To add a species that fits a family**, copy a relative's file in `species/`, change it, and list its ID in the site file. No code is needed. A few shape options add what one outline cannot: `frills` (ragged flaps of skin) and `headDown` (how steeply a hovering animal hangs), `spiny` (a hawkfish's first dorsal fin, on `goby`) and, on urchins, `bands` (bare bands between the spines). `proportions` may give the body length, outlines, eye and mouth; anything left out comes from the family.
 
 The module is given one bundle (`DiveBundle`, in `src/species/bundle.ts`): the site configuration, and the entries for the species it lists.
 
