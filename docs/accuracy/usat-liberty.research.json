@@ -108,7 +108,7 @@
     },
     {
       "label": "Rudder swim-through",
-      "researched": "10 m",
+      "researched": "10 m on the dive map; the project owner chose to keep about 15 m (2026-12-23)",
       "measure": "part:rudder",
       "unit": "m",
       "sources": "[Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map)",
@@ -124,7 +124,7 @@
     },
     {
       "label": "Stern bollard (the map's shallowest part)",
-      "researched": "2 m",
+      "researched": "2 m on the dive map; follows from the owner's choice for the rudder (2026-12-23)",
       "measure": "part:bollard-stern",
       "unit": "m",
       "sources": "[Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map)",
@@ -255,7 +255,7 @@
     "**Depth range:** Alert Diver says the ship lies between 9 and 35 m; the others give a deepest point of about 30 m. Duikersgids gives a deck range of 10 to 28 m.",
     "**Currents, visibility:** the sources differ; the dive draws no current and uses the measured visibility where there is any, with the other months guessed.",
     "**Where it lies from the beach entry:** OpenStreetMap puts the wreck about 94 m north-north-west of the beach entry point; the guide research puts it about 40 m out, on a hard-to-read bearing of 60°. Not settled: the researched distance from shore is kept.",
-    "**Depths along the ship:** the Tulamben map puts the rudder at 10 m and a stern bollard at 2 m. The rudder is on the centreline, half way up a ship lying on its side, and the owner says the bow lies a little higher than the stern. The rudder and the stern bollard are left where the hull puts them."
+    "**Depths along the ship:** the Tulamben map puts the rudder at 10 m and a stern bollard at 2 m. The rudder is on the centreline, half way up a ship lying on its side, and the owner says the bow lies a little higher than the stern. The project owner chose to keep the rudder at about 15 m and not to raise the stern (2026-12-23). The stern bollard's difference follows from the same choice."
   ],
   "open": [
     "**The plan's 10, 20 and 30 m marks** are dashed lines that do not agree with its colour bands, so they are used only roughly.",

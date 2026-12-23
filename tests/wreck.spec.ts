@@ -925,10 +925,41 @@ test("growth on the wreck stands on it, muted, and leaves every way through open
   const hatches = raw.holes.filter((h) => h.rim);
   expect(hatches.length, "hatches").toBeGreaterThan(3);
 
+  // The walls of the deck houses with doors and windows cut in them.
+  const walls = ship.slabs.filter((s) => s.door && Math.abs(s.ey[1]) < 0.5);
+  expect(walls.length, "walls with openings").toBeGreaterThan(3);
+  /** True where p stands in an opening of a wall, clear of its frame. */
+  const inOpening = (p: number[]) =>
+    walls.some((s) => {
+      const d = [0, 1, 2].map((k) => p[k] - s.o[k]),
+        on = (e: number[]) => e.reduce((sum, x, k) => sum + x * d[k], 0),
+        u = on(s.ex),
+        w = on(s.ez);
+      return (
+        Math.abs(on(s.ey)) < 0.2 &&
+        [-0.06, 0.06].every((du) =>
+          [-0.06, 0.06].every(
+            (dw) =>
+              Math.abs(u + du) <= s.hx &&
+              Math.abs(w + dw) <= s.hz &&
+              s.door!(u + du, w + dw),
+          ),
+        )
+      );
+    });
+
   const inWay: string[] = [],
-    overHatch: string[] = [];
+    overHatch: string[] = [],
+    across: string[] = [];
   for (const o of [...inst, ...added]) {
     const u = o.u as number[];
+    for (const [up] of shape(speciesOf(o)))
+      if (inOpening(o.p.map((x, k) => x + u[k] * up * o.s))) {
+        across.push(
+          `${SPECIES[speciesOf(o)].data.id} at ${o.p.map(Math.round)}`,
+        );
+        break;
+      }
     for (const [up, wide] of shape(speciesOf(o))) {
       const p = o.p.map((x, k) => x + u[k] * up * o.s);
       // 5 cm for the places between those the placement looks at
@@ -954,6 +985,10 @@ test("growth on the wreck stands on it, muted, and leaves every way through open
     [],
   );
   expect(overHatch.slice(0, 5), `${overHatch.length} over a hatch`).toEqual([]);
+  expect(
+    across.slice(0, 5),
+    `${across.length} pieces across a door or window`,
+  ).toEqual([]);
 
   const onRod = (p: number[]) =>
     ship.tubes.some(({ a, b, radius }) => {

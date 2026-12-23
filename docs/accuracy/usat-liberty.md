@@ -28,9 +28,9 @@ value lies inside what the sources give.
 | Distance from the beach to the highest point | 30 to 50 m (35 m suggested) | 46.4 m | within range | [Alert Diver](https://alertdiver.eu/en_US/articles/cult-dive-the-usat-liberty/); [Wikipedia](https://en.wikipedia.org/wiki/USAT_Liberty); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck) |
 | Shallowest point | 2 to 6 m | 3.0 m | within range | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck); [Wikipedia](https://en.wikipedia.org/wiki/USAT_Liberty); [Alert Diver](https://alertdiver.eu/en_US/articles/cult-dive-the-usat-liberty/) |
 | Deepest point | about 30 m | 31.4 m | +1.4 m | [Wikipedia](https://en.wikipedia.org/wiki/USAT_Liberty); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck); [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Rudder swim-through | 10 m | 14.9 m (14.5 to 15.8) | +4.9 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Rudder swim-through | 10 m on the dive map; the project owner chose to keep about 15 m (2026-12-23) | 14.9 m (14.5 to 15.8) | +4.9 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
 | Portholes in the stern | 15 m | 16.0 m (14.7 to 17.0) | +1.0 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
-| Stern bollard (the map's shallowest part) | 2 m | 8.7 m (8.7 to 10.3) | +6.7 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
+| Stern bollard (the map's shallowest part) | 2 m on the dive map; follows from the owner's choice for the rudder (2026-12-23) | 8.7 m (8.7 to 10.3) | +6.7 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
 | Stern gun | 19 to 27 m (about 25 m) | 26.6 m (25.8 to 27.8) | within range | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map); [ZuBlu](https://zubludiving.com/articles/zublu-insights/diving-tulambens-usat-liberty-wreck) |
 | Fallen superstructure by the stern gun | 19 to 27 m | 23.3 m (22.2 to 30.9) | within range | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
 | Winch | 25 m | 24.0 m (23.0 to 25.9) | -1.0 m | [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map) |
@@ -120,7 +120,7 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 - **Depth range:** Alert Diver says the ship lies between 9 and 35 m; the others give a deepest point of about 30 m. Duikersgids gives a deck range of 10 to 28 m.
 - **Currents, visibility:** the sources differ; the dive draws no current and uses the measured visibility where there is any, with the other months guessed.
 - **Where it lies from the beach entry:** OpenStreetMap puts the wreck about 94 m north-north-west of the beach entry point; the guide research puts it about 40 m out, on a hard-to-read bearing of 60°. Not settled: the researched distance from shore is kept.
-- **Depths along the ship:** the Tulamben map puts the rudder at 10 m and a stern bollard at 2 m. The rudder is on the centreline, half way up a ship lying on its side, and the owner says the bow lies a little higher than the stern. The rudder and the stern bollard are left where the hull puts them.
+- **Depths along the ship:** the Tulamben map puts the rudder at 10 m and a stern bollard at 2 m. The rudder is on the centreline, half way up a ship lying on its side, and the owner says the bow lies a little higher than the stern. The project owner chose to keep the rudder at about 15 m and not to raise the stern (2026-12-23). The stern bollard's difference follows from the same choice.
 
 ## Open questions
 

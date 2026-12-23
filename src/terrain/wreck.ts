@@ -741,6 +741,7 @@ export function createWreck(
         hy: thick / 2,
         hz,
         hole: (u, w) => lost(...at(u, w)) || !!hole?.(u, w),
+        door: hole,
         solid: true,
         cell,
         rag: (u, w) => {

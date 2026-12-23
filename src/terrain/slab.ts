@@ -22,6 +22,8 @@ export interface Slab {
   poly?: [number, number][];
   /** True where there is no plate, in metres from its middle along ex and ez. */
   hole?: (u: number, w: number) => boolean;
+  /** Of those, the doorways and windows it was built with. */
+  door?: (u: number, w: number) => boolean;
   /** Stops a diver and darkens what is behind it. */
   solid?: boolean;
   /** Size of the pieces it is drawn in, m. */
