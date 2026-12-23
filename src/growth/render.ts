@@ -84,7 +84,7 @@ export interface Corals {
 }
 
 /** What the colours of growth on a wreck are turned toward. */
-const TONES = ["#a89660", "#8a8a50", "#b8a070", "#767a48", "#98784c"].map(hex);
+const TONES = ["#a89660", "#8a8a50", "#c4b48a", "#767a48", "#98683c"].map(hex);
 
 export interface CoralOptions {
   soft: GPURenderPipeline;
@@ -165,8 +165,18 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     };
   };
 
-  const variantOf = (p: Growth, sp: number) =>
-    Math.floor(hash(p.p, 1) * SPECIES[sp].data.variants);
+  /** The further shapes a species has for wrecks alone. */
+  const wreckShapes = (sp: number): number => {
+    const { data } = SPECIES[sp];
+    return "family" in data ? (data.wreckVariants ?? 0) : 0;
+  };
+  const variantOf = (p: Growth, sp: number) => {
+    const { variants } = SPECIES[sp].data,
+      own = p.mute === undefined ? 0 : wreckShapes(sp);
+    return own
+      ? variants + Math.floor(hash(p.p, 1) * own)
+      : Math.floor(hash(p.p, 1) * variants);
+  };
   // How many pieces each shape of each species has: the room its instance buffers need.
   const count = new Map<string, number>();
   o.pieces.forEach((p, i) => {
@@ -177,7 +187,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   // buckets[species][variant][level]
   const buckets: Bucket[][][] = SPECIES.map((s, sp) => {
     if (!used(sp)) return [];
-    return Array.from({ length: s.data.variants }, (_, v) => {
+    return Array.from({ length: s.data.variants + wreckShapes(sp) }, (_, v) => {
       // one more for the specimen
       const cap = (count.get(`${sp}/${v}`) ?? 0) + (sp === shown ? 1 : 0);
       // a shape no piece has is not built

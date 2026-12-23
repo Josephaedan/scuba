@@ -45,8 +45,9 @@ It also runs a scripted swim: a fixed sequence of held keys that takes the diver
 
 **The ground looks different on purpose** (see Surfaces), so one thing is not compared: the `terrain` shader, and the new shaders that paint its materials (labels beginning `surfaces`). They are printed as `EXEMPT`. The materials are painted on the GPU, so they add no uploads, and every other shader, upload and state is compared as before. The screenshot pairs differ wherever the ground shows.
 
-Two more comparisons are looser than "identical", because of the terrain query:
+Three more comparisons are looser than "identical", because of the terrain query:
 
+- **The light beams:** the build steps them more finely than the prototype, so that they show no dot pattern. The lines that do it are taken out of the `post` shader on both sides before it is compared, and the screenshot pairs differ a little wherever there are beams.
 - **Shader text:** the terrain lookup is removed from both sides first (the appended query in the build; the lines that read the distance texture in the prototype). Every other character of every module must match.
 - **Terrain samples:** 199 of the 200 points are inside the prototype's grid and must match exactly. The one above it is printed, not compared: the prototype repeated its top layer there, and the query now gives the real distance.
 

@@ -13,6 +13,8 @@ export interface ReefData extends CoralData {
   scale: number;
   /** Lies along the rock under it, whatever way the piece is turned up. */
   hug?: boolean;
+  /** Further shapes, numbered after the rest, that only a wreck's pieces take. */
+  wreckVariants?: number;
   /** Corallite spacing on a stony coral, metres. */
   cell?: number;
   form: Record<string, number>;
@@ -368,6 +370,7 @@ export const REEF: ReefData[] = [
     family: "turf",
     hug: true,
     variants: 4,
+    wreckVariants: 3,
     sway: 0.05,
     wave: 0.025,
     scale: 1.15,

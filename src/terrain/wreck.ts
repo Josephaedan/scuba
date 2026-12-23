@@ -520,6 +520,8 @@ export function createWreck(
   const openings: Opening[] = [];
   /** Spheres where nothing grows, so that the ways through stay open. */
   const clearings: { c: Vec3; r: number }[] = [];
+  /** For each wall with doorways or windows: true where a ball of radius r round p would stand across one. */
+  const doorways: ((p: number[], r: number) => boolean)[] = [];
 
   for (const { at, size } of hatches)
     clearings.push({
@@ -560,6 +562,11 @@ export function createWreck(
       [, standing, height] = p.size ?? [T, B, H],
       door = p.door ?? { width: 3.2, height: 3.2 },
       sec = sectionAt(at.aft);
+    const ports = [
+      [-1.4, -1],
+      [-1.4, 1.4],
+      [-3, 0.4],
+    ];
     const sdf: Sdf = (x, y, z) => {
       const dx = x - sec.c[0],
         dy = y - sec.c[1],
@@ -586,11 +593,7 @@ export function createWreck(
           door.height / 2,
         ),
       );
-      for (const [ds, dh] of [
-        [-1.4, -1],
-        [-1.4, 1.4],
-        [-3, 0.4],
-      ])
+      for (const [ds, dh] of ports)
         d = Math.max(
           d,
           0.55 -
@@ -608,9 +611,22 @@ export function createWreck(
       from: onShip(at.aft - 5, at.starboard, at.above),
       to: onShip(at.aft + 5, at.starboard, at.above),
     });
-    clearings.push({
-      c: place(at),
-      r: Math.max(door.width, door.height) + 0.6,
+    // The doorway and the three round ports beside it.
+    doorways.push((q, r) => {
+      const [a, s, h] = coords(q);
+      if (Math.abs(a - at.aft) > T / 2 + 0.5 + r) return false;
+      return (
+        (Math.abs(s - at.starboard) < door.width / 2 + r &&
+          Math.abs(h - at.above) < door.height / 2 + r) ||
+        ports.some(
+          ([ds, dh]) =>
+            Math.hypot(
+              s - (at.starboard - door.width / 2 + ds),
+              h - (at.above + dh),
+            ) <
+            0.55 + r,
+        )
+      );
     });
   }
 
@@ -698,9 +714,26 @@ export function createWreck(
           : axis === "front"
             ? [l, up + w, v + u]
             : [l + u, up + w, v];
+      const o = point(fr, l, up, v);
+      // What is cut here by design is a doorway or a window: nothing grows across it.
+      if (hole)
+        doorways.push((q, r) => {
+          const d = sub(q, o);
+          if (Math.abs(dot(d, ey)) > r + 0.5) return false;
+          const u = dot(d, ex),
+            w = dot(d, ez);
+          return [-r, 0, r].some((du) =>
+            [-r, 0, r].some(
+              (dw) =>
+                Math.abs(u + du) <= hx &&
+                Math.abs(w + dw) <= hz &&
+                hole(u + du, w + dw),
+            ),
+          );
+        });
       slabs.push({
         id: p.id,
-        o: point(fr, l, up, v),
+        o,
         ex,
         ey,
         ez,
@@ -839,10 +872,6 @@ export function createWreck(
         rail([x - 0.8, from], [x - 0.8, to], base);
       }
     }
-    clearings.push({
-      c: point(fr, 0, height / 2, 0),
-      r: Math.hypot(storeys[0]?.length ?? 4, storeys[0]?.width ?? 4) / 2 + 1,
-    });
   }
 
   /** A funnel standing on `at`: a thin round casing with a band round its open top. size is [across, _, tall]. */
@@ -875,7 +904,6 @@ export function createWreck(
           rag: up === tall / 2 ? undefined : 0.02,
         });
     }
-    clearings.push({ c: point(fr, 0, tall / 2, 0), r: tall / 2 + 1 });
   }
 
   /** A cowl ventilator: a pipe from `at`, `size[2]` tall, its wide mouth turned forward. size[0] is its width. */
@@ -1776,13 +1804,17 @@ export function createWreck(
         )
           return false;
       // The first of the clearings are the wide ones round the hatches, which the test above is closer about.
-      return !clearings
-        .slice(hatches.length)
-        .some((c) => dot(sub(p, c.c), sub(p, c.c)) < (c.r + r) ** 2);
+      return !(
+        clearings
+          .slice(hatches.length)
+          .some((c) => dot(sub(p, c.c), sub(p, c.c)) < (c.r + r) ** 2) ||
+        doorways.some((across) => across(p, r))
+      );
     },
     /** True where a point of the ship is exposed enough to bear growth. */
     mayGrow: (p: number[]) =>
       toRoute(p[0], p[1], p[2]) > 2 &&
-      !clearings.some((c) => dot(sub(p, c.c), sub(p, c.c)) < c.r * c.r),
+      !clearings.some((c) => dot(sub(p, c.c), sub(p, c.c)) < c.r * c.r) &&
+      !doorways.some((across) => across(p, 0.35)),
   };
 }

@@ -42,8 +42,14 @@ function hullCoords(V: Float32Array, field: Field): Float32Array {
   const out = new Float32Array((V.length / 8) * 3);
   for (let i = 0; i < V.length / 8; i++) {
     const [x, y, z, nx, ny, nz] = V.subarray(i * 8, i * 8 + 6);
-    if (Math.hypot(nx, ny, nz) < MATERIAL.wreck - 0.5) continue;
     const p = [x, y, z];
+    if (Math.hypot(nx, ny, nz) < MATERIAL.wreck - 0.5) {
+      // What is not the ship but lies inside it, the sand in the bottom of a hold, is dark as the plating there
+      // is. It is marked below the keel, where nothing of the ship is: -1 in a whole hold, less under a fallen deck.
+      const day = field.ships.reduce((d, s) => Math.min(d, s.daylight(p)), 1);
+      if (day < 1) out[i * 3 + 2] = -(1 - day) / 0.7;
+      continue;
+    }
     const ship = field.ships.reduce((a, b) =>
       b.distance(x, y, z) < a.distance(x, y, z) ? b : a,
     );

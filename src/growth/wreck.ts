@@ -47,7 +47,7 @@ interface Kind {
 const KINDS: Kind[] = [
   {
     id: "turf",
-    want: { hull: 5500, plate: 2600, rod: 800 },
+    want: { hull: 5500, plate: 6000, rod: 1800 },
     size: [0.3, 0.7],
     mute: 0.55,
     sheet: true,
@@ -55,7 +55,7 @@ const KINDS: Kind[] = [
   },
   {
     id: "encrusting-coral",
-    want: { hull: 800, plate: 450 },
+    want: { hull: 800, plate: 1100, rod: 200 },
     size: [0.3, 0.8],
     mute: 0.8,
     sheet: true,
@@ -63,15 +63,15 @@ const KINDS: Kind[] = [
   },
   {
     id: "monanchora-clathrata",
-    want: { hull: 320, plate: 180 },
+    want: { hull: 320, plate: 300 },
     size: [0.25, 0.65],
-    mute: 0.7,
+    mute: 0.85,
     sheet: true,
     within: 40,
   },
   {
     id: "hydroid",
-    want: { hull: 1500, plate: 800, rod: 500 },
+    want: { hull: 1500, plate: 1500, rod: 900 },
     size: [0.35, 0.8],
     mute: 0.35,
     sheet: true,
@@ -85,7 +85,7 @@ const KINDS: Kind[] = [
   },
   {
     id: "tube-sponge",
-    want: { hull: 220, plate: 110 },
+    want: { hull: 220, plate: 220 },
     size: [0.28, 0.65],
     mute: 0.65,
     within: 40,
@@ -154,6 +154,19 @@ interface Seat {
   n: number[];
   /** Baked light, where the surface has it. */
   l?: number[];
+  /** The largest piece a narrow face or a rod can bear, m. */
+  most?: number;
+}
+
+/** True where (u, w) is inside the outline. */
+function within(outline: [number, number][], u: number, w: number): boolean {
+  let inside = false;
+  outline.forEach(([u0, w0], i) => {
+    const [u1, w1] = outline[(i + 1) % outline.length];
+    if (w0 > w !== w1 > w && u < u0 + ((w - w0) / (w1 - w0)) * (u1 - u0))
+      inside = !inside;
+  });
+  return inside;
 }
 
 /** Every place on the wreck that faces up or out and sees the daylight. */
@@ -177,32 +190,33 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
   }
   for (const ship of ships) {
     for (const s of ship.slabs) {
+      const outline = s.poly,
+        most = Math.max(0.3, 2.5 * Math.min(s.hx, s.hz));
       // Places in proportion to its area.
       const count = Math.floor(12 * s.hx * s.hz + R.next());
       for (let k = 0; k < count; k++) {
-        const u = R.range(-s.hx, s.hx) * 0.8,
-          w = R.range(-s.hz, s.hz) * 0.8;
+        const u = R.range(-s.hx, s.hx) * 0.85,
+          w = R.range(-s.hz, s.hz) * 0.85;
         if (s.hole?.(u, w)) continue;
         // an outline of its own does not fill its box
-        if (s.poly) continue;
+        if (outline && !within(outline, u, w)) continue;
         for (const side of [1, -1]) {
           const n = [s.ey[0] * side, s.ey[1] * side, s.ey[2] * side],
             p = slabPoint(s, u, s.hy * side, w);
+          if (!open("plate", ship, p, n)) continue;
+          const off = add(p as Vec3, n as Vec3, 0.15);
+          // open to the water above it, as a wall under an overhang is, or straight out from it
           if (
-            open("plate", ship, p, n) &&
-            // open to the water above it or out from it: a wall under an overhang still is
-            !ship.shaded(
-              add(p as Vec3, n as Vec3, 0.15),
-              norm(add(n as Vec3, [0, 1, 0])),
-              10,
-            )
+            !ship.shaded(off, norm(add(n as Vec3, [0, 1, 0])), 10) ||
+            !ship.shaded(off, n as Vec3, 10)
           )
-            out.plate.push({ on: "plate", ship, p, n });
+            out.plate.push({ on: "plate", ship, p, n, most });
         }
       }
     }
     for (const t of ship.tubes) {
-      if (!t.grown && !/windlass|winch|gun|boom/.test(t.id)) continue;
+      // rails and wires are too slight to bear anything
+      if (!t.grown && t.radius < 0.06) continue;
       const run = sub(t.b, t.a),
         along = norm(run),
         count = Math.floor(len(run) * 3 + R.next());
@@ -219,7 +233,14 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
             ),
           ),
           p = add(add(t.a, run, R.next()), n, t.radius * 0.7);
-        if (open("rod", ship, p, n)) out.rod.push({ on: "rod", ship, p, n });
+        if (open("rod", ship, p, n))
+          out.rod.push({
+            on: "rod",
+            ship,
+            p,
+            n,
+            most: Math.max(0.3, 4 * t.radius),
+          });
       }
     }
   }
@@ -283,7 +304,7 @@ export function placeWreckGrowth(
       seated: true,
       within: kind.within,
       // here and there one keeps its own colour
-      mute: R.next() < 0.12 ? kind.mute * 0.3 : kind.mute,
+      mute: R.next() < 0.06 ? kind.mute * 0.4 : kind.mute,
     };
     if (!fits(ships, o)) return false;
     o.l = seat.l ?? bakeLight(seat.p, seat.n);
@@ -336,7 +357,8 @@ export function placeWreckGrowth(
             0.6 + 1.3 * vn(p[0] * 0.35 + sp, p[1] * 0.35, p[2] * 0.35),
           );
         if (R.next() > thick) continue;
-        if (stand(kind, sp, seat, R.range(...kind.size))) made++;
+        const size = Math.min(R.range(...kind.size), seat.most ?? 1e3);
+        if (stand(kind, sp, seat, size)) made++;
       }
     }
   }

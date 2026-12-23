@@ -108,6 +108,18 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let frame=(1.-smoothstep(.07,.2,abs(fract(hull.x/2.2)-.5)*2.2))*smoothstep(.52,.7,vn(i.p*.5+12.));
  s.c*=1.-thin*(.55*seam-.28*lip-.32*frame);
  var n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035));
+ // Turf and crust over most of the steel, in clumps of olive, tan, rust and cream with a fine grain close to.
+ // Undersides and deep shade stay smooth.
+ let cover=ship*smoothstep(-.55,.05,N.y)*smoothstep(.18,.55,i.l.x)*smoothstep(.34,.52,vn(i.p*1.4+31.)*.65+vn(i.p*4.3)*.35);
+ if(cover>0.){
+  var turf=mix(vec3f(.12,.13,.05),vec3f(.30,.24,.11),smoothstep(.35,.65,vn(i.p*2.1+71.)));
+  turf=mix(turf,vec3f(.23,.10,.05),smoothstep(.62,.74,vn(i.p*1.7+3.)));
+  turf=mix(turf,vec3f(.46,.41,.27),smoothstep(.66,.76,vn(i.p*3.1+47.)+.1*edge));
+  let near=exp(-d*.09);
+  turf*=1.+near*(2.2*(vn(i.p*19.)*.6+vn(i.p*47.)*.4)-1.1);
+  s.c=mix(s.c,turf,cover*.85);
+  n=normalize(n+(vec3f(vn(i.p*13.),vn(i.p*13.+9.),vn(i.p*13.+23.))-.5)*1.1*cover*near);
+ }
  var alb=s.c;var cav=s.ao;var gloss=.02;
  if(ship<.999){
   // Black volcanic sand with pale grit, and dark rock.
@@ -128,14 +140,15 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   n=normalize(mix(under,n,ship));
  }
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
- let inside=ship*(1.-smoothstep(.10,.55,i.l.x));
+ let inside=max(min(1.,ship*12.)*(1.-smoothstep(.10,.55,i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Plating that does not face the sky still gets the light the sand throws back up.
  alb*=1.+ship*.9*clamp(.6-n.y,0.,1.2)*(1.-inside);
  // The dark takes light from the surface, and from the last metres of water before it, which are inside the ship too
  // and have no light to fill in. The water between the diver and the ship still does, so far off the dark fades.
+ // Close to, most of that way lies inside the hull, so a hold reads nearly black beside the open water.
  let torch=g.misc.x*cone(normalize(i.p-g.lamp.xyz))*exp(-.2*distance(i.p,g.lamp.xyz));
  let dark=inside*(1.-torch);let away=(i.p-g.cam.xyz)/max(d,.001);
- var col=surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)));
+ var col=surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(19.,25.,d)));
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
  col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
