@@ -1,0 +1,37 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "blue-hole-dahab",
+  "name": "Blue Hole (Dahab)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 100,
+      "note": "over 100 m deep; the roof of the arch is at about 55 m, beyond recreational limits",
+      "source": "https://divernet.com/world-dives/africa/dog-days-in-dahab-exploring-the-enchanting-and-edgy-dive-sites-of-egypts-underwater-gem/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "note": "20 m all year, the average of a guide giving 10 to 30 m, from https://www.duikersgids.nl/en/blue-hole; monthly figures are not given",
+      "guess": true
+    }
+  ]
+}

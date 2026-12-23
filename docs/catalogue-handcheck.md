@@ -1,3 +1,152 @@
+# Hand check of the listed sites
+
+Issue #27, 2026-12-23. The 42 sites of the approved list that were not in the trial. The rules are those of the trial
+check below, with one addition: the guide's range is the union of the typical ranges on the cited pages. Depth was looked
+up for every site, and visibility for every site with a figure to compare. Coordinates and temperature are a sample of
+ten each. Pages were fetched once, with a generic client name. A page that refused was left alone and another used.
+
+## Error rate, listed sites
+
+**Before corrections: 26 of 74 (35%) checked values disagree. After corrections: 5 of 74 (7%).**
+
+| Kind | Checked | Disagree before | Disagree after |
+|---|---|---|---|
+| Satellite visibility | 37 | 17 | 0 |
+| Diver-recorded visibility | 6 | 1 | 0 |
+| Depth | 11 | 6 | 3 |
+| Position (sample) | 10 | 2 | 2 |
+| Surface temperature (sample) | 10 | 0 | 0 |
+
+"After" compares the preferred value, corrections first, with the same pages. Where a correction was made from a page,
+it agrees with that page by construction, so this says what was fixed, not how accurate the catalogue now is. What still
+disagrees: two positions, and three UKHO charted depths, which stay beside a maximum depth from a guide.
+
+## Comparisons, listed sites
+
+| Site | Imported value | Guide says | Result | Page |
+|---|---|---|---|---|
+| USS Spiegel Grove | satellite visibility, mean 25 m | 12 to 24 m | agrees | [divearoo.com](https://divearoo.com/destinations/florida/florida-keys/key-largo) |
+| USS Oriskany | satellite visibility, mean 23 m | up to 24 m, at times 30 m | agrees | [dan.org](https://dan.org/?p=46246) |
+| Um El Faroud | satellite visibility, mean 38 m | 10 to 30 m | **disagrees** | [duikersgids.nl](https://www.duikersgids.nl/en/dive-spots/um-el-faroud) |
+| Zenobia | satellite visibility, mean 36 m | 10 to 30 m | agrees | [duikersgids.nl](https://www.duikersgids.nl/en/dive-spots/the-zenobia) |
+| Donator (Porquerolles) | satellite visibility, mean 32 m | 10 to 30 m | agrees | [divebooker.com](https://divebooker.com/le-donator-baz11640) |
+| James Eagan Layne | satellite visibility, mean 11 m | no opened page gives a figure | not checked | - |
+| Fujikawa Maru (Chuuk Lagoon) | satellite visibility, mean 44 m | about 25 m; 12 to 18 m in the lagoon | **disagrees** | [liveaboard.com](https://www.liveaboard.com/diving/micronesia/fujikawa-maru) |
+| SS Yongala | satellite visibility, mean 32 m | 8 to 25 m | **disagrees** | [50greatdives.com](https://50greatdives.com/50gtdives/entry/23/) |
+| SS President Coolidge | satellite visibility, mean 40 m | no opened page gives a figure | not checked | - |
+| Ras Mohammed (Shark and Yolanda Reefs) | satellite visibility, mean 46 m | 30 m | **disagrees** | [scubadiverlife.com](https://scubadiverlife.com/dive-site-yolanda-reef-shark-reef-2/) |
+| Blue Hole (Dahab) | satellite visibility, mean 48 m | 10 to 30 m | **disagrees** | [duikersgids.nl](https://www.duikersgids.nl/en/blue-hole) |
+| Brother Islands | satellite visibility, mean 47 m | 20 to 30 m | **disagrees** | [dive-the-world.com](https://www.dive-the-world.com/diving-sites-egypt-brothers-islands.php) |
+| Sha'ab Rumi (Precontinent II) | satellite visibility, mean 30 m | 20 to 30 m | agrees | [duikersgids.nl](https://www.duikersgids.nl/en/shaab-rumi-south) |
+| Great Blue Hole | satellite visibility, mean 8 m | 20 to 40 m | **disagrees** | [duikersgids.nl](https://www.duikersgids.nl/en/great-blue-hole) |
+| Palancar Reef (Cozumel) | satellite visibility, mean 32 m | usually 24 to 30 m or more | agrees | [islandlifemexico.com](https://www.islandlifemexico.com/cozumel-scuba-diving-guide/) |
+| 1000 Steps (Bonaire) | satellite visibility, mean 43 m | 10 to 30 m | **disagrees** | [duikersgids.nl](https://www.duikersgids.nl/en/dive-spots/thousand-steps) |
+| Bloody Bay Wall | satellite visibility, mean 21 m | usually 30 to 33 m, up to 66 m in summer | **disagrees** | [scubadiverlife.com](https://scubadiverlife.com/bloody-bay-marine-park-little-caymans-biggest-attraction/) |
+| Casino Point (Catalina) | satellite visibility, mean 26 m | 9 to 24 m or more | agrees | [dan.org](https://dan.org/?p=486) |
+| Monterey Breakwater | satellite visibility, mean 9 m | 3 to 9 m | agrees | [cadivingnews.com](https://cadivingnews.com/a-pinniped-playground-diving-with-sea-lions-at-san-carlos-beach) |
+| Darwin Island (Darwin's Arch) | satellite visibility, mean 38 m | 10 to 30 m | **disagrees** | [masterliveaboards.com](https://masterliveaboards.com/darwins-arch-pinnacle-galapogos-diving/) |
+| Bajo Alcyone (Cocos Island) | satellite visibility, mean 44 m | to 35 m | **disagrees** | [divebooker.com](https://divebooker.com/bajo-alcyone-baz14124) |
+| Roca Partida (Revillagigedo) | satellite visibility, mean 53 m | 15 to 50 m | agrees | [liveaboard.com](https://liveaboard.com/diving/mexico/roca-partida) |
+| Farne Islands | satellite visibility, mean 9 m | 5 to 6 m, can be over 10 m | agrees | [divernet.com](https://divernet.com/world-dives/above-18m-farnes-diving-gets-seal-of-approval/) |
+| Hanifaru Bay | satellite visibility, mean 22 m | no opened page gives a figure | not checked | - |
+| Maaya Thila | satellite visibility, mean 22 m | 10 to 20 m | agrees | [duikersgids.nl](https://www.duikersgids.nl/en/maaya-tila) |
+| Manta Reef (Tofo) | satellite visibility, mean 23 m | no opened page gives a figure | not checked | - |
+| Aliwal Shoal | satellite visibility, mean 20 m | 10 to 30 m | agrees | [duikersgids.nl](https://www.duikersgids.nl/en/aliwal-shoal) |
+| Two Mile Reef (Sodwana Bay) | satellite visibility, mean 34 m | up to 30 m | agrees | [en.wikipedia.org](https://en.wikipedia.org/wiki/Sodwana_Bay) |
+| Koh Bon | satellite visibility, mean 39 m | 15 to 30 m | **disagrees** | [liveaboard.com](https://www.liveaboard.com/diving/thailand/koh-bon) |
+| Chumphon Pinnacle (Koh Tao) | satellite visibility, mean 34 m | 15 to 30 m | agrees | [bigbluediving.com](https://www.bigbluediving.com/blog/diving-chumphon-pinnacle/) |
+| Crystal Bay (Nusa Penida) | satellite visibility, mean 31 m | 20 to 30 m; 30 to 50 m | agrees | [duikersgids.nl](https://www.duikersgids.nl/en/dive-spots/crystal-bay), [bali.com](https://bali.com/places/crystal-bay-nusa-penida/) |
+| Batu Bolong (Komodo) | satellite visibility, mean 27 m | 10 to 30 m | agrees | [komodoresort.com](https://komodoresort.com/komodo-diving/batu-bolong/) |
+| Cape Kri (Raja Ampat) | satellite visibility, mean 29 m | 20 to 30 m | agrees | [southeastasiadiving.com](https://www.southeastasiadiving.com/blog/-deep-dive-series-cape-kri-raja-ampat-indonesia) |
+| Lembeh Strait | satellite visibility, mean 32 m | 5 to 15 m | **disagrees** | [zubludiving.com](https://zubludiving.com/destination/indonesia/north-sulawesi/lembeh-strait) |
+| Tubbataha Reefs | satellite visibility, mean 13 m | 15 to 30 m or more; 20 to 40 m | agrees | [zubludiving.com](https://zubludiving.com/destination/philippines/palawan/tubbataha), [dive-the-world.com](https://dive-the-world.com/diving-sites-philippines-tubbataha.php) |
+| Kimud and Monad Shoals (Malapascua) | satellite visibility, mean 30 m | 15 to 30 m or more | agrees | [malapascua-diving.com](https://malapascua-diving.com/complete-guide-malapascua-diving/) |
+| German Channel | satellite visibility, mean 7 m | average about 18 m | **disagrees** | [en.wikipedia.org](https://en.wikipedia.org/wiki/German_Channel) |
+| Cod Hole (Ribbon Reefs) | satellite visibility, mean 11 m | 15 to 40 m | **disagrees** | [50greatdives.com](https://50greatdives.com/50gtdives/entry/18/) |
+| Navy Pier (Exmouth) | satellite visibility, mean 16 m | 5 to 10 m; 7 to 12 m | **disagrees** | [50greatdives.com](https://50greatdives.com/50gtdives/entry/61/), [duikersgids.nl](https://www.duikersgids.nl/en/dive-spots/navy-pier) |
+| Tiputa Pass (Rangiroa) | satellite visibility, mean 54 m | 15 to 40 m | **disagrees** | [bluewaterdivetravel.com](https://www.bluewaterdivetravel.com/destination/rangiroa-diving) |
+| Beqa Lagoon | satellite visibility, mean 24 m | 20 to 30 m | agrees | [diveadventures.com.au](https://diveadventures.com.au/?p=1907) |
+| 1000 Steps (Bonaire) | diver visibility, mean 25 m | 10 to 30 m | agrees | [duikersgids.nl](https://www.duikersgids.nl/en/dive-spots/thousand-steps) |
+| Bloody Bay Wall | diver visibility, mean 20 m | usually 30 to 33 m, up to 66 m in summer | **disagrees** | [scubadiverlife.com](https://scubadiverlife.com/bloody-bay-marine-park-little-caymans-biggest-attraction/) |
+| Monterey Breakwater | diver visibility, mean 6 m | 3 to 9 m | agrees | [cadivingnews.com](https://cadivingnews.com/a-pinniped-playground-diving-with-sea-lions-at-san-carlos-beach) |
+| Darwin Island (Darwin's Arch) | diver visibility, mean 20 m | 10 to 30 m | agrees | [masterliveaboards.com](https://masterliveaboards.com/darwins-arch-pinnacle-galapogos-diving/) |
+| Cape Kri (Raja Ampat) | diver visibility, mean 27 m | 20 to 30 m | agrees | [southeastasiadiving.com](https://www.southeastasiadiving.com/blog/-deep-dive-series-cape-kri-raja-ampat-indonesia) |
+| Cod Hole (Ribbon Reefs) | diver visibility, mean 22 m | 15 to 40 m | agrees | [50greatdives.com](https://50greatdives.com/50gtdives/entry/18/) |
+| Um El Faroud | charted seabed 33 m | seabed 36 m | agrees | [en.wikipedia.org](https://en.wikipedia.org/wiki/Um_El_Faroud) |
+| Um El Faroud | minimum depth 10 m | top of the bridge 18 m | **disagrees** | [en.wikipedia.org](https://en.wikipedia.org/wiki/Um_El_Faroud) |
+| Zenobia | charted seabed 40 m | 42 m | agrees | [duikersgids.nl](https://www.duikersgids.nl/en/dive-spots/the-zenobia) |
+| Donator (Porquerolles) | charted seabed 45 m | 52 m | **disagrees** | [divebooker.com](https://divebooker.com/le-donator-baz11640) |
+| James Eagan Layne | charted seabed 17 m | 22 m; about 26 m with the tide | **disagrees** | [en.wikipedia.org](https://en.wikipedia.org/wiki/SS_James_Eagan_Layne) |
+| Fujikawa Maru (Chuuk Lagoon) | maximum depth 27 m | seabed 34 to 37 m | **disagrees** | [liveaboard.com](https://www.liveaboard.com/diving/micronesia/fujikawa-maru) |
+| SS Yongala | maximum depth 30 m | 28 to 30 m | agrees | [spiritoffreedom.com.au](https://www.spiritoffreedom.com.au/diving-the-great-barrier-reef/ss-yongala-wreck-diving/) |
+| SS President Coolidge | maximum depth 70 m | stern 73 m | agrees | [en.wikipedia.org](https://en.wikipedia.org/wiki/SS_President_Coolidge) |
+| Brother Islands | Numidia charted seabed 50 m | Numidia stern 90 m | **disagrees** | [dive-the-world.com](https://www.dive-the-world.com/diving-sites-egypt-brothers-islands.php) |
+| Chumphon Pinnacle (Koh Tao) | maximum depth 35 m | 14 to 36 m | agrees | [bigbluediving.com](https://www.bigbluediving.com/blog/diving-chumphon-pinnacle/) |
+| Kimud and Monad Shoals (Malapascua) | Monad Shoal maximum depth 50 m | shark dives at 30 m or more | **disagrees** | [zubludiving.com](https://zubludiving.com/articles/zublu-insights/thresher-sharks-of-malapascua) |
+| USS Spiegel Grove | position 25.0667, -80.3108 | 25°04.00'N 80°18.650'W | agrees | [wreckwiki.com](https://www.wreckwiki.com/wreck/spiegel-grove) |
+| USS Oriskany | position 30.0439, -87.0069 | 30°02.600'N 87°00.400'W, about 70 m | agrees | [visitflorida.com](https://www.visitflorida.com/travel-ideas/articles/outdoors-nature-diving-oriskany/) |
+| Um El Faroud | position 35.8176, 14.4496 | 35°49.128'N 14°26.952'E, about 140 m | agrees | [maltadives.com](https://maltadives.com/sites/umelfaroud-wiedizzurrieq) |
+| Zenobia | position 34.8972, 33.6576 | 34°53'31.8"N 33°39'16.2"E, about 630 m | **disagrees** | [visitcyprus.com](https://www.visitcyprus.com/discover-cyprus/sun-sea/diving/ms-zenobia-shipwreck/) |
+| SS President Coolidge | position -15.5231, 167.2352 | 15°31.423'S 167°14.110'E, about 50 m | agrees | [reefsmartguides.com](https://reefsmartguides.com/?p=23606) |
+| SS Yongala | position -19.3073, 147.6254 | -19.3075, 147.625278 | agrees | [data.gov.au](https://data.gov.au/data/dataset/7c334fb1-2972-4a46-8e38-b290c0feae9e) |
+| Chumphon Pinnacle (Koh Tao) | position 10.1719, 99.7783 | 10°10.349'N 99°46.721'E, about 80 m | agrees | [thaiwreckdiver.com](https://thaiwreckdiver.com/gps_coordinatesx/) |
+| Blue Hole (Dahab) | position 28.5723, 34.5374 | 28.5722, 34.5374 | agrees | [en.wikipedia.org](https://en.wikipedia.org/wiki/Blue_Hole_(Red_Sea)) |
+| Great Blue Hole | position 17.3153, -87.5344 | 17.315955, -87.534685, about 80 m | agrees | [atlasobscura.com](https://www.atlasobscura.com/places/great-blue-hole) |
+| Palancar Reef (Cozumel) | position 20.2970, -87.0320 | 20.3439, -87.0261, about 5 km (a long reef) | **disagrees** | [en.wikipedia.org](https://en.wikipedia.org/wiki/Palancar_Reef) |
+| Lembeh Strait | surface temperature 28.6 to 29.6 °C | 25 to 29 °C | agrees | [zubludiving.com](https://zubludiving.com/destination/indonesia/north-sulawesi/lembeh-strait) |
+| Batu Bolong (Komodo) | surface temperature 28.0 to 29.6 °C | 24 to 29 °C | agrees | [komodoresort.com](https://komodoresort.com/komodo-diving/batu-bolong/) |
+| Navy Pier (Exmouth) | surface temperature 23.2 to 28.5 °C | 20 to 28 °C | agrees | [50greatdives.com](https://50greatdives.com/50gtdives/entry/61/) |
+| SS Yongala | surface temperature 23.1 to 29.1 °C | 22 to 29 °C | agrees | [50greatdives.com](https://50greatdives.com/50gtdives/entry/23/) |
+| Ras Mohammed (Shark and Yolanda Reefs) | surface temperature 22.6 to 30.1 °C | about 22 to 29 °C | agrees | [liveaboard.com](https://www.liveaboard.com/diving/egypt/shark-and-yolanda) |
+| USS Spiegel Grove | surface temperature 24.2 to 30.7 °C | 24 to 31 °C | agrees | [divearoo.com](https://divearoo.com/destinations/florida/florida-keys/key-largo) |
+| Cod Hole (Ribbon Reefs) | surface temperature 25.4 to 29.5 °C | 25 to 29 °C | agrees | [50greatdives.com](https://50greatdives.com/50gtdives/entry/18/) |
+| Beqa Lagoon | surface temperature 25.9 to 29.2 °C | 23 to 28 °C | agrees | [diveadventures.com.au](https://diveadventures.com.au/?p=1907) |
+| Zenobia | surface temperature 17.6 to 28.4 °C | diver logs 17 to 27 °C | agrees | [duikersgids.nl](https://www.duikersgids.nl/en/dive-spots/the-zenobia) |
+| 1000 Steps (Bonaire) | surface temperature 26.8 to 29.7 °C | diver logs 25 to 29 °C | agrees | [duikersgids.nl](https://www.duikersgids.nl/en/dive-spots/thousand-steps) |
+
+## Wrecks: war graves and protection
+
+"Not found" means that no source seen says so, not that the wreck is unprotected. These notes rest on search results and
+are less checked than the figures above.
+
+| Wreck | War grave | Protection | Source |
+|---|---|---|---|
+| USS Spiegel Grove | no: sunk on purpose as a reef | lies in the Florida Keys National Marine Sanctuary | [Wikipedia](https://en.wikipedia.org/wiki/USS_Spiegel_Grove) |
+| USS Oriskany | no: sunk on purpose as a reef | a managed artificial reef | [FWC](https://myfwc.com/fishing/saltwater/artificial-reefs/oriskany/) |
+| Um El Faroud | no: scuttled as a reef; nine dockyard workers died in an explosion aboard before that | not found | [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud) |
+| Zenobia | not found | not found | - |
+| Le Donator | not found; sunk by a mine with loss of life | wrecks are protected under French law, and nothing may be removed | [Port-Cros national park](https://geotrek-admin.portcros-parcnational.fr/api/fr/sites/29/plongee-sur-lepave-du-donator.pdf) |
+| SS James Eagan Layne | not found | not found | - |
+| Fujikawa Maru | human remains are reported in Chuuk wrecks | sources disagree on whether the law protects them | [US National Park Service](https://www.nps.gov/articles/000/uncovering-wwii-shipwrecks-in-chuuk-lagoon.htm) |
+| SS Yongala | not a war loss (cyclone, 1911) | protected under the Underwater Cultural Heritage Act 2018; a permit is needed to enter the zone | [DCCEEW](https://www.dcceew.gov.au), [Federal Register of Legislation](https://www.legislation.gov.au) |
+| SS President Coolidge | not found | no salvage allowed; a marine reserve since 1983 | [Pacific Wrecks](https://pacificwrecks.com/ship/usn/president_coolidge.html) |
+| Numidia, Aida | not found | not found | - |
+
+The wrecks of the trial sites: the Scapa Flow German wrecks are
+[scheduled monuments](https://portal.historicenvironment.scot/designation/SM9298); SAS Pietermaritzburg was declared a
+National Heritage Site in 2013 ([SAHRA](https://sahris.sahra.org.za/about/news/wreck-sas-pietermaritzburg)); for USAT
+Liberty no formal designation was found; SS Thistlegorm is often called a war grave, with no official source found.
+
+## Wrecks: photographs and site plans
+
+Links only; nothing was copied, and not every link was opened. No builder's plan was found for any wreck.
+
+| Wreck | What | Link |
+|---|---|---|
+| SS Thistlegorm | photogrammetry survey and site plan | [The Thistlegorm Project](https://thethistlegormproject.com/wreck-survey/) |
+| SS Yongala | photomosaic | [DeepReef](https://deepreef.org/2017/03/16/yongala-photogrammetry/) |
+| Zenobia | 3D model | [Sketchfab](https://sketchfab.com/3d-models/zenobia-shipwreck-3506790b4f6945a697eb936d1d6b9acd) |
+| Fujikawa Maru | photographs | [Pacific Wrecks](https://img.pacificwrecks.com/ship/maru/fujikawa.html), [NOAA](https://www.noaa.gov/media/61673) |
+| SS President Coolidge | photographs and dive account | [Michael McFadyen](https://michaelmcfadyenscuba.info/viewpage.php?page_id=28) |
+| Le Donator | photographs | [The Rebreather Site](https://archief.therebreathersite.nl/02_Photo_Galleries/Frankrijk%202005%20paginas/le_donateur.htm) |
+
+## Limits of this check
+
+- It is not blind, and most values rest on one page, often a dive business.
+- Figures were found by matching passages in the fetched page text; some pages are diver logs or listings.
+- Positions and temperatures are samples. Region season notes and summaries are hand-written and rough.
+- Not checked: waves, wind, storms, sightings by month, species, sizes and descriptions.
+
 # Hand check of the trial import
 
 Issue #27. Imported values were compared with pages opened on 2026-12-22, before any correction was made from them.

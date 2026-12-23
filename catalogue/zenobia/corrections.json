@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "zenobia",
+  "name": "Zenobia",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 42,
+      "note": "seabed about 42 m",
+      "source": "https://www.duikersgids.nl/en/dive-spots/the-zenobia",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

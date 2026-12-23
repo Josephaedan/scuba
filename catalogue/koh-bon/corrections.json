@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "koh-bon",
+  "name": "Koh Bon",
+  "group": "corrections",
+  "location": [
+    {
+      "country": "Thailand",
+      "latitude": 8.848436,
+      "longitude": 97.822266,
+      "source": "https://www.aussiediversphuket.com/dive-sites/koh-bon/",
+      "licence": "facts",
+      "retrieved": "2026-12-23",
+      "note": "dive guide's point"
+    }
+  ],
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 40,
+      "note": "pinnacle dives about 18 to 40 m",
+      "source": "https://www.liveaboard.com/diving/thailand/koh-bon",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+      ],
+      "note": "22 m all year, the middle of 15 to 30 m, from https://www.liveaboard.com/diving/thailand/koh-bon; monthly figures are not given",
+      "guess": true
+    }
+  ]
+}

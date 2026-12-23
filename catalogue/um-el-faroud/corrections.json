@@ -1,0 +1,45 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "um-el-faroud",
+  "name": "Um El Faroud",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 36,
+      "note": "seabed about 36 m",
+      "source": "https://en.wikipedia.org/wiki/Um_El_Faroud",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 18,
+      "note": "top of the bridge about 18 m, main deck 25 m",
+      "source": "https://en.wikipedia.org/wiki/Um_El_Faroud",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "note": "20 m all year, the average of a guide giving 10 to 30 m, from https://www.duikersgids.nl/en/dive-spots/um-el-faroud; monthly figures are not given",
+      "guess": true
+    }
+  ]
+}

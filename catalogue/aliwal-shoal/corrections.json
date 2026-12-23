@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "aliwal-shoal",
+  "name": "Aliwal Shoal",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 27,
+      "note": "about 27 m on the reef; wreck dives nearby are deeper",
+      "source": "https://divebooker.com/aliwal-shoal-baz13388",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}
