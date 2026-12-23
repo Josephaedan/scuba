@@ -205,7 +205,7 @@ export const SiteSchema = z.strictObject({
       .number()
       .min(10)
       .max(200)
-      .describe("How far from the centre the diver can swim, m."),
+      .describe("How far from the centre the diver is asked to turn back, m."),
   }).optional(),
 });
 

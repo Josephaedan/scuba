@@ -88,7 +88,8 @@ test("far beyond the block the answer is still the real floor and rock", () => {
     // Just under the floor is inside it, and the way out is up.
     const under = [x, field.floorHeight(x, z) - 0.2, z];
     expect(field.distance(under)).toBeCloseTo(-0.2, 9);
-    expect(field.gradient(under)[1]).toBeGreaterThan(0.9);
+    // The side of an outcrop leans, but the way out is still upwards.
+    expect(field.gradient(under)[1]).toBeGreaterThan(0.5);
   }
   expect(unlikeFlatSand, "the floor rolls, it is not flat").toBeGreaterThan(
     0.2,
@@ -181,6 +182,15 @@ test("the GPU query agrees with the CPU one", async ({ page }) => {
       beyond: gather(1000, () => {
         const p = [r(-250, 250), r(-36, -1), r(-250, 250)];
         return Math.max(Math.abs(p[0]), Math.abs(p[2])) > 61 ? p : null;
+      }),
+      // On and just above the outcrops beyond the boundary, which are part of the floor.
+      outcrops: gather(1000, () => {
+        const x = r(-250, 250),
+          z = r(-250, 250),
+          floor = window.__terrain.floorHeight(x, z);
+        return Math.hypot(x, z) > 100 && floor > -33.5
+          ? [x, floor + r(-0.3, 1), z]
+          : null;
       }),
       // Above the block, over the rock, where its roughness still counts.
       above: gather(500, () => [r(-12, 12), r(0, 3), r(-12, 12)]),
@@ -355,7 +365,7 @@ ${query(form)}
   );
 
   for (const name of ["schools", "torch"]) {
-    for (const group of ["beyond", "above"])
+    for (const group of ["beyond", "outcrops", "above"])
       expect(result[`${name} ${group}`].max, `${name} ${group}`).toBeLessThan(
         0.005,
       );

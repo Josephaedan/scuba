@@ -1022,7 +1022,7 @@
           "type": "number",
           "minimum": 10,
           "maximum": 200,
-          "description": "How far from the centre the diver can swim, m."
+          "description": "How far from the centre the diver is asked to turn back, m."
         },
         "source": {
           "type": "string",

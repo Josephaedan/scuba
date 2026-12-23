@@ -5,7 +5,7 @@ import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
 import type { Individual } from "./population";
 import type { Display, Label } from "../ui/hud";
-import { clamp } from "../maths/util";
+import { clamp, concat } from "../maths/util";
 import { add, dot, len, norm, sub } from "../maths/vec";
 import type { Scene } from "../app/scene";
 
@@ -78,7 +78,7 @@ export function createIdentifier(
     const alone = sc.growth.corals.specimen?.o;
     if (alone) chk(add(alone.p, alone.u, alone.s * 0.36), alone.s * 0.5, alone);
     if (!best)
-      for (const o of sc.growth.inst)
+      for (const o of concat(sc.growth.inst, sc.seabed.growth()))
         if (
           coralLabel(sc.site, o.k) &&
           Math.abs(o.p[0] - sc.cam.p[0]) < 6 &&

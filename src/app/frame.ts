@@ -5,6 +5,7 @@ import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
 import { SUN } from "../terrain/field";
 import { wrap } from "../swim/swim";
+import { concat } from "../maths/util";
 import type { Scene } from "./scene";
 
 /** Returns the per-frame function: one call steps the dive and draws it. The caller drives it with requestAnimationFrame. */
@@ -30,7 +31,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     buddies,
     bind,
   } = sc;
-  const { gu, gd, T, tv, ti, identify, calm } = sc;
+  const { gu, gd, T, reef, seabed, identify, calm } = sc;
   const { groups, FB } = sc.pop;
   const { distance: smp, gradient: grad, sand } = T.field;
   const reach = sc.site.boundary.radius;
@@ -38,7 +39,8 @@ export function createFrame(sc: Scene): (now: number) => void {
   const schools = sc.schools;
   const { pT, pC, pF, pS, pN, pP, pB, pK, pD, pA } = pipes;
   const targets = sc.targets;
-  let labT = 0;
+  let labT = 0,
+    outside = false;
 
   function frame(now: number): void {
     const raw = Math.max(0, now - clk.last), // the first frame can be stamped before the build finished
@@ -101,11 +103,10 @@ export function createFrame(sc: Scene): (now: number) => void {
       if (s < 0.4) cam.p = add(cam.p, grad(diver.feet), (0.4 - s) * 0.35); // keep the legs out of the rock
     }
     cam.p[1] = clamp(cam.p[1], sand + 0.4, -0.8);
+    // Nothing stops the diver at the site's boundary: beyond it they are asked to turn back.
     const rad = Math.hypot(cam.p[0], cam.p[2]);
-    if (rad > reach) {
-      cam.p[0] *= reach / rad;
-      cam.p[2] *= reach / rad;
-    }
+    if (rad > reach) outside = true;
+    else if (rad < reach - 2) outside = false;
     const body = calm
       ? cam.p
       : add(cam.p, [
@@ -203,11 +204,14 @@ export function createFrame(sc: Scene): (now: number) => void {
       0,
     ]);
     dev.queue.writeBuffer(gu, 0, gd);
+    seabed.update(e, settings.visR);
+    reef.select(e, F, Math.atan(tn * Math.hypot(asp, 1)));
 
     for (const v of vis) v.n = 0;
     const far = settings.visR * 1.25 + 2;
     corals.begin();
-    for (const o of inst) {
+    // The reef's growth, then that of the seabed tiles held now.
+    for (const o of concat(inst, seabed.growth())) {
       const coral = o.k < 2,
         q = sub(o.p, e),
         L = len(q);
@@ -223,6 +227,12 @@ export function createFrame(sc: Scene): (now: number) => void {
         continue;
       }
       const v = VI[o.k * 2];
+      if (v.n * 14 >= v.d.length) {
+        if (v.d.length >= v.most) continue;
+        const d = new Float32Array(v.most);
+        d.set(v.d);
+        v.d = d;
+      }
       v.d.set(
         (o.row ||= new Float32Array([
           ...o.p,
@@ -342,9 +352,8 @@ export function createFrame(sc: Scene): (now: number) => void {
     // and those already covered fail the depth test first.
     p.setPipeline(pT);
     p.setBindGroup(0, bind.bT);
-    p.setVertexBuffer(0, tv);
-    p.setIndexBuffer(ti, "uint32");
-    p.drawIndexed(T.I.length);
+    reef.draw(p);
+    seabed.draw(p);
     p.setPipeline(pS);
     p.setBindGroup(0, bind.bS);
     p.draw(3);
@@ -369,6 +378,7 @@ export function createFrame(sc: Scene): (now: number) => void {
 
     if ((labT += dt) > 0.12) {
       identify.update(F, labT, view.eye);
+      sc.hud?.turnBack(outside);
       labT = 0;
       sc.hud?.readouts(-cam.p[1], clk.start, cam.yaw);
     }

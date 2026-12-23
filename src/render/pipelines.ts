@@ -104,8 +104,13 @@ export function scenePipelines(
   query: string,
   terrain: string,
 ) {
+  // The ground, reef and seabed alike. Each instance is a triangle of the reef mesh, or marks a seabed tile.
   const pT = pipe(dev, terrain + query, "terrain", [
-    { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
+    {
+      arrayStride: 4,
+      stepMode: "instance",
+      attributes: [{ shaderLocation: 0, offset: 0, format: "uint32" }],
+    },
   ]);
   const pC = pipe(dev, CORAL + query, "coral", [
     { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },

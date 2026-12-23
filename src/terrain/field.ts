@@ -7,6 +7,7 @@ import { clamp, ss } from "../maths/util";
 import { add, norm } from "../maths/vec";
 import { pinnacles, type Site } from "../config/parse";
 import { terrainWgsl } from "./wgsl";
+import { moundHeight } from "./mounds";
 
 /* The sampled block is a limit of the engine, not of any site: src/config keeps sites inside it.
    Nothing outside this file knows these numbers. */
@@ -41,7 +42,10 @@ export function createField(site: Site) {
     radius: 1,
     rise: 0,
   };
-  const floorHeight = (x: number, z: number) => {
+  /** Outcrops begin here, beyond the boundary and outside the sampled block. */
+  const moundsFrom = Math.ceil(Math.max(site.boundary.radius + 8, 90));
+  /** The floor without the far outcrops. */
+  const floorPlain = (x: number, z: number) => {
     const d = Math.hypot(x - bay.x, z - bay.z);
     return (
       sand +
@@ -50,6 +54,8 @@ export function createField(site: Site) {
       0.15 * vn(x * 0.3, 9, z * 0.3)
     );
   };
+  const floorHeight = (x: number, z: number) =>
+    floorPlain(x, z) + moundHeight(x, z, moundsFrom);
   function rockD(x: number, y: number, z: number) {
     let d = 1e3;
     for (const { px, pz, top, rt, rb } of peaks) {
@@ -207,6 +213,7 @@ export function createField(site: Site) {
     peaks,
     bay,
     noiseSeed: PT_SEED,
+    moundsFrom,
     blend: BLEND,
     fade: FADE,
     origin: O,
@@ -220,6 +227,8 @@ export function createField(site: Site) {
     distance,
     gradient,
     floorHeight,
+    floorPlain,
+    moundsFrom,
     shade,
     /** The sampled block, for the mesh builder: values in x, then y, then z order. Read only. */
     block: { values: D, size: N, origin: O, cell: CELL },

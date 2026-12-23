@@ -3,6 +3,7 @@ import { COMMON } from "./common";
 import type { SurfaceChoice } from "../materials/presets";
 import { LAYERS, TILES } from "./materials";
 import { surfaceWgsl } from "./surfaces";
+import { DETAIL } from "./detail";
 
 const ROCK = LAYERS.indexOf("rock"),
   SAND = LAYERS.indexOf("sand");
@@ -58,15 +59,22 @@ const PLATING = /*wgsl*/ `
 export const terrainShader = (choice: SurfaceChoice, plating = false) =>
   COMMON +
   surfaceWgsl(choice) +
+  DETAIL +
   /*wgsl*/ `
-struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f};
-@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f)->O{return O(g.vp*vec4f(p,1.),p,n,l);}
+struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,
+ // where the point was before it was shaped, and the weight of the fine shape there
+ @location(3)b:vec4f};
 @fragment fn fs(i:O)->@location(0)vec4f{
- let d=distance(i.p,g.cam.xyz);let N=normalize(i.n);
+ let d=distance(i.p,g.cam.xyz);
+ // Where the rock is shaped, its materials are laid by the faces actually drawn, so that none is smeared along one.
+ var face=normalize(cross(dpdy(i.p),dpdx(i.p)));if(dot(face,g.cam.xyz-i.p)<0.){face=-face;}
+ let N=normalize(mix(normalize(i.n),face,.6*smoothstep(0.,.05,distance(i.p,i.b.xyz))));
+ // the cracks, drawn again for each pixel so that their lines stay sharp
+ let line=crackAt(i.b.xyz)*i.b.w;
 ${plating ? PLATING : REEF}
  // Close to, the crevices are dark. Far off, where the mipmaps have averaged them away, they would only dull the
  // whole reef, so they fade out and broad pale and dark patches take their place.
- let far=smoothstep(5.,16.,d);let cav=mix(s.ao,1.,.7*far);
- let alb=s.c*mix(.62,1.,cav)*mix(1.,.55+1.25*smoothstep(.25,.75,vn(i.p*.75+40.)),far*rocky);
+ let far=smoothstep(5.,16.,d);let cav=mix(s.ao,1.,.7*far)*(1.-.7*line);
+ let alb=s.c*(1.-.4*line)*mix(.62,1.,cav)*mix(1.,.55+1.25*smoothstep(.25,.75,vn(i.p*.75+40.)),far*rocky);
  return vec4f(fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss),i.p),1.);}
 `;

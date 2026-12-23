@@ -45,7 +45,7 @@ function checkFits(site: Site, field: Field): void {
 
 export function buildTerrain(site: Site): Terrain {
   const field = createField(site);
-  const { floorHeight, shade } = field;
+  const { floorPlain, shade } = field;
   const { values: D, size: N, origin: O, cell: CELL } = field.block,
     NX = N[0],
     NXY = N[0] * N[1];
@@ -126,7 +126,7 @@ export function buildTerrain(site: Site): Terrain {
       const x = (a - M / 2) * W,
         z = (k - M / 2) * W,
         inn = Math.max(Math.abs(x), Math.abs(z)) < 54;
-      V.push(x, floorHeight(x, z) - (inn ? 1.5 : 0.05), z, 0, 1, 0, 1, 1);
+      V.push(x, floorPlain(x, z) - (inn ? 1.5 : 0.05), z, 0, 1, 0, 1, 1);
     }
   for (let k = 0; k < M; k++)
     for (let a = 0; a < M; a++) {

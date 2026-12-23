@@ -11,6 +11,8 @@ import { makeSwim } from "../swim/swim";
 import { buildTerrain } from "../terrain/mesh";
 import { growthKinds } from "../growth/shapes";
 import { growthBuckets, placeGrowth } from "../growth/place";
+import { createReefChunks } from "../terrain/reef-chunks";
+import { createSeabed } from "../terrain/seabed";
 import { createCorals } from "../growth/render";
 import { populate } from "../wildlife/population";
 import { createIdentifier } from "../wildlife/identify";
@@ -98,8 +100,8 @@ export function buildScene(o: BuildOptions): {
   // Terrain.
   const t0 = performance.now();
   const T = buildTerrain(site);
-  const tv = buf(dev, T.V, VB),
-    ti = buf(dev, T.I, GPUBufferUsage.INDEX);
+  const tv = buf(dev, T.V, VB | ST),
+    ti = buf(dev, T.I, ST);
 
   // Growth: the shapes, then where they go. Shapes draw from the random stream first.
   const kinds = growthKinds().map((a) =>
@@ -110,6 +112,8 @@ export function buildScene(o: BuildOptions): {
   );
   const { inst, vtx } = placeGrowth(T, site);
   const { vis, VI } = growthBuckets(dev, kinds, inst);
+  // The reef mesh in chunks, to be drawn finer near the eye.
+  const reef = createReefChunks(dev, T, inst);
 
   // Fish: every solitary fish is placed here.
   const pop = populate(dev, vtx, inst, T.field.floorHeight, o.fish, zoo.fish);
@@ -172,7 +176,10 @@ export function buildScene(o: BuildOptions): {
         { binding: 9, resource: smpl },
       ],
     });
-  const bT = lg(sp.pT, B(gu), ...surfaces.bindings),
+  // The ground reads its points from a buffer: the reef mesh's, or a seabed tile's.
+  const ground = (points: GPUBuffer) =>
+    lg(sp.pT, B(gu), ...surfaces.bindings, B(points), B(reef.pin), B(ti));
+  const bT = ground(tv),
     bC = lg(sp.pC, B(gu)),
     bD = lg(pD, B(gu), B(dbn)),
     bX = buddies.map((b) => lg(pD, B(gu), B(b.b))),
@@ -189,6 +196,12 @@ export function buildScene(o: BuildOptions): {
       o.coral,
     );
   if (corals.specimen) settings.third = false;
+  // The seabed beyond the reef mesh. What is near the start is made now, the rest as the diver swims.
+  const seabed = createSeabed(dev, T.field, {
+    grows: [0, 1, 2, 3, 4, 5].map((k) => inst.some((g) => g.k === k)),
+    removed: (g) => corals.forget(g),
+    group: ground,
+  });
   const fb = (b: GPUBuffer, i: GPUBuffer, F: Fish) => {
     const { spb, tC, tD, tF, fsm } = skins[F.tier]!;
     return dev.createBindGroup({
@@ -243,6 +256,7 @@ export function buildScene(o: BuildOptions): {
       pit: cq ? cq.pitch : site.start.pitch,
       v: [0, 0, 0],
     };
+  seabed.update(cam.p, settings.visR, Infinity);
   const K: Record<string, number> = {},
     tap: Record<string, number> = {},
     ob = [0, 0],
@@ -295,8 +309,8 @@ export function buildScene(o: BuildOptions): {
     pop,
     growth: { inst, vtx, vis, VI, corals },
     T,
-    tv,
-    ti,
+    reef,
+    seabed,
     pipes: { ...sp, pB, pK, pD, pA },
     diver,
     dvb,
@@ -333,6 +347,13 @@ export function buildScene(o: BuildOptions): {
       growth: inst,
     };
     window.__coral = corals.specimen;
+    window.__terrain = {
+      mesh: { V: T.V, I: T.I },
+      reef,
+      seabed,
+      floorHeight: T.field.floorHeight,
+      distance: T.field.distance,
+    };
     window.__dive = () => ({
       depth: -cam.p[1],
       position: [...cam.p],

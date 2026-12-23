@@ -157,6 +157,18 @@ input:focus-visible {
 #sw button:hover {
   background: #1a5d72;
 }
+#turn {
+  left: 50%;
+  top: 26%;
+  transform: translateX(-50%);
+  max-width: 90cqw;
+  text-align: center;
+  background: #062b3ad9;
+  border-radius: 8px;
+  padding: 10px 16px;
+  color: #f6c96f;
+  font-size: 16px;
+}
 #dot {
   left: 50%;
   top: 50%;

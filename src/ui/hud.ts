@@ -28,6 +28,7 @@ const MARKUP = `
 <div id="sw"><span>View</span><button type="button" id="bv"></button></div>
 </div>
 <div class="hud" id="log"></div>
+<div class="hud off" id="turn" role="status">Turn back: you are leaving the dive site</div>
 <div class="hud" id="dot"></div><div class="hud" id="label"></div>
 `;
 
@@ -58,6 +59,8 @@ export interface Display {
   readouts(depth: number, start: number, yaw: number): void;
   /** The label under the centre dot: the species in the crosshair, or nothing. */
   label(inf: Label | null | undefined): void;
+  /** Asks the diver to turn back, or stops asking. */
+  turnBack(on: boolean): void;
   /** The species found so far, newest first. */
   log(seen: ReadonlyMap<string, unknown>, total: number): void;
 }
@@ -169,6 +172,9 @@ export function createDisplay(
               (inf[3] ? " · approximate appearance" : ""),
           ),
         );
+    },
+    turnBack(on) {
+      $("turn").classList.toggle("off", !on);
     },
     log(seen, total) {
       $("log").replaceChildren(

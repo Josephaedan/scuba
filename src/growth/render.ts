@@ -7,7 +7,7 @@ import { add } from "../maths/vec";
 import { buf, VB } from "../render/gpu";
 import { STRIDE } from "./geometry";
 import { paintLayers } from "./painter";
-import type { Growth } from "./place";
+import { STREAMED, type Growth } from "./place";
 import { softCoralTextures } from "./softcoral";
 import { Strokes } from "./strokes";
 import { CORALS, findCoral } from "./zoo";
@@ -52,6 +52,8 @@ export interface Corals {
   specimen: Specimen | undefined;
   /** Starts a frame. */
   begin(): void;
+  /** Lets go of what was kept for a coral that has been removed. */
+  forget(o: Growth): void;
   /** Adds one placed coral, `distance` metres from the eye. */
   add(o: Growth, distance: number): void;
   /** Adds the ?coral= specimen in front of the eye, then uploads the frame's instances. */
@@ -109,7 +111,7 @@ export function createCorals(
   // buckets[kind][variant][level]
   const buckets: Bucket[][][] = CORALS.map((c, k) => {
     if (!used(k)) return [];
-    const cap = inst.filter((o) => o.k === k).length + 1;
+    const cap = inst.filter((o) => o.k === k).length + 1 + STREAMED;
     return Array.from({ length: c.data.variants }, (_, v) =>
       LEVELS.map((level) => {
         const data = new Float32Array(c.mesh(v, level).v);
@@ -233,6 +235,9 @@ export function createCorals(
     specimen,
     begin() {
       for (const b of byLevel) b.n = 0;
+    },
+    forget(o) {
+      rows.delete(o);
     },
     add(o, distance) {
       let r = rows.get(o);

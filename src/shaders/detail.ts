@@ -1,0 +1,107 @@
+// The fine shape of near rock, as WGSL for the terrain's vertex shader. It moves points of the subdivided reef
+// mesh: undercut ledges, cracks and knobs. It only shapes what is drawn. The terrain query does not know it, so
+// it mostly carves into the rock: it stands out from the queried surface by REACH_OUT at most, far less than
+// the 0.3 m or more that divers and fish keep from rock.
+//
+// The reef mesh is a grid of 0.45 m triangles (src/terrain/mesh.ts). Near the eye each is split into 16, then
+// 4, then drawn as it is. The fine part of the shape (cracks, knobs) is faded to nothing between FINE, the
+// rest (ledges) between COARSE, and each split begins only where the finer part has gone. A vertex that the
+// next level does not have also slides onto the edge it splits as it fades, so levels meet with no gap and
+// nothing jumps.
+
+/** Metres from the eye between which the two parts of the shape fade out. */
+export const FINE = [6.5, 10] as const,
+  COARSE = [14, 20] as const;
+/** Most the drawn rock stands out from the surface the terrain query knows, and most it cuts into it, m. */
+export const REACH_OUT = 0.06,
+  CARVE = 0.75;
+
+export const DETAIL = /*wgsl*/ `
+/** 1 on a crack, 0 away from any: thin lines where a bent noise crosses its middle, one set of them drawn out
+ upwards into fissures. */
+fn crackAt(p:vec3f)->f32{
+ let q=p*.9+(vec3f(vn(p*2.3),vn(p*2.3+5.),vn(p*2.3+9.))-.5)*.5;
+ let a=1.-smoothstep(.02,.085,abs(vn(q)-.5));
+ let b=1.-smoothstep(.02,.07,abs(vn(q*vec3f(1.5,.4,1.5)+17.)-.5));
+ return max(a*smoothstep(.34,.55,vn(p*.5+31.)),b*smoothstep(.42,.62,vn(p*.4+57.)));}
+/** Offset from the base surface (xyz) and how deep in a hollow the point is, 0 to 1 (w). */
+fn rockDetail(p:vec3f,n:vec3f,pin:f32,w:vec2f)->vec4f{
+ if(w.y<=0.&&w.x<=0.){return vec4f(0.);}
+ // nothing near the floor, so that sand stays flat and no gap opens where the rock meets it
+ let above=smoothstep(.15,.9,p.y-terrainFloor(p.x,p.z));
+ if(above<=0.){return vec4f(0.);}
+ var off=vec3f(0.);var cav=0.;
+ if(w.y>0.){
+  // strata: the rock is undercut more and more up each band, then juts out again above: a ledge with an overhang
+  let y=p.y*1.45+1.5*vn(p*vec3f(.35,.2,.35))+.45*vn(p*1.3);let band=fract(y);
+  let under=smoothstep(.08,.8,band)*(1.-smoothstep(.84,.97,band));
+  let patchy=smoothstep(.30,.58,vn(p*.55+11.));
+  let wall=1.-smoothstep(.72,.97,n.y);
+  let h=normalize(vec3f(n.x,.0001,n.z));
+  let ledge=.40*under*patchy*wall*pin;
+  off-=h*ledge*w.y;cav=max(cav,ledge/.40*.75*w.y);
+ }
+ if(w.x>0.){
+  let crack=crackAt(p)*mix(.45,1.,pin);
+  let knob=(vn(p*3.1+3.)-.62)*.15*mix(.4,1.,pin);
+  off+=n*(knob-crack*.30)*w.x;cav=max(cav,crack*w.x);
+ }
+ return vec4f(off*above,cav*above);}
+struct Base{p:vec3f,n:vec3f,l:vec2f,pin:f32};
+@group(0)@binding(4) var<storage,read> reefV:array<f32>;
+@group(0)@binding(5) var<storage,read> reefPin:array<f32>;
+@group(0)@binding(6) var<storage,read> reefI:array<u32>;
+fn corner(i:u32)->Base{let o=i*8u;return Base(vec3f(reefV[o],reefV[o+1u],reefV[o+2u]),vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]),vec2f(reefV[o+6u],reefV[o+7u]),reefPin[i]);}
+fn mixed(a:Base,b:Base,c:Base,u:f32,v:f32)->Base{let t=1.-u-v;return Base(a.p*t+b.p*u+c.p*v,a.n*t+b.n*u+c.n*v,a.l*t+b.l*u+c.l*v,a.pin*t+b.pin*u+c.pin*v);}
+/** Weights of the fine and coarse parts. A surface that is not rock (a wreck's normals are longer) has none. */
+fn detailWeights(b:Base)->vec2f{if(length(b.n)>1.5){return vec2f(0.);}
+ let d=distance(b.p,g.cam.xyz);return 1.-vec2f(smoothstep(${FINE[0]},${FINE[1]},d),smoothstep(${COARSE[0]},${COARSE[1]},d));}
+/* The one vertex shader of the ground. A second pipeline for the seabed would compile the fragment shader a
+   second time, which takes about a second, so the seabed's tiles come through this one too, marked by SEA. */
+const SEA=0xffffffffu;
+/* A point of a seabed tile beyond the sampled block, its points bound where the reef mesh's are. The last two
+   numbers hold the height on the next coarser grid and the distance within which this grid is used, so that it
+   has become the coarser one by then. */
+fn seaPoint(v:u32)->O{
+ let o=v*8u;let p=vec3f(reefV[o],reefV[o+1u],reefV[o+2u]);let n=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);
+ let coarse=reefV[o+6u];let within=reefV[o+7u];
+ var q=p;if(within>0.){q.y=mix(p.y,coarse,smoothstep(within-6.,within-.5,distance(p,g.cam.xyz)));}
+ return O(g.vp*vec4f(q,1.),q,n,vec2f(1.),vec4f(q,0.));}
+/* For the reef, an index of the split pattern holds the split (1, 2 or 4) and the two steps along the triangle's
+   sides, and t is the triangle. The shape is wanted at up to five points: this one, two beside it for the normal,
+   and the two it slides between as the split gets coarser. One call in a loop works them all out: a driver copies
+   the whole of rockDetail into every place that calls it, and five copies are slow to compile. */
+@vertex fn vsReef(@builtin(vertex_index)v:u32,@location(0)t:u32)->O{
+ if(t==SEA){return seaPoint(v);}
+ let n=v>>16u;let i=(v>>8u)&255u;let j=v&255u;let k=n-i-j;
+ let a=corner(reefI[t*3u]);let b=corner(reefI[t*3u+1u]);let c=corner(reefI[t*3u+2u]);let s=1./f32(n);
+ let q=mixed(a,b,c,f32(i)*s,f32(j)*s);let w=detailWeights(q);let N=normalize(q.n);
+ // a vertex that the next coarser split lacks slides onto the edge between the two it lies between
+ var d=vec2i(0);
+ if(n==4u&&w.x<1.){if((i&1u)==1u&&(j&1u)==1u){d=vec2i(1,-1);}else if((i&1u)==1u&&(k&1u)==1u){d=vec2i(1,0);}else if((j&1u)==1u&&(k&1u)==1u){d=vec2i(0,1);}}
+ let slides=any(d!=vec2i(0));
+ let shaped=w.y>0.&&length(q.n)<1.5;
+ let t1=normalize(cross(N,select(vec3f(1.,0.,0.),vec3f(0.,1.,0.),abs(N.y)<.9)));let t2=cross(N,t1);const E=.045;
+ var here=vec4f(0.);var d1=vec3f(0.);var d2=vec3f(0.);var ends=vec3f(0.);
+ let count=select(select(1u,3u,shaped),5u,slides);
+ for(var m=0u;m<count;m++){
+  var at=q.p;var out=N;var pin=q.pin;var by=w;
+  if(m==1u){at+=t1*E;}else if(m==2u){at+=t2*E;}
+  else if(m>2u){let side=select(-1,1,m==4u);let u=vec2f(vec2i(i32(i),i32(j))+d*side)*s;let e=mixed(a,b,c,u.x,u.y);
+   at=e.p;out=normalize(e.n);pin=e.pin;by=detailWeights(e);}
+  let r=rockDetail(at,out,pin,by);
+  if(m==0u){here=r;}else if(m==1u){d1=r.xyz;}else if(m==2u){d2=r.xyz;}else{ends+=at+r.xyz;}
+ }
+ var p=q.p+here.xyz;
+ if(slides){p=mix(ends*.5,p,w.x);}
+ var nrm=q.n;
+ if(shaped){
+  // the normal of the shaped surface
+  var m=normalize(cross(t1*E+d1-here.xyz,t2*E+d2-here.xyz));
+  if(dot(m,N)<0.){m=normalize(m+N*1.2);}
+  nrm=m;
+ }
+ // the fine shape fades near the floor, and so do the lines drawn for it
+ let lines=w.x*smoothstep(.15,.9,q.p.y-terrainFloor(q.p.x,q.p.z));
+ return O(g.vp*vec4f(p,1.),p,nrm,q.l*(1.-here.w*vec2f(.45,.3)),vec4f(q.p,lines));}
+`;

@@ -13,6 +13,8 @@ import type { Specimen } from "../growth/render";
 import type { DiveBundle } from "../species/bundle";
 import type { Site } from "../config/parse";
 import type { Surfaces } from "../materials/surfaces";
+import type { Reef } from "../terrain/reef-chunks";
+import type { Seabed } from "../terrain/seabed";
 
 /** What window.__dive() returns: depth below the surface (m), position, species seen so far, frame rate, clock and torch. */
 export interface DiveReadout {
@@ -54,6 +56,14 @@ declare global {
     };
     /** The coral shown alone by ?coral=. */
     __coral?: Specimen;
+    /** The reef's chunks, the seabed's tiles and the floor, for the tests. */
+    __terrain: {
+      mesh: { V: Float32Array; I: Uint32Array };
+      reef: Reef;
+      seabed: Seabed;
+      floorHeight: (x: number, z: number) => number;
+      distance: (p: number[]) => number;
+    };
   }
   interface Navigator {
     /** Keyboard lock (Chromium). Not in every TypeScript DOM library. */
@@ -80,6 +90,7 @@ const HOOKS = [
   "__dive",
   "__t",
   "__coral",
+  "__terrain",
   "__surfaces",
 ] as const satisfies readonly (keyof Window)[];
 
