@@ -39,8 +39,6 @@ export interface IndividualSchedule {
   slot: TimeSlot;
   /** Safe resting position on/just above the reef surface (never inside rock). */
   restPos?: number[];
-  /** Unit normal at the resting spot. */
-  restUp?: number[];
   /** Departure / arrival waypoint outside visibility range. */
   farPos?: number[];
   /** 0 = active pose/location, 1 = settled resting pose/location. */
@@ -128,37 +126,38 @@ export function isHiddenFromDiver(
   return false;
 }
 
+/** How far above the rock a resting fish lies. */
+const restLift = (size: number): number => Math.max(0.14, size * 0.42);
+
 /**
- * Picks a safe resting point near `home` on or just above the reef surface.
- * Uses gradient descent toward the rock/wreck surface and guarantees `distance >= minClear`.
+ * Picks a resting point near `home`, just above the reef. A home may itself lie in the rock, so several
+ * places around it are tried, and only one that is in open water close to the surface is taken.
+ * Undefined if there is none: the fish then keeps to its usual ways.
  */
 function findRestSpot(
   home: number[],
   size: number,
   field: Field,
   rng: () => number,
-): { pos: number[]; up: number[] } {
-  const lift = Math.max(0.14, size * 0.42);
-  let p = [
-    home[0] + (rng() - 0.5) * 1.4,
-    home[1] - 0.6,
-    home[2] + (rng() - 0.5) * 1.4,
-  ];
-  for (let i = 0; i < 12; i++) {
+): number[] | undefined {
+  const lift = restLift(size);
+  for (let k = 0; k < 10; k++) {
+    const spread = 1.4 + k * 0.4;
+    let p = [
+      home[0] + (rng() - 0.5) * spread,
+      home[1] - 0.6 + k * 0.3,
+      home[2] + (rng() - 0.5) * spread,
+    ];
+    for (let i = 0; i < 16; i++) {
+      const off = field.distance(p) - lift;
+      if (Math.abs(off) < 0.04) break;
+      p = add(p, field.gradient(p), -off * 0.65);
+    }
+    if (p[1] < field.sand + lift || p[1] > -1.5) continue;
     const d = field.distance(p);
-    const g = field.gradient(p);
-    const delta = d - lift;
-    if (Math.abs(delta) < 0.04) break;
-    p = add(p, g, -delta * 0.65);
+    if (d > lift * 0.75 && d < lift * 1.6) return p;
   }
-  if (p[1] < field.sand + lift) p[1] = field.sand + lift;
-  if (p[1] > -1.5) p[1] = -1.5;
-  const finalD = field.distance(p);
-  const up = norm(field.gradient(p));
-  if (finalD < lift * 0.75) {
-    p = add(p, up, lift * 0.9 - finalD);
-  }
-  return { pos: p, up: up[1] > 0.2 ? up : norm([up[0], 0.4, up[2]]) };
+  return undefined;
 }
 
 /**
@@ -249,6 +248,34 @@ function safeRestOffset(
   return [0, y - baseAt[1], 0];
 }
 
+/**
+ * True for a predator that chases schools at first light: one that ranges over open water, as trevallies do.
+ * One that lies in wait, keeps to its own patch of reef or feeds at night does not.
+ */
+const chases = (f: Individual, activity: ResolvedActivity): boolean =>
+  activity.role === "predator" &&
+  activity.pattern !== "nocturnal" &&
+  (f.b === "roam" || f.b === "cruise") &&
+  !isGroundDweller(f);
+
+/** Takes a step along the fish's heading, or slides along the rock and off it where the step would go in. */
+function advance(
+  f: Individual,
+  step: number,
+  clear: number,
+  field: Field,
+): void {
+  const next = add(f.p, f.d, step);
+  const here = field.distance(f.p);
+  if (field.distance(next) > Math.min(clear, here)) {
+    f.p = next;
+    return;
+  }
+  const out = field.gradient(f.p);
+  const into = Math.min(0, dot(f.d, out));
+  f.p = add(add(f.p, add(f.d, out, -into), step * 0.8), out, step * 0.5);
+}
+
 /** Computes baseline state, speed and tail-beat multipliers for an active/resting individual. */
 function postureFor(
   f: Individual,
@@ -265,7 +292,7 @@ function postureFor(
     return { state: "active", speedMul: 1.15, beatMul: 1.1 };
   }
   if (slot === "earlyMorning") {
-    if (activity.role === "predator") {
+    if (chases(f, activity)) {
       return { state: "hunting", speedMul: 1.35, beatMul: 1.25 };
     }
     return { state: "active", speedMul: 0.95, beatMul: 0.95 };
@@ -308,7 +335,6 @@ export function initSchedule(
     const ground = isGroundDweller(f);
     let state: ScheduleState = "active";
     let restPos: number[] | undefined;
-    let restUp: number[] | undefined;
     let restBlend = 0;
     let speedMul = 1;
     let beatMul = 1;
@@ -336,11 +362,8 @@ export function initSchedule(
             f.b === "drift" ||
             f.b === "hover");
         if (isSwimmer) {
-          const spot = findRestSpot(f.h, f.z, field, rng);
-          restPos = spot.pos;
-          restUp = spot.up;
-          f.p = [...spot.pos];
-          f.q = [...spot.pos];
+          restPos = findRestSpot(f.h, f.z, field, rng);
+          if (restPos) f.p = f.q = [...restPos];
         }
       }
     }
@@ -354,7 +377,6 @@ export function initSchedule(
       month,
       slot,
       restPos,
-      restUp,
       restBlend,
       speedMul,
       beatMul,
@@ -481,9 +503,7 @@ export function stepIndividualSchedule(
             f.b === "drift" ||
             f.b === "hover")
         ) {
-          const spot = findRestSpot(f.h, f.z, field, rng);
-          sc.restPos = spot.pos;
-          sc.restUp = spot.up;
+          sc.restPos = findRestSpot(f.h, f.z, field, rng);
         }
         sc.state = posture.state;
         sc.speedMul = posture.speedMul;
@@ -533,14 +553,7 @@ export function stepIndividualSchedule(
     f.d = norm(add(f.d, steer, dt * 2.2));
     f.d[1] = Math.max(-0.45, Math.min(0.45, f.d[1]));
     const speed = Math.max(0.8, f.v * 1.25);
-    const next = add(f.p, f.d, speed * dt);
-    if (
-      !field.layered ||
-      field.distance(next) > 0.15 ||
-      field.distance(next) > s
-    ) {
-      f.p = next;
-    }
+    advance(f, speed * dt, 0.15, field);
     f.ph += dt * (2.4 + (speed * 3.2) / Math.max(f.z, 0.3)) * f.F.swim.rate;
     f.q = f.p;
     f.sp = speed;
@@ -567,14 +580,7 @@ export function stepIndividualSchedule(
     f.d = norm(add(f.d, steer, dt * 2.2));
     f.d[1] = Math.max(-0.45, Math.min(0.45, f.d[1]));
     const speed = Math.max(0.75, f.v * 1.15);
-    const next = add(f.p, f.d, speed * dt);
-    if (
-      !field.layered ||
-      field.distance(next) > 0.15 ||
-      field.distance(next) > s
-    ) {
-      f.p = next;
-    }
+    advance(f, speed * dt, 0.15, field);
     f.ph += dt * (2.2 + (speed * 3.0) / Math.max(f.z, 0.3)) * f.F.swim.rate;
     f.q = f.p;
     f.sp = speed;
@@ -588,14 +594,13 @@ export function stepIndividualSchedule(
 
   // Hunting in early morning: patrol toward the nearest school and make short attack bursts,
   // steering strictly clear of rock and wreck plating.
-  if (
-    sc.state === "hunting" &&
-    (f.b === "near" || f.b === "roam" || f.b === "cruise")
-  ) {
+  if (sc.state === "hunting") {
     let targetSchool: School | undefined;
     let bestD = 32;
     for (const s of schools) {
       if (schoolSchedules.get(s)?.absent) continue;
+      // a school whose middle is in the rock cannot be swum through
+      if (field.distance(s.at) < 1.5) continue;
       const d = len(sub(s.at, f.p));
       if (d < bestD) {
         bestD = d;
@@ -630,10 +635,7 @@ export function stepIndividualSchedule(
       sc.speedMul = speedMul;
       sc.beatMul = beatMul;
       const speed = f.v * speedMul;
-      const next = add(f.p, f.d, speed * dt);
-      if (field.distance(next) > 0.35 || field.distance(next) > s) {
-        f.p = next;
-      }
+      advance(f, speed * dt, 0.35, field);
       f.ph +=
         dt *
         (2.4 + (speed * 3.4) / Math.max(f.z, 0.3)) *
@@ -691,7 +693,7 @@ export function stepIndividualSchedule(
     const lift = Math.max(0.14, f.z * 0.35);
     const finalS = field.distance(f.p);
     if (finalS < lift) {
-      f.p = add(f.p, field.gradient(f.p), lift - finalS);
+      f.p = add(f.p, field.gradient(f.p), Math.min(lift - finalS, dt * 0.8));
     }
     f.q = f.p;
     f.bend *= Math.exp(-dt * 4);

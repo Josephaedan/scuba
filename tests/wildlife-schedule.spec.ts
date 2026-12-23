@@ -377,51 +377,65 @@ test("ground dwellers never swim through open water on a mid-dive slot switch", 
   expect(problems).toEqual([]);
 });
 
-test("in early morning hunters patrol close to schools far more than in afternoon and never enter rock", async ({
+test("in early morning open-water predators close in on the schools, and none is stuck or enters rock", async ({
   page,
 }) => {
-  const measureNear = async (slot: string) => {
-    const { problems } = guard(page);
-    await openDive(
-      page,
-      `${target}?site=richelieu-rock&month=2&slot=${slot}&t=1`,
+  const { problems } = guard(page);
+  await openDive(
+    page,
+    `${target}?site=richelieu-rock&month=2&slot=earlyMorning&t=1`,
+  );
+  const sample = () =>
+    page.evaluate(() =>
+      window.__t.indiv
+        .filter((f) => f.sched?.state === "hunting")
+        .map((f) => ({
+          key: f.F.key,
+          role: f.sched!.activity.role,
+          b: f.b,
+          p: [...f.p] as number[],
+          rock: window.__t.smp(f.p),
+          // to the edge of the nearest school in open water
+          edge: Math.min(
+            ...window.__t.sch
+              .filter((s) => window.__t.smp(s.at) >= 1.5)
+              .map(
+                (s) =>
+                  Math.hypot(
+                    f.p[0] - s.at[0],
+                    f.p[1] - s.at[1],
+                    f.p[2] - s.at[2],
+                  ) - s.h,
+              ),
+          ),
+        })),
     );
-    let minNearCount = 0;
-    for (let i = 0; i < 6; i++) {
-      await busy(page, 500);
-      const stats = await page.evaluate(() => {
-        let near = 0;
-        const badRock: string[] = [];
-        for (const f of window.__t.indiv) {
-          if (f.sched?.activity.role !== "predator") continue;
-          if (f.sched?.state === "hidden") continue;
-          if (f.sched?.state === "hunting") {
-            const s = window.__t.smp(f.p);
-            if (s <= 0) badRock.push(`${f.F.key}:${s.toFixed(2)}`);
-          }
-          for (const sch of window.__t.sch) {
-            const d = Math.hypot(
-              f.p[0] - sch.at[0],
-              f.p[1] - sch.at[1],
-              f.p[2] - sch.at[2],
-            );
-            if (d < sch.h + 6) {
-              near++;
-              break;
-            }
-          }
-        }
-        return { near, badRock };
-      });
-      expect(stats.badRock).toEqual([]);
-      minNearCount += stats.near;
-    }
-    expect(problems).toEqual([]);
-    return minNearCount;
-  };
-  const morningNear = await measureNear("earlyMorning");
-  const afternoonNear = await measureNear("afternoon");
-  expect(morningNear).toBeGreaterThanOrEqual(afternoonNear);
+  const first = await sample();
+  expect(first.length).toBeGreaterThan(5);
+  const travelled = first.map(() => 0),
+    outside = first.map((f) => f.rock > 0);
+  let last = first;
+  for (let i = 0; i < 16; i++) {
+    await busy(page, 1000);
+    const now = await sample();
+    now.forEach((f, k) => {
+      travelled[k] += Math.hypot(...f.p.map((v, n) => v - last[k].p[n]));
+      // some fish start inside the rock and swim out: only one that was outside can enter it
+      if (outside[k]) expect(f.rock, `${f.key} in the rock`).toBeGreaterThan(0);
+      outside[k] ||= f.rock > 0;
+    });
+    last = now;
+  }
+  const middle = (v: number[]) => [...v].sort((a, b) => a - b)[v.length >> 1];
+  expect(middle(last.map((f) => f.edge))).toBeLessThan(
+    0.6 * middle(first.map((f) => f.edge)),
+  );
+  first.forEach((f, k) => {
+    expect(f.role, f.key).toBe("predator");
+    expect(["roam", "cruise"], f.key).toContain(f.b);
+    expect(travelled[k], `${f.key} is stuck`).toBeGreaterThan(3);
+  });
+  expect(problems).toEqual([]);
 });
 
 test("record chart still renders 12 monthly bars and uses plain language", async ({
