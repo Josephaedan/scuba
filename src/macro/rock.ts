@@ -211,50 +211,69 @@ function buildWreckStretch(site: Site, T: Terrain): MacroRock {
     }
   }
 
-  // Pull existing wreck mesh triangles within ~1.6 m of the chosen stretch of the mast/part.
-  const reach = 1.65;
+  // The part's own faces within reach of there, and not those of the rails and stays that touch it. A mast is drawn
+  // with few, long triangles, so they are cut small here: every corner is a place to stand on.
+  const reach = 1.65,
+    FACE = 0.06;
+  const named = field.ships
+      .flatMap((s) => s.tubes)
+      .filter((o) => o.id === partName),
+    stoutest = Math.max(...named.map((o) => o.radius)),
+    own = named.filter((o) => o.radius > stoutest / 2);
+  const onPart = (p: Vec3) =>
+    own.some(
+      (o) =>
+        len(sub(p, closestOnSegment(p, o.a, o.b))) < o.radius * 1.35 + 0.02,
+    );
   const V: number[] = [];
   const I: number[] = [];
-  const remap = new Map<number, number>();
-  const addVert = (origIdx: number): number => {
-    const got = remap.get(origIdx);
-    if (got !== undefined) return got;
-    const o = origIdx * 8;
-    const rawN: Vec3 = [T.V[o + 3], T.V[o + 4], T.V[o + 5]];
-    const n = norm(rawN);
-    const id = V.length / 8;
-    V.push(
-      T.V[o],
-      T.V[o + 1],
-      T.V[o + 2],
-      n[0],
-      n[1],
-      n[2],
-      T.V[o + 6],
-      T.V[o + 7],
-    );
-    remap.set(origIdx, id);
-    return id;
-  };
   let maxY = -1e9,
     top: Vec3 = [...anchor] as Vec3;
-  for (let t = 0; t + 2 < T.I.length; t += 3) {
-    const ia = T.I[t],
-      ib = T.I[t + 1],
-      ic = T.I[t + 2];
-    const ax = T.V[ia * 8],
-      ay = T.V[ia * 8 + 1],
-      az = T.V[ia * 8 + 2];
-    if (Math.hypot(ax - anchor[0], ay - anchor[1], az - anchor[2]) > reach)
-      continue;
-    const na = addVert(ia),
-      nb = addVert(ib),
-      nc = addVert(ic);
-    I.push(na, nb, nc);
-    if (ay > maxY) {
-      maxY = ay;
-      top = [ax, ay, az];
+  const middle = (a: number[], b: number[]) => a.map((x, k) => (x + b[k]) / 2);
+  const cut = (a: number[], b: number[], c: number[]): void => {
+    const far = (p: number[], q: number[]) =>
+      Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+    const ab = far(a, b),
+      bc = far(b, c),
+      ca = far(c, a),
+      longest = Math.max(ab, bc, ca);
+    // nothing of it can be within reach
+    if (far(a, anchor) - longest > reach) return;
+    if (longest > FACE) {
+      // across its longest side, so that no sliver is left
+      if (longest === ab) {
+        const m = middle(a, b);
+        cut(a, m, c);
+        cut(m, b, c);
+      } else if (longest === bc) {
+        const m = middle(b, c);
+        cut(a, b, m);
+        cut(a, m, c);
+      } else {
+        const m = middle(c, a);
+        cut(a, b, m);
+        cut(m, b, c);
+      }
+      return;
     }
+    if (far(a, anchor) > reach) return;
+    for (const v of [a, b, c]) {
+      I.push(V.length / 8);
+      const n = norm([v[3], v[4], v[5]]);
+      V.push(v[0], v[1], v[2], n[0], n[1], n[2], v[6], v[7]);
+      if (v[1] > maxY) {
+        maxY = v[1];
+        top = [v[0], v[1], v[2]];
+      }
+    }
+  };
+  for (let t = 0; t + 2 < T.I.length; t += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => {
+      const o = T.I[t + k] * 8;
+      const n = norm([T.V[o + 3], T.V[o + 4], T.V[o + 5]]);
+      return [T.V[o], T.V[o + 1], T.V[o + 2], ...n, T.V[o + 6], T.V[o + 7]];
+    });
+    if ([a, b, c].every((v) => onPart([v[0], v[1], v[2]]))) cut(a, b, c);
   }
   const seatCount = V.length / 8;
   // Build surface from the extracted wreck triangles, or fallback point on anchor if tube has sparse vertices.
@@ -270,7 +289,7 @@ function buildWreckStretch(site: Site, T: Terrain): MacroRock {
           patches: () => [],
         };
 
-  const growth = placeRockGrowth(surface, site, "wreck", true);
+  const growth = placeRockGrowth(surface, site, "wreck", () => false);
   const marker: Vec3 = [top[0], top[1] + 0.85, top[2]];
   return {
     kind: "wreck",
@@ -487,7 +506,13 @@ function buildCoralBommie(site: Site, field: Field): MacroRock {
     new Uint32Array(I),
     seatCount,
   );
-  const growth = placeRockGrowth(surface, site, "rock", true);
+  const growth = placeRockGrowth(
+    surface,
+    site,
+    "rock",
+    // the macro rock is not in the field yet: this is the reef it may lean on
+    (p) => field.distance(p) < 0.01,
+  );
   const centre: Vec3 = [base[0], floorY + 0.45, base[2]];
   const radius = 1.35;
   return {
@@ -515,17 +540,18 @@ function placeRockGrowth(
   surface: Surface,
   site: Site,
   kind: "rock" | "wreck",
-  needAnemone: boolean,
+  /** Whether a place is inside the ground or a rock beside it. */
+  buried: (p: Vec3) => boolean,
 ): Growth[] {
   const R = namedStream(`macro-rock:growth:${site.id}`);
   const out: Growth[] = [];
   const wants: [string, number, [number, number]][] =
     kind === "wreck"
       ? [
-          ["turf", 55, [0.03, 0.1]],
-          ["hydroid", 20, [0.04, 0.11]],
-          ["monanchora-clathrata", 16, [0.03, 0.1]],
-          ["encrusting-coral", 14, [0.03, 0.1]],
+          ["turf", 130, [0.03, 0.1]],
+          ["hydroid", 34, [0.04, 0.1]],
+          ["monanchora-clathrata", 24, [0.04, 0.12]],
+          ["encrusting-coral", 22, [0.04, 0.12]],
           ["tube-sponge", 4, [0.04, 0.09]],
         ]
       : [
@@ -545,14 +571,14 @@ function placeRockGrowth(
     );
 
   // Small host anemone near the top when needed (e.g. Thor amboinensis).
-  if (needAnemone) {
+  {
     const sp = SPECIES.findIndex((s) => s.data.kind === "anemone");
     if (sp >= 0 && grows(site, sp)) {
       const { data } = SPECIES[sp];
       for (let t = 0; t < 240; t++) {
         const w = surface.point(R());
         const n = kind === "wreck" ? norm(w.n) : w.n;
-        if (n[1] < 0.65) continue;
+        if (n[1] < 0.65 || buried(w.p)) continue;
         const s = 0.24 + R() * 0.06;
         out.push({
           k: 2,
@@ -595,6 +621,7 @@ function placeRockGrowth(
         rawN[1] > data.habitat.normalY[1]
       )
         continue;
+      if (buried(w.p)) continue;
       const patch = vn(w.p[0] * 3.1 + sp * 7, w.p[1] * 3.1, w.p[2] * 3.1);
       if (patch < -0.15 && R() < 0.7) continue;
       const s = sizeRange[0] + R() * (sizeRange[1] - sizeRange[0]);

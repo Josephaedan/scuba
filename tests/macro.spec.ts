@@ -360,6 +360,26 @@ test("Richelieu Rock and USAT Liberty macro rocks have animals, marker fades, an
     } else {
       expect(info0.tris).toBeGreaterThan(2000);
     }
+    // the growth stands on the rock or the mast, all over it, and not in a heap or on a stay beside it
+    const growth = await page.evaluate(() => {
+      const { rock } = window.__macroRock!,
+        off = rock.growth.map((o) => window.__stream.distance([...o.p]));
+      return {
+        above: Math.max(...off),
+        below: Math.min(...off),
+        count: rock.growth.length,
+        places: new Set(
+          rock.growth.map((o) => o.p.map((x) => x.toFixed(2)).join()),
+        ).size,
+      };
+    });
+    expect(growth.count, siteId).toBeGreaterThan(60);
+    expect(growth.above, siteId).toBeLessThan(0.12);
+    // the mast is drawn slimmer toward its end than the solid that keeps divers off it
+    expect(growth.below, siteId).toBeGreaterThan(
+      expectedHasMesh ? -0.05 : -0.4,
+    );
+    expect(growth.places, siteId).toBeGreaterThan(growth.count * 0.8);
     expect(info0.species.length, siteId).toBeGreaterThan(0);
     expect(info0.onRock, siteId).toBeGreaterThan(0);
     expect(info0.markerOpacity, siteId).toBeGreaterThan(0.5);
