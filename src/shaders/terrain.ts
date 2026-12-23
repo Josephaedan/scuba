@@ -149,10 +149,11 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  alb*=1.+ship*.9*clamp(.6-n.y,0.,1.2)*(1.-inside);
  // The dark takes light from the surface, and from the last metres of water before it, which are inside the ship too
  // and have no light to fill in. The water between the diver and the ship still does, so far off the dark fades.
- // Close to, most of that way lies inside the hull, so a hold reads nearly black beside the open water.
+ // Close to, most of that way lies inside the hull, so a hold reads nearly black beside the open water. Farther
+ // off that would cut hard black shapes into the murk, so it is gone by 17 m.
  let torch=g.misc.x*cone(normalize(i.p-g.lamp.xyz))*exp(-.2*distance(i.p,g.lamp.xyz));
  let dark=inside*(1.-torch);let away=(i.p-g.cam.xyz)/max(d,.001);
- var col=surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(19.,25.,d)));
+ var col=surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)));
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
  col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
