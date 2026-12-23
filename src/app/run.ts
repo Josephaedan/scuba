@@ -352,7 +352,7 @@ export function buildScene(o: BuildOptions): {
         ),
     };
     window.__coral = corals.specimen;
-    window.__terrain = {
+    window.__stream = {
       mesh: { V: T.V, I: T.I },
       // none on a wreck or slope site, whose ground is not shaped
       reef: reef!,

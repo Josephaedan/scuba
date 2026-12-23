@@ -46,7 +46,7 @@ async function watchGround(page: Page): Promise<void> {
     };
     window.__probeGround = async () => {
       const dev = seen.device!,
-        { mesh, reef } = window.__terrain,
+        { mesh, reef } = window.__stream,
         { V, I } = mesh;
       const code =
         seen.code!.replace(
@@ -237,7 +237,7 @@ async function fly(
           // the swim is far faster than the diver can kick, straight along the line at their own depth
           c.yaw = window.__s.yaw = yaw;
           c.v = [u[0] * (speed as number), c.v[1], u[2] * (speed as number)];
-          const t = window.__terrain,
+          const t = window.__stream,
             p = c.p;
           out.closest = Math.min(out.closest, t.distance(p));
           const r = Math.hypot(p[0], p[2]);
@@ -380,7 +380,7 @@ test("levels of detail meet without gaps, and change without popping", async ({
   // The seabed: a tile moved by its own vertex shader, against its neighbour, at the distances they meet.
   const sea = await page.evaluate(async () => {
     const run = await window.__probeGround!();
-    const s = window.__terrain.seabed;
+    const s = window.__stream.seabed;
     /** Height along the shared edge x = 8(ix+1) of a tile at z, from the heights of its points. */
     const edge = (ys: number[], level: number, side: number, z: number) => {
       const M = [16, 8, 4][level];
@@ -404,7 +404,7 @@ test("levels of detail meet without gaps, and change without popping", async ({
         const a = s.mesh(ix, iz, fine)!,
           b = s.mesh(ix + 1, iz, coarse)!;
         const x = 8 * (ix + 1),
-          y = window.__terrain.floorHeight(x, 8 * iz);
+          y = window.__stream.floorHeight(x, 8 * iz);
         // The coarser tile is at least `meets` away, so the eye is that far west of the edge, or more.
         for (const [back, up] of [
           [0, 4],
@@ -442,7 +442,7 @@ test("a diver going back and forth over a tile edge rebuilds nothing", async ({
   const g = guard(page);
   await openDive(page);
   const built = await page.evaluate(() => {
-    const s = window.__terrain.seabed;
+    const s = window.__stream.seabed;
     const at = (x: number, z: number) => {
       s.update([x, -28, z], 30, Infinity);
       return s.stats().built;
@@ -490,7 +490,7 @@ test("the ground reaches as far as can be seen, whatever the visibility", async 
     window.__cam.p = [0, -20, 200];
     window.__cam.v = [0, 0, 0];
     await new Promise((r) => setTimeout(r, 2500));
-    const s = window.__terrain.seabed;
+    const s = window.__stream.seabed;
     let missing = 0;
     for (let ix = -12; ix <= 12; ix++)
       for (let iz = 13; iz <= 37; iz++)
@@ -542,7 +542,7 @@ test("on a wreck site the streamed seabed meets the sloping sand, without a step
   const g = guard(page);
   await openDive(page, `${target.split("?")[0]}?site=usat-liberty`);
   const join = await page.evaluate(() => {
-    const { mesh, seabed, floorHeight } = window.__terrain,
+    const { mesh, seabed, floorHeight } = window.__stream,
       { V } = mesh;
     // the block's own vertices come first: its far sheet starts at (-130, -130)
     let sheet = 0;
@@ -583,7 +583,7 @@ test("on a wreck site the streamed seabed meets the sloping sand, without a step
   expect(join.compared).toBeGreaterThan(100);
   expect(join.step, "highest step at the block's edge, m").toBeLessThan(0.1);
   expect(join.light, "mean change of light across the edge").toBeLessThan(0.06);
-  await page.waitForFunction(() => window.__terrain.seabed.stats().held > 20);
+  await page.waitForFunction(() => window.__stream.seabed.stats().held > 20);
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
@@ -596,7 +596,7 @@ test("the seabed and its growth are the same on two loads and after leaving and 
       window.__cam.p = [0, -28, 150];
       window.__cam.v = [0, 0, 0];
       await new Promise((r) => setTimeout(r, 2500));
-      const { seabed } = window.__terrain,
+      const { seabed } = window.__stream,
         s = seabed.stats();
       return {
         tiles: s.tiles
@@ -619,7 +619,7 @@ test("the seabed and its growth are the same on two loads and after leaving and 
   const away = await page.evaluate(async () => {
     window.__cam.p = [0, -28, 420];
     await new Promise((r) => setTimeout(r, 2500));
-    return window.__terrain.seabed.stats();
+    return window.__stream.seabed.stats();
   });
   expect(
     away.tiles.every((t) => t.iz > 40),
@@ -638,7 +638,7 @@ test("the other divers keep out of the outcrops beyond the boundary", async ({
 }) => {
   await openDive(page);
   const found = await page.evaluate(async () => {
-    const t = window.__terrain,
+    const t = window.__stream,
       c = window.__cam;
     const frames = async (n: number) => {
       for (let i = 0; i < n; i++)
@@ -726,7 +726,7 @@ async function probeShape() {
     );
     if (
       Math.hypot(...[0, 1, 2].map((k) => p[0][k] - eye[k])) < 6 &&
-      p[0][1] - window.__terrain.floorHeight(p[0][0], p[0][2]) > 1.5
+      p[0][1] - window.__stream.floorHeight(p[0][0], p[0][2]) > 1.5
     )
       tris.push(t);
   }
@@ -842,7 +842,7 @@ async function probeSeams() {
     if (
       d > 4 &&
       d < 24 &&
-      V[a * 8 + 1] - window.__terrain.floorHeight(V[a * 8], V[a * 8 + 2]) > 1
+      V[a * 8 + 1] - window.__stream.floorHeight(V[a * 8], V[a * 8 + 2]) > 1
     )
       picked.push([a, b, t]);
   }

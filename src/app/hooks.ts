@@ -58,7 +58,7 @@ declare global {
     /** The coral shown alone by ?coral=. */
     __coral?: Specimen;
     /** The reef's chunks, the seabed's tiles and the floor, for the tests. */
-    __terrain: {
+    __stream: {
       mesh: { V: Float32Array; I: Uint32Array };
       reef: Reef;
       seabed: Seabed;
@@ -93,7 +93,7 @@ const HOOKS = [
   "__dive",
   "__t",
   "__coral",
-  "__terrain",
+  "__stream",
   "__reef",
   "__surfaces",
 ] as const satisfies readonly (keyof Window)[];

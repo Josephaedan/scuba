@@ -187,7 +187,7 @@ test("the GPU query agrees with the CPU one", async ({ page }) => {
       outcrops: gather(1000, () => {
         const x = r(-250, 250),
           z = r(-250, 250),
-          floor = window.__terrain.floorHeight(x, z);
+          floor = window.__stream.floorHeight(x, z);
         return Math.hypot(x, z) > 100 && floor > -33.5
           ? [x, floor + r(-0.3, 1), z]
           : null;
