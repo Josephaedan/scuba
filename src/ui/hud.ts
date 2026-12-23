@@ -3,6 +3,7 @@
 import type { Site } from "../config/parse";
 import type { Stage } from "./stage";
 import type { TimeSlot } from "../growth/zoo";
+import { resolveVisibility } from "../lighting/slots";
 
 const MONTHS = [
   "January",
@@ -26,10 +27,12 @@ const MARKUP = `
 <div class="hud" id="panel">
 <label><span>Wildlife sightings by month</span></label><div id="bars"></div><p id="note"></p>
 <label for="vis"><span>Visibility</span><output id="viso">22 m</output></label><input id="vis" type="range" min="6" max="40" value="22">
+<div id="slots"><span>Time</span><div class="seg"><button type="button" data-slot="earlyMorning">Morning</button><button type="button" data-slot="afternoon">Afternoon</button><button type="button" data-slot="night">Night</button></div></div>
 <div id="sw"><span>View</span><button type="button" id="bv"></button></div>
 </div>
 <div class="hud" id="log"></div>
 <div class="hud off" id="turn" role="status">Turn back: you are leaving the dive site</div>
+<div class="hud" id="macro-marker" aria-hidden="true"></div>
 <div class="hud" id="dot"></div><div class="hud" id="label"></div><div class="hud" id="landmark" role="status"></div>
 `;
 
@@ -38,6 +41,8 @@ export interface Settings {
   month: number;
   third: boolean;
   visR: number;
+  /** True when the host, URL or diver explicitly chose visibility, so month/slot changes leave it alone. */
+  visPinned?: boolean;
   torch: number;
   timeSlot: TimeSlot;
 }
@@ -61,6 +66,8 @@ export interface LandmarkLabel {
 export interface Display {
   /** Shows a month, 0 to 11. */
   setMonth(month: number): void;
+  /** Shows a time slot. */
+  setTimeSlot(slot: TimeSlot): void;
   setView(third: boolean): void;
   /** Hides or shows the whole interface, on H. */
   toggle(): void;
@@ -72,6 +79,8 @@ export interface Display {
   landmark(inf: LandmarkLabel | null | undefined): void;
   /** Asks the diver to turn back, or stops asking. */
   turnBack(on: boolean): void;
+  /** Places and fades the soft floating marker above the macro rock. */
+  macroMarker(x: number, y: number, opacity: number): void;
   /** The species found so far, newest first. */
   log(seen: ReadonlyMap<string, unknown>, total: number): void;
 }
@@ -93,6 +102,7 @@ export function createDisplay(
   s: Settings,
   hidden: boolean,
   onMonth: (month: number) => void,
+  onTimeSlot?: (slot: TimeSlot) => void,
 ): Display {
   const ui = document.createElement("div");
   ui.id = "ui";
@@ -124,6 +134,15 @@ export function createDisplay(
     const about = n === undefined ? "no sighting records" : `${n} sightings`;
     return `<button type="button" data-m="${i}" aria-label="${month}, ${about}"><i style="height:${((n ?? 0) / most) * 26}px"></i>${month[0]}</button>`;
   }).join("");
+  const vis = $("vis") as HTMLInputElement;
+  const setV = (v: number | string): void => {
+    s.visR = +v;
+    vis.value = String(v);
+    $("viso").textContent = v + " m";
+  };
+  const syncVis = (): void => {
+    if (!s.visPinned) setV(resolveVisibility(site, s.month, s.timeSlot));
+  };
   const setMonth = (m: number): void => {
     s.month = m;
     for (const b of Array.from($("bars").children) as HTMLElement[])
@@ -137,6 +156,15 @@ export function createDisplay(
     $("note").textContent = [`${MONTHS[m]}: ${sightings}`, season?.notes[m]]
       .filter(Boolean)
       .join(" ");
+    syncVis();
+  };
+  const setTimeSlot = (slot: TimeSlot): void => {
+    s.timeSlot = slot;
+    for (const b of Array.from(
+      $("slots").querySelectorAll("button"),
+    ) as HTMLElement[])
+      b.setAttribute("aria-pressed", String(b.dataset.slot === slot));
+    syncVis();
   };
   const setView = (v: boolean): void => {
     s.third = v;
@@ -144,6 +172,13 @@ export function createDisplay(
   };
   $("bv").onclick = () => setView(!s.third);
   setView(s.third);
+  $("slots").onclick = (e) => {
+    const b = (e.target as HTMLElement).closest("button");
+    if (!b) return;
+    const slot = b.dataset.slot as TimeSlot;
+    setTimeSlot(slot);
+    onTimeSlot?.(slot);
+  };
   $("bars").onclick = (e) => {
     const b = (e.target as HTMLElement).closest("button");
     if (!b) return;
@@ -152,18 +187,17 @@ export function createDisplay(
     onMonth(m);
   };
   setMonth(s.month);
-  const vis = $("vis") as HTMLInputElement;
-  const setV = (v: number | string): void => {
-    s.visR = +v;
-    vis.value = String(v);
-    $("viso").textContent = v + " m";
+  setTimeSlot(s.timeSlot);
+  vis.oninput = () => {
+    s.visPinned = true;
+    setV(vis.value);
   };
-  vis.oninput = () => setV(vis.value);
   setV(s.visR);
   if (hidden) ui.classList.add("off");
 
   return {
     setMonth,
+    setTimeSlot,
     setView,
     toggle: () => {
       ui.classList.toggle("off");
@@ -204,6 +238,12 @@ export function createDisplay(
     },
     turnBack(on) {
       $("turn").classList.toggle("off", !on);
+    },
+    macroMarker(x, y, opacity) {
+      const m = $("macro-marker");
+      m.style.opacity = opacity.toFixed(3);
+      if (opacity > 0.005)
+        m.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     },
     log(seen, total) {
       $("log").replaceChildren(

@@ -111,7 +111,7 @@ fn seated(p:vec3f,n:vec3f,pin:f32,r:f32,w:vec2f)->vec3f{
    grid its tile is, so tiles of different grids meet with no gap. */
 fn seaPoint(v:u32)->O{
  let o=v*8u;let n=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);let q=seaShape(o);
- return O(g.vp*vec4f(q,1.),q,n,vec2f(1.),vec4f(q,0.));}
+ return O(g.vp*vec4f(q,1.),q,n,vec2f(1.,sunShadow(q+normalize(n)*.35,g.sun.xyz)),vec4f(q,0.));}
 /* For the reef, an index of the split pattern holds the split (1, 2 or 4) and the two steps along the triangle's
    sides, and t is the triangle. The shape is wanted at up to five points: this one, two beside it for the normal,
    and the two it slides between as the split gets coarser. One call in a loop works them all out: a driver copies
@@ -148,5 +148,8 @@ fn seaPoint(v:u32)->O{
  }
  // the fine shape fades near the floor, and so do the lines drawn for it
  let lines=w.x*smoothstep(.15,.9,q.p.y-terrainFloor(q.p.x,q.p.z));
- return O(g.vp*vec4f(p,1.),p,nrm,q.l*(1.-here.w*vec2f(.45,.3)),vec4f(q.p,lines));}
+ // Keep the exact baked shadow in baseline afternoon; smoothly blend to live ray-marched shadows for other sun directions.
+ let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
+ let sh=select(mix(sunShadow(p+normalize(nrm)*.35,g.sun.xyz),q.l.y,baseW),q.l.y,baseW>.999);
+ return O(g.vp*vec4f(p,1.),p,nrm,vec2f(q.l.x,sh)*(1.-here.w*vec2f(.45,.3)),vec4f(q.p,lines));}
 `;

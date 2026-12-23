@@ -3,8 +3,14 @@ import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
-import { SUN } from "../terrain/field";
+import {
+  blendLighting,
+  SLOT_FADE_S,
+  slotLighting,
+  type LightingState,
+} from "../lighting/slots";
 import { REACH } from "../shaders/detail";
+import { DIVER, MACRO_DIVER } from "../macro/place";
 import { wrap } from "../swim/swim";
 import { concat } from "../maths/util";
 import type { Scene } from "./scene";
@@ -35,7 +41,12 @@ export function createFrame(sc: Scene): (now: number) => void {
   } = sc;
   const { gu, gd, T, tv, ti, th, reef, seabed, identify, calm } = sc;
   const { groups, FB } = sc.pop;
-  const { distance: smp, gradient: grad, sand } = T.field;
+  const {
+    distance: smp,
+    baseDistance: baseSmp,
+    gradient: grad,
+    sand,
+  } = T.field;
   const reach = sc.site.boundary.radius;
   const { inst, added, corals } = growth;
   // the added pieces are drawn after the prototype's, which keeps their order
@@ -45,6 +56,12 @@ export function createFrame(sc: Scene): (now: number) => void {
   const targets = sc.targets;
   let labT = 0,
     outside = false;
+  // Smooth lighting blend when switching time slot mid-dive.
+  let shownSlot = settings.timeSlot;
+  let lightFrom: LightingState = slotLighting(sc.site, shownSlot);
+  let lightTo: LightingState = lightFrom;
+  let lightNow: LightingState = lightFrom;
+  let lightFade = 1;
 
   function frame(now: number): void {
     const raw = Math.max(0, now - clk.last), // the first frame can be stamped before the build finished
@@ -95,9 +112,16 @@ export function createFrame(sc: Scene): (now: number) => void {
       U = cross(Rt, F);
     for (let i = 0; i < 3; i++) {
       const s = smp(cam.p);
-      if (s < 0.75) {
-        const n = grad(cam.p);
-        cam.p = add(cam.p, n, 0.75 - s);
+      // Let the diver come much closer to the macro rock without clipping than to other rock.
+      const mr = sc.macroRock?.rock;
+      const nearMacro =
+        mr &&
+        len(sub(cam.p, mr.centre)) < mr.radius + 1.5 &&
+        mr.distance(cam.p) <= baseSmp(cam.p) + 0.05;
+      const minClear = nearMacro ? MACRO_DIVER : DIVER;
+      if (s < minClear) {
+        const n = grad(cam.p, nearMacro ? 0.12 : 0.45);
+        cam.p = add(cam.p, n, minClear - s);
         const vn_ = dot(cam.v, n);
         if (vn_ < 0) cam.v = add(cam.v, n, -vn_);
       }
@@ -163,6 +187,16 @@ export function createFrame(sc: Scene): (now: number) => void {
       A = f / (n - f),
       C = (n * f) / (n - f),
       d = (v: number[]) => -dot(v, e);
+    if (settings.timeSlot !== shownSlot) {
+      shownSlot = settings.timeSlot;
+      lightFrom = lightNow;
+      lightTo = slotLighting(sc.site, shownSlot);
+      lightFade = 0;
+    }
+    if (lightFade < 1) {
+      lightFade = Math.min(1, lightFade + dt / SLOT_FADE_S);
+      lightNow = blendLighting(lightFrom, lightTo, lightFade);
+    } else lightNow = lightTo;
     gd.set([
       Rt[0] * X,
       U[0] * Y,
@@ -196,7 +230,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       1.62 * Math.exp(-cam.p[1] * 0.021),
       W,
       H,
-      ...SUN,
+      ...lightNow.sunDir,
       1,
       ...lp,
       settings.third ? 1 : 0.3,
@@ -206,6 +240,14 @@ export function createFrame(sc: Scene): (now: number) => void {
       0,
       ...view.bv,
       0,
+      ...lightNow.sunCol,
+      lightNow.shafts,
+      ...lightNow.ambCol,
+      lightNow.caustics,
+      ...lightNow.watCol,
+      lightNow.sky,
+      ...lightNow.rayCol,
+      lightNow.torchPower,
     ]);
     dev.queue.writeBuffer(gu, 0, gd);
     seabed.update(e, settings.visR);
@@ -213,7 +255,10 @@ export function createFrame(sc: Scene): (now: number) => void {
 
     // no further than there is ground for it to stand on
     const far = Math.min(settings.visR * 1.25 + 2, REACH - 2);
-    corals.begin(settings.timeSlot);
+    corals.begin(settings.timeSlot, lightNow.sunDir, {
+      immediate: clk.fr === 1,
+      dt,
+    });
     // The reef's growth, then that of the seabed tiles held now.
     for (const o of concat(pieces, seabed.growth())) {
       const q = sub(o.p, e),
@@ -338,6 +383,21 @@ export function createFrame(sc: Scene): (now: number) => void {
       p.setPipeline(pSea!);
     }
     seabed.draw(p);
+    if (
+      sc.macroRock?.rock.hasMesh &&
+      sc.macroRock.pipe &&
+      sc.macroRock.bind &&
+      sc.macroRock.v &&
+      sc.macroRock.i
+    ) {
+      const mr = sc.macroRock;
+      p.setPipeline(mr.pipe!);
+      p.setBindGroup(0, mr.bind!);
+      p.setVertexBuffer(0, mr.v!);
+      if (mr.h) p.setVertexBuffer(1, mr.h);
+      p.setIndexBuffer(mr.i!, "uint32");
+      p.drawIndexed(mr.rock.I.length);
+    }
     sc.macro.drawShade(p);
     p.setPipeline(pS);
     p.setBindGroup(0, bind.bS);
@@ -360,6 +420,38 @@ export function createFrame(sc: Scene): (now: number) => void {
     o.draw(3);
     o.end();
     dev.queue.submit([en.finish()]);
+
+    if (sc.hud && sc.macroRock) {
+      const hide =
+        sc.macroRock.species.length === 0 ||
+        sc.pop.sq !== "" ||
+        !!sc.growth.corals.specimen ||
+        sc.macro.animals.some((a) => a.show);
+      const mp = sc.macroRock.rock.marker;
+      const dist = len(sub(mp, e));
+      // Easy to notice from the start, fading smoothly as the diver arrives (3.2 m -> 1.3 m).
+      const fade = hide ? 0 : clamp((dist - 1.3) / 1.9, 0, 1);
+      // Clip-space projection using the same VP matrix uploaded to gd.
+      const cx = gd[0] * mp[0] + gd[4] * mp[1] + gd[8] * mp[2] + gd[12];
+      const cy = gd[1] * mp[0] + gd[5] * mp[1] + gd[9] * mp[2] + gd[13];
+      const cw = gd[3] * mp[0] + gd[7] * mp[1] + gd[11] * mp[2] + gd[15];
+      if (fade > 0.005) {
+        const boxW = sc.stage.canvas.clientWidth || W,
+          boxH = sc.stage.canvas.clientHeight || H;
+        // If behind the camera, push the marker gently to the bottom edge so it stays easy to find.
+        let nx = cw > 0.1 ? cx / cw : cx >= 0 ? 0.5 : -0.5;
+        let ny = cw > 0.1 ? cy / cw : -1;
+        // Keep softly inside the viewport edges with a small margin.
+        const edge = 0.88;
+        nx = clamp(nx, -edge, edge);
+        ny = clamp(ny, -edge, edge);
+        sc.hud.macroMarker(
+          (nx * 0.5 + 0.5) * boxW,
+          (0.5 - ny * 0.5) * boxH,
+          fade,
+        );
+      } else sc.hud.macroMarker(0, 0, 0);
+    }
 
     if ((labT += dt) > 0.12) {
       identify.update(F, labT, view.eye);

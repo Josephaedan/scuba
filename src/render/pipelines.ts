@@ -6,6 +6,7 @@ import { SOFTCORAL } from "../shaders/softcoral";
 import { DIVER } from "../shaders/diver";
 import { FISH, CULL } from "../shaders/fish";
 import { MACRO, MACRO_SHADE } from "../shaders/macro";
+import { MACRO_ROCK_VS } from "../macro/rock";
 import { STRIDE } from "../macro/mesh";
 import { POST } from "../shaders/post";
 import { SKY } from "../shaders/sky";
@@ -273,6 +274,28 @@ const macroRows: GPUVertexBufferLayout = {
   stepMode: "instance",
   attributes: fl([4, 4], [5, 4], [6, 4], [7, 4]),
 };
+
+/** High-detail macro rock pipeline reusing the site's terrain fragment shader. */
+export function macroRockPipeline(
+  dev: GPUDevice,
+  query: string,
+  terrain: string,
+  layered: boolean,
+): Promise<GPURenderPipeline> {
+  const code = (layered ? terrain : terrain + MACRO_ROCK_VS) + query;
+  return pipe(
+    dev,
+    code,
+    "surfaces-macro-rock",
+    layered
+      ? [
+          { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
+          { arrayStride: 12, attributes: fl([3, 3]) },
+        ]
+      : [{ arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) }],
+    { vs: layered ? "vs" : "vsMacroRock" },
+  );
+}
 
 /** Nudibranchs and shrimps, and the shade under them. Made only when a site has one. */
 export function macroPipelines(

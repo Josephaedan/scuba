@@ -3019,6 +3019,66 @@
       "name": "Great Barracuda",
       "scientificName": "Sphyraena barracuda",
       "abundance": 0.5
+    },
+    {
+      "id": "phyllidia-varicosa",
+      "records": 51,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "rhynchocinetes-durbanensis",
+      "records": 45,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "stenopus-hispidus",
+      "records": 32,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "thor-amboinensis",
+      "records": 30,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "pteraeolidia-semperi",
+      "records": 25,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "hypselodoris-pulchella",
+      "records": 11,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "hymenocera-picta",
+      "records": 11,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "phestilla-sibogae",
+      "records": 4,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "phyllidiella-nigra",
+      "records": 1,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "phyllidia-coelestis",
+      "records": 1,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
     }
   ],
   "start": {
@@ -3027,6 +3087,12 @@
     "depth": 10.5,
     "yaw": -1.95,
     "pitch": -0.18,
+    "guess": true
+  },
+  "macroRock": {
+    "part": "main-mast",
+    "x": 32.6,
+    "z": 17.2,
     "guess": true
   },
   "surfaces": {

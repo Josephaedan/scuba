@@ -49,10 +49,16 @@ async function watchGround(page: Page): Promise<void> {
         { mesh, reef } = window.__stream,
         { V, I } = mesh;
       const code =
-        seen.code!.replace(
-          "@vertex fn vsReef(@builtin(vertex_index)v:u32,@location(0)t:u32)->O{",
-          "fn vsReef(v:u32,t:u32)->O{",
-        ) +
+        seen
+          .code!.replace(
+            "@vertex fn vsReef(@builtin(vertex_index)v:u32,@location(0)t:u32)->O{",
+            "fn vsReef(v:u32,t:u32)->O{",
+          )
+          // This probe only checks vertex positions and cracks, without binding the 3D distance texture.
+          .replace(
+            /fn sunShadow\([\s\S]*?return clamp\(sh,0\.,1\.\);\}/,
+            "fn sunShadow(p:vec3f,dir:vec3f)->f32{return 1.;}",
+          ) +
         `
 @group(1)@binding(0) var<storage,read> pts:array<vec2u>;@group(1)@binding(1) var<storage,read_write> res:array<vec4f>;
 @compute @workgroup_size(64) fn probe(@builtin(global_invocation_id)id:vec3u){if(id.x<arrayLength(&pts)){
@@ -83,7 +89,7 @@ async function watchGround(page: Page): Promise<void> {
         V,
         I,
         sea: async (eye: number[], points: number[]) => {
-          const g = new Float32Array(56);
+          const g = new Float32Array(72);
           g.set(eye, 24);
           const size = points.length / 2;
           const out = dev.createBuffer({
@@ -124,7 +130,7 @@ async function watchGround(page: Page): Promise<void> {
           return Array.from(new Float32Array(read.getMappedRange()));
         },
         vs: async (eye: number[], points: number[][]) => {
-          const g = new Float32Array(56);
+          const g = new Float32Array(72);
           g.set(eye, 24);
           const size = points.length * 16;
           const out = dev.createBuffer({
@@ -553,7 +559,7 @@ test("on a wreck site the streamed seabed meets the sloping sand, without a step
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${target.split("?")[0]}?site=usat-liberty`);
+  await openDive(page, `${target.split("?")[0]}?site=usat-liberty&vis=22`);
   const join = await page.evaluate(() => {
     const { mesh, seabed, floorHeight } = window.__stream,
       { V } = mesh;

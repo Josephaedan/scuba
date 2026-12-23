@@ -41,14 +41,14 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let skin=c*(1.+grain*.34);let al=skin*.5;
  let ao=mix(.55,1.,smoothstep(0.,.1,i.q.y));
  let L=down(i.p.y);
- var out_=lit(al,i.p,n,ao,1.,.35,.03+gloss*.12);
+ var out_=lit(al,i.p,n,ao,sunShadow(i.p+n*.12,g.sun.xyz),.35,.03+gloss*.12);
  let R=reflect(-V,n);let fr=pow(1.-max(dot(n,V),0.),4.);
  // a wet skin: the water around it in its grazing edges, and sharp points of light
  out_+=water(R)*(.012+.22*fr)*gloss;
- out_+=L*pow(max(dot(R,g.sun.xyz),0.),70.)*gloss*.55*ao;
+ out_+=L*g.sunCol.rgb*pow(max(dot(R,g.sun.xyz),0.),70.)*gloss*.55*ao;
  let lv=g.lamp.xyz-i.p;out_+=vec3f(1.,.97,.9)*g.misc.x*cone(-normalize(lv))*pow(max(dot(n,normalize(V+normalize(lv))),0.),120.)*gloss*.35;
  // thin flesh lets the light through
- out_+=al*L*(.10+.8*pow(max(dot(-V,g.sun.xyz),0.),3.))*fr;
+ out_+=al*L*g.sunCol.rgb*(.10+.8*pow(max(dot(-V,g.sun.xyz),0.),3.))*fr;
  // Seen from close by it is lit as for a photograph: a lamp just off the eye gives the reds and oranges back,
  // which the water has taken from the sunlight. It is set against the exposure, so that white keeps its shape at
  // every depth.
@@ -61,7 +61,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  photo+=skin*(1.-skin)*fr*1.6;
  photo=photo/g.misc.y+out_*.08;
  // with the torch off only a little of it is left, so that nothing shines in a dark place
- var col=mix(fog(out_,i.p),photo*mix(.6,1.,g.misc.x),flash*mix(.5,.93,g.misc.x));
+ var col=mix(fog(out_,i.p),photo*mix(.6,1.,g.misc.x)*mix(clamp(dot(g.ambCol.rgb,vec3f(.3,.55,.15)),.08,1.),1.,g.misc.x),flash*mix(.5,.93,g.misc.x));
  // fluorescence: given back for the blue that reaches it, so none in the dark
  if(any(i.glow>vec3f(0.))){col+=i.glow*lit(vec3f(1.),i.p,n,ao,1.,.35,0.).b;}
  return vec4f(col,1.);}

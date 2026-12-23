@@ -10,4 +10,6 @@ export interface ReefHook {
   reach(o: Growth): { top: number; radius: number };
   /** How open a species' polyps are in the dive's time slot, 0 to 1. */
   open(id: string): number;
+  /** Counts of cached coral shadow states, for verifying initialization and convergence. */
+  shadowStats(): { total: number; pending: number; settling: number };
 }

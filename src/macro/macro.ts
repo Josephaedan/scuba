@@ -10,7 +10,13 @@ import { buf, VB } from "../render/gpu";
 import { buildNudibranch } from "./nudibranch";
 import { buildShrimp } from "./shrimp";
 import type { MacroMesh } from "./mesh";
-import { onRim, placeMacro, type Ground, type Perch } from "./place";
+import {
+  onRim,
+  placeMacro,
+  type Ground,
+  type MacroRockPlacement,
+  type Perch,
+} from "./place";
 import { onPatch } from "./surface";
 
 /** One small animal. The first fields are those of a fish's label. */
@@ -99,6 +105,8 @@ export interface MacroOptions {
   dev: GPUDevice;
   species: MacroSpecies[];
   ground: Ground & { growth: Growth[] };
+  /** Optional second surface (the site's macro rock) and its selected species. */
+  rock?: MacroRockPlacement;
   /** The one ?fish= shows alone, or all of them in turn. */
   shown?: MacroSpecies;
   all: boolean;
@@ -108,11 +116,26 @@ export interface MacroOptions {
 
 export function createMacro(o: MacroOptions) {
   const { dev } = o,
-    perches = placeMacro(o.ground, o.species);
-  const patches = o.ground.surface.patches(
-    perches.flatMap((l) => l.map((x) => x.p)),
-    0.8,
-  );
+    perches = placeMacro(o.ground, o.species, o.rock);
+  const allPerches = perches.flat();
+  const reefIdx: number[] = [],
+    rockIdx: number[] = [];
+  allPerches.forEach((p, i) => (p.onRock ? rockIdx : reefIdx).push(i));
+  const patches: (Float32Array | undefined)[] = new Array(allPerches.length);
+  if (reefIdx.length) {
+    const got = o.ground.surface.patches(
+      reefIdx.map((i) => allPerches[i].p),
+      0.8,
+    );
+    reefIdx.forEach((i, k) => (patches[i] = got[k]));
+  }
+  if (rockIdx.length && o.rock) {
+    const got = o.rock.ground.surface.patches(
+      rockIdx.map((i) => allPerches[i].p),
+      0.6,
+    );
+    rockIdx.forEach((i, k) => (patches[i] = got[k]));
+  }
   let nextPatch = 0;
   const animals: MacroAnimal[] = [];
   const make = (
