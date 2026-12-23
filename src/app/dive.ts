@@ -14,7 +14,8 @@ import type { Notice } from "./run";
 
 export type { DiveBundle, Notice, Site };
 
-export type TimeSlot = "earlyMorning" | "afternoon" | "night";
+import type { TimeSlot } from "../growth/zoo";
+export type { TimeSlot };
 
 export interface DiveOptions {
   /** The built-in display. "hidden" starts hidden and H shows it; "off" never builds it. Default "shown". */
@@ -381,6 +382,7 @@ export function createDive(
             torch: options.torch === false ? 0 : 1,
             visR: options.visibility ?? 22,
             month: month - 1,
+            timeSlot,
             third: options.view !== "first" && !options.fish,
           },
           display: options.display ?? "shown",
@@ -398,6 +400,7 @@ export function createDive(
         s.scene = built.scene;
         // The host may have chosen another month while the materials were painted.
         const { hud, settings } = built.scene;
+        settings.timeSlot = timeSlot;
         if (settings.month !== month - 1) {
           if (hud) hud.setMonth(month - 1);
           else settings.month = month - 1;
@@ -445,6 +448,7 @@ export function createDive(
     setTimeSlot(next) {
       if (closed || checkTimeSlot(next) === timeSlot) return;
       timeSlot = next;
+      if (session?.scene) session.scene.settings.timeSlot = next;
       // A listener may set another slot, and then this one is out of date.
       emit("timeSlot", { timeSlot }, () => timeSlot === next);
     },

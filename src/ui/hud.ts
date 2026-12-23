@@ -2,6 +2,7 @@
 // It is built inside the dive's own shadow tree, so its ids never meet the host page's or another dive's.
 import type { Site } from "../config/parse";
 import type { Stage } from "./stage";
+import type { TimeSlot } from "../growth/zoo";
 
 const MONTHS = [
   "January",
@@ -31,12 +32,13 @@ const MARKUP = `
 <div class="hud" id="dot"></div><div class="hud" id="label"></div>
 `;
 
-/** Settings the URL and the panel control. */
+/** Settings the URL, the panel and the host control. */
 export interface Settings {
   month: number;
   third: boolean;
   visR: number;
   torch: number;
+  timeSlot: TimeSlot;
 }
 
 /** A species name, scientific name and iNaturalist count, as shown on the label. */

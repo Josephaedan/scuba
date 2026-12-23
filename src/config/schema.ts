@@ -142,14 +142,19 @@ const Species = fact({
   station: Station.optional(),
 });
 
-/** The drawn growth shapes, in the order of the growth kinds in src/growth/shapes.ts. */
+/** The kinds of coral and other fixed life that are drawn. */
 export const CORAL_KINDS = [
   "soft-coral",
   "sea-fan",
   "anemone",
   "hard-coral",
   "sun-coral",
+  "black-coral",
+  "whip-coral",
+  "sponge",
+  "hydroid",
 ] as const;
+export type CoralKind = (typeof CORAL_KINDS)[number];
 
 const Coral = fact({
   id,
