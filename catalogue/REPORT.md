@@ -1721,7 +1721,7 @@ Listed sites: tubbataha-reefs, malapascua-shoals.
 |---|---|---|
 | where it is | The Visayas and the offshore Tubbataha atolls in the Sulu Sea. | guess |
 | temperature by month | 12/12 months, mean 29.3 °C | pae-paha.pacioos.hawaii.edu |
-| visibility by month | 7/12 months, mean 25.0 m | guess |
+| visibility by month | 4/12 months, mean 25.0 m | guess |
 | waves by month | 12/12 months, mean 0.5 m | pae-paha.pacioos.hawaii.edu |
 | tropical storms by month | 1.0 days a year | www.ncei.noaa.gov |
 | season notes | yes | by hand |
@@ -1739,7 +1739,7 @@ Listed sites: blue-corner, fujikawa-maru, german-channel.
 |---|---|---|
 | where it is | Palau and Chuuk (Truk) Lagoon in the western Pacific: reef channels and wartime wrecks. | guess |
 | temperature by month | 12/12 months, mean 29.6 °C | pae-paha.pacioos.hawaii.edu |
-| visibility by month | 12/12 months, mean 23.0 m | guess |
+| visibility by month | 12/12 months, mean 25.0 m | guess |
 | waves by month | 12/12 months, mean 1.3 m | pae-paha.pacioos.hawaii.edu |
 | tropical storms by month | 0.5 days a year | www.ncei.noaa.gov |
 | season notes | yes | by hand |

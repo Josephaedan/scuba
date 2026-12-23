@@ -13,9 +13,9 @@
   ],
   "visibility": [
     {
-      "metres": [23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23],
+      "metres": [25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25],
       "guess": true,
-      "note": "a rough figure for the region, between 15 to 30 m in the wet months and 20 to 40 m in the dry months; monthly figures are not given"
+      "note": "a rough figure for the region, the lower part of 20 to 40 m; monthly figures are not given"
     }
   ],
   "season": [
@@ -25,16 +25,16 @@
         "main season",
         "main season",
         "main season",
+        "main season",
         "outside the main season",
         "outside the main season",
         "outside the main season",
         "outside the main season",
-        "outside the main season",
-        "outside the main season",
-        "outside the main season",
+        "main season",
+        "main season",
         "main season"
       ],
-      "note": "December to April is the dry season; June to October is wetter with lower visibility.",
+      "note": "In Palau, October to May is the dry season and June to September the wet one.",
       "source": "https://www.liveaboard.com/diving/season-calendar/best-time-to-dive-in-palau",
       "licence": "facts",
       "retrieved": "2026-12-23"
