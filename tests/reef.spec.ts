@@ -139,6 +139,48 @@ test("every species grows on the reef, and the added ones leave the anemones roo
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
+test("added pieces are placed the same every time, clear of anemones and resting animals", async ({
+  page,
+}) => {
+  const g = guard(page);
+  const build = async () => {
+    await openDive(page, `${base}?view=first`);
+    return page.evaluate(() => {
+      const { added, species } = window.__reef,
+        anemones = window.__t.growth.filter((o) => o.k === 2),
+        animals = window.__t.indiv.filter(
+          (f) => f.b === "rest" || f.b === "crawl",
+        ),
+        apart = (a: ArrayLike<number>, b: ArrayLike<number>) =>
+          Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      return {
+        pieces: added.map((o) => [
+          species(o),
+          Array.from(o.p),
+          Array.from(o.u),
+          o.s,
+          o.y,
+        ]),
+        animals: animals.length,
+        nearAnemone: added.filter((o) =>
+          anemones.some((a) => apart(o.p, a.p) < a.s * 0.6 + o.r),
+        ).length,
+        onAnimal: added.filter((o) =>
+          animals.some((f) => apart(o.p, f.h) <= o.r + 0.4),
+        ).length,
+      };
+    });
+  };
+  const first = await build(),
+    second = await build();
+  expect(first.pieces.length).toBeGreaterThan(400);
+  expect(first.animals).toBeGreaterThan(0);
+  expect(second.pieces).toEqual(first.pieces);
+  expect(first.nearAnemone).toBe(0);
+  expect(first.onAnimal).toBe(0);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
 test("anemonefish sit among their anemone's tentacles", async ({ page }) => {
   const g = guard(page);
   await openDive(page, `${base}?view=first`);

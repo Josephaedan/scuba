@@ -49,20 +49,32 @@ function cup(
     { part: SKIN.cupMouth, shade },
     { wrap: true },
   );
-  const arms = [18, 8, 0][level],
-    turn = R.range(0, 6.3),
+  const turn = R.range(0, 6.3),
     ph = R.range(0, 6.3),
     base = add(mouth, dir, -r * 0.2);
-  for (let k = 0; k < arms; k++) {
-    const a = turn + (k / arms) * Math.PI * 2,
+  // Eighteen tentacles are drawn for at every level, and a coarser one builds some of them.
+  for (let k = 0; k < 18; k++) {
+    const a = turn + (k / 18) * Math.PI * 2,
       out = ring(a, 1),
       length = arm * R.range(0.7, 1.15) * (k % 2 ? 0.8 : 1),
       root = add(add(mouth, out, r * 0.76), dir, r * 0.12),
       way = norm(
         add(add(out, dir, k % 2 ? 1.4 : 0.6), dir, R.range(-0.2, 0.3)),
       );
+    const path = curve(
+      root,
+      way,
+      length,
+      3,
+      dir,
+      0.22,
+      () => R.range(-1, 1),
+      0.12,
+    );
+    // two of every four, so that both lengths are kept
+    if (level === 2 || (level === 1 && k % 4 > 1)) continue;
     m.ribbon(
-      curve(root, way, length, 3, dir, 0.22, () => R.range(-1, 1), 0.12),
+      path,
       cross(way, out),
       (x) => r * (level ? 0.2 : 0.12) * (1 - 0.75 * x),
       { part: SKIN.tentacle, base, ph: ph + k * 0.4, shade },

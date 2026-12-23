@@ -24,6 +24,8 @@ export abstract class ReefFamily {
     const { scale } = this.data;
     for (let i = 0; scale !== 1 && i < m.v.length; i += REEF_STRIDE)
       for (const k of [0, 1, 2, 10, 11, 12]) m.v[i + k] *= scale;
+    if (scale !== 1)
+      for (const p of m.marks) for (const k of [0, 1, 2]) p[k] *= scale;
     return m;
   }
 
@@ -81,7 +83,11 @@ export function crust(
     bump = lumps(R, 17),
     at = (a: number, t: number): Vec3 => {
       // t runs from the edge (0) to the middle (1)
-      const r = radius * (1 - t) * (1 + 0.32 * edge(a) * (1 - t)),
+      // a ragged outline, with smaller bites out of it
+      const r =
+          radius *
+          (1 - t) *
+          (1 + (0.32 * edge(a) + 0.09 * edge(a * 2.6)) * (1 - t)),
         x = Math.cos(a) * r,
         z = Math.sin(a) * r;
       return [
@@ -95,7 +101,7 @@ export function crust(
   const [nu, nv] = [
     // fine enough that the lumps and the ragged edge do not show as flat faces
     [64, 14],
-    [24, 6],
+    [36, 7],
     [9, 2],
   ][level];
   m.surface(
@@ -106,7 +112,16 @@ export function crust(
       part,
       shade: 0.75 + 0.3 * v + (part === SKIN.mat ? 0 : p[1]),
     }),
-    { wrap: true, flip: true },
+    {
+      wrap: true,
+      flip: true,
+      // Sheets of coral and sponge thin out into the rock. The shader knows them by a uv.y below 0: -1 at the
+      // edge to -2 in the middle.
+      uv:
+        part === SKIN.stony || part === SKIN.sponge
+          ? (u, v) => [u, -1 - v]
+          : undefined,
+    },
   );
   return { at };
 }

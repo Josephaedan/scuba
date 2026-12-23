@@ -50,6 +50,12 @@ fn cells(q:vec3f)->V{
  var alb=i.trunk;var glow=.2;var wet=.02;var alpha=1.;var ao=1.;
  if(part==1||part==3){
   if(dot(n,V_)<0.){n=-n;}
+  // a sheet's rim breaks up into the rock, and darkens as it thins
+  if(i.u.y<0.){
+   let in_=-1.-i.u.y;
+   if(vn(i.q*34.+11.)*.6+vn(i.q*93.)*.4>.18+in_*4.){discard;}
+   ao=.55+.45*smoothstep(0.,.25,in_);
+  }
   let cell=i.k.x;
   // detail fades out as a cell shrinks towards a pixel
   let near=1.-smoothstep(.25,.6,foot/cell);
@@ -74,7 +80,7 @@ fn cells(q:vec3f)->V{
     c=mix(c,i.col,vein*.16*smoothstep(.35,.7,vn(i.q*31.)));c*=1.-hole*(.55+.35*i.k.y);
     alb=mix(alb,c,near);
     n=normalize(n+tg*(hole*(.4+i.k.y)-.12)*smoothstep(0.,.2,edge)*near);
-    ao=1.-hole*near*.35*i.k.y;
+    ao*=1.-hole*near*.35*i.k.y;
     // fine grain
     let f=cells(i.q/(cell*.34));n=normalize(n+(f.to-n*dot(f.to,n))*.32*smoothstep(0.,.3,f.b-f.a)*near*(1.-smoothstep(.2,.5,foot/(cell*.34))));
    }

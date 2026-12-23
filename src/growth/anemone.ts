@@ -73,13 +73,15 @@ export class Anemone extends ReefFamily {
           0.75 - 1.6 * out * out,
           Math.sin(a) * 0.9,
         ],
-        path = curve(root, dir, length, 9, droop, 0.14, jitter, f.curl * 0.55);
+        path = curve(root, dir, length, 9, droop, 0.14, jitter, f.curl * 0.55),
+        // every draw comes before the levels part, so that each level lays out the same tentacles
+        girth = R.range(0.85, 1.15);
       if (i % step) continue;
       const pick = Array.from({ length: segments + 1 }, (_, k) =>
           Math.round((k * 9) / segments),
         ),
         points = pick.map((k) => path[k]),
-        thick = f.thick * wide * R.range(0.85, 1.15);
+        thick = f.thick * wide * girth;
       // Tapering, then a soft blunt end. A beaded tentacle swells and pinches along its length.
       const radius = points.map((_, k) => {
         const t = k / segments;

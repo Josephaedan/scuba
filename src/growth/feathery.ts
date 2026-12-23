@@ -3,7 +3,7 @@ import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
 import { curve, ReefMesh, SKIN } from "./builder";
 import { crust, ReefFamily, type Level } from "./family";
-import type { Rng } from "./rng";
+import { rng, type Rng } from "./rng";
 import { polyp } from "./stony";
 
 /** A feather: a flat strip that the shader cuts into a stem and side hairs. */
@@ -80,9 +80,11 @@ export class BlackCoral extends ReefFamily {
 }
 
 export class Whip extends ReefFamily {
-  protected build(m: ReefMesh, R: Rng, level: Level): void {
+  protected build(m: ReefMesh, R: Rng, level: Level, variant: number): void {
     const n = R.int(6, 13),
-      jitter = () => R.range(-1, 1);
+      jitter = () => R.range(-1, 1),
+      // the polyps are only on the near level, so they draw from their own stream
+      buds = rng(`${this.data.seed}/${variant}/polyps`);
     for (let i = 0; i < n; i++) {
       const a = i * 2.4 + jitter() * 0.3,
         lean = R.range(0.05, 0.6),
@@ -111,7 +113,7 @@ export class Whip extends ReefFamily {
           const along = sub(path[j + 1], path[j]),
             p = add(path[j], along, k / 3),
             out = norm(cross(along, [jitter(), jitter(), jitter()]));
-          if (level === 0) polyp(m, R, add(p, out, r * 0.6), out, 0.019, 5);
+          if (level === 0) polyp(m, buds, add(p, out, r * 0.6), out, 0.019, 5);
         }
     }
   }
@@ -133,7 +135,7 @@ export class Hydroid extends ReefFamily {
           from,
           [Math.cos(a) * lean, 1, Math.sin(a) * lean],
           R.range(0.28, 0.6),
-          [7, 4, 3][level],
+          7,
           [Math.cos(a), -0.3, Math.sin(a)],
           0.16,
           () => 0,
@@ -142,7 +144,12 @@ export class Hydroid extends ReefFamily {
         ph = R.range(0, 6.3),
         shade = R.range(0.8, 1.2);
       if (level === 2 && i % 2) continue;
-      plume(m, path, across, level === 2 ? 0.1 : 0.072, ph, shade);
+      const steps = [7, 4, 3][level],
+        points = Array.from(
+          { length: steps + 1 },
+          (_, k) => path[Math.round((k * 7) / steps)],
+        );
+      plume(m, points, across, level === 2 ? 0.1 : 0.072, ph, shade);
     }
   }
 }
@@ -158,7 +165,7 @@ export class Turf extends ReefFamily {
     ][variant];
     crust(m, R, level, SKIN.mat, 0.46, 0.028, 0.02);
     const jitter = () => R.range(-1, 1),
-      step = [1, 8, 28][level];
+      step = [1, 4, 16][level];
     let tuft: Vec3 = [0, 0, 0];
     for (let i = 0; i < count; i++) {
       const a = i * 2.39996 + jitter() * 0.4,
@@ -175,7 +182,7 @@ export class Turf extends ReefFamily {
           foot,
           [jitter() * lean, 1, jitter() * lean],
           h,
-          level ? 1 : 3,
+          3,
           [jitter(), -0.4, jitter()],
           0.3,
           jitter,
@@ -186,7 +193,7 @@ export class Turf extends ReefFamily {
       if (!step || i % step) continue;
       const w = wide * [1, 2.8, 4.6][level];
       m.ribbon(
-        path,
+        level ? [path[0], path[3]] : path,
         across,
         // a knob keeps its width to a round end; a hair tapers
         (t) => w * (variant === 2 ? 1 - t * t * 0.7 : 1 - 0.8 * t),

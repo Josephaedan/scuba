@@ -216,20 +216,21 @@ They follow the same approach as the fish: a family is a class (`SoftCoral`, `Se
 
 Everything else that is fixed to the rock is built the same way: a family is a class, a species a data entry (`growth/reefspecies.ts`), and meshes are generated at load. These have no textures: corallites, pores, septa and feathers are worked out by the shader (`shaders/reef.ts`).
 
-| Family        | Species (those marked * are family looks, labelled "approximate appearance")                                 |
-| ------------- | ------------------------------------------------------------------------------------------------------------ |
-| Anemones      | _Radianthus magnifica_, _Heteractis aurora_                                                                  |
-| Cup corals    | _Tubastraea micranthus_, _T. coccinea_, _T. violacea_                                                        |
-| Hard corals   | _Pavona explanulata_, _Porites__, *Dipsastraea*_, table _Acropora__, *Pocillopora*_, encrusting _Montipora_* |
-| Sponges       | _Xestospongia testudinaria_, _Monanchora clathrata_, _Acanthella cavernosa_, tube sponge*                    |
-| Others        | black coral*, whip coral*, hydroid*, turf algae*                                                             |
-| Small sea fan | _Anthogorgia caerulea_*: the sea fan family, with the giant fan's painted nets                               |
+| Family        | Species (those marked \* are family looks, labelled "approximate appearance")                                     |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Anemones      | _Radianthus magnifica_, _Heteractis aurora_                                                                       |
+| Cup corals    | _Tubastraea micranthus_, _T. coccinea_, _T. violacea_                                                             |
+| Hard corals   | _Pavona explanulata_, _Porites_\*, _Dipsastraea_\*, table _Acropora_\*, _Pocillopora_\*, encrusting _Montipora_\* |
+| Sponges       | _Xestospongia testudinaria_, _Monanchora clathrata_, _Acanthella cavernosa_, tube sponge\*                        |
+| Others        | black coral\*, whip coral\*, hydroid\*, turf algae\*                                                              |
+| Small sea fan | _Anthogorgia caerulea_\*: the sea fan family, with the giant fan's painted nets                                   |
 
 The species not marked are recorded at Richelieu Rock (`catalogue/richelieu-rock/`, from iNaturalist, CC BY-NC 4.0; _Pavona_ from the site file's records within 3 km). Shapes and colours were compared by eye with research-grade iNaturalist photographs; none is copied, traced or used as a texture.
 
 - The prototype placed anemones, hard coral, sun coral and turf as one shape each. Those pieces stay exactly where they were. Which species a piece now is depends only on where it is, and on the colour placement gave it (its green sun coral is _T. micranthus_). Some of the turf pieces are now encrusting sponge, encrusting coral or hydroid. Turf, encrusting growth and hydroids lie along the rock under them instead of at the prototype's tilt.
 - Barrel, tube and cup sponges, black and whip corals and the small fans had no shape in the prototype. They are placed afterwards from their own seeded stream (`growth/extras.ts`), clear of anemones and of animals resting on the rock.
-- Polyps open by a value from 0 (closed) to 1 for each kind and time slot (`openness` in `growth/zoo.ts`): by day hard corals are nearly shut and sun corals mostly closed; at night all are out.
+- Polyps open by a value from 0 (closed) to 1 for each kind and time slot (`openness` in `growth/zoo.ts`): by day hard corals are nearly shut and sun corals mostly closed; at night these are all out, while the anemones draw in a little.
+- A shape is the same at all three detail levels: every random number is drawn whether or not a level builds what it shapes, and `tests/levels.spec.ts` compares where the levels put things.
 - Turf has no label on the reef, or every other look at the rock would name it. `?coral=turf` shows and labels it.
 - Anemonefish sit at 0.45 of the anemone's size above its foot, and the tentacles reach past that.
 

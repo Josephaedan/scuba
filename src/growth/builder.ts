@@ -34,6 +34,11 @@ export interface Look {
 export class ReefMesh {
   readonly v: number[] = [];
   readonly i: number[] = [];
+  /**
+   * Points that say where things are: both ends of every ribbon, the foot of every tube and the point a surface
+   * closes to. A coarser level may leave some out, but has none that level 0 has not (tests/levels.spec.ts).
+   */
+  readonly marks: Vec3[] = [];
 
   vertex(p: Vec, n: Vec, u: number, v: number, look: Look): number {
     const b = look.base;
@@ -112,6 +117,12 @@ export class ReefMesh {
           typeof look === "function" ? look(u, v, P[j][k]) : look,
         );
       }
+    const end = P[nv],
+      mid = [0, 1, 2].map(
+        (k) => end.slice(1).reduce((s, q) => s + q[k], 0) / nu,
+      ) as Vec3;
+    if (end.every((q) => Math.hypot(...sub(q, mid)) < 0.002))
+      this.marks.push(mid);
     for (let j = 0; j < nv; j++)
       for (let k = 0; k < nu; k++) {
         const a = base + j * (nu + 1) + k;
@@ -133,6 +144,7 @@ export class ReefMesh {
     const base = this.v.length / REEF_STRIDE,
       r = typeof radius === "function" ? radius : (i: number) => radius[i],
       own: Look = { ...look };
+    this.marks.push(path[0]);
     let side: Vec3 | undefined;
     for (let i = 0; i < path.length; i++) {
       const d = norm(
@@ -174,6 +186,7 @@ export class ReefMesh {
     look: Look,
   ): void {
     const base = this.v.length / REEF_STRIDE;
+    this.marks.push(path[0], path[path.length - 1]);
     for (let i = 0; i < path.length; i++) {
       const t = i / (path.length - 1),
         d = norm(

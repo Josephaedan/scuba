@@ -157,7 +157,9 @@ export class LumpySponge extends ReefFamily {
               : Math.max(
                   0,
                   Math.sin(a * 13 + k[0]) * Math.sin(v * 37 + k[1]),
-                ) ** 2;
+                ) **
+                  2 *
+                Math.min(1, (1 - v) * 10);
         return [
           p[0] * (1 + 0.14 * spine),
           p[1] * (1 + 0.14 * spine),

@@ -205,17 +205,19 @@ export class Branching extends ReefFamily {
         shade = R.range(0.85, 1.12);
       if (level === 2 && i % 2) continue;
       const [nu, nv] = [
-        [18, 15],
-        [9, 6],
-        [5, 3],
+        [18, 24],
+        [10, 10],
+        [6, 5],
       ][level];
       const side = norm(cross(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
         up = cross(d, side);
       m.surface(
         nu,
         nv,
-        (u, v) => {
-          const x = v * 4,
+        (u, t) => {
+          // more rows towards the end, where it curves over
+          const v = 1 - (1 - t) ** 1.7,
+            x = v * 4,
             j = Math.min(3, Math.floor(x)),
             p = add(path[j], sub(path[j + 1], path[j]), x - j),
             a = u * Math.PI * 2,
@@ -225,31 +227,30 @@ export class Branching extends ReefFamily {
                 ? 0
                 : Math.max(
                     0,
-                    Math.sin(a * 4 + k[0]) * Math.sin(v * 26 + k[1]),
+                    Math.sin(a * 4 + k[0]) * Math.sin(v * 19 + k[1]),
                   ) +
-                  Math.max(0, Math.sin(a * 3 - v * 9) * Math.sin(v * 17)) * 0.7,
-            end =
-              v < 0.86
-                ? 1
-                : Math.sqrt(Math.max(0, 1 - ((v - 0.86) / 0.14) ** 2)),
+                  Math.max(0, Math.sin(a * 3 - v * 9) * Math.sin(v * 13)) * 0.7,
+            // the last part is a half dome, as long as the branch is thick there
+            cap = (Math.max(0, v - 0.84) / 0.16) * (Math.PI / 2),
+            end = v < 1 ? Math.cos(cap) : 0,
             r =
               thick *
               (level === 2 ? 1.5 : 1) *
               (0.8 + 0.45 * v) *
               (1 + 0.17 * wart) *
               end,
-            tip = v === 1 ? thick * 0.4 : 0;
+            tip = Math.sin(cap) * thick * 0.75;
           return add(
             add(add(p, side, Math.cos(a) * r), up, Math.sin(a) * r),
             d,
             tip,
           );
         },
-        (_, v) => ({
+        (_, t) => ({
           part: SKIN.branchlet,
-          shade: shade * (0.35 + 0.68 * v),
+          shade: shade * (0.35 + 0.68 * (1 - (1 - t) ** 1.7)),
         }),
-        { wrap: true },
+        { wrap: true, uv: (u, t) => [u, 1 - (1 - t) ** 1.7] },
       );
     }
   }
