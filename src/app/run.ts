@@ -1,5 +1,6 @@
 // Start-up: builds the reef, the fish, the diver and the pipelines in the prototype's order.
 // The order of random draws is fixed. Changing it changes the whole reef.
+import { add } from "../maths/vec";
 import { buildZoo } from "../fish/zoo";
 import { fishOutline, fishParams } from "../fish/mesh";
 import type { Fish } from "../fish/base";
@@ -21,7 +22,8 @@ import { populate } from "../wildlife/population";
 import { createIdentifier } from "../wildlife/identify";
 import { setupSchools } from "../wildlife/schools";
 import { B, arr, bg } from "../render/bindings";
-import { buf, ST, VB, type Gpu } from "../render/gpu";
+import { buf, shaderEdits, ST, VB, type Gpu } from "../render/gpu";
+import { siteEdits } from "../shaders/water";
 import {
   animalPipeline,
   boidsPipeline,
@@ -115,20 +117,28 @@ export function buildScene(o: BuildOptions): {
   // Terrain.
   const t0 = performance.now();
   const T = buildTerrain(site);
+  shaderEdits.set(dev, siteEdits(site.waterColour, T.field.layered));
   const tv = buf(dev, T.V, VB | ST),
-    ti = buf(dev, T.I, ST);
+    ti = buf(dev, T.I, ST | GPUBufferUsage.INDEX),
+    th = T.hull && buf(dev, T.hull, VB);
 
   // The rest of the pipelines need only the terrain's query.
   const lit = T.field.wgsl("sample");
   const compiling = Promise.all([
-    scenePipelines(dev, fmt, lit, surfaces.shader),
+    scenePipelines(
+      dev,
+      fmt,
+      lit,
+      T.field.layered ? surfaces.layered : surfaces.shader,
+      T.field.layered,
+    ),
     boidsPipeline(dev, T.field.wgsl("load")),
     cullPipeline(dev, lit),
     diverPipeline(dev, lit),
     zoo.fish.some((F) => F.motion) ? animalPipeline(dev, lit) : undefined,
     softCoralPipeline(dev, lit),
     reefPipeline(dev, lit),
-    seatPipeline(dev, lit, surfaces.shader),
+    T.field.layered ? undefined : seatPipeline(dev, lit, surfaces.shader),
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
 
@@ -187,16 +197,20 @@ export function buildScene(o: BuildOptions): {
   if (corals.specimen) settings.third = false;
   // The reef mesh in chunks, to be drawn finer near the eye. Its fine shape leaves the rock whole where animals
   // lie or walk; growth moves with the rock instead (terrain/seat.ts).
+  // A wreck or slope site's ground is drawn as it is, so there is nothing to shape or to seat.
   const rests: number[] = [];
   for (const f of pop.indiv)
     if (f.b === "rest" || f.b === "perch") rests.push(...f.h, f.z * 0.5);
     // a walker keeps within a couple of metres of home each way
     else if (f.b === "crawl") rests.push(...f.h, 2);
-  const reef = createReefChunks(dev, T, rests, [...inst, ...added]);
+  const reef = T.field.layered
+    ? undefined
+    : createReefChunks(dev, T, rests, [...inst, ...added]);
 
   // The seabed beyond the reef mesh. finish() makes what is near the start, the rest as the diver swims.
   let ground: (points: GPUBuffer) => GPUBindGroup;
   const seabed = createSeabed(dev, T.field, {
+    layered: T.field.layered,
     grows: [0, 1, 2, 3, 4, 5].map((k) => inst.some((g) => g.k === k)),
     removed: (g) => corals.forget(g),
     group: (points) => ground(points),
@@ -208,6 +222,14 @@ export function buildScene(o: BuildOptions): {
     gu,
     sdf,
     FB,
+    // On a wreck site a school may gather against the plating: no fish starts inside it.
+    clear: T.field.layered
+      ? (p) => {
+          for (let i = 0; i < 12 && T.field.distance(p) < 0.3; i++)
+            p = add(p, T.field.gradient(p), 0.35);
+          return p;
+        }
+      : undefined,
   });
 
   console.log(
@@ -281,6 +303,9 @@ export function buildScene(o: BuildOptions): {
     T,
     reef,
     seabed,
+    tv,
+    ti,
+    th,
     diver,
     dvb,
     dvn,
@@ -329,7 +354,8 @@ export function buildScene(o: BuildOptions): {
     window.__coral = corals.specimen;
     window.__terrain = {
       mesh: { V: T.V, I: T.I },
-      reef,
+      // none on a wreck or slope site, whose ground is not shaped
+      reef: reef!,
       seabed,
       floorHeight: T.field.floorHeight,
       distance: T.field.distance,
@@ -381,12 +407,14 @@ export function buildScene(o: BuildOptions): {
     };
     // The ground reads its points from a buffer: the reef mesh's, or a seabed tile's.
     ground = (points) =>
-      lg(sp.pT, B(gu), ...surfaces.bindings, B(points), B(reef.pin), B(ti));
+      reef
+        ? lg(sp.pT, B(gu), ...surfaces.bindings, B(points), B(reef.pin), B(ti))
+        : lg(sp.pSea!, B(gu), ...surfaces.bindings, B(points));
     // The seabed near the start is made now.
     seabed.update(cam.p, settings.visR, Infinity);
     scene.pipes = { ...sp, pB, pK, pD, pA };
     scene.bind = {
-      bT: ground(tv),
+      bT: reef ? ground(tv) : lg(sp.pT, B(gu), ...surfaces.bindings),
       bD: lg(pD, B(gu), B(dbn)),
       bX: buddies.map((b) => lg(pD, B(gu), B(b.b))),
       bS: bg(dev, sp.pS, B(gu)),
@@ -416,16 +444,17 @@ export function buildScene(o: BuildOptions): {
     if (stopped()) return;
     bind(pipelines);
     // closing while this waits rejects it, which is of no account then
-    await seatGrowth(
-      dev,
-      pipelines[7],
-      T,
-      reef.pins,
-      [...inst, ...added],
-      corals.footing,
-    ).catch((e) => {
-      if (!stopped()) throw e;
-    });
+    if (reef)
+      await seatGrowth(
+        dev,
+        pipelines[7]!,
+        T,
+        reef.pins,
+        [...inst, ...added],
+        corals.footing,
+      ).catch((e) => {
+        if (!stopped()) throw e;
+      });
     if (stopped()) return;
     await dev.queue.onSubmittedWorkDone();
     if (!stopped()) publish();

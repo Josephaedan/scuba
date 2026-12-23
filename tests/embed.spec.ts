@@ -1199,6 +1199,13 @@ test("a host page keeps its keyboard until the dive is clicked", async ({
   await openDive(page);
   await hostPage(page);
   await embed(page, minimal);
+  // Chrome scrolls what it last drew: a key pressed before the changed page is on screen moves nothing.
+  await page.evaluate(
+    () =>
+      new Promise((drawn) =>
+        requestAnimationFrame(() => requestAnimationFrame(drawn)),
+      ),
+  );
   const pageTop = () => page.evaluate(() => scrollY);
   const toTop = () => page.evaluate(() => scrollTo(0, 0));
 

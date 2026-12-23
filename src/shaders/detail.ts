@@ -22,7 +22,25 @@ export const SEA_WITHIN = [18, 36] as const;
 export const REACH = 96;
 const morph = (within: number): string => `${within - 6}.,${within - 0.5}`;
 
-export const DETAIL = /*wgsl*/ `
+/**
+ * The points of a seabed tile and the shape each has at its distance, for every shader that draws one. A point is
+ * eight numbers: position, normal, and its height on the two coarser grids.
+ */
+export const SEA_SHAPE = /*wgsl*/ `
+@group(0)@binding(4) var<storage,read> reefV:array<f32>;
+/* How far a tile's point has taken the next grid's shape, by its distance over the floor, which is what tiles are
+   chosen by. It is taken at the corners of the metre square the point is in and mixed between them, so that along
+   an edge a finer tile's points follow the straight lines of its coarser neighbour exactly. */
+fn seaMorph(p:vec2f,from_:f32,to:f32)->f32{let c=floor(p);let f=p-c;let e=g.cam.xz-c;
+ return mix(mix(smoothstep(from_,to,length(e)),smoothstep(from_,to,length(e-vec2f(1.,0.))),f.x),
+  mix(smoothstep(from_,to,length(e-vec2f(0.,1.))),smoothstep(from_,to,length(e-vec2f(1.))),f.x),f.y);}
+fn seaShape(o:u32)->vec3f{let p=vec3f(reefV[o],reefV[o+1u],reefV[o+2u]);
+ return vec3f(p.x,mix(mix(p.y,reefV[o+6u],seaMorph(p.xz,${morph(SEA_WITHIN[0])})),reefV[o+7u],seaMorph(p.xz,${morph(SEA_WITHIN[1])})),p.z);}
+`;
+
+export const DETAIL =
+  SEA_SHAPE +
+  /*wgsl*/ `
 /** 1 on a crack, 0 away from any: thin lines where a bent noise crosses its middle, one set of them drawn out
  upwards into fissures. */
 fn crackAt(p:vec3f)->f32{
@@ -54,7 +72,6 @@ fn rockDetail(p:vec3f,n:vec3f,pin:f32,w:vec2f)->vec4f{
  }
  return vec4f(off*above,cav*above);}
 struct Base{p:vec3f,n:vec3f,l:vec2f,pin:f32};
-@group(0)@binding(4) var<storage,read> reefV:array<f32>;
 @group(0)@binding(5) var<storage,read> reefPin:array<f32>;
 @group(0)@binding(6) var<storage,read> reefI:array<u32>;
 fn corner(i:u32)->Base{let o=i*8u;return Base(vec3f(reefV[o],reefV[o+1u],reefV[o+2u]),vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]),vec2f(reefV[o+6u],reefV[o+7u]),reefPin[i]);}
@@ -90,15 +107,8 @@ fn seated(p:vec3f,n:vec3f,pin:f32,r:f32,w:vec2f)->vec3f{
 /* A point of a seabed tile beyond the sampled block, its points bound where the reef mesh's are. The last two
    numbers are its height on the two coarser grids. Its shape depends only on how far it is from the eye, whatever
    grid its tile is, so tiles of different grids meet with no gap. */
-/* How far a tile's point has taken the next grid's shape, by its distance over the floor, which is what tiles are
-   chosen by. It is taken at the corners of the metre square the point is in and mixed between them, so that along
-   an edge a finer tile's points follow the straight lines of its coarser neighbour exactly. */
-fn seaMorph(p:vec2f,from_:f32,to:f32)->f32{let c=floor(p);let f=p-c;let e=g.cam.xz-c;
- return mix(mix(smoothstep(from_,to,length(e)),smoothstep(from_,to,length(e-vec2f(1.,0.))),f.x),
-  mix(smoothstep(from_,to,length(e-vec2f(0.,1.))),smoothstep(from_,to,length(e-vec2f(1.))),f.x),f.y);}
 fn seaPoint(v:u32)->O{
- let o=v*8u;let p=vec3f(reefV[o],reefV[o+1u],reefV[o+2u]);let n=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);
- var q=p;q.y=mix(mix(p.y,reefV[o+6u],seaMorph(p.xz,${morph(SEA_WITHIN[0])})),reefV[o+7u],seaMorph(p.xz,${morph(SEA_WITHIN[1])}));
+ let o=v*8u;let n=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);let q=seaShape(o);
  return O(g.vp*vec4f(q,1.),q,n,vec2f(1.),vec4f(q,0.));}
 /* For the reef, an index of the split pattern holds the split (1, 2 or 4) and the two steps along the triangle's
    sides, and t is the triangle. The shape is wanted at up to five points: this one, two beside it for the normal,

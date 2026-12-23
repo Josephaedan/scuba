@@ -1,27 +1,53 @@
 // The one terrain query: how far a point is from rock or floor, which way is out, and how high the floor is.
 // It works at any position. Inside a sampled block around the centre the answer is interpolated from the
 // block; beyond it, it is worked out from the site's own shapes. Callers cannot tell which.
+import { slabDistance } from "./slab";
 import type { Vec } from "../maths/types";
 import { PT_SEED, vn } from "../maths/noise";
 import { clamp, ss } from "../maths/util";
-import { add, norm } from "../maths/vec";
-import { pinnacles, type Site } from "../config/parse";
+import { add, dot, len, norm, sub } from "../maths/vec";
+import { pinnacles, slopeOf, wrecks, type Site } from "../config/parse";
+import { createSlope } from "./slope";
+import { createWreck, type WreckShape } from "./wreck";
 import { terrainWgsl } from "./wgsl";
 import { moundHeight } from "./mounds";
 
-/* The sampled block is a limit of the engine, not of any site: src/config keeps sites inside it.
-   Nothing outside this file knows these numbers. */
+/* The sampled block. A site of pinnacles has the prototype's, which src/config keeps its rock inside. A site
+   with a wreck or a slope gets one fitted to it. Nothing outside this file knows these numbers. */
 const CELL = 0.45,
-  O = [-58, -37, -58],
-  N = [258, 78, 258],
-  NX = N[0],
-  NXY = N[0] * N[1],
-  // Last grid coordinates answered from the block. The y limit is the prototype's clamp.
-  TOP = [N[0] - 1, N[1] - 1.01, N[2] - 1],
+  REEF_BLOCK = { origin: [-58, -37, -58], size: [258, 78, 258] },
+  // Least distance from the middle of a wreck to a side of its block, and open water beyond its ends.
+  HALF = 45,
+  MARGIN = 10,
   // Metres over which the block's answer turns into the exact one beyond its edge, so there is no jump.
   FADE = 2,
   // How rounded the joint between rock and floor is.
   BLEND = 0.8;
+
+function blockFor(site: Site, ships: WreckShape[]) {
+  if (!ships.length && !slopeOf(site)) return REEF_BLOCK;
+  const lo = [Infinity, -(site.terrain.sand.depth + 2), Infinity],
+    hi = [-Infinity, -0.55, -Infinity];
+  const include = (i: number, from: number, to: number) => {
+    lo[i] = Math.min(lo[i], from);
+    hi[i] = Math.max(hi[i], to);
+  };
+  for (const ship of ships)
+    for (const i of [0, 2])
+      include(
+        i,
+        Math.min(ship.bounds.lo[i] - MARGIN, ship.centre[i] - HALF),
+        Math.max(ship.bounds.hi[i] + MARGIN, ship.centre[i] + HALF),
+      );
+  if (pinnacles(site).length || !ships.length)
+    for (const i of [0, 2]) include(i, -58, 57.65);
+  const size = lo.map((from, i) => {
+    const n = Math.ceil((hi[i] - from) / CELL) + 1;
+    return n + (n % 2); // even, so that the half-resolution copy for the GPU covers it
+  });
+  // y is measured down from the top, which has to stay just under the surface.
+  return { origin: [lo[0], hi[1] - (size[1] - 1) * CELL, lo[2]], size };
+}
 export const SUN = norm([0.35, 0.88, 0.32]);
 
 /** The terrain of one site and the queries on it. */
@@ -42,13 +68,17 @@ export function createField(site: Site) {
     radius: 1,
     rise: 0,
   };
+  const piece = slopeOf(site),
+    slope = piece && createSlope(piece, site.terrain.sand.depth),
+    // Turns a height above the floor into a distance that is never too large.
+    floorSafe = slope ? slope.safe : 1;
   /** Outcrops begin here, beyond the boundary and outside the sampled block. */
   const moundsFrom = Math.ceil(Math.max(site.boundary.radius + 8, 90));
   /** The floor without the far outcrops. */
   const floorPlain = (x: number, z: number) => {
     const d = Math.hypot(x - bay.x, z - bay.z);
     return (
-      sand +
+      (slope ? slope.height(x, z) : sand) +
       bay.rise * (1 - ss(0, bay.radius, d)) +
       0.5 * vn(x * 0.07, 3, z * 0.07) +
       0.15 * vn(x * 0.3, 9, z * 0.3)
@@ -56,6 +86,14 @@ export function createField(site: Site) {
   };
   const floorHeight = (x: number, z: number) =>
     floorPlain(x, z) + moundHeight(x, z, moundsFrom);
+  const ships = wrecks(site).map((w) => createWreck(w, floorHeight));
+  /** True where the floor slopes or there is a wreck: then rock, sand and ship are told apart. */
+  const layered = !!slope || ships.length > 0;
+  const { origin: O, size: N } = blockFor(site, ships),
+    NX = N[0],
+    NXY = N[0] * N[1],
+    // Last grid coordinates answered from the block. The y limit is the prototype's clamp.
+    TOP = [N[0] - 1, N[1] - 1.01, N[2] - 1];
   function rockD(x: number, y: number, z: number) {
     let d = 1e3;
     for (const { px, pz, top, rt, rb } of peaks) {
@@ -78,6 +116,7 @@ export function createField(site: Site) {
         ((1.9 * Math.max(0, 0.2 - Math.abs(m + 0.1 * s))) / 0.2) *
         ss(-0.2, 0.5, n);
     } // ledges and crevices
+    for (const ship of ships) d = Math.min(d, ship.distance(x, y, z));
     return d;
   }
   /** Rock and floor together at a point, from the site's shapes. `rock` is rockD there. */
@@ -86,7 +125,7 @@ export function createField(site: Site) {
     return above + (rock - above) * h - BLEND * h * (1 - h);
   };
   const exact = (x: number, y: number, z: number) =>
-    join(rockD(x, y, z), y - floorHeight(x, z));
+    join(rockD(x, y, z), (y - floorHeight(x, z)) * floorSafe);
 
   const D = new Float32Array(NXY * N[2]);
   for (let k = 0, i = 0; k < N[2]; k++) {
@@ -101,7 +140,7 @@ export function createField(site: Site) {
       const f = floorHeight(O[0] + a * CELL, O[2] + k * CELL);
       for (let j = 0; j < N[1]; j++) {
         const i = a + j * NX + k * NXY;
-        D[i] = join(D[i], O[1] + j * CELL - f);
+        D[i] = join(D[i], (O[1] + j * CELL - f) * floorSafe);
       }
     }
 
@@ -141,14 +180,14 @@ export function createField(site: Site) {
     const edge = exact(O[0] + cx * CELL, O[1] + cy * CELL, O[2] + cz * CELL);
     return d + (sample(cx, cy, cz) - edge) * w;
   }
-  const slope = (at: (p: Vec) => number, p: Vec, e: number) =>
+  const slopeAt = (at: (p: Vec) => number, p: Vec, e: number) =>
     norm([
       at([p[0] + e, p[1], p[2]]) - at([p[0] - e, p[1], p[2]]),
       at([p[0], p[1] + e, p[2]]) - at([p[0], p[1] - e, p[2]]),
       at([p[0], p[1], p[2] + e]) - at([p[0], p[1], p[2] - e]),
     ]);
   /** The direction away from the rock or floor at p, measured over e metres each way. */
-  const gradient = (p: Vec, e = 0.45) => slope(distance, p, e);
+  const gradient = (p: Vec, e = 0.45) => slopeAt(distance, p, e);
 
   /* The reef mesh is shaded from the block alone, taking everything past its sides as open water above flat
      sand and everything above or below it as its outermost layer. That is how the prototype baked it. */
@@ -156,7 +195,8 @@ export function createField(site: Site) {
     const x = (p[0] - O[0]) / CELL,
       y = (p[1] - O[1]) / CELL,
       z = (p[2] - O[2]) / CELL;
-    if (x < 0 || z < 0 || x >= TOP[0] || z >= TOP[2]) return p[1] - sand;
+    if (x < 0 || z < 0 || x >= TOP[0] || z >= TOP[2])
+      return slope ? (p[1] - floorHeight(p[0], p[2])) * floorSafe : p[1] - sand;
     return sample(x, clamp(y, 0, TOP[1]), z);
   }
   function bakeLight(p: Vec, n: Vec) {
@@ -178,14 +218,78 @@ export function createField(site: Site) {
   }
   /** Normal and baked light (ambient, sun) of a point on the surface, for the reef mesh. */
   function shade(p: Vec) {
-    const normal = slope(blockOnly, p, 0.45);
+    const normal = slopeAt(blockOnly, p, 0.45);
     return { normal, light: bakeLight(p, normal) };
+  }
+
+  /**
+   * Puts the thin parts of the wrecks into the field, so that they stop the diver. Call it after the surface has
+   * been taken from the field: they are drawn as mesh of their own.
+   */
+  function addStandIns(): void {
+    for (const ship of ships) {
+      // Thin walls and decks.
+      for (const s of ship.walls) {
+        const reach = Math.hypot(s.hx, s.hy, s.hz) + 1;
+        const [from, to] = [-1, 1].map((side) =>
+          O.map((o, i) =>
+            clamp(Math.round((s.o[i] + side * reach - o) / CELL), 0, N[i] - 1),
+          ),
+        );
+        for (let k = from[2]; k <= to[2]; k++)
+          for (let j = from[1]; j <= to[1]; j++)
+            for (let a = from[0]; a <= to[0]; a++) {
+              const i = a + j * NX + k * NXY;
+              D[i] = Math.min(
+                D[i],
+                slabDistance(
+                  s,
+                  O[0] + a * CELL,
+                  O[1] + j * CELL,
+                  O[2] + k * CELL,
+                ),
+              );
+            }
+      }
+      for (const t of ship.stops) {
+        const reach = t.solid! + 1;
+        const [from, to] = [-1, 1].map((side) =>
+          O.map((o, i) =>
+            clamp(
+              Math.round(
+                ((side < 0 ? Math.min : Math.max)(t.a[i], t.b[i]) +
+                  side * reach -
+                  o) /
+                  CELL,
+              ),
+              0,
+              N[i] - 1,
+            ),
+          ),
+        );
+        const ab = sub(t.b, t.a),
+          long = dot(ab, ab) || 1;
+        for (let k = from[2]; k <= to[2]; k++)
+          for (let j = from[1]; j <= to[1]; j++)
+            for (let a = from[0]; a <= to[0]; a++) {
+              const q = sub(
+                  [O[0] + a * CELL, O[1] + j * CELL, O[2] + k * CELL],
+                  t.a,
+                ),
+                along = clamp(dot(q, ab) / long, 0, 1),
+                i = a + j * NX + k * NXY;
+              D[i] = Math.min(D[i], len(add(q, ab, -along)) - t.solid!);
+            }
+      }
+    }
   }
 
   /* ---- the same query on the GPU ---- */
 
-  // Half resolution: schools and torch shadows only need the rock's rough shape.
-  const half = N.map((n) => n >> 1);
+  // Half resolution: schools and torch shadows only need a reef's rough shape. A wreck's plates and openings
+  // need every point.
+  const step = layered ? 1 : 2,
+    half = N.map((n) => n / step);
   function createTexture(dev: GPUDevice): GPUTexture {
     return dev.createTexture({
       size: half,
@@ -200,7 +304,7 @@ export function createField(site: Site) {
     for (let z = 0, i = 0; z < h[2]; z++)
       for (let y = 0; y < h[1]; y++)
         for (let x = 0; x < h[0]; x++, i++)
-          t[i] = D[x * 2 + y * 2 * NX + z * 2 * NXY];
+          t[i] = D[(x + y * NX + z * NXY) * step];
     dev.queue.writeTexture(
       { texture },
       new Float16Array(t),
@@ -217,9 +321,11 @@ export function createField(site: Site) {
     blend: BLEND,
     fade: FADE,
     origin: O,
-    cell: CELL * 2,
+    cell: CELL * step,
     low: O,
     high: O.map((o, i) => o + TOP[i] * CELL),
+    slope: slope && { floor: slope.wgsl, safe: floorSafe },
+    ships: ships.map((s) => s.bounds),
   };
 
   return {
@@ -229,6 +335,12 @@ export function createField(site: Site) {
     floorHeight,
     floorPlain,
     moundsFrom,
+    /** Unit normal of the sloping floor, where there is one. */
+    floorNormal: slope?.normal,
+    layered,
+    ships,
+    addStandIns,
+    bakeLight,
     shade,
     /** The sampled block, for the mesh builder: values in x, then y, then z order. Read only. */
     block: { values: D, size: N, origin: O, cell: CELL },
@@ -237,6 +349,6 @@ export function createField(site: Site) {
     /** WGSL for `terrainDistance(p)`, to append to a shader. See wgsl.ts. */
     wgsl: (lookup: "load" | "sample") => terrainWgsl(shapes, lookup),
     /** What the schooling uniform carries for the load lookup: the block's origin and the texel size. */
-    texelFrame: [...O, CELL * 2],
+    texelFrame: [...O, CELL * step],
   };
 }

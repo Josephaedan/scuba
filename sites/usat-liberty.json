@@ -1,0 +1,3055 @@
+{
+  "$schema": "../schema/site.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "usat-liberty",
+  "name": "USAT Liberty",
+  "disclaimer": "An approximate reconstruction from the builder's plans, photos and written descriptions, not an exact replica of the wreck.",
+  "waterColour": "blue",
+  "location": {
+    "country": "Indonesia",
+    "region": "Tulamben, Bali",
+    "latitude": -8.274667,
+    "longitude": 115.592992,
+    "source": "alertdiver.eu, the beach entry point"
+  },
+  "terrain": {
+    "source": "Wikipedia, ZuBlu, Alert Diver and the Tulamben dive map; see docs/accuracy/usat-liberty.md",
+    "sand": {
+      "depth": 35,
+      "source": "alertdiver.eu: the ship lies between 9 and 35 m"
+    },
+    "pieces": [
+      {
+        "type": "slope",
+        "x": 0,
+        "z": 0,
+        "depth": 22,
+        "angle": 20,
+        "bearing": 67,
+        "shore": 52,
+        "steepenAt": 22,
+        "guess": true,
+        "banks": [
+          {
+            "from": {
+              "x": -34.6,
+              "z": -50,
+              "depth": 15.9
+            },
+            "to": {
+              "x": -25.1,
+              "z": -39.6,
+              "depth": 17.1
+            },
+            "width": 11
+          },
+          {
+            "from": {
+              "x": -20.4,
+              "z": -27,
+              "depth": 21.2
+            },
+            "to": {
+              "x": 27.2,
+              "z": 36.1,
+              "depth": 22.6
+            },
+            "width": 12
+          }
+        ]
+      },
+      {
+        "type": "wreck",
+        "name": "Cargo ship wreck",
+        "position": {
+          "x": 0,
+          "z": 0,
+          "guess": true
+        },
+        "heading": 323,
+        "lean": 90,
+        "trim": -1,
+        "length": 125.4,
+        "beam": 16.76,
+        "hullDepth": 10.64,
+        "bottom": 22.6,
+        "plate": 1,
+        "collapse": 0.55,
+        "source": "navsource.net, shipscribe.com (length 411 ft 6 in, beam 55 ft, depth 34 ft 11 in to the shelter deck); zubludiving.com (bow north); diveconcepts.com and duikersgids.nl (on the starboard side, deck to the sea). The lines and upperworks as built are from EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m. Trim, depth it rests at, state of collapse and which upperworks survive are guesses, and so are holes and damage",
+        "breaks": [
+          {
+            "aft": 26.5,
+            "gap": 5,
+            "swing": 0,
+            "crust": 0.15,
+            "drop": 0,
+            "shift": 0,
+            "collapse": 0,
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): the bow section ends at a gap. That the bow is mostly whole: the project owner, who supplied the photo; its lean: the project owner's photo looks down into the bow's deck (guess drawn from it)",
+            "lean": 77
+          },
+          {
+            "aft": 78,
+            "gap": 0,
+            "collapse": 0.45,
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): broken open from behind the bow to the boilers"
+          }
+        ],
+        "holes": [
+          {
+            "id": "hatch-1",
+            "at": {
+              "aft": 18,
+              "starboard": 0,
+              "above": 11.21
+            },
+            "size": [9.6, 5.4, 3],
+            "rim": true,
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "hatch-2",
+            "at": {
+              "aft": 37.3,
+              "starboard": 0,
+              "above": 10.32
+            },
+            "size": [9.6, 5.4, 3],
+            "rim": true,
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "hatch-3",
+            "at": {
+              "aft": 52.6,
+              "starboard": 0,
+              "above": 12.69
+            },
+            "size": [3.2, 5.4, 3],
+            "rim": true,
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "hatch-4",
+            "at": {
+              "aft": 82.3,
+              "starboard": 0,
+              "above": 10.17
+            },
+            "size": [9.6, 5.4, 3],
+            "rim": true,
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "hatch-5",
+            "at": {
+              "aft": 101.3,
+              "starboard": 0,
+              "above": 10.43
+            },
+            "size": [9.6, 5.4, 3],
+            "rim": true,
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "open-mid-fore",
+            "at": {
+              "aft": 34,
+              "starboard": 0,
+              "above": 10.5
+            },
+            "size": [9, 10, 5],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): the middle is broken open; size and place"
+          },
+          {
+            "id": "hold-entry",
+            "at": {
+              "aft": 58,
+              "starboard": 3.6,
+              "above": 10.5
+            },
+            "size": [9, 6.5, 4],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): lower entry to the hold, 18 m"
+          },
+          {
+            "id": "hold-swim-through",
+            "at": {
+              "aft": 58,
+              "starboard": -8.6,
+              "above": 5.5
+            },
+            "size": [5, 4, 5],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): side and top swim-throughs into the hold"
+          },
+          {
+            "id": "engine-hatch",
+            "at": {
+              "aft": 66,
+              "starboard": 0,
+              "above": 13.0
+            },
+            "size": [7, 11, 4],
+            "guess": true
+          },
+          {
+            "id": "engine-aft-hatch",
+            "at": {
+              "aft": 89,
+              "starboard": -1,
+              "above": 10.8
+            },
+            "size": [6, 8, 4],
+            "guess": true
+          },
+          {
+            "id": "stern-breach",
+            "at": {
+              "aft": 110,
+              "starboard": -8.4,
+              "above": 5
+            },
+            "size": [6, 4, 6],
+            "guess": true
+          },
+          {
+            "id": "stern-porthole-108",
+            "at": {
+              "aft": 107.8,
+              "starboard": -1.8,
+              "above": 12.2
+            },
+            "size": [2.6, 1, 1],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): portholes in the stern, 15 m"
+          },
+          {
+            "id": "stern-porthole-111",
+            "at": {
+              "aft": 107.8,
+              "starboard": 0.8,
+              "above": 12.2
+            },
+            "size": [2.6, 1, 1],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): portholes in the stern, 15 m"
+          },
+          {
+            "id": "stern-porthole-114",
+            "at": {
+              "aft": 107.8,
+              "starboard": 3.4,
+              "above": 12.2
+            },
+            "size": [2.6, 1, 1],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): portholes in the stern, 15 m"
+          },
+          {
+            "id": "port-rent-3",
+            "at": {
+              "aft": 50,
+              "starboard": -8.4,
+              "above": 3.5
+            },
+            "size": [3.6, 4, 3],
+            "guess": true
+          },
+          {
+            "id": "port-rent-4",
+            "at": {
+              "aft": 63,
+              "starboard": -8.4,
+              "above": 7
+            },
+            "size": [1.6, 4, 2.2],
+            "guess": true
+          },
+          {
+            "id": "port-breach-mid",
+            "at": {
+              "aft": 75,
+              "starboard": -8.4,
+              "above": 5
+            },
+            "size": [4.5, 4, 4],
+            "guess": true
+          },
+          {
+            "id": "port-rent-5",
+            "at": {
+              "aft": 84,
+              "starboard": -8.4,
+              "above": 3
+            },
+            "size": [1, 4, 1],
+            "guess": true
+          },
+          {
+            "id": "port-breach-aft",
+            "at": {
+              "aft": 94,
+              "starboard": -8.4,
+              "above": 6
+            },
+            "size": [5, 4, 4.5],
+            "guess": true
+          },
+          {
+            "id": "port-rent-6",
+            "at": {
+              "aft": 101,
+              "starboard": -8.4,
+              "above": 3
+            },
+            "size": [1.8, 4, 1.6],
+            "guess": true
+          },
+          {
+            "id": "keel-rent-2",
+            "at": {
+              "aft": 55,
+              "starboard": -3,
+              "above": 0
+            },
+            "size": [3.4, 3.6, 3],
+            "guess": true
+          },
+          {
+            "id": "keel-rent-3",
+            "at": {
+              "aft": 72,
+              "starboard": 3,
+              "above": 0
+            },
+            "size": [1.2, 1.4, 3],
+            "guess": true
+          },
+          {
+            "id": "keel-rent-4",
+            "at": {
+              "aft": 92,
+              "starboard": -2,
+              "above": 0
+            },
+            "size": [2.6, 2.2, 3],
+            "guess": true
+          },
+          {
+            "id": "shaft-opening",
+            "at": {
+              "aft": 113,
+              "starboard": 0,
+              "above": 1
+            },
+            "size": [3, 2.6, 3],
+            "guess": true
+          },
+          {
+            "id": "deck-rent-2",
+            "at": {
+              "aft": 48,
+              "starboard": -4,
+              "above": 13.0
+            },
+            "size": [3.6, 5, 3],
+            "guess": true
+          },
+          {
+            "id": "deck-rent-3",
+            "at": {
+              "aft": 74,
+              "starboard": 4,
+              "above": 13.0
+            },
+            "size": [1.4, 1.2, 3],
+            "guess": true
+          },
+          {
+            "id": "deck-rent-4",
+            "at": {
+              "aft": 101,
+              "starboard": -5,
+              "above": 10.5
+            },
+            "size": [2.2, 2, 3],
+            "guess": true
+          },
+          {
+            "id": "deck-rent-5",
+            "at": {
+              "aft": 118,
+              "starboard": -2,
+              "above": 13.3
+            },
+            "size": [1.2, 1.4, 3],
+            "guess": true
+          },
+          {
+            "id": "tear-deck-edge-1",
+            "at": {
+              "aft": 30,
+              "starboard": -8,
+              "above": 11
+            },
+            "size": [7, 8, 7],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-deck-edge-2",
+            "at": {
+              "aft": 40,
+              "starboard": -8,
+              "above": 12
+            },
+            "size": [4, 8, 6],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-deck-edge-3",
+            "at": {
+              "aft": 52,
+              "starboard": -8,
+              "above": 12.6
+            },
+            "size": [8, 8, 9],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-keel-edge-1",
+            "at": {
+              "aft": 36,
+              "starboard": -8,
+              "above": 0
+            },
+            "size": [5, 8, 5],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-keel-edge-2",
+            "at": {
+              "aft": 47,
+              "starboard": -7,
+              "above": 0
+            },
+            "size": [8, 9, 4],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-deck-edge-4",
+            "at": {
+              "aft": 77,
+              "starboard": -8,
+              "above": 12
+            },
+            "size": [5, 7, 5],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-side-1",
+            "at": {
+              "aft": 31,
+              "starboard": -8.4,
+              "above": 5
+            },
+            "size": [6, 5, 6],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-side-2",
+            "at": {
+              "aft": 35,
+              "starboard": -8.4,
+              "above": 7
+            },
+            "size": [6, 5, 5],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-side-3",
+            "at": {
+              "aft": 45,
+              "starboard": -8.4,
+              "above": 5.5
+            },
+            "size": [7, 5, 7],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          },
+          {
+            "id": "tear-side-4",
+            "at": {
+              "aft": 50,
+              "starboard": -8.4,
+              "above": 7.5
+            },
+            "size": [6, 5, 5],
+            "source": "the project owner's plan shows this stretch broken open (Neptune Scuba Diving, facts only); shape and place of each tear are guesses"
+          }
+        ],
+        "parts": [
+          {
+            "id": "rudder",
+            "kind": "rudder",
+            "at": {
+              "aft": 122.35,
+              "starboard": 0,
+              "above": 4.4
+            },
+            "size": [2.2, 0.8, 6.8],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): rudder swim-through"
+          },
+          {
+            "id": "foredeck-gun",
+            "kind": "gun",
+            "at": {
+              "x": -23.3,
+              "z": -54.7
+            },
+            "size": [5.5, 2.6, 3],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); zubludiving.com: foredeck gun at about 20 m",
+            "heading": 53,
+            "guess": true
+          },
+          {
+            "id": "stern-gun",
+            "kind": "gun",
+            "at": {
+              "x": 41.7,
+              "z": 33.7
+            },
+            "size": [6, 2.6, 3],
+            "heading": 73,
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): stern gun with fallen superstructure, 19 to 27 m"
+          },
+          {
+            "id": "stern-superstructure",
+            "kind": "debris",
+            "at": {
+              "x": 37.8,
+              "z": 30.9
+            },
+            "size": [11, 11, 1],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted)"
+          },
+          {
+            "id": "bow-bulkhead",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 25.6,
+              "starboard": 0,
+              "above": 4
+            },
+            "size": [1, 17, 12.7],
+            "door": {
+              "width": 3.4,
+              "height": 3.4
+            },
+            "guess": true
+          },
+          {
+            "id": "bulkhead",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 52,
+              "starboard": 4.4,
+              "above": 5.2
+            },
+            "size": [1, 7, 8.5],
+            "door": {
+              "width": 3.6,
+              "height": 3.5
+            },
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): collapsed bulkhead with portholes and doorway, 20 to 25 m"
+          },
+          {
+            "id": "aft-bulkhead",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 103,
+              "starboard": 2.4,
+              "above": 4.9
+            },
+            "size": [1, 11, 9],
+            "door": {
+              "width": 3.2,
+              "height": 3.2
+            },
+            "guess": true
+          },
+          {
+            "id": "lower-boiler",
+            "kind": "boiler",
+            "at": {
+              "aft": 65,
+              "starboard": 3.6,
+              "above": 3.2
+            },
+            "size": [6.5, 4.4, 4.4],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): boilers at about two thirds of the length"
+          },
+          {
+            "id": "upper-boiler",
+            "kind": "boiler",
+            "at": {
+              "aft": 65,
+              "starboard": -2.4,
+              "above": 3.2
+            },
+            "size": [6.5, 4.4, 4.4],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): boilers at about two thirds of the length"
+          },
+          {
+            "id": "gears",
+            "kind": "gear",
+            "at": {
+              "aft": 71,
+              "starboard": 5.2,
+              "above": 1
+            },
+            "size": [3.4, 3.4, 1],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): helical engine gears, 18 m"
+          },
+          {
+            "id": "pulley-blocks",
+            "kind": "gear",
+            "at": {
+              "aft": 57,
+              "starboard": 4.9,
+              "above": 13.2
+            },
+            "size": [1.8, 1.8, 1],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): pulley blocks, 18 m"
+          },
+          {
+            "id": "ladder-shaft",
+            "kind": "ladder",
+            "at": {
+              "aft": 89,
+              "starboard": 2,
+              "above": 1.2
+            },
+            "to": {
+              "aft": 89,
+              "starboard": 2,
+              "above": 10
+            },
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): ladder shaft, 16 m"
+          },
+          {
+            "id": "winch",
+            "kind": "winch",
+            "at": {
+              "x": 22.8,
+              "z": 12.8
+            },
+            "size": [2.8, 3.8, 2],
+            "heading": 343,
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): winch with steel cable, 25 m"
+          },
+          {
+            "id": "hold-reel",
+            "kind": "winch",
+            "at": {
+              "aft": 96,
+              "starboard": -2,
+              "above": 1
+            },
+            "size": [2.4, 3.6, 3],
+            "heading": 0,
+            "guess": true
+          },
+          {
+            "id": "boom-upper",
+            "kind": "boom",
+            "at": {
+              "x": -9.3,
+              "z": -33.6,
+              "above": 0.6
+            },
+            "to": {
+              "x": 4.7,
+              "z": -46.8,
+              "above": 0.8
+            },
+            "radius": 0.42,
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): booms fallen seaward, to the north-east"
+          },
+          {
+            "id": "boom-lower",
+            "kind": "boom",
+            "at": {
+              "x": -6.9,
+              "z": -30.4,
+              "above": 0.5
+            },
+            "to": {
+              "x": 5.3,
+              "z": -41,
+              "above": 0.5
+            },
+            "radius": 0.38,
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): booms fallen seaward, to the north-east"
+          },
+          {
+            "id": "anchor",
+            "kind": "anchor",
+            "at": {
+              "x": -5.2,
+              "z": -57.5
+            },
+            "size": [5, 3.8, 1],
+            "heading": 23,
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): Danforth anchor, 28 m"
+          },
+          {
+            "id": "anchor-chain",
+            "kind": "chain",
+            "at": {
+              "aft": 3.5,
+              "starboard": 3,
+              "above": 12.8
+            },
+            "to": {
+              "x": -15.3,
+              "z": -79.9
+            },
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): anchor chain on the sand at 30 m"
+          },
+          {
+            "id": "fore-mast",
+            "kind": "boom",
+            "at": {
+              "aft": 28,
+              "starboard": 1,
+              "above": 11
+            },
+            "to": {
+              "aft": 31,
+              "starboard": 8,
+              "above": 20
+            },
+            "radius": 0.45,
+            "guess": true,
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): fallen mast and booms at about a quarter of the length",
+            "only": "wreck"
+          },
+          {
+            "id": "main-mast",
+            "kind": "boom",
+            "at": {
+              "aft": 92,
+              "starboard": 1,
+              "above": 10.7
+            },
+            "to": {
+              "aft": 96,
+              "starboard": -4,
+              "above": 21
+            },
+            "radius": 0.45,
+            "guess": true,
+            "only": "wreck"
+          },
+          {
+            "id": "samson-post",
+            "kind": "boom",
+            "at": {
+              "aft": 55,
+              "starboard": -3,
+              "above": 13.2
+            },
+            "to": {
+              "aft": 54,
+              "starboard": -6,
+              "above": 15
+            },
+            "radius": 0.35,
+            "guess": true,
+            "only": "wreck"
+          },
+          {
+            "id": "bollard-stern",
+            "kind": "bollard",
+            "at": {
+              "aft": 115,
+              "starboard": -5.6,
+              "above": 13.79
+            },
+            "size": [1, 2.6, 1.3],
+            "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): bollard, the shallowest part"
+          },
+          {
+            "id": "toilets-showers",
+            "kind": "debris",
+            "at": {
+              "x": 30.1,
+              "z": 15.8
+            },
+            "size": [9, 9, 2],
+            "source": "zubludiving.com: toilets and showers on the sand at about 30 m"
+          },
+          {
+            "id": "midship-debris",
+            "kind": "debris",
+            "at": {
+              "x": 28,
+              "z": 15.6
+            },
+            "size": [10, 10, 1],
+            "guess": true
+          },
+          {
+            "id": "boom-shore",
+            "kind": "boom",
+            "at": {
+              "x": 3.2,
+              "z": 19.2,
+              "above": 0.6
+            },
+            "to": {
+              "x": -6.8,
+              "z": 29.3,
+              "above": 0.6
+            },
+            "radius": 0.4,
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): a boom towards the beach"
+          },
+          {
+            "id": "stern-debris",
+            "kind": "debris",
+            "at": {
+              "x": 45.1,
+              "z": 51.5
+            },
+            "size": [6, 5, 2],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): loose wreckage off the stern"
+          },
+          {
+            "id": "fallen-plate-1",
+            "kind": "plate",
+            "at": {
+              "x": -12.5,
+              "z": -34
+            },
+            "heading": 331,
+            "tilt": 38,
+            "size": [10, 7, 1],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): collapsed plates on the seaward side"
+          },
+          {
+            "id": "fallen-plate-2",
+            "kind": "plate",
+            "at": {
+              "x": -7.1,
+              "z": -31.8
+            },
+            "heading": 309,
+            "tilt": 14,
+            "size": [8, 6, 1],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): collapsed plates on the seaward side"
+          },
+          {
+            "id": "fallen-plate-3",
+            "kind": "plate",
+            "at": {
+              "x": 6,
+              "z": -10.4
+            },
+            "heading": 327,
+            "tilt": 45,
+            "size": [11, 6, 1],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): collapsed plates on the seaward side"
+          },
+          {
+            "id": "fallen-plate-4",
+            "kind": "plate",
+            "at": {
+              "x": 12.2,
+              "z": -6.3
+            },
+            "heading": 342,
+            "tilt": 20,
+            "size": [9, 8, 1],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): collapsed plates on the seaward side"
+          },
+          {
+            "id": "fallen-plate-5",
+            "kind": "plate",
+            "at": {
+              "x": 14,
+              "z": 1.1
+            },
+            "heading": 316,
+            "tilt": 35,
+            "size": [8, 6, 1],
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): collapsed plates on the seaward side"
+          },
+          {
+            "id": "bridge-house",
+            "kind": "house",
+            "at": {
+              "aft": 46.95,
+              "starboard": 0,
+              "above": 13.2
+            },
+            "storeys": [
+              {
+                "length": 7.5,
+                "width": 12.3,
+                "height": 2.35,
+                "deck": 12.9,
+                "windows": "ports"
+              },
+              {
+                "length": 7.5,
+                "width": 8,
+                "height": 2.45,
+                "deck": 11,
+                "windows": "ports"
+              },
+              {
+                "length": 6.6,
+                "width": 5.6,
+                "height": 2.4,
+                "forward": 0.2,
+                "windows": "panes"
+              }
+            ],
+            "wings": 8.38,
+            "broken": true,
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m; that it still stands: the project owner; how it is broken: a guess"
+          },
+          {
+            "id": "long-deckhouse",
+            "kind": "house",
+            "at": {
+              "aft": 67.1,
+              "starboard": 0,
+              "above": 13.2
+            },
+            "storeys": [
+              {
+                "length": 18.8,
+                "width": 14.8,
+                "height": 2.3,
+                "windows": "ports"
+              }
+            ],
+            "broken": true,
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m; how much is left is a guess"
+          },
+          {
+            "id": "engine-skylight",
+            "kind": "house",
+            "at": {
+              "aft": 69.5,
+              "starboard": 0,
+              "above": 15.5
+            },
+            "storeys": [
+              {
+                "length": 7,
+                "width": 5,
+                "height": 1.1
+              }
+            ],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "fore-mast-house",
+            "kind": "house",
+            "at": {
+              "aft": 28,
+              "starboard": 0,
+              "above": 11.11
+            },
+            "storeys": [
+              {
+                "length": 2.6,
+                "width": 3.6,
+                "height": 2.2
+              }
+            ],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "main-mast-house",
+            "kind": "house",
+            "at": {
+              "aft": 92,
+              "starboard": 0,
+              "above": 10.73
+            },
+            "storeys": [
+              {
+                "length": 2.6,
+                "width": 3.6,
+                "height": 2.2
+              }
+            ],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "funnel",
+            "kind": "funnel",
+            "at": {
+              "aft": 61,
+              "starboard": 0,
+              "above": 15.5
+            },
+            "size": [3.6, 3.6, 8],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "funnel-stub",
+            "kind": "funnel",
+            "at": {
+              "aft": 61,
+              "starboard": 0,
+              "above": 15.5
+            },
+            "size": [3.6, 3.6, 1.3],
+            "only": "wreck",
+            "guess": true,
+            "source": "which upperworks survive on the wreck is not recorded: a guess"
+          },
+          {
+            "id": "lifeboat-1",
+            "kind": "boat",
+            "at": {
+              "aft": 62.6,
+              "starboard": -5.9,
+              "above": 15.9
+            },
+            "size": [7.8, 2.4, 1.1],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "davit-1-1",
+            "kind": "davit",
+            "at": {
+              "aft": 59.5,
+              "starboard": -7.3,
+              "above": 15.5
+            },
+            "to": {
+              "aft": 59.5,
+              "starboard": -6.2,
+              "above": 15.5
+            },
+            "size": [1, 1, 3.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "davit-1-2",
+            "kind": "davit",
+            "at": {
+              "aft": 65.7,
+              "starboard": -7.3,
+              "above": 15.5
+            },
+            "to": {
+              "aft": 65.7,
+              "starboard": -6.2,
+              "above": 15.5
+            },
+            "size": [1, 1, 3.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "lifeboat-2",
+            "kind": "boat",
+            "at": {
+              "aft": 62.6,
+              "starboard": 5.9,
+              "above": 15.9
+            },
+            "size": [7.8, 2.4, 1.1],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "davit-2-1",
+            "kind": "davit",
+            "at": {
+              "aft": 59.5,
+              "starboard": 7.3,
+              "above": 15.5
+            },
+            "to": {
+              "aft": 59.5,
+              "starboard": 6.2,
+              "above": 15.5
+            },
+            "size": [1, 1, 3.6],
+            "guess": true,
+            "source": "which upperworks survive on the wreck is not recorded: a guess"
+          },
+          {
+            "id": "davit-2-2",
+            "kind": "davit",
+            "at": {
+              "aft": 65.7,
+              "starboard": 7.3,
+              "above": 15.5
+            },
+            "to": {
+              "aft": 65.7,
+              "starboard": 6.2,
+              "above": 15.5
+            },
+            "size": [1, 1, 3.6],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "lifeboat-3",
+            "kind": "boat",
+            "at": {
+              "aft": 72.4,
+              "starboard": -5.9,
+              "above": 15.9
+            },
+            "size": [7.8, 2.4, 1.1],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "davit-3-1",
+            "kind": "davit",
+            "at": {
+              "aft": 69.3,
+              "starboard": -7.3,
+              "above": 15.5
+            },
+            "to": {
+              "aft": 69.3,
+              "starboard": -6.2,
+              "above": 15.5
+            },
+            "size": [1, 1, 3.6],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "davit-3-2",
+            "kind": "davit",
+            "at": {
+              "aft": 75.5,
+              "starboard": -7.3,
+              "above": 15.5
+            },
+            "to": {
+              "aft": 75.5,
+              "starboard": -6.2,
+              "above": 15.5
+            },
+            "size": [1, 1, 3.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "lifeboat-4",
+            "kind": "boat",
+            "at": {
+              "aft": 72.4,
+              "starboard": 5.9,
+              "above": 15.9
+            },
+            "size": [7.8, 2.4, 1.1],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "davit-4-1",
+            "kind": "davit",
+            "at": {
+              "aft": 69.3,
+              "starboard": 7.3,
+              "above": 15.5
+            },
+            "to": {
+              "aft": 69.3,
+              "starboard": 6.2,
+              "above": 15.5
+            },
+            "size": [1, 1, 3.6],
+            "guess": true,
+            "source": "which upperworks survive on the wreck is not recorded: a guess"
+          },
+          {
+            "id": "davit-4-2",
+            "kind": "davit",
+            "at": {
+              "aft": 75.5,
+              "starboard": 7.3,
+              "above": 15.5
+            },
+            "to": {
+              "aft": 75.5,
+              "starboard": 6.2,
+              "above": 15.5
+            },
+            "size": [1, 1, 3.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "ventilator-1",
+            "kind": "ventilator",
+            "at": {
+              "aft": 12.6,
+              "starboard": 3.6,
+              "above": 12.1
+            },
+            "size": [1.2, 1.2, 5.2],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m",
+            "only": "as-built"
+          },
+          {
+            "id": "ventilator-2",
+            "kind": "ventilator",
+            "at": {
+              "aft": 12.6,
+              "starboard": -3.6,
+              "above": 12.1
+            },
+            "size": [1.2, 1.2, 5.2],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "ventilator-3",
+            "kind": "ventilator",
+            "at": {
+              "aft": 42.6,
+              "starboard": 4,
+              "above": 10.7
+            },
+            "size": [1.2, 1.2, 5.2],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "ventilator-4",
+            "kind": "ventilator",
+            "at": {
+              "aft": 42.6,
+              "starboard": -4,
+              "above": 10.7
+            },
+            "size": [1.2, 1.2, 5.2],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "ventilator-5",
+            "kind": "ventilator",
+            "at": {
+              "aft": 58.6,
+              "starboard": 2.8,
+              "above": 15.5
+            },
+            "size": [1.3, 1.3, 3.4],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "ventilator-6",
+            "kind": "ventilator",
+            "at": {
+              "aft": 58.6,
+              "starboard": -2.8,
+              "above": 15.5
+            },
+            "size": [1.3, 1.3, 3.4],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "ventilator-7",
+            "kind": "ventilator",
+            "at": {
+              "aft": 65,
+              "starboard": 3.6,
+              "above": 15.5
+            },
+            "size": [0.9, 0.9, 2.6],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "ventilator-8",
+            "kind": "ventilator",
+            "at": {
+              "aft": 65,
+              "starboard": -3.6,
+              "above": 15.5
+            },
+            "size": [0.9, 0.9, 2.6],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "ventilator-9",
+            "kind": "ventilator",
+            "at": {
+              "aft": 77.6,
+              "starboard": 3,
+              "above": 10.7
+            },
+            "size": [1.1, 1.1, 6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "ventilator-10",
+            "kind": "ventilator",
+            "at": {
+              "aft": 96.4,
+              "starboard": -3,
+              "above": 10.8
+            },
+            "size": [1.1, 1.1, 4.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "ventilator-11",
+            "kind": "ventilator",
+            "at": {
+              "aft": 108.6,
+              "starboard": 4.2,
+              "above": 13.4
+            },
+            "size": [0.9, 0.9, 2.8],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "ventilator-12",
+            "kind": "ventilator",
+            "at": {
+              "aft": 115.5,
+              "starboard": -3,
+              "above": 13.7
+            },
+            "size": [0.9, 0.9, 2.6],
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "fore-mast-standing",
+            "kind": "boom",
+            "at": {
+              "aft": 28,
+              "starboard": 0,
+              "above": 11.11
+            },
+            "to": {
+              "aft": 28,
+              "starboard": 0,
+              "above": 31
+            },
+            "radius": 0.42,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "main-mast-standing",
+            "kind": "boom",
+            "at": {
+              "aft": 92,
+              "starboard": 0,
+              "above": 10.73
+            },
+            "to": {
+              "aft": 92,
+              "starboard": 0,
+              "above": 31
+            },
+            "radius": 0.42,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "boom-30t-fore",
+            "kind": "boom",
+            "at": {
+              "aft": 29,
+              "starboard": 0,
+              "above": 13.6
+            },
+            "to": {
+              "aft": 41.5,
+              "starboard": 0,
+              "above": 24.5
+            },
+            "radius": 0.34,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "boom-30t-aft",
+            "kind": "boom",
+            "at": {
+              "aft": 91,
+              "starboard": 0,
+              "above": 13.2
+            },
+            "to": {
+              "aft": 80.5,
+              "starboard": 0,
+              "above": 24.5
+            },
+            "radius": 0.34,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "boom-5t-1p",
+            "kind": "boom",
+            "at": {
+              "aft": 27,
+              "starboard": -1,
+              "above": 13.6
+            },
+            "to": {
+              "aft": 15,
+              "starboard": -3.2,
+              "above": 23.5
+            },
+            "radius": 0.22,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "boom-5t-2p",
+            "kind": "boom",
+            "at": {
+              "aft": 29,
+              "starboard": -1,
+              "above": 13.6
+            },
+            "to": {
+              "aft": 39.5,
+              "starboard": -4,
+              "above": 21.5
+            },
+            "radius": 0.22,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "boom-5t-3p",
+            "kind": "boom",
+            "at": {
+              "aft": 91,
+              "starboard": -1,
+              "above": 13.2
+            },
+            "to": {
+              "aft": 81,
+              "starboard": -4,
+              "above": 21.5
+            },
+            "radius": 0.22,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "boom-5t-4p",
+            "kind": "boom",
+            "at": {
+              "aft": 93,
+              "starboard": -1,
+              "above": 13.2
+            },
+            "to": {
+              "aft": 105,
+              "starboard": -3.2,
+              "above": 23.5
+            },
+            "radius": 0.22,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "boom-bridge-p",
+            "kind": "boom",
+            "at": {
+              "aft": 57.5,
+              "starboard": -1.6,
+              "above": 15.8
+            },
+            "to": {
+              "aft": 53,
+              "starboard": -2.2,
+              "above": 20.6
+            },
+            "radius": 0.22,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "boom-5t-1s",
+            "kind": "boom",
+            "at": {
+              "aft": 27,
+              "starboard": 1,
+              "above": 13.6
+            },
+            "to": {
+              "aft": 15,
+              "starboard": 3.2,
+              "above": 23.5
+            },
+            "radius": 0.22,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "boom-5t-2s",
+            "kind": "boom",
+            "at": {
+              "aft": 29,
+              "starboard": 1,
+              "above": 13.6
+            },
+            "to": {
+              "aft": 39.5,
+              "starboard": 4,
+              "above": 21.5
+            },
+            "radius": 0.22,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "boom-5t-3s",
+            "kind": "boom",
+            "at": {
+              "aft": 91,
+              "starboard": 1,
+              "above": 13.2
+            },
+            "to": {
+              "aft": 81,
+              "starboard": 4,
+              "above": 21.5
+            },
+            "radius": 0.22,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "boom-5t-4s",
+            "kind": "boom",
+            "at": {
+              "aft": 93,
+              "starboard": 1,
+              "above": 13.2
+            },
+            "to": {
+              "aft": 105,
+              "starboard": 3.2,
+              "above": 23.5
+            },
+            "radius": 0.22,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "boom-bridge-s",
+            "kind": "boom",
+            "at": {
+              "aft": 57.5,
+              "starboard": 1.6,
+              "above": 15.8
+            },
+            "to": {
+              "aft": 53,
+              "starboard": 2.2,
+              "above": 20.6
+            },
+            "radius": 0.22,
+            "only": "as-built",
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "windlass",
+            "kind": "winch",
+            "at": {
+              "aft": 8,
+              "starboard": 0,
+              "above": 14.85
+            },
+            "to": { "aft": 2, "starboard": 0, "above": 15.35 },
+            "size": [2.8, 5.2, 2.4],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m; its size and the run of the anchor cables are a guess"
+          },
+          {
+            "id": "winch-1p",
+            "kind": "winch",
+            "at": {
+              "aft": 24.6,
+              "starboard": -2.2,
+              "above": 11.23
+            },
+            "size": [1.9, 2.6, 1.5],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "winch-1s",
+            "kind": "winch",
+            "at": {
+              "aft": 24.6,
+              "starboard": 2.2,
+              "above": 11.23
+            },
+            "size": [1.9, 2.6, 1.5],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "winch-2p",
+            "kind": "winch",
+            "at": {
+              "aft": 31.4,
+              "starboard": -2.2,
+              "above": 11.0
+            },
+            "size": [1.9, 2.6, 1.5],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "winch-2s",
+            "kind": "winch",
+            "at": {
+              "aft": 31.4,
+              "starboard": 2.2,
+              "above": 11.0
+            },
+            "size": [1.9, 2.6, 1.5],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "winch-3p",
+            "kind": "winch",
+            "at": {
+              "aft": 88.6,
+              "starboard": -3.8,
+              "above": 10.71
+            },
+            "size": [1.9, 2.6, 1.5],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "winch-3s",
+            "kind": "winch",
+            "at": {
+              "aft": 88.6,
+              "starboard": 2.2,
+              "above": 10.71
+            },
+            "size": [1.9, 2.6, 1.5],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "winch-4p",
+            "kind": "winch",
+            "at": {
+              "aft": 95.2,
+              "starboard": -2.2,
+              "above": 10.76
+            },
+            "size": [1.9, 2.6, 1.5],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "winch-4s",
+            "kind": "winch",
+            "at": {
+              "aft": 95.2,
+              "starboard": 2.2,
+              "above": 10.76
+            },
+            "size": [1.9, 2.6, 1.5],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "winch-bridge",
+            "kind": "winch",
+            "at": {
+              "aft": 56.8,
+              "starboard": 0,
+              "above": 13.19
+            },
+            "size": [1.8, 4, 1.5],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "winch-poop",
+            "kind": "winch",
+            "at": {
+              "aft": 108.8,
+              "starboard": 0,
+              "above": 13.49
+            },
+            "size": [1.8, 3.2, 1.4],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-1",
+            "kind": "bollard",
+            "at": {
+              "aft": 5,
+              "starboard": -2.2,
+              "above": 15.11
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-2",
+            "kind": "bollard",
+            "at": {
+              "aft": 5,
+              "starboard": 2.2,
+              "above": 15.11
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-3",
+            "kind": "bollard",
+            "at": {
+              "aft": 9.3,
+              "starboard": -4.8,
+              "above": 14.74
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-4",
+            "kind": "bollard",
+            "at": {
+              "aft": 9.3,
+              "starboard": 4.8,
+              "above": 14.74
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-5",
+            "kind": "bollard",
+            "at": {
+              "aft": 15.4,
+              "starboard": -6.4,
+              "above": 11.9
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-6",
+            "kind": "bollard",
+            "at": {
+              "aft": 15.4,
+              "starboard": 6.4,
+              "above": 11.9
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-7",
+            "kind": "bollard",
+            "at": {
+              "aft": 39,
+              "starboard": -7.4,
+              "above": 10.76
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-8",
+            "kind": "bollard",
+            "at": {
+              "aft": 39,
+              "starboard": 7.4,
+              "above": 10.76
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-9",
+            "kind": "bollard",
+            "at": {
+              "aft": 80,
+              "starboard": -7.4,
+              "above": 10.66
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-10",
+            "kind": "bollard",
+            "at": {
+              "aft": 80,
+              "starboard": 7.4,
+              "above": 10.66
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-11",
+            "kind": "bollard",
+            "at": {
+              "aft": 104,
+              "starboard": -7,
+              "above": 11.01
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-12",
+            "kind": "bollard",
+            "at": {
+              "aft": 104,
+              "starboard": 7,
+              "above": 11.01
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-13",
+            "kind": "bollard",
+            "at": {
+              "aft": 116.8,
+              "starboard": -4,
+              "above": 13.88
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-14",
+            "kind": "bollard",
+            "at": {
+              "aft": 116.8,
+              "starboard": 4,
+              "above": 13.88
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-15",
+            "kind": "bollard",
+            "at": {
+              "aft": 121.6,
+              "starboard": -2.7,
+              "above": 14.11
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bitts-16",
+            "kind": "bollard",
+            "at": {
+              "aft": 121.6,
+              "starboard": 2.7,
+              "above": 14.11
+            },
+            "size": [1, 2, 0.6],
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-1",
+            "kind": "railing",
+            "at": {
+              "aft": 0.7,
+              "starboard": -0.99,
+              "above": 15.49
+            },
+            "to": {
+              "aft": 2,
+              "starboard": -2.35,
+              "above": 15.37
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-2",
+            "kind": "railing",
+            "at": {
+              "aft": 2,
+              "starboard": -2.35,
+              "above": 15.37
+            },
+            "to": {
+              "aft": 3.5,
+              "starboard": -3.63,
+              "above": 15.24
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-3",
+            "kind": "railing",
+            "at": {
+              "aft": 3.5,
+              "starboard": -3.63,
+              "above": 15.24
+            },
+            "to": {
+              "aft": 6,
+              "starboard": -5.3,
+              "above": 15.03
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-4",
+            "kind": "railing",
+            "at": {
+              "aft": 6,
+              "starboard": -5.3,
+              "above": 15.03
+            },
+            "to": {
+              "aft": 9,
+              "starboard": -6.2,
+              "above": 14.76
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-5",
+            "kind": "railing",
+            "at": {
+              "aft": 9,
+              "starboard": -6.2,
+              "above": 14.76
+            },
+            "to": {
+              "aft": 11.9,
+              "starboard": -6.77,
+              "above": 14.51
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-6",
+            "kind": "railing",
+            "at": {
+              "aft": 0.7,
+              "starboard": 0.99,
+              "above": 15.49
+            },
+            "to": {
+              "aft": 2,
+              "starboard": 2.35,
+              "above": 15.37
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-7",
+            "kind": "railing",
+            "at": {
+              "aft": 2,
+              "starboard": 2.35,
+              "above": 15.37
+            },
+            "to": {
+              "aft": 3.5,
+              "starboard": 3.63,
+              "above": 15.24
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-8",
+            "kind": "railing",
+            "at": {
+              "aft": 3.5,
+              "starboard": 3.63,
+              "above": 15.24
+            },
+            "to": {
+              "aft": 6,
+              "starboard": 5.3,
+              "above": 15.03
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-9",
+            "kind": "railing",
+            "at": {
+              "aft": 6,
+              "starboard": 5.3,
+              "above": 15.03
+            },
+            "to": {
+              "aft": 9,
+              "starboard": 6.2,
+              "above": 14.76
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-10",
+            "kind": "railing",
+            "at": {
+              "aft": 9,
+              "starboard": 6.2,
+              "above": 14.76
+            },
+            "to": {
+              "aft": 11.9,
+              "starboard": 6.77,
+              "above": 14.51
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-11",
+            "kind": "railing",
+            "at": {
+              "aft": 43.4,
+              "starboard": -8.18,
+              "above": 13.19
+            },
+            "to": {
+              "aft": 55,
+              "starboard": -8.18,
+              "above": 13.19
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-12",
+            "kind": "railing",
+            "at": {
+              "aft": 55,
+              "starboard": -8.18,
+              "above": 13.19
+            },
+            "to": {
+              "aft": 66,
+              "starboard": -8.18,
+              "above": 13.19
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-13",
+            "kind": "railing",
+            "at": {
+              "aft": 66,
+              "starboard": -8.18,
+              "above": 13.19
+            },
+            "to": {
+              "aft": 76.7,
+              "starboard": -8.18,
+              "above": 13.19
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-14",
+            "kind": "railing",
+            "at": {
+              "aft": 43.4,
+              "starboard": 8.18,
+              "above": 13.19
+            },
+            "to": {
+              "aft": 55,
+              "starboard": 8.18,
+              "above": 13.19
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-15",
+            "kind": "railing",
+            "at": {
+              "aft": 55,
+              "starboard": 8.18,
+              "above": 13.19
+            },
+            "to": {
+              "aft": 66,
+              "starboard": 8.18,
+              "above": 13.19
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-16",
+            "kind": "railing",
+            "at": {
+              "aft": 66,
+              "starboard": 8.18,
+              "above": 13.19
+            },
+            "to": {
+              "aft": 76.7,
+              "starboard": 8.18,
+              "above": 13.19
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-17",
+            "kind": "railing",
+            "at": {
+              "aft": 107.6,
+              "starboard": -7.84,
+              "above": 13.43
+            },
+            "to": {
+              "aft": 113,
+              "starboard": -7.3,
+              "above": 13.69
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-18",
+            "kind": "railing",
+            "at": {
+              "aft": 113,
+              "starboard": -7.3,
+              "above": 13.69
+            },
+            "to": {
+              "aft": 117,
+              "starboard": -6.9,
+              "above": 13.89
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-19",
+            "kind": "railing",
+            "at": {
+              "aft": 117,
+              "starboard": -6.9,
+              "above": 13.89
+            },
+            "to": {
+              "aft": 120.6,
+              "starboard": -6.2,
+              "above": 14.07
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-20",
+            "kind": "railing",
+            "at": {
+              "aft": 120.6,
+              "starboard": -6.2,
+              "above": 14.07
+            },
+            "to": {
+              "aft": 123.2,
+              "starboard": -5.0,
+              "above": 14.19
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-21",
+            "kind": "railing",
+            "at": {
+              "aft": 123.2,
+              "starboard": -5.0,
+              "above": 14.19
+            },
+            "to": {
+              "aft": 124.7,
+              "starboard": -2.94,
+              "above": 14.27
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-22",
+            "kind": "railing",
+            "at": {
+              "aft": 107.6,
+              "starboard": 7.84,
+              "above": 13.43
+            },
+            "to": {
+              "aft": 113,
+              "starboard": 7.3,
+              "above": 13.69
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-23",
+            "kind": "railing",
+            "at": {
+              "aft": 113,
+              "starboard": 7.3,
+              "above": 13.69
+            },
+            "to": {
+              "aft": 117,
+              "starboard": 6.9,
+              "above": 13.89
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-24",
+            "kind": "railing",
+            "at": {
+              "aft": 117,
+              "starboard": 6.9,
+              "above": 13.89
+            },
+            "to": {
+              "aft": 120.6,
+              "starboard": 6.2,
+              "above": 14.07
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-25",
+            "kind": "railing",
+            "at": {
+              "aft": 120.6,
+              "starboard": 6.2,
+              "above": 14.07
+            },
+            "to": {
+              "aft": 123.2,
+              "starboard": 5.0,
+              "above": 14.19
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "rail-26",
+            "kind": "railing",
+            "at": {
+              "aft": 123.2,
+              "starboard": 5.0,
+              "above": 14.19
+            },
+            "to": {
+              "aft": 124.7,
+              "starboard": 2.94,
+              "above": 14.27
+            },
+            "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+          },
+          {
+            "id": "bow-gun",
+            "kind": "gun",
+            "at": {
+              "aft": 4.6,
+              "starboard": 0,
+              "above": 15.15
+            },
+            "size": [4.5, 2.6, 3],
+            "only": "as-built",
+            "radius": 0.2,
+            "source": "navsource.net photo of about 1941 (l08): a gun on the forecastle"
+          },
+          {
+            "id": "hatch-beam",
+            "kind": "girder",
+            "at": {
+              "aft": 18,
+              "starboard": -3.4,
+              "above": 12.41
+            },
+            "to": {
+              "aft": 18,
+              "starboard": 3.4,
+              "above": 12.41
+            },
+            "size": [1.6, 0.24, 1.35],
+            "only": "wreck",
+            "source": "photo supplied by the project owner; matched by eye to the plans: a toothed beam between two openings, read as hatch 1 crossed by one hatch beam"
+          },
+          {
+            "id": "hatch-beam-post-p",
+            "kind": "girder",
+            "at": {
+              "aft": 18,
+              "starboard": -3.1,
+              "above": 11.51
+            },
+            "to": {
+              "aft": 18,
+              "starboard": -3.1,
+              "above": 12.41
+            },
+            "size": [1, 0.2, 3],
+            "only": "wreck",
+            "source": "photo supplied by the project owner; matched by eye to the plans"
+          },
+          {
+            "id": "hatch-beam-post-s",
+            "kind": "girder",
+            "at": {
+              "aft": 18,
+              "starboard": 3.1,
+              "above": 11.51
+            },
+            "to": {
+              "aft": 18,
+              "starboard": 3.1,
+              "above": 12.41
+            },
+            "size": [1, 0.2, 3],
+            "only": "wreck",
+            "source": "photo supplied by the project owner; matched by eye to the plans"
+          },
+          {
+            "id": "bow-boom-fore",
+            "kind": "boom",
+            "at": {
+              "aft": 10,
+              "starboard": 3.4,
+              "above": 15.2
+            },
+            "to": {
+              "aft": 19,
+              "starboard": -7,
+              "above": 16.8
+            },
+            "radius": 0.28,
+            "only": "wreck",
+            "guess": true,
+            "source": "photo supplied by the project owner; matched by eye to the plans: booms crossing over the deck"
+          },
+          {
+            "id": "bow-boom-aft",
+            "kind": "boom",
+            "at": {
+              "aft": 26,
+              "starboard": 3.5,
+              "above": 12.3
+            },
+            "to": {
+              "aft": 18,
+              "starboard": -8,
+              "above": 16.5
+            },
+            "radius": 0.28,
+            "only": "wreck",
+            "guess": true,
+            "source": "photo supplied by the project owner; matched by eye to the plans: booms crossing over the deck"
+          }
+        ],
+        "routes": [
+          {
+            "id": "bow-hold",
+            "name": "Through the bow hold",
+            "points": [
+              {
+                "aft": 15.2,
+                "starboard": -0.5,
+                "above": 14.6
+              },
+              {
+                "aft": 15.2,
+                "starboard": -0.5,
+                "above": 6
+              },
+              {
+                "aft": 20.8,
+                "starboard": -0.5,
+                "above": 6
+              },
+              {
+                "aft": 20.8,
+                "starboard": -0.5,
+                "above": 14.2
+              }
+            ],
+            "guess": true
+          },
+          {
+            "id": "across-break",
+            "name": "Across the break to the middle hold",
+            "points": [
+              {
+                "aft": 20.8,
+                "starboard": -0.5,
+                "above": 14.2
+              },
+              {
+                "aft": 20.8,
+                "starboard": -0.5,
+                "above": 4
+              },
+              {
+                "aft": 25.6,
+                "starboard": 0,
+                "above": 4
+              },
+              {
+                "aft": 28.6,
+                "starboard": 0,
+                "above": 4.3
+              },
+              {
+                "aft": 30,
+                "starboard": 3,
+                "above": 5
+              },
+              {
+                "aft": 34,
+                "starboard": 0,
+                "above": 5
+              },
+              {
+                "aft": 34,
+                "starboard": 0,
+                "above": 15
+              }
+            ],
+            "guess": true
+          },
+          {
+            "id": "bridge",
+            "name": "Through the bridge's main room",
+            "points": [
+              {
+                "aft": 40,
+                "starboard": 0,
+                "above": 14.45
+              },
+              {
+                "aft": 54,
+                "starboard": 0,
+                "above": 14.45
+              }
+            ],
+            "guess": true
+          },
+          {
+            "id": "engine-room",
+            "name": "Through the engine room",
+            "points": [
+              {
+                "aft": 66,
+                "starboard": 0,
+                "above": 17
+              },
+              {
+                "aft": 66,
+                "starboard": 0,
+                "above": 8.1
+              },
+              {
+                "aft": 88,
+                "starboard": -1,
+                "above": 8.1
+              },
+              {
+                "aft": 88,
+                "starboard": -1,
+                "above": 15
+              }
+            ],
+            "guess": true
+          },
+          {
+            "id": "stern",
+            "name": "Through the after hold and out of the stern",
+            "points": [
+              {
+                "aft": 98,
+                "starboard": 1.5,
+                "above": 15
+              },
+              {
+                "aft": 98,
+                "starboard": 1.5,
+                "above": 4.9
+              },
+              {
+                "aft": 100,
+                "starboard": 2.4,
+                "above": 4.9
+              },
+              {
+                "aft": 107,
+                "starboard": 2.4,
+                "above": 4.9
+              },
+              {
+                "aft": 110,
+                "starboard": 0,
+                "above": 4.9
+              },
+              {
+                "aft": 110,
+                "starboard": -10.5,
+                "above": 4.9
+              }
+            ],
+            "guess": true
+          }
+        ],
+        "form": {
+          "deck": [
+            [0, 0.25],
+            [1, 1.6],
+            [3, 3.5],
+            [6, 5.5],
+            [10, 6.7],
+            [17, 7.7],
+            [30, 8.38],
+            [100, 8.38],
+            [107, 8.1],
+            [113, 7.5],
+            [117, 7.1],
+            [120.6, 6.4],
+            [123.2, 5.2],
+            [124.8, 3.0],
+            [125.4, 0.8]
+          ],
+          "bottom": [
+            [0, 0.1],
+            [3, 1.0],
+            [7, 3.6],
+            [12, 5.8],
+            [18, 7.4],
+            [28, 8.38],
+            [88, 8.38],
+            [100, 7.2],
+            [108, 4.8],
+            [114, 2.4],
+            [119, 0.8],
+            [125.4, 0.4]
+          ],
+          "sheer": [
+            [0, 13.2],
+            [12, 12.15],
+            [25, 11.2],
+            [43, 10.64],
+            [77, 10.64],
+            [95, 10.75],
+            [107, 11.1],
+            [125.4, 12.0]
+          ],
+          "islands": [
+            {
+              "from": -1,
+              "to": 12,
+              "rise": 2.35
+            },
+            {
+              "from": 43.3,
+              "to": 76.8,
+              "rise": 2.55
+            },
+            {
+              "from": 107.5,
+              "to": 127,
+              "rise": 2.3
+            }
+          ],
+          "stem": [
+            [0, 4.8],
+            [0.7, 2.4],
+            [2, 0.9],
+            [4, 0.15],
+            [6, 0]
+          ],
+          "stern": [
+            [0, 117.1],
+            [7.8, 117.1],
+            [8.2, 121.2],
+            [9.8, 121.9],
+            [12.5, 124.5],
+            [14.3, 125.4]
+          ],
+          "bulwarks": [
+            [12, 43.3],
+            [76.8, 107.5]
+          ],
+          "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
+        }
+      }
+    ]
+  },
+  "growth": {
+    "soft-coral": 0.35,
+    "sea-fan": 0.2,
+    "anemone": 0.5,
+    "hard-coral": 1.6,
+    "sun-coral": 0.4,
+    "turf": 2.4,
+    "guess": true
+  },
+  "conditions": {
+    "temperature": {
+      "celsius": [
+        29.1, 28.8, 29.2, 29.7, 29.8, 29.4, 28.6, 28.3, 28.5, 29.3, 29.9, 29.6
+      ],
+      "source": "NOAA Coral Reef Watch, 2021 to 2025, sea surface, grid cell 2 km away (public domain)"
+    },
+    "records": {
+      "counts": [
+        1399, 136, 446, 726, 1008, 868, 1066, 1460, 2862, 1362, 1583, 882
+      ],
+      "source": "iNaturalist observations of all taxa within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    "season": {
+      "notes": [
+        "Rainy season: visibility drops and seas can be rough.",
+        "Rainy season: visibility drops and seas can be rough.",
+        "Rainy season: visibility drops and seas can be rough.",
+        "Seas can still be rough.",
+        "Dry season.",
+        "Dry season.",
+        "Dry season.",
+        "Seas can be rough.",
+        "Seas can be rough.",
+        "Dry season.",
+        "Rainy season starts: visibility drops.",
+        "Rainy season: visibility drops and seas can be rough."
+      ],
+      "source": "alertdiver.eu and stingynomads.com"
+    },
+    "visibility": {
+      "metres": [10, 10, 12, 15, 18, 18, 18, 18, 20, 15, 19, 15],
+      "source": "September to December: Reef Life Survey diver measurements (CC BY 4.0). January to August: guesses",
+      "guess": true
+    }
+  },
+  "landmarks": [
+    {
+      "id": "rudder",
+      "name": "Rudder swim-through",
+      "x": 32.2,
+      "z": 48.7,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 10
+    },
+    {
+      "id": "stern-portholes",
+      "name": "Portholes in the stern",
+      "x": 34.8,
+      "z": 34.9,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 15
+    },
+    {
+      "id": "stern-gun",
+      "name": "Stern gun",
+      "x": 41.7,
+      "z": 33.7,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 25
+    },
+    {
+      "id": "winch",
+      "name": "Winch",
+      "x": 22.8,
+      "z": 12.8,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 25
+    },
+    {
+      "id": "ladder-shaft",
+      "name": "Ladder shaft",
+      "x": 12.6,
+      "z": 23.4,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 16
+    },
+    {
+      "id": "lower-boiler",
+      "name": "Lower boiler",
+      "x": 9.9,
+      "z": 16.6,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 18
+    },
+    {
+      "id": "gears",
+      "name": "Engine gears",
+      "x": 5.2,
+      "z": 13.9,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 18
+    },
+    {
+      "id": "hold-entry",
+      "name": "Lower hold entry",
+      "x": 1.3,
+      "z": -7,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 18
+    },
+    {
+      "id": "bulkhead",
+      "name": "Collapsed bulkhead and doorway",
+      "x": -6.5,
+      "z": -8.6,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 22
+    },
+    {
+      "id": "foredeck-gun",
+      "name": "Foredeck gun",
+      "x": -23.3,
+      "z": -54.7,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 20
+    },
+    {
+      "id": "boom-upper",
+      "name": "Booms",
+      "x": -9.3,
+      "z": -33.6,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 28
+    },
+    {
+      "id": "anchor",
+      "name": "Danforth anchor",
+      "x": -5.2,
+      "z": -57.5,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 28
+    },
+    {
+      "id": "anchor-chain",
+      "name": "Anchor chain",
+      "x": -33.9,
+      "z": -55.5,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 30
+    },
+    {
+      "id": "bollard-stern",
+      "name": "Stern bollard",
+      "x": 37,
+      "z": 37.7,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "depth": 2
+    },
+    {
+      "id": "bridge-house",
+      "name": "Bridge",
+      "x": -7.1,
+      "z": -18.1,
+      "depth": 18,
+      "source": "the project owner: a bridge stands tall in the front of the middle section; x, z and depth are guesses"
+    }
+  ],
+  "corals": [
+    {
+      "id": "dendronephthya",
+      "morphs": [8, 9, 3],
+      "kind": "soft-coral",
+      "name": "Carnation Coral",
+      "scientificName": "Dendronephthya sp.",
+      "records": 31,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "anthogorgia-caerulea",
+      "kind": "sea-fan",
+      "name": "Knotted Fan Coral",
+      "scientificName": "Melithaea ochracea",
+      "records": 9,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "xestospongia-testudinaria",
+      "kind": "sponge",
+      "name": "Giant Barrel Sponge",
+      "scientificName": "Xestospongia testudinaria",
+      "records": 32,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "hydroid",
+      "kind": "hydroid",
+      "name": "Hydroid",
+      "scientificName": "Pachyrhynchia cuppressina",
+      "records": 27,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "annella-mollis",
+      "morphs": [4],
+      "kind": "sea-fan",
+      "name": "Giant Sea Fan",
+      "scientificName": "Annella mollis",
+      "records": 7,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "radianthus-magnifica",
+      "kind": "anemone",
+      "name": "Magnificent Sea Anemone",
+      "scientificName": "Radianthus magnifica",
+      "records": 40,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "pocillopora-verrucosa",
+      "kind": "hard-coral",
+      "name": "Cauliflower Coral",
+      "scientificName": "Pocillopora verrucosa",
+      "records": 9,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "tubastraea-diaphana",
+      "kind": "sun-coral",
+      "name": "Sun Coral",
+      "scientificName": "Tubastraea diaphana",
+      "records": 3,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    }
+  ],
+  "species": [
+    {
+      "id": "coral-grouper",
+      "records": 67,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "ocellaris-anemonefish",
+      "records": 60,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "emperor-angelfish",
+      "records": 59,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "moorish-idol",
+      "records": 54,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "blackspotted-puffer",
+      "records": 48,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "yellow-boxfish",
+      "records": 20,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "white-eyed-moray",
+      "records": 19,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "skunk-anemonefish",
+      "records": 12,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "bluering-angelfish",
+      "records": 10,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "bigeye-trevally",
+      "records": 8,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "abundance": 0.35,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 22.4,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": 18.2,
+          "z": {
+            "middle": 26.3,
+            "swing": 2,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        }
+      }
+    },
+    {
+      "id": "longnose-emperor",
+      "records": 3,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "regal-demoiselle",
+      "records": 2,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "abundance": 0.2,
+      "station": {
+        "school": {
+          "x": {
+            "middle": -15.9,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": 16.5,
+          "z": {
+            "middle": -31.9,
+            "swing": 3,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      }
+    },
+    {
+      "id": "rainbow-runner",
+      "records": 1,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "abundance": 0.5
+    },
+    {
+      "id": "giant-trevally",
+      "records": 1,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "abundance": 0.25
+    },
+    {
+      "id": "midnight-snapper",
+      "records": 69,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "family": "snapper",
+      "name": "Midnight Snapper",
+      "scientificName": "Macolor macularis"
+    },
+    {
+      "id": "clarks-anemonefish",
+      "records": 53,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "family": "clownfish",
+      "name": "Clark's Anemonefish",
+      "scientificName": "Amphiprion clarkii"
+    },
+    {
+      "id": "blacktip-grouper",
+      "records": 45,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "family": "grouper",
+      "name": "Blacktip Grouper",
+      "scientificName": "Epinephelus fasciatus"
+    },
+    {
+      "id": "golden-damselfish",
+      "records": 44,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "family": "damselfish",
+      "name": "Golden Damselfish",
+      "scientificName": "Amblyglyphidodon aureus"
+    },
+    {
+      "id": "spotfin-lionfish",
+      "records": 43,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "family": "lionfish",
+      "name": "Spotfin Lionfish",
+      "scientificName": "Pteropterus antennatus"
+    },
+    {
+      "id": "threespot-dascyllus",
+      "records": 42,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "family": "damselfish",
+      "name": "Three-spot Dascyllus",
+      "scientificName": "Dascyllus trimaculatus"
+    },
+    {
+      "id": "yellowmargin-moray",
+      "records": 40,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "family": "moray",
+      "name": "Yellowmargin Moray",
+      "scientificName": "Gymnothorax flavimarginatus"
+    },
+    {
+      "id": "great-barracuda",
+      "records": 30,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
+      "family": "barracuda",
+      "name": "Great Barracuda",
+      "scientificName": "Sphyraena barracuda",
+      "abundance": 0.5
+    }
+  ],
+  "start": {
+    "x": 33,
+    "z": 9,
+    "depth": 10.5,
+    "yaw": -1.95,
+    "pitch": -0.18,
+    "guess": true
+  },
+  "surfaces": {
+    "rock": [
+      {
+        "material": "turf",
+        "amount": 0.7
+      },
+      {
+        "material": "coralline",
+        "amount": 0.4,
+        "colour": [0.3, 0.18, 0.14]
+      },
+      {
+        "material": "barnacles",
+        "amount": 0.5
+      }
+    ],
+    "wreck": [
+      {
+        "material": "coralline",
+        "amount": 0.75,
+        "colour": [0.17, 0.17, 0.11]
+      },
+      {
+        "material": "coralline",
+        "amount": 0.55,
+        "colour": [0.36, 0.27, 0.15]
+      },
+      {
+        "material": "turf",
+        "amount": 0.3
+      },
+      {
+        "material": "sponge",
+        "amount": 0.12,
+        "colour": [0.34, 0.17, 0.07]
+      },
+      {
+        "material": "barnacles",
+        "amount": 0.2
+      }
+    ]
+  }
+}

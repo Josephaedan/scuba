@@ -37,6 +37,8 @@ interface Tile {
   b?: GPUBuffer;
   bind?: GPUBindGroup;
   growth: Growth[];
+  /** Its baked light, on a wreck or slope site. */
+  light?: number[][];
   distance: number;
 }
 
@@ -48,6 +50,8 @@ export function createSeabed(
   o: {
     /** Which kinds of growth this dive has meshes for. */
     grows: boolean[];
+    /** The site's ground is told apart by the length of its normals: 1 is rock and 2 sand. */
+    layered: boolean;
     /** Told of growth that has been removed. */
     removed: (g: Growth) => void;
     /** The bind group of the ground, for the points of one tile. */
@@ -55,6 +59,9 @@ export function createSeabed(
   },
 ) {
   const { floorHeight } = field;
+  // how far under the floor a tile lies, so that the reef mesh covers it where they overlap. A wreck site's mesh
+  // was made to meet sand this far under.
+  const sunk = o.layered ? 0.05 : 0.08;
   const { origin, size, cell } = field.block;
   // Where the reef mesh already has the floor: its block, with room for the mesh to end unevenly.
   const block = [0, 2].map((i) => [
@@ -82,12 +89,18 @@ export function createSeabed(
     };
   });
 
-  /** The points of one tile at one level: position, normal, then its height on the two coarser grids. */
+  /** Numbers to a point. */
+  const STRIDE = o.layered ? 10 : 8;
+  /**
+   * The points of one tile at one level: position, normal, then its height on the two coarser grids. On a wreck or
+   * slope site, whose ground is drawn with the light baked at each point, the ambient and sun light follow.
+   */
   function mesh(t: Tile, level: number): Float32Array {
     const M = LEVELS[level],
       step = TILE / M,
       ys = new Float32Array((M + 1) * (M + 1)),
-      out = new Float32Array((M + 1) * (M + 1) * 8);
+      out = new Float32Array((M + 1) * (M + 1) * STRIDE),
+      light = o.layered ? bake(t) : undefined;
     for (let k = 0, i = 0; k <= M; k++)
       for (let a = 0; a <= M; a++, i++) {
         const x = t.ix * TILE + a * step,
@@ -95,7 +108,7 @@ export function createSeabed(
         // Well inside the block it lies far under the reef mesh. A whole cell of it must still be at the floor
         // where the reef mesh ends, or a slot would show between the two. Every level sinks a point by the same
         // amount, so that levels meet where they join.
-        ys[i] = floorHeight(x, z) - (inside(x, z, FAR) ? 1.5 : 0.08);
+        ys[i] = floorHeight(x, z) - (inside(x, z, FAR) ? 1.5 : sunk);
       }
     /** The height at vertex (a, k) of the surface through every n-th vertex, split along the same diagonals. */
     const onGrid = (a: number, k: number, n: number): number => {
@@ -123,21 +136,59 @@ export function createSeabed(
           2 * e,
           floorHeight(x, z - e) - floorHeight(x, z + e),
         ]);
+        const made = !o.layered
+          ? 1
+          : moundHeight(x, z, field.moundsFrom) > 0.25
+            ? 1
+            : 2;
         out.set(
           [
             x,
             ys[i],
             z,
-            n[0],
-            n[1],
-            n[2],
+            n[0] * made,
+            n[1] * made,
+            n[2] * made,
             onGrid(a, k, next),
             onGrid(a, k, last),
           ],
-          i * 8,
+          i * STRIDE,
         );
+        if (light) out.set(light(a / M, k / M), i * STRIDE + 8);
       }
     return out;
+  }
+
+  /** A tile's light, baked every other metre as the reef mesh's was, and mixed between: it changes slowly. */
+  function bake(t: Tile): (u: number, v: number) => number[] {
+    const N = TILE / 2;
+    const at = (t.light ??= Array.from(
+      { length: (N + 1) * (N + 1) },
+      (_, i) => {
+        const x = t.ix * TILE + (i % (N + 1)) * 2,
+          z = t.iz * TILE + Math.floor(i / (N + 1)) * 2;
+        const y = floorHeight(x, z),
+          e = 0.45;
+        const n = norm([
+          floorHeight(x - e, z) - floorHeight(x + e, z),
+          2 * e,
+          floorHeight(x, z - e) - floorHeight(x, z + e),
+        ]);
+        return field.bakeLight([x, y, z], n);
+      },
+    ));
+    return (u, v) => {
+      const a = Math.min(Math.floor(u * N), N - 1),
+        k = Math.min(Math.floor(v * N), N - 1),
+        fu = u * N - a,
+        fv = v * N - k,
+        i = a + k * (N + 1);
+      return [0, 1].map(
+        (c) =>
+          (at[i][c] * (1 - fu) + at[i + 1][c] * fu) * (1 - fv) +
+          (at[i + N + 1][c] * (1 - fu) + at[i + N + 2][c] * fu) * fv,
+      );
+    };
   }
 
   const soft = SOFT[0].data,

@@ -49,9 +49,338 @@ const Bay = fact({
   rise: z.number().min(0).describe("How far the bay floor rises, m."),
 });
 
+/** A sand floor that runs down a slope from the shallows. It flattens out at the sand depth. */
+const Slope = fact({
+  type: z.literal("slope"),
+  name: name.optional(),
+  x: metres.describe("A point the slope passes through."),
+  z: metres,
+  depth: depth.describe("Depth of the floor at that point, m."),
+  angle: z.number().min(0).max(40).describe("Degrees below level."),
+  bearing: z
+    .number()
+    .min(0)
+    .lt(360)
+    .describe("Compass direction the floor goes down, degrees. 90 is east."),
+  shore: z
+    .number()
+    .positive()
+    .optional()
+    .describe("Metres up the slope from the point to the waterline."),
+  steepenAt: z
+    .number()
+    .min(0)
+    .optional()
+    .describe(
+      "Metres up the slope where the run to the waterline begins. Default 6.",
+    ),
+  banks: z
+    .array(
+      z.strictObject({
+        from: z.strictObject({ x: metres, z: metres, depth }),
+        to: z.strictObject({ x: metres, z: metres, depth }),
+        width: z.number().positive(),
+      }),
+    )
+    .max(4)
+    .optional()
+    .describe(
+      "Sand heaped along a line, as against the underside of a wreck: the depth of its flat top at each end, and how wide that is, m.",
+    ),
+});
+
+/** A point on a wreck: metres aft of the bow, to starboard of the centreline and above the keel. */
+const OnShip = z.strictObject({
+  aft: z.number(),
+  starboard: z.number(),
+  above: z.number(),
+});
+/** A point on the sea floor beside a wreck, and how far above the floor. */
+const OnFloor = z.strictObject({
+  x: metres,
+  z: metres,
+  above: z.number().optional(),
+});
+const Place = z.union([OnShip, OnFloor]);
+/** Length, width across and height, m. Which way each runs depends on the part. */
+const Size = z.tuple([
+  z.number().positive(),
+  z.number().positive(),
+  z.number().positive(),
+]);
+
+export const PART_KINDS = [
+  "anchor",
+  "boiler",
+  "bollard",
+  "boom",
+  "bulkhead",
+  "chain",
+  "column",
+  "debris",
+  "deckhouse",
+  "gear",
+  "girder",
+  "gun",
+  "ladder",
+  "railing",
+  "rudder",
+  "winch",
+  "drum",
+  "plate",
+  "house",
+  "funnel",
+  "ventilator",
+  "davit",
+  "boat",
+] as const;
+
+const Part = fact({
+  id,
+  kind: z.enum(PART_KINDS),
+  at: Place,
+  to: Place.optional().describe("The far end of a long part."),
+  size: Size.optional(),
+  radius: z.number().positive().optional(),
+  only: z
+    .enum(["as-built", "wreck"])
+    .optional()
+    .describe(
+      "A part that only the ship as built had, or only the wreck has. Without it, both.",
+    ),
+  storeys: z
+    .array(
+      z.strictObject({
+        length: z.number().positive(),
+        width: z.number().positive(),
+        height: z.number().positive(),
+        forward: z
+          .number()
+          .optional()
+          .describe("Its middle, m ahead of the part's `at`."),
+        deck: z
+          .number()
+          .positive()
+          .optional()
+          .describe(
+            "Width of the deck over it, where that overhangs its walls.",
+          ),
+        windows: z
+          .enum(["ports", "panes"])
+          .optional()
+          .describe(
+            "Round ports along its walls, or square panes along its front and sides.",
+          ),
+      }),
+    )
+    .min(1)
+    .max(4)
+    .optional()
+    .describe(
+      "The storeys of a house on deck, from the lowest, which stands on `at`.",
+    ),
+  wings: z
+    .number()
+    .positive()
+    .optional()
+    .describe(
+      "Half the width the open bridge wings reach, at the floor of a house's top storey, m.",
+    ),
+  broken: z
+    .boolean()
+    .optional()
+    .describe("The upper forward corner to port of a house has fallen away."),
+  tilt: z
+    .number()
+    .min(-80)
+    .max(80)
+    .optional()
+    .describe(
+      "Degrees a fallen plate is raised at its left-hand edge, looking along it.",
+    ),
+  heading: z
+    .number()
+    .optional()
+    .describe("Compass direction of a part on the floor, degrees."),
+  door: z
+    .strictObject({
+      width: z.number().positive(),
+      height: z.number().positive(),
+    })
+    .optional()
+    .describe("The doorway through a bulkhead, centred on `at`."),
+});
+
+const Curve = z
+  .array(z.tuple([z.number(), z.number()]))
+  .min(2)
+  .refine((pairs) => pairs.every(([x], i) => !i || x > pairs[i - 1][0]), {
+    message: "the first number of each pair must be more than the one before",
+  })
+  .describe(
+    "Pairs of numbers, straight between them, the first of each rising.",
+  );
+
+/** The ship's lines, from its plans. What is left out is a plain cargo hull drawn from its length and beam. */
+const Form = fact({
+  deck: Curve.describe(
+    "Half breadth of the weather deck, by metres aft of the stem.",
+  ),
+  bottom: Curve.describe(
+    "Half breadth low in the water, by metres aft of the stem.",
+  ),
+  sheer: Curve.describe(
+    "Height of the weather deck over the keel, by metres aft.",
+  ),
+  islands: z
+    .array(
+      z.strictObject({
+        from: z.number(),
+        to: z.number(),
+        rise: z.number().positive(),
+      }),
+    )
+    .describe("Lengths where the deck is raised: forecastle, bridge, poop."),
+  stem: Curve.describe(
+    "Metres the stem stands aft of its foremost, by height.",
+  ),
+  stern: Curve.describe(
+    "Metres from the stem to where the hull ends aft, by height.",
+  ),
+  bulwarks: z
+    .array(z.tuple([z.number(), z.number()]))
+    .describe("Lengths of the deck edge walled in, from and to metres aft."),
+});
+
+/** A sunken ship. It is described upright, then turned, rolled and laid on its place. */
+const Wreck = fact({
+  type: z.literal("wreck"),
+  name: name.optional(),
+  position: fact({ x: metres, z: metres }).describe(
+    "The middle of the hull: half its length, on the centre of its cross-section.",
+  ),
+  heading: z
+    .number()
+    .min(0)
+    .lt(360)
+    .describe("Compass direction the bow points, degrees."),
+  lean: z
+    .number()
+    .min(-180)
+    .max(180)
+    .describe("Roll in degrees. Positive is onto the starboard side."),
+  trim: z
+    .number()
+    .min(-10)
+    .max(10)
+    .optional()
+    .describe("Degrees the stern rides above the bow."),
+  length: z.number().min(10).max(200),
+  beam: z.number().min(4).max(30),
+  hullDepth: z
+    .number()
+    .min(3)
+    .max(20)
+    .describe("Keel to main deck, m, with the ship upright."),
+  bottom: depth.describe("Depth of the lowest point of the hull amidships, m."),
+  form: Form.optional(),
+  plate: z
+    .number()
+    .min(0.9)
+    .max(2)
+    .optional()
+    .describe("Thickness of hull and deck as built. Default 1."),
+  collapse: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe("How far the deck and upper side have fallen in."),
+  breaks: z
+    .array(
+      fact({
+        aft: z.number().positive().describe("Where the hull broke, m."),
+        gap: z
+          .number()
+          .min(0)
+          .max(30)
+          .describe("Open water between the halves."),
+        swing: z
+          .number()
+          .min(-45)
+          .max(45)
+          .optional()
+          .describe("Degrees the forward half turned, clockwise."),
+        drop: z.number().optional().describe("How much lower it lies, m."),
+        collapse: z
+          .number()
+          .min(0)
+          .max(1)
+          .optional()
+          .describe(
+            "State of the hull forward of this break, if not the ship's.",
+          ),
+        shift: z
+          .number()
+          .optional()
+          .describe("How far it moved to starboard of the old heading, m."),
+        lean: z
+          .number()
+          .min(0)
+          .max(140)
+          .optional()
+          .describe(
+            "Degrees from upright of the hull forward of this break, if not the ship's.",
+          ),
+        crust: z
+          .number()
+          .min(0)
+          .max(0.5)
+          .optional()
+          .describe(
+            "How far lumps of growth stand out from the forward half, m. Its outline breaks up with them.",
+          ),
+      }),
+    )
+    .max(4)
+    .optional(),
+  holes: z
+    .array(
+      fact({
+        id: id.optional().describe("A name, when it is a part of note."),
+        at: OnShip,
+        size: Size.describe(
+          "Along the ship, across it and up from the keel, m.",
+        ),
+        rim: z
+          .boolean()
+          .optional()
+          .describe(
+            "A hatch in the deck: clean edges, inside a raised rim that is broken in places.",
+          ),
+      }),
+    )
+    .optional(),
+  parts: z.array(Part).max(200).optional(),
+  routes: z
+    .array(
+      fact({
+        id,
+        name,
+        points: z
+          .array(OnShip)
+          .min(2)
+          .max(12)
+          .describe("Swum in straight lines. Both ends are in open water."),
+      }),
+    )
+    .optional()
+    .describe("Ways a diver can swim through. Growth keeps out of them."),
+});
+
 /** Shapes that a configuration may describe but that are not drawn yet. */
 const Undrawn = fact({
-  type: z.enum(["wall", "slope", "flat", "channel", "cave", "sand", "wreck"]),
+  type: z.enum(["wall", "flat", "channel", "cave", "sand"]),
   name: name.optional(),
   x: metres.optional(),
   z: metres.optional(),
@@ -61,7 +390,9 @@ const Undrawn = fact({
 
 const Terrain = fact({
   sand: Sand,
-  pieces: z.array(z.discriminatedUnion("type", [Pinnacle, Bay, Undrawn])),
+  pieces: z.array(
+    z.discriminatedUnion("type", [Pinnacle, Bay, Slope, Wreck, Undrawn]),
+  ),
 });
 
 const Conditions = z.strictObject({
@@ -163,6 +494,8 @@ const Coral = fact({
   name,
   scientificName: name,
   records: count.optional(),
+  /** The colour forms recorded at this site, by their place in the species' list. Used on wrecks. */
+  morphs: z.array(count).min(1).optional(),
 });
 
 const Vegetation = fact({
@@ -177,6 +510,30 @@ export const SiteSchema = z.strictObject({
   schemaVersion: z.literal(VERSION),
   id,
   name,
+  disclaimer: z
+    .string()
+    .min(1)
+    .max(300)
+    .optional()
+    .describe("Shown to the visitor beside the site's name."),
+  waterColour: z
+    .enum(["green", "blue"])
+    .optional()
+    .describe("The open water's colour. Default green."),
+  growth: fact({
+    "soft-coral": z.number().min(0).max(5).optional(),
+    "sea-fan": z.number().min(0).max(5).optional(),
+    anemone: z.number().min(0).max(5).optional(),
+    "hard-coral": z.number().min(0).max(5).optional(),
+    "sun-coral": z.number().min(0).max(5).optional(),
+    turf: z.number().min(0).max(5).optional(),
+    "black-coral": z.number().min(0).max(5).optional(),
+    "whip-coral": z.number().min(0).max(5).optional(),
+    sponge: z.number().min(0).max(5).optional(),
+    hydroid: z.number().min(0).max(5).optional(),
+  })
+    .optional()
+    .describe("Multiplies how much of each growth shape is placed. Default 1."),
   location: fact({
     country: name.optional(),
     region: name.optional(),

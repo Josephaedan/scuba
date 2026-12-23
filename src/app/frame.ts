@@ -32,7 +32,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     buddies,
     bind,
   } = sc;
-  const { gu, gd, T, reef, seabed, identify, calm } = sc;
+  const { gu, gd, T, tv, ti, th, reef, seabed, identify, calm } = sc;
   const { groups, FB } = sc.pop;
   const { distance: smp, gradient: grad, sand } = T.field;
   const reach = sc.site.boundary.radius;
@@ -40,7 +40,7 @@ export function createFrame(sc: Scene): (now: number) => void {
   // the added pieces are drawn after the prototype's, which keeps their order
   const pieces = [...inst, ...added];
   const schools = sc.schools;
-  const { pT, pF, pS, pN, pP, pB, pK, pD, pA } = pipes;
+  const { pT, pSea, pF, pS, pN, pP, pB, pK, pD, pA } = pipes;
   const targets = sc.targets;
   let labT = 0,
     outside = false;
@@ -208,7 +208,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     ]);
     dev.queue.writeBuffer(gu, 0, gd);
     seabed.update(e, settings.visR);
-    reef.select(e, F, Math.atan(tn * Math.hypot(asp, 1)));
+    reef?.select(e, F, Math.atan(tn * Math.hypot(asp, 1)));
 
     // no further than there is ground for it to stand on
     const far = Math.min(settings.visR * 1.25 + 2, REACH - 2);
@@ -223,7 +223,8 @@ export function createFrame(sc: Scene): (now: number) => void {
         (L > 3 && dot(q, F) / L < (asp > 2 ? 0.3 : 0.42))
       )
         continue;
-      if (o.k === 5 && L > 17) continue;
+      if (o.k === 5 && L > (o.within ?? 17)) continue;
+      if (o.within && L > o.within) continue;
       corals.add(o, L);
     }
     corals.end(e, F, t);
@@ -322,7 +323,17 @@ export function createFrame(sc: Scene): (now: number) => void {
     // and those already covered fail the depth test first.
     p.setPipeline(pT);
     p.setBindGroup(0, bind.bT);
-    reef.draw(p);
+    if (reef) reef.draw(p);
+    else {
+      // A wreck or slope site's ground is drawn whole, but for the far sheet, which the seabed tiles replace.
+      p.setVertexBuffer(0, tv);
+      p.setVertexBuffer(1, th!);
+      p.setIndexBuffer(ti, "uint32");
+      p.drawIndexed(T.sheet.first);
+      const after = T.sheet.first + T.sheet.count;
+      p.drawIndexed(T.I.length - after, 1, after);
+      p.setPipeline(pSea!);
+    }
     seabed.draw(p);
     p.setPipeline(pS);
     p.setBindGroup(0, bind.bS);

@@ -97,8 +97,8 @@ const RIM = 0.35,
   /** A species no taller than this, in units of its size, lies flat on the rock. */
   FLAT = 0.25;
 
-/** An sRGB colour packed into one float, which holds 24-bit whole numbers exactly. */
-const pack = (h: string): number => parseInt(h.slice(1), 16);
+/** What the colours of growth on a wreck are turned toward. */
+const TONES = ["#a89660", "#8a8a50", "#c4b48a", "#767a48", "#98683c"].map(hex);
 
 export interface CoralOptions {
   globals: GPUBuffer;
@@ -178,8 +178,18 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     };
   };
 
-  const variantOf = (p: Growth, sp: number) =>
-    Math.floor(hash(p.p, 1) * SPECIES[sp].data.variants);
+  /** The further shapes a species has for wrecks alone. */
+  const wreckShapes = (sp: number): number => {
+    const { data } = SPECIES[sp];
+    return "family" in data ? (data.wreckVariants ?? 0) : 0;
+  };
+  const variantOf = (p: Growth, sp: number) => {
+    const { variants } = SPECIES[sp].data,
+      own = p.mute === undefined ? 0 : wreckShapes(sp);
+    return own
+      ? variants + Math.floor(hash(p.p, 1) * own)
+      : Math.floor(hash(p.p, 1) * variants);
+  };
   // How many pieces each shape of each species has: the room its instance buffers need.
   const count = new Map<string, number>();
   o.pieces.forEach((p, i) => {
@@ -190,7 +200,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   // buckets[species][variant][level]
   const buckets: Bucket[][][] = SPECIES.map((s, sp) => {
     if (!used(sp)) return [];
-    return Array.from({ length: s.data.variants }, (_, v) => {
+    return Array.from({ length: s.data.variants + wreckShapes(sp) }, (_, v) => {
       // one more for the specimen
       const cap = (count.get(`${sp}/${v}`) ?? 0) + (sp === shown ? 1 : 0);
       // a shape no piece has is not built
@@ -224,20 +234,29 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       size = sized(p, sp),
       tint = 0.85 + 0.3 * hash(p.p, 2),
       warm = 0.85 + 0.3 * hash(p.p, 3),
-      c = hex(m.polyp);
+      to = TONES[Math.floor(hash(p.p, 5) * TONES.length)],
+      mute = p.mute ?? 0,
+      // on a wreck, turned toward the olive and tan of the crust it sits in
+      dull = (x: number[]) => x.map((v, i) => v + (to[i] - v) * mute),
+      c = dull(hex(m.polyp)),
+      trunk = dull(hex(m.trunk))
+        // the shader takes this one as sRGB
+        .map((x) => Math.round(x ** (1 / 2.2) * 255))
+        .reduce((a, x) => a * 256 + x, 0);
     return new Float32Array([
       ...p.p,
       size,
-      ...(reef?.hug ? o.normal(p.p) : p.u),
+      ...(reef?.hug && !p.seated ? o.normal(p.p) : p.u),
       p.y,
       c[0] * tint,
       c[1] * tint * warm,
       c[2] * tint,
       data.sway,
-      p.l[0],
+      // 2 more marks growth on a wreck, which keeps its own colour as the plating does
+      p.l[0] + (p.mute !== undefined && sp >= SOFT.length ? 2 : 0),
       p.l[1],
       1,
-      pack(m.trunk),
+      trunk,
       1,
       reef?.wave ?? 0,
       reef?.cell ?? (SPONGE_CELL[reef?.family ?? ""] || 0.01),

@@ -45,12 +45,13 @@ It also runs a scripted swim: a fixed sequence of held keys that takes the diver
 
 **The ground looks different on purpose** (see Surfaces), so one thing is not compared: the `terrain` shader, and the new shaders that paint its materials (labels beginning `surfaces`). They are printed as `EXEMPT`. The materials are painted on the GPU, so they add no uploads, and every other shader, upload and state is compared as before. The screenshot pairs differ wherever the ground shows.
 
-Two more comparisons are looser than "identical", because of the terrain query:
+Three more comparisons are looser than "identical", because of the terrain query:
 
+- **The light beams:** the build steps them more finely than the prototype, so that they show no dot pattern. The lines that do it are taken out of the `post` shader on both sides before it is compared, and the screenshot pairs differ a little wherever there are beams.
 - **Shader text:** the terrain lookup is removed from both sides first (the appended query in the build; the lines that read the distance texture in the prototype). Every other character of every module must match.
 - **Terrain samples:** 199 of the 200 points are inside the prototype's grid and must match exactly. The one above it is printed, not compared: the prototype repeated its top layer there, and the query now gives the real distance.
 
-`npm run fps` compares the frame rate of the two at 2560 × 1440. Close other programs that use the GPU first. `npm run fps -- --original <file>` compares with another build.
+`npm run fps` compares the frame rate of the two at 2560 × 1440, then measures the USAT Liberty site. Close other programs that use the GPU first. `npm run fps -- --original <file>` compares with another build.
 
 ## Terrain query
 
@@ -68,9 +69,11 @@ The diver is not stopped at the site's `boundary`. Past it the display asks them
 
 **The fine shape is drawn, not queried.** The terrain query does not know it, so fish, divers and the torch behave as before. It was made shallow where that matters: it stands out from the queried surface by 0.06 m at most, far less than anything keeps from rock, and otherwise carves inwards, by up to about 0.7 m.
 
-**Growth and animals on the shaped rock** (`src/terrain/seat.ts`). Growth is placed on the mesh's points, and the shape carves the rock from around them. At load the graphics card is asked once how far the rock moves under each piece; the piece moves with it, and sinks by up to 0.15 m towards the deepest rock under its rim. A piece that lies flat, such as an encrusting sponge, is raised towards the highest instead, or the rock would cover it. The shape is also held back at each piece's point, a little around the largest ones, and all the way where an animal lies or walks. Holding it back under every whole piece was not possible: growth covers nearly all of a wall, and no ledges would be left. So some gaps remain: about 1 in 10 of the wider corals and sponges, and 2 in 10 of the turf, have a rim more than 0.12 m off the rock, at most about 0.26 m.
+**Growth and animals on the shaped rock** (`src/terrain/seat.ts`). Growth is placed on the mesh's points, and the shape carves the rock from around them. At load the graphics card is asked once how far the rock moves under each piece; the piece moves with it, and sinks by up to 0.15 m towards the deepest rock under its rim. A piece that lies flat, such as an encrusting sponge, is raised towards the highest instead, or the rock would cover it. The shape is also held back at each piece's point, a little around the largest ones, and all the way where an animal lies or walks. Holding it back under every whole piece was not possible: growth covers nearly all of a wall, and no ledges would be left. So some gaps remain: about 1 in 10 of the wider corals and sponges, and 2 in 10 of the turf, have a rim more than 0.12 m off the rock, at most about 0.26 m. The raised flat pieces stand as far off at their lower edge.
 
 **Beyond the sampled block** (`src/terrain/seabed.ts`) the seabed is made in 8 m tiles as the diver moves: 0.5 m cells near, 1 m from about 18 m and 2 m from about 36 m, morphing from one to the next. A tile is made finer 12 m before it must be and made coarser only well past, so that swimming to and fro rebuilds nothing. Tiles reach as far as can be seen, up to 96 m, where the ground fades into the water; tiles far behind are freed. A tile takes a fraction of a millisecond, so they are made on the main thread, a couple of milliseconds a frame. The reef mesh itself covers the block and is not unloaded.
+
+**Wreck and slope sites** draw their own ground as before: the shaping of near rock, its chunks and the moving of growth are for reefs only. The seabed tiles replace the far sheet of sand outside the block, follow the slope, and are lit by light baked as the block's was.
 
 **Outcrops** (`src/terrain/mounds.ts`) stand on the seabed at least 8 m past the boundary and never within 90 m of the centre. They are part of `floorHeight`, so the CPU and GPU queries, the diver and the mesh agree on them. They and their growth depend only on position: each tile has a random stream of its own, seeded by where it is, so leaving and returning gives the same seabed. The reef's own random stream is not touched.
 
@@ -83,6 +86,8 @@ The diver is not stopped at the site's `boundary`. Past it the display asks them
 | Torch shadows, inside the block and within 2 m of it | 99 in 100 within 2 m, all within 3 m   | 1.6 m, 2.1 m   |
 
 The large figures inside the block are not rounding. The GPU reads a copy of the block at half resolution (0.9 m), as the prototype did: the schools take the nearest texel towards the block's corner, and the torch filters half a texel off. So the schools get the value of a point up to 0.9 m away on each axis, and the torch a blend of the eight samples around a point 0.45 m away on each axis. The test checks both, to within 2 mm and 2 cm. A wall thinner than about 1 m can be missed by either. The typical difference near rock is 0.5 m. This was kept on purpose, so that schools move and shadows fall exactly as before. A finer GPU lookup would change both.
+
+A site with a wreck or a slope differs in three ways. Its block is fitted to the site rather than the fixed one above. The GPU gets every point of it (0.45 m), because half resolution misses a plate about 1 m thick: fish swim into it and the torch shines through it. And the torch's shadow ray takes shorter steps, more of them. `tests/wreck.spec.ts` checks that neither fish nor torchlight gets through the plating.
 
 The GPU cannot use `vn` from the shaders for the roughness beyond the block: it is a different noise from the CPU's. The query rebuilds the CPU's noise table from the random seed instead.
 
@@ -104,7 +109,7 @@ A site may choose what grows on its rock and its wrecks with `surfaces`. A site 
 
 `material` is `turf`, `coralline`, `sponge`, `barnacles` or `oysters`. `amount` runs from 0 to 2 and `colour` is linear red, green and blue.
 
-**Ship plating** is a WGSL function, `shipSurface(p, n, hull, edge)`: the position, the smooth normal, a coordinate along and round the hull in metres, and how close the point is to a plate edge or rail (0 to 1). It returns albedo, slope and crevice shading. No site draws a wreck yet; `surfaces=plating` in the address shows the material on the ground of any site. To put it on a wreck, give that shader `surfaceWgsl(choice)` (bindings 1 to 3), call `shipSurface` in uniform control flow (it takes screen derivatives), bend the normal by its slope `g`, and light `c` with `surfLit`, as `PLATING` in `src/shaders/terrain.ts` does.
+**Ship plating** is a WGSL function, `shipSurface(p, n, hull, edge)`: the position, the smooth normal, a coordinate along and round the hull in metres, and how close the point is to a plate edge or rail (0 to 1). It returns albedo, slope and crevice shading. `surfaces=plating` in the address shows the material on the ground of any site. To put it on a wreck, give that shader `surfaceWgsl(choice)` (bindings 1 to 3), call `shipSurface` in uniform control flow (it takes screen derivatives), bend the normal by its slope `g`, and light `c` with `surfLit`, as `PLATING` in `src/shaders/terrain.ts` does.
 
 ## Loading
 
@@ -128,11 +133,19 @@ Any fact can have a `source`, or `"guess": true` if nobody knows it. In the Rich
 
 What is drawn today:
 
-- **Drawn:** `pinnacle` pieces, and one `bay` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels. Soft corals and sea fans grow only if listed, matched by `id` (`dendronephthya`, `annella-mollis`, `anthogorgia-caerulea`). Everything else under [Corals, anemones, sponges and turf](#corals-anemones-sponges-and-turf) grows on every site, and is labelled when its `id` is listed, or a coral of its `kind`. Where growth goes does not depend on the list.
-- **Accepted, not drawn yet:** other terrain pieces (`wall`, `slope`, `flat`, `channel`, `cave`, `sand`, `wreck`), visibility by month, time slots, landmarks, vegetation and the macro rock.
-- **Limits of the current reef grid:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre. Roughness is added to the rock, so a shallow crest or rock near the edge can still be refused when the reef is built. So is a start point inside the rock.
+- **Drawn:** `pinnacle` and `wreck` pieces, one `bay` piece and one `slope` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels. Soft corals and sea fans grow only if listed, matched by `id` (`dendronephthya`, `annella-mollis`, `anthogorgia-caerulea`). Everything else under [Corals, anemones, sponges and turf](#corals-anemones-sponges-and-turf) grows on every site, and is labelled when its `id` is listed, or a coral of its `kind`; what grows on a wreck is described under [Wrecks and slopes](#wrecks-and-slopes). Where growth goes does not depend on the list.
+- **Accepted, not drawn yet:** other terrain pieces (`wall`, `flat`, `channel`, `cave`, `sand`), visibility by month, time slots, landmarks, vegetation and the macro rock.
+- **Limits of the terrain grid, on a site with only pinnacles:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre. Roughness is added to the rock, so a shallow crest or rock near the edge can still be refused when the reef is built. So is a start point inside the rock.
 
 The `species` list chooses which animals live at the site, and a site without one has none. Each item has an `id` from `species/`, and may give `records`, `abundance` (multiplies the number of animals in the entry, up to 10 times) and a `station`: the point where a school gathers, or the loop a cruising animal swims. Without a station the module picks a spot outside the rock. A site can list up to 256 species. If its schools are too big together, all of them are thinned and a message says so. The order of the list is the order fish are placed in, so changing it moves every fish. An item with `"stream": "own"` is placed and moved from a random stream of its own, so adding or removing it moves no other animal; every species added after the first 22 has it. An item may also give `size` (metres) and `depth` (`shallow` and `deep`, metres), which narrow where it is placed. A site with no anemones gets no anemonefish.
+
+## Wrecks and slopes
+
+A `wreck` piece is a ship built from data: where it lies, its heading, lean and trim, length, beam and hull depth, where it broke, how much has fallen in (for the whole ship, or for each section), its holes, and its named parts. An optional `form` gives the hull's own lines (deck and bottom widths, sheer, raised decks, stem, stern and bulwarks), which the Liberty takes from its builder's plans; a part marked `only: "as-built"` or `"wreck"` belongs to that state alone. A `slope` piece tilts the sand floor. A site with either sizes its terrain grid to fit, and needs no pinnacle. Parts thinner than the terrain grid can hold (frames, coamings, deck plates, walls with window openings, `girder` beams) are drawn as triangles of their own. `disclaimer` puts a line under the site's name, `waterColour` can be `blue`, and `growth` multiplies the amount of each kind of growth.
+
+A wreck grows its own way (`src/growth/wreck.ts`): turf, encrusting coral and sponge, hydroids, barrel and tube sponges, sea fans, black and whip corals on the faces that see the light, on rails and on the guns, muted toward olive and tan. Nothing grows into the 2.5 m a diver swims through, or over a hatch or doorway. No boulders or anemones stand on the ship.
+
+`sites/usat-liberty.json` is the first such site. `npm run accuracy` measures the wreck as built and writes `docs/accuracy/usat-liberty.md`, which sets each size and depth beside the researched value and lists what is disputed, guessed or weak.
 
 ## Species
 

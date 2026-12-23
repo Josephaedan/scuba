@@ -24,7 +24,7 @@ A proposal for the owner to approve (issue #27). Nothing here is imported yet. C
 | Site | Country | Why it is notable | In open lists | Source |
 |---|---|---|---|---|
 | Great Blue Hole | Belize | large marine sinkhole with stalactites | no | [wikipedia](https://en.wikipedia.org/wiki/Great_Blue_Hole) |
-| Cozumel (Palancar Reef) | Mexico | drift dives along the Mesoamerican reef | yes | [wikivoyage](https://en.wikivoyage.org/wiki/Cozumel) |
+| Cozumel (Palancar Gardens, chosen on 2026-12-23) | Mexico | drift dives along the Mesoamerican reef | yes | [wikivoyage](https://en.wikivoyage.org/wiki/Cozumel) |
 | Cenote Dos Ojos | Mexico | flooded cave system, fresh water | no | [wikipedia](https://en.wikipedia.org/wiki/Sistema_Dos_Ojos) |
 | 1000 Steps | Bonaire | shore diving on a protected fringing reef | yes | [wikipedia](https://en.wikipedia.org/wiki/Bonaire_National_Marine_Park) (area only) |
 | Bloody Bay Wall | Cayman Islands | sheer wall starting shallow | no | [wikipedia](https://en.wikipedia.org/wiki/Little_Cayman) |
@@ -127,7 +127,23 @@ A proposal for the owner to approve (issue #27). Nothing here is imported yet. C
 | Beqa Lagoon | Fiji | shark diving | no | [wikipedia](https://en.wikipedia.org/wiki/Beqa) |
 | SS President Coolidge | Vanuatu | very large accessible liner wreck | yes | [wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge) |
 
-42 sites in 15 regions; 21 are in the open lists.
+## Iceland
+
+Approved on 2026-12-23. The site is one of the trial set.
+
+| Site | Country | Why it is notable | In open lists | Source |
+|---|---|---|---|---|
+| Silfra | Iceland | fresh-water fissure between two continental plates, very clear water | yes | [wikipedia](https://en.wikipedia.org/wiki/Silfra) |
+
+## Malaysia
+
+Approved on 2026-12-23. The site is one of the trial set.
+
+| Site | Country | Why it is notable | In open lists | Source |
+|---|---|---|---|---|
+| Sipadan | Malaysia | reef walls with turtles, reef sharks and barracuda, limited by permit | no | [wikivoyage](https://en.wikivoyage.org/wiki/Sipadan) |
+
+42 sites in the first 15 regions, 21 of them in the open lists; Silfra and Sipadan make 44 sites in 17 regions.
 
 ## Also worth a decision
 

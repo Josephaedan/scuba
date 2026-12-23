@@ -3,10 +3,12 @@
 import type { Site } from "../config/parse";
 import { hex } from "../maths/colour";
 import { add, len, norm, sub } from "../maths/vec";
+import type { Vec3 } from "../maths/types";
 import type { Terrain } from "../terrain/mesh";
 import type { Growth } from "./place";
 import { rng } from "./rng";
-import { grows, speciesIndex, SPECIES } from "./zoo";
+import { placeWreckGrowth } from "./wreck";
+import { amount, grows, speciesIndex, SPECIES } from "./zoo";
 
 /** How many of each are wanted. */
 const WANT: [string, number][] = [
@@ -25,6 +27,8 @@ export function placeExtras(
   inst: Growth[],
   avoid: number[][],
 ): Growth[] {
+  // A wreck grows its own way.
+  if (T.field.ships.length) return placeWreckGrowth(T, site, inst, avoid);
   const R = rng("extra growth"),
     { floorHeight } = T.field,
     out: Growth[] = [];
@@ -52,12 +56,15 @@ export function placeExtras(
     const sp = speciesIndex(id),
       { data } = SPECIES[sp];
     if (!grows(site, sp)) continue;
-    const h = data.habitat;
+    const h = data.habitat,
+      many = Math.round(want * amount(site, sp));
     let n = 0;
-    for (let t = 0; t < want * 300 && n < want; t++) {
+    for (let t = 0; t < many * 300 && n < many; t++) {
       const i = Math.floor(R.next() * T.reefN) * 8,
         p = [T.V[i], T.V[i + 1], T.V[i + 2]],
-        normal = [T.V[i + 3], T.V[i + 4], T.V[i + 5]];
+        raw: Vec3 = [T.V[i + 3], T.V[i + 4], T.V[i + 5]],
+        // Where a normal's length names the material, take the length back off.
+        normal = T.field.layered ? norm(raw) : raw;
       if (
         normal[1] <= h.normalY[0] ||
         normal[1] >= h.normalY[1] ||

@@ -536,6 +536,57 @@ test("wide growth and resting animals lie on the rock as drawn", async ({
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
+test("on a wreck site the streamed seabed meets the sloping sand, without a step or a change of light", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(page, `${target.split("?")[0]}?site=usat-liberty`);
+  const join = await page.evaluate(() => {
+    const { mesh, seabed, floorHeight } = window.__terrain,
+      { V } = mesh;
+    // the block's own vertices come first: its far sheet starts at (-130, -130)
+    let sheet = 0;
+    while (Math.abs(V[sheet * 8] + 130) > 0.01 || V[sheet * 8 + 2] > -129.9)
+      sheet++;
+    const sand = (i: number) =>
+      Math.abs(Math.hypot(V[i * 8 + 3], V[i * 8 + 4], V[i * 8 + 5]) - 2) < 0.1;
+    let west = Infinity;
+    for (let i = 0; i < sheet; i++)
+      if (sand(i)) west = Math.min(west, V[i * 8]);
+    const edge: number[] = [];
+    for (let i = 0; i < sheet; i++)
+      if (sand(i) && V[i * 8] < west + 0.6) edge.push(i);
+    let step = 0,
+      light = 0,
+      compared = 0;
+    const tiles = new Map<string, number[] | null>();
+    for (const i of edge) {
+      const [x, y, z] = [V[i * 8], V[i * 8 + 1], V[i * 8 + 2]],
+        ix = Math.floor(x / 8),
+        iz = Math.floor(z / 8),
+        key = `${ix},${iz}`;
+      if (!tiles.has(key)) tiles.set(key, seabed.mesh(ix, iz, 0));
+      const t = tiles.get(key);
+      if (!t) continue;
+      // the tile's nearest point, ten numbers to each
+      const at =
+        (Math.round((x - ix * 8) * 2) + Math.round((z - iz * 8) * 2) * 17) * 10;
+      // how far that lies under the floor there, and so under the mesh's edge
+      const under = floorHeight(t[at], t[at + 2]) - t[at + 1];
+      step = Math.max(step, Math.abs(y - floorHeight(x, z) + under));
+      light += Math.abs(t[at + 9] * t[at + 8] - V[i * 8 + 7] * V[i * 8 + 6]);
+      compared++;
+    }
+    return { compared, step, light: light / compared };
+  });
+  console.log("join", JSON.stringify(join));
+  expect(join.compared).toBeGreaterThan(100);
+  expect(join.step, "highest step at the block's edge, m").toBeLessThan(0.1);
+  expect(join.light, "mean change of light across the edge").toBeLessThan(0.06);
+  await page.waitForFunction(() => window.__terrain.seabed.stats().held > 20);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
 test("the seabed and its growth are the same on two loads and after leaving and returning", async ({
   page,
 }) => {

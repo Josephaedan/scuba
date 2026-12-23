@@ -98,6 +98,15 @@ export function createDisplay(
   (ui.querySelector("#title h1") as HTMLElement).textContent = country
     ? `${site.name}, ${country}`
     : site.name;
+  if (site.disclaimer) {
+    const note = element("p", site.disclaimer);
+    note.id = "disclaimer";
+    const title = ui.querySelector("#title h1") as HTMLElement;
+    // The site's own words replace the general ones about where the reconstruction comes from.
+    (title.nextElementSibling as HTMLElement).textContent =
+      "Not for dive planning.";
+    title.after(note);
+  }
 
   const { temperature, records, season } = site.conditions ?? {};
   const most = Math.max(1, ...(records?.counts ?? []));

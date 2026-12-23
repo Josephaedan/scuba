@@ -72,8 +72,13 @@ export interface Scene {
     corals: Corals;
   };
   T: Terrain;
-  reef: Reef;
+  /** The reef mesh in chunks. None on a site with a wreck or slope, whose ground is drawn as it is. */
+  reef?: Reef;
   seabed: Seabed;
+  tv: GPUBuffer;
+  ti: GPUBuffer;
+  /** Hull coordinates, on a site with a wreck or slope. */
+  th?: GPUBuffer;
   pipes: Pipelines;
   diver: DiverRig;
   dvb: GPUBuffer;

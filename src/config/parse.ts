@@ -1,14 +1,17 @@
 // Checks a site configuration and fills in what it may leave out.
 import { z } from "zod";
 import { SiteSchema, VERSION } from "./schema";
+import { createSlope } from "../terrain/slope";
+import { ANNELLA, ANTHOGORGIA, DENDRONEPHTHYA } from "../growth/species";
+import { REEF } from "../growth/reefspecies";
 
 export type SiteConfig = z.infer<typeof SiteSchema>;
 export type SiteSpecies = NonNullable<SiteConfig["species"]>[number];
 export type Station = NonNullable<SiteSpecies["station"]>;
-export type Pinnacle = Extract<
-  SiteConfig["terrain"]["pieces"][number],
-  { type: "pinnacle" }
->;
+type Piece = SiteConfig["terrain"]["pieces"][number];
+export type Pinnacle = Extract<Piece, { type: "pinnacle" }>;
+export type Wreck = Extract<Piece, { type: "wreck" }>;
+export type SlopeConfig = Extract<Piece, { type: "slope" }>;
 
 /** A checked configuration, with the start point, macro rock and boundary always present. */
 export type Site = SiteConfig &
@@ -19,6 +22,106 @@ const REACH = 55;
 
 export const pinnacles = (site: SiteConfig): Pinnacle[] =>
   site.terrain.pieces.filter((p) => p.type === "pinnacle");
+export const wrecks = (site: SiteConfig): Wreck[] =>
+  site.terrain.pieces.filter((p) => p.type === "wreck");
+export const slopeOf = (site: SiteConfig): SlopeConfig | undefined =>
+  site.terrain.pieces.find((p) => p.type === "slope");
+
+/** Depth of the floor at (x, z), leaving out bays and sand ripples. */
+function floorAt(c: SiteConfig): (x: number, z: number) => number {
+  const piece = slopeOf(c);
+  if (!piece) return () => c.terrain.sand.depth;
+  const slope = createSlope(piece, c.terrain.sand.depth);
+  return (x, z) => -slope.height(x, z);
+}
+
+/** How far the hull reaches up and down, as it lies. */
+const hullHeight = (w: Wreck) =>
+  w.beam * Math.abs(Math.sin((w.lean * Math.PI) / 180)) +
+  w.hullDepth * Math.abs(Math.cos((w.lean * Math.PI) / 180));
+
+/** How far from the centre any part of a wreck may lie, m: the terrain block must still fit in a 3D texture. */
+const WRECK_REACH = 150;
+
+/** Parts that run from one place to another. */
+const LONG_PARTS = ["boom", "chain", "column", "girder", "ladder", "railing"];
+
+function checkWreck(
+  w: Wreck,
+  i: number,
+  c: SiteConfig,
+  bad: (path: PropertyKey[], why: string) => void,
+): void {
+  const at = ["terrain", "pieces", i];
+  const plate = w.plate ?? 1;
+  if (w.bottom - hullHeight(w) < 1)
+    bad(
+      [...at, "bottom"],
+      `the hull reaches ${hullHeight(w).toFixed(1)} m up from it, so it must be at least ${(hullHeight(w) + 1).toFixed(1)} m to stay under water`,
+    );
+  if (w.bottom > c.terrain.sand.depth + 3)
+    bad(
+      [...at, "bottom"],
+      `is buried: the sand goes no deeper than ${c.terrain.sand.depth} m`,
+    );
+  if (w.hullDepth < 2 * plate + 2)
+    bad([...at, "hullDepth"], "is too shallow for a hull with room inside");
+  const reach =
+    Math.max(Math.abs(w.position.x), Math.abs(w.position.z)) + w.length / 2;
+  if (reach > WRECK_REACH)
+    bad(
+      [...at, "position"],
+      `the ship must stay within ${WRECK_REACH} m of the centre`,
+    );
+  w.holes?.forEach((h, j) => {
+    const { aft, starboard, above } = h.at,
+      [along, across, up] = h.size;
+    if (
+      aft + along / 2 < 0 ||
+      aft - along / 2 > w.length ||
+      Math.abs(starboard) - across / 2 > w.beam / 2 ||
+      above + up / 2 < 0 ||
+      above - up / 2 > w.hullDepth + 4
+    )
+      bad([...at, "holes", j, "at"], "is off the ship, so it cuts nothing");
+  });
+  if (w.beam < 2 * plate + 3)
+    bad([...at, "beam"], "is too narrow for a hull with room inside");
+  w.breaks?.forEach((b, j) => {
+    if (b.aft < 8 || b.aft > w.length - 8)
+      bad(
+        [...at, "breaks", j, "aft"],
+        `must be at least 8 m from each end of the ${w.length} m hull`,
+      );
+    if (w.breaks!.findIndex((o) => Math.abs(o.aft - b.aft) < 4) < j)
+      bad([...at, "breaks", j, "aft"], "is too close to another break");
+  });
+  w.parts?.forEach((p, j, all) => {
+    const part = [...at, "parts", j];
+    if (p.id === "hull" || all.findIndex((o) => o.id === p.id) < j)
+      bad([...part, "id"], `"${p.id}" is listed twice`);
+    if (LONG_PARTS.includes(p.kind) && !p.to)
+      bad([...part, "to"], `a ${p.kind} needs the place where it ends`);
+    if (p.kind === "bulkhead" && !("aft" in p.at))
+      bad(
+        [...part, "at"],
+        "a bulkhead stands in the ship: give aft, starboard and above",
+      );
+    for (const [key, place] of [
+      ["at", p.at],
+      ["to", p.to],
+    ] as const)
+      if (
+        place &&
+        "aft" in place &&
+        (place.aft < -5 || place.aft > w.length + 5)
+      )
+        bad(
+          [...part, key, "aft"],
+          `is off the ship, which is ${w.length} m long`,
+        );
+  });
+}
 
 /** "terrain.pieces[0].crest.depth" */
 const field = (path: PropertyKey[]): string =>
@@ -50,6 +153,20 @@ function crossCheck(c: SiteConfig): string[] {
   const bad = (path: PropertyKey[], why: string) =>
     problems.push(`${field(path)}: ${why}`);
   c.terrain.pieces.forEach((p, i) => {
+    if (p.type === "wreck") checkWreck(p, i, c, bad);
+    if (p.type === "slope" && p.shore !== undefined) {
+      const knee = p.steepenAt ?? 6;
+      if (p.shore <= knee)
+        bad(
+          ["terrain", "pieces", i, "shore"],
+          `must be more than steepenAt (${knee} m)`,
+        );
+      if (p.depth <= knee * Math.tan((p.angle * Math.PI) / 180))
+        bad(
+          ["terrain", "pieces", i, "depth"],
+          "is too shallow: the slope would leave the water before steepenAt",
+        );
+    }
     if (p.type !== "pinnacle") return;
     const at = ["terrain", "pieces", i];
     if (p.crest.depth >= c.terrain.sand.depth)
@@ -66,12 +183,19 @@ function crossCheck(c: SiteConfig): string[] {
         `the rock must stay within ${REACH} m of the centre`,
       );
   });
-  if (!pinnacles(c).length)
-    bad(["terrain", "pieces"], "needs at least one pinnacle");
+  if (!pinnacles(c).length && !wrecks(c).length)
+    bad(["terrain", "pieces"], "needs at least one pinnacle or wreck");
+  if (c.terrain.pieces.filter((p) => p.type === "slope").length > 1)
+    bad(["terrain", "pieces"], "only one slope can be drawn");
   if (c.terrain.pieces.filter((p) => p.type === "bay").length > 1)
     bad(["terrain", "pieces"], "only one bay can be drawn");
   const shallowest = Math.min(...pinnacles(c).map((p) => p.crest.depth));
-  if (!problems.length && floorDepth(c) < shallowest + HEADROOM)
+  if (
+    !problems.length &&
+    !slopeOf(c) &&
+    pinnacles(c).length &&
+    floorDepth(c) < shallowest + HEADROOM
+  )
     bad(
       ["terrain"],
       `the floor must stay ${HEADROOM} m below the shallowest crest (${shallowest} m), including the rise of the bay`,
@@ -81,6 +205,18 @@ function crossCheck(c: SiteConfig): string[] {
       if (all.findIndex((e) => e.id === entry.id) < i)
         bad([list, i, "id"], `"${entry.id}" is listed twice`);
     });
+  c.corals?.forEach(({ id, morphs }, i) => {
+    const forms = [DENDRONEPHTHYA, ANNELLA, ANTHOGORGIA, ...REEF].find(
+      (d) => d.id === id,
+    )?.morphs;
+    morphs?.forEach((m, j) => {
+      if (forms && m >= forms.length)
+        bad(
+          ["corals", i, "morphs", j],
+          `there is no colour form ${m}: "${id}" has ${forms.length}, counted from 0`,
+        );
+    });
+  });
   return problems;
 }
 
@@ -89,8 +225,25 @@ function crossCheck(c: SiteConfig): string[] {
  * rock, facing north. It uses no random numbers, so it is the same on every visit.
  */
 function defaultStart(c: SiteConfig): NonNullable<SiteConfig["start"]> {
-  const all = pinnacles(c),
-    main = all.reduce((a, b) => (b.crest.depth < a.crest.depth ? b : a)),
+  const all = pinnacles(c);
+  // Beside a wreck, off the side its deck faces, looking at it.
+  if (!all.length) {
+    const w = wrecks(c)[0],
+      side = w.lean < 0 ? -90 : 90,
+      to = ((w.heading + side) * Math.PI) / 180,
+      out = w.beam + 10,
+      x = w.position.x + out * Math.sin(to),
+      z = w.position.z - out * Math.cos(to);
+    return {
+      x,
+      z,
+      depth: Math.min(w.bottom / 2, floorAt(c)(x, z) - 2),
+      yaw: ((((w.heading - side + 540) % 360) - 180) * Math.PI) / 180,
+      pitch: 0,
+      guess: true,
+    };
+  }
+  const main = all.reduce((a, b) => (b.crest.depth < a.crest.depth ? b : a)),
     south = Math.max(...all.map((p) => p.position.z + p.radius.base));
   return {
     x: main.position.x,
@@ -111,7 +264,8 @@ const reach = (a: Axis): [number, number] =>
 
 /** Stations must stay in the water: below the surface, above the sand and inside the boundary. */
 function checkStations(c: SiteConfig, boundary: number): string[] {
-  const problems: string[] = [];
+  const problems: string[] = [],
+    floor = floorAt(c);
   c.species?.forEach(({ station }, i) => {
     const { school, loop } = station ?? {};
     const places: [string, Axis, Axis, Axis][] = [];
@@ -133,7 +287,11 @@ function checkStations(c: SiteConfig, boundary: number): string[] {
     for (const [kind, x, depth, z] of places) {
       const at = field(["species", i, "station", kind]);
       const [top, bottom] = reach(depth);
-      if (top < 1 || bottom >= c.terrain.sand.depth)
+      // On a slope the floor differs from place to place: try the corners of the ground it covers.
+      const sunk = reach(x).some((px) =>
+        reach(z).some((pz) => bottom >= floor(px, pz)),
+      );
+      if (top < 1 || sunk)
         problems.push(
           `${at}: must stay at least 1 m below the surface and above the sand`,
         );
@@ -172,13 +330,16 @@ export function parseSite(raw: unknown): Site {
           ...pinnacles(c).map(
             (p) => Math.hypot(p.position.x, p.position.z) + p.radius.base,
           ),
+          ...wrecks(c).map(
+            (w) => Math.hypot(w.position.x, w.position.z) + w.length / 2,
+          ),
         ),
     ),
     guess: true,
   };
   if (Math.hypot(start.x, start.z) > boundary.radius)
     reject(["start: is outside the boundary"]);
-  if (start.depth >= c.terrain.sand.depth)
+  if (start.depth >= floorAt(c)(start.x, start.z))
     reject(["start.depth: must be above the sand"]);
   // The macro rock is a few metres ahead of the start.
   const macroRock = c.macroRock ?? {
