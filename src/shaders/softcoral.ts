@@ -1,5 +1,6 @@
 // Render shader for soft corals and sea fans.
 import { COMMON } from "./common";
+import { FLESH } from "./flesh";
 
 export const SOFTCORAL =
   COMMON +
@@ -24,19 +25,9 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
  // near enough to see them, fading out before they stop
  var caus=1.;let far=distance(ps.xyz,g.cam.xyz);if(far<9.){caus=mix(sunCaus(w),1.,smoothstep(6.5,9.,far));}
  return O(g.vp*vec4f(w,1.),w,N,vec4f(uv,ps_),cs.rgb,unpack(l.w),vec3f(l.xyz),p*ps.w,caus);}
-// Light on thin, watery tissue: it wraps round, and it glows when lit from behind.
-// The torch is by the eye, so what the eye sees the torch sees: no torch shadow is marched, which would cost
-// far more than everything else here.
-fn flesh(alb:vec3f,p:vec3f,n:vec3f,V:vec3f,ao:f32,sh:f32,caus:f32,glow:f32,wet:f32)->vec3f{
- let L=down(p.y);let nl=max((dot(n,g.sun.xyz)+.55)/1.55,0.);
- var c=alb*L*(((.3+.2*n.y)*ao*ao+.07)*.66+1.75*nl*sh*caus*(.35+.65*ao));
- c+=alb*L*glow*ao*(.55*pow(max(dot(-V,g.sun.xyz),0.),3.)+.18*max(dot(-n,g.sun.xyz),0.)+.12);
- c+=L*wet*pow(max(dot(n,normalize(V+g.sun.xyz)),0.),24.)*sh;
- let lv=g.lamp.xyz-p;let ld=length(lv);let l=lv/max(ld,.001);let k=cone(-l)*g.misc.x;
- if(k>.001){let fall=2.3/(1.+.05*ld*ld)*smoothstep(-.3,1.8,ld)*exp(-beam()*ld*.5);
-  c+=alb*vec3f(1.,.97,.90)*k*(.2+.8*max((dot(n,l)+.35)/1.35,0.))*(.4+.6*ao)*fall;
-  c+=alb*glow*k*.22*fall+vec3f(wet*k*pow(max(dot(n,normalize(l+V)),0.),32.)*.35/(1.+.08*ld*ld));}
- return c;}
+` +
+  FLESH +
+  /*wgsl*/ `
 @fragment fn fs(i:O,@builtin(front_facing)front:bool)->@location(0)vec4f{
  let part=i32(i.u.z+.5);let shade=i.u.w;
  // detail levels cross over by a screen-space dither

@@ -2013,6 +2013,125 @@
       "scientificName": "Tubastraea micranthus",
       "records": 4,
       "source": "iNaturalist records within 3 km"
+    },
+    {
+      "id": "heteractis-aurora",
+      "kind": "anemone",
+      "name": "Beaded Sea Anemone",
+      "scientificName": "Heteractis aurora",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22, via catalogue/richelieu-rock (CC BY-NC 4.0)"
+    },
+    {
+      "id": "tubastraea-coccinea",
+      "kind": "sun-coral",
+      "name": "Orange Cup Coral",
+      "scientificName": "Tubastraea coccinea",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22, via catalogue/richelieu-rock (CC BY-NC 4.0)"
+    },
+    {
+      "id": "tubastraea-violacea",
+      "kind": "sun-coral",
+      "name": "Violet Cup Coral",
+      "scientificName": "Tubastraea violacea",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22, via catalogue/richelieu-rock (CC BY-NC 4.0)"
+    },
+    {
+      "id": "anthogorgia-caerulea",
+      "kind": "sea-fan",
+      "name": "Blue Sea Fan",
+      "scientificName": "Anthogorgia caerulea",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22, via catalogue/richelieu-rock (CC BY-NC 4.0)"
+    },
+    {
+      "id": "xestospongia-testudinaria",
+      "kind": "sponge",
+      "name": "Giant Barrel Sponge",
+      "scientificName": "Xestospongia testudinaria",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22, via catalogue/richelieu-rock (CC BY-NC 4.0)"
+    },
+    {
+      "id": "monanchora-clathrata",
+      "kind": "sponge",
+      "name": "Red Encrusting Sponge",
+      "scientificName": "Monanchora clathrata",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22, via catalogue/richelieu-rock (CC BY-NC 4.0)"
+    },
+    {
+      "id": "acanthella-cavernosa",
+      "kind": "sponge",
+      "name": "Cavernous Sponge",
+      "scientificName": "Acanthella cavernosa",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22, via catalogue/richelieu-rock (CC BY-NC 4.0)"
+    },
+    {
+      "id": "porites",
+      "kind": "hard-coral",
+      "name": "Massive Coral",
+      "scientificName": "Porites sp.",
+      "guess": true
+    },
+    {
+      "id": "dipsastraea",
+      "kind": "hard-coral",
+      "name": "Honeycomb Coral",
+      "scientificName": "Dipsastraea sp.",
+      "guess": true
+    },
+    {
+      "id": "acropora-table",
+      "kind": "hard-coral",
+      "name": "Table Coral",
+      "scientificName": "Acropora sp.",
+      "guess": true
+    },
+    {
+      "id": "pocillopora",
+      "kind": "hard-coral",
+      "name": "Cauliflower Coral",
+      "scientificName": "Pocillopora sp.",
+      "guess": true
+    },
+    {
+      "id": "encrusting-coral",
+      "kind": "hard-coral",
+      "name": "Encrusting Coral",
+      "scientificName": "Montipora sp.",
+      "guess": true
+    },
+    {
+      "id": "tube-sponge",
+      "kind": "sponge",
+      "name": "Tube Sponge",
+      "scientificName": "Haliclona sp.",
+      "guess": true
+    },
+    {
+      "id": "antipathes",
+      "kind": "black-coral",
+      "name": "Black Coral",
+      "scientificName": "Antipathes sp.",
+      "guess": true
+    },
+    {
+      "id": "junceella",
+      "kind": "whip-coral",
+      "name": "Whip Coral",
+      "scientificName": "Junceella sp.",
+      "guess": true
+    },
+    {
+      "id": "hydroid",
+      "kind": "hydroid",
+      "name": "Stinging Hydroid",
+      "scientificName": "Aglaophenia sp.",
+      "guess": true
     }
   ],
   "start": {
