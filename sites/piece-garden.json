@@ -1,0 +1,192 @@
+{
+  "$schema": "../schema/site.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "piece-garden",
+  "name": "Piece Garden",
+  "disclaimer": "Made-up test site using every terrain piece. Not a real dive site.",
+  "waterColour": "blue",
+  "location": {
+    "country": "Fictional",
+    "region": "Test Site",
+    "guess": true
+  },
+  "terrain": {
+    "source": "made-up test layout combining every terrain piece",
+    "guess": true,
+    "sand": {
+      "depth": 26,
+      "guess": true
+    },
+    "pieces": [
+      {
+        "type": "slope",
+        "name": "South sand slope",
+        "x": 0,
+        "z": 36,
+        "depth": 25.2,
+        "angle": 4,
+        "bearing": 0,
+        "guess": true
+      },
+      {
+        "type": "bay",
+        "name": "Central sandy bay",
+        "x": 0,
+        "z": 6,
+        "radius": 18,
+        "rise": 1.2,
+        "guess": true
+      },
+      {
+        "type": "sand",
+        "name": "Foreground sand apron",
+        "position": { "x": 0, "z": 18 },
+        "width": 16,
+        "length": 12,
+        "depth": 24,
+        "bearing": 0,
+        "blend": 4,
+        "guess": true
+      },
+      {
+        "type": "pinnacle",
+        "name": "West pinnacle",
+        "position": { "x": -26, "z": -6 },
+        "crest": { "depth": 6.5, "guess": true },
+        "radius": { "top": 4, "base": 10, "guess": true },
+        "guess": true
+      },
+      {
+        "type": "pinnacle",
+        "name": "East satellite pinnacle",
+        "position": { "x": 28, "z": -16 },
+        "crest": { "depth": 11, "guess": true },
+        "radius": { "top": 3, "base": 7, "guess": true },
+        "guess": true
+      },
+      {
+        "type": "wall",
+        "name": "North drop-off wall",
+        "position": { "x": 0, "z": -22 },
+        "length": 48,
+        "thickness": 10,
+        "crest": { "depth": 6.5 },
+        "bottom": { "depth": 26 },
+        "bearing": 180,
+        "batter": 8,
+        "guess": true
+      },
+      {
+        "type": "flat",
+        "name": "West reef flat",
+        "position": { "x": -22, "z": -27 },
+        "width": 20,
+        "length": 14,
+        "depth": 7.5,
+        "bearing": 0,
+        "edgeSlope": 2.2,
+        "guess": true
+      },
+      {
+        "type": "channel",
+        "name": "West spur-and-groove channel",
+        "position": { "x": -12, "z": 12 },
+        "length": 24,
+        "width": 8,
+        "floorDepth": 23.5,
+        "wallHeight": 8,
+        "spurWidth": 4.5,
+        "bearing": 0,
+        "guess": true
+      },
+      {
+        "type": "cave",
+        "name": "East swim-through cave",
+        "position": { "x": 14, "z": 10 },
+        "length": 16,
+        "width": 9.5,
+        "height": 7.5,
+        "floorDepth": 22.5,
+        "shellThickness": 5,
+        "bearing": 0,
+        "guess": true
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "north-wall",
+      "name": "North Wall (made up)",
+      "x": 0,
+      "z": -22,
+      "depth": 12,
+      "guess": true
+    },
+    {
+      "id": "west-flat",
+      "name": "West Reef Flat (made up)",
+      "x": -22,
+      "z": -27,
+      "depth": 7.5,
+      "guess": true
+    },
+    {
+      "id": "west-channel",
+      "name": "Spur-and-Groove Channel (made up)",
+      "x": -12,
+      "z": 12,
+      "depth": 19.5,
+      "guess": true
+    },
+    {
+      "id": "east-cave",
+      "name": "Swim-through Cave (made up)",
+      "x": 14,
+      "z": 10,
+      "depth": 18.5,
+      "guess": true
+    }
+  ],
+  "growth": {
+    "soft-coral": 0.9,
+    "sea-fan": 1.2,
+    "anemone": 0.8,
+    "hard-coral": 1.1,
+    "sun-coral": 1.5,
+    "turf": 0.7
+  },
+  "corals": [
+    {
+      "id": "dendronephthya",
+      "kind": "soft-coral",
+      "name": "Soft tree coral",
+      "scientificName": "Dendronephthya",
+      "guess": true
+    },
+    {
+      "id": "annella",
+      "kind": "sea-fan",
+      "name": "Giant sea fan",
+      "scientificName": "Annella",
+      "guess": true
+    }
+  ],
+  "species": [
+    { "id": "moorish-idol", "abundance": 1, "guess": true },
+    { "id": "bigeye-trevally", "abundance": 0.8, "guess": true },
+    { "id": "emperor-angelfish", "abundance": 1, "guess": true },
+    { "id": "bluering-angelfish", "abundance": 1, "guess": true }
+  ],
+  "start": {
+    "x": 0,
+    "z": 16,
+    "depth": 16,
+    "yaw": 0,
+    "pitch": 0.05,
+    "guess": true
+  },
+  "boundary": {
+    "radius": 75,
+    "guess": true
+  }
+}

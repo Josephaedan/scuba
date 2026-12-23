@@ -2,6 +2,11 @@
 import { z } from "zod";
 import { SiteSchema, VERSION } from "./schema";
 import { createSlope } from "../terrain/slope";
+import {
+  compilePieces,
+  isRegisteredSolidPiece,
+  validateRegisteredPiece,
+} from "../terrain/pieces";
 import { ANNELLA, ANTHOGORGIA, DENDRONEPHTHYA } from "../growth/species";
 import { REEF } from "../growth/reefspecies";
 
@@ -167,6 +172,8 @@ function crossCheck(c: SiteConfig): string[] {
           "is too shallow: the slope would leave the water before steepenAt",
         );
     }
+    for (const msg of validateRegisteredPiece(p, c.terrain.sand.depth))
+      bad(["terrain", "pieces", i], msg);
     if (p.type !== "pinnacle") return;
     const at = ["terrain", "pieces", i];
     if (p.crest.depth >= c.terrain.sand.depth)
@@ -183,8 +190,17 @@ function crossCheck(c: SiteConfig): string[] {
         `the rock must stay within ${REACH} m of the centre`,
       );
   });
-  if (!pinnacles(c).length && !wrecks(c).length)
-    bad(["terrain", "pieces"], "needs at least one pinnacle or wreck");
+  const hasSolid =
+    pinnacles(c).length > 0 ||
+    wrecks(c).length > 0 ||
+    c.terrain.pieces.some((p) =>
+      isRegisteredSolidPiece(p, c.terrain.sand.depth),
+    );
+  if (!hasSolid)
+    bad(
+      ["terrain", "pieces"],
+      "needs at least one pinnacle, wreck, or solid piece",
+    );
   if (c.terrain.pieces.filter((p) => p.type === "slope").length > 1)
     bad(["terrain", "pieces"], "only one slope can be drawn");
   if (c.terrain.pieces.filter((p) => p.type === "bay").length > 1)
@@ -228,8 +244,23 @@ function defaultStart(c: SiteConfig): NonNullable<SiteConfig["start"]> {
   const all = pinnacles(c);
   // Beside a wreck, off the side its deck faces, looking at it.
   if (!all.length) {
-    const w = wrecks(c)[0],
-      side = w.lean < 0 ? -90 : 90,
+    const w = wrecks(c)[0];
+    if (!w) {
+      const solid = compilePieces(c.terrain.pieces, c.terrain.sand.depth).find(
+        (p) => p.solid,
+      )!;
+      const cx = (solid.bounds.lo[0] + solid.bounds.hi[0]) / 2;
+      const cz = solid.bounds.hi[2] + 8;
+      return {
+        x: cx,
+        z: cz,
+        depth: Math.min(12, floorAt(c)(cx, cz) - 2),
+        yaw: 0,
+        pitch: 0,
+        guess: true,
+      };
+    }
+    const side = w.lean < 0 ? -90 : 90,
       to = ((w.heading + side) * Math.PI) / 180,
       out = w.beam + 10,
       x = w.position.x + out * Math.sin(to),
@@ -322,6 +353,7 @@ export function parseSite(raw: unknown): Site {
 
   const start = c.start ?? defaultStart(c);
   // Far enough out to hold the start point and every rock, with some open water beyond.
+  const registered = compilePieces(c.terrain.pieces, c.terrain.sand.depth);
   const boundary = c.boundary ?? {
     radius: Math.ceil(
       12 +
@@ -332,6 +364,12 @@ export function parseSite(raw: unknown): Site {
           ),
           ...wrecks(c).map(
             (w) => Math.hypot(w.position.x, w.position.z) + w.length / 2,
+          ),
+          ...registered.map((p) =>
+            Math.max(
+              Math.hypot(p.bounds.lo[0], p.bounds.lo[2]),
+              Math.hypot(p.bounds.hi[0], p.bounds.hi[2]),
+            ),
           ),
         ),
     ),

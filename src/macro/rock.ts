@@ -529,12 +529,12 @@ function placeRockGrowth(
           ["tube-sponge", 4, [0.04, 0.09]],
         ]
       : [
-          ["turf", 72, [0.03, 0.1]],
-          ["encrusting-coral", 28, [0.04, 0.11]],
-          ["monanchora-clathrata", 20, [0.03, 0.1]],
-          ["hydroid", 22, [0.04, 0.11]],
-          ["acanthella-cavernosa", 10, [0.03, 0.09]],
-          ["tube-sponge", 3, [0.04, 0.09]],
+          ["turf", 230, [0.03, 0.08]],
+          ["encrusting-coral", 34, [0.05, 0.13]],
+          ["monanchora-clathrata", 30, [0.05, 0.13]],
+          ["hydroid", 46, [0.03, 0.08]],
+          ["acanthella-cavernosa", 22, [0.03, 0.08]],
+          ["tube-sponge", 6, [0.04, 0.08]],
         ];
 
   const isClear = (p: Vec3, r: number, sheet: boolean) =>
@@ -640,5 +640,8 @@ export function buildMacroRock(
  */
 export const MACRO_ROCK_VS = /*wgsl*/ `
 @vertex fn vsMacroRock(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f)->O{
- return O(g.vp*vec4f(p,1.),p,n,l,vec4f(p,-1.));}
+ // the baked shade holds for the afternoon sun it was baked for, as on the reef
+ let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
+ let sh=select(mix(sunShadow(p+n*.35,g.sun.xyz),l.y,baseW),l.y,baseW>.999);
+ return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),vec4f(p,-1.));}
 `;

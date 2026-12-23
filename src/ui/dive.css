@@ -138,6 +138,36 @@ input:focus-visible {
   margin: 6px 0 0;
   min-height: 34px;
 }
+#slots {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  align-items: center;
+  margin-top: 10px;
+}
+#slots .seg {
+  display: flex;
+  gap: 3px;
+}
+#slots button {
+  flex: 1;
+  font: inherit;
+  font-size: 12px;
+  color: #cfe5e4;
+  background: #12495a;
+  border: 0;
+  border-radius: 5px;
+  padding: 4px 5px;
+  cursor: pointer;
+}
+#slots button[aria-pressed="true"] {
+  background: #f2b441;
+  color: #06222c;
+  font-weight: 600;
+}
+#slots button:hover:not([aria-pressed="true"]) {
+  background: #1a5d72;
+}
 #sw {
   display: grid;
   grid-template-columns: auto 1fr;

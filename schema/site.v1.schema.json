@@ -251,14 +251,17 @@
                     "minLength": 1
                   },
                   "x": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Centre of the bay floor, m east of the site centre."
                   },
                   "z": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Centre of the bay floor, m south of the site centre."
                   },
                   "radius": {
                     "type": "number",
-                    "exclusiveMinimum": 0
+                    "exclusiveMinimum": 0,
+                    "description": "Radius of the raised bay floor, m."
                   },
                   "rise": {
                     "type": "number",
@@ -1053,24 +1056,95 @@
                 "properties": {
                   "type": {
                     "type": "string",
-                    "enum": ["wall", "flat", "channel", "cave", "sand"]
+                    "const": "wall"
                   },
                   "name": {
                     "type": "string",
                     "minLength": 1
                   },
-                  "x": {
-                    "type": "number"
+                  "position": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "z": {
+                        "type": "number"
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": ["x", "z"],
+                    "additionalProperties": false,
+                    "description": "Middle of the wall face at its base."
                   },
-                  "z": {
-                    "type": "number"
-                  },
-                  "depth": {
+                  "length": {
                     "type": "number",
-                    "minimum": 0
+                    "exclusiveMinimum": 0,
+                    "description": "Length along the wall ridge, m."
                   },
-                  "notes": {
-                    "type": "string"
+                  "thickness": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "How far the rock mass extends back behind the face, m."
+                  },
+                  "crest": {
+                    "type": "object",
+                    "properties": {
+                      "depth": {
+                        "type": "number",
+                        "minimum": 2,
+                        "description": "Depth of the top edge of the wall, m."
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": ["depth"],
+                    "additionalProperties": false
+                  },
+                  "bottom": {
+                    "type": "object",
+                    "properties": {
+                      "depth": {
+                        "type": "number",
+                        "minimum": 2,
+                        "description": "Depth where the wall meets the floor, m. Defaults to the sand depth."
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": ["depth"],
+                    "additionalProperties": false
+                  },
+                  "bearing": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 360,
+                    "description": "Compass direction the wall face looks out into open water, degrees."
+                  },
+                  "batter": {
+                    "description": "Degrees the face leans back from vertical. Default 8.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 45
                   },
                   "source": {
                     "type": "string",
@@ -1081,7 +1155,325 @@
                     "const": true
                   }
                 },
-                "required": ["type"],
+                "required": [
+                  "type",
+                  "position",
+                  "length",
+                  "thickness",
+                  "crest",
+                  "bearing"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "flat"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "position": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "z": {
+                        "type": "number"
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": ["x", "z"],
+                    "additionalProperties": false,
+                    "description": "Centre of the reef flat."
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Extent across the flat, m."
+                  },
+                  "length": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Extent along the bearing axis of the flat, m."
+                  },
+                  "depth": {
+                    "type": "number",
+                    "minimum": 2,
+                    "description": "Depth of the top surface, m."
+                  },
+                  "bearing": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 360,
+                    "description": "Compass direction, degrees. 0 is north, 90 is east."
+                  },
+                  "edgeSlope": {
+                    "description": "Horizontal metres over which the rim rounds down. Default 2.",
+                    "type": "number",
+                    "minimum": 0.2,
+                    "maximum": 10
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "guess": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": ["type", "position", "width", "length", "depth"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "channel"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "position": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "z": {
+                        "type": "number"
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": ["x", "z"],
+                    "additionalProperties": false,
+                    "description": "Centre of the channel floor."
+                  },
+                  "length": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Length of the channel, m."
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Clear open width between the flanking walls, m."
+                  },
+                  "floorDepth": {
+                    "type": "number",
+                    "minimum": 2,
+                    "description": "Depth of the channel floor, m."
+                  },
+                  "wallHeight": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Height of the flanking rock spurs above the channel floor, m."
+                  },
+                  "spurWidth": {
+                    "description": "Width of each flanking rock spur, m. Default 4.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "bearing": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 360,
+                    "description": "Compass direction the channel runs along, degrees."
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "guess": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "position",
+                  "length",
+                  "width",
+                  "floorDepth",
+                  "wallHeight",
+                  "bearing"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "cave"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "position": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "z": {
+                        "type": "number"
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": ["x", "z"],
+                    "additionalProperties": false,
+                    "description": "Centre of the cave tunnel."
+                  },
+                  "length": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Tunnel length from entrance to exit, m."
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Clear horizontal tunnel width, m."
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Clear vertical height from tunnel floor to ceiling, m."
+                  },
+                  "floorDepth": {
+                    "type": "number",
+                    "minimum": 2,
+                    "description": "Depth of the tunnel floor, m."
+                  },
+                  "shellThickness": {
+                    "description": "Thickness of solid rock around the tunnel, m. Default 4.5.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "bearing": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 360,
+                    "description": "Compass direction the tunnel runs along, degrees."
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "guess": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "position",
+                  "length",
+                  "width",
+                  "height",
+                  "floorDepth",
+                  "bearing"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "sand"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "position": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "z": {
+                        "type": "number"
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": ["x", "z"],
+                    "additionalProperties": false,
+                    "description": "Centre of the sandy patch."
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Extent across the patch, m."
+                  },
+                  "length": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Extent along the bearing axis of the patch, m."
+                  },
+                  "depth": {
+                    "type": "number",
+                    "minimum": 2,
+                    "description": "Floor depth at the centre, m."
+                  },
+                  "bearing": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 360,
+                    "description": "Compass direction, degrees. 0 is north, 90 is east."
+                  },
+                  "blend": {
+                    "description": "Metres over which the patch blends into the floor. Default 4.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "guess": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": ["type", "position", "width", "length", "depth"],
                 "additionalProperties": false
               }
             ]
@@ -1287,6 +1679,10 @@
               "type": "number",
               "exclusiveMinimum": 0
             },
+            "visibilityFactor": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
             "sunStrength": {
               "type": "number",
               "minimum": 0
@@ -1312,6 +1708,10 @@
               "type": "number",
               "exclusiveMinimum": 0
             },
+            "visibilityFactor": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
             "sunStrength": {
               "type": "number",
               "minimum": 0
@@ -1334,6 +1734,10 @@
           "type": "object",
           "properties": {
             "visibilityM": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "visibilityFactor": {
               "type": "number",
               "exclusiveMinimum": 0
             },

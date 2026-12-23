@@ -3,7 +3,12 @@ import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
-import { SUN } from "../terrain/field";
+import {
+  blendLighting,
+  SLOT_FADE_S,
+  slotLighting,
+  type LightingState,
+} from "../lighting/slots";
 import { REACH } from "../shaders/detail";
 import { DIVER, MACRO_DIVER } from "../macro/place";
 import { wrap } from "../swim/swim";
@@ -51,6 +56,12 @@ export function createFrame(sc: Scene): (now: number) => void {
   const targets = sc.targets;
   let labT = 0,
     outside = false;
+  // Smooth lighting blend when switching time slot mid-dive.
+  let shownSlot = settings.timeSlot;
+  let lightFrom: LightingState = slotLighting(sc.site, shownSlot);
+  let lightTo: LightingState = lightFrom;
+  let lightNow: LightingState = lightFrom;
+  let lightFade = 1;
 
   function frame(now: number): void {
     const raw = Math.max(0, now - clk.last), // the first frame can be stamped before the build finished
@@ -176,6 +187,16 @@ export function createFrame(sc: Scene): (now: number) => void {
       A = f / (n - f),
       C = (n * f) / (n - f),
       d = (v: number[]) => -dot(v, e);
+    if (settings.timeSlot !== shownSlot) {
+      shownSlot = settings.timeSlot;
+      lightFrom = lightNow;
+      lightTo = slotLighting(sc.site, shownSlot);
+      lightFade = 0;
+    }
+    if (lightFade < 1) {
+      lightFade = Math.min(1, lightFade + dt / SLOT_FADE_S);
+      lightNow = blendLighting(lightFrom, lightTo, lightFade);
+    } else lightNow = lightTo;
     gd.set([
       Rt[0] * X,
       U[0] * Y,
@@ -209,7 +230,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       1.62 * Math.exp(-cam.p[1] * 0.021),
       W,
       H,
-      ...SUN,
+      ...lightNow.sunDir,
       1,
       ...lp,
       settings.third ? 1 : 0.3,
@@ -219,6 +240,14 @@ export function createFrame(sc: Scene): (now: number) => void {
       0,
       ...view.bv,
       0,
+      ...lightNow.sunCol,
+      lightNow.shafts,
+      ...lightNow.ambCol,
+      lightNow.caustics,
+      ...lightNow.watCol,
+      lightNow.sky,
+      ...lightNow.rayCol,
+      lightNow.torchPower,
     ]);
     dev.queue.writeBuffer(gu, 0, gd);
     seabed.update(e, settings.visR);
@@ -226,7 +255,10 @@ export function createFrame(sc: Scene): (now: number) => void {
 
     // no further than there is ground for it to stand on
     const far = Math.min(settings.visR * 1.25 + 2, REACH - 2);
-    corals.begin(settings.timeSlot);
+    corals.begin(settings.timeSlot, lightNow.sunDir, {
+      immediate: clk.fr === 1,
+      dt,
+    });
     // The reef's growth, then that of the seabed tiles held now.
     for (const o of concat(pieces, seabed.growth())) {
       const q = sub(o.p, e),

@@ -19,7 +19,7 @@ const element = document.getElementById("dive") as HTMLElement;
 
 /** The URL options, as dive options. */
 function options(): DiveOptions {
-  const month = +(q.get("month") || 2);
+  const month = +(q.get("month") || 0);
   const cam = (q.get("cam") || "").split(",").map(Number);
   return {
     display: q.get("hud") === "0" ? "hidden" : "shown",
@@ -27,9 +27,10 @@ function options(): DiveOptions {
       q.get("slot") === "night" || q.get("slot") === "earlyMorning"
         ? (q.get("slot") as "night" | "earlyMorning")
         : "afternoon",
-    month: Number.isInteger(month) && month >= 1 && month <= 12 ? month : 2,
+    month:
+      Number.isInteger(month) && month >= 1 && month <= 12 ? month : undefined,
     view: q.get("view") === "first" ? "first" : "third",
-    visibility: +(q.get("vis") || 22),
+    visibility: q.has("vis") ? +(q.get("vis") || 22) : undefined,
     torch: q.get("torch") !== "0",
     camera:
       cam.length > 4

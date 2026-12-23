@@ -112,6 +112,7 @@ function thin(schools: SchoolEntry[], problems: string[]): void {
 /** A station for a species the site gives none: around the outside of the rock, the same on every visit. */
 function anyStation(i: number, site: Site) {
   const rock = Math.max(
+      12,
       ...pinnacles(site).map(
         ({ position: p, radius }) => Math.hypot(p.x, p.z) + radius.base,
       ),

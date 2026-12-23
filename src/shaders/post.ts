@@ -14,16 +14,16 @@ struct O{@builtin(position)c:vec4f,@location(0)q:vec2f};
  // each keeps its own. The steps end at the surface, so that no edge shows where one more of them falls under it.
  var s=0.;let j=(f32((u32(px.x&1)*2u+u32(px.y&1)*3u)&3u)+.5)*.25;
  let st=min(far,select(far,max(-.2-g.cam.y,0.)/d.y,d.y>0.))/14.;
- for(var k=0;k<14;k++){let t=(f32(k)+j)*st;let p=g.cam.xyz+d*t;if(p.y>-.2){break;}let q=p.xz-g.sun.xz/g.sun.y*p.y;
+ for(var k=0;k<14;k++){let t=(f32(k)+j)*st;let p=g.cam.xyz+d*t;if(p.y>-.2){break;}let q=p.xz-g.sun.xz/max(g.sun.y,.12)*p.y;
   let m=vn(vec3f(q*.42,g.cam.w*.16))*vn(vec3f(q*1.05+5.,g.cam.w*.24));s+=smoothstep(.27,.55,m)*exp(-t*2.2/g.fwd.w)*exp(p.y*.045)*st;}
  let half=.5-vec2f(px&vec2i(1));let level=step(fwidth(far),far*.08+.3);
  s+=dpdxFine(s)*half.x*level;s+=dpdyFine(s)*half.y*level;
- c+=vec3f(.16,.50,.44)*exp(g.cam.y*.02)*s*.060*(.5+1.3*pow(max(dot(d,g.sun.xyz),0.),2.));
+ c+=vec3f(.16,.50,.44)*g.rayCol.rgb*g.sunCol.w*exp(g.cam.y*.02)*s*.060*(.5+1.3*pow(max(dot(d,g.sun.xyz),0.),2.));
  // torch beam: equiangular samples around the lamp, shadowed by the reef
  if(g.misc.x>0.){let o=g.cam.xyz-g.lamp.xyz;let tc=-dot(o,d);let D=max(length(o+d*tc),.02);let a0=atan(-tc/D);let a1=atan((min(lin*rl,40.)-tc)/D);var b=0.;let jb=hash(vec3f(i.c.xy*1.37,fract(g.cam.w*3.1)*117.));
   for(var k=0;k<30;k++){let t=tc+D*tan(mix(a0,a1,(f32(k)+jb)/30.));let p=g.cam.xyz+d*t;let v=p-g.lamp.xyz;let q=length(v);let cn=cone(v/max(q,.001));
    if(cn>.002&&q<26.){b+=cn*lampShadow(p,5,.6)*pow(q,1.05)*exp(-q*(.05+1.5/g.fwd.w))*(.65+.7*vn(p*1.3+vec3f(0.,-g.cam.w*.12,g.cam.w*.1)))*exp(-t*1.4/g.fwd.w);}}
-  c+=vec3f(.62,.90,.95)*b*(a1-a0)/(30.*D)*.020*g.lamp.w;}
+  c+=vec3f(.62,.90,.95)*b*(a1-a0)/(30.*D)*.020*g.lamp.w*mix(1.,1.85,clamp((g.rayCol.w-1.)/3.,0.,1.));}
  if(g.misc.x>0.&&g.lamp.w>.9){let o=g.lamp.xyz-g.cam.xyz;let tc=dot(o,d);if(tc>0.&&tc<lin*rl+.12){let D2=dot(o,o)-tc*tc;c+=vec3f(.9,1.,.92)*.0035/(D2+.0035)*pow(max(dot(-d,g.ldir.xyz),0.),1.5);}}
  let m=g.ldir.w;
  c*=g.misc.y*(1.-.20*dot(i.q,i.q));c=max(mix(vec3f(dot(c,vec3f(.25,.60,.15))),c,.86),vec3f(0.));c=mix(c,c*smoothstep(vec3f(-.10),vec3f(.30),c),.55);

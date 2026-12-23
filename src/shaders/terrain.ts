@@ -9,6 +9,38 @@ const ROCK = LAYERS.indexOf("rock"),
   SAND = LAYERS.indexOf("sand");
 const per = (metres: number) => (1 / metres).toFixed(5);
 
+/**
+ * The skin of the macro rock, which is looked at from a hand's breadth away: a fuzz of short brown turf full of pale
+ * grit, broken by patches of pink coralline, maroon and orange crusts. The rock tile is made for a whole reef and
+ * shows only its pits this close. Each size of grain fades out before it is finer than a pixel.
+ */
+const CRUST = /*wgsl*/ `
+fn crustHeight(p:vec3f,w:vec4f)->f32{return .30*w.x*vn(p*37.)+.27*w.y*vn(p*97.+7.)+.25*w.z*vn(p*251.+3.)+.18*w.w*vn(p*610.+9.);}
+fn macroCrust(rock:Surf,p:vec3f,dx:vec3f,dy:vec3f)->Surf{
+ var s=rock;let px=max(length(dx),length(dy));
+ let w=vec4f(1.)-smoothstep(vec4f(.3),vec4f(.8),px*vec4f(37.,97.,251.,610.));
+ const E=.0012;let h=crustHeight(p,w);
+ let slope=vec3f(crustHeight(p+vec3f(E,0.,0.),w)-h,crustHeight(p+vec3f(0.,E,0.),w)-h,crustHeight(p+vec3f(0.,0.,E),w)-h)/E;
+ // every size has its mean where it has faded out, so that the colours do not shift with distance
+ let grain=clamp(.5+(h-.5*dot(w,vec4f(.30,.27,.25,.18)))*2.1,0.,1.);
+ let bend=p+.014*vec3f(vn(p*41.),vn(p*41.+5.),vn(p*41.+11.));
+ let a=.7*vn(bend*4.3+3.)+.3*vn(bend*13.+3.);let b=.6*vn(bend*7.1+29.)+.4*vn(bend*23.+29.);let e=.65*vn(bend*8.7+61.)+.35*vn(bend*29.+61.);
+ // turf, from olive to red brown, with pale grit caught in it
+ var c=mix(vec3f(.105,.085,.032),vec3f(.21,.105,.045),smoothstep(.3,.7,a));
+ c=mix(c,vec3f(.36,.28,.17),smoothstep(.50,.80,.6*b+.4*grain)*.75);
+ c=mix(c,vec3f(.50,.44,.33),smoothstep(.80,.92,grain)*.8);
+ // crusts lie flat and smooth, with a broken edge
+ let edge=(grain-.5)*.16;
+ let pink=smoothstep(.56,.62,e+edge);let maroon=smoothstep(.60,.65,a+edge)*(1.-pink);
+ let orange=smoothstep(.70,.74,vn(bend*5.3+97.)+edge)*(1.-pink);
+ c=mix(c,mix(vec3f(.27,.075,.105),vec3f(.44,.19,.23),smoothstep(.3,.8,grain)),pink*.9);
+ c=mix(c,vec3f(.21,.035,.04),maroon*.85);c=mix(c,vec3f(.62,.19,.03),orange);
+ let flat_=max(max(pink,maroon),orange);
+ c*=.45+1.1*grain;
+ s.c=c;s.g=rock.g*.2+slope*.0065*(1.-.5*flat_);s.ao=mix(1.,rock.ao,.35)*(.55+.45*smoothstep(.2,.55,grain));
+ return s;}
+`;
+
 /** What the surface of the reef is made of, at a fragment. */
 const REEF = /*wgsl*/ `
  let dx=dpdx(i.p);let dy=dpdy(i.p);let V=(g.cam.xyz-i.p)/max(d,.001);
@@ -31,6 +63,7 @@ const REEF = /*wgsl*/ `
   if(near>0.){ // finer grain at arm's length
    let fine=sfTri(${ROCK},p.yzx,N.yzx,${per(0.29)},.9,dx.yzx,dy.yzx);
    s.g+=fine.g.zxy*.75*near;s.c*=mix(1.,clamp(dot(fine.c,vec3f(.3,.55,.15))*6.5,.45,1.7),.6*near);s.ao*=mix(1.,fine.ao,.5*near);}
+  if(isMacro){s=macroCrust(s,i.p,dx,dy);}
  }
  var sandy=0.;
  if(flatness>.001){
@@ -61,6 +94,7 @@ export const terrainShader = (choice: SurfaceChoice, plating = false) =>
   COMMON +
   surfaceWgsl(choice) +
   DETAIL +
+  CRUST +
   /*wgsl*/ `
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,
  // where the point was before it was shaped, and the weight of the fine shape there
@@ -95,9 +129,17 @@ export const terrainLayered = (choice: SurfaceChoice) =>
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f};
 // a point of a seabed tile, which is in the open: its normal's length already says sand or rock, and its light is
 // baked as the block's was, so that no edge shows between them. Its points are ten numbers, the last two that light.
-@vertex fn vsSea(@builtin(vertex_index)v:u32)->O{let o=v*10u;let q=seaShape(o);
- return O(g.vp*vec4f(q,1.),q,vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]),vec2f(reefV[o+8u],reefV[o+9u]),vec3f(0.));}
-@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f)->O{return O(g.vp*vec4f(p,1.),p,n,l,h);}
+@vertex fn vsSea(@builtin(vertex_index)v:u32)->O{let o=v*10u;let q=seaShape(o);let nrm=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);
+ let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
+ let bakedSh=reefV[o+9u];
+ let sh=select(mix(sunShadow(q+normalize(nrm)*.4,g.sun.xyz),bakedSh,baseW),bakedSh,baseW>.999);
+ return O(g.vp*vec4f(q,1.),q,nrm,vec2f(reefV[o+8u],sh),vec3f(0.));}
+@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f)->O{
+ let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
+ let m=length(n);let N=n/max(m,1e-4);
+ let occl=select(1.,clamp(l.x*1.4,0.,1.),m>2.5);
+ let sh=select(mix(sunShadow(p+N*.4,g.sun.xyz)*occl,l.y,baseW),l.y,baseW>.999);
+ return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),h);}
 @fragment fn fs(i:O)->@location(0)vec4f{
  let d=distance(i.p,g.cam.xyz);let m=length(i.n);let N=i.n/m;
  let sandy=clamp(1.-abs(m-2.),0.,1.);let ship=clamp(m-2.,0.,1.);let edge=clamp(m-3.,0.,1.);

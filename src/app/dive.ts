@@ -15,12 +15,13 @@ import type { Notice } from "./run";
 export type { DiveBundle, Notice, Site };
 
 import type { TimeSlot } from "../growth/zoo";
+import { clearestMonth, resolveVisibility } from "../lighting/slots";
 export type { TimeSlot };
 
 export interface DiveOptions {
   /** The built-in display. "hidden" starts hidden and H shows it; "off" never builds it. Default "shown". */
   display?: BuildOptions["display"];
-  /** 1 (January) to 12. Default 2. */
+  /** 1 (January) to 12. Default: the month with the clearest water at the site, or 2 if that is not known. */
   month?: number;
   /** Default "afternoon". */
   timeSlot?: TimeSlot;
@@ -237,6 +238,7 @@ export function createDive(
   options: DiveOptions = {},
 ): Dive {
   let month = checkMonth(options.month ?? 2);
+  let monthChosen = options.month !== undefined;
   let timeSlot = checkTimeSlot(options.timeSlot ?? "afternoon");
   let session: Session | null = null;
   let closed = false;
@@ -361,6 +363,7 @@ export function createDive(
         if (!navigator.gpu) throw new DiveError("no-webgpu", NO_WEBGPU);
         checkBundle(bundle);
         const site = parseSite(bundle.site);
+        if (!monthChosen) month = clearestMonth(site) + 1;
         const gpu = await openGpu(s.stage.canvas);
         if (superseded()) {
           gpu?.dev.destroy();
@@ -377,6 +380,10 @@ export function createDive(
         if (superseded()) return null;
         if (s.lost) throw new DiveError("device-lost", LOST);
         claimHooks(s);
+        const visPinned = options.visibility !== undefined;
+        const initialVis = visPinned
+          ? options.visibility!
+          : resolveVisibility(site, month - 1, timeSlot);
         const built = buildScene({
           site,
           entries: bundle.entries,
@@ -384,7 +391,8 @@ export function createDive(
           stage: s.stage,
           settings: {
             torch: options.torch === false ? 0 : 1,
-            visR: options.visibility ?? 22,
+            visR: initialVis,
+            visPinned,
             month: month - 1,
             timeSlot,
             third: options.view !== "first" && !options.fish,
@@ -396,16 +404,27 @@ export function createDive(
           plating: options.plating ?? false,
           time: options.time ?? 0,
           dive: options.dive ?? 0,
-          onMonth: (m) => (month = m + 1),
+          onMonth: (m) => {
+            month = m + 1;
+            monthChosen = true;
+          },
+          onTimeSlot: (next) => {
+            if (closed || next === timeSlot) return;
+            timeSlot = next;
+            emit("timeSlot", { timeSlot }, () => timeSlot === next);
+          },
         });
         // Painting takes a while. A later load or a close ends it.
         await built.finish(() => s.released || superseded());
         if (superseded()) return null;
         if (s.lost) throw new DiveError("device-lost", LOST);
         s.scene = built.scene;
-        // The host may have chosen another month while the materials were painted.
+        // The host may have chosen another month or slot while the materials were painted.
         const { hud, settings } = built.scene;
-        settings.timeSlot = timeSlot;
+        if (settings.timeSlot !== timeSlot) {
+          if (hud) hud.setTimeSlot(timeSlot);
+          else settings.timeSlot = timeSlot;
+        }
         if (settings.month !== month - 1) {
           if (hud) hud.setMonth(month - 1);
           else settings.month = month - 1;
@@ -448,6 +467,7 @@ export function createDive(
     setMonth(m) {
       if (closed) return;
       month = checkMonth(m);
+      monthChosen = true;
       const scene = session?.scene;
       if (!scene) return;
       if (scene.hud) scene.hud.setMonth(month - 1);
@@ -456,7 +476,19 @@ export function createDive(
     setTimeSlot(next) {
       if (closed || checkTimeSlot(next) === timeSlot) return;
       timeSlot = next;
-      if (session?.scene) session.scene.settings.timeSlot = next;
+      const scene = session?.scene;
+      if (scene) {
+        if (scene.hud) scene.hud.setTimeSlot(next);
+        else {
+          scene.settings.timeSlot = next;
+          if (!scene.settings.visPinned)
+            scene.settings.visR = resolveVisibility(
+              scene.site,
+              scene.settings.month,
+              next,
+            );
+        }
+      }
       // A listener may set another slot, and then this one is out of date.
       emit("timeSlot", { timeSlot }, () => timeSlot === next);
     },

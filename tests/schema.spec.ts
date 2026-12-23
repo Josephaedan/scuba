@@ -151,10 +151,21 @@ test("a start inside rock, or rock cut off by the grid, is rejected when the ree
   expect(built(() => undefined)).not.toThrow();
 });
 
-test("shapes that are not drawn yet, and the other lists, are accepted", () => {
+test("all terrain pieces and the other lists are accepted", () => {
   const full = small();
   Object.assign(full.terrain, {
-    pieces: [...full.terrain.pieces, { type: "wall", name: "North wall" }],
+    pieces: [
+      ...full.terrain.pieces,
+      {
+        type: "wall",
+        name: "North wall",
+        position: { x: 0, z: -20 },
+        length: 30,
+        thickness: 8,
+        crest: { depth: 6 },
+        bearing: 180,
+      },
+    ],
   });
   Object.assign(full, {
     location: { country: "Nowhere", latitude: 1, longitude: 2, guess: true },
