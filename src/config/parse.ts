@@ -221,6 +221,11 @@ function crossCheck(c: SiteConfig): string[] {
       if (all.findIndex((e) => e.id === entry.id) < i)
         bad([list, i, "id"], `"${entry.id}" is listed twice`);
     });
+  const named = new Set(c.terrain.pieces.map((p) => p.name));
+  c.landmarks?.forEach(({ piece }, i) => {
+    if (piece !== undefined && !named.has(piece))
+      bad(["landmarks", i, "piece"], `no terrain piece is named "${piece}"`);
+  });
   c.corals?.forEach(({ id, morphs }, i) => {
     const forms = [DENDRONEPHTHYA, ANNELLA, ANTHOGORGIA, ...REEF].find(
       (d) => d.id === id,

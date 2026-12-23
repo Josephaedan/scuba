@@ -84,6 +84,17 @@ test("schema accepts landmark piece, source and guess fields", () => {
   }
 });
 
+test("a landmark may only name a terrain piece that is there", () => {
+  const site = JSON.parse(
+    readFileSync(
+      new URL("../sites/richelieu-rock.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  site.landmarks[0].piece = "No such piece";
+  expect(() => parseSite(site)).toThrow(/No such piece/);
+});
+
 test("richelieu-rock landmarks appear in view, hide behind rock, never overlap species, and swim-through works in 1p and 3p", async ({
   page,
 }) => {
