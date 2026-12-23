@@ -1,0 +1,262 @@
+// The small animals: their meshes, where they are put, when they are drawn, and what they are called.
+import { expect, test } from "@playwright/test";
+import { buildNudibranch } from "../src/macro/nudibranch";
+import { pickMacro } from "../src/macro/macro";
+import { placeMacro, type Ground } from "../src/macro/place";
+import { buildShrimp } from "../src/macro/shrimp";
+import { STRIDE, type MacroMesh } from "../src/macro/mesh";
+import { mark, namedStream, R } from "../src/maths/random";
+import { isMacroFamily, speciesEntry } from "../src/species/schema";
+import type { Fish } from "../src/fish/base";
+import type { MacroSpecies } from "../src/fish/zoo";
+import { entryJson } from "./entries";
+import { busy, guard, openDive, target } from "./helpers";
+
+const IDS = [
+  "phyllidia-varicosa",
+  "phyllidiella-nigra",
+  "phyllidia-coelestis",
+  "goniobranchus-annulatus",
+  "hypselodoris-pulchella",
+  "phestilla-sibogae",
+  "pteraeolidia-semperi",
+  "hymenocera-picta",
+  "rhynchocinetes-durbanensis",
+  "stenopus-hispidus",
+  "thor-amboinensis",
+];
+
+function species(id: string): MacroSpecies {
+  const entry = speciesEntry.parse(entryJson(id));
+  if (!isMacroFamily(entry.family)) throw new Error(`${id} is not small`);
+  const e = entry as Extract<typeof entry, { family: "shrimp" }>;
+  return {
+    key: id,
+    name: e.name,
+    sci: e.scientificName,
+    seen: 1,
+    approximate: false,
+    entry: e,
+    size: e.size,
+    abundance: 1,
+  };
+}
+
+function mesh(id: string, change: object = {}, hi = true): MacroMesh {
+  const { entry } = species(id);
+  const shape = { ...entry.shape, ...change };
+  return entry.family === "shrimp"
+    ? buildShrimp(shape as never, hi)
+    : buildNudibranch(shape as never, hi);
+}
+
+/** The mesh's vertex positions, in body lengths: x to the head, y up. */
+function points(m: MacroMesh): number[][] {
+  const f = new Float32Array(m.vertices),
+    step = STRIDE / 4;
+  return Array.from({ length: f.length / step }, (_, i) => [
+    f[i * step],
+    f[i * step + 1],
+    f[i * step + 2],
+  ]);
+}
+const most = (
+  m: MacroMesh,
+  of: (p: number[]) => number,
+  where = (_: number[]) => true,
+) => Math.max(...points(m).filter(where).map(of));
+
+/** The mesh's whole surface, in body lengths squared. */
+function area(m: MacroMesh): number {
+  const p = points(m);
+  let sum = 0;
+  for (let i = 0; i < m.indices.length; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => p[m.indices[i + k]]),
+      u = b.map((x, k) => x - a[k]),
+      v = c.map((x, k) => x - a[k]);
+    sum +=
+      Math.hypot(
+        u[1] * v[2] - u[2] * v[1],
+        u[2] * v[0] - u[0] * v[2],
+        u[0] * v[1] - u[1] * v[0],
+      ) / 2;
+  }
+  return sum;
+}
+
+test("every small animal has a finite mesh, and a much lighter one for further off", () => {
+  for (const id of IDS) {
+    const near = mesh(id),
+      far = mesh(id, {}, false);
+    expect(points(near).flat().every(Number.isFinite), id).toBe(true);
+    expect(
+      near.indices.reduce((m, i) => Math.max(m, i), 0),
+      id,
+    ).toBeLessThan(points(near).length);
+    expect(far.indices.length, id).toBeLessThan(near.indices.length * 0.4);
+  }
+});
+
+test("what tells them apart is in the mesh", () => {
+  // the warts of a phyllidia stand above its back
+  const back = (m: MacroMesh) =>
+    most(
+      m,
+      (p) => p[1],
+      (p) => Math.abs(p[0]) < 0.2,
+    );
+  expect(
+    back(mesh("phyllidiella-nigra")) -
+      back(mesh("phyllidiella-nigra", { warts: undefined })),
+  ).toBeGreaterThan(0.02);
+  // a dorid's plume of gills stands near its tail
+  const tail = (m: MacroMesh) =>
+    most(
+      m,
+      (p) => p[1],
+      (p) => p[0] < -0.1,
+    );
+  expect(
+    tail(mesh("goniobranchus-annulatus")) -
+      tail(mesh("goniobranchus-annulatus", { gills: undefined })),
+  ).toBeGreaterThan(0.05);
+  // the banded coral shrimp's arms reach far out ahead; the harlequin's paddles are broad
+  const reach = (id: string) => most(mesh(id), (p) => p[0]);
+  const bare = (id: string) => {
+    const claws = species(id).entry.shape as { claws: object };
+    return mesh(id, { claws: { ...claws.claws, size: 0.001, length: 0.01 } });
+  };
+  expect(reach("stenopus-hispidus")).toBeGreaterThan(0.75);
+  expect(
+    area(mesh("hymenocera-picta")) - area(bare("hymenocera-picta")),
+  ).toBeGreaterThan(0.1);
+});
+
+/** A flat floor of rock facing up, with a wall of the same facing sideways, 20 m down. */
+const ground: Ground = {
+  surface: {
+    point: (r) => {
+      const wall = r < 0.5,
+        u = (r * 997) % 1;
+      return {
+        p: wall ? [5, -20 + u, u * 7] : [u * 7, -20, (r * 89) % 1],
+        n: wall ? [1, 0, 0] : [0, 1, 0],
+        light: 0.5,
+      };
+    },
+    patches: (places) => places.map(() => new Float32Array()),
+  },
+  growth: [],
+  floorY: () => -40,
+  distance: () => 2,
+};
+
+test("each species is put by its own stream, shade lovers on the sides, and nothing else moves", () => {
+  const all = IDS.map(species);
+  const rewind = mark();
+  const shared = [R(), R(), R()];
+  rewind();
+  const perches = placeMacro(ground, all);
+  expect([R(), R(), R()], "the shared stream keeps its place").toEqual(shared);
+
+  for (const [i, s] of all.entries()) {
+    const { habitat, behaviour } = s.entry;
+    // no anemones here, so no anemone shrimps
+    const count = habitat === "anemone" ? 0 : behaviour.count;
+    expect(perches[i], s.key).toHaveLength(count);
+    if (habitat === "shade") expect(perches[i][0].up, s.key).toEqual([1, 0, 0]);
+    if (habitat === "rock") expect(perches[i][0].up, s.key).toEqual([0, 1, 0]);
+  }
+  // the same every time, and leaving one out moves no other
+  expect(placeMacro(ground, all)).toEqual(perches);
+  expect(placeMacro(ground, all.slice(1))).toEqual(perches.slice(1));
+  // nothing is put where no diver can come to look
+  const shut = placeMacro({ ...ground, distance: () => 0.1 }, [all[0]]);
+  expect(shut[0]).toHaveLength(all[0].entry.behaviour.count);
+  expect(namedStream("macro:x")()).toBe(namedStream("macro:x")());
+});
+
+test("?fish= takes a fish first, unless the words are a small animal's whole ID", () => {
+  const all = IDS.map(species),
+    fish = [
+      {
+        key: "plectorhinchus-chaetodonoides",
+        name: "Harlequin Sweetlips",
+      },
+    ];
+  const pick = (q: string) => pickMacro(q, all, fish as unknown as Fish[])?.key;
+  expect(pick("hymenocera-picta")).toBe("hymenocera-picta");
+  expect(pick("harlequin")).toBeUndefined();
+  expect(pick("harlequinshrimp")).toBe("hymenocera-picta");
+  expect(pick("varicose")).toBe("phyllidia-varicosa");
+  expect(pick("all")).toBeUndefined();
+});
+
+test("alone, a small animal is shown close, named and logged", async ({
+  page,
+}) => {
+  const g = guard(page);
+  for (const id of ["hymenocera-picta", "thor-amboinensis"]) {
+    const s = species(id);
+    await openDive(page, `${target}?fish=${id}`);
+    await busy(page, 2000);
+    await expect(page.locator("#label b")).toHaveText(s.name);
+    await expect(page.locator("body")).toContainText(/1 of \d+ species found/);
+    const far = await page.evaluate(() => {
+      const a = window.__macro.animals.find((x) => x.show)!;
+      return Math.hypot(...a.p.map((x, i) => x - window.__cam.p[i]));
+    });
+    expect(far).toBeLessThan(s.size * 2 + 0.15);
+  }
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("on the reef they sit on the rock, cost nothing from afar, and are named up close", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(page);
+  await busy(page, 500);
+  const reef = await page.evaluate(() => {
+    const M = window.__macro;
+    return {
+      at: M.animals.map((a) => ({
+        name: a.n,
+        rim: !!a.perch.rim,
+        off: Math.abs(window.__t.smp(a.p)),
+        far: Math.hypot(...a.p.map((x, i) => x - window.__cam.p[i])),
+      })),
+      built: M.kinds.flatMap((k) => k.meshes).filter(Boolean).length,
+      drawn: M.kinds.reduce((n, k) => n + k.counts[0] + k.counts[1], 0),
+    };
+  });
+  expect(new Set(reef.at.map((a) => a.name)).size).toBe(IDS.length);
+  for (const a of reef.at) if (!a.rim) expect(a.off, a.name).toBeLessThan(0.15);
+  // the dive starts in open water, away from all of them
+  expect(Math.min(...reef.at.map((a) => a.far))).toBeGreaterThan(7);
+  expect([reef.built, reef.drawn]).toEqual([0, 0]);
+
+  // beside one, looking at it: the diver is kept off the rock, so aim from where that leaves the eye
+  await page.keyboard.press("v");
+  await page.evaluate(async () => {
+    const a = window.__macro.animals.find(
+      (x) => x.n === "Ringed Goniobranch" && x.up[1] > 0.8,
+    )!;
+    window.__cam.p = a.p.map((x, i) => x + a.up[i] * 0.8);
+    for (let i = 0; i < 60; i++) {
+      const d = a.p.map((x, k) => x - window.__cam.p[k]);
+      window.__cam.v = window.__s.v = [0, 0, 0];
+      window.__cam.yaw = window.__s.yaw = Math.atan2(d[0], -d[2]);
+      window.__cam.pit = Math.asin(d[1] / Math.hypot(...d));
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  });
+  await expect(page.locator("#label b")).toHaveText("Ringed Goniobranch");
+  await busy(page, 800);
+  await expect(page.locator("body")).toContainText(/species found/);
+  const drawn = await page.evaluate(() =>
+    window.__macro.kinds.reduce((n, k) => n + k.counts[0] + k.counts[1], 0),
+  );
+  expect(drawn).toBeGreaterThan(0);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
