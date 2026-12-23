@@ -148,6 +148,8 @@ fn seaPoint(v:u32)->O{
  }
  // the fine shape fades near the floor, and so do the lines drawn for it
  let lines=w.x*smoothstep(.15,.9,q.p.y-terrainFloor(q.p.x,q.p.z));
- let dynSh=sunShadow(p+normalize(nrm)*.35,g.sun.xyz);
- return O(g.vp*vec4f(p,1.),p,nrm,vec2f(q.l.x,dynSh)*(1.-here.w*vec2f(.45,.3)),vec4f(q.p,lines));}
+ // Keep the exact baked shadow in baseline afternoon; smoothly blend to live ray-marched shadows for other sun directions.
+ let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
+ let sh=select(mix(sunShadow(p+normalize(nrm)*.35,g.sun.xyz),q.l.y,baseW),q.l.y,baseW>.999);
+ return O(g.vp*vec4f(p,1.),p,nrm,vec2f(q.l.x,sh)*(1.-here.w*vec2f(.45,.3)),vec4f(q.p,lines));}
 `;

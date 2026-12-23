@@ -156,11 +156,11 @@ fn surfLit(alb:vec3f,p:vec3f,n:vec3f,ao:f32,sh:f32,cav:f32,gloss:f32)->vec3f{
  let v=g.cam.xyz-p;let d=length(v);let V=v/max(d,.001);
  c+=L*g.sunCol.rgb*gloss*pow(max(dot(n,normalize(V+g.sun.xyz)),0.),24.)*sh*cav;
  let lv=g.lamp.xyz-p;let ld=length(lv);let l=lv/max(ld,.001);var k=cone(-l)*g.misc.x;
- if(k>.001){k*=lampShadow(p+n*.25,8,.7);
-  var E=vec3f(1.,.97,.90)*k*(.05+.95*max(dot(n,l),0.))*3.4/(1.+.022*ld*ld)*smoothstep(-.6,2.6,ld)*exp(-beam()*ld*.5);
+ if(k>.001){k*=lampShadow(p+n*.25,8,.7);let tp=g.rayCol.w;let night=clamp((tp-1.)/3.,0.,1.);let fade=mix(1.,smoothstep(13.,6.5,ld),night);
+  var E=vec3f(1.,.97,.90)*k*tp*fade*(.05+.95*max(dot(n,l),0.))*3.4/(1.+.022*ld*ld)*smoothstep(-.6,2.6,ld)*exp(-beam()*ld*.5);
   // what will reach the tone curve: beyond the knee it rises ever more slowly, to about 1.1
   let X=E*g.misc.y;let over=max(X-.4,vec3f(0.));E=(min(X,vec3f(.4))+over/(1.+1.4*over))/g.misc.y;
   c+=alb*E*mix(1.,cav,.7);
-  c+=gloss*k*pow(max(dot(n,normalize(l+V)),0.),32.)*.6*cav/(1.+.12*ld*ld);}
+  c+=gloss*k*tp*fade*pow(max(dot(n,normalize(l+V)),0.),32.)*.6*cav/(1.+.12*ld*ld);}
  return c;}
 `;

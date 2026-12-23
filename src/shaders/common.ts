@@ -31,8 +31,11 @@ fn lit(alb:vec3f,p:vec3f,n:vec3f,ao:f32,sh:f32,wrap:f32,spec:f32)->vec3f{
  let v=g.cam.xyz-p;let d=length(v);let V=v/max(d,.001);
  c+=L*g.sunCol.rgb*spec*pow(max(dot(n,normalize(V+g.sun.xyz)),0.),24.)*sh;
  let lv=g.lamp.xyz-p;let ld=length(lv);let l=lv/max(ld,.001);var k=cone(-l)*g.misc.x;
- if(k>.001){k*=lampShadow(p+n*.25,8,.7);
-  c+=alb*vec3f(1.,.97,.90)*k*(.12+.88*max(dot(n,l),0.))*3.4/(1.+.022*ld*ld)*smoothstep(-.6,2.6,ld)*exp(-beam()*ld*.5);
-  c+=spec*k*pow(max(dot(n,normalize(l+V)),0.),24.)*.5/(1.+.05*ld*ld);}
+ if(k>.001){k*=lampShadow(p+n*.25,8,.7);let tp=g.rayCol.w;let night=clamp((tp-1.)/3.,0.,1.);let fade=mix(1.,smoothstep(13.,6.5,ld),night);
+  var E=vec3f(1.,.97,.90)*k*tp*fade*(.12+.88*max(dot(n,l),0.))*3.4/(1.+.022*ld*ld)*smoothstep(-.6,2.6,ld)*exp(-beam()*ld*.5);
+  // Prevent night torch boost from bleaching close surfaces while keeping 1-5 m vivid.
+  if(tp>1.01){let X=E*g.misc.y;let over=max(X-.45,vec3f(0.));E=(min(X,vec3f(.45))+over/(1.+1.35*over))/g.misc.y;}
+  c+=alb*E;
+  c+=spec*k*tp*fade*pow(max(dot(n,normalize(l+V)),0.),24.)*.5/(1.+.05*ld*ld);}
  return c;}
 `;

@@ -9,8 +9,11 @@ fn flesh(alb:vec3f,p:vec3f,n:vec3f,V:vec3f,ao:f32,sh:f32,caus:f32,glow:f32,wet:f
  c+=alb*L*glow*ao*(g.sunCol.rgb*(.55*pow(max(dot(-V,g.sun.xyz),0.),3.)+.18*max(dot(-n,g.sun.xyz),0.))+g.ambCol.rgb*.12);
  c+=L*g.sunCol.rgb*wet*pow(max(dot(n,normalize(V+g.sun.xyz)),0.),24.)*sh;
  let lv=g.lamp.xyz-p;let ld=length(lv);let l=lv/max(ld,.001);let k=cone(-l)*g.misc.x;
- if(k>.001){let fall=2.3/(1.+.05*ld*ld)*smoothstep(-.3,1.8,ld)*exp(-beam()*ld*.5);
-  c+=alb*vec3f(1.,.97,.90)*k*(.2+.8*max((dot(n,l)+.35)/1.35,0.))*(.4+.6*ao)*fall;
-  c+=alb*glow*k*.22*fall+vec3f(wet*k*pow(max(dot(n,normalize(l+V)),0.),32.)*.35/(1.+.08*ld*ld));}
+ if(k>.001){let tp=g.rayCol.w;let night=clamp((tp-1.)/3.,0.,1.);let fade=mix(1.,smoothstep(13.,6.5,ld),night);
+  let fall=tp*fade*2.3/(1.+.05*ld*ld)*smoothstep(-.3,1.8,ld)*exp(-beam()*ld*.5);
+  var E=vec3f(1.,.97,.90)*k*(.2+.8*max((dot(n,l)+.35)/1.35,0.))*(.4+.6*ao)*fall;
+  if(tp>1.01){let X=E*g.misc.y;let over=max(X-.45,vec3f(0.));E=(min(X,vec3f(.45))+over/(1.+1.35*over))/g.misc.y;}
+  c+=alb*E;
+  c+=alb*glow*k*.22*fall/(1.+.25*night)+vec3f(wet*k*pow(max(dot(n,normalize(l+V)),0.),32.)*.35*tp*fade/(1.+.08*ld*ld));}
  return c;}
 `;

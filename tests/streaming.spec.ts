@@ -559,7 +559,7 @@ test("on a wreck site the streamed seabed meets the sloping sand, without a step
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${target.split("?")[0]}?site=usat-liberty`);
+  await openDive(page, `${target.split("?")[0]}?site=usat-liberty&vis=22`);
   const join = await page.evaluate(() => {
     const { mesh, seabed, floorHeight } = window.__stream,
       { V } = mesh;

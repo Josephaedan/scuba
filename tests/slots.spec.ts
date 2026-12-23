@@ -6,7 +6,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
 import { createField, SUN } from "../src/terrain/field";
-import { resolveVisibility, SLOT_LIGHTING } from "../src/lighting/slots";
+import {
+  resolveVisibility,
+  SLOT_LIGHTING,
+  underwaterLightDir,
+} from "../src/lighting/slots";
 import { busy, guard, openDive, target } from "./helpers";
 
 const readSite = (name: string) =>
@@ -70,14 +74,22 @@ const settleFrames = (page: Page, n = 4) =>
     n,
   );
 
-test("slot presets mark unsourced values as guesses and afternoon matches baseline sun", () => {
+test("slot presets mark unsourced values as guesses, obey Snell's law, and afternoon matches baseline sun", () => {
   expect(SLOT_LIGHTING.afternoon.sunDir).toEqual(SUN);
   expect(SLOT_LIGHTING.afternoon.sunCol).toEqual([1, 1, 1]);
+  expect(SLOT_LIGHTING.afternoon.torchPower).toBe(1);
   expect(SLOT_LIGHTING.earlyMorning.guess).toBe(true);
   expect(SLOT_LIGHTING.night.guess).toBe(true);
-  expect(SLOT_LIGHTING.earlyMorning.sunDir[1]).toBeLessThan(
-    SLOT_LIGHTING.afternoon.sunDir[1],
+  expect(SLOT_LIGHTING.night.torchPower).toBeGreaterThan(2);
+  // Underwater elevation must obey Snell's law (never below ~41.7 deg above horizontal).
+  const elev = (d: number[]) => (Math.asin(d[1]) * 180) / Math.PI;
+  expect(elev(SLOT_LIGHTING.earlyMorning.sunDir)).toBeGreaterThan(42);
+  expect(elev(SLOT_LIGHTING.earlyMorning.sunDir)).toBeLessThan(48);
+  expect(elev(SLOT_LIGHTING.earlyMorning.sunDir)).toBeLessThan(
+    elev(SLOT_LIGHTING.afternoon.sunDir),
   );
+  expect(elev(underwaterLightDir(0, 0))).toBeGreaterThan(41.5);
+  expect(elev(SLOT_LIGHTING.night.sunDir)).toBeGreaterThan(45);
 });
 
 test("water clarity follows month, slot multiplier, and site overrides", () => {
@@ -195,7 +207,7 @@ test("host API and HUD buttons switch slot mid-dive with smooth fade and no erro
   await settleFrames(page, 4);
   const before = await measureBrightness(page);
 
-  // Switch via host API and confirm event + state.
+  // Switch via host API and confirm event + state + monotonic smooth fade.
   const emitted = await page.evaluate(() => {
     const seen: string[] = [];
     const dive = window.__demo!.dive!;
@@ -208,11 +220,25 @@ test("host API and HUD buttons switch slot mid-dive with smooth fade and no erro
   expect(emitted.current).toBe("night");
   expect(emitted.hook).toBe("night");
 
-  // Wait for smooth fade (0.6 s) to complete.
-  await busy(page, 850);
+  // Sample brightness during the 0.6 s fade and check monotonic decrease without stalls.
+  const samples: number[] = [before.mean];
+  const starts = Date.now();
+  for (let i = 0; i < 4; i++) {
+    await busy(page, 180);
+    samples.push((await measureBrightness(page)).mean);
+  }
+  await busy(page, 300);
   await settleFrames(page, 4);
   const afterNight = await measureBrightness(page);
+  samples.push(afterNight.mean);
+  for (let i = 1; i < samples.length; i++) {
+    expect(
+      samples[i],
+      `fade step ${i}: ${samples.map((x) => x.toFixed(1)).join(" -> ")}`,
+    ).toBeLessThanOrEqual(samples[i - 1] + 2.0);
+  }
   expect(afterNight.mean).toBeLessThan(before.mean * 0.4);
+  expect(Date.now() - starts).toBeLessThan(15_000);
 
   // Switch via built-in HUD button back to early morning.
   await page.evaluate(() => {
@@ -233,5 +259,19 @@ test("host API and HUD buttons switch slot mid-dive with smooth fade and no erro
   expect(afterClick.api).toBe("earlyMorning");
   expect(afterClick.hook).toBe("earlyMorning");
   expect(afterClick.vis).toBe("24 m");
+  expect(problems).toEqual([]);
+});
+
+test("starting in earlyMorning computes visible coral shadows before the first frame is shown", async ({
+  page,
+}) => {
+  const { problems } = guard(page);
+  await openDive(
+    page,
+    `${target}?site=richelieu-rock&slot=earlyMorning&torch=0&t=1&cam=-1,-16,-6,-0.25,0.08`,
+  );
+  const stats = await page.evaluate(() => window.__reef.shadowStats());
+  expect(stats.total).toBeGreaterThan(0);
+  expect(stats.pending).toBe(0);
   expect(problems).toEqual([]);
 });

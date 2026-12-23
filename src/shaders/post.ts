@@ -23,7 +23,7 @@ struct O{@builtin(position)c:vec4f,@location(0)q:vec2f};
  if(g.misc.x>0.){let o=g.cam.xyz-g.lamp.xyz;let tc=-dot(o,d);let D=max(length(o+d*tc),.02);let a0=atan(-tc/D);let a1=atan((min(lin*rl,40.)-tc)/D);var b=0.;let jb=hash(vec3f(i.c.xy*1.37,fract(g.cam.w*3.1)*117.));
   for(var k=0;k<30;k++){let t=tc+D*tan(mix(a0,a1,(f32(k)+jb)/30.));let p=g.cam.xyz+d*t;let v=p-g.lamp.xyz;let q=length(v);let cn=cone(v/max(q,.001));
    if(cn>.002&&q<26.){b+=cn*lampShadow(p,5,.6)*pow(q,1.05)*exp(-q*(.05+1.5/g.fwd.w))*(.65+.7*vn(p*1.3+vec3f(0.,-g.cam.w*.12,g.cam.w*.1)))*exp(-t*1.4/g.fwd.w);}}
-  c+=vec3f(.62,.90,.95)*b*(a1-a0)/(30.*D)*.020*g.lamp.w;}
+  c+=vec3f(.62,.90,.95)*b*(a1-a0)/(30.*D)*.020*g.lamp.w*mix(1.,1.85,clamp((g.rayCol.w-1.)/3.,0.,1.));}
  if(g.misc.x>0.&&g.lamp.w>.9){let o=g.lamp.xyz-g.cam.xyz;let tc=dot(o,d);if(tc>0.&&tc<lin*rl+.12){let D2=dot(o,o)-tc*tc;c+=vec3f(.9,1.,.92)*.0035/(D2+.0035)*pow(max(dot(-d,g.ldir.xyz),0.),1.5);}}
  let m=g.ldir.w;
  c*=g.misc.y*(1.-.20*dot(i.q,i.q));c=max(mix(vec3f(dot(c,vec3f(.25,.60,.15))),c,.86),vec3f(0.));c=mix(c,c*smoothstep(vec3f(-.10),vec3f(.30),c),.55);

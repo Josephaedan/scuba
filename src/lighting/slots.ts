@@ -18,9 +18,35 @@ export const DEFAULT_VISIBILITY_M = 22;
 /** Duration of the smooth blend when switching time slot mid-dive, seconds. */
 export const SLOT_FADE_S = 0.6;
 
+/** Refractive index of seawater relative to air, used for Snell's law at the surface. */
+const WATER_IOR = 1.34;
+
+/**
+ * Converts a sun or moon direction from sky (azimuth degrees from north clockwise toward east,
+ * elevation degrees above the horizon in air) to the refracted unit direction underwater
+ * pointing back toward the light source, by Snell's law (n = 1.34).
+ * Even at the horizon (0 deg in air), sunlight underwater never drops below ~41.7 deg.
+ */
+export function underwaterLightDir(
+  azimuthDeg: number,
+  airElevationDeg: number,
+): Vec3 {
+  const toRad = Math.PI / 180;
+  const az = azimuthDeg * toRad;
+  const thetaAir = (90 - airElevationDeg) * toRad;
+  const sinWater = Math.sin(thetaAir) / WATER_IOR;
+  const thetaWater = Math.asin(Math.min(1, sinWater));
+  const horiz = Math.sin(thetaWater);
+  return norm([
+    Math.sin(az) * horiz,
+    Math.cos(thetaWater),
+    -Math.cos(az) * horiz,
+  ]);
+}
+
 /** Visual parameters for one time-of-day slot, blended smoothly per frame. */
 export interface SlotLighting {
-  /** Unit vector pointing toward the sun (or moon at night). */
+  /** Unit vector pointing toward the sun (or moon at night), underwater after Snell refraction. */
   sunDir: Vec3;
   /** Direct light colour multiplied by strength. */
   sunCol: Vec3;
@@ -36,6 +62,8 @@ export interface SlotLighting {
   caustics: number;
   /** Overhead sky dome intensity multiplier. */
   sky: number;
+  /** Torch intensity multiplier (1 = unchanged daytime torch; higher at night for eye/camera adaptation). */
+  torchPower: number;
   /** Multiplier applied to monthly water visibility when the site sets no override. */
   visibilityFactor: number;
   /** Whether these values are guesses rather than sourced measurements. */
@@ -46,24 +74,29 @@ export interface SlotLighting {
 
 /**
  * Default lighting for each slot.
- * - afternoon: exact prototype lighting (sun ~62° high, neutral-warm daylight).
- * - earlyMorning: low slanted dawn sun (~21° high), warmer sun glow/shafts, cooler dimmer ambient.
- * - night: very dark water with faint full-moon silver-blue ambient so the torch is the main light.
+ * - earlyMorning: sun 18 deg above horizon in air -> 44.8 deg underwater (Snell's law, n = 1.34).
+ *   Soft, blue, diffuse skylight so the reef stays clearly readable with gentler contrast than afternoon.
+ * - afternoon: exact prototype lighting SUN = norm([0.35, 0.88, 0.32]),
+ *   which is 61.7 deg above horizontal underwater -> 50.5 deg above horizon in air (n = 1.34).
+ * - night: moon 35 deg above horizon in air -> 52.3 deg underwater (Snell's law, n = 1.34).
+ *   Very dark ambient with faint silver-blue full-moon silhouette; torchPower boosts the torch so eyes/cameras
+ *   read vivid true colours 1-5 m away in the beam while everything outside stays nearly black.
  */
 export const SLOT_LIGHTING: Record<TimeSlot, SlotLighting> = {
   earlyMorning: {
-    sunDir: norm([0.84, 0.36, -0.4]),
-    sunCol: [1.06, 0.8, 0.52],
-    ambCol: [0.46, 0.52, 0.62],
-    watCol: [0.44, 0.52, 0.62],
-    rayCol: [1.24, 0.9, 0.62],
-    shafts: 1.05,
-    caustics: 0.6,
-    sky: 0.72,
+    sunDir: underwaterLightDir(115, 18),
+    sunCol: [0.56, 0.48, 0.36],
+    ambCol: [0.62, 0.72, 0.84],
+    watCol: [0.58, 0.68, 0.8],
+    rayCol: [1.14, 0.96, 0.78],
+    shafts: 0.75,
+    caustics: 0.45,
+    sky: 0.76,
+    torchPower: 1.15,
     visibilityFactor: 1.08,
     guess: true,
     notes:
-      "Low slanted dawn sun (~21 deg), warm rays and slightly calmer clearer water. Multiplier is a guess; calm mornings typically have less wind chop than afternoons.",
+      "Sun 18 deg in air (~44.8 deg underwater, n=1.34), soft blue diffuse skylight with lower contrast. Visibility multiplier is a guess; calm mornings typically have less wind chop than afternoons.",
   },
   afternoon: {
     sunDir: SUN,
@@ -74,22 +107,25 @@ export const SLOT_LIGHTING: Record<TimeSlot, SlotLighting> = {
     shafts: 1,
     caustics: 1,
     sky: 1,
+    torchPower: 1,
     visibilityFactor: 1,
-    notes: "Baseline daylight matching the prototype (sun ~62 deg elevation).",
+    notes:
+      "Baseline daylight matching the prototype (~61.7 deg underwater, ~50.5 deg in air, n=1.34).",
   },
   night: {
-    sunDir: norm([-0.32, 0.78, 0.54]),
-    sunCol: [0.015, 0.022, 0.036],
-    ambCol: [0.024, 0.038, 0.068],
-    watCol: [0.022, 0.036, 0.07],
+    sunDir: underwaterLightDir(210, 35),
+    sunCol: [0.012, 0.018, 0.03],
+    ambCol: [0.018, 0.03, 0.056],
+    watCol: [0.016, 0.028, 0.056],
     rayCol: [0.35, 0.55, 0.95],
-    shafts: 0.04,
-    caustics: 0.08,
-    sky: 0.1,
+    shafts: 0.03,
+    caustics: 0.06,
+    sky: 0.09,
+    torchPower: 4.5,
     visibilityFactor: 0.78,
     guess: true,
     notes:
-      "Faint silver-blue moonlight ambient (full-moon night dive cue); torch is the main light. Visibility factor is a guess representing shorter effective sight range in torchlight.",
+      "Moon 35 deg in air (~52.3 deg underwater, n=1.34). Faint silver-blue moonlight ambient; torch is the main light with boosted power simulating eye/camera adaptation. Visibility factor is a guess.",
   },
 };
 
@@ -103,6 +139,7 @@ export interface LightingState {
   shafts: number;
   caustics: number;
   sky: number;
+  torchPower: number;
 }
 
 /**
@@ -120,6 +157,7 @@ export function slotLighting(site: Site, slot: TimeSlot): LightingState {
     shafts: base.shafts * strength,
     caustics: base.caustics * strength,
     sky: base.sky,
+    torchPower: base.torchPower,
   };
 }
 
@@ -171,5 +209,6 @@ export function blendLighting(
     shafts: lerp(a.shafts, b.shafts, k),
     caustics: lerp(a.caustics, b.caustics, k),
     sky: lerp(a.sky, b.sky, k),
+    torchPower: lerp(a.torchPower, b.torchPower, k),
   };
 }

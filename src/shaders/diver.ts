@@ -31,5 +31,8 @@ fn ins(f:f32)->f32{let w=max(fwidth(f),1e-5);return smoothstep(-w,w,f);}
  c+=water(reflect(-V,N))*(f*(1.-.7*glow)*(.30+.55*max(N.y,0.))+vis*select(0.,.35,i.m==4u&&q.y>.52)); // soft rim keeps the dark suit readable
  c+=a*glow*(.13+.12*max(N.y+.3,0.))*down(i.p.y).g*g.watCol.g; // fluorescent dye: blue-green light excites it, so it keeps its hue at depth
  c+=vec3f(.7,.95,1.)*g.misc.x*.05*f*smoothstep(1.6,.1,distance(i.p,g.lamp.xyz));
+ // At night, subtle back-spill from the torch-lit scene keeps the diver readable from behind.
+ let night=clamp((g.rayCol.w-1.)/3.,0.,1.);
+ c+=a*vec3f(.30,.36,.42)*g.misc.x*night*(.28+.45*max(dot(-N,V),0.))*(.6+.4*max(N.y,0.));
  return vec4f(fog(c,i.p),1.);}
 `;

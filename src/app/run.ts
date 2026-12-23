@@ -404,6 +404,7 @@ export function buildScene(o: BuildOptions): {
           SPECIES.find((x) => x.data.id === id)!.data.kind,
           settings.timeSlot,
         ),
+      shadowStats: () => corals.shadowStats(),
     };
     window.__coral = corals.specimen;
     window.__stream = {

@@ -97,7 +97,13 @@ interface Bucket {
 export interface Corals {
   specimen: Specimen | undefined;
   /** Starts a frame, in a time slot, with the current sun direction for dynamic shadows. */
-  begin(slot: TimeSlot, sunDir?: Vec): void;
+  begin(
+    slot: TimeSlot,
+    sunDir?: Vec,
+    opts?: { immediate?: boolean; dt?: number },
+  ): void;
+  /** Diagnostic counts for tests: how many cached visible pieces have up-to-date shadows. */
+  shadowStats(): { total: number; pending: number; settling: number };
   /** Lets go of what was kept for a piece that has been removed. */
   forget(o: Growth): void;
   /** Adds one placed piece, `distance` metres from the eye. */
@@ -250,7 +256,15 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
 
   const rows = new Map<
     Growth,
-    { row: Float32Array; sp: number; variant: number; sun?: number }
+    {
+      row: Float32Array;
+      sp: number;
+      variant: number;
+      bakedSh: number;
+      sh: number;
+      targetSh: number;
+      sun: number;
+    }
   >();
   const makeRow = (p: Growth, sp: number, morph: number) => {
     const { data } = SPECIES[sp],
@@ -293,7 +307,20 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   let sunDir: Vec | undefined;
   let lastSun: Vec | undefined;
   let sunVer = 0;
-  let sunBudget = 0;
+  let immediateSun = false;
+  let easeRate = 1;
+  let useBaked = true;
+  let pending: {
+    p: Growth;
+    r: NonNullable<ReturnType<typeof rows.get>>;
+    dist: number;
+  }[] = [];
+  let remainingPending = 0;
+  let settlingCount = 0;
+  const isBaselineSun = (d: Vec) =>
+    Math.abs(d[0] - 0.35 / Math.hypot(0.35, 0.88, 0.32)) < 0.01 &&
+    Math.abs(d[1] - 0.88 / Math.hypot(0.35, 0.88, 0.32)) < 0.01 &&
+    Math.abs(d[2] - 0.32 / Math.hypot(0.35, 0.88, 0.32)) < 0.01;
   const push = (
     sp: number,
     variant: number,
@@ -410,23 +437,38 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       if (SPECIES[sp].data.kind === "turf") return Math.min(r, TURF_RIM);
       return top > 0 && top < FLAT ? -Math.min(r, RIM) : Math.min(r, RIM);
     },
-    begin(slot, dir) {
+    begin(slot, dir, opts) {
       for (const b of byLevel) b.n = 0;
       open = SPECIES.map((s) => openness(s.data.kind, slot));
+      pending.length = 0;
+      settlingCount = 0;
+      immediateSun = !!opts?.immediate;
+      const dt = opts?.dt ?? 1 / 60;
+      easeRate = immediateSun ? 1 : Math.min(1, dt * 8);
       if (dir && o.shadow) {
+        useBaked = isBaselineSun(dir);
         if (
           !lastSun ||
           Math.abs(dir[0] - lastSun[0]) +
             Math.abs(dir[1] - lastSun[1]) +
             Math.abs(dir[2] - lastSun[2]) >
-            0.03
+            0.025
         ) {
           lastSun = [dir[0], dir[1], dir[2]];
           sunVer++;
         }
         sunDir = dir;
-        sunBudget = 160;
-      } else sunDir = undefined;
+      } else {
+        sunDir = undefined;
+        useBaked = true;
+      }
+    },
+    shadowStats() {
+      return {
+        total: rows.size,
+        pending: remainingPending,
+        settling: settlingCount,
+      };
     },
     forget(o) {
       rows.delete(o);
@@ -438,33 +480,72 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         // Only the shapes the reef has are built, so seabed growth takes one of those.
         const built = buckets[sp].flatMap((b, v) => (b.length ? [v] : []));
         if (!built.length) return;
+        const row = makeRow(p, sp, morphOf(p, sp));
         rows.set(
           p,
           (r = {
-            row: makeRow(p, sp, morphOf(p, sp)),
+            row,
             sp,
             variant: buckets[sp][variantOf(p, sp)].length
               ? variantOf(p, sp)
               : built[variantOf(p, sp) % built.length],
+            bakedSh: row[13],
+            sh: row[13],
+            targetSh: row[13],
+            sun: -1,
           }),
         );
       }
-      if (sunDir && o.shadow && r.sun !== sunVer && sunBudget > 0) {
-        r.row[13] = o.shadow(
-          [
-            p.p[0] + p.u[0] * 0.35,
-            p.p[1] + p.u[1] * 0.35,
-            p.p[2] + p.u[2] * 0.35,
-          ],
-          sunDir,
-        );
-        r.sun = sunVer;
-        sunBudget--;
+      if (sunDir && o.shadow) {
+        if (useBaked) {
+          r.targetSh = r.bakedSh;
+          r.sun = sunVer;
+        } else if (r.sun !== sunVer) {
+          if (immediateSun) {
+            const s = o.shadow(
+              [
+                p.p[0] + p.u[0] * 0.35,
+                p.p[1] + p.u[1] * 0.35,
+                p.p[2] + p.u[2] * 0.35,
+              ],
+              sunDir,
+            );
+            r.sh = r.targetSh = s;
+            r.sun = sunVer;
+          } else {
+            pending.push({ p, r, dist: distance });
+          }
+        }
+        const diff = r.targetSh - r.sh;
+        if (Math.abs(diff) > 0.005) {
+          r.sh += diff * easeRate;
+          settlingCount++;
+        } else r.sh = r.targetSh;
+        r.row[13] = r.sh;
       }
       if (p.seat) drawnAt(p, distance, r.row);
       select(r.sp, r.variant, r.row, distance);
     },
     end(eye, F, t) {
+      // Update nearest visible pieces first on a mid-dive switch so close corals never lag.
+      remainingPending = 0;
+      if (pending.length && sunDir && o.shadow) {
+        pending.sort((a, b) => a.dist - b.dist);
+        const count = Math.min(pending.length, 400);
+        for (let i = 0; i < count; i++) {
+          const { p, r } = pending[i];
+          r.targetSh = o.shadow(
+            [
+              p.p[0] + p.u[0] * 0.35,
+              p.p[1] + p.u[1] * 0.35,
+              p.p[2] + p.u[2] * 0.35,
+            ],
+            sunDir,
+          );
+          r.sun = sunVer;
+        }
+        remainingPending = pending.length - count;
+      }
       if (specimen) {
         const s = specimen.o,
           sp = s.sp!,

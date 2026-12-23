@@ -234,7 +234,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       ...lightNow.watCol,
       lightNow.sky,
       ...lightNow.rayCol,
-      1,
+      lightNow.torchPower,
     ]);
     dev.queue.writeBuffer(gu, 0, gd);
     seabed.update(e, settings.visR);
@@ -242,7 +242,10 @@ export function createFrame(sc: Scene): (now: number) => void {
 
     // no further than there is ground for it to stand on
     const far = Math.min(settings.visR * 1.25 + 2, REACH - 2);
-    corals.begin(settings.timeSlot, lightNow.sunDir);
+    corals.begin(settings.timeSlot, lightNow.sunDir, {
+      immediate: clk.fr === 1,
+      dt,
+    });
     // The reef's growth, then that of the seabed tiles held now.
     for (const o of concat(pieces, seabed.growth())) {
       const q = sub(o.p, e),
