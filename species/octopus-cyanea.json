@@ -58,5 +58,9 @@
     "movement": "crawl",
     "count": 2,
     "speed": 0.14
+  },
+  "activity": {
+    "pattern": "diurnal",
+    "source": "https://www.sealifebase.se/summary/Octopus-cyanea.html"
   }
 }

@@ -8,6 +8,7 @@ import { buf, ST, VB } from "../render/gpu";
 import type { Growth, SurfacePoint } from "../growth/place";
 import type { Fish } from "../fish/base";
 import type { Behaviour, Path } from "../fish/types";
+import type { IndividualSchedule } from "./schedule";
 
 /** One fish, or the one shown alone by ?fish=. Fields keep the prototype's names. */
 export interface Individual {
@@ -38,6 +39,8 @@ export interface Individual {
   up?: number[];
   /** Its own random stream. Without one it draws from the shared stream. */
   rng?: () => number;
+  /** Month and time-slot schedule state, attached by initSchedule. */
+  sched?: IndividualSchedule;
   act?: () => void;
 }
 

@@ -90,7 +90,8 @@ export function createIdentifier(
         best = inf;
       }
     };
-    for (const f of sc.pop.indiv) chk(f.p, f.z * 0.6, f);
+    for (const f of sc.pop.indiv)
+      if (f.sched?.state !== "hidden") chk(f.p, f.z * 0.6, f);
     for (const s of sc.schools) chk(s.at, s.h * 0.6, s, 1.2);
     // a small animal is named only from close by, and may be looked at from closer than a fish
     for (const a of sc.macro.animals)

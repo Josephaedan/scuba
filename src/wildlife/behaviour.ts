@@ -2,6 +2,7 @@
 import { clamp, rr } from "../maths/util";
 import { drawingFrom } from "../maths/random";
 import { moveAnimal } from "./animals";
+import { stepIndividualSchedule } from "./schedule";
 import { add, dot, len, norm, sub } from "../maths/vec";
 import type { Scene } from "../app/scene";
 
@@ -35,6 +36,20 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
         f.up = f.F.sit ? [0, 1, 0] : norm([-D[0], 0.9, -D[2]]);
       return;
     }
+    if (
+      stepIndividualSchedule(
+        f,
+        sc.site,
+        settings.month,
+        settings.timeSlot,
+        eye,
+        settings.visR,
+        sc.T.field,
+        dt,
+        t,
+      )
+    )
+      return;
     if (f.b === "rest" || f.b === "crawl" || f.b === "drift") {
       moveAnimal(f, f.b, sc, dt, t);
       return;
@@ -78,12 +93,13 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
       (f.to < 0 || len(D0) < (f.b === "anem" ? 0.08 : 1))
     ) {
       f.to = f.b === "anem" ? rr(0.5, 2) : rr(8, 20);
-      if (f.b === "anem")
+      if (f.b === "anem") {
+        const tight = f.sched?.state === "resting" ? 0.16 : 0.4;
         f.t = add(
-          add(f.h, [rr(-0.4, 0.4), rr(-0.05, 0.35), rr(-0.4, 0.4)]),
+          add(f.h, [rr(-tight, tight), rr(-0.05, tight * 0.85), rr(-tight, tight)]),
           [0, 0, 0],
         );
-      else
+      } else
         for (let i = 0; i < 30; i++) {
           const w = vtx();
           if (w.p[1] > -6 || w.p[1] < sand + 1.5) continue;
@@ -108,12 +124,18 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
     );
     f.d[1] = clamp(f.d[1], -0.45, 0.45);
     {
-      const go = f.v * (0.78 + 0.38 * Math.sin(t * 0.7 + f.sd * 3)),
+      const speedMul = f.sched?.speedMul ?? 1;
+      const beatMul = f.sched?.beatMul ?? 1;
+      const go = f.v * speedMul * (0.78 + 0.38 * Math.sin(t * 0.7 + f.sd * 3)),
         tn = -(pd[2] * f.d[0] - pd[0] * f.d[2]) / Math.max(dt, 0.004);
       // A wreck's plates are thinner than a turn: never step through one.
       const next = add(f.p, f.d, go * dt);
       if (!layered || smp(next) > 0.15 || smp(next) > s) f.p = next;
-      f.ph += dt * (2.2 + (go * 3.4) / Math.max(f.z, 0.3)) * f.F.swim.rate;
+      f.ph +=
+        dt *
+        (2.2 + (go * 3.4) / Math.max(f.z, 0.3)) *
+        f.F.swim.rate *
+        beatMul;
       f.bend +=
         (clamp(tn * 0.16, -0.24, 0.24) - f.bend) * (1 - Math.exp(-dt * 4));
       f.sp = go;
@@ -151,7 +173,11 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
       const far = f.F.own
         ? Math.min(settings.visR * 1.7 + 2, Math.max(7, f.z * 70))
         : settings.visR * 1.7 + 2;
-      if (L < far && (L < f.z * 1.5 || dot(v, VF) > -f.z))
+      if (
+        f.sched?.state !== "hidden" &&
+        L < far &&
+        (L < f.z * 1.5 || dot(v, VF) > -f.z)
+      )
         (L < f.z * (f.F.own ? 8 : 13) ? hi : lo).push(i);
     });
     q.nh = hi.length;

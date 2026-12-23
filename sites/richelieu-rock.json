@@ -269,12 +269,36 @@
   "conditions": {
     "temperature": {
       "celsius": [
-        28.1, 29, 29.8, 30.2, 29.8, 29.5, 29.2, 29.5, 28.5, 29, 28.7, 28.3
+        28.1,
+        29,
+        29.8,
+        30.2,
+        29.8,
+        29.5,
+        29.2,
+        29.5,
+        28.5,
+        29,
+        28.7,
+        28.3
       ],
       "source": "NOAA Coral Reef Watch, one mid-month day per month, 2025, 9.375N 98.025E"
     },
     "records": {
-      "counts": [47, 282, 228, 33, 6, 0, 0, 11, 0, 1, 90, 205],
+      "counts": [
+        47,
+        282,
+        228,
+        33,
+        6,
+        0,
+        0,
+        11,
+        0,
+        1,
+        90,
+        205
+      ],
       "source": "iNaturalist observations of all taxa within 3 km, retrieved 2026-12-22"
     },
     "season": {
@@ -299,7 +323,27 @@
     {
       "id": "giant-trevally",
       "records": 20,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "monthlyRecords": {
+        "counts": [
+          3,
+          18,
+          11,
+          1,
+          2,
+          1,
+          0,
+          4,
+          1,
+          2,
+          6,
+          13
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=153280&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
+      }
     },
     {
       "id": "longnose-emperor",
@@ -309,17 +353,77 @@
     {
       "id": "coral-grouper",
       "records": 12,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "monthlyRecords": {
+        "counts": [
+          10,
+          0,
+          21,
+          1,
+          7,
+          12,
+          28,
+          10,
+          6,
+          7,
+          1,
+          1
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=109743&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
+      }
     },
     {
       "id": "white-eyed-moray",
       "records": 10,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "monthlyRecords": {
+        "counts": [
+          15,
+          23,
+          20,
+          10,
+          4,
+          6,
+          9,
+          4,
+          7,
+          3,
+          8,
+          15
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=119390&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
+      }
     },
     {
       "id": "indian-lionfish",
       "records": 10,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "monthlyRecords": {
+        "counts": [
+          27,
+          31,
+          24,
+          17,
+          1,
+          4,
+          12,
+          4,
+          11,
+          12,
+          21,
+          29
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=123459&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
+      }
     },
     {
       "id": "ocellaris-anemonefish",
@@ -329,12 +433,52 @@
     {
       "id": "longfin-batfish",
       "records": 10,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "monthlyRecords": {
+        "counts": [
+          11,
+          17,
+          22,
+          6,
+          12,
+          13,
+          11,
+          6,
+          6,
+          6,
+          7,
+          22
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=69859&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
+      }
     },
     {
       "id": "yellow-boxfish",
       "records": 4,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "monthlyRecords": {
+        "counts": [
+          20,
+          16,
+          15,
+          7,
+          4,
+          2,
+          14,
+          3,
+          7,
+          11,
+          8,
+          15
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=49378&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
+      }
     },
     {
       "id": "red-saddleback-anemonefish",
@@ -349,27 +493,127 @@
     {
       "id": "blackspotted-puffer",
       "records": 7,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "monthlyRecords": {
+        "counts": [
+          43,
+          42,
+          52,
+          14,
+          3,
+          6,
+          14,
+          6,
+          4,
+          10,
+          29,
+          25
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=119385&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
+      }
     },
     {
       "id": "bluering-angelfish",
       "records": 8,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "monthlyRecords": {
+        "counts": [
+          12,
+          11,
+          28,
+          7,
+          7,
+          10,
+          16,
+          15,
+          2,
+          5,
+          8,
+          10
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=110013&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
+      }
     },
     {
       "id": "rainbow-runner",
       "records": 5,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "monthlyRecords": {
+        "counts": [
+          4,
+          6,
+          5,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          2,
+          4,
+          3
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=122033&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
+      }
     },
     {
       "id": "emperor-angelfish",
       "records": 5,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "monthlyRecords": {
+        "counts": [
+          6,
+          12,
+          14,
+          3,
+          0,
+          2,
+          2,
+          0,
+          4,
+          2,
+          8,
+          20
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=84181&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
+      }
     },
     {
       "id": "moorish-idol",
       "records": 3,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22"
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "monthlyRecords": {
+        "counts": [
+          46,
+          56,
+          63,
+          38,
+          9,
+          8,
+          22,
+          9,
+          9,
+          9,
+          46,
+          56
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=83290&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
+      }
     },
     {
       "id": "bigeye-snapper",
@@ -425,6 +669,26 @@
           }
         },
         "guess": true
+      },
+      "monthlyRecords": {
+        "counts": [
+          26,
+          14,
+          10,
+          13,
+          0,
+          1,
+          7,
+          0,
+          2,
+          3,
+          14,
+          26
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=135223&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
       }
     },
     {
@@ -476,6 +740,26 @@
           }
         },
         "guess": true
+      },
+      "monthlyRecords": {
+        "counts": [
+          4,
+          6,
+          18,
+          7,
+          3,
+          6,
+          9,
+          1,
+          4,
+          5,
+          4,
+          3
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=47228&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
       }
     },
     {
@@ -504,6 +788,26 @@
           }
         },
         "guess": true
+      },
+      "monthlyRecords": {
+        "counts": [
+          2,
+          3,
+          7,
+          6,
+          1,
+          1,
+          2,
+          3,
+          0,
+          2,
+          3,
+          2
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=47256&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
       }
     },
     {
@@ -522,6 +826,26 @@
           "rise": 1
         },
         "guess": true
+      },
+      "monthlyRecords": {
+        "counts": [
+          11,
+          18,
+          26,
+          13,
+          18,
+          15,
+          12,
+          4,
+          14,
+          13,
+          14,
+          13
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=67964&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
       }
     },
     {
@@ -578,6 +902,26 @@
       "depth": {
         "shallow": 0,
         "deep": 90
+      },
+      "monthlyRecords": {
+        "counts": [
+          16,
+          30,
+          43,
+          18,
+          2,
+          8,
+          22,
+          9,
+          5,
+          5,
+          15,
+          31
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=48757&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
       }
     },
     {
@@ -704,6 +1048,26 @@
       "depth": {
         "shallow": 0,
         "deep": 150
+      },
+      "monthlyRecords": {
+        "counts": [
+          7,
+          3,
+          15,
+          11,
+          1,
+          3,
+          2,
+          0,
+          8,
+          0,
+          4,
+          5
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=49056&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
       }
     },
     {
@@ -984,6 +1348,26 @@
           }
         },
         "guess": true
+      },
+      "monthlyRecords": {
+        "counts": [
+          0,
+          7,
+          7,
+          2,
+          0,
+          0,
+          1,
+          0,
+          2,
+          2,
+          3,
+          7
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=183187&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
       }
     },
     {
@@ -994,6 +1378,26 @@
       "depth": {
         "shallow": 1,
         "deep": 84
+      },
+      "monthlyRecords": {
+        "counts": [
+          24,
+          11,
+          18,
+          11,
+          15,
+          5,
+          15,
+          11,
+          6,
+          15,
+          5,
+          11
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=360093&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
       }
     },
     {
@@ -1514,6 +1918,26 @@
       "depth": {
         "shallow": 2,
         "deep": 200
+      },
+      "monthlyRecords": {
+        "counts": [
+          1,
+          4,
+          3,
+          2,
+          0,
+          0,
+          3,
+          0,
+          5,
+          4,
+          1,
+          4
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=49269&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
       }
     },
     {
@@ -1880,6 +2304,26 @@
       "depth": {
         "shallow": 1,
         "deep": 90
+      },
+      "monthlyRecords": {
+        "counts": [
+          21,
+          19,
+          45,
+          24,
+          19,
+          23,
+          34,
+          27,
+          11,
+          16,
+          5,
+          18
+        ],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=84175&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=5&swlng=94&nelat=15&nelng=102",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-23",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in Andaman Sea (5-15N, 94-102E) by month of year"
       }
     },
     {
@@ -1962,7 +2406,10 @@
       "records": 10,
       "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
-      "depth": { "shallow": 10, "deep": 20 }
+      "depth": {
+        "shallow": 10,
+        "deep": 20
+      }
     },
     {
       "id": "phyllidiella-nigra",
@@ -2005,7 +2452,10 @@
       "records": 5,
       "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
-      "depth": { "shallow": 1, "deep": 20 }
+      "depth": {
+        "shallow": 1,
+        "deep": 20
+      }
     },
     {
       "id": "rhynchocinetes-durbanensis",
@@ -2018,14 +2468,20 @@
       "records": 1,
       "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
-      "depth": { "shallow": 1, "deep": 200 }
+      "depth": {
+        "shallow": 1,
+        "deep": 200
+      }
     },
     {
       "id": "thor-amboinensis",
       "records": 1,
       "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
       "stream": "own",
-      "depth": { "shallow": 0, "deep": 60 }
+      "depth": {
+        "shallow": 0,
+        "deep": 60
+      }
     }
   ],
   "corals": [
