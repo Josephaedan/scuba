@@ -90,6 +90,9 @@ export function terrainWgsl(
   const floorBody = floorMods
     ? `{var fl=${floor}+${t.bay.rise}*(1.-smoothstep(0.,${t.bay.radius},length(vec2f(x-(${t.bay.x}),z-(${t.bay.z})))));\n${floorMods}\n return fl+.5*terrainNoise(vec3f(x*.07,3.,z*.07))+.15*terrainNoise(vec3f(x*.3,9.,z*.3))+terrainMound(x,z);}`
     : `{return ${floor}+${t.bay.rise}*(1.-smoothstep(0.,${t.bay.radius},length(vec2f(x-(${t.bay.x}),z-(${t.bay.z})))))+.5*terrainNoise(vec3f(x*.07,3.,z*.07))+.15*terrainNoise(vec3f(x*.3,9.,z*.3))+terrainMound(x,z);}`;
+  const noiseApply = pc
+    ? "{let r=ns*(2.6*n+1.25*m+.45*c+.35*sin(p.y*1.5+n*4.)+(1.9*max(0.,.2-abs(m+.1*c))/.2)*smoothstep(-.2,.5,n))*.65;d+=(r/(1.+abs(r)))*.9;}"
+    : "d+=ns*(2.6*n+1.25*m+.45*c+.35*sin(p.y*1.5+n*4.)+(1.9*max(0.,.2-abs(m+.1*c))/.2)*smoothstep(-.2,.5,n));";
   return `
 //terrain-query-begin
 ${cached(t, lookup)}
@@ -105,7 +108,7 @@ fn terrainRock(p:vec3f)->f32{var d=1000.;
 ${peaks}
 ${pieceRocks}
  if(d<7.&&d>-7.){${pieceNoise}let n=terrainNoise(p*vec3f(.11,.13,.11));let m=terrainNoise(vec3f(p.x*.27+9.,p.y*.33,p.z*.27));let c=terrainNoise(vec3f(p.x*.7,p.y*.8+5.,p.z*.7));
-  d+=ns*(2.6*n+1.25*m+.45*c+.35*sin(p.y*1.5+n*4.)+(1.9*max(0.,.2-abs(m+.1*c))/.2)*smoothstep(-.2,.5,n));}
+  ${noiseApply}}
 ${pieceCarves}
 ${ships}
  return d;}

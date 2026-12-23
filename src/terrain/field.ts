@@ -11,6 +11,7 @@ import { createSlope } from "./slope";
 import { createWreck, type WreckShape } from "./wreck";
 import {
   CARVE_BLEND,
+  MAX_PIECE_HALF,
   PIECE_BLEND,
   compilePieces,
   type CompiledPiece,
@@ -26,8 +27,6 @@ const CELL = 0.45,
   // Least distance from the middle of a wreck to a side of its block, and open water beyond its ends.
   HALF = 45,
   MARGIN = 10,
-  // Maximum horizontal half-extent for a block fitted around large registered pieces (e.g. a long wall).
-  MAX_PIECE_HALF = 72,
   // Metres over which the block's answer turns into the exact one beyond its edge, so there is no jump.
   FADE = 2,
   // How rounded the joint between rock and floor is.
@@ -145,7 +144,7 @@ export function createField(site: Site) {
       const n = vn(x * 0.11, y * 0.13, z * 0.11),
         m = vn(x * 0.27 + 9, y * 0.33, z * 0.27),
         s = vn(x * 0.7, y * 0.8 + 5, z * 0.7);
-      d +=
+      const raw =
         ns *
         (2.6 * n +
           1.25 * m +
@@ -153,6 +152,13 @@ export function createField(site: Site) {
           0.35 * Math.sin(y * 1.5 + n * 4) +
           ((1.9 * Math.max(0, 0.2 - Math.abs(m + 0.1 * s))) / 0.2) *
             ss(-0.2, 0.5, n));
+      if (extraPieces.length) {
+        // Bound ledge noise so it corrugates surfaces without detaching floating slabs of rock.
+        const r = raw * 0.65;
+        d += (r / (1 + Math.abs(r))) * 0.9;
+      } else {
+        d += raw;
+      }
     } // ledges and crevices
     for (const p of carvePieces) {
       const c = -p.carve!(x, y, z);

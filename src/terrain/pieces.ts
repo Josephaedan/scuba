@@ -89,6 +89,8 @@ export interface SandConfig {
 
 export const PIECE_BLEND = 2.0;
 export const CARVE_BLEND = 0.8;
+/** Maximum horizontal half-extent (m from site centre) within which solid pieces are drawn in the sampled block. */
+export const MAX_PIECE_HALF = 72;
 
 const num = (v: number) => `(${v.toExponential()})`;
 
@@ -570,5 +572,21 @@ export function validateRegisteredPiece(
   sandDepth: number,
 ): string[] {
   const fn = PIECE_COMPILERS[piece.type];
-  return fn ? (fn(piece as never, sandDepth).validate?.(sandDepth) ?? []) : [];
+  if (!fn) return [];
+  const compiled = fn(piece as never, sandDepth);
+  const errs = [...(compiled.validate?.(sandDepth) ?? [])];
+  if (compiled.solid) {
+    const { lo, hi } = compiled.bounds;
+    if (
+      lo[0] < -MAX_PIECE_HALF ||
+      hi[0] > MAX_PIECE_HALF ||
+      lo[2] < -MAX_PIECE_HALF ||
+      hi[2] > MAX_PIECE_HALF
+    ) {
+      errs.push(
+        `extends past the ±${MAX_PIECE_HALF} m drawn limit (bounds x [${lo[0].toFixed(1)}, ${hi[0].toFixed(1)}], z [${lo[2].toFixed(1)}, ${hi[2].toFixed(1)}])`,
+      );
+    }
+  }
+  return errs;
 }

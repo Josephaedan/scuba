@@ -384,7 +384,7 @@ const bearing = z
   .lt(360)
   .describe("Compass direction, degrees. 0 is north, 90 is east.");
 
-/** A steep reef wall / drop-off rising from the floor to its crest. */
+/** A steep reef wall / drop-off rising from the floor to its crest. Bounds must stay within ±72 m of the centre. */
 const Wall = fact({
   type: z.literal("wall"),
   name: name.optional(),
@@ -418,7 +418,7 @@ const Wall = fact({
     .describe("Degrees the face leans back from vertical. Default 8."),
 });
 
-/** A broad, nearly level submerged reef plateau. */
+/** A broad, nearly level submerged reef plateau. Bounds must stay within ±72 m of the centre. */
 const Flat = fact({
   type: z.literal("flat"),
   name: name.optional(),
@@ -438,7 +438,7 @@ const Flat = fact({
     .describe("Horizontal metres over which the rim rounds down. Default 2."),
 });
 
-/** A spur-and-groove channel carved through rock and flanked by parallel spurs. */
+/** A spur-and-groove channel carved through rock and flanked by parallel spurs. Bounds must stay within ±72 m of the centre. */
 const Channel = fact({
   type: z.literal("channel"),
   name: name.optional(),
@@ -465,7 +465,7 @@ const Channel = fact({
   ),
 });
 
-/** A rock massif with a swim-through tunnel open at both ends. */
+/** A rock massif with a swim-through tunnel open at both ends. Bounds must stay within ±72 m of the centre. */
 const Cave = fact({
   type: z.literal("cave"),
   name: name.optional(),
