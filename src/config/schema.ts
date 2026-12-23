@@ -492,6 +492,42 @@ const Cave = fact({
   ),
 });
 
+/** A rock wall with a projecting ledge extending out over an open recess. Bounds must stay within ±72 m of the centre. */
+const Overhang = fact({
+  type: z.literal("overhang"),
+  name: name.optional(),
+  position: fact({ x: metres, z: metres }).describe(
+    "Middle of the overhang base.",
+  ),
+  length: z.number().positive().describe("Length along the overhang face, m."),
+  thickness: z
+    .number()
+    .positive()
+    .describe("Depth of the solid rock backing behind the face, m."),
+  crest: fact({
+    depth: z
+      .number()
+      .min(2)
+      .describe("Depth of the top of the overhang shelf, m."),
+  }),
+  floorDepth: z
+    .number()
+    .min(2)
+    .describe("Depth of the open water floor under the overhang, m."),
+  reach: z
+    .number()
+    .positive()
+    .describe("How far the shelf juts forward over the open recess, m."),
+  lipThickness: z
+    .number()
+    .positive()
+    .optional()
+    .describe("Thickness of the projecting shelf roof, m. Default 3."),
+  bearing: bearing.describe(
+    "Compass direction the overhang opens out toward, degrees.",
+  ),
+});
+
 /** A localized sandy patch that gently shapes the sea floor depth. */
 const SandPatch = fact({
   type: z.literal("sand"),
@@ -525,6 +561,7 @@ const Terrain = fact({
       Flat,
       Channel,
       Cave,
+      Overhang,
       SandPatch,
     ]),
   ),
@@ -555,6 +592,11 @@ const Landmark = fact({
   x: metres,
   z: metres,
   depth: depth.optional(),
+  piece: z
+    .string()
+    .min(1)
+    .optional()
+    .describe("Name of the terrain piece this landmark marks, if any."),
 });
 
 /** One coordinate of a school's centre: fixed, or swinging slowly about a middle value. */

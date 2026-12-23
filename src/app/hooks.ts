@@ -18,11 +18,12 @@ import type { Surfaces } from "../materials/surfaces";
 import type { Reef } from "../terrain/reef-chunks";
 import type { Seabed } from "../terrain/seabed";
 
-/** What window.__dive() returns: depth below the surface (m), position, species seen so far, frame rate, clock and torch. */
+/** What window.__dive() returns: depth below the surface (m), position, species and landmarks seen so far, frame rate, clock and torch. */
 export interface DiveReadout {
   depth: number;
   position: number[];
   speciesSeen: string[];
+  landmarksSeen: string[];
   fps: number;
   /** Simulation clock in seconds. Starts at ?t=. */
   time: number;

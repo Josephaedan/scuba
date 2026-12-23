@@ -408,6 +408,7 @@ export function buildScene(o: BuildOptions): {
       depth: -cam.p[1],
       position: [...cam.p],
       speciesSeen: [...scene.identify.seen.keys()],
+      landmarksSeen: [...scene.identify.seenLandmarks.keys()],
       fps: 1000 / clock.ema,
       time: clock.t,
       torch: settings.torch === 1,

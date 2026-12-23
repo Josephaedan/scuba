@@ -203,6 +203,31 @@ input:focus-visible {
   color: #f6c96f;
   font-size: 12px;
 }
+#landmark {
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  background: #062b3ab3;
+  border: 1px solid #8cb9bd40;
+  border-radius: 6px;
+  padding: 5px 12px;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+#landmark b {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #e6f3f2;
+  letter-spacing: 0.01em;
+}
+#landmark small {
+  display: block;
+  font-size: 11px;
+  color: #b9d6d6;
+}
 #log {
   right: 20px;
   top: 16px;
