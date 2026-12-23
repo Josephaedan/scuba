@@ -2647,8 +2647,9 @@
       "name": "Rudder swim-through",
       "x": 32.2,
       "z": 48.7,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 10
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model, not of the map",
+      "depth": 14.9,
+      "guess": true
     },
     {
       "id": "stern-portholes",
@@ -2656,7 +2657,8 @@
       "x": 34.8,
       "z": 34.9,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 15
+      "depth": 15,
+      "guess": true
     },
     {
       "id": "stern-gun",
@@ -2664,7 +2666,8 @@
       "x": 41.7,
       "z": 33.7,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 25
+      "depth": 25,
+      "guess": true
     },
     {
       "id": "winch",
@@ -2672,7 +2675,8 @@
       "x": 22.8,
       "z": 12.8,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 25
+      "depth": 25,
+      "guess": true
     },
     {
       "id": "ladder-shaft",
@@ -2680,7 +2684,8 @@
       "x": 12.6,
       "z": 23.4,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 16
+      "depth": 16,
+      "guess": true
     },
     {
       "id": "lower-boiler",
@@ -2688,7 +2693,8 @@
       "x": 9.9,
       "z": 16.6,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 18
+      "depth": 18,
+      "guess": true
     },
     {
       "id": "gears",
@@ -2696,7 +2702,8 @@
       "x": 5.2,
       "z": 13.9,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 18
+      "depth": 18,
+      "guess": true
     },
     {
       "id": "hold-entry",
@@ -2704,7 +2711,8 @@
       "x": 1.3,
       "z": -7,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 18
+      "depth": 18,
+      "guess": true
     },
     {
       "id": "bulkhead",
@@ -2712,7 +2720,8 @@
       "x": -6.5,
       "z": -8.6,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 22
+      "depth": 22,
+      "guess": true
     },
     {
       "id": "foredeck-gun",
@@ -2720,7 +2729,8 @@
       "x": -23.3,
       "z": -54.7,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 20
+      "depth": 20,
+      "guess": true
     },
     {
       "id": "boom-upper",
@@ -2728,7 +2738,8 @@
       "x": -9.3,
       "z": -33.6,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 28
+      "depth": 28,
+      "guess": true
     },
     {
       "id": "anchor",
@@ -2736,7 +2747,8 @@
       "x": -5.2,
       "z": -57.5,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 28
+      "depth": 28,
+      "guess": true
     },
     {
       "id": "anchor-chain",
@@ -2744,15 +2756,17 @@
       "x": -33.9,
       "z": -55.5,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 30
+      "depth": 30,
+      "guess": true
     },
     {
       "id": "bollard-stern",
       "name": "Stern bollard",
       "x": 37,
       "z": 37.7,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 2
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model, not of the map",
+      "depth": 8.7,
+      "guess": true
     },
     {
       "id": "bridge-house",
@@ -2760,7 +2774,8 @@
       "x": -7.1,
       "z": -18.1,
       "depth": 18,
-      "source": "the project owner: a bridge stands tall in the front of the middle section; x, z and depth are guesses"
+      "source": "the project owner: a bridge stands tall in the front of the middle section; x, z and depth are guesses",
+      "guess": true
     }
   ],
   "corals": [

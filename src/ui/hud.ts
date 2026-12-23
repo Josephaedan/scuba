@@ -33,7 +33,7 @@ const MARKUP = `
 <div class="hud" id="log"></div>
 <div class="hud off" id="turn" role="status">Turn back: you are leaving the dive site</div>
 <div class="hud" id="macro-marker" aria-hidden="true"></div>
-<div class="hud" id="dot"></div><div class="hud" id="label"></div>
+<div class="hud" id="dot"></div><div class="hud" id="label"></div><div class="hud" id="landmark" role="status"></div>
 `;
 
 /** Settings the URL, the panel and the host control. */
@@ -56,6 +56,13 @@ export type Label = [
   approximate?: boolean,
 ];
 
+/** A landmark name and whether its position is approximate. */
+export interface LandmarkLabel {
+  id: string;
+  name: string;
+  approximate: boolean;
+}
+
 export interface Display {
   /** Shows a month, 0 to 11. */
   setMonth(month: number): void;
@@ -68,6 +75,8 @@ export interface Display {
   readouts(depth: number, start: number, yaw: number): void;
   /** The label under the centre dot: the species in the crosshair, or nothing. */
   label(inf: Label | null | undefined): void;
+  /** The quiet landmark caption, shown only when no species label is visible. */
+  landmark(inf: LandmarkLabel | null | undefined): void;
   /** Asks the diver to turn back, or stops asking. */
   turnBack(on: boolean): void;
   /** Places and fades the soft floating marker above the macro rock. */
@@ -216,6 +225,15 @@ export function createDisplay(
               : "Not in the records for this site") +
               (inf[3] ? " · approximate appearance" : ""),
           ),
+        );
+    },
+    landmark(inf) {
+      const el = $("landmark");
+      el.style.opacity = inf ? "1" : "0";
+      if (inf)
+        el.replaceChildren(
+          element("b", inf.name),
+          element("small", inf.approximate ? "approximate" : "landmark"),
         );
     },
     turnBack(on) {

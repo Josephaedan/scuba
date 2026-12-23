@@ -2197,6 +2197,46 @@
     "pitch": 0.24,
     "guess": true
   },
+  "landmarks": [
+    {
+      "id": "horseshoe",
+      "name": "Horseshoe",
+      "x": 0,
+      "z": -22,
+      "depth": 5.5,
+      "guess": true,
+      "source": "dive guides: horseshoe opening south, crest at about 5 to 6 m; horizontal position is a guess"
+    },
+    {
+      "id": "inner-bay",
+      "name": "Inner bay",
+      "x": 0,
+      "z": -9,
+      "depth": 23,
+      "piece": "Inner bay, opening south",
+      "guess": true,
+      "source": "dive guides: gently sloping inner bay; position is a guess"
+    },
+    {
+      "id": "east-pinnacle",
+      "name": "East satellite pinnacle",
+      "x": 45,
+      "z": -3,
+      "depth": 25.5,
+      "piece": "East satellite pinnacle",
+      "guess": true,
+      "source": "dive guides: satellite pinnacle to the east near 26 m; horizontal position is a guess"
+    },
+    {
+      "id": "west-swim-through",
+      "name": "West swim-through",
+      "x": -17.5,
+      "z": -11.5,
+      "depth": 21.5,
+      "guess": true,
+      "source": "dive guides mention swim-throughs without locating them; natural arch in the generated rock"
+    }
+  ],
   "boundary": {
     "radius": 66,
     "guess": true

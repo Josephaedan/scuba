@@ -1,4 +1,4 @@
-// Extensible terrain piece compilers (wall, flat, channel, cave, sand).
+// Extensible terrain piece compilers (wall, flat, channel, cave, overhang, sand).
 // Adding a new kind of piece only requires its schema in src/config/schema.ts
 // and one compiler entry in PIECE_COMPILERS below.
 import { clamp, ss } from "../maths/util";
@@ -74,6 +74,18 @@ export interface CaveConfig {
   height: number;
   floorDepth: number;
   shellThickness?: number;
+  bearing: number;
+}
+
+export interface OverhangConfig {
+  type: "overhang";
+  position: { x: number; z: number };
+  length: number;
+  thickness: number;
+  crest: { depth: number };
+  floorDepth: number;
+  reach: number;
+  lipThickness?: number;
   bearing: number;
 }
 
@@ -489,6 +501,142 @@ function compileCave(c: CaveConfig, _sandDepth: number): CompiledPiece {
   };
 }
 
+function compileOverhang(o: OverhangConfig, _sandDepth: number): CompiledPiece {
+  const b = basis(o.bearing);
+  const halfLen = o.length * 0.5;
+  const thick = o.thickness;
+  const topY = -o.crest.depth;
+  const floorY = -o.floorDepth;
+  const lip = o.lipThickness ?? 3;
+  const reach = o.reach;
+  const lipBotY = topY - lip;
+  const backMidF = -thick * 0.5;
+  const backMidY = (topY + floorY) * 0.5 - 1;
+  const backHY = (topY - floorY) * 0.5 + 1;
+  const rBack = Math.min(1.6, thick * 0.25, halfLen * 0.12, backHY * 0.2);
+
+  // Shelf extends forward from inside the backing wall out to +reach.
+  const shelfBack = -Math.min(thick * 0.5, 2.5);
+  const shelfHalfF = (reach - shelfBack) * 0.5;
+  const shelfMidY = (topY + lipBotY) * 0.5;
+  const shelfHY = lip * 0.5;
+  const rShelf = Math.min(
+    1.4,
+    shelfHY * 0.45,
+    shelfHalfF * 0.35,
+    halfLen * 0.15,
+  );
+  const k = 1.4;
+
+  const smin = (a: number, c: number) => {
+    const h = clamp(0.5 + (0.5 * (c - a)) / k, 0, 1);
+    return c + (a - c) * h - k * h * (1 - h);
+  };
+
+  const rock = (x: number, y: number, z: number) => {
+    const dx = x - o.position.x;
+    const dz = z - o.position.z;
+    const lr = dx * b.rx + dz * b.rz;
+    const lf = dx * b.fx + dz * b.fz;
+    const tL = clamp(lr / halfLen, -1, 1);
+    const bulge = 1 - 0.35 * tL * tL;
+    const wall = roundBox(
+      lr,
+      y - backMidY,
+      lf - backMidF,
+      halfLen,
+      backHY,
+      thick * 0.5,
+      rBack,
+    );
+    const shelf = roundBox(
+      lr,
+      y - (shelfMidY + 0.4 * tL * tL),
+      lf - (shelfBack + shelfHalfF * bulge),
+      halfLen,
+      shelfHY + 0.35 * tL * tL,
+      shelfHalfF * bulge,
+      rShelf,
+    );
+    return smin(wall, shelf);
+  };
+
+  // Lightly damp ledge noise directly beneath the lip so the ceiling stays craggy without closing the recess.
+  const noiseScale = (x: number, y: number, z: number) => {
+    const dx = x - o.position.x;
+    const dz = z - o.position.z;
+    const lr = Math.abs(dx * b.rx + dz * b.rz);
+    const lf = dx * b.fx + dz * b.fz;
+    if (
+      lr > halfLen + 2 ||
+      lf < -1 ||
+      lf > reach + 2 ||
+      y < floorY - 1 ||
+      y > topY + 1
+    )
+      return 1;
+    const under = ss(0.5, 3.5, Math.abs(y - (lipBotY - 1)));
+    return 0.65 + 0.35 * under;
+  };
+
+  const [lrS, lfS] = wgslLocal(o.position.x, o.position.z, b);
+  const tLS = `clamp(${lrS}/${num(halfLen)},-1.,1.)`;
+  const tL2 = `(${tLS}*${tLS})`;
+  const bulgeS = `(1.-0.35*${tL2})`;
+  const wgslWall = wgslRoundBox(
+    lrS,
+    `(p.y-${num(backMidY)})`,
+    `(${lfS}-${num(backMidF)})`,
+    halfLen,
+    backHY,
+    thick * 0.5,
+    rBack,
+  );
+  const qShelf = `vec3f(abs(${lrS})-${num(halfLen - rShelf)},abs(p.y-(${num(shelfMidY)}+0.4*${tL2}))-(${num(shelfHY)}+0.35*${tL2}-${num(rShelf)}),abs(${lfS}-(${num(shelfBack)}+${num(shelfHalfF)}*${bulgeS}))-(${num(shelfHalfF)}*${bulgeS}-${num(rShelf)}))`;
+  const wgslShelf = `(length(max(${qShelf},vec3f(0.)))+min(max(${qShelf}.x,max(${qShelf}.y,${qShelf}.z)),0.)-${num(rShelf)})`;
+  const hS = `clamp(0.5+0.5*(${wgslShelf}-${wgslWall})/${num(k)},0.,1.)`;
+  const wgslRock = `(mix(${wgslShelf},${wgslWall},${hS})-${num(k)}*${hS}*(1.-${hS}))`;
+  const wgslNoise = `select(1.,0.65+0.35*smoothstep(0.5,3.5,abs(p.y-${num(lipBotY - 1)})),abs(${lrS})<=${num(halfLen + 2)}&&${lfS}>=-1.&&${lfS}<=${num(reach + 2)}&&p.y>=${num(floorY - 1)}&&p.y<=${num(topY + 1)})`;
+
+  const midF = (reach - thick) * 0.5;
+  const halfF = (reach + thick) * 0.5;
+  return {
+    type: "overhang",
+    solid: true,
+    bounds: orientedBounds(
+      o.position.x + b.fx * midF,
+      o.position.z + b.fz * midF,
+      halfLen + 3,
+      halfF + 3,
+      floorY - 2,
+      topY + 2,
+      o.bearing,
+    ),
+    rock,
+    noiseScale,
+    wgsl: {
+      rock: wgslRock,
+      noiseScale: wgslNoise,
+    },
+    validate: () => {
+      const errs: string[] = [];
+      if (o.crest.depth >= o.floorDepth)
+        errs.push(
+          `crest.depth must be shallower than floorDepth (${o.floorDepth} m)`,
+        );
+      if (reach < 2)
+        errs.push("reach must be at least 2 m to form a clear overhang");
+      if (lip < 1.5)
+        errs.push("lipThickness must be at least 1.5 m for solid rock");
+      if (o.floorDepth - o.crest.depth - lip < 2.5)
+        errs.push(
+          "clearance under the overhang must be at least 2.5 m so a diver can swim beneath it",
+        );
+      return errs;
+    },
+  };
+}
+
 function compileSand(s: SandConfig, _sandDepth: number): CompiledPiece {
   const bearing = s.bearing ?? 0;
   const b = basis(bearing);
@@ -544,6 +692,10 @@ export const PIECE_COMPILERS: Record<
   flat: compileFlat as (piece: never, sandDepth: number) => CompiledPiece,
   channel: compileChannel as (piece: never, sandDepth: number) => CompiledPiece,
   cave: compileCave as (piece: never, sandDepth: number) => CompiledPiece,
+  overhang: compileOverhang as (
+    piece: never,
+    sandDepth: number,
+  ) => CompiledPiece,
   sand: compileSand as (piece: never, sandDepth: number) => CompiledPiece,
 };
 
