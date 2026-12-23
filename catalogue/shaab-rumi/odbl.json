@@ -1,0 +1,61 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "shaab-rumi",
+  "name": "Sha'ab Rumi (Precontinent II)",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Sudan",
+      "latitude": 19.9389634,
+      "longitude": 37.4042343,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Shaab Rumi, Precontinent 2\" (osm:node/9720994071)"
+    },
+    {
+      "country": "Sudan",
+      "latitude": 19.9292342,
+      "longitude": 37.4120877,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Shab Rumi, Plateau S\" (osm:node/9721022202)"
+    },
+    {
+      "latitude": 19.938963,
+      "longitude": 37.404234,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Shaab Rumi, Precontinent 2\" (openstreetmap)"
+    },
+    {
+      "latitude": 19.929234,
+      "longitude": 37.412088,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Shab Rumi, Plateau S\" (openstreetmap)"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "Experimantal unterwater station Precontinent II run by Jacques-Yves Cousteau in 1963",
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Shaab Rumi, Precontinent 2\" (osm:node/9720994071)"
+    },
+    {
+      "kind": "description",
+      "text": "Shab Rumi",
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Shab Rumi, Plateau S\" (osm:node/9721022202)"
+    }
+  ]
+}

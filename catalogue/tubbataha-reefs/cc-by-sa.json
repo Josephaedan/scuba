@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "tubbataha-reefs",
+  "name": "Tubbataha Reefs",
+  "group": "cc-by-sa",
+  "text": [
+    {
+      "kind": "description",
+      "text": "The Tubbataha Natural Park, also known as the Tubbataha Reefs Natural Park (Filipino: Bahurang Tubbataha), is a protected area of the Philippines located in the middle of the Sulu Sea. The marine and bird sanctuary consists of two huge atolls (named the North Atoll and South Atoll) and the smaller Jessie Beazley Reef covering a total area of 97,030 hectares (239,800 acres; 374.6 sq mi). It is located 150 kilometres (93 mi) southeast of Puerto Princesa, the capital of Palawan.",
+      "source": "https://en.wikipedia.org/wiki/Tubbataha_Reef",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "describes two atolls and a reef with many dive sites, not one dive"
+    }
+  ]
+}

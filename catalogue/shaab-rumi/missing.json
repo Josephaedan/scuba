@@ -1,0 +1,18 @@
+[
+  {
+    "source": "Wikivoyage",
+    "reason": "nothing for this site"
+  },
+  {
+    "source": "UKHO wrecks (EMODnet)",
+    "reason": "nothing for this site"
+  },
+  {
+    "source": "Reef Life Survey",
+    "reason": "nothing for this site"
+  },
+  {
+    "source": "WaveWatch III",
+    "reason": "failed: HTTP 404: https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv?Thgt%5B(2021-01-01T00:00:00Z):73:(2025-12-31T00:00:00Z)%5D%5B(0.0):1:(0.0)%5D%5B(19.439):1:(20.439)%5D%5B(36.904):1:(37.904)%5D"
+  }
+]

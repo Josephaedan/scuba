@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "beqa-lagoon",
+  "name": "Beqa Lagoon",
+  "group": "cc-by-sa",
+  "text": [
+    {
+      "kind": "description",
+      "text": "Beqa (Fijian pronunciation: [mbeŋɡa], also spelled Mbengga in phonetic English) is an island in Fiji, an outlier to the main island of Viti Levu, 10 kilometres (6.2 miles) to the south. The island has a land area of 36.3 square kilometres (14 square miles) and reaches a maximum elevation of 440 metres (1,440 feet). Beqa has 9 villages divided between 2 tikinas (districts): Sawau and Raviravi. To the west is the island of Yanuca.",
+      "source": "https://en.wikipedia.org/wiki/Beqa",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "describes a lagoon with several dive sites, not one dive"
+    }
+  ]
+}

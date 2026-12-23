@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "farne-islands",
+  "name": "Farne Islands",
+  "group": "cc-by-sa",
+  "text": [
+    {
+      "kind": "description",
+      "text": "The Farne Islands are a group of islands in the civil parish of North Sunderland, off the coast of Northumberland, England. The group has between 15 and 20 islands depending on the level of the tide. They form an archipelago, divided into the Inner and the Outer Group. The main islands in the Inner Group are Inner Farne, Knoxes Reef, the East and West Wideopens (all joined on very low tides), and (somewhat separated) the Megstone; the main islands in the Outer Group are Staple Island, Brownsman, North and South Wamses, Big Harcar, and Longstone. The two groups are separated by Staple Sound.",
+      "source": "https://en.wikipedia.org/wiki/Farne_Islands",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "describes an island group with many dive sites, not one dive"
+    }
+  ]
+}

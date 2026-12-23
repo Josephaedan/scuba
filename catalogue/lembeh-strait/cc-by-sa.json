@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "lembeh-strait",
+  "name": "Lembeh Strait",
+  "group": "cc-by-sa",
+  "text": [
+    {
+      "kind": "description",
+      "text": "Lembeh Strait is a strait in Indonesia, separating the islands of Sulawesi and Lembeh. The town of Bitung and Tongkoko volcano are located on the western side of the strait.",
+      "source": "https://en.wikipedia.org/wiki/Lembeh_Strait",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "describes a strait with many dive sites, not one dive"
+    }
+  ]
+}

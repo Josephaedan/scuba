@@ -1,0 +1,67 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "malapascua-shoals",
+  "name": "Kimud and Monad Shoals (Malapascua)",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Philippines",
+      "latitude": 11.3133913,
+      "longitude": 124.1947241,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "of": "MONAD SHOAL",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Monad Shoal\" (osm:node/6215139685)"
+    },
+    {
+      "country": "Philippines",
+      "latitude": 11.308907,
+      "longitude": 124.1882461,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "of": "MONAD SHOEL",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Monad Shoel\" (osm:way/485836542)"
+    },
+    {
+      "latitude": 11.313391,
+      "longitude": 124.194724,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "of": "MONAD SHOAL",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Monad Shoal\" (openstreetmap)"
+    },
+    {
+      "latitude": 11.308907,
+      "longitude": 124.188246,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "of": "MONAD SHOEL",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Monad Shoel\" (openstreetmap)"
+    }
+  ],
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 50,
+      "of": "MONAD SHOAL",
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Monad Shoal\" (osm:node/6215139685)"
+    },
+    {
+      "kind": "max",
+      "metres": 50,
+      "of": "MONAD SHOEL",
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Monad Shoel\" (osm:way/485836542)"
+    }
+  ]
+}

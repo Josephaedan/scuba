@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "great-blue-hole",
+  "name": "Great Blue Hole",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 17.31527778,
+      "longitude": -87.53444444,
+      "source": "https://en.wikipedia.org/wiki/Great_Blue_Hole",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "The Great Blue Hole is a large marine sinkhole off the coast of Belize. It lies near the center of Lighthouse Reef, a small atoll 70 km (43 mi) from the mainland and Belize City. The hole is circular in shape, 318 m (1,043 ft) across and 124 m (407 ft) deep. It has a surface area of 70,650 square metres (760,500 sq ft). It was formed during several phases of the Quaternary glaciation when sea levels were much lower. Analysis of stalactites found in the Great Blue Hole shows that formation took place 153,000, 66,000, 60,000, and 15,000 years ago.",
+      "source": "https://en.wikipedia.org/wiki/Great_Blue_Hole",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}
