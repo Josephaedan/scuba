@@ -8,6 +8,8 @@ separate and must stay separate: ODbL records are not merged with CC BY-SA or CC
 | `odbl.json` | dive-sites-open (raw.githubusercontent.com) | © OpenStreetMap contributors (https://www.openstreetmap.org/copyright); data from dive-sites-open | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), contents under [DbCL 1.0](https://opendatacommons.org/licenses/dbcl/1-0/) |
 | `odbl.json`, `open.json` | OpenDiving Commons (codeload.github.com) | © OpenStreetMap contributors; data from OpenDiving Commons | ODbL 1.0, or CC0 1.0 for the records marked so |
 | `cc-by-sa.json` | English Wikipedia (en.wikipedia.org) | Text from Wikipedia, by its contributors; the article is linked as the source. Shortened to its first paragraph. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `cc-by-sa.json` | English Wikipedia coordinates of an area (en.wikipedia.org) | Coordinates from Wikipedia; approximate, of the area and not of a dive | CC BY-SA 4.0 |
+| `odbl.json` | OpenStreetMap objects (www.openstreetmap.org) | © OpenStreetMap contributors (https://www.openstreetmap.org/copyright) | ODbL 1.0 |
 | `cc-by-sa.json` | Wikivoyage (en.wikivoyage.org) | Text from Wikivoyage, by its contributors; the page is linked as the source. Shortened. | CC BY-SA 4.0 |
 | `cc-by.json` | UK Hydrographic Office wrecks through EMODnet Human Activities (ows.emodnet-humanactivities.eu) | Wreck data from the UK Hydrographic Office, made available by EMODnet Human Activities. Not to be used for navigation. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as stated on the layer's metadata record |
 | `cc-by.json` | Reef Life Survey through the Australian Ocean Data Network (geoserver-portal.aodn.org.au) | Data sourced from Australia's Integrated Marine Observing System (IMOS), enabled by the National Collaborative Research Infrastructure Strategy (NCRIS). Reef Life Survey data were collected by Reef Life Survey divers. | CC BY 4.0 |
@@ -19,3 +21,6 @@ separate and must stay separate: ODbL records are not merged with CC BY-SA or CC
 | `open.json` | CCMP winds, served by NOAA OceanWatch | Cross-Calibrated Multi-Platform (CCMP) wind vector analysis, Remote Sensing Systems, https://www.remss.com | Public use with citation |
 | `open.json` | IBTrACS (www.ncei.noaa.gov) | Knapp, K. R., et al. (2010), The International Best Track Archive for Climate Stewardship (IBTrACS), Bull. Amer. Meteor. Soc., 91, 363-376; NOAA NCEI | No formal licence stated |
 | `corrections.json` | Dive guides and reference pages, linked by each value | Facts read from the linked page; none of its text or drawings is copied | Not applicable |
+
+Files under `regions/` are summed up from the site files above and keep their licence groups and these credits:
+`open.json`, `cc-by.json` and `cc-by-nc.json` are derived, and `corrections.json` is hand-made.

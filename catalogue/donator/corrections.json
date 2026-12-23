@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "donator",
+  "name": "Donator (Porquerolles)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 52,
+      "note": "seabed about 52 m",
+      "source": "https://divebooker.com/le-donator-baz11640",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

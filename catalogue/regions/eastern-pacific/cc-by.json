@@ -1,0 +1,293 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "eastern-pacific",
+  "name": "Eastern Pacific",
+  "group": "cc-by",
+  "visibility": [
+    {
+      "metres": [null, null, null, null, 20, null, null, null, null, null, null, null],
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "diver-recorded visibility in surveys, m: mean of 1 listed site(s), darwin-arch; their yearly means run from 20 to 20"
+    }
+  ],
+  "species": [
+    {
+      "id": "acanthurus-nigricans",
+      "scientificName": "Acanthurus nigricans",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 10,
+      "monthlySurveys": [0, 0, 0, 2, 6, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "bodianus-diplotaenia",
+      "scientificName": "Bodianus diplotaenia",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 10,
+      "monthlySurveys": [0, 0, 0, 2, 6, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "prionurus-laticlavius",
+      "scientificName": "Prionurus laticlavius",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 10,
+      "monthlySurveys": [0, 0, 0, 2, 6, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "scarus-rubroviolaceus",
+      "scientificName": "Scarus rubroviolaceus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 10,
+      "monthlySurveys": [0, 0, 0, 2, 6, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "thalassoma-lucasanum",
+      "scientificName": "Thalassoma lucasanum",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 10,
+      "monthlySurveys": [0, 0, 0, 2, 6, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "cirrhitichthys-oxycephalus",
+      "scientificName": "Cirrhitichthys oxycephalus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 9,
+      "monthlySurveys": [0, 0, 0, 2, 5, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "holacanthus-passer",
+      "scientificName": "Holacanthus passer",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 9,
+      "monthlySurveys": [0, 0, 0, 1, 6, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "ophioblennius-steindachneri",
+      "scientificName": "Ophioblennius steindachneri",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 9,
+      "monthlySurveys": [0, 0, 0, 2, 6, 0, 0, 0, 1, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "sufflamen-verres",
+      "scientificName": "Sufflamen verres",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 9,
+      "monthlySurveys": [0, 0, 0, 1, 6, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "aulostomus-chinensis",
+      "scientificName": "Aulostomus chinensis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 8,
+      "monthlySurveys": [0, 0, 0, 2, 4, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "caranx-melampygus",
+      "scientificName": "Caranx melampygus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 8,
+      "monthlySurveys": [0, 0, 0, 2, 4, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "gymnothorax-dovii",
+      "scientificName": "Gymnothorax dovii",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 8,
+      "monthlySurveys": [0, 0, 0, 1, 6, 0, 0, 0, 1, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "paranthias-colonus",
+      "scientificName": "Paranthias colonus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 8,
+      "monthlySurveys": [0, 0, 0, 2, 4, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "dermatolepis-dermatolepis",
+      "scientificName": "Dermatolepis dermatolepis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 7,
+      "monthlySurveys": [0, 0, 0, 0, 5, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "epinephelus-labriformis",
+      "scientificName": "Epinephelus labriformis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 7,
+      "monthlySurveys": [0, 0, 0, 1, 4, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "johnrandallia-nigrirostris",
+      "scientificName": "Johnrandallia nigrirostris",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 7,
+      "monthlySurveys": [0, 0, 0, 1, 4, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "melichthys-niger",
+      "scientificName": "Melichthys niger",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 7,
+      "monthlySurveys": [0, 0, 0, 2, 3, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "moorish-idol",
+      "scientificName": "Zanclus cornutus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 7,
+      "monthlySurveys": [0, 0, 0, 1, 4, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "arothron-meleagris",
+      "scientificName": "Arothron meleagris",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 6,
+      "monthlySurveys": [0, 0, 0, 1, 3, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "canthigaster-punctatissima",
+      "scientificName": "Canthigaster punctatissima",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 6,
+      "monthlySurveys": [0, 0, 0, 2, 2, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "cephalopholis-panamensis",
+      "scientificName": "Cephalopholis panamensis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 6,
+      "monthlySurveys": [0, 0, 0, 2, 2, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "lutjanus-viridis",
+      "scientificName": "Lutjanus viridis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 6,
+      "monthlySurveys": [0, 0, 0, 2, 2, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "myripristis-berndti",
+      "scientificName": "Myripristis berndti",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 6,
+      "monthlySurveys": [0, 0, 0, 2, 2, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "stegastes-arcifrons",
+      "scientificName": "Stegastes arcifrons",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 6,
+      "monthlySurveys": [0, 0, 0, 2, 2, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "kyphosus-elegans",
+      "scientificName": "Kyphosus elegans",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 5,
+      "monthlySurveys": [0, 0, 0, 1, 2, 0, 0, 0, 2, 0, 0, 0],
+      "atSites": 2
+    }
+  ]
+}

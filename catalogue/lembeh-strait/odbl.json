@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "lembeh-strait",
+  "name": "Lembeh Strait",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Indonesia",
+      "latitude": 1.4447743,
+      "longitude": 125.2409649,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "of": "NAD LEMBEH",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"NAD Lembeh\" (osm:node/2138645003)"
+    },
+    {
+      "latitude": 1.444774,
+      "longitude": 125.240965,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "of": "NAD LEMBEH",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"NAD Lembeh\" (openstreetmap)"
+    }
+  ]
+}

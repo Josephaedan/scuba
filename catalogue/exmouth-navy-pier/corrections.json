@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "exmouth-navy-pier",
+  "name": "Navy Pier (Exmouth)",
+  "group": "corrections",
+  "location": [
+    {
+      "country": "Australia",
+      "latitude": -21.816429,
+      "longitude": 114.19146,
+      "source": "https://exploroz.com/places/419357/wa+exmouth-navy-pier",
+      "licence": "facts",
+      "retrieved": "2026-12-23",
+      "note": "the pier"
+    }
+  ],
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 14,
+      "note": "about 12 to 14 m",
+      "source": "https://50greatdives.com/50gtdives/entry/61/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "note": "8 m all year, the middle of 5 to 12 m, from https://50greatdives.com/50gtdives/entry/61/ and https://www.duikersgids.nl/en/dive-spots/navy-pier; monthly figures are not given",
+      "guess": true
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "blue-hole-dahab",
+  "name": "Blue Hole (Dahab)",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Egypt",
+      "latitude": 28.5723028,
+      "longitude": 34.5373553,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Blue Hole\" (osm:node/663869869)"
+    },
+    {
+      "latitude": 28.572303,
+      "longitude": 34.537355,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Blue Hole\" (openstreetmap)"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "One of the most popular deep dive site in the world. Blue hole arch under 50m depth",
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Blue Hole\" (osm:node/663869869)"
+    }
+  ]
+}

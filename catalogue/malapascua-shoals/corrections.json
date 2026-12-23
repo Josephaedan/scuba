@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "malapascua-shoals",
+  "name": "Kimud and Monad Shoals (Malapascua)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 30,
+      "of": "MONAD SHOAL",
+      "note": "thresher shark dives at about 30 m or more; the shoal drops far deeper, and the imported 50 m matches no opened guide",
+      "source": "https://zubludiving.com/articles/zublu-insights/thresher-sharks-of-malapascua",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "max",
+      "metres": 22,
+      "of": "KIMUD SHOAL",
+      "note": "cleaning stations about 12 to 22 m",
+      "source": "https://malapascua-diving.com/complete-guide-malapascua-diving/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 12,
+      "of": "KIMUD SHOAL",
+      "note": "plateau about 12 m",
+      "source": "https://malapascua-diving.com/complete-guide-malapascua-diving/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

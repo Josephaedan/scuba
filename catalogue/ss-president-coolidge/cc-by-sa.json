@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ss-president-coolidge",
+  "name": "SS President Coolidge",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": -15.5242,
+      "longitude": 167.23521667,
+      "source": "https://en.wikipedia.org/wiki/SS_President_Coolidge",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "SS President Coolidge was an American ocean liner that was completed in 1931. She was operated by Dollar Steamship Lines until 1938, and then by American President Lines until 1941. She served as a troopship from December 1941 until October 1942, when she was sunk by mines in Espiritu Santo in the New Hebrides at the Espiritu Santo Naval Base, part of current-day Vanuatu. President Coolidge had a sister ship, SS President Hoover, completed in 1930 and lost when she ran aground in a typhoon in 1937.",
+      "source": "https://en.wikipedia.org/wiki/SS_President_Coolidge",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

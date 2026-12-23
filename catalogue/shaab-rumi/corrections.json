@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "shaab-rumi",
+  "name": "Sha'ab Rumi (Precontinent II)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 40,
+      "note": "usual dive range to about 40 m; plateau from about 10 m",
+      "source": "https://www.duikersgids.nl/en/shaab-rumi-south",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

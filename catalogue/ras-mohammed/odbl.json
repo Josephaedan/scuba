@@ -1,0 +1,52 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ras-mohammed",
+  "name": "Ras Mohammed (Shark and Yolanda Reefs)",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Egypt",
+      "latitude": 27.7257079,
+      "longitude": 34.259035,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Shark Reef\" (osm:node/271182010)"
+    },
+    {
+      "country": "Egypt",
+      "latitude": 27.7247011,
+      "longitude": 34.2583484,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Yolanda Reef\" (osm:node/278086478)"
+    },
+    {
+      "country": "Egypt",
+      "latitude": 27.7257389,
+      "longitude": 34.2586889,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Anemone City, Shark Reef and Jolanda Reef\" (wikidata:Q14300517)"
+    },
+    {
+      "latitude": 27.725708,
+      "longitude": 34.259035,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Shark Reef\" (openstreetmap)"
+    },
+    {
+      "latitude": 27.724701,
+      "longitude": 34.258348,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Yolanda Reef\" (openstreetmap)"
+    }
+  ]
+}

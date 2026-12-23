@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "sodwana-two-mile-reef",
+  "name": "Two Mile Reef (Sodwana Bay)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 18,
+      "note": "main reef about 8 to 18 m; some outer sites reach 32 m",
+      "source": "https://sodwana-bay.co.za/2-mile-reef",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 8,
+      "note": "main reef about 8 to 18 m",
+      "source": "https://sodwana-bay.co.za/2-mile-reef",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

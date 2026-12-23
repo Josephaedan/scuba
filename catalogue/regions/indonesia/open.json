@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "indonesia",
+  "name": "Indonesia",
+  "group": "open",
+  "sites": [
+    "usat-liberty",
+    "crystal-bay",
+    "batu-bolong",
+    "cape-kri",
+    "lembeh-strait"
+  ],
+  "countries": [
+    "Indonesia"
+  ],
+  "temperature": [
+    {
+      "celsius": [29.1, 28.9, 29.1, 29.5, 29.5, 29.2, 28.6, 28.3, 28.5, 29.2, 29.7, 29.4],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv",
+      "licence": "public-domain",
+      "retrieved": "2026-12-23",
+      "note": "sea surface temperature, °C: mean of 5 listed site(s), usat-liberty, crystal-bay, batu-bolong, cape-kri, lembeh-strait; their yearly means run from 28.6 to 29.6"
+    }
+  ],
+  "waves": [
+    {
+      "heightM": [0.4, 0.5, 0.3, 0.2, 0.4, 0.4, 0.6, 0.6, 0.5, 0.3, 0.2, 0.3],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-22",
+      "note": "significant wave height, m: this site only; the listed sites differ too much for one figure",
+      "of": "usat-liberty"
+    },
+    {
+      "heightM": [1.7, 1.8, 1.6, 1.7, 1.9, 2, 2.2, 2.2, 2, 1.9, 1.4, 1.7],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "significant wave height, m: this site only; the listed sites differ too much for one figure",
+      "of": "crystal-bay"
+    },
+    {
+      "heightM": [0.9, 0.9, 0.7, 0.7, 0.7, 0.8, 0.9, 0.9, 0.8, 0.8, 0.5, 0.8],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "significant wave height, m: this site only; the listed sites differ too much for one figure",
+      "of": "batu-bolong"
+    },
+    {
+      "heightM": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "significant wave height, m: this site only; the listed sites differ too much for one figure",
+      "of": "cape-kri"
+    },
+    {
+      "heightM": [0.9, 1, 0.9, 0.7, 0.7, 0.6, 0.9, 0.8, 0.8, 0.7, 0.6, 0.8],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "significant wave height, m: this site only; the listed sites differ too much for one figure",
+      "of": "lembeh-strait"
+    }
+  ],
+  "wind": [
+    {
+      "metresPerSecond": [4.3, 3.8, 3.2, 3, 3.6, 4.3, 5, 5.1, 4.4, 3.8, 2.9, 3.4],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ccmp-monthly-v2-0.csv",
+      "licence": "CCMP-public-use",
+      "retrieved": "2026-12-23",
+      "note": "mean wind speed, m/s: mean of 5 listed site(s), usat-liberty, crystal-bay, batu-bolong, cape-kri, lembeh-strait; their yearly means run from 3 to 4.5"
+    }
+  ],
+  "storms": [
+    {
+      "daysPerYear": [0, 0, 0, 0.02, 0, 0, 0, 0, 0, 0, 0, 0],
+      "source": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.since1980.list.v04r01.points.zip",
+      "licence": "IBTrACS-no-formal-licence",
+      "retrieved": "2026-12-22",
+      "note": "tropical storm days within 200 km: mean of 5 listed site(s), usat-liberty, crystal-bay, batu-bolong, cape-kri, lembeh-strait; their yearly means run from 0 to 0.01"
+    }
+  ]
+}

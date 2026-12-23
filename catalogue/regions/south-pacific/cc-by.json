@@ -1,0 +1,293 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "south-pacific",
+  "name": "South Pacific",
+  "group": "cc-by",
+  "visibility": [
+    {
+      "metres": [null, null, null, 21, 28, null, null, null, 15, 20, 19, null],
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "diver-recorded visibility in surveys, m: mean of 2 listed site(s), poor-knights, ss-president-coolidge; their yearly means run from 15 to 22"
+    }
+  ],
+  "species": [
+    {
+      "id": "plagiotremus-tapeinosoma",
+      "scientificName": "Plagiotremus tapeinosoma",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 32,
+      "monthlySurveys": [0, 0, 0, 24, 7, 0, 0, 0, 1, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "chromis-dispila",
+      "scientificName": "Chromis dispila",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 77,
+      "monthlySurveys": [0, 0, 0, 48, 12, 0, 0, 0, 0, 15, 2, 0],
+      "atSites": 1
+    },
+    {
+      "id": "parma-alboscapularis",
+      "scientificName": "Parma alboscapularis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 71,
+      "monthlySurveys": [0, 0, 0, 43, 12, 0, 0, 0, 0, 15, 1, 0],
+      "atSites": 1
+    },
+    {
+      "id": "forsterygion-maryannae",
+      "scientificName": "Forsterygion maryannae",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 66,
+      "monthlySurveys": [0, 0, 0, 43, 12, 0, 0, 0, 0, 9, 2, 0],
+      "atSites": 1
+    },
+    {
+      "id": "pagrus-auratus",
+      "scientificName": "Pagrus auratus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 62,
+      "monthlySurveys": [0, 0, 0, 44, 10, 0, 0, 0, 0, 8, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "coris-sandeyeri",
+      "scientificName": "Coris sandeyeri",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 61,
+      "monthlySurveys": [0, 0, 0, 38, 10, 0, 0, 0, 0, 12, 1, 0],
+      "atSites": 1
+    },
+    {
+      "id": "bodianus-unimaculatus",
+      "scientificName": "Bodianus unimaculatus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 59,
+      "monthlySurveys": [0, 0, 0, 35, 9, 0, 0, 0, 0, 13, 2, 0],
+      "atSites": 1
+    },
+    {
+      "id": "pseudolabrus-luculentus",
+      "scientificName": "Pseudolabrus luculentus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 58,
+      "monthlySurveys": [0, 0, 0, 41, 10, 0, 0, 0, 0, 7, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "scorpis-violacea",
+      "scientificName": "Scorpis violacea",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 58,
+      "monthlySurveys": [0, 0, 0, 36, 11, 0, 0, 0, 0, 11, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "scorpis-lineolata",
+      "scientificName": "Scorpis lineolata",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 52,
+      "monthlySurveys": [0, 0, 0, 33, 5, 0, 0, 0, 0, 13, 1, 0],
+      "atSites": 1
+    },
+    {
+      "id": "meuschenia-scaber",
+      "scientificName": "Meuschenia scaber",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 40,
+      "monthlySurveys": [0, 0, 0, 26, 4, 0, 0, 0, 0, 9, 1, 0],
+      "atSites": 1
+    },
+    {
+      "id": "decapterus-koheru",
+      "scientificName": "Decapterus koheru",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 38,
+      "monthlySurveys": [0, 0, 0, 27, 6, 0, 0, 0, 0, 5, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "scorpaena-cardinalis",
+      "scientificName": "Scorpaena cardinalis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 36,
+      "monthlySurveys": [0, 0, 0, 19, 10, 0, 0, 0, 0, 6, 1, 0],
+      "atSites": 1
+    },
+    {
+      "id": "chirodactylus-spectabilis",
+      "scientificName": "Chirodactylus spectabilis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 32,
+      "monthlySurveys": [0, 0, 0, 19, 4, 0, 0, 0, 0, 8, 1, 0],
+      "atSites": 1
+    },
+    {
+      "id": "notoclinops-segmentatus",
+      "scientificName": "Notoclinops segmentatus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 30,
+      "monthlySurveys": [0, 0, 0, 11, 12, 0, 0, 0, 0, 7, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "pseudocaranx-georgianus",
+      "scientificName": "Pseudocaranx georgianus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 30,
+      "monthlySurveys": [0, 0, 0, 21, 6, 0, 0, 0, 0, 3, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "nemadactylus-douglasii",
+      "scientificName": "Nemadactylus douglasii",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 29,
+      "monthlySurveys": [0, 0, 0, 16, 5, 0, 0, 0, 0, 8, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "pempheris-adspersa",
+      "scientificName": "Pempheris adspersa",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 29,
+      "monthlySurveys": [0, 0, 0, 16, 9, 0, 0, 0, 0, 4, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "parablennius-laticlavius",
+      "scientificName": "Parablennius laticlavius",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 28,
+      "monthlySurveys": [0, 0, 0, 11, 12, 0, 0, 0, 0, 5, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "notolabrus-fucicola",
+      "scientificName": "Notolabrus fucicola",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 21,
+      "monthlySurveys": [0, 0, 0, 7, 3, 0, 0, 0, 0, 11, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "upeneichthys-lineatus",
+      "scientificName": "Upeneichthys lineatus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 17,
+      "monthlySurveys": [0, 0, 0, 6, 6, 0, 0, 0, 0, 5, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "atypichthys-latus",
+      "scientificName": "Atypichthys latus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 14,
+      "monthlySurveys": [0, 0, 0, 11, 2, 0, 0, 0, 0, 1, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "notoclinops-yaldwyni",
+      "scientificName": "Notoclinops yaldwyni",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 14,
+      "monthlySurveys": [0, 0, 0, 4, 7, 0, 0, 0, 0, 3, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "odax-pullus",
+      "scientificName": "Odax pullus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 12,
+      "monthlySurveys": [0, 0, 0, 8, 0, 0, 0, 0, 0, 4, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "caesioperca-lepidoptera",
+      "scientificName": "Caesioperca lepidoptera",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 11,
+      "monthlySurveys": [0, 0, 0, 7, 2, 0, 0, 0, 0, 1, 1, 0],
+      "atSites": 1
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "casino-point",
+  "name": "Casino Point (Catalina)",
+  "group": "odbl",
+  "location": [
+    {
+      "latitude": 33.348865,
+      "longitude": -118.324941,
+      "source": "https://www.openstreetmap.org/node/3645125154",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-23",
+      "note": "the cape the dive park is off"
+    }
+  ]
+}

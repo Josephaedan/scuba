@@ -1,0 +1,85 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "brother-islands",
+  "name": "Brother Islands",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Egypt",
+      "latitude": 26.3007944,
+      "longitude": 34.862559,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "of": "موقع الغوص - جزيرة الاخ الصغير",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"موقع الغوص - جزيرة الأخ الصغير\" (osm:node/5610583021)"
+    },
+    {
+      "country": "Egypt",
+      "latitude": 26.3130389,
+      "longitude": 34.8442682,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "of": "موقع الغوص - جزيرة الاخ الاكبر",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"موقع الغوص - جزيرة الأخ الأكبر\" (osm:node/5610583022)"
+    },
+    {
+      "country": "Egypt",
+      "latitude": 26.3156833,
+      "longitude": 34.84145,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "of": "نوميديا",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"نوميديا\" (osm:node/663869779)"
+    },
+    {
+      "country": "Egypt",
+      "latitude": 26.3138104,
+      "longitude": 34.8432379,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "of": "عايدة",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"عايدة\" (osm:node/663869780)"
+    },
+    {
+      "country": "Egypt",
+      "latitude": 26.3082472,
+      "longitude": 34.8528975,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "of": "محمية جزر الاخوة",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"محمية جزر الإخوة\" (osm:relation/7585478)"
+    },
+    {
+      "latitude": 26.315683,
+      "longitude": 34.84145,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "of": "نوميديا",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"نوميديا\" (openstreetmap)"
+    },
+    {
+      "latitude": 26.31381,
+      "longitude": 34.843238,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "of": "عايدة",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"عايدة\" (openstreetmap)"
+    },
+    {
+      "latitude": 26.313669,
+      "longitude": 34.844908,
+      "source": "https://www.openstreetmap.org/way/38813930",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: middle of Big Brother island"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "maldives",
+  "name": "Maldives",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "The atolls of the Maldives, thilas, channels and manta aggregation bays.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20],
+      "guess": true,
+      "note": "a rough figure for the region, between 15 m in the plankton months and 30 m in the clear months; monthly figures are not given"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "north-east monsoon: clearest water",
+        "north-east monsoon: clearest water",
+        "north-east monsoon: clearest water",
+        "north-east monsoon: clearest water",
+        "north-east monsoon: clearest water",
+        "south-west monsoon: plankton, mantas and whale sharks",
+        "south-west monsoon: plankton, mantas and whale sharks",
+        "south-west monsoon: plankton, mantas and whale sharks",
+        "south-west monsoon: plankton, mantas and whale sharks",
+        "south-west monsoon: plankton, mantas and whale sharks",
+        "south-west monsoon: plankton, mantas and whale sharks",
+        "north-east monsoon: clearest water"
+      ],
+      "note": "December to May (north-east monsoon) is clearest; June to November brings plankton, mantas and whale sharks.",
+      "source": "https://www.liveaboard.com/diving/season-calendar/best-time-to-dive-in-the-maldives",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

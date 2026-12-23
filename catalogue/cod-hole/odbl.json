@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "cod-hole",
+  "name": "Cod Hole (Ribbon Reefs)",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Australia",
+      "latitude": -14.663675,
+      "longitude": 145.6634652,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Cod Hole\" (osm:node/270802348 wikidata:Q5139931)"
+    },
+    {
+      "latitude": -14.663675,
+      "longitude": 145.663465,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Cod Hole\" (openstreetmap)"
+    }
+  ]
+}

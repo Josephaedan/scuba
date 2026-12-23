@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "indonesia",
+  "name": "Indonesia",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "Bali, Nusa Penida, Komodo, Sulawesi and Raja Ampat, on and around the Coral Triangle.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20],
+      "guess": true,
+      "note": "a rough figure for the region, between 10 m in Lembeh and 25 m on the outer reefs; monthly figures are not given"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "Raja Ampat: main boat season (October to April)",
+        "Raja Ampat: main boat season (October to April)",
+        "Raja Ampat: main boat season (October to April)",
+        "Raja Ampat: main boat season (October to April)",
+        "Indonesia generally: best time",
+        "Indonesia generally: best time",
+        "Indonesia generally: best time",
+        "Indonesia generally: best time",
+        "Indonesia generally: best time",
+        "Raja Ampat: main boat season (October to April)",
+        "Raja Ampat: main boat season (October to April)",
+        "Raja Ampat: main boat season (October to April)"
+      ],
+      "note": "Dived all year; May to September is usually given as the best time in general, and Raja Ampat boats mostly run from October to April.",
+      "source": "https://www.liveaboard.com/diving/indonesia",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "aliwal-shoal",
+  "name": "Aliwal Shoal",
+  "group": "open",
+  "temperature": [
+    {
+      "celsius": [25.6, 26.3, 26, 24.8, 23.9, 22.5, 21.7, 21.2, 21.2, 21.8, 22.9, 24.2],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv?CRW_SST%5B(2021-01-01T12:00:00Z):10:(2025-12-31T12:00:00Z)%5D%5B(-30.16):2:(-30.36)%5D%5B(30.73):2:(30.93)%5D",
+      "licence": "public-domain",
+      "retrieved": "2026-12-23",
+      "note": "NOAA Coral Reef Watch satellite sea surface temperature 2021-2025, cell 2 km away; water at depth may be colder"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [24.2, 20.6, 18.8, 19.1, 17.4, 15.6, 17.8, 19.5, 22.8, 23.4, 24.5, 19.9],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/esa-cci-kd-monthly-v6-0.csv?kd_490%5B(2016-01-01T00:00:00Z):1:(2025-12-31T00:00:00Z)%5D%5B(-30.16):1:(-30.36)%5D%5B(30.73):1:(30.93)%5D",
+      "licence": "ESA-CCI-free-and-open",
+      "retrieved": "2026-12-23",
+      "note": "estimate from satellite water clarity (1.7 / Kd490), 2016-2025, cell 2 km away; unreliable near shore"
+    }
+  ],
+  "waves": [
+    {
+      "heightM": [2, 2.3, 2.3, 2.4, 2.1, 2.3, 2.4, 2.4, 2.5, 2.3, 2.2, 2.1],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv?Thgt%5B(2021-01-01T00:00:00Z):73:(2025-12-31T00:00:00Z)%5D%5B(0.0):1:(0.0)%5D%5B(-30.76):1:(-29.76)%5D%5B(30.33):1:(31.33)%5D",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "WaveWatch III mean significant wave height 2021-2025, regional, cell 31 km away"
+    }
+  ],
+  "wind": [
+    {
+      "metresPerSecond": [6.4, 6.3, 6.1, 6.6, 6.1, 6.2, 6.5, 7.2, 6.9, 7.3, 7.1, 6.6],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ccmp-monthly-v2-0.csv?wspd%5B(2009-01-01T00:00:00Z):1:(2018-12-31T00:00:00Z)%5D%5B(-30.51):1:(-30.01)%5D%5B(30.58):1:(31.08)%5D",
+      "licence": "CCMP-public-use",
+      "retrieved": "2026-12-23",
+      "note": "CCMP mean wind speed 2009-2018, regional, cell 13 km away"
+    }
+  ],
+  "storms": [
+    {
+      "daysPerYear": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "source": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.since1980.list.v04r01.points.zip",
+      "licence": "IBTrACS-no-formal-licence",
+      "retrieved": "2026-12-22",
+      "note": "days a year with a tropical storm of 34 kt or more within 200 km, 1996-2025"
+    }
+  ]
+}

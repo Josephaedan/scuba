@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "crystal-bay",
+  "name": "Crystal Bay (Nusa Penida)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 35,
+      "note": "to about 35 m",
+      "source": "https://www.duikersgids.nl/en/dive-spots/crystal-bay",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 10,
+      "note": "about 10 to 25 m for most dives",
+      "source": "https://bali.com/places/crystal-bay-nusa-penida/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

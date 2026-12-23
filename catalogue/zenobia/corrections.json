@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "zenobia",
+  "name": "Zenobia",
+  "group": "corrections",
+  "location": [
+    {
+      "country": "Cyprus",
+      "latitude": 34.8921667,
+      "longitude": 33.6545,
+      "source": "https://www.visitcyprus.com/?p=469989",
+      "licence": "facts",
+      "retrieved": "2026-12-23",
+      "note": "the wreck, 34°53'31.8\"N 33°39'16.2\"E"
+    }
+  ],
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 42,
+      "note": "seabed about 42 m",
+      "source": "https://www.duikersgids.nl/en/dive-spots/the-zenobia",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

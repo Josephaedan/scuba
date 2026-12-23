@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "manta-reef-tofo",
+  "name": "Manta Reef (Tofo)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 32,
+      "note": "about 18 to 32 m",
+      "source": "https://www.accommodationmozambique.co.za/scuba-diving-mozambique/manta-coast-dive-sites/manta-reef",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 18,
+      "note": "about 18 to 32 m",
+      "source": "https://www.accommodationmozambique.co.za/scuba-diving-mozambique/manta-coast-dive-sites/manta-reef",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

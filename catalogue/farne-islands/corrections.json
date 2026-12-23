@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "farne-islands",
+  "name": "Farne Islands",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 20,
+      "note": "walls to about 20 m; many seal dives are far shallower",
+      "source": "https://divernet.com/world-dives/farnes-first-impressions/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "aliwal-shoal",
+  "name": "Aliwal Shoal",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": -30.26694444,
+      "longitude": 30.88722222,
+      "source": "https://en.wikipedia.org/wiki/Aliwal_Shoal",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: the shoal as a whole, not a dive"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "The Aliwal Shoal is a rocky reef which is the remains of an ancient sand dune approximately 5 kilometres (3.1 mi) off the coast of KwaZulu-Natal, South Africa. The reef is inhabited by many kinds of hard and soft corals and other marine invertebrates, and a variety of tropical and subtropical fish species. Aliwal Shoal was named after the near-sinking in 1849 of the three-masted vessel Aliwal, captained by James Anderson. There are two wrecks near the reef that are popular recreational dive sites. The Norwegian bulk carrier MV Produce sank in 1974, and SS Nebo sank in 1884.",
+      "source": "https://en.wikipedia.org/wiki/Aliwal_Shoal",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "describes a reef with many dive sites and two wrecks, not one dive"
+    }
+  ]
+}

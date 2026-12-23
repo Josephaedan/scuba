@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "james-eagan-layne",
+  "name": "James Eagan Layne",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 50.3267,
+      "longitude": -4.24523333,
+      "source": "https://en.wikipedia.org/wiki/SS_James_Eagan_Layne",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "SS James Eagan Layne was a Liberty ship. She was beached and sunk during the Second World War off Whitsand Bay, Cornwall, United Kingdom.",
+      "source": "https://en.wikipedia.org/wiki/SS_James_Eagan_Layne",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}
