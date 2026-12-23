@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "iceland",
+  "name": "Iceland",
+  "group": "open",
+  "sites": [
+    "silfra"
+  ],
+  "countries": [
+    "Iceland"
+  ]
+}

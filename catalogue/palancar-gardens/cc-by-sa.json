@@ -1,9 +1,19 @@
 {
   "$schema": "../../schema/catalogue.v1.schema.json",
   "schemaVersion": 1,
-  "id": "palancar-reef",
-  "name": "Palancar Reef (Cozumel)",
+  "id": "palancar-gardens",
+  "name": "Palancar Gardens (Cozumel)",
   "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 20.34388889,
+      "longitude": -87.02611111,
+      "source": "https://en.wikipedia.org/wiki/Palancar_Reef",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: Wikipedia's point for Palancar Reef; no open source gives one for the Gardens"
+    }
+  ],
   "text": [
     {
       "kind": "description",

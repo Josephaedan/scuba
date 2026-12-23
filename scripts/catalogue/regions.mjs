@@ -17,6 +17,8 @@ export const REGIONS = {
   micronesia: "Micronesia",
   australia: "Australia",
   "south-pacific": "South Pacific",
+  iceland: "Iceland",
+  malaysia: "Malaysia",
 };
 
 /** The most species a region file lists. */

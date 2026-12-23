@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "iceland",
+  "name": "Iceland",
+  "group": "cc-by-nc",
+  "species": [
+    {
+      "id": "salmo-trutta",
+      "records": 20,
+      "name": "Brown Trout",
+      "scientificName": "Salmo trutta",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "monthly": [0, 0, 0, 0, 0, 1, 5, 4, 6, 4, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "gasterosteus-islandicus",
+      "records": 1,
+      "name": "Icelandic Threespine Stickleback",
+      "scientificName": "Gasterosteus islandicus",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "monthly": [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "salvelinus-thingvallensis",
+      "records": 1,
+      "name": "Thingvallavatn Char",
+      "scientificName": "Salvelinus thingvallensis",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "monthly": [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+      "atSites": 1
+    }
+  ]
+}

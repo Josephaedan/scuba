@@ -4,6 +4,16 @@
   "id": "cocos-bajo-alcyone",
   "name": "Bajo Alcyone (Cocos Island)",
   "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 5.52805556,
+      "longitude": -87.06111111,
+      "source": "https://en.wikipedia.org/wiki/Cocos_Island",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: Cocos Island, not the seamount"
+    }
+  ],
   "text": [
     {
       "kind": "description",

@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "iceland",
+  "name": "Iceland",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "The Silfra fissure, a fresh-water site in Thingvellir National Park.",
+      "guess": true,
+      "note": "written by hand from the region's listed site"
+    }
+  ],
+  "temperature": [
+    {
+      "celsius": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+      "note": "fresh water at Silfra, not sea temperature: 2 to 4 °C all year; 3 is the middle",
+      "source": "https://guidetoiceland.is/travel-iceland/drive/silfra",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+      "note": "Silfra only: about 100 m in clear conditions; no monthly figures are given",
+      "source": "https://guidetoiceland.is/travel-iceland/drive/silfra",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "Silfra: open",
+        "Silfra: open",
+        "Silfra: open",
+        "Silfra: open",
+        "Silfra: open",
+        "Silfra: open",
+        "Silfra: open",
+        "Silfra: open",
+        "Silfra: open",
+        "Silfra: open",
+        "Silfra: open",
+        "Silfra: open"
+      ],
+      "note": "Silfra is dived all year; winter snow, ice and storms can affect the way there.",
+      "source": "https://guidetoiceland.is/travel-iceland/drive/silfra",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

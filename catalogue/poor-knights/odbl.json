@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "poor-knights",
+  "name": "Poor Knights Islands",
+  "group": "odbl",
+  "location": [
+    {
+      "latitude": -35.471741,
+      "longitude": 174.739252,
+      "source": "https://www.openstreetmap.org/node/3454964254",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: the island group, not a dive"
+    }
+  ]
+}
