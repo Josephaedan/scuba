@@ -4,6 +4,7 @@ import { z } from "zod";
 import * as P from "./patterns";
 import * as F from "./fins";
 import { num } from "./values";
+import { nudibranch, shrimp } from "./macro";
 
 const kebab = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 /** Names are shown on the page, so they cannot hold markup. */
@@ -242,6 +243,8 @@ export const families = {
   urchin: animal("urchin", urchinShape),
   "sea-star": animal("sea-star", starShape),
   "feather-star": animal("feather-star", starShape),
+  nudibranch,
+  shrimp,
 } as const;
 
 export type FamilyName = keyof typeof families;
@@ -282,15 +285,26 @@ export const speciesEntry = z.discriminatedUnion("family", [
   families.urchin,
   families["sea-star"],
   families["feather-star"],
+  families.nudibranch,
+  families.shrimp,
 ]);
 
 export type SpeciesEntry = z.infer<typeof speciesEntry>;
 
 /** The traits of family F: an entry without the names that identify one species. */
-export type Traits<F extends FamilyName> = Omit<
+export type Traits<F extends FishFamily> = Omit<
   z.infer<(typeof families)[F]>,
   "$schema" | "id" | "family" | "name" | "scientificName" | "proportions"
 > & { proportions?: Partial<z.infer<typeof proportions>> & Extras };
+
+/** The families of small animals, drawn by src/macro rather than as fish. */
+export const MACRO_FAMILIES = ["nudibranch", "shrimp"] as const;
+export type MacroFamily = (typeof MACRO_FAMILIES)[number];
+export type MacroEntry = Extract<SpeciesEntry, { family: MacroFamily }>;
+export const isMacroFamily = (name: string): name is MacroFamily =>
+  (MACRO_FAMILIES as readonly string[]).includes(name);
+/** The families drawn as fish, with painted skins. */
+export type FishFamily = Exclude<FamilyName, MacroFamily>;
 
 /** What the proportions of later families may also give. */
 type Extras = Partial<
@@ -300,15 +314,18 @@ type Extras = Partial<
 >;
 
 /** A family's generic look, for a species that has no entry: src/fish/looks/<family>.json. */
-export const genericLook = (name: FamilyName) =>
-  families[name].omit({
+export const genericLook = (name: FamilyName) => {
+  const own = {
     $schema: true,
     id: true,
     family: true,
     name: true,
     scientificName: true,
-    proportions: true,
-  });
+  } as const;
+  return isMacroFamily(name)
+    ? families[name].omit(own)
+    : families[name].omit({ ...own, proportions: true });
+};
 
 export const publishedSchema = () =>
   z.toJSONSchema(speciesEntry, { reused: "ref" });

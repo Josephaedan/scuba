@@ -2,7 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { families } from "../src/species/schema";
+import { families, isMacroFamily } from "../src/species/schema";
 import { entryJson, root } from "./entries";
 import { busy, capturesDir, guard, openDive, target } from "./helpers";
 
@@ -175,10 +175,15 @@ test("every family can stand in for a species with no entry", async ({
   );
   await openDive(page, `${base}?fish=all`);
   await busy(page, 1000);
-  expect(await shown(page)).toHaveLength(names.length);
-  const approximate = await page.evaluate(() =>
-    window.__zoo.filter((f) => f.approximate).map((f) => f.family),
-  );
+  const small = names.filter(isMacroFamily);
+  expect(await shown(page)).toHaveLength(names.length - small.length);
+  // the small animals are kept apart from the fish, and come after them in ?fish=all
+  const approximate = await page.evaluate(() => [
+    ...window.__zoo.filter((f) => f.approximate).map((f) => f.family),
+    ...window.__macro.kinds
+      .filter((k) => k.species.approximate)
+      .map((k) => k.species.entry.family),
+  ]);
   expect(approximate).toEqual(names);
   await expect(page.locator("#notice")).toBeHidden();
   // Each look in turn: a wrong pattern would break the shaders and log a GPU error.

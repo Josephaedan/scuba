@@ -80,7 +80,7 @@ for (const [id, name, sci, records] of SPECIES) {
     await expect(page.locator("#label em")).toHaveText(sci);
     await expect(page.locator("#label small")).toHaveText(
       (records
-        ? `${records} iNaturalist records here`
+        ? `${records} iNaturalist record${records === 1 ? "" : "s"} here`
         : "Not in the records for this site") +
         (RECORDED.has(id) && id !== "anthogorgia-caerulea"
           ? ""

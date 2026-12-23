@@ -13,7 +13,7 @@ import type {
   PairFin,
   FoilFin,
 } from "./types";
-import type { FamilyName, Traits } from "../species/schema";
+import type { FishFamily, Traits } from "../species/schema";
 import { skinCode } from "../species/patterns";
 import { finCode } from "../species/fins";
 
@@ -58,7 +58,7 @@ export const pair = (
 /** A foil fin. */
 export const foil = (k: FoilFin["k"], o: Foil): FoilFin => ({ k, foil: o });
 
-export abstract class Fish<F extends FamilyName = FamilyName> {
+export abstract class Fish<F extends FishFamily = FishFamily> {
   /** Which family's traits this class accepts. */
   abstract readonly family: F;
   /** The species ID, its names, its records here, and whether the look is only the family's. Set by the zoo. */

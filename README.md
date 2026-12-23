@@ -140,6 +140,7 @@ Each family is a class with the body shape, fins and way of moving its species s
 - `src/fish/families.ts`: `jack`, `snapper`, `clownfish`, `angelfish`, `pufferfish`, `boxfish`, `billfish`, `shark`, `grouper`, `barracuda`, `damselfish`, `lionfish`, `batfish`, `moorish-idol`, `moray`.
 - `src/fish/reef-families.ts`: `butterflyfish`, `surgeonfish`, `wrasse`, `parrotfish`, `triggerfish` (also filefish), `goatfish`, `fusilier`, `squirrelfish` (also soldierfish), `cardinalfish`, `goby` (also blennies), `scorpionfish` (also stonefish), `anglerfish` (frogfish, with a lure), `pipefish` (also ghost pipefish), `porcupinefish`.
 - `src/fish/creatures.ts`: `cuttlefish`, `octopus`, `urchin`, `sea-star`, `feather-star`, `sea-cucumber`. They build their own meshes.
+- `src/macro/`: `nudibranch` and `shrimp`, the small animals. Their meshes carry the colours of the entry's marks, with no skin textures; see [Small animals](#small-animals).
 
 A family has one definition of the traits it accepts, in `src/species/schema.ts`, written with zod. It gives the check at run time, the TypeScript types and the published `schema/species.v1.schema.json`. The patterns are named, parameterised WGSL in `src/species/patterns.ts` and `fins.ts`; `marks` and `painted` describe an animal as a list of bars, stripes, spots and nets. Animals that do not only swim by beating a tail (rippling fins, arms, sitting on rock) are drawn by `src/shaders/animal.ts`.
 
@@ -153,6 +154,16 @@ The module is given one bundle (`DiveBundle`, in `src/species/bundle.ts`): the s
 - A species with no records is labelled "Not in the records for this site".
 
 The demo page makes the bundle from `sites/` and `species/`, in `src/demo/sites.ts`. On the demo page only, a script can set `window.__bundle` before the dive starts to give another. The tests use this. A host of the module passes its bundle to `load`.
+
+## Small animals
+
+Nudibranchs and shrimps are entries like the others, with their own traits (`src/species/macro.ts`): the body's shape, its marks and the appendages, then `habitat` and `behaviour`. They creep or stand and pick at the rock. `habitat` says where they are put: `rock` (open rock), `shade` (the sides of the rock and under its ledges), `anemone` (among the tentacles) or `hydroid` (on the rock at the foot of one). Each species is placed from a stream of its own, only where there is open water for a diver to look from.
+
+They are drawn only near the eye: within 90 body lengths (7 m at most), with a lighter mesh beyond 28 lengths, and named within 45 lengths (4 m at most). Their meshes are built when one first comes that near, one to a frame. The diver is kept 0.75 m off the rock, so that is about as close as one can be seen on the reef; `?fish=` shows one close.
+
+Within a metre or so of the eye they are lit as in a diver's photograph: a lamp just off the eye gives back the reds and oranges that the water has taken from the sunlight. It is weaker with the torch off, and gone by 3 m. The colours were set by looking at photographs; none is copied or used as a texture.
+
+A mark may have `fluorescence`, a colour given back in proportion to the blue light that reaches it, so it fades with depth and is nothing in the dark. It is on the cerata tips of the two aeolids only, and **both are guesses**. Betti, Bavestrello and Cattaneo-Vietti, "Preliminary evidence of fluorescence in Mediterranean heterobranchs", _Journal of Molluscan Studies_, 2021 ([doi:10.1093/mollus/eyaa040](https://doi.org/10.1093/mollus/eyaa040)) reports fluorescence mostly in aeolids and their relatives, often only in parts such as the cerata; it is about other species, and only a summary of it was read. No evidence was found for any of the species here, so the others, the shrimps among them, have none. (Fluorescence measured in _Pteraeolidia_ is that of the chlorophyll of the algae it keeps, not of its own skin.)
 
 ## Putting a dive on a page
 
@@ -205,7 +216,7 @@ A page can hold several dives. The keys drive the one started, clicked or focuse
 
 ## Richelieu Rock's animals
 
-The list holds every fish and every other animal of 5 cm or more recorded within 0.7 km in the imported catalogue (`catalogue/richelieu-rock/`). Corals, anemones and sponges are not listed as animals, and crustaceans and sea slugs are left to later macro work, whatever their size. Turtles, whale shark, rays and others recorded only within 25 km are not listed.
+The list holds every fish and every other animal of 5 cm or more recorded within 0.7 km in the imported catalogue (`catalogue/richelieu-rock/`). Corals, anemones and sponges are not listed as animals. Turtles, whale shark, rays and others recorded only within 25 km are not listed. Of the crustaceans and sea slugs, the most recorded nudibranchs and shrimps are listed (see [Small animals](#small-animals)); the rest, among them crabs and the peacock mantis shrimp, are left to later macro work. iNaturalist and WoRMS file two sea slugs under _Phestilla sibogae_: a pale one that eats _Porites_ coral, and a lilac one that lives on hydroids, _Trinchesia sibogae_ (once _Cuthona sibogae_). The records within 0.7 km show the lilac one, so the entry `phestilla-sibogae` keeps the ID of its records but is drawn and labelled as _Trinchesia sibogae_, Sibogae Aeolid. Shapes and colours of the small animals were judged by eye against photographs on iNaturalist; none was copied or is part of this project. Their counts, their places and their sizes are guesses.
 
 Depth ranges, and the sizes the site file gives, come from FishBase and SeaLifeBase (CC BY-NC 4.0): Froese, R. and D. Pauly (eds), FishBase, https://www.fishbase.org; Palomares, M.L.D. and D. Pauly (eds), SeaLifeBase, https://www.sealifebase.org. Full credits are in `catalogue/CREDITS.md`. Where an entry's colours and markings were written from a published description, its item in the site file says whose, under which licence.
 
@@ -262,6 +273,7 @@ The species not marked are recorded at Richelieu Rock (`catalogue/richelieu-rock
 - `fish/`: the `Fish` base class (`base.ts`), the families (`families.ts`, `reef-families.ts`, `creatures.ts`, listed in `registry.ts`) and their generic looks (`looks/`), and the types (`types.ts`). `zoo.ts` builds the roster from a bundle. `mesh.ts` builds each fish. `painter.ts` paints the skins.
 - `species/`: what a species entry holds (`schema.ts`), the patterns (`patterns.ts`, `fins.ts`) and the bundle (`bundle.ts`). The entries themselves are in `species/` at the top level.
 - `demo/`: the sites and species built into the demo page. The module does not import it.
+- `macro/`: the small animals: their meshes (`nudibranch.ts`, `shrimp.ts`, built with `mesh.ts` and coloured by `paint.ts`), where they are put (`place.ts`), the surface they stand on (`surface.ts`) and their movement and drawing (`macro.ts`).
 - `wildlife/`: where fish are placed (`population.ts`), schools (`schools.ts`), fish behaviour (`behaviour.ts`), resting and crawling animals (`animals.ts`, `spots.ts`) and the species label (`identify.ts`).
 - `diver/`: the diver's skeleton, mesh, pose and the two buddy divers.
 - `swim/`: the swimming physics.

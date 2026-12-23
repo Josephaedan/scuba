@@ -1,0 +1,144 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "hymenocera-picta",
+  "family": "shrimp",
+  "name": "Harlequin Shrimp",
+  "scientificName": "Hymenocera picta",
+  "size": 0.05,
+  "shape": {
+    "carapace": {
+      "length": 0.34,
+      "width": 0.11,
+      "height": 0.12
+    },
+    "rostrum": {
+      "length": 0.1,
+      "rise": 0.25
+    },
+    "abdomen": {
+      "length": 0.4,
+      "bend": 0.95,
+      "width": 0.09
+    },
+    "fan": {
+      "length": 0.17,
+      "spread": 0.5
+    },
+    "eyes": {
+      "radius": 0.035,
+      "stalk": 0.06,
+      "colour": [0.55, 0.4, 0.25]
+    },
+    "stance": 0.19,
+    "tilt": 0.12,
+    "body": {
+      "base": [0.84, 0.74, 0.57],
+      "marks": [
+        {
+          "type": "patches",
+          "colour": [0.34, 0.08, 0.042],
+          "rim": [0.05, 0.11, 0.48],
+          "at": [
+            [0.13, 0.35],
+            [0.27, 0],
+            [0.36, 0.6],
+            [0.5, 0.2],
+            [0.62, 0.55],
+            [0.72, 0],
+            [0.86, 0.35]
+          ],
+          "radius": 0.042,
+          "ragged": 0.12
+        }
+      ]
+    },
+    "legs": {
+      "reach": 0.27,
+      "radius": 0.017,
+      "paint": {
+        "base": [0.84, 0.74, 0.57],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.05, 0.11, 0.48],
+            "at": [
+              [0.25, 0.012],
+              [0.6, 0.014],
+              [0.88, 0.012]
+            ]
+          }
+        ]
+      }
+    },
+    "claws": {
+      "kind": "paddle",
+      "length": 0.34,
+      "size": 0.25,
+      "paint": {
+        "base": [0.84, 0.74, 0.57],
+        "marks": [
+          {
+            "type": "patches",
+            "colour": [0.34, 0.08, 0.042],
+            "rim": [0.05, 0.11, 0.48],
+            "at": [
+              [0.28, 0.4],
+              [0.62, 0.0],
+              [0.82, 0.7]
+            ],
+            "radius": 0.032,
+            "ragged": 0.15
+          }
+        ]
+      }
+    },
+    "antennae": [
+      {
+        "length": 0.3,
+        "radius": 0.006,
+        "way": [0.8, 0.45, 0.45],
+        "droop": 0.35,
+        "paint": {
+          "base": [0.84, 0.74, 0.57],
+          "marks": [
+            {
+              "type": "bands",
+              "colour": [0.05, 0.11, 0.48],
+              "at": [
+                [0.3, 0.012],
+                [0.7, 0.012]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "flags": {
+      "length": 0.24,
+      "width": 0.07,
+      "paint": {
+        "base": [0.84, 0.74, 0.57],
+        "marks": [
+          {
+            "type": "speckle",
+            "colour": [0.34, 0.08, 0.042],
+            "density": 45,
+            "cover": 0.22
+          },
+          {
+            "type": "edge",
+            "colour": [0.34, 0.08, 0.042],
+            "width": 0.01
+          }
+        ]
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "perch",
+    "count": 2,
+    "speed": 0.008,
+    "group": 2
+  }
+}

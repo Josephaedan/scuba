@@ -3,7 +3,14 @@ import { FAMILY_CLASSES } from "./registry";
 import type { Fish } from "./base";
 import type { Life, Path, SchoolEntry, SchoolLife } from "./types";
 import { genericLook, speciesEntry } from "../species/schema";
-import type { FamilyName, SpeciesEntry, Traits } from "../species/schema";
+import { isMacroFamily } from "../species/schema";
+import type {
+  FamilyName,
+  FishFamily,
+  MacroEntry,
+  SpeciesEntry,
+  Traits,
+} from "../species/schema";
 import { pinnacles, wrecks } from "../config/parse";
 import type { Site, SiteSpecies, Station } from "../config/parse";
 
@@ -13,11 +20,31 @@ const looks = import.meta.glob("./looks/*.json", {
 });
 
 const isFamily = (s: string): s is FamilyName =>
-  Object.hasOwn(FAMILY_CLASSES, s);
+  Object.hasOwn(FAMILY_CLASSES, s) || isMacroFamily(s);
+
+/** An entry without its names, one family at a time: family and shape stay paired. */
+type Unnamed<E> = E extends unknown
+  ? Omit<E, "$schema" | "id" | "name" | "scientificName">
+  : never;
+
+/** A small animal the site lists: a nudibranch or a shrimp. src/macro draws these, not the fish. */
+export interface MacroSpecies {
+  key: string;
+  name: string;
+  sci: string;
+  seen: number;
+  /** It wears its family's look. */
+  approximate: boolean;
+  entry: Unnamed<MacroEntry>;
+  size: number;
+  abundance: number;
+  depths?: { shallow: number; deep: number };
+}
 
 export interface Zoo {
   fish: Fish[];
   schools: SchoolEntry[];
+  macro: MacroSpecies[];
   /** Messages about species that cannot be shown as listed. */
   problems: string[];
   /** How many of the problems, from the first, are entries that failed their check. */
@@ -109,7 +136,7 @@ function anyStation(i: number, site: Site) {
 
 /** Where and how the animals of one species live at this site. */
 function life(
-  t: Traits<FamilyName>,
+  t: Traits<FishFamily>,
   item: SiteSpecies,
   spare: ReturnType<typeof anyStation>,
 ): Life {
@@ -191,6 +218,7 @@ function setTiers(fish: Fish[]): void {
 export function buildZoo(site: Site, entries: unknown[]): Zoo {
   const problems: string[] = [],
     fish: Fish[] = [],
+    macro: MacroSpecies[] = [],
     { byId, invalid } = readEntries(entries, problems),
     rejected = problems.length;
   for (const item of site.species ?? []) {
@@ -201,8 +229,21 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
       continue;
     }
     const { family, traits, ...names } = found;
+    if (isMacroFamily(family)) {
+      const entry = traits as MacroSpecies["entry"];
+      macro.push({
+        ...names,
+        key: item.id,
+        seen: item.records ?? 0,
+        entry: { ...entry, family } as MacroSpecies["entry"],
+        size: item.size ?? entry.size,
+        abundance: item.abundance ?? 1,
+        depths: item.depth,
+      });
+      continue;
+    }
     const F = new FAMILY_CLASSES[family]();
-    F.apply(traits);
+    F.apply(traits as Traits<FishFamily>);
     const i = fish.length;
     Object.assign(F, names, {
       id: i,
@@ -210,7 +251,7 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
       seen: item.records ?? 0,
       own: item.stream === "own",
       depths: item.depth,
-      life: life(traits, item, anyStation(i, site)),
+      life: life(traits as Traits<FishFamily>, item, anyStation(i, site)),
     });
     const { school } = F.life,
       { station } = item;
@@ -239,5 +280,5 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
   );
   thin(schools, problems);
   setTiers(fish);
-  return { fish, schools, problems, rejected };
+  return { fish, schools, macro, problems, rejected };
 }
