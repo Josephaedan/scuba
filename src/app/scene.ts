@@ -70,8 +70,8 @@ export interface Scene {
   /** The site's macro rock: its high-detail mesh, SDF, marker anchor and GPU buffers. */
   macroRock?: {
     rock: MacroRock;
-    v: GPUBuffer;
-    i: GPUBuffer;
+    v?: GPUBuffer;
+    i?: GPUBuffer;
     h?: GPUBuffer;
     pipe?: GPURenderPipeline;
     bind?: GPUBindGroup;

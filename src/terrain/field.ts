@@ -191,16 +191,23 @@ export function createField(site: Site) {
   /** Metres from rock or floor at p, negative inside. Correct anywhere. */
   function distance(p: Vec) {
     const d = baseDistance(p);
-    if (
-      macroRock &&
-      Math.hypot(
-        p[0] - macroRock.centre[0],
-        p[1] - macroRock.centre[1],
-        p[2] - macroRock.centre[2],
-      ) <
-        macroRock.radius + 1
-    )
-      return Math.min(d, macroRock.distance(p));
+    if (macroRock) {
+      const b = macroRock.bounds;
+      const inBox = b
+        ? p[0] >= b.lo[0] &&
+          p[0] <= b.hi[0] &&
+          p[1] >= b.lo[1] &&
+          p[1] <= b.hi[1] &&
+          p[2] >= b.lo[2] &&
+          p[2] <= b.hi[2]
+        : Math.hypot(
+            p[0] - macroRock.centre[0],
+            p[1] - macroRock.centre[1],
+            p[2] - macroRock.centre[2],
+          ) <
+          macroRock.radius + 1;
+      if (inBox) return Math.min(d, macroRock.distance(p));
+    }
     return d;
   }
   /** Registers the site's macro rock into the terrain query and the sampled block. */

@@ -3075,8 +3075,9 @@
     "guess": true
   },
   "macroRock": {
-    "x": 30.8,
-    "z": 13.6,
+    "part": "main-mast",
+    "x": 32.6,
+    "z": 17.2,
     "guess": true
   },
   "surfaces": {

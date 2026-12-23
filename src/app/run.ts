@@ -184,11 +184,11 @@ export function buildScene(o: BuildOptions): {
   // Pick a rotating subset of the site's own macro species for the macro rock (never invent species).
   const rockSpecies = selectRockSpecies(zoo.macro, o.dive);
   const needAnemone = rockSpecies.some((s) => s.entry.habitat === "anemone");
-  const rock = buildMacroRock(site, T.field, needAnemone);
-  T.field.addMacroRock(rock);
-  const rockV = buf(dev, rock.V, VB),
-    rockI = buf(dev, rock.I, GPUBufferUsage.INDEX),
-    rockH = rock.hull && buf(dev, rock.hull, VB);
+  const rock = buildMacroRock(site, T, needAnemone);
+  if (rock.hasMesh) T.field.addMacroRock(rock);
+  const rockV = rock.hasMesh ? buf(dev, rock.V, VB) : undefined,
+    rockI = rock.hasMesh ? buf(dev, rock.I, GPUBufferUsage.INDEX) : undefined,
+    rockH = rock.hasMesh && rock.hull ? buf(dev, rock.hull, VB) : undefined;
 
   const macro = createMacro({
     dev,

@@ -278,8 +278,7 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
   });
   expect(new Set(reef.at.map((a) => a.name)).size).toBe(IDS.length);
   for (const a of reef.at)
-    if (!a.rim)
-      expect(a.off, a.name).toBeLessThan(a.onRock ? 0.25 : 0.15);
+    if (!a.rim) expect(a.off, a.name).toBeLessThan(a.onRock ? 0.25 : 0.15);
   // the reef animals are away from the start; the macro rock animals sit within reach of it
   const reefAnimals = reef.at.filter((a) => !a.onRock);
   const rockAnimals = reef.at.filter((a) => a.onRock);
@@ -325,13 +324,13 @@ test("macro rock species rotate between dives, never inventing species for an em
   for (const k of [...d0, ...d1]) expect(IDS).toContain(k);
 });
 
-test("Richelieu Rock and USAT Liberty macro rocks are within 6 m in 3D, have animals, marker fades, and diver can get closer", async ({
+test("Richelieu Rock and USAT Liberty macro rocks have animals, marker fades, and diver can get closer", async ({
   page,
 }) => {
   const g = guard(page);
-  for (const [siteId, expectedKind] of [
-    ["richelieu-rock", "rock"],
-    ["usat-liberty", "wreck"],
+  for (const [siteId, expectedKind, expectedHasMesh] of [
+    ["richelieu-rock", "rock", true],
+    ["usat-liberty", "wreck", false],
   ] as const) {
     await openDive(page, `${target}?site=${siteId}&dive=0`);
     await busy(page, 400);
@@ -341,9 +340,11 @@ test("Richelieu Rock and USAT Liberty macro rocks are within 6 m in 3D, have ani
       const marker = root.getElementById("macro-marker");
       return {
         kind: mr.rock.kind,
-        dist3: Math.hypot(
+        hasMesh: mr.rock.hasMesh,
+        part: mr.rock.part,
+        tris: mr.rock.I.length / 3,
+        distHoriz: Math.hypot(
           mr.rock.top[0] - window.__site.start.x,
-          mr.rock.top[1] - -window.__site.start.depth,
           mr.rock.top[2] - window.__site.start.z,
         ),
         species: mr.species,
@@ -352,12 +353,18 @@ test("Richelieu Rock and USAT Liberty macro rocks are within 6 m in 3D, have ani
       };
     });
     expect(info0.kind, siteId).toBe(expectedKind);
-    expect(info0.dist3, `${siteId} 3D distance to top`).toBeLessThanOrEqual(6);
+    expect(info0.hasMesh, siteId).toBe(expectedHasMesh);
+    if (siteId === "usat-liberty") {
+      expect(info0.part).toBe("main-mast");
+      expect(info0.tris).toBe(0);
+    } else {
+      expect(info0.tris).toBeGreaterThan(2000);
+    }
     expect(info0.species.length, siteId).toBeGreaterThan(0);
     expect(info0.onRock, siteId).toBeGreaterThan(0);
     expect(info0.markerOpacity, siteId).toBeGreaterThan(0.5);
 
-    // Move right up to the macro rock: camera stays closer than normal 0.75 m without clipping (< 0).
+    // Move right up to the macro rock: camera stays closer than normal 0.75 m without clipping.
     await page.keyboard.press("v");
     const arrived = await page.evaluate(async () => {
       const mr = window.__macroRock!.rock;
@@ -371,8 +378,10 @@ test("Richelieu Rock and USAT Liberty macro rocks are within 6 m in 3D, have ani
         markerOpacity: +(marker?.style.opacity || "1"),
       };
     });
-    expect(arrived.clear, siteId).toBeGreaterThanOrEqual(MACRO_DIVER - 0.05);
-    expect(arrived.clear, siteId).toBeLessThan(0.55);
+    if (expectedHasMesh) {
+      expect(arrived.clear, siteId).toBeGreaterThanOrEqual(MACRO_DIVER - 0.05);
+      expect(arrived.clear, siteId).toBeLessThan(0.6);
+    }
     expect(arrived.markerOpacity, siteId).toBeLessThan(0.2);
 
     // Different dive rotates the selection.

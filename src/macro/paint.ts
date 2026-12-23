@@ -78,18 +78,14 @@ function apply(c: Vec3, m: Mark, q: Place, seed: number): Vec3 {
       let skin = m.colour;
       if (m.veins) {
         const { colour, scale, width } = m.veins;
-        // broad warm ochre/gold strokes inside the patch, kept clear of the rim
-        const bent = (k: number) =>
-            (noise(scale * 1.1 + k) - 0.5) / (scale * 0.8),
-          warped: Vec3 = [p[0] + bent(1), p[1] + bent(5), p[2] + bent(9)],
-          spot = spots(
-            warped,
-            1 / scale,
-            [(width * 0.45) / scale, (width * 0.85) / scale],
-            seed + 5,
-          ),
-          vein = inside(spot, 0, 0.008) * inside(d, m.radius * 0.72, 0.012);
-        skin = mix(skin, colour, vein * 0.92);
+        // 3 to 6 broad, soft yellow-brown strokes spread evenly inside each white patch
+        const u = Math.sin(p[0] * scale + noise(scale * 0.7 + 1) * 1.8);
+        const v = Math.sin(p[2] * scale * 0.9 + noise(scale * 0.7 + 5) * 1.8);
+        const stroke = Math.min(Math.abs(u), Math.abs(v));
+        const vein =
+          inside(stroke, width * 0.55, 0.22) *
+          inside(d, m.radius * 0.74, 0.012);
+        skin = mix(skin, colour, vein * 0.88);
       }
       return mix(c, skin, inside(d, m.radius));
     }

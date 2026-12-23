@@ -351,13 +351,19 @@ export function createFrame(sc: Scene): (now: number) => void {
       p.setPipeline(pSea!);
     }
     seabed.draw(p);
-    if (sc.macroRock?.pipe && sc.macroRock.bind) {
+    if (
+      sc.macroRock?.rock.hasMesh &&
+      sc.macroRock.pipe &&
+      sc.macroRock.bind &&
+      sc.macroRock.v &&
+      sc.macroRock.i
+    ) {
       const mr = sc.macroRock;
       p.setPipeline(mr.pipe!);
       p.setBindGroup(0, mr.bind!);
-      p.setVertexBuffer(0, mr.v);
+      p.setVertexBuffer(0, mr.v!);
       if (mr.h) p.setVertexBuffer(1, mr.h);
-      p.setIndexBuffer(mr.i, "uint32");
+      p.setIndexBuffer(mr.i!, "uint32");
       p.drawIndexed(mr.rock.I.length);
     }
     sc.macro.drawShade(p);
