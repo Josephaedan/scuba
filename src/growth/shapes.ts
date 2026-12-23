@@ -1,22 +1,19 @@
-// Growth shapes: anemones, hard coral, turf and sun coral.
-import type { Vec, Vec3 } from "../maths/types";
-import { mesh } from "./mesh";
+// The prototype's growth shapes are all replaced by the families in this folder. Its builders drew from the
+// reef's ordered stream, so the same number of draws is still made here; without them, everything built and
+// placed afterwards would move.
 import { R } from "../maths/random";
-import { rr } from "../maths/util";
-import { add, cross, norm } from "../maths/vec";
 
-// The soft corals and sea fans are now built in softcoral.ts and seafan.ts, from their own random generator.
-// The prototype's builders for them drew from the reef's ordered stream, so the same draws are still made here;
-// without them, everything built and placed afterwards would move.
+function skip(draws: number): void {
+  for (let i = 0; i < draws; i++) R();
+}
 function skipSoftCoral(branches: number, tips: number): void {
-  for (let i = 0; i < branches * (4 + 6 * tips); i++) R();
+  skip(branches * (4 + 6 * tips));
 }
 function skipFan(d = 6): void {
   R(); // the end point's depth jitter
   if (d === 0) return;
   for (let child = 0; child < 2; child++) {
-    R(); // angle
-    R(); // length
+    skip(2); // angle and length
     skipFan(d - 1);
   }
   if (d < 4 && R() < 0.35) {
@@ -24,136 +21,14 @@ function skipFan(d = 6): void {
     skipFan(d - 1);
   }
 }
-export function anemone() {
-  const m = mesh();
-  m.tube([0, -0.15, 0], [0, 0.12, 0], 0.2, 0.33, 0, 0.05, 12);
-  for (let i = 0; i < 150; i++) {
-    const r = Math.sqrt(i / 150) * 0.34,
-      a = i * 2.4,
-      b = [Math.cos(a) * r, 0.12 - 0.08 * r, Math.sin(a) * r],
-      o = [Math.cos(a), 0, Math.sin(a)],
-      c = add(add(b, [0, rr(0.1, 0.16), 0]), o, r * 0.35),
-      e = add(add(c, [0, rr(0.04, 0.12), 0]), o, r * 0.5);
-    m.tube(b, c, 0.017, 0.016, 0.3, 0.6, 4);
-    m.tube(c, e, 0.016, 0.013, 0.6, 1, 4);
-  }
-  return m;
-}
-export function hard() {
-  const m = mesh(),
-    U = 16,
-    W = 8,
-    p = (i: number, j: number) => {
-      const a = (i / U) * 6.2832,
-        b = (j / W) * 1.75,
-        k =
-          1 +
-          0.16 * Math.sin(a * 3 + 1) * Math.sin(b * 2) +
-          0.09 * Math.sin(a * 7 + b * 5);
-      return [
-        Math.cos(a) * Math.sin(b) * 0.5 * k,
-        Math.cos(b) * 0.36 * k,
-        Math.sin(a) * Math.sin(b) * 0.5 * k,
-      ];
-    };
-  for (let i = 0; i < U; i++)
-    for (let j = 0; j < W; j++) {
-      const a = p(i, j),
-        b = p(i, j + 1),
-        c = p(i + 1, j + 1),
-        d = p(i + 1, j);
-      for (const q of [
-        [a, c, b],
-        [a, d, c],
-      ])
-        for (const x of q) {
-          const n = norm(x);
-          m.v.push(...x, ...n, j / W, 0);
-        }
-    }
-  return m;
-}
-// low bushy growth that covers most of a living reef
-export function turf() {
-  const m = mesh();
-  for (let i = 0; i < 26; i++) {
-    const a = i * 2.4,
-      o = [
-        Math.cos(a) * 0.3 * Math.sqrt(i / 26),
-        -0.05,
-        Math.sin(a) * 0.3 * Math.sqrt(i / 26),
-      ],
-      d = norm([
-        o[0] * 2.2 + rr(-0.4, 0.4),
-        rr(0.5, 1.1),
-        o[2] * 2.2 + rr(-0.4, 0.4),
-      ]),
-      l = rr(0.14, 0.34),
-      w = rr(0.035, 0.075),
-      q = norm(cross(d, [rr(-1, 1), rr(-1, 1), rr(-1, 1)])),
-      e = add(o, d, l),
-      k = add(o, d, l * 0.6);
-    const n = norm(cross(d, q)),
-      P = (p: Vec, t: number) =>
-        m.v.push(
-          ...p,
-          ...norm(
-            add([n[0] * 0.5, n[1] * 0.5, n[2] * 0.5], norm([p[0], 0.45, p[2]])),
-          ),
-          t,
-          Math.max(p[1], 0),
-        );
-    const pts: [Vec3, number][] = [
-      [add(o, q, -w * 0.4), 0],
-      [add(o, q, w * 0.4), 0],
-      [add(k, q, w), 0.6],
-      [add(o, q, -w * 0.4), 0],
-      [add(k, q, w), 0.6],
-      [add(k, q, -w), 0.6],
-      [add(k, q, -w), 0.6],
-      [add(k, q, w), 0.6],
-      [e, 1],
-    ];
-    for (const [x, t] of pts) P(x, t);
-  }
-  return m;
-}
-export function sunCoral() {
-  const m = mesh();
-  const go = (p: Vec, d: Vec, l: number, w: number, k: number) => {
-    const e = add(p, d, l);
-    m.tube(p, e, w, w * 0.7, 0.2, 0.6, 4);
-    for (let i = 0; i < 3; i++)
-      m.blob(
-        add(
-          add(p, d, l * rr(0.2, 1)),
-          norm([rr(-1, 1), rr(-1, 1), rr(-1, 1)]),
-          w * 1.5,
-        ),
-        0.017,
-        1,
-      );
-    if (k)
-      for (let i = 0; i < 3; i++)
-        go(
-          e,
-          norm(add(d, [rr(-0.8, 0.8), rr(-0.2, 0.6), rr(-0.8, 0.8)])),
-          l * 0.75,
-          w * 0.7,
-          k - 1,
-        );
-  };
-  go([0, -0.08, 0], [0, 1, 0], 0.26, 0.04, 3);
-  return m;
-}
 
-/**
- * The six growth kinds, built in this order. The order matters: several draw from the random stream.
- * Each entry is a list of variants for one kind. Kinds 0 and 1 are empty: growth/render draws them.
- */
-export function growthKinds() {
+/** The draws of the prototype's shapes, in its order. */
+export function skipShapes(): void {
   skipSoftCoral(17, 13);
   skipSoftCoral(10, 4);
   skipFan();
-  return [[], [], [anemone()], [hard()], [sunCoral()], [turf()]];
+  skip(150 * 2); // anemone: two for each of its tentacles
+  // sun coral: a tree of 40 stems, four draws for each of three cups, and three for each of three children
+  skip(40 * 3 * 4 + 13 * 3 * 3);
+  skip(26 * 8); // turf: eight for each blade
 }

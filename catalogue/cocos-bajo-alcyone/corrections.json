@@ -1,0 +1,37 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "cocos-bajo-alcyone",
+  "name": "Bajo Alcyone (Cocos Island)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 35,
+      "note": "to about 35 m",
+      "source": "https://divebooker.com/bajo-alcyone-baz14124",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "note": "25 m all year, below a guide's best of 35 m, from https://divebooker.com/bajo-alcyone-baz14124; monthly figures are not given",
+      "guess": true
+    }
+  ]
+}

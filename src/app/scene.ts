@@ -5,7 +5,7 @@ import type { Stage } from "../ui/stage";
 import type { Population } from "../wildlife/population";
 import type { Pipelines } from "../render/pipelines";
 import type { Targets } from "../render/targets";
-import type { Bucket, Growth, SurfacePoint } from "../growth/place";
+import type { Growth, SurfacePoint } from "../growth/place";
 import type { Terrain } from "../terrain/mesh";
 import type { Reef } from "../terrain/reef-chunks";
 import type { Seabed } from "../terrain/seabed";
@@ -40,7 +40,6 @@ export interface View {
 /** Bind groups the frame draws with. */
 export interface Binds {
   bT: GPUBindGroup;
-  bC: GPUBindGroup;
   bD: GPUBindGroup;
   bX: GPUBindGroup[];
   bS: GPUBindGroup;
@@ -67,9 +66,9 @@ export interface Scene {
   pop: Population;
   growth: {
     inst: Growth[];
+    /** The pieces the prototype had none of. */
+    added: Growth[];
     vtx: () => SurfacePoint;
-    vis: Bucket[];
-    VI: Bucket[];
     corals: Corals;
   };
   T: Terrain;

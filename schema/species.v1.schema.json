@@ -3638,6 +3638,76 @@
         },
         "family": {
           "type": "string",
+          "const": "anglerfish"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "scientificName": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
+          "$ref": "#/$defs/__schema2"
+        },
+        "proportions": {
+          "$ref": "#/$defs/__schema26"
+        },
+        "colours": {
+          "type": "object",
+          "properties": {
+            "iris": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          },
+          "required": [
+            "iris"
+          ],
+          "additionalProperties": false
+        },
+        "pattern": {
+          "$ref": "#/$defs/__schema16"
+        },
+        "fins": {
+          "$ref": "#/$defs/__schema19"
+        },
+        "habitat": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/__schema40"
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "name",
+        "scientificName",
+        "size",
+        "proportions",
+        "colours",
+        "pattern",
+        "fins",
+        "habitat",
+        "behaviour"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "family": {
+          "type": "string",
           "const": "pipefish"
         },
         "name": {
@@ -4060,6 +4130,11 @@
             },
             "cups": {
               "$ref": "#/$defs/__schema2"
+            },
+            "bands": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
             }
           },
           "additionalProperties": false
@@ -5020,6 +5095,19 @@
         },
         "filament": {
           "$ref": "#/$defs/__schema2"
+        },
+        "frills": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "headDown": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.95
+        },
+        "spiny": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false

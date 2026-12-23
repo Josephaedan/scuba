@@ -30,6 +30,7 @@ import {
   Cardinalfish,
   Goby,
   Scorpionfish,
+  Anglerfish,
   Pipefish,
   Porcupinefish,
 } from "./reef-families";
@@ -69,6 +70,7 @@ export const FAMILY_CLASSES: Record<FamilyName, new () => Fish> = {
   cardinalfish: Cardinalfish,
   goby: Goby,
   scorpionfish: Scorpionfish,
+  anglerfish: Anglerfish,
   pipefish: Pipefish,
   porcupinefish: Porcupinefish,
   cuttlefish: Cuttlefish,

@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "blue-hole-dahab",
+  "name": "Blue Hole (Dahab)",
+  "group": "cc-by-sa",
+  "text": [
+    {
+      "kind": "description",
+      "text": "The Blue Hole is a diving location on the southeast Sinai, a few kilometres north of Dahab, Egypt on the coast of the Gulf of Aqaba within the Red Sea.",
+      "source": "https://en.wikipedia.org/wiki/Blue_Hole_(Red_Sea)",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

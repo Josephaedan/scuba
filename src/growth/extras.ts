@@ -1,0 +1,90 @@
+// The black corals, whip corals, sponges and small fans the prototype had none of. They are placed after
+// everything else, from their own seeded stream, so nothing placed before them moves.
+import type { Site } from "../config/parse";
+import { hex } from "../maths/colour";
+import { add, len, norm, sub } from "../maths/vec";
+import type { Terrain } from "../terrain/mesh";
+import type { Growth } from "./place";
+import { rng } from "./rng";
+import { grows, speciesIndex, SPECIES } from "./zoo";
+
+/** How many of each are wanted. */
+const WANT: [string, number][] = [
+  ["xestospongia-testudinaria", 45],
+  ["anthogorgia-caerulea", 70],
+  ["antipathes", 75],
+  ["junceella", 130],
+  ["tube-sponge", 120],
+  ["acanthella-cavernosa", 100],
+];
+
+/** `avoid` are places where an animal rests. */
+export function placeExtras(
+  T: Terrain,
+  site: Site,
+  inst: Growth[],
+  avoid: number[][],
+): Growth[] {
+  const R = rng("extra growth"),
+    { floorHeight } = T.field,
+    out: Growth[] = [];
+  // What is already there, by the cubic metre. Turf is low enough to grow through.
+  const cells = new Map<string, Growth[]>(),
+    key = (x: number, y: number, z: number) =>
+      `${Math.floor(x)},${Math.floor(y)},${Math.floor(z)}`,
+    note = (o: Growth) => {
+      const k = key(o.p[0], o.p[1], o.p[2]);
+      cells.get(k)?.push(o) ?? cells.set(k, [o]);
+    };
+  for (const o of inst) if (o.k !== 5 && o.k !== 0) note(o);
+  const clear = (p: number[], r: number): boolean => {
+    for (let x = -1; x < 2; x++)
+      for (let y = -1; y < 2; y++)
+        for (let z = -1; z < 2; z++)
+          for (const o of cells.get(key(p[0] + x, p[1] + y, p[2] + z)) ?? []) {
+            // the anemonefish need room round their anemone
+            const room = o.k === 2 ? o.s * 0.6 + r : (o.r + r) * 0.62;
+            if (len(sub(o.p, p)) < room) return false;
+          }
+    return avoid.every((a) => len(sub(a, p)) > r + 0.4);
+  };
+  for (const [id, want] of WANT) {
+    const sp = speciesIndex(id),
+      { data } = SPECIES[sp];
+    if (!grows(site, sp)) continue;
+    const h = data.habitat;
+    let n = 0;
+    for (let t = 0; t < want * 300 && n < want; t++) {
+      const i = Math.floor(R.next() * T.reefN) * 8,
+        p = [T.V[i], T.V[i + 1], T.V[i + 2]],
+        normal = [T.V[i + 3], T.V[i + 4], T.V[i + 5]];
+      if (
+        normal[1] <= h.normalY[0] ||
+        normal[1] >= h.normalY[1] ||
+        p[1] > -h.minDepth ||
+        p[1] - floorHeight(p[0], p[2]) < 0.4
+      )
+        continue;
+      const s = R.range(...data.size),
+        r = s * 0.35;
+      if (!clear(p, r)) continue;
+      const o: Growth = {
+        k: 6,
+        sp,
+        at: i / 8,
+        p,
+        r,
+        s,
+        u: norm(add(normal, [0, 0.55, 0])),
+        y: R.range(0, 6.28),
+        c: hex(data.morphs[R.int(0, data.morphs.length - 1)].polyp),
+        l: [T.V[i + 6], T.V[i + 7]],
+        f: data.sway,
+      };
+      out.push(o);
+      note(o);
+      n++;
+    }
+  }
+  return out;
+}

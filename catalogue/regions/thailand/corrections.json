@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "thailand",
+  "name": "Thailand",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "The Andaman Sea islands (Similans and Richelieu Rock) and Koh Tao in the Gulf of Thailand.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20],
+      "guess": true,
+      "note": "a rough figure for the region, the middle of 15 to 30 m; monthly figures are not given"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "Similans: open",
+        "Similans: open",
+        "Similans: open",
+        "Similans: open",
+        "Similans: closed for part of the month",
+        "Similans: closed",
+        "Similans: closed",
+        "Similans: closed",
+        "Similans: closed",
+        "Similans: closed for part of the month",
+        "Similans: open",
+        "Similans: open"
+      ],
+      "note": "The Similan park, in the Andaman Sea, was closed from 16 May to 14 October in 2025. This says nothing about Koh Tao, in the Gulf.",
+      "source": "https://www.nationthailand.com/news/tourism/40050202",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

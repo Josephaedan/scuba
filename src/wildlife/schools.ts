@@ -7,21 +7,28 @@ import { add, norm } from "../maths/vec";
 import { B, bg } from "../render/bindings";
 import { buf, ST } from "../render/gpu";
 
-/** Creates each school's flock: starting positions, the two flock buffers and the compute and draw bindings. */
+/**
+ * Creates each school's flock: starting positions and the two flock buffers. The bind groups need the pipelines,
+ * which may still be compiling, so `bind` adds them later. Everything random is drawn here and now.
+ */
 export function setupSchools(
   dev: GPUDevice,
   entries: SchoolEntry[],
   env: {
     gu: GPUBuffer;
     sdf: GPUTexture;
-    pB: GPUComputePipeline;
-    pK: GPUComputePipeline;
     FB: { b: GPUBuffer; n: number }[][];
-    fb: (b: GPUBuffer, i: GPUBuffer, F: Fish) => GPUBindGroup;
   },
-): School[] {
-  const { gu, sdf, pB, pK, FB, fb } = env;
-  return entries.map((s) => {
+): {
+  schools: School[];
+  bind: (
+    pB: GPUComputePipeline,
+    pK: GPUComputePipeline,
+    fb: (b: GPUBuffer, i: GPUBuffer, F: Fish) => GPUBindGroup,
+  ) => void;
+} {
+  const { gu, sdf, FB } = env;
+  const schools = entries.map((s): School => {
     const d = new Float32Array(s.k * 16),
       a = s.a(0),
       // a later species starts from a stream of its own, so that no other school moves with it
@@ -55,9 +62,6 @@ export function setupSchools(
       size: 80,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
-    const cg = [0, 1].map((i) =>
-      bg(dev, pB, B(u), B(bufs[i]), B(bufs[1 - i]), sdf.createView()),
-    );
     const ib = () => dev.createBuffer({ size: s.k * 4, usage: ST });
     const hi = ib();
     const lo = ib();
@@ -75,13 +79,35 @@ export function setupSchools(
       0,
       0,
     ]);
-    const kg = [0, 1].map((i) =>
-      bg(dev, pK, B(gu), B(bufs[i]), B(hi), B(lo), B(ar)),
-    );
-    const rg = [0, 1].map((i) => [
-      fb(bufs[i], hi, s.fish),
-      fb(bufs[i], lo, s.fish),
-    ]);
-    return Object.assign(s, { at: a, bufs, u, cg, hi, lo, ar, a0, kg, rg });
+    return Object.assign(s, {
+      at: a,
+      bufs,
+      u,
+      cg: [] as GPUBindGroup[],
+      hi,
+      lo,
+      ar,
+      a0,
+      kg: [] as GPUBindGroup[],
+      rg: [] as GPUBindGroup[][],
+    });
   });
+  return {
+    schools,
+    bind(pB, pK, fb) {
+      for (const s of schools) {
+        const { bufs, u, hi, lo, ar } = s;
+        s.cg = [0, 1].map((i) =>
+          bg(dev, pB, B(u), B(bufs[i]), B(bufs[1 - i]), sdf.createView()),
+        );
+        s.kg = [0, 1].map((i) =>
+          bg(dev, pK, B(gu), B(bufs[i]), B(hi), B(lo), B(ar)),
+        );
+        s.rg = [0, 1].map((i) => [
+          fb(bufs[i], hi, s.fish),
+          fb(bufs[i], lo, s.fish),
+        ]);
+      }
+    },
+  };
 }

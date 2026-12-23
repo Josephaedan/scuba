@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ss-president-coolidge",
+  "name": "SS President Coolidge",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Vanuatu",
+      "latitude": -15.5230823,
+      "longitude": 167.2352421,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SS President Coolidge\" (osm:node/1873948248)"
+    },
+    {
+      "latitude": -15.523082,
+      "longitude": 167.235242,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SS President Coolidge\" (openstreetmap)"
+    }
+  ],
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 70,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"SS President Coolidge\" (osm:node/1873948248)"
+    }
+  ]
+}

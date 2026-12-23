@@ -41,6 +41,14 @@ function sheet(
     }
     return n;
   };
+  // Each grid point is shared by up to six corners, so it is worked out once.
+  const grid: Parameters<Put>[] = [];
+  for (let x = 0; x <= na; x++)
+    for (let y = 0; y <= nb; y++) {
+      const a = x / na,
+        b = y / nb;
+      grid.push([point(a, b), normal(a, b), ...attr(a, b)]);
+    }
   for (let i = 0; i < na; i++)
     for (let j = 0; j < nb; j++)
       for (const [x, y] of [
@@ -50,11 +58,8 @@ function sheet(
         [i, j],
         [i + 1, j + 1],
         [i, j + 1],
-      ]) {
-        const a = x / na,
-          b = y / nb;
-        put(point(a, b), normal(a, b), ...attr(a, b));
-      }
+      ])
+        put(...grid[x * (nb + 1) + y]);
 }
 
 /** A round limb along a path, painted with the hide from u0 to u1. Its end is closed to a point. */
@@ -176,7 +181,7 @@ abstract class Creature<
 export class Cuttlefish extends Creature<"cuttlefish"> {
   readonly family = "cuttlefish";
   motion = 4;
-  eye = { s: 0.29, y: 0.45, r: 0.05, iris: "#c8b878", pupil: 0.55 };
+  eye = { s: 0.29, y: 0.45, r: 0.05, iris: "#c8b878", pupil: 0.14 };
   top: Curve = [
     [0, 0.02],
     [0.2, 0.05],
@@ -224,58 +229,83 @@ export class Cuttlefish extends Creature<"cuttlefish"> {
           Math.sin(b * 6.28318),
         ],
       );
-      // eight arms, the middle ones longest, drooping at their tips
+      // eight arms held together in front, a blunt bundle that dips a little
       for (let k = 0; k < 8; k++) {
         const g = ((k + 0.5) / 8) * 6.28318,
           y = Math.cos(g),
           z = Math.sin(g),
-          reach = 0.25 + 0.07 * Math.abs(z) - 0.05 * Math.max(0, y);
+          reach = 0.24 + 0.05 * Math.abs(z) - 0.035 * Math.max(0, y);
         limb(
           put,
           (t) => [
             0.29 + reach * t,
-            y * 0.04 * (1 - 0.6 * t) - 0.07 * t * t,
-            z * 0.072 * (1 - 0.75 * t),
+            y * 0.035 * (1 - 0.85 * t) - 0.05 * t * t,
+            z * 0.052 * (1 - 0.9 * t),
           ],
-          (t) => 0.03 * (1 - t) ** 0.8 + 0.002,
+          (t) => 0.032 * (1 - t) ** 0.7 + 0.002,
           hi ? 14 : 5,
           hi ? 8 : 4,
           [0.2, 0],
         );
       }
-      // the fin: a ruffled skirt along each side of the mantle
+      // the fin: one smooth skirt along each side of the mantle, from behind the eyes to the tip
       for (const side of [1, -1])
         for (const face of [1, -1])
           sheet(
             put,
-            hi ? 36 : 10,
+            hi ? 64 : 24,
             3,
             (a, b) => {
-              const s = 0.42 + 0.56 * a,
+              const s = 0.4 + 0.59 * a,
                 [t, bt, w] = A.sec(s),
-                out = 0.08 * Math.sin(Math.PI * Math.min(1, 0.1 + 0.88 * a));
+                out = 0.1 * Math.sin(Math.PI * (0.06 + 0.9 * a)) ** 0.5;
               return [
                 0.5 - s,
                 // the skirt hangs a little, so that it shows from the side
-                (t + bt) / 2 + face * 0.0012 - out * b * 0.25,
-                side * (w * 0.94 + out * b),
+                (t + bt) / 2 + face * 0.0012 - out * b * 0.2,
+                side * (w * 0.92 + out * b),
               ];
             },
-            (a, b) => [b * 0.7, (0.04 + 0.92 * a) / 6, 1, side * b],
+            (a, b) => [b, (0.04 + 0.92 * a) / 6, 1, side * b],
             () => [0, face, 0],
           );
       for (const side of [1, -1]) {
-        const p = A.pt(this.eye.s, 1.13 * side);
-        eyeDome(
-          put,
-          hi,
-          add(p, [0, 0.002, side * 0.012]),
-          norm([0.25, 0.25, side]),
-          this.eye.r,
-          true,
-        );
+        const at = add(A.pt(this.eye.s, 1.13 * side), [0, 0.002, side * 0.012]),
+          look = norm([0.25, 0.25, side]);
+        eyeDome(put, hi, at, look, this.eye.r, true);
+        wPupil(put, at, look, this.eye.r);
       }
     });
+}
+
+/** The W-shaped pupil of a cuttlefish, laid just over its eye in the colour the pectoral fins would have. */
+function wPupil(put: Put, at: Vec3, look: Vec3, r: number): void {
+  const up = norm(cross(look, [1, 0, 0])),
+    ahead = norm(cross(up, look)),
+    centre = add(at, look, -r * 0.52),
+    on = (x: number, y: number): Vec3 => norm(add(add(look, ahead, x), up, y));
+  const corners = [
+    [-0.62, 0.3],
+    [-0.36, -0.22],
+    [0, 0.1],
+    [0.36, -0.22],
+    [0.62, 0.3],
+  ];
+  for (let i = 0; i + 1 < corners.length; i++) {
+    const [x0, y0] = corners[i],
+      [x1, y1] = corners[i + 1];
+    for (const [x, y] of [
+      [x0, y0 - 0.09],
+      [x1, y1 - 0.09],
+      [x1, y1 + 0.09],
+      [x0, y0 - 0.09],
+      [x1, y1 + 0.09],
+      [x0, y0 + 0.09],
+    ]) {
+      const d = on(x, y);
+      put(add(centre, d, r * 1.035), d, 0.5, (3 + 0.5) / 6, 3, 0);
+    }
+  }
 }
 
 /** Octopus: a soft sac of a mantle, raised eyes and eight curling arms spread over the rock. */
@@ -382,6 +412,8 @@ export class Urchin extends Creature<"urchin"> {
   spine = 0.3;
   spineWidth = 0.008;
   cups = 0;
+  /** Bare bands running down from the top, between the spines. */
+  bands = 0;
   build = (hi: boolean): Float32Array =>
     mesh((put) => {
       const r = Math.max(0.1, 0.5 - this.spine),
@@ -390,8 +422,9 @@ export class Urchin extends Creature<"urchin"> {
       const n = hi ? this.spines : Math.round(this.spines / 4);
       for (let i = 0; i < n; i++) {
         // spread over all but the underside by the golden angle
+        const g = i * 2.39996;
+        if (this.bands && Math.cos(g * this.bands) > 0.35) continue;
         const y = 1 - (1.62 * (i + 0.5)) / n,
-          g = i * 2.39996,
           q = Math.sqrt(1 - y * y),
           d: Vec3 = [q * Math.cos(g), y, q * Math.sin(g)],
           base = add(centre, [d[0] * r, d[1] * r * 0.78, d[2] * r]),

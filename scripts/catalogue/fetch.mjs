@@ -6,9 +6,15 @@ import { SITES } from "./sites.mjs";
 
 const { only, cache, retryFailed } = options();
 const get = makeGet({ dir: cache, live: true, retryFailed });
-for (const site of SITES) {
-  if (only && !only.includes(site.id)) continue;
-  const { facts, missing } = await collect(site, get);
-  console.log(`${site.id}: ${facts.length} facts`);
-  for (const m of missing) console.log(`  ${m.source}: ${m.reason}`);
-}
+// Sites side by side: each host still gets one request at a time, at its own pace.
+await Promise.all(
+  SITES.filter((s) => !only || only.includes(s.id)).map(async (site) => {
+    const { facts, missing } = await collect(site, get);
+    console.log(
+      [
+        `${site.id}: ${facts.length} facts`,
+        ...missing.map((m) => `  ${m.source}: ${m.reason}`),
+      ].join("\n"),
+    );
+  }),
+);

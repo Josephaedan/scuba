@@ -9,10 +9,12 @@ import { diverMesh } from "../diver/mesh";
 import { makeDiver } from "../diver/pose";
 import { makeSwim } from "../swim/swim";
 import { buildTerrain } from "../terrain/mesh";
-import { growthKinds } from "../growth/shapes";
-import { growthBuckets, placeGrowth } from "../growth/place";
+import { skipShapes } from "../growth/shapes";
+import { placeGrowth } from "../growth/place";
 import { createReefChunks } from "../terrain/reef-chunks";
 import { createSeabed } from "../terrain/seabed";
+import { placeExtras } from "../growth/extras";
+import { openness, SPECIES, speciesOf } from "../growth/zoo";
 import { createCorals } from "../growth/render";
 import { populate } from "../wildlife/population";
 import { createIdentifier } from "../wildlife/identify";
@@ -25,6 +27,7 @@ import {
   cullPipeline,
   diverPipeline,
   scenePipelines,
+  reefPipeline,
   softCoralPipeline,
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
@@ -77,8 +80,9 @@ export function buildScene(o: BuildOptions): {
   scene: Scene;
   notices: Notice[];
   /**
-   * Waits for the ground's materials and paints the skins, then sets the test hooks. The dive can start when it resolves. `stopped` says that the
-   * dive is over, and then nothing more is done.
+   * Waits for the pipelines and the ground's materials, binds them, paints the skins and sets the test hooks.
+   * The dive can start when it resolves. `stopped` says that the dive is over, and then nothing more is done.
+   * The scene is complete only once this has resolved.
    */
   finish: (stopped: () => boolean) => Promise<void>;
 } {
@@ -94,6 +98,15 @@ export function buildScene(o: BuildOptions): {
     message,
   }));
 
+  // Compiling is the longest wait, so every shader starts as early as it can and compiles while the reef is
+  // built. The species of each texture size come first. The first size is always made, so that there is one
+  // to bind.
+  const tiers = TIERS.map((_, tier) => {
+    const list = zoo.fish.filter((F) => F.tier === tier);
+    return tier && !list.length ? undefined : list;
+  });
+  const compiled = tiers.map((list) => list && compileSkins(dev, list));
+
   // The ground's materials, compiling and painting while the reef is built.
   const surfaces = createSurfaces(dev, site.surfaces, o.plating);
 
@@ -103,32 +116,34 @@ export function buildScene(o: BuildOptions): {
   const tv = buf(dev, T.V, VB | ST),
     ti = buf(dev, T.I, ST);
 
-  // Growth: the shapes, then where they go. Shapes draw from the random stream first.
-  const kinds = growthKinds().map((a) =>
-    a.map((m) => {
-      const v = new Float32Array(m.v);
-      return { b: buf(dev, v, VB), n: v.length / 8 };
-    }),
-  );
+  // The rest of the pipelines need only the terrain's query.
+  const lit = T.field.wgsl("sample");
+  const compiling = Promise.all([
+    scenePipelines(dev, fmt, lit, surfaces.shader),
+    boidsPipeline(dev, T.field.wgsl("load")),
+    cullPipeline(dev, lit),
+    diverPipeline(dev, lit),
+    zoo.fish.some((F) => F.motion) ? animalPipeline(dev, lit) : undefined,
+    softCoralPipeline(dev, lit),
+    reefPipeline(dev, lit),
+  ]);
+  compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
+
+  // Growth: the prototype's draws for its shapes, then where everything goes.
+  skipShapes();
   const { inst, vtx } = placeGrowth(T, site);
-  const { vis, VI } = growthBuckets(dev, kinds, inst);
-  // The reef mesh in chunks, to be drawn finer near the eye.
-  const reef = createReefChunks(dev, T, inst);
 
   // Fish: every solitary fish is placed here.
   const pop = populate(dev, vtx, inst, T.field.floorHeight, o.fish, zoo.fish);
   const { FB } = pop;
+  // Sponges and the like the prototype had none of, clear of the animals that sit on the rock.
+  const added = placeExtras(
+    T,
+    site,
+    inst,
+    pop.indiv.filter((f) => f.b === "rest" || f.b === "crawl").map((f) => f.p),
+  );
 
-  // Pipelines.
-  const lit = T.field.wgsl("sample");
-  // The species of each texture size. The first size is always made, so that there is one to bind.
-  const tiers = TIERS.map((_, tier) => {
-    const list = zoo.fish.filter((F) => F.tier === tier);
-    return tier && !list.length ? undefined : list;
-  });
-  const compiled = tiers.map((list) => list && compileSkins(dev, list, lit));
-  const sp = scenePipelines(dev, fmt, lit, surfaces.shader);
-  const pB = boidsPipeline(dev, T.field.wgsl("load"));
   const sdf = T.field.createTexture(dev),
     smpl = dev.createSampler({ magFilter: "linear", minFilter: "linear" });
 
@@ -146,6 +161,9 @@ export function buildScene(o: BuildOptions): {
   const dbn = buf(dev, diver.out, ST);
   const buddies = createBuddies(dev, dm.tip);
 
+  // The reef mesh in chunks, to be drawn finer near the eye.
+  const reef = createReefChunks(dev, T, [...inst, ...added]);
+
   // Fish skins, painted once per species.
   // Each texture size has its own parameter buffer, indexed by the species' layer among that size.
   const skins = tiers.map((list, tier) => {
@@ -157,93 +175,37 @@ export function buildScene(o: BuildOptions): {
       ...paintSkins(dev, list, spb, olb, tier, compiled[tier]!),
     };
   });
-  const pK = cullPipeline(dev, lit);
-  const pD = diverPipeline(dev, lit);
-  const pA = zoo.fish.some((F) => F.motion)
-    ? animalPipeline(dev, lit)
-    : undefined;
-
-  // Bind groups.
   const gd = new Float32Array(56),
     gu = buf(dev, gd, GPUBufferUsage.UNIFORM);
-  // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
-  const lg = (p: GPURenderPipeline, ...x: GPUBindingResource[]) =>
-    dev.createBindGroup({
-      layout: p.getBindGroupLayout(0),
-      entries: [
-        ...x.map((resource, binding) => ({ binding, resource })),
-        { binding: 8, resource: sdf.createView() },
-        { binding: 9, resource: smpl },
-      ],
-    });
-  // The ground reads its points from a buffer: the reef mesh's, or a seabed tile's.
-  const ground = (points: GPUBuffer) =>
-    lg(sp.pT, B(gu), ...surfaces.bindings, B(points), B(reef.pin), B(ti));
-  const bT = ground(tv),
-    bC = lg(sp.pC, B(gu)),
-    bD = lg(pD, B(gu), B(dbn)),
-    bX = buddies.map((b) => lg(pD, B(gu), B(b.b))),
-    bS = bg(dev, sp.pS, B(gu)),
-    bN = bg(dev, sp.pN, B(gu));
-  const pR = softCoralPipeline(dev, lit),
-    corals = createCorals(
-      dev,
-      pR,
-      (...r) => bg(dev, pR, ...r),
-      gu,
-      inst,
-      site,
-      o.coral,
-    );
+  const corals = createCorals(dev, {
+    globals: gu,
+    pieces: [...inst, ...added],
+    site,
+    param: o.coral,
+    normal: T.field.gradient,
+  });
   if (corals.specimen) settings.third = false;
-  // The seabed beyond the reef mesh. What is near the start is made now, the rest as the diver swims.
+  // The seabed beyond the reef mesh. finish() makes what is near the start, the rest as the diver swims.
+  let ground: (points: GPUBuffer) => GPUBindGroup;
   const seabed = createSeabed(dev, T.field, {
     grows: [0, 1, 2, 3, 4, 5].map((k) => inst.some((g) => g.k === k)),
     removed: (g) => corals.forget(g),
-    group: ground,
+    group: (points) => ground(points),
   });
-  const fb = (b: GPUBuffer, i: GPUBuffer, F: Fish) => {
-    const { spb, tC, tD, tF, fsm } = skins[F.tier]!;
-    return dev.createBindGroup({
-      layout: (F.motion ? pA! : sp.pF).getBindGroupLayout(0),
-      entries: [
-        B(gu),
-        B(b),
-        B(i),
-        B(spb),
-        arr(tC),
-        arr(tD),
-        arr(tF),
-        fsm,
-        sdf.createView(),
-        smpl,
-      ].map((resource, binding) => ({
-        binding,
-        resource,
-      })),
-    });
-  };
 
   // Distance field for the schools, then the schools themselves.
   T.field.upload(dev, sdf);
-  for (const g of pop.groups) {
-    g.gh = fb(g.b, g.hi, g.F);
-    g.gl = fb(g.b, g.lo, g.F);
-  }
-  const schools = setupSchools(dev, zoo.schools, {
+  const { schools, bind: bindSchools } = setupSchools(dev, zoo.schools, {
     gu,
     sdf,
-    pB,
-    pK,
     FB,
-    fb,
   });
 
   console.log(
     `diver ${(dvn / 3) | 0} tris; fish ${zoo.fish.length} species, ${FB.map((b) => b.map((x) => (x.n / 3) | 0).join("/")).join(" ")} tris`,
   );
   console.log(
-    `built in ${(performance.now() - t0).toFixed(0)} ms, ${(T.I.length / 3) | 0} reef triangles, ${inst.length} corals (${kinds.map((_, k) => inst.filter((o) => o.k === k).length)}), ${pop.indiv.length} fish, ${zoo.schools.reduce((a, s) => a + s.k, 0)} schooling`,
+    `built in ${(performance.now() - t0).toFixed(0)} ms, ${(T.I.length / 3) | 0} reef triangles, ${inst.length} corals (${[0, 1, 2, 3, 4, 5].map((k) => inst.filter((o) => o.k === k).length)}), ${added.length} added, ${pop.indiv.length} fish, ${zoo.schools.reduce((a, s) => a + s.k, 0)} schooling`,
   );
 
   // Camera and display.
@@ -256,7 +218,6 @@ export function buildScene(o: BuildOptions): {
       pit: cq ? cq.pitch : site.start.pitch,
       v: [0, 0, 0],
     };
-  seabed.update(cam.p, settings.visR, Infinity);
   const K: Record<string, number> = {},
     tap: Record<string, number> = {},
     ob = [0, 0],
@@ -284,13 +245,13 @@ export function buildScene(o: BuildOptions): {
       ? null
       : createDisplay(stage, site, settings, o.display === "hidden", o.onMonth);
 
-  // Render targets and the post-processing bind group.
-  const targets = createTargets(dev, cv, (hdr, dep) =>
-    lg(sp.pP, B(gu), hdr, dep),
-  );
+  // Render targets and the post-processing bind group. The targets are first sized by the first frame, after
+  // finish(), so the pipeline is there by then.
+  let post: (hdr: GPUTextureView, dep: GPUTextureView) => GPUBindGroup;
+  const targets = createTargets(dev, cv, (hdr, dep) => post(hdr, dep));
 
   // The identifier reads the scene when it updates, so it takes a getter. That lets the object be typed as Scene.
-  const scene: Scene = {
+  const built: Omit<Scene, "pipes" | "bind"> = {
     site,
     stage,
     hud,
@@ -307,18 +268,16 @@ export function buildScene(o: BuildOptions): {
     calm,
     swim: me,
     pop,
-    growth: { inst, vtx, vis, VI, corals },
+    growth: { inst, added, vtx, corals },
     T,
     reef,
     seabed,
-    pipes: { ...sp, pB, pK, pD, pA },
     diver,
     dvb,
     dvn,
     dm,
     dbn,
     buddies,
-    bind: { bT, bC, bD, bX, bS, bN },
     schools,
     gu,
     gd,
@@ -326,6 +285,8 @@ export function buildScene(o: BuildOptions): {
     identify: createIdentifier(() => scene, zoo.fish.length, hud),
     flip: 0,
   };
+  // finish() adds the pipelines and what is bound to them.
+  const scene = built as Scene;
 
   window.__surfaces = surfaces;
   // Hooks for the tests and for debugging, set once the skins are painted.
@@ -346,6 +307,16 @@ export function buildScene(o: BuildOptions): {
       smp: T.field.distance,
       growth: inst,
     };
+    window.__reef = {
+      added,
+      species: (g) => SPECIES[speciesOf(g)].data.id,
+      reach: (g) => corals.reach(speciesOf(g)),
+      open: (id) =>
+        openness(
+          SPECIES.find((x) => x.data.id === id)!.data.kind,
+          settings.timeSlot,
+        ),
+    };
     window.__coral = corals.specimen;
     window.__terrain = {
       mesh: { V: T.V, I: T.I },
@@ -364,6 +335,63 @@ export function buildScene(o: BuildOptions): {
     });
   };
 
+  /** The bind groups, once there are pipelines to make them for. */
+  const bind = ([sp, pB, pK, pD, pA, pSoft, pReef]: Awaited<
+    typeof compiling
+  >): void => {
+    // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
+    const lg = (p: GPURenderPipeline, ...x: GPUBindingResource[]) =>
+      dev.createBindGroup({
+        layout: p.getBindGroupLayout(0),
+        entries: [
+          ...x.map((resource, binding) => ({ binding, resource })),
+          { binding: 8, resource: sdf.createView() },
+          { binding: 9, resource: smpl },
+        ],
+      });
+    const fb = (b: GPUBuffer, i: GPUBuffer, F: Fish) => {
+      const { spb, tC, tD, tF, fsm } = skins[F.tier]!;
+      return dev.createBindGroup({
+        layout: (F.motion ? pA! : sp.pF).getBindGroupLayout(0),
+        entries: [
+          B(gu),
+          B(b),
+          B(i),
+          B(spb),
+          arr(tC),
+          arr(tD),
+          arr(tF),
+          fsm,
+          sdf.createView(),
+          smpl,
+        ].map((resource, binding) => ({
+          binding,
+          resource,
+        })),
+      });
+    };
+    // The ground reads its points from a buffer: the reef mesh's, or a seabed tile's.
+    ground = (points) =>
+      lg(sp.pT, B(gu), ...surfaces.bindings, B(points), B(reef.pin), B(ti));
+    // The seabed near the start is made now.
+    seabed.update(cam.p, settings.visR, Infinity);
+    scene.pipes = { ...sp, pB, pK, pD, pA };
+    scene.bind = {
+      bT: ground(tv),
+      bD: lg(pD, B(gu), B(dbn)),
+      bX: buddies.map((b) => lg(pD, B(gu), B(b.b))),
+      bS: bg(dev, sp.pS, B(gu)),
+      bN: bg(dev, sp.pN, B(gu)),
+    };
+    post = (hdr, dep) => lg(sp.pP, B(gu), hdr, dep);
+    corals.use(pSoft, pReef);
+    for (const g of pop.groups) {
+      g.gh = fb(g.b, g.hi, g.F);
+      g.gl = fb(g.b, g.lo, g.F);
+    }
+    bindSchools(pB, pK, fb);
+  };
+
   /* The long work, left to run outside this function so that the build stays one unbroken run. The loading
      message stays until the graphics card is done, not a still picture. */
   const finish = async (stopped: () => boolean): Promise<void> => {
@@ -371,8 +399,13 @@ export function buildScene(o: BuildOptions): {
       for (const skin of skins)
         if (skin && !stopped()) await skin.paint(stopped);
     };
-    await Promise.all([surfaces.painted, paintSkins()]);
+    const [pipelines] = await Promise.all([
+      compiling,
+      surfaces.painted,
+      paintSkins(),
+    ]);
     if (stopped()) return;
+    bind(pipelines);
     await dev.queue.onSubmittedWorkDone();
     if (!stopped()) publish();
   };

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "hanifaru-bay",
+  "name": "Hanifaru Bay",
+  "group": "odbl",
+  "location": [
+    {
+      "latitude": 5.174037,
+      "longitude": 73.144205,
+      "source": "https://www.openstreetmap.org/node/9180047747",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: the protected bay"
+    }
+  ]
+}

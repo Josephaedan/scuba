@@ -61,10 +61,17 @@ export function diverMesh() {
   const V: number[] = [],
     MAT = MAT_IDS;
   const vtx = (p: Vec, n: Vec, col: Vec, w: number[], m: number, flex = 0) =>
+    // element by element: spreading each array makes a great deal of garbage
     V.push(
-      ...p,
-      ...n,
-      ...col,
+      p[0],
+      p[1],
+      p[2],
+      n[0],
+      n[1],
+      n[2],
+      col[0],
+      col[1],
+      col[2],
       w[0] + m,
       w[1],
       w[2],

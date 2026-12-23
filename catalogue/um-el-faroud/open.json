@@ -1,0 +1,43 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "um-el-faroud",
+  "name": "Um El Faroud",
+  "group": "open",
+  "temperature": [
+    {
+      "celsius": [17.1, 15.9, 15.8, 16.4, 19.1, 23.8, 27.2, 27.7, 27.1, 24.7, 22.6, 19],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv?CRW_SST%5B(2021-01-01T12:00:00Z):10:(2025-12-31T12:00:00Z)%5D%5B(35.918):2:(35.718)%5D%5B(14.35):2:(14.55)%5D",
+      "licence": "public-domain",
+      "retrieved": "2026-12-23",
+      "note": "NOAA Coral Reef Watch satellite sea surface temperature 2021-2025, cell 7 km away; water at depth may be colder"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [27.6, 30.9, 34.5, 40.1, 45.1, 45.5, 45.3, 45.6, 44.3, 39.2, 33.4, 29],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/esa-cci-kd-monthly-v6-0.csv?kd_490%5B(2016-01-01T00:00:00Z):1:(2025-12-31T00:00:00Z)%5D%5B(35.918):1:(35.718)%5D%5B(14.35):1:(14.55)%5D",
+      "licence": "ESA-CCI-free-and-open",
+      "retrieved": "2026-12-23",
+      "note": "estimate from satellite water clarity (1.7 / Kd490), 2016-2025, cell 1 km away; unreliable near shore"
+    }
+  ],
+  "wind": [
+    {
+      "metresPerSecond": [8, 8, 7.4, 6.5, 5.8, 4.7, 4, 3.9, 5.1, 5.9, 6.9, 8],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ccmp-monthly-v2-0.csv?wspd%5B(2009-01-01T00:00:00Z):1:(2018-12-31T00:00:00Z)%5D%5B(35.568):1:(36.068)%5D%5B(14.2):1:(14.7)%5D",
+      "licence": "CCMP-public-use",
+      "retrieved": "2026-12-23",
+      "note": "CCMP mean wind speed 2009-2018, regional, cell 9 km away"
+    }
+  ],
+  "storms": [
+    {
+      "daysPerYear": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "source": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.since1980.list.v04r01.points.zip",
+      "licence": "IBTrACS-no-formal-licence",
+      "retrieved": "2026-12-22",
+      "note": "days a year with a tropical storm of 34 kt or more within 200 km, 1996-2025"
+    }
+  ]
+}

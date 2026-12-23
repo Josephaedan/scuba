@@ -7,7 +7,7 @@ import type { Field } from "./field";
 import { moundHeight } from "./mounds";
 import { filled } from "./reef-chunks";
 import { ANEMONE, HARD, SUNCORAL, TURF, type Growth } from "../growth/place";
-import { CORALS } from "../growth/zoo";
+import { SOFT } from "../growth/zoo";
 import { namedStream } from "../maths/random";
 import { hex } from "../maths/colour";
 import { norm } from "../maths/vec";
@@ -120,8 +120,8 @@ export function createSeabed(
     return out;
   }
 
-  const soft = CORALS[0].data,
-    fan = CORALS[1].data,
+  const soft = SOFT[0].data,
+    fan = SOFT[1].data,
     colours = [
       soft.morphs.map((m) => hex(m.polyp)),
       fan.morphs.map((m) => hex(m.polyp)),

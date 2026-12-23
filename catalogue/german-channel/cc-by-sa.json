@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "german-channel",
+  "name": "German Channel",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 7.12722222,
+      "longitude": 134.28416667,
+      "source": "https://en.wikipedia.org/wiki/German_Channel",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "The German Channel is an artificial channel dug into the southwest side of Palau's barrier reef that connects the lagoon to the Pacific Ocean. The channel was made by the Germans around the end of 1908, during the time when Palau was a German colony, to shorten the transport route from the island of Angaur, located outside the reef and where phosphate was mined, to the northeastern port of Koror. Presently, it is a popular dive site.",
+      "source": "https://en.wikipedia.org/wiki/German_Channel",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

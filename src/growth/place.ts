@@ -5,12 +5,14 @@ import { rr } from "../maths/util";
 import { add, len, norm, sub } from "../maths/vec";
 import { vn } from "../maths/noise";
 import type { Terrain } from "../terrain/mesh";
-import { VB } from "../render/gpu";
-import { CORALS, siteCoral } from "./zoo";
+import { grows, SOFT } from "./zoo";
 import type { Site } from "../config/parse";
 import type { Habitat } from "./species";
 
-/** One placed piece of growth. Kind k: 0 soft coral, 1 sea fan, 2 anemone, 3 hard coral, 4 sun coral, 5 turf. */
+/**
+ * One placed piece of growth. Kind k: 0 soft coral, 1 sea fan, 2 anemone, 3 hard coral, 4 sun coral, 5 turf,
+ * 6 the ones added since (growth/extras), which carry their species.
+ */
 export interface Growth {
   k: number;
   p: number[];
@@ -21,9 +23,9 @@ export interface Growth {
   c: number[];
   l: number[];
   f: number;
-  row?: Float32Array;
   /** The reef mesh vertex it stands on, if it stands on one. */
   at?: number;
+  sp?: number;
 }
 
 /** A point on the reef: position, normal and the baked light there. */
@@ -59,7 +61,7 @@ export const HARD = listOf("#6a5530", "#4d5a30", "#735c40", "#5a3a2a"),
 /** A surface point at random on the reef. */
 export function placeGrowth(T: Terrain, site: Site): Placement {
   const { floorHeight: floorY } = T.field;
-  const [soft, seaFan] = CORALS,
+  const [soft, seaFan] = SOFT,
     purple = soft.data.morphs.map((m) => hex(m.polyp)),
     fans = seaFan.data.morphs.map((m) => hex(m.polyp));
   // A species' depth and slope limits, from its data.
@@ -183,50 +185,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
   );
   // Every kind is placed, so the random draws and the positions are the same on every site. Then soft corals
   // and sea fans (kinds 0 and 1) are kept only if the site lists them.
-  const listed = CORALS.map((_, k) => siteCoral(site, k) !== undefined);
+  // Soft corals and sea fans are the first species, in the same order as their kinds.
+  const listed = [grows(site, 0), grows(site, 1)];
   return { inst: inst.filter((o) => o.k > 1 || listed[o.k]), vtx };
-}
-
-/** Room in each buffer for the growth of seabed tiles, over the reef's own. */
-export const STREAMED = 600;
-
-/** One vertex buffer per growth shape and variant, sized for the instances placed in each. */
-export interface Bucket {
-  k: number;
-  l: number;
-  m: { b: GPUBuffer; n: number };
-  d: Float32Array;
-  /** The longest `d` may grow to, as the buffer holds. */
-  most: number;
-  b: GPUBuffer;
-  n: number;
-}
-
-export function growthBuckets(
-  dev: GPUDevice,
-  kinds: { b: GPUBuffer; n: number }[][],
-  inst: Growth[],
-): { vis: Bucket[]; VI: Bucket[] } {
-  const vis: Bucket[] = kinds.flatMap((a, k) =>
-    a.map((m, l) => {
-      const own = inst.filter((o) => o.k === k).length,
-        cap = own + STREAMED;
-      return {
-        k,
-        l,
-        m,
-        // grown when seabed growth first needs the room
-        d: new Float32Array(own * 14),
-        most: cap * 14,
-        b: dev.createBuffer({
-          size: Math.max(56, cap * 56),
-          usage: VB | GPUBufferUsage.COPY_DST,
-        }),
-        n: 0,
-      };
-    }),
-  );
-  const VI: Bucket[] = [];
-  for (const v of vis) VI[v.k * 2 + v.l] = v;
-  return { vis, VI };
 }

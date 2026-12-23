@@ -41,6 +41,15 @@ export function fault(url, body) {
       ? undefined
       : "JSON without the expected content";
   }
+  if (url.startsWith("https://api.openstreetmap.org/")) {
+    try {
+      return JSON.parse(body.toString("utf8")).elements
+        ? undefined
+        : "JSON without the expected content";
+    } catch {
+      return "not JSON";
+    }
+  }
   if (url.endsWith(".zip")) return starts(body, "PK") ? undefined : "not a zip";
   if (url.endsWith(".parquet"))
     return starts(body, "PAR1") ? undefined : "not a parquet file";
@@ -64,9 +73,23 @@ export class NotFetched extends Error {}
 export function makeGet({ dir, live, retryFailed = false, gap = 1100 }) {
   mkdirSync(dir, { recursive: true });
   const last = new Map();
+  const queues = new Map();
+  const asking = new Map();
 
-  async function request(url) {
+  /** One request at a time to a host, so that sites can be fetched side by side within each host's limit. */
+  function request(url) {
     const host = new URL(url).host;
+    const turn = (queues.get(host) ?? Promise.resolve()).then(() =>
+      send(url, host),
+    );
+    queues.set(
+      host,
+      turn.catch(() => {}),
+    );
+    return turn;
+  }
+
+  async function send(url, host) {
     for (let attempt = 0; ; attempt++) {
       const wait = (last.get(host) ?? 0) + (GAP[host] ?? gap) - Date.now();
       if (wait > 0) await sleep(wait);
@@ -83,7 +106,17 @@ export function makeGet({ dir, live, retryFailed = false, gap = 1100 }) {
   }
 
   /** The body of `url`, and the day it was fetched. Throws if there is none. */
-  return async function get(url) {
+  return function get(url) {
+    let answer = asking.get(url);
+    if (!answer) {
+      answer = read(url).finally(() => asking.delete(url));
+      asking.set(url, answer);
+    }
+    return answer;
+  };
+
+  /** Asked for twice at once, a URL is requested once (above). */
+  async function read(url) {
     const key = createHash("sha256").update(url).digest("hex").slice(0, 24);
     const meta = join(dir, `${key}.json`);
     const body = join(dir, `${key}.body`);
@@ -122,5 +155,5 @@ export function makeGet({ dir, live, retryFailed = false, gap = 1100 }) {
       text: () => readFileSync(body, "utf8"),
       json: () => JSON.parse(readFileSync(body, "utf8")),
     };
-  };
+  }
 }

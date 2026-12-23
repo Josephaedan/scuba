@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "tiputa-pass",
+  "name": "Tiputa Pass (Rangiroa)",
+  "group": "cc-by-sa",
+  "text": [
+    {
+      "kind": "description",
+      "text": "Rangiroa (Tuamotuan for 'vast sky') or Te Kokōta (Cook Islands Māori for 'the Hyades star cluster') is the largest atoll in the Tuamotus and one of the largest in the world (smaller than Kwajalein in the Marshall Islands and Huvadhu in the Maldives).",
+      "source": "https://en.wikipedia.org/wiki/Rangiroa",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "describes the whole atoll, not one dive"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ras-mohammed",
+  "name": "Ras Mohammed (Shark and Yolanda Reefs)",
+  "group": "cc-by-sa",
+  "text": [
+    {
+      "kind": "description",
+      "text": "Ras Muhammad (Egyptian Arabic: راس محمد Rās Maḥammad, IPA: [ɾɑːs mæˈħæmmæd]; Arabic: رأس محمد Ra's Muḥammad) is a national park in Egypt at the southern extreme of the Sinai Peninsula, overlooking the Gulf of Suez on the west and the Gulf of Aqaba to the east. The park is becoming a center of eco-tourism in the region.",
+      "source": "https://en.wikipedia.org/wiki/Ras_Muhammad_National_Park",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "describes a national park with many dive sites, not one dive"
+    }
+  ]
+}

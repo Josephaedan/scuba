@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "hanifaru-bay",
+  "name": "Hanifaru Bay",
+  "group": "cc-by-sa",
+  "text": [
+    {
+      "kind": "description",
+      "text": "Baa Atoll (includes Southern Maalhosmadulu Atoll or Maalhosmadulu Dhekunuburi, Fasdhūtherē Atoll, and Goifulhafehendhu Atoll) is an administrative division of the Maldives. It consists of three separate natural atolls, namely southern Maalhosmadulu Atoll (which is 42 km long and 32 km wide and consists of 9 inhabited islands), the Fasdūtherē Atoll (wedged in between the two Maalhosmadulu Atolls and separated from north Maalhosmasdulu Atoll by Hani Kandu or Moresby Channel) and the smaller natural atoll known as Goifulhafehendhu Atoll (Horsburgh Atoll in the Admiralty charts).",
+      "source": "https://en.wikipedia.org/wiki/Baa_Atoll",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "describes the whole atoll, not one dive"
+    }
+  ]
+}

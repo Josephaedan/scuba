@@ -1,0 +1,37 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "great-blue-hole",
+  "name": "Great Blue Hole",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 124,
+      "note": "depth of the hole; recreational dives stay near 40 m",
+      "source": "https://en.wikipedia.org/wiki/Great_Blue_Hole",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "note": "30 m all year, the average of a guide giving 20 to 40 m, from https://www.duikersgids.nl/en/great-blue-hole; monthly figures are not given",
+      "guess": true
+    }
+  ]
+}

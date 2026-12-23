@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "um-el-faroud",
+  "name": "Um El Faroud",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 35.82209,
+      "longitude": 14.44959,
+      "source": "https://en.wikipedia.org/wiki/Um_El_Faroud",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "Um El Faroud was a 5,390 DWT Libyan-owned single screw motor tanker. Following a gas explosion during maintenance work on 3 February 1995, she was scuttled off the coast of Malta as an artificial reef and diving attraction.",
+      "source": "https://en.wikipedia.org/wiki/Um_El_Faroud",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

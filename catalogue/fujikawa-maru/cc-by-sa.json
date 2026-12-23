@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "fujikawa-maru",
+  "name": "Fujikawa Maru (Chuuk Lagoon)",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 7.34666667,
+      "longitude": 151.89,
+      "source": "https://en.wikipedia.org/wiki/Fujikawa_Maru",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "Fujikawa Maru was a refrigerated cargo ship that was built in 1938 for the Toyo Kaiun Kisen Kaisha. She was requisitioned by the Imperial Japanese Navy during World War II for use as an auxiliary armed aircraft transport or ferry, and was rerated as an auxiliary transport on 1 January, 1944. She was sunk in Truk Lagoon in 1944 during Operation Hailstone and is now a leading wreck diving site for scuba divers.",
+      "source": "https://en.wikipedia.org/wiki/Fujikawa_Maru",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

@@ -35,9 +35,11 @@ export function createFrame(sc: Scene): (now: number) => void {
   const { groups, FB } = sc.pop;
   const { distance: smp, gradient: grad, sand } = T.field;
   const reach = sc.site.boundary.radius;
-  const { inst, vis, VI, corals } = growth;
+  const { inst, added, corals } = growth;
+  // the added pieces are drawn after the prototype's, which keeps their order
+  const pieces = [...inst, ...added];
   const schools = sc.schools;
-  const { pT, pC, pF, pS, pN, pP, pB, pK, pD, pA } = pipes;
+  const { pT, pF, pS, pN, pP, pB, pK, pD, pA } = pipes;
   const targets = sc.targets;
   let labT = 0,
     outside = false;
@@ -207,47 +209,21 @@ export function createFrame(sc: Scene): (now: number) => void {
     seabed.update(e, settings.visR);
     reef.select(e, F, Math.atan(tn * Math.hypot(asp, 1)));
 
-    for (const v of vis) v.n = 0;
     const far = settings.visR * 1.25 + 2;
-    corals.begin();
+    corals.begin(settings.timeSlot);
     // The reef's growth, then that of the seabed tiles held now.
-    for (const o of concat(inst, seabed.growth())) {
-      const coral = o.k < 2,
-        q = sub(o.p, e),
+    for (const o of concat(pieces, seabed.growth())) {
+      const q = sub(o.p, e),
         L = len(q);
       if (
         L > far ||
-        L < (coral ? 0.2 + o.s * 0.15 : 0.45 + o.s * 0.45) || // corals are meant to be seen at arm's length
+        L < 0.2 + o.s * 0.15 || // growth is meant to be seen at arm's length
         (L > 3 && dot(q, F) / L < (asp > 2 ? 0.3 : 0.42))
       )
         continue;
       if (o.k === 5 && L > 17) continue;
-      if (coral) {
-        corals.add(o, L);
-        continue;
-      }
-      const v = VI[o.k * 2];
-      if (v.n * 14 >= v.d.length) {
-        if (v.d.length >= v.most) continue;
-        const d = new Float32Array(v.most);
-        d.set(v.d);
-        v.d = d;
-      }
-      v.d.set(
-        (o.row ||= new Float32Array([
-          ...o.p,
-          o.s,
-          ...o.u,
-          o.y,
-          ...o.c,
-          o.f,
-          ...o.l,
-        ])),
-        v.n++ * 14,
-      );
+      corals.add(o, L);
     }
-    for (const v of vis)
-      if (v.n) dev.queue.writeBuffer(v.b, 0, v.d, 0, v.n * 14);
     corals.end(e, F, t);
     swimFish(sc, dt, t);
 
@@ -300,14 +276,6 @@ export function createFrame(sc: Scene): (now: number) => void {
         depthClearValue: 1,
       },
     });
-    p.setPipeline(pC);
-    p.setBindGroup(0, bind.bC);
-    for (const v of vis)
-      if (v.n) {
-        p.setVertexBuffer(0, v.m.b);
-        p.setVertexBuffer(1, v.b);
-        p.draw(v.m.n, v.n);
-      }
     corals.draw(p);
     if (settings.third) {
       p.setPipeline(pD);

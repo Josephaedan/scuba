@@ -39,7 +39,7 @@ The original has only its own 22 species, so the build is given a bundle of thos
 
 It runs both pages on a synthetic clock: an init script replaces `performance.now` and `requestAnimationFrame`, so each frame advances exactly 1000 / 60 ms. It then runs a fixed 180 frames and compares the CPU state (build statistics, fish positions, school centres, terrain samples, every buffer and texture upload hashed) and the shader text of each module. It also compares three screenshot pairs with a noise floor: the original is rendered twice, and the candidate is compared with the original. The report prints the maximum channel difference and the percentage of differing pixels for each pair. Use `--original` and `--candidate` to pick the two files.
 
-Soft corals and sea fans are deliberately unlike the prototype's now, so the check is no longer exact for them. It still requires, exactly: terrain, fish, the diver, and the place, size, turn and light of every piece of growth; the colour, flex, meshes and instance rows of the other four kinds; and every upload and shader module of the prototype apart from the three soft coral and sea fan meshes. It does not compare coral colours, sway, meshes, textures, shader or instance rows. To read the prototype's growth list, the script runs a copy of it that also puts the list on `window`.
+All growth is deliberately unlike the prototype's now, so the check is no longer exact for it. It still requires, exactly: terrain, fish, the diver, and the place, size, turn and light of every piece of the prototype's growth; the colour and flex it gave anemones, hard coral, sun coral and turf; and every upload and shader module of the prototype apart from its seven growth meshes and its growth shader (`coral`, printed as `EXEMPT`). It does not compare growth meshes, textures, shaders, colour forms or instance rows, and it leaves the count of added pieces out of the build statistics line. To read the prototype's growth list, the script runs a copy of it that also puts the list on `window`.
 
 It also runs a scripted swim: a fixed sequence of held keys that takes the diver along the reef wall. Every 10 frames it compares the diver, the other divers and each individual fish, and at the end every schooling fish (read back from the GPU), the uploads and a screenshot. To check a change against the build before it, keep a copy of that `dist/index.html` and pass it as `--original`.
 
@@ -104,6 +104,14 @@ A site may choose what grows on its rock and its wrecks with `surfaces`. A site 
 
 **Ship plating** is a WGSL function, `shipSurface(p, n, hull, edge)`: the position, the smooth normal, a coordinate along and round the hull in metres, and how close the point is to a plate edge or rail (0 to 1). It returns albedo, slope and crevice shading. No site draws a wreck yet; `surfaces=plating` in the address shows the material on the ground of any site. To put it on a wreck, give that shader `surfaceWgsl(choice)` (bindings 1 to 3), call `shipSurface` in uniform control flow (it takes screen derivatives), bend the normal by its slope `g`, and light `c` with `surfLit`, as `PLATING` in `src/shaders/terrain.ts` does.
 
+## Loading
+
+A dive at Richelieu Rock, with 127 species, is ready in about 6 s on a desktop with a fast graphics card. Most of that is the reef and the meshes, built in one unbroken run on the page's thread. Shaders compile beside it:
+
+- The skin painters start first, before the terrain is built. There is one shader for every eight species, so that they compile side by side.
+- The other pipelines start as soon as the terrain query is known, all with `createRenderPipelineAsync` or `createComputePipelineAsync`. A pipeline made in place compiles on the graphics process's one thread, and everything sent to the card after it waits.
+- `buildScene` does not await. Bind groups need the finished pipelines, so `finish()` makes them, and `load()` resolves once everything is compiled and painted. Nothing is painted after that.
+
 ## Sites
 
 Each site is one file, `sites/<id>.json`. The file name must match its `id`. All sites are built into the HTML file, and `?site=<id>` chooses one. The default is `richelieu-rock`. Under `npm run dev`, saving a site file reloads the page with the change. In a built file, run `npm run build` again.
@@ -118,7 +126,7 @@ Any fact can have a `source`, or `"guess": true` if nobody knows it. In the Rich
 
 What is drawn today:
 
-- **Drawn:** `pinnacle` pieces, and one `bay` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels. Soft corals and sea fans grow only if listed, matched by `id` (`dendronephthya`, `annella-mollis`). Anemones, hard coral and sun coral grow on every site and are labelled when a coral of their `kind` is listed. Where growth goes does not depend on the list.
+- **Drawn:** `pinnacle` pieces, and one `bay` piece. Temperature, sighting records and season notes by month. Every listed species, and the coral list's names and record counts on the labels. Soft corals and sea fans grow only if listed, matched by `id` (`dendronephthya`, `annella-mollis`, `anthogorgia-caerulea`). Everything else under [Corals, anemones, sponges and turf](#corals-anemones-sponges-and-turf) grows on every site, and is labelled when its `id` is listed, or a coral of its `kind`. Where growth goes does not depend on the list.
 - **Accepted, not drawn yet:** other terrain pieces (`wall`, `slope`, `flat`, `channel`, `cave`, `sand`, `wreck`), visibility by month, time slots, landmarks, vegetation and the macro rock.
 - **Limits of the current reef grid:** sand from 8 to 35 m, crests 3 m or deeper, and rock within 55 m of the centre. Roughness is added to the rock, so a shallow crest or rock near the edge can still be refused when the reef is built. So is a start point inside the rock.
 
@@ -131,12 +139,12 @@ A species is a data entry, `species/<id>.json`, shared between sites. The ID is 
 Each family is a class with the body shape, fins and way of moving its species share:
 
 - `src/fish/families.ts`: `jack`, `snapper`, `clownfish`, `angelfish`, `pufferfish`, `boxfish`, `billfish`, `shark`, `grouper`, `barracuda`, `damselfish`, `lionfish`, `batfish`, `moorish-idol`, `moray`.
-- `src/fish/reef-families.ts`: `butterflyfish`, `surgeonfish`, `wrasse`, `parrotfish`, `triggerfish` (also filefish), `goatfish`, `fusilier`, `squirrelfish` (also soldierfish), `cardinalfish`, `goby` (also blennies), `scorpionfish` (also stonefish and frogfish), `pipefish` (also ghost pipefish), `porcupinefish`.
+- `src/fish/reef-families.ts`: `butterflyfish`, `surgeonfish`, `wrasse`, `parrotfish`, `triggerfish` (also filefish), `goatfish`, `fusilier`, `squirrelfish` (also soldierfish), `cardinalfish`, `goby` (also blennies), `scorpionfish` (also stonefish), `anglerfish` (frogfish, with a lure), `pipefish` (also ghost pipefish), `porcupinefish`.
 - `src/fish/creatures.ts`: `cuttlefish`, `octopus`, `urchin`, `sea-star`, `feather-star`, `sea-cucumber`. They build their own meshes.
 
 A family has one definition of the traits it accepts, in `src/species/schema.ts`, written with zod. It gives the check at run time, the TypeScript types and the published `schema/species.v1.schema.json`. The patterns are named, parameterised WGSL in `src/species/patterns.ts` and `fins.ts`; `marks` and `painted` describe an animal as a list of bars, stripes, spots and nets. Animals that do not only swim by beating a tail (rippling fins, arms, sitting on rock) are drawn by `src/shaders/animal.ts`.
 
-**To add a species that fits a family**, copy a relative's file in `species/`, change it, and list its ID in the site file. No code is needed. `proportions` must give the body length, outlines, eye and mouth; anything else left out comes from the family.
+**To add a species that fits a family**, copy a relative's file in `species/`, change it, and list its ID in the site file. No code is needed. A few shape options add what one outline cannot: `frills` (ragged flaps of skin) and `headDown` (how steeply a hovering animal hangs), `spiny` (a hawkfish's first dorsal fin, on `goby`) and, on urchins, `bands` (bare bands between the spines). `proportions` may give the body length, outlines, eye and mouth; anything left out comes from the family.
 
 The module is given one bundle (`DiveBundle`, in `src/species/bundle.ts`): the site configuration, and the entries for the species it lists.
 
@@ -175,7 +183,7 @@ Call `dive.close()` when you take the dive off the page.
 | `load(bundle)`                  | Checks the bundle and builds it, replacing any site loaded before. Resolves to the checked site, or to `null` if a later `load` or `close` took over. Rejects with a `DiveError`. |
 | `start()`                       | Starts the dive. Throws if no site is loaded, as before `load` and after `close`.                                                                                                 |
 | `setMonth(1 to 12)`, `month`    | The month for sea temperature and sightings. Kept across loads. The setters do nothing after `close`, and throw a `RangeError` for a value that is not listed.                    |
-| `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. Reported, but it does not change the picture yet.                                                                         |
+| `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. It opens and closes polyps; the light does not change yet.                                                                |
 | `on(type, listener)`            | Listens. Returns a function that stops listening.                                                                                                                                 |
 | `close()`                       | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again.          |
 
@@ -200,7 +208,7 @@ A page can hold several dives. The keys drive the one started, clicked or focuse
 
 The list holds every fish and every other animal of 5 cm or more recorded within 0.7 km in the imported catalogue (`catalogue/richelieu-rock/`). Corals, anemones and sponges are not listed as animals, and crustaceans and sea slugs are left to later macro work, whatever their size. Turtles, whale shark, rays and others recorded only within 25 km are not listed.
 
-Depth ranges, and the sizes of species shown with a family look, come from FishBase and SeaLifeBase (CC BY-NC 4.0): Froese, R. and D. Pauly (eds), FishBase, https://www.fishbase.org; Palomares, M.L.D. and D. Pauly (eds), SeaLifeBase, https://www.sealifebase.org. Full credits are in `catalogue/CREDITS.md`.
+Depth ranges, and the sizes the site file gives, come from FishBase and SeaLifeBase (CC BY-NC 4.0): Froese, R. and D. Pauly (eds), FishBase, https://www.fishbase.org; Palomares, M.L.D. and D. Pauly (eds), SeaLifeBase, https://www.sealifebase.org. Full credits are in `catalogue/CREDITS.md`. Where an entry's colours and markings were written from a published description, its item in the site file says whose, under which licence.
 
 Each species has its own skin textures. The first 24 listed are painted at full size; later ones at half size if they are 30 cm or longer, and at quarter size if shorter.
 
@@ -210,7 +218,7 @@ Every merge to `main` is published to <https://josephaedan.github.io/scuba/> by 
 
 ## Differences from the prototype
 
-Soft corals (_Dendronephthya_ sp.) and sea fans (_Annella mollis_) are new. See below.
+All growth is new: see below.
 
 A frame step can no longer be negative. In the prototype, the first frame after the reef is built could take a step of about -10 seconds, which threw the camera and the swimmer away. Nothing else in the simulation is changed.
 
@@ -224,6 +232,28 @@ They follow the same approach as the fish: a family is a class (`SoftCoral`, `Se
 - Placement uses each species' shallowest depth and range of rock slope. Light does not decide where they grow; it changes the drawn size.
 - The torch casts no shadow onto them. It is held by the eye, so shadows would mostly be hidden, and marching them cost more than the rest of the coral drawing.
 
+## Corals, anemones, sponges and turf
+
+Everything else that is fixed to the rock is built the same way: a family is a class, a species a data entry (`growth/reefspecies.ts`), and meshes are generated at load. These have no textures: corallites, pores, septa and feathers are worked out by the shader (`shaders/reef.ts`).
+
+| Family        | Species (those marked \* are family looks, labelled "approximate appearance")                                     |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Anemones      | _Radianthus magnifica_, _Heteractis aurora_                                                                       |
+| Cup corals    | _Tubastraea micranthus_, _T. coccinea_, _T. violacea_                                                             |
+| Hard corals   | _Pavona explanulata_, _Porites_\*, _Dipsastraea_\*, table _Acropora_\*, _Pocillopora_\*, encrusting _Montipora_\* |
+| Sponges       | _Xestospongia testudinaria_, _Monanchora clathrata_, _Acanthella cavernosa_, tube sponge\*                        |
+| Others        | black coral\*, whip coral\*, hydroid\*, turf algae\*                                                              |
+| Small sea fan | _Anthogorgia caerulea_\*: the sea fan family, with the giant fan's painted nets                                   |
+
+The species not marked are recorded at Richelieu Rock (`catalogue/richelieu-rock/`, from iNaturalist, CC BY-NC 4.0; _Pavona_ from the site file's records within 3 km). Shapes and colours were compared by eye with research-grade iNaturalist photographs; none is copied, traced or used as a texture.
+
+- The prototype placed anemones, hard coral, sun coral and turf as one shape each. Those pieces stay exactly where they were. Which species a piece now is depends only on where it is, and on the colour placement gave it (its green sun coral is _T. micranthus_). Some of the turf pieces are now encrusting sponge, encrusting coral or hydroid. Turf, encrusting growth and hydroids lie along the rock under them instead of at the prototype's tilt.
+- Barrel, tube and cup sponges, black and whip corals and the small fans had no shape in the prototype. They are placed afterwards from their own seeded stream (`growth/extras.ts`), clear of anemones and of animals resting on the rock.
+- Polyps open by a value from 0 (closed) to 1 for each kind and time slot (`openness` in `growth/zoo.ts`): by day hard corals are nearly shut and sun corals mostly closed; at night these are all out, while the anemones draw in a little.
+- A shape is the same at all three detail levels: every random number is drawn whether or not a level builds what it shapes, and `tests/levels.spec.ts` compares where the levels put things.
+- Turf has no label on the reef, or every other look at the rock would name it. `?coral=turf` shows and labels it.
+- Anemonefish sit at 0.45 of the anemone's size above its foot, and the tentacles reach past that.
+
 ## Map of `src/`
 
 - `main.ts`: the demo page. It uses only the public interface.
@@ -236,7 +266,7 @@ They follow the same approach as the fish: a family is a class (`SoftCoral`, `Se
 - `wildlife/`: where fish are placed (`population.ts`), schools (`schools.ts`), fish behaviour (`behaviour.ts`), resting and crawling animals (`animals.ts`, `spots.ts`) and the species label (`identify.ts`).
 - `diver/`: the diver's skeleton, mesh, pose and the two buddy divers.
 - `swim/`: the swimming physics.
-- `growth/`: the growth placed on the reef (`place.ts`). Soft corals and sea fans: their species data (`species.ts`), families (`softcoral.ts`, `seafan.ts`), texture painting (`painter.ts`) and drawing (`render.ts`). Anemones, hard coral, sun coral and turf are in `shapes.ts`.
+- `growth/`: the growth placed on the reef (`place.ts`). Soft corals and sea fans: their species data (`species.ts`), families (`softcoral.ts`, `seafan.ts`), texture painting (`painter.ts`) and drawing (`render.ts`). Every other family is described above: `zoo.ts` is the roster, `builder.ts` the mesh builder, `anemone.ts`, `stony.ts`, `cup.ts`, `sponge.ts` and `feathery.ts` the families, `extras.ts` the placement of added pieces, and `shapes.ts` keeps the prototype's random draws.
 - `materials/`: the surface materials, what a site may choose, and the default choice.
 - `shaders/`: the WGSL shader text.
 - `render/`: WebGPU setup, pipelines, render targets and bind groups.
@@ -253,7 +283,8 @@ Add these to the end of the address. Several can be combined.
 - `site=id`: the site to dive. Default `richelieu-rock`.
 - `cam=x,y,z,yaw,pitch`: start the camera here. Default: the site's start point.
 - `fish=name`: show one of the site's species alone, slowly turning, in front of the camera. A name, an ID or a family works, and part of one too, for example `fish=clown` or `fish=shark`. `fish=all` shows every species.
-- `coral=name`: show one of the site's corals alone, slowly turning, in front of the camera: `coral=carnation`, `coral=dendronephthya`, `coral=sea fan` or `coral=annella`.
+- `coral=name`: show one of the site's corals alone, slowly turning, in front of the camera: `coral=carnation`, `coral=dendronephthya`, `coral=sea fan`, `coral=annella`, `coral=porites`, `coral=barrel` or `coral=turf`. An ID, part of a name or a family works.
+- `slot=earlyMorning`, `afternoon` or `night`: the time slot. Default `afternoon`.
 - `hud=0`: hide the panel and the log.
 - `month=1` to `12`: the month for the sea temperature and sightings. Default `2` (February).
 - `t=seconds`: the start time of the simulation clock. Default `0`.

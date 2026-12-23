@@ -62,11 +62,15 @@ export const TIERS = [
 /** The most species one painting shader holds. */
 const PER_SHADER = 8;
 
+/* COMMON names the terrain query, which no painter calls. A stand-in lets the painters compile before the
+   terrain is built. */
+const NO_TERRAIN = "fn terrainDistance(p:vec3f)->f32{return 1.;}";
+
 /**
- * Starts compiling the painters for the species of one size. It runs off the main thread, so it can start as
- * soon as the terrain's query is known and go on while the reef is built.
+ * Starts compiling the painters for the species of one size. It runs off the main thread, so it starts before
+ * anything else and goes on while the reef is built.
  */
-export function compileSkins(dev: GPUDevice, zoo: Fish[], query: string) {
+export function compileSkins(dev: GPUDevice, zoo: Fish[]) {
   const mm = mod(dev, MIPS, "mips"),
     cp = (m: GPUShaderModule, e: string) =>
       dev.createComputePipelineAsync({
@@ -81,7 +85,7 @@ export function compileSkins(dev: GPUDevice, zoo: Fish[], query: string) {
   const ready = Promise.all([
     cp(mm, "main"),
     ...chunks.map((chunk) => {
-      const m = mod(dev, PAINT(chunk) + query, "skins");
+      const m = mod(dev, PAINT(chunk) + NO_TERRAIN, "skins");
       return Promise.all([cp(m, "body"), cp(m, "fins")]);
     }),
   ] as const);

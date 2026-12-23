@@ -14,7 +14,8 @@ import type { Notice } from "./run";
 
 export type { DiveBundle, Notice, Site };
 
-export type TimeSlot = "earlyMorning" | "afternoon" | "night";
+import type { TimeSlot } from "../growth/zoo";
+export type { TimeSlot };
 
 export interface DiveOptions {
   /** The built-in display. "hidden" starts hidden and H shows it; "off" never builds it. Default "shown". */
@@ -176,7 +177,7 @@ class Session {
 
   /** Runs the frame loop. A frame that throws ends it, and is given to onFault. */
   start(
-    afterFrame: (now: number, scene: Scene) => void,
+    afterFrame: (scene: Scene) => void,
     onFault: (e: unknown) => void,
   ): void {
     const scene = this.scene;
@@ -209,7 +210,7 @@ class Session {
       }
       // Asked for before the events, so that a listener that closes the dive cancels it.
       this.raf = requestAnimationFrame(tick);
-      afterFrame(now, scene);
+      afterFrame(scene);
     };
     scene.clock.last = performance.now();
     this.raf = requestAnimationFrame(tick);
@@ -321,11 +322,13 @@ export function createDive(
   }
 
   /** Sends the events a frame produced. */
-  function reporter(s: Session): (now: number, scene: Scene) => void {
+  function reporter(s: Session): (scene: Scene) => void {
     let species = 0,
       depthAt = -Infinity,
       depth = NaN;
-    return (now, scene) => {
+    return (scene) => {
+      // Timed when it is sent: a frame's own time is older by however long the frame took.
+      const now = performance.now();
       const found = [...scene.identify.seen.values()].slice(species);
       species += found.length;
       const d = Math.round(-scene.cam.p[1] * 10) / 10;
@@ -381,6 +384,7 @@ export function createDive(
             torch: options.torch === false ? 0 : 1,
             visR: options.visibility ?? 22,
             month: month - 1,
+            timeSlot,
             third: options.view !== "first" && !options.fish,
           },
           display: options.display ?? "shown",
@@ -398,6 +402,7 @@ export function createDive(
         s.scene = built.scene;
         // The host may have chosen another month while the materials were painted.
         const { hud, settings } = built.scene;
+        settings.timeSlot = timeSlot;
         if (settings.month !== month - 1) {
           if (hud) hud.setMonth(month - 1);
           else settings.month = month - 1;
@@ -418,7 +423,10 @@ export function createDive(
         return superseded() ? null : site;
       } catch (e) {
         if (superseded()) return null;
-        const error = toDiveError(e);
+        // Whatever failed first, a lost device is the reason.
+        const error = s.lost
+          ? new DiveError("device-lost", LOST, { cause: e })
+          : toDiveError(e);
         s.release();
         const text =
           error.code === "no-webgpu" || error.code === "device-lost"
@@ -445,6 +453,7 @@ export function createDive(
     setTimeSlot(next) {
       if (closed || checkTimeSlot(next) === timeSlot) return;
       timeSlot = next;
+      if (session?.scene) session.scene.settings.timeSlot = next;
       // A listener may set another slot, and then this one is out of date.
       emit("timeSlot", { timeSlot }, () => timeSlot === next);
     },

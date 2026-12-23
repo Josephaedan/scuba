@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "donator",
+  "name": "Donator (Porquerolles)",
+  "group": "odbl",
+  "location": [
+    {
+      "latitude": 42.994117,
+      "longitude": 6.278333,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Wrack 'Prosper Schiaffino' (Alias Donator)\" (openstreetmap)"
+    }
+  ]
+}
