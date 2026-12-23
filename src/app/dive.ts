@@ -41,6 +41,8 @@ export interface DiveOptions {
   plating?: boolean;
   /** Where the simulation clock starts, in seconds. Default 0. */
   time?: number;
+  /** Which dive number rotates the macro rock's species selection. Default 0 (deterministic). */
+  dive?: number;
 }
 
 export type DiveErrorCode =
@@ -401,6 +403,7 @@ export function createDive(
           coral: options.coral ?? "",
           plating: options.plating ?? false,
           time: options.time ?? 0,
+          dive: options.dive ?? 0,
           onMonth: (m) => {
             month = m + 1;
             monthChosen = true;

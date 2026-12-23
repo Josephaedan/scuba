@@ -2355,6 +2355,7 @@
       "additionalProperties": false
     },
     "macroRock": {
+      "description": "Horizontal position of the site's macro rock (or the wreck part/stretch on a wreck site). If omitted, placed deterministically within about 5 m of the start. Sites with no macro species still show the rock, without a marker.",
       "type": "object",
       "properties": {
         "x": {
@@ -2362,6 +2363,11 @@
         },
         "z": {
           "type": "number"
+        },
+        "part": {
+          "description": "On a wreck site, the existing wreck part used as the macro rock surface.",
+          "type": "string",
+          "minLength": 1
         },
         "source": {
           "type": "string",

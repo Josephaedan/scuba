@@ -2,7 +2,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { buildNudibranch } from "../src/macro/nudibranch";
 import { pickMacro } from "../src/macro/macro";
-import { placeMacro, type Ground } from "../src/macro/place";
+import {
+  MACRO_DIVER,
+  placeMacro,
+  selectRockSpecies,
+  type Ground,
+} from "../src/macro/place";
 import { buildShrimp } from "../src/macro/shrimp";
 import { STRIDE, type MacroMesh } from "../src/macro/mesh";
 import { mark, namedStream, R } from "../src/maths/random";
@@ -230,8 +235,8 @@ test("alone, a small animal is shown close, named and logged", async ({
       return Math.hypot(...a.p.map((x, i) => x - window.__cam.p[i]));
     });
     expect(far).toBeLessThan(s.size * 2 + 0.15);
-    // in open water it throws no shade
-    expect(await shades(page)).toEqual([0]);
+    // in open water the solo animal throws no shade (a nearby macro rock animal may also be in range)
+    expect(await shades(page)).toContain(0);
   }
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
@@ -259,17 +264,27 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
       at: M.animals.map((a) => ({
         name: a.n,
         rim: !!a.perch.rim,
+        onRock: !!a.perch.onRock,
         off: Math.abs(window.__t.smp(a.p)),
         far: Math.hypot(...a.p.map((x, i) => x - window.__cam.p[i])),
+        horiz: Math.hypot(
+          a.p[0] - window.__cam.p[0],
+          a.p[2] - window.__cam.p[2],
+        ),
       })),
       built: M.kinds.flatMap((k) => k.meshes).filter(Boolean).length,
       drawn: M.kinds.reduce((n, k) => n + k.counts[0] + k.counts[1], 0),
     };
   });
   expect(new Set(reef.at.map((a) => a.name)).size).toBe(IDS.length);
-  for (const a of reef.at) if (!a.rim) expect(a.off, a.name).toBeLessThan(0.15);
-  // the dive starts in open water, away from all of them
-  expect(Math.min(...reef.at.map((a) => a.far))).toBeGreaterThan(7);
+  for (const a of reef.at)
+    if (!a.rim) expect(a.off, a.name).toBeLessThan(a.onRock ? 0.25 : 0.15);
+  // the reef animals are away from the start; the macro rock animals sit within reach of it
+  const reefAnimals = reef.at.filter((a) => !a.onRock);
+  const rockAnimals = reef.at.filter((a) => a.onRock);
+  expect(Math.min(...reefAnimals.map((a) => a.far))).toBeGreaterThan(7);
+  expect(rockAnimals.length).toBeGreaterThan(0);
+  expect(Math.max(...rockAnimals.map((a) => a.horiz))).toBeLessThan(6.5);
   expect([reef.built, reef.drawn]).toEqual([0, 0]);
 
   // beside one, looking at it: the diver is kept off the rock, so aim from where that leaves the eye
@@ -295,5 +310,137 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
   );
   expect(drawn).toBeGreaterThan(0);
   expect(new Set(await shades(page))).toEqual(new Set([1]));
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("macro rock species rotate between dives, never inventing species for an empty site", () => {
+  const all = IDS.map(species);
+  expect(selectRockSpecies([], 0)).toEqual([]);
+  const d0 = selectRockSpecies(all, 0).map((s) => s.key);
+  const d1 = selectRockSpecies(all, 1).map((s) => s.key);
+  expect(d0.length).toBeGreaterThan(0);
+  expect(d1.length).toBeGreaterThan(0);
+  expect(d0).not.toEqual(d1);
+  for (const k of [...d0, ...d1]) expect(IDS).toContain(k);
+});
+
+test("Richelieu Rock and USAT Liberty macro rocks have animals, marker fades, and diver can get closer", async ({
+  page,
+}) => {
+  const g = guard(page);
+  for (const [siteId, expectedKind, expectedHasMesh] of [
+    ["richelieu-rock", "rock", true],
+    ["usat-liberty", "wreck", false],
+  ] as const) {
+    await openDive(page, `${target}?site=${siteId}&dive=0`);
+    await busy(page, 400);
+    const info0 = await page.evaluate(() => {
+      const mr = window.__macroRock!;
+      const root = document.querySelector("scuba-dive")?.shadowRoot ?? document;
+      const marker = root.getElementById("macro-marker");
+      return {
+        kind: mr.rock.kind,
+        hasMesh: mr.rock.hasMesh,
+        part: mr.rock.part,
+        tris: mr.rock.I.length / 3,
+        distHoriz: Math.hypot(
+          mr.rock.top[0] - window.__site.start.x,
+          mr.rock.top[2] - window.__site.start.z,
+        ),
+        species: mr.species,
+        onRock: window.__macro.animals.filter((a) => a.perch.onRock).length,
+        markerOpacity: +(marker?.style.opacity || "0"),
+      };
+    });
+    expect(info0.kind, siteId).toBe(expectedKind);
+    expect(info0.hasMesh, siteId).toBe(expectedHasMesh);
+    if (siteId === "usat-liberty") {
+      expect(info0.part).toBe("main-mast");
+      expect(info0.tris).toBe(0);
+    } else {
+      expect(info0.tris).toBeGreaterThan(2000);
+    }
+    // the growth stands on the rock or the mast, all over it, and not in a heap or on a stay beside it
+    const growth = await page.evaluate(() => {
+      const { rock } = window.__macroRock!,
+        off = rock.growth.map((o) => window.__stream.distance([...o.p]));
+      return {
+        above: Math.max(...off),
+        below: Math.min(...off),
+        count: rock.growth.length,
+        places: new Set(
+          rock.growth.map((o) => o.p.map((x) => x.toFixed(2)).join()),
+        ).size,
+      };
+    });
+    expect(growth.count, siteId).toBeGreaterThan(60);
+    expect(growth.above, siteId).toBeLessThan(0.12);
+    // the reef is known here to about 0.1 m; the mast is drawn slimmer toward its end than the solid round it
+    expect(growth.below, siteId).toBeGreaterThan(
+      expectedHasMesh ? -0.15 : -0.4,
+    );
+    expect(growth.places, siteId).toBeGreaterThan(growth.count * 0.8);
+    expect(info0.species.length, siteId).toBeGreaterThan(0);
+    expect(info0.onRock, siteId).toBeGreaterThan(0);
+    expect(info0.markerOpacity, siteId).toBeGreaterThan(0.5);
+
+    // Move right up to the macro rock: camera stays closer than normal 0.75 m without clipping.
+    await page.keyboard.press("v");
+    const arrived = await page.evaluate(async () => {
+      const mr = window.__macroRock!.rock;
+      window.__cam.p = [mr.top[0], mr.top[1] + 0.25, mr.top[2]];
+      window.__cam.v = window.__s.v = [0, 0, 0];
+      await new Promise((r) => setTimeout(r, 400));
+      const root = document.querySelector("scuba-dive")?.shadowRoot ?? document;
+      const marker = root.getElementById("macro-marker");
+      return {
+        clear: window.__t.smp(window.__cam.p),
+        markerOpacity: +(marker?.style.opacity || "1"),
+      };
+    });
+    if (expectedHasMesh) {
+      expect(arrived.clear, siteId).toBeGreaterThanOrEqual(MACRO_DIVER - 0.05);
+      expect(arrived.clear, siteId).toBeLessThan(0.6);
+    }
+    expect(arrived.markerOpacity, siteId).toBeLessThan(0.2);
+
+    // Different dive rotates the selection.
+    await openDive(page, `${target}?site=${siteId}&dive=1`);
+    await busy(page, 200);
+    const sp1 = await page.evaluate(() => window.__macroRock!.species);
+    expect(sp1, siteId).not.toEqual(info0.species);
+  }
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("minimal site gets a macro rock within 6 m in 3D, invents no species, and hides the marker", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(page, `${target}?site=minimal&dive=0`);
+  await busy(page, 300);
+  const info = await page.evaluate(() => {
+    const mr = window.__macroRock!;
+    const root = document.querySelector("scuba-dive")?.shadowRoot ?? document;
+    const marker = root.getElementById("macro-marker");
+    return {
+      kind: mr.rock.kind,
+      dist3: Math.hypot(
+        mr.rock.top[0] - window.__site.start.x,
+        mr.rock.top[1] - -window.__site.start.depth,
+        mr.rock.top[2] - window.__site.start.z,
+      ),
+      species: mr.species,
+      animals: window.__macro.animals.length,
+      guess: window.__site.macroRock.guess,
+      markerOpacity: +(marker?.style.opacity || "0"),
+    };
+  });
+  expect(info.kind).toBe("rock");
+  expect(info.dist3).toBeLessThanOrEqual(6);
+  expect(info.species).toEqual([]);
+  expect(info.animals).toBe(0);
+  expect(info.guess).toBe(true);
+  expect(info.markerOpacity).toBe(0);
   expect(g.problems, "page or GPU errors").toEqual([]);
 });

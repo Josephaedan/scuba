@@ -14,6 +14,7 @@ import type { ReefHook } from "./reefhook";
 import type { DiveBundle } from "../species/bundle";
 import type { Site } from "../config/parse";
 import type { Macro } from "../macro/macro";
+import type { MacroRock } from "../macro/rock";
 import type { Surfaces } from "../materials/surfaces";
 import type { Reef } from "../terrain/reef-chunks";
 import type { Seabed } from "../terrain/seabed";
@@ -53,6 +54,8 @@ declare global {
     __zoo: Fish[];
     /** The small animals. */
     __macro: Macro;
+    /** The site's macro rock, its position, kind and selected species keys. */
+    __macroRock?: { rock: MacroRock; species: string[] };
     __fps: () => number;
     __dive: () => DiveReadout;
     __t: {
@@ -97,6 +100,7 @@ const HOOKS = [
   "__show",
   "__zoo",
   "__macro",
+  "__macroRock",
   "__fps",
   "__dive",
   "__t",

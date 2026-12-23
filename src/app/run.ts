@@ -20,6 +20,8 @@ import { openness, SPECIES, speciesOf } from "../growth/zoo";
 import { createCorals } from "../growth/render";
 import { populate } from "../wildlife/population";
 import { createMacro, pickMacro } from "../macro/macro";
+import { selectRockSpecies, MACRO_DIVER } from "../macro/place";
+import { buildMacroRock } from "../macro/rock";
 import { meshSurface } from "../macro/surface";
 import { createIdentifier } from "../wildlife/identify";
 import { setupSchools } from "../wildlife/schools";
@@ -32,6 +34,7 @@ import {
   cullPipeline,
   diverPipeline,
   macroPipelines,
+  macroRockPipeline,
   scenePipelines,
   reefPipeline,
   seatPipeline,
@@ -66,6 +69,8 @@ export interface BuildOptions {
   plating: boolean;
   /** Where the simulation clock starts, in seconds. */
   time: number;
+  /** Which dive number rotates the macro rock's species selection. */
+  dive: number;
   /** Told when the diver picks a month (0 to 11) on the display. */
   onMonth: (month: number) => void;
   /** Told when the diver picks a time slot on the display. */
@@ -146,6 +151,12 @@ export function buildScene(o: BuildOptions): {
     reefPipeline(dev, lit),
     T.field.layered ? undefined : seatPipeline(dev, lit, surfaces.shader),
     zoo.macro.length ? macroPipelines(dev, lit) : undefined,
+    macroRockPipeline(
+      dev,
+      lit,
+      T.field.layered ? surfaces.layered : surfaces.shader,
+      T.field.layered,
+    ),
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
 
@@ -173,6 +184,15 @@ export function buildScene(o: BuildOptions): {
   );
 
   // Small animals, from streams of their own.
+  // Pick a rotating subset of the site's own macro species for the macro rock (never invent species).
+  const rockSpecies = selectRockSpecies(zoo.macro, o.dive);
+  const needAnemone = rockSpecies.some((s) => s.entry.habitat === "anemone");
+  const rock = buildMacroRock(site, T, needAnemone);
+  if (rock.hasMesh) T.field.addMacroRock(rock);
+  const rockV = rock.hasMesh ? buf(dev, rock.V, VB) : undefined,
+    rockI = rock.hasMesh ? buf(dev, rock.I, GPUBufferUsage.INDEX) : undefined,
+    rockH = rock.hasMesh && rock.hull ? buf(dev, rock.hull, VB) : undefined;
+
   const macro = createMacro({
     dev,
     species: zoo.macro,
@@ -182,10 +202,24 @@ export function buildScene(o: BuildOptions): {
       floorY: T.field.floorHeight,
       distance: T.field.distance,
     },
+    rock: rockSpecies.length
+      ? {
+          ground: {
+            surface: rock.surface,
+            growth: rock.growth,
+            floorY: T.field.floorHeight,
+            distance: T.field.distance,
+            clearance: MACRO_DIVER,
+          },
+          species: new Set(rockSpecies.map((s) => s.key)),
+        }
+      : undefined,
     shown,
     all: pop.sq === "all",
     firstId: zoo.fish.length,
   });
+  // Add the macro rock's small growth after createMacro so it never alters reef anemone hosts.
+  added.push(...rock.growth);
   if (shown) settings.third = false;
 
   const sdf = T.field.createTexture(dev),
@@ -348,6 +382,13 @@ export function buildScene(o: BuildOptions): {
     swim: me,
     pop,
     macro,
+    macroRock: {
+      rock,
+      v: rockV,
+      i: rockI,
+      h: rockH,
+      species: rockSpecies.map((s) => s.key),
+    },
     growth: { inst, added, vtx, corals },
     T,
     reef,
@@ -383,6 +424,10 @@ export function buildScene(o: BuildOptions): {
     window.__zoo = zoo.fish;
     window.__show = pop.show;
     window.__macro = macro;
+    window.__macroRock = scene.macroRock && {
+      rock: scene.macroRock.rock,
+      species: scene.macroRock.species,
+    };
     window.__s = me;
     window.__ob = ob;
     window.__K = K;
@@ -428,7 +473,7 @@ export function buildScene(o: BuildOptions): {
   };
 
   /** The bind groups, once there are pipelines to make them for. */
-  const bind = ([sp, pB, pK, pD, pA, pSoft, pReef, , pM]: Awaited<
+  const bind = ([sp, pB, pK, pD, pA, pSoft, pReef, , pM, pMR]: Awaited<
     typeof compiling
   >): void => {
     // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
@@ -479,6 +524,10 @@ export function buildScene(o: BuildOptions): {
     };
     post = (hdr, dep) => lg(sp.pP, B(gu), hdr, dep);
     if (pM) macro.use(pM, lg(pM.body, B(gu)), gu);
+    if (scene.macroRock) {
+      scene.macroRock.pipe = pMR;
+      scene.macroRock.bind = lg(pMR, B(gu), ...surfaces.bindings);
+    }
     corals.use(pSoft, pReef);
     for (const g of pop.groups) {
       g.gh = fb(g.b, g.hi, g.F);
