@@ -10,6 +10,7 @@ export interface Gpu {
   dev: GPUDevice;
   ctx: GPUCanvasContext;
   fmt: GPUTextureFormat;
+  hasTimestamps: boolean;
 }
 
 /** Get an adapter and device, and configure the canvas. Returns null if the browser offers no adapter. */
@@ -18,7 +19,10 @@ export async function openGpu(cv: HTMLCanvasElement): Promise<Gpu | null> {
     powerPreference: "high-performance",
   });
   if (!ad) return null;
-  const dev = await ad.requestDevice();
+  const hasTimestamps = ad.features.has("timestamp-query");
+  const dev = await ad.requestDevice(
+    hasTimestamps ? { requiredFeatures: ["timestamp-query"] } : undefined,
+  );
   dev.addEventListener("uncapturederror", (e) =>
     console.error("GPU: " + (e as GPUUncapturedErrorEvent).error.message),
   );
@@ -27,7 +31,7 @@ export async function openGpu(cv: HTMLCanvasElement): Promise<Gpu | null> {
     if (!ctx) throw new Error("The canvas gave no WebGPU context.");
     const fmt = navigator.gpu.getPreferredCanvasFormat();
     ctx.configure({ device: dev, format: fmt, alphaMode: "opaque" });
-    return { dev, ctx, fmt };
+    return { dev, ctx, fmt, hasTimestamps };
   } catch (e) {
     dev.destroy(); // the caller never gets it, so no one else can
     throw e;

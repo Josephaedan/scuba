@@ -283,7 +283,7 @@ The species not marked are recorded at Richelieu Rock (`catalogue/richelieu-rock
 ## Map of `src/`
 
 - `main.ts`: the demo page. It uses only the public interface.
-- `app/`: the public interface (`dive.ts`), the start-up (`run.ts`), the frame loop (`frame.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
+- `app/`: the public interface (`dive.ts`), the start-up (`run.ts`), the frame loop (`frame.ts`), the automatic quality controller (`quality.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
 - `config/`: the site format (`schema.ts`) and the checks and defaults (`parse.ts`).
 - `terrain/`: the terrain query (`field.ts`, with its GPU form in `wgsl.ts`), the surface mesh built from it (`mesh.ts`), that mesh in chunks (`reef-chunks.ts`), the streamed seabed (`seabed.ts`) and its outcrops (`mounds.ts`).
 - `fish/`: the `Fish` base class (`base.ts`), the families (`families.ts`, `reef-families.ts`, `creatures.ts`, listed in `registry.ts`) and their generic looks (`looks/`), and the types (`types.ts`). `zoo.ts` builds the roster from a bundle. `mesh.ts` builds each fish. `painter.ts` paints the skins.
@@ -312,6 +312,7 @@ Add these to the end of the address. Several can be combined.
 - `fish=name`: show one of the site's species alone, slowly turning, in front of the camera. A name, an ID or a family works, and part of one too, for example `fish=clown` or `fish=shark`. `fish=all` shows every species.
 - `coral=name`: show one of the site's corals alone, slowly turning, in front of the camera: `coral=carnation`, `coral=dendronephthya`, `coral=sea fan`, `coral=annella`, `coral=porites`, `coral=barrel` or `coral=turf`. An ID, part of a name or a family works.
 - `slot=earlyMorning`, `afternoon` or `night`: the time slot. Default `afternoon`.
+- `quality=auto`, `low`, `medium`, `high` or `full`: rendering quality level. Default `auto`, which adjusts resolution, terrain detail, growth density/distance and fish detail together from the time the graphics card takes, where the browser gives it, and the time between frames. The 30 fps target on an ordinary laptop is currently **unproven**: the test machine has an Intel UHD Graphics 770 listed by the OS alongside an NVIDIA GeForce RTX 3080, but Chrome WebGPU selects the RTX 3080 even with `powerPreference: "low-power"` and `--force-low-power-gpu`.
 - `hud=0`: hide the panel and the log.
 - `month=1` to `12`: the month for the sea temperature and sightings. Default `2` (February).
 - `t=seconds`: the start time of the simulation clock. Default `0`.

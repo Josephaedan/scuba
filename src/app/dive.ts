@@ -16,7 +16,12 @@ export type { DiveBundle, Notice, Site };
 
 import type { TimeSlot } from "../growth/zoo";
 import { clearestMonth, resolveVisibility } from "../lighting/slots";
-export type { TimeSlot };
+import {
+  checkQualityMode,
+  type QualityLevel,
+  type QualityMode,
+} from "./quality";
+export type { QualityLevel, QualityMode, TimeSlot };
 
 export interface DiveOptions {
   /** The built-in display. "hidden" starts hidden and H shows it; "off" never builds it. Default "shown". */
@@ -25,6 +30,8 @@ export interface DiveOptions {
   month?: number;
   /** Default "afternoon". */
   timeSlot?: TimeSlot;
+  /** Rendering quality mode: "auto" (default) or a fixed level ("low", "medium", "high", "full"). */
+  quality?: QualityMode;
   /** Default "third". */
   view?: "first" | "third";
   /** How far the view reaches, in metres. Default 22. */
@@ -41,6 +48,8 @@ export interface DiveOptions {
   plating?: boolean;
   /** Where the simulation clock starts, in seconds. Default 0. */
   time?: number;
+  /** Which dive number rotates the macro rock's species selection. Default 0 (deterministic). */
+  dive?: number;
 }
 
 export type DiveErrorCode =
@@ -71,9 +80,13 @@ export class DiveError extends Error {
 export interface DiveEvents {
   /** A species identified for the first time in this dive. */
   species: { name: string; scientificName: string };
+  /** A landmark seen for the first time in this dive. */
+  landmark: { id: string; name: string; approximate: boolean };
   /** Metres below the surface, to 0.1. Sent when it changes, at most twice a second. */
   depth: { depth: number };
   timeSlot: { timeSlot: TimeSlot };
+  /** Sent when the quality mode or active quality level changes. */
+  quality: { mode: QualityMode; level: QualityLevel };
   /**
    * Something in the bundle the dive could not use as listed, such as an invalid species entry. Sent by load(),
    * once for each, before it resolves, whether or not the display is on. The dive runs without it.
@@ -97,8 +110,11 @@ export interface Dive {
   /** 1 (January) to 12. The setters do nothing after close(). */
   setMonth(month: number): void;
   setTimeSlot(timeSlot: TimeSlot): void;
+  setQuality(mode: QualityMode): void;
   readonly month: number;
   readonly timeSlot: TimeSlot;
+  readonly quality: QualityMode;
+  readonly qualityLevel: QualityLevel;
   /** Listens for one kind of event. Returns a function that stops listening. */
   on<K extends keyof DiveEvents>(
     type: K,
@@ -238,6 +254,9 @@ export function createDive(
   let month = checkMonth(options.month ?? 2);
   let monthChosen = options.month !== undefined;
   let timeSlot = checkTimeSlot(options.timeSlot ?? "afternoon");
+  let qualityMode: QualityMode = checkQualityMode(options.quality ?? "auto");
+  let qualityLevel: QualityLevel =
+    qualityMode === "auto" ? "full" : qualityMode;
   let session: Session | null = null;
   let closed = false;
   let loads = 0;
@@ -245,8 +264,10 @@ export function createDive(
     [K in keyof DiveEvents]: Set<(event: DiveEvents[K]) => void>;
   } = {
     species: new Set(),
+    landmark: new Set(),
     depth: new Set(),
     timeSlot: new Set(),
+    quality: new Set(),
     notice: new Set(),
     ended: new Set(),
     error: new Set(),
@@ -326,6 +347,7 @@ export function createDive(
   /** Sends the events a frame produced. */
   function reporter(s: Session): (scene: Scene) => void {
     let species = 0,
+      landmarks = 0,
       depthAt = -Infinity,
       depth = NaN;
     return (scene) => {
@@ -333,6 +355,10 @@ export function createDive(
       const now = performance.now();
       const found = [...scene.identify.seen.values()].slice(species);
       species += found.length;
+      const foundLandmarks = [...scene.identify.seenLandmarks.values()].slice(
+        landmarks,
+      );
+      landmarks += foundLandmarks.length;
       const d = Math.round(-scene.cam.p[1] * 10) / 10;
       const due = now - depthAt >= DEPTH_INTERVAL_MS && d !== depth;
       if (due) {
@@ -343,6 +369,7 @@ export function createDive(
       const current = () => !s.released;
       for (const [name, scientificName] of found)
         emit("species", { name, scientificName }, current);
+      for (const lm of foundLandmarks) emit("landmark", lm, current);
       if (due) emit("depth", { depth: d }, current);
     };
   }
@@ -393,6 +420,7 @@ export function createDive(
             visPinned,
             month: month - 1,
             timeSlot,
+            quality: qualityMode,
             third: options.view !== "first" && !options.fish,
           },
           display: options.display ?? "shown",
@@ -401,6 +429,7 @@ export function createDive(
           coral: options.coral ?? "",
           plating: options.plating ?? false,
           time: options.time ?? 0,
+          dive: options.dive ?? 0,
           onMonth: (m) => {
             month = m + 1;
             monthChosen = true;
@@ -409,6 +438,17 @@ export function createDive(
             if (closed || next === timeSlot) return;
             timeSlot = next;
             emit("timeSlot", { timeSlot }, () => timeSlot === next);
+          },
+          onQuality: (nextMode, nextLevel) => {
+            if (closed) return;
+            if (nextMode === qualityMode && nextLevel === qualityLevel) return;
+            qualityMode = nextMode;
+            qualityLevel = nextLevel;
+            emit(
+              "quality",
+              { mode: qualityMode, level: qualityLevel },
+              () => qualityMode === nextMode && qualityLevel === nextLevel,
+            );
           },
         });
         // Painting takes a while. A later load or a close ends it.
@@ -425,6 +465,11 @@ export function createDive(
         if (settings.month !== month - 1) {
           if (hud) hud.setMonth(month - 1);
           else settings.month = month - 1;
+        }
+        if (settings.quality !== qualityMode) {
+          if (hud) hud.setQuality(qualityMode);
+          else settings.quality = qualityMode;
+          built.scene.quality.setMode(qualityMode, true);
         }
         // A host that waits to start is told the reef is ready.
         setTimeout(() => {
@@ -489,11 +534,32 @@ export function createDive(
       // A listener may set another slot, and then this one is out of date.
       emit("timeSlot", { timeSlot }, () => timeSlot === next);
     },
+    setQuality(next) {
+      if (closed) return;
+      checkQualityMode(next);
+      const scene = session?.scene;
+      if (scene) {
+        if (scene.hud) scene.hud.setQuality(next);
+        else scene.settings.quality = next;
+        scene.quality.setMode(next, false);
+        qualityMode = scene.quality.mode;
+        qualityLevel = scene.quality.level;
+      } else {
+        qualityMode = next;
+        qualityLevel = next === "auto" ? "full" : next;
+      }
+    },
     get month() {
       return month;
     },
     get timeSlot() {
       return timeSlot;
+    },
+    get quality() {
+      return qualityMode;
+    },
+    get qualityLevel() {
+      return qualityLevel;
     },
     on(type, listener) {
       listeners[type].add(listener);

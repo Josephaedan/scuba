@@ -55,8 +55,8 @@ const SLOTS_BY_PATTERN: Record<ActivityPattern, Record<TimeSlot, number>> = {
 };
 
 /**
- * Verified primary sources for family-level diel activity patterns.
- * Any family without a verified citation is explicitly marked `guess: true`.
+ * When each family is active. A source is a page that states the habit for a member of the family (or for
+ * the family itself). A habit that no page read here states is marked `guess: true`.
  */
 export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
   // --- Predators (actively patrol & hunt schools in early morning & twilight) ---
@@ -65,28 +65,28 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     role: "predator",
     nightStyle: "shelter",
     slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0.35 },
-    source: "https://www.fishbase.se/summary/Caranx-ignobilis.html",
+    guess: true,
   },
   barracuda: {
     pattern: "crepuscular",
     role: "predator",
     nightStyle: "shelter",
     slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0.35 },
-    source: "https://www.fishbase.se/summary/Sphyraena-barracuda.html",
+    guess: true,
   },
   shark: {
     pattern: "crepuscular",
     role: "predator",
     nightStyle: "shelter",
     slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0.65 },
-    source: "https://www.fishbase.se/summary/Carcharhinus-melanopterus.html",
+    guess: true,
   },
   grouper: {
     pattern: "crepuscular",
     role: "predator",
     nightStyle: "shelter",
     slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0.4 },
-    source: "https://www.fishbase.se/summary/Plectropomus-leopardus.html",
+    guess: true,
   },
   billfish: {
     pattern: "diurnal",
@@ -102,28 +102,28 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     role: "predator",
     nightStyle: "active",
     slots: { earlyMorning: 0.85, afternoon: 1.0, night: 1.0 },
-    source: "https://www.fishbase.se/summary/FamilySummary.php?ID=323",
+    source: "https://www.fishbase.se/summary/Lutjanus-monostigma.html",
   },
   squirrelfish: {
     pattern: "nocturnal",
     role: "reef",
     nightStyle: "active",
     slots: { earlyMorning: 0.65, afternoon: 1.0, night: 1.0 },
-    source: "https://www.fishbase.se/summary/FamilySummary.php?ID=225",
+    source: "https://www.fishbase.se/summary/Myripristis-murdjan.html",
   },
   cardinalfish: {
     pattern: "nocturnal",
     role: "reef",
     nightStyle: "active",
     slots: { earlyMorning: 0.65, afternoon: 1.0, night: 1.0 },
-    source: "https://www.fishbase.se/summary/FamilySummary.php?ID=315",
+    guess: true,
   },
   moray: {
     pattern: "nocturnal",
     role: "predator",
     nightStyle: "active",
     slots: { earlyMorning: 0.75, afternoon: 1.0, night: 1.0 },
-    source: "https://www.fishbase.se/summary/FamilySummary.php?ID=53",
+    guess: true,
   },
   porcupinefish: {
     pattern: "nocturnal",
@@ -137,7 +137,7 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     role: "predator",
     nightStyle: "active",
     slots: { earlyMorning: 0.8, afternoon: 1.0, night: 1.0 },
-    guess: true,
+    source: "https://www.fishbase.se/summary/Pterois-volitans.html",
   },
   urchin: {
     pattern: "nocturnal",
@@ -151,7 +151,7 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     role: "benthic",
     nightStyle: "active",
     slots: { earlyMorning: 0.75, afternoon: 1.0, night: 1.0 },
-    source: "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4609032/",
+    guess: true,
   },
   "sea-cucumber": {
     pattern: "nocturnal",
@@ -188,7 +188,7 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     role: "reef",
     nightStyle: "rest",
     slots: { earlyMorning: 0.92, afternoon: 1.0, night: 0.8 },
-    source: "https://www.fishbase.se/summary/FamilySummary.php?ID=324",
+    guess: true,
   },
   wrasse: {
     pattern: "diurnal",

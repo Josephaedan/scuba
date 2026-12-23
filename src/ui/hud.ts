@@ -3,6 +3,7 @@
 import type { Site } from "../config/parse";
 import type { Stage } from "./stage";
 import type { TimeSlot } from "../growth/zoo";
+import type { QualityMode } from "../app/quality";
 import { resolveVisibility } from "../lighting/slots";
 
 const MONTHS = [
@@ -28,11 +29,13 @@ const MARKUP = `
 <label><span>Wildlife sightings by month</span></label><div id="bars"></div><p id="note"></p>
 <label for="vis"><span>Visibility</span><output id="viso">22 m</output></label><input id="vis" type="range" min="6" max="40" value="22">
 <div id="slots"><span>Time</span><div class="seg"><button type="button" data-slot="earlyMorning">Morning</button><button type="button" data-slot="afternoon">Afternoon</button><button type="button" data-slot="night">Night</button></div></div>
+<div id="quality"><span>Quality</span><div class="seg"><button type="button" data-q="auto">Auto</button><button type="button" data-q="low">Low</button><button type="button" data-q="medium">Med</button><button type="button" data-q="high">High</button><button type="button" data-q="full">Full</button></div></div>
 <div id="sw"><span>View</span><button type="button" id="bv"></button></div>
 </div>
 <div class="hud" id="log"></div>
 <div class="hud off" id="turn" role="status">Turn back: you are leaving the dive site</div>
-<div class="hud" id="dot"></div><div class="hud" id="label"></div>
+<div class="hud" id="macro-marker" aria-hidden="true"></div>
+<div class="hud" id="dot"></div><div class="hud" id="label"></div><div class="hud" id="landmark" role="status"></div>
 `;
 
 /** Settings the URL, the panel and the host control. */
@@ -44,6 +47,7 @@ export interface Settings {
   visPinned?: boolean;
   torch: number;
   timeSlot: TimeSlot;
+  quality: QualityMode;
 }
 
 /** A species name, scientific name and iNaturalist count, as shown on the label. */
@@ -55,11 +59,20 @@ export type Label = [
   approximate?: boolean,
 ];
 
+/** A landmark name and whether its position is approximate. */
+export interface LandmarkLabel {
+  id: string;
+  name: string;
+  approximate: boolean;
+}
+
 export interface Display {
   /** Shows a month, 0 to 11. */
   setMonth(month: number): void;
   /** Shows a time slot. */
   setTimeSlot(slot: TimeSlot): void;
+  /** Shows the chosen quality mode. */
+  setQuality(mode: QualityMode): void;
   setView(third: boolean): void;
   /** Hides or shows the whole interface, on H. */
   toggle(): void;
@@ -67,8 +80,12 @@ export interface Display {
   readouts(depth: number, start: number, yaw: number): void;
   /** The label under the centre dot: the species in the crosshair, or nothing. */
   label(inf: Label | null | undefined): void;
+  /** The quiet landmark caption, shown only when no species label is visible. */
+  landmark(inf: LandmarkLabel | null | undefined): void;
   /** Asks the diver to turn back, or stops asking. */
   turnBack(on: boolean): void;
+  /** Places and fades the soft floating marker above the macro rock. */
+  macroMarker(x: number, y: number, opacity: number): void;
   /** The species found so far, newest first. */
   log(seen: ReadonlyMap<string, unknown>, total: number): void;
 }
@@ -91,6 +108,7 @@ export function createDisplay(
   hidden: boolean,
   onMonth: (month: number) => void,
   onTimeSlot?: (slot: TimeSlot) => void,
+  onQuality?: (mode: QualityMode) => void,
 ): Display {
   const ui = document.createElement("div");
   ui.id = "ui";
@@ -139,7 +157,7 @@ export function createDisplay(
       ? temperature.celsius[m].toFixed(1) + "°C"
       : "–";
     const sightings = records
-      ? `${records.counts[m]} total sightings recorded here.`
+      ? `${records.counts[m]} iNaturalist records.`
       : "no sighting records.";
     $("note").textContent = [`${MONTHS[m]}: ${sightings}`, season?.notes[m]]
       .filter(Boolean)
@@ -154,6 +172,13 @@ export function createDisplay(
       b.setAttribute("aria-pressed", String(b.dataset.slot === slot));
     syncVis();
   };
+  const setQuality = (mode: QualityMode): void => {
+    s.quality = mode;
+    for (const b of Array.from(
+      $("quality").querySelectorAll("button"),
+    ) as HTMLElement[])
+      b.setAttribute("aria-pressed", String(b.dataset.q === mode));
+  };
   const setView = (v: boolean): void => {
     s.third = v;
     $("bv").textContent = v ? "Third person" : "First person";
@@ -167,6 +192,13 @@ export function createDisplay(
     setTimeSlot(slot);
     onTimeSlot?.(slot);
   };
+  $("quality").onclick = (e) => {
+    const b = (e.target as HTMLElement).closest("button");
+    if (!b) return;
+    const mode = b.dataset.q as QualityMode;
+    setQuality(mode);
+    onQuality?.(mode);
+  };
   $("bars").onclick = (e) => {
     const b = (e.target as HTMLElement).closest("button");
     if (!b) return;
@@ -176,6 +208,7 @@ export function createDisplay(
   };
   setMonth(s.month);
   setTimeSlot(s.timeSlot);
+  setQuality(s.quality);
   vis.oninput = () => {
     s.visPinned = true;
     setV(vis.value);
@@ -186,6 +219,7 @@ export function createDisplay(
   return {
     setMonth,
     setTimeSlot,
+    setQuality,
     setView,
     toggle: () => {
       ui.classList.toggle("off");
@@ -215,8 +249,23 @@ export function createDisplay(
           ),
         );
     },
+    landmark(inf) {
+      const el = $("landmark");
+      el.style.opacity = inf ? "1" : "0";
+      if (inf)
+        el.replaceChildren(
+          element("b", inf.name),
+          element("small", inf.approximate ? "approximate" : "landmark"),
+        );
+    },
     turnBack(on) {
       $("turn").classList.toggle("off", !on);
+    },
+    macroMarker(x, y, opacity) {
+      const m = $("macro-marker");
+      m.style.opacity = opacity.toFixed(3);
+      if (opacity > 0.005)
+        m.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     },
     log(seen, total) {
       $("log").replaceChildren(

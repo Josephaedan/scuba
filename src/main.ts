@@ -1,6 +1,7 @@
 // The demo page: dives the bundle the host page set, or the bundled site chosen by ?site=, using only the
 // public interface.
 import { createDive, DiveError, type DiveOptions } from "./app/dive";
+import { parseQualityMode } from "./app/quality";
 import { DEFAULT_SITE, demoBundle } from "./demo/sites";
 import type { DiveBundle } from "./species/bundle";
 
@@ -27,6 +28,7 @@ function options(): DiveOptions {
       q.get("slot") === "night" || q.get("slot") === "earlyMorning"
         ? (q.get("slot") as "night" | "earlyMorning")
         : "afternoon",
+    quality: parseQualityMode(q.get("quality")),
     month:
       Number.isInteger(month) && month >= 1 && month <= 12 ? month : undefined,
     view: q.get("view") === "first" ? "first" : "third",
@@ -40,6 +42,18 @@ function options(): DiveOptions {
     coral: q.get("coral") || "",
     plating: q.get("surfaces") === "plating",
     time: +(q.get("t") || 0),
+    dive: (() => {
+      const d = q.get("dive");
+      if (d !== null && /^\d+$/.test(d)) return +d;
+      try {
+        const key = `scuba:macro-dive:${q.get("site") || DEFAULT_SITE}`;
+        const n = +(localStorage.getItem(key) ?? "0") || 0;
+        localStorage.setItem(key, String(n + 1));
+        return n;
+      } catch {
+        return 0;
+      }
+    })(),
   };
 }
 

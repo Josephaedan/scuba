@@ -7,7 +7,14 @@ import { add, dot, len, norm, sub } from "../maths/vec";
 import type { Scene } from "../app/scene";
 
 /** Advances every fish by dt seconds at time t, then writes each species' buffer for the GPU. */
-export function swimFish(sc: Scene, dt: number, t: number): void {
+export function swimFish(
+  sc: Scene,
+  dt: number,
+  t: number,
+  quality?: { fishFar: number; fishHi: number },
+): void {
+  const fishFar = quality?.fishFar ?? 1;
+  const fishHi = quality?.fishHi ?? 1;
   const { cam, pop, view, settings, dev } = sc;
   const vtx = sc.growth.vtx;
   const { distance: smp, gradient: grad, sand, layered } = sc.T.field;
@@ -68,6 +75,14 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
         0.06 * Math.sin(t * 0.7 + f.z * 30),
         0.1 * Math.cos(t * 0.27 + f.z * 20),
       ]);
+      // Away from its place, after a rest or an arrival, it swims back to it.
+      const back = sub(f.q, f.p),
+        off = len(back);
+      if (off > 0.35) {
+        f.d = norm(add(f.d, norm(back), dt * 2.5));
+        f.p = f.q = add(f.p, back, (Math.max(0.3, f.v) * dt) / off);
+        return;
+      }
       const a = t * 0.05 + f.z * 90;
       const down = f.F.headDown;
       f.d = down
@@ -173,15 +188,16 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
         i * 16,
       );
       // a later species is not drawn once it would be a speck, and takes the coarse mesh sooner
-      const far = f.F.own
-        ? Math.min(settings.visR * 1.7 + 2, Math.max(7, f.z * 70))
-        : settings.visR * 1.7 + 2;
+      const far =
+        (f.F.own
+          ? Math.min(settings.visR * 1.7 + 2, Math.max(7, f.z * 70))
+          : settings.visR * 1.7 + 2) * fishFar;
       if (
         f.sched?.state !== "hidden" &&
         L < far &&
         (L < f.z * 1.5 || dot(v, VF) > -f.z)
       )
-        (L < f.z * (f.F.own ? 8 : 13) ? hi : lo).push(i);
+        (L < f.z * (f.F.own ? 8 : 13) * fishHi ? hi : lo).push(i);
     });
     q.nh = hi.length;
     q.nl = lo.length;

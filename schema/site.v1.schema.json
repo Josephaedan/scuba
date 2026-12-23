@@ -1531,6 +1531,116 @@
                 "properties": {
                   "type": {
                     "type": "string",
+                    "const": "overhang"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "position": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "z": {
+                        "type": "number"
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "z"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Middle of the overhang base."
+                  },
+                  "length": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Length along the overhang face, m."
+                  },
+                  "thickness": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Depth of the solid rock backing behind the face, m."
+                  },
+                  "crest": {
+                    "type": "object",
+                    "properties": {
+                      "depth": {
+                        "type": "number",
+                        "minimum": 2,
+                        "description": "Depth of the top of the overhang shelf, m."
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "depth"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "floorDepth": {
+                    "type": "number",
+                    "minimum": 2,
+                    "description": "Depth of the open water floor under the overhang, m."
+                  },
+                  "reach": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "How far the shelf juts forward over the open recess, m."
+                  },
+                  "lipThickness": {
+                    "description": "Thickness of the projecting shelf roof, m. Default 3.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "bearing": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 360,
+                    "description": "Compass direction the overhang opens out toward, degrees."
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "guess": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "position",
+                  "length",
+                  "thickness",
+                  "crest",
+                  "floorDepth",
+                  "reach",
+                  "bearing"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
                     "const": "sand"
                   },
                   "name": {
@@ -1941,6 +2051,11 @@
           "depth": {
             "type": "number",
             "minimum": 0
+          },
+          "piece": {
+            "description": "Name of the terrain piece this landmark marks, if any.",
+            "type": "string",
+            "minLength": 1
           },
           "source": {
             "type": "string",
@@ -2395,6 +2510,7 @@
       "additionalProperties": false
     },
     "macroRock": {
+      "description": "Horizontal position of the site's macro rock (or the wreck part/stretch on a wreck site). If omitted, placed deterministically within about 5 m of the start. Sites with no macro species still show the rock, without a marker.",
       "type": "object",
       "properties": {
         "x": {
@@ -2402,6 +2518,11 @@
         },
         "z": {
           "type": "number"
+        },
+        "part": {
+          "description": "On a wreck site, the existing wreck part used as the macro rock surface.",
+          "type": "string",
+          "minLength": 1
         },
         "source": {
           "type": "string",

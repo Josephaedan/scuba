@@ -9,13 +9,46 @@ const ROCK = LAYERS.indexOf("rock"),
   SAND = LAYERS.indexOf("sand");
 const per = (metres: number) => (1 / metres).toFixed(5);
 
+/**
+ * The skin of the macro rock, which is looked at from a hand's breadth away: a fuzz of short brown turf full of pale
+ * grit, broken by patches of pink coralline, maroon and orange crusts. The rock tile is made for a whole reef and
+ * shows only its pits this close. Each size of grain fades out before it is finer than a pixel.
+ */
+const CRUST = /*wgsl*/ `
+fn crustHeight(p:vec3f,w:vec4f)->f32{return .30*w.x*vn(p*37.)+.27*w.y*vn(p*97.+7.)+.25*w.z*vn(p*251.+3.)+.18*w.w*vn(p*610.+9.);}
+fn macroCrust(rock:Surf,p:vec3f,dx:vec3f,dy:vec3f)->Surf{
+ var s=rock;let px=max(length(dx),length(dy));
+ let w=vec4f(1.)-smoothstep(vec4f(.3),vec4f(.8),px*vec4f(37.,97.,251.,610.));
+ const E=.0012;let h=crustHeight(p,w);
+ let slope=vec3f(crustHeight(p+vec3f(E,0.,0.),w)-h,crustHeight(p+vec3f(0.,E,0.),w)-h,crustHeight(p+vec3f(0.,0.,E),w)-h)/E;
+ // every size has its mean where it has faded out, so that the colours do not shift with distance
+ let grain=clamp(.5+(h-.5*dot(w,vec4f(.30,.27,.25,.18)))*2.1,0.,1.);
+ let bend=p+.014*vec3f(vn(p*41.),vn(p*41.+5.),vn(p*41.+11.));
+ let a=.7*vn(bend*4.3+3.)+.3*vn(bend*13.+3.);let b=.6*vn(bend*7.1+29.)+.4*vn(bend*23.+29.);let e=.65*vn(bend*8.7+61.)+.35*vn(bend*29.+61.);
+ // turf, from olive to red brown, with pale grit caught in it
+ var c=mix(vec3f(.105,.085,.032),vec3f(.21,.105,.045),smoothstep(.3,.7,a));
+ c=mix(c,vec3f(.36,.28,.17),smoothstep(.50,.80,.6*b+.4*grain)*.75);
+ c=mix(c,vec3f(.50,.44,.33),smoothstep(.80,.92,grain)*.8);
+ // crusts lie flat and smooth, with a broken edge
+ let edge=(grain-.5)*.16;
+ let pink=smoothstep(.56,.62,e+edge);let maroon=smoothstep(.60,.65,a+edge)*(1.-pink);
+ let orange=smoothstep(.70,.74,vn(bend*5.3+97.)+edge)*(1.-pink);
+ c=mix(c,mix(vec3f(.27,.075,.105),vec3f(.44,.19,.23),smoothstep(.3,.8,grain)),pink*.9);
+ c=mix(c,vec3f(.21,.035,.04),maroon*.85);c=mix(c,vec3f(.62,.19,.03),orange);
+ let flat_=max(max(pink,maroon),orange);
+ c*=.45+1.1*grain;
+ s.c=c;s.g=rock.g*.2+slope*.0065*(1.-.5*flat_);s.ao=mix(1.,rock.ao,.35)*(.55+.45*smoothstep(.2,.55,grain));
+ return s;}
+`;
+
 /** What the surface of the reef is made of, at a fragment. */
 const REEF = /*wgsl*/ `
  let dx=dpdx(i.p);let dy=dpdy(i.p);let V=(g.cam.xyz-i.p)/max(d,.001);
  let near=1.-smoothstep(3.5,9.,d);
+ let isMacro=i.b.w<0.;
  // a slow bend of the coordinates, so that no tile lies on a straight grid
  var p=i.p+(vec3f(vn(i.p*.8),vn(i.p*.8+31.7),vn(i.p*.8+73.1))-.5)*.45;
- let flatness=smoothstep(.72,.92,N.y)*smoothstep(-21.,-26.,i.p.y+3.*vn(i.p*.4));
+ let flatness=select(0.,smoothstep(.72,.92,N.y)*smoothstep(-21.,-26.,i.p.y+3.*vn(i.p*.4)),!isMacro);
  var s=Surf(vec3f(0.),0.,vec3f(0.),1.,1.);
  if(flatness<.999){
   // near by, look into the relief: shift the sample along the view by the height of the rock
@@ -30,6 +63,7 @@ const REEF = /*wgsl*/ `
   if(near>0.){ // finer grain at arm's length
    let fine=sfTri(${ROCK},p.yzx,N.yzx,${per(0.29)},.9,dx.yzx,dy.yzx);
    s.g+=fine.g.zxy*.75*near;s.c*=mix(1.,clamp(dot(fine.c,vec3f(.3,.55,.15))*6.5,.45,1.7),.6*near);s.ao*=mix(1.,fine.ao,.5*near);}
+  if(isMacro){s=macroCrust(s,i.p,dx,dy);}
  }
  var sandy=0.;
  if(flatness>.001){
@@ -60,6 +94,7 @@ export const terrainShader = (choice: SurfaceChoice, plating = false) =>
   COMMON +
   surfaceWgsl(choice) +
   DETAIL +
+  CRUST +
   /*wgsl*/ `
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,
  // where the point was before it was shaped, and the weight of the fine shape there
@@ -70,7 +105,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  var face=normalize(cross(dpdy(i.p),dpdx(i.p)));if(dot(face,g.cam.xyz-i.p)<0.){face=-face;}
  let N=normalize(mix(normalize(i.n),face,.6*smoothstep(0.,.05,distance(i.p,i.b.xyz))));
  // the cracks, drawn again for each pixel so that their lines stay sharp
- let line=crackAt(i.b.xyz)*i.b.w;
+ let line=crackAt(i.b.xyz)*max(i.b.w,0.);
 ${plating ? PLATING : REEF}
  // Close to, the crevices are dark. Far off, where the mipmaps have averaged them away, they would only dull the
  // whole reef, so they fade out and broad pale and dark patches take their place.

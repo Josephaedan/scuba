@@ -138,18 +138,21 @@ input:focus-visible {
   margin: 6px 0 0;
   min-height: 34px;
 }
-#slots {
+#slots,
+#quality {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 6px 12px;
   align-items: center;
   margin-top: 10px;
 }
-#slots .seg {
+#slots .seg,
+#quality .seg {
   display: flex;
   gap: 3px;
 }
-#slots button {
+#slots button,
+#quality button {
   flex: 1;
   font: inherit;
   font-size: 12px;
@@ -160,12 +163,14 @@ input:focus-visible {
   padding: 4px 5px;
   cursor: pointer;
 }
-#slots button[aria-pressed="true"] {
+#slots button[aria-pressed="true"],
+#quality button[aria-pressed="true"] {
   background: #f2b441;
   color: #06222c;
   font-weight: 600;
 }
-#slots button:hover:not([aria-pressed="true"]) {
+#slots button:hover:not([aria-pressed="true"]),
+#quality button:hover:not([aria-pressed="true"]) {
   background: #1a5d72;
 }
 #sw {
@@ -233,6 +238,31 @@ input:focus-visible {
   color: #f6c96f;
   font-size: 12px;
 }
+#landmark {
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  background: #062b3ab3;
+  border: 1px solid #8cb9bd40;
+  border-radius: 6px;
+  padding: 5px 12px;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+#landmark b {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #e6f3f2;
+  letter-spacing: 0.01em;
+}
+#landmark small {
+  display: block;
+  font-size: 11px;
+  color: #b9d6d6;
+}
 #log {
   right: 20px;
   top: 16px;
@@ -271,6 +301,46 @@ input:focus-visible {
   padding: 10px 14px;
   color: #f6c96f;
   font-size: 13px;
+}
+#macro-marker {
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 224, 150, 0.92) 0%,
+    rgba(255, 204, 110, 0.45) 38%,
+    rgba(255, 204, 110, 0) 72%
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+}
+#macro-marker::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 222, 148, 0.65);
+  animation: macro-pulse 2.4s ease-in-out infinite;
+}
+@keyframes macro-pulse {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #macro-marker::after {
+    animation: none;
+  }
 }
 .off {
   display: none !important;

@@ -245,6 +245,57 @@ test("switching slot mid-dive has no animal popping in or out in view and no pos
   expect(problems).toEqual([]);
 });
 
+test("no animal in sight moves faster than it could swim, there and back between slots", async ({
+  page,
+}) => {
+  const { problems } = guard(page);
+  await openDive(
+    page,
+    `${target}?site=richelieu-rock&month=2&slot=afternoon&t=1`,
+  );
+  await busy(page, 500);
+  const jumps = await page.evaluate(
+    () =>
+      new Promise<string[]>((done) => {
+        const dive = window.__demo!.dive!,
+          fish = window.__t.indiv,
+          out = new Set<string>();
+        const order = ["night", "afternoon", "earlyMorning", "afternoon"];
+        const place = () =>
+          fish.map((f) =>
+            f.sched?.state === "hidden" ? null : ([...f.p] as number[]),
+          );
+        let prev = place(),
+          last = performance.now(),
+          next = last;
+        const step = (now: number) => {
+          const cur = place();
+          // the frame's own step is capped, so a slow frame cannot excuse a leap
+          const limit = 0.4 + 6 * Math.min(0.1, (now - last) / 1000);
+          cur.forEach((p, i) => {
+            const q = prev[i];
+            if (!p || !q) return;
+            const d = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+            if (d > limit)
+              out.add(`${fish[i].F.key} (${fish[i].b}) ${d.toFixed(1)} m`);
+          });
+          prev = cur;
+          last = now;
+          if (now >= next) {
+            const slot = order.shift();
+            if (!slot) return done([...out]);
+            dive.setTimeSlot(slot as "night");
+            next = now + 4000;
+          }
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }),
+  );
+  expect(jumps).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
 test("same site, month, slot and seed produce identical animals and states", async ({
   page,
 }) => {
@@ -388,7 +439,7 @@ test("record chart still renders 12 monthly bars and uses plain language", async
     return { bars, note };
   });
   expect(info.bars).toBe(12);
-  expect(info.note).toContain("total sightings recorded here");
+  expect(info.note).toContain("iNaturalist records");
   expect(info.note).not.toContain("observer effort");
   expect(problems).toEqual([]);
 });
