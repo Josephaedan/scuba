@@ -3,7 +3,7 @@
 import { COMMON } from "./common";
 
 /* per animal: where and how large; its heading and how far it has walked; its way up and whether it is walking;
-   a number of its own, how visible it is, and how much it rocks */
+   a number of its own, how visible it is, how much it rocks, and whether it shades the rock */
 const INSTANCE = /*wgsl*/ `@location(4)at:vec4f,@location(5)head:vec4f,@location(6)up:vec4f,@location(7)own:vec4f`;
 
 export const MACRO =
@@ -61,7 +61,7 @@ struct O{@builtin(position)c:vec4f,@location(0)q:vec2f,@location(1)@interpolate(
  var k=array<vec2f,6>(vec2f(-1,-1),vec2f(1,-1),vec2f(1,1),vec2f(-1,-1),vec2f(1,1),vec2f(-1,1));let q=k[v];
  let U=normalize(up.xyz);let X=normalize(head.xyz-U*dot(head.xyz,U)+vec3f(1e-5,0.,0.));let Z=normalize(cross(X,U));
  let wp=at.xyz+(X*q.x*.62+Z*q.y*.42+U*.02)*at.w;
- return O(g.vp*vec4f(wp,1.),q,own.y);}
+ return O(g.vp*vec4f(wp,1.),q,own.y*own.w);}
 @fragment fn fs(i:O)->@location(0)vec4f{
  let d=length(i.q);let s=(1.-smoothstep(.25,1.,d))*.6*i.k;
  return vec4f(vec3f(1.-s),1.);}

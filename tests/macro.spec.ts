@@ -1,5 +1,5 @@
 // The small animals: their meshes, where they are put, when they are drawn, and what they are called.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { buildNudibranch } from "../src/macro/nudibranch";
 import { pickMacro } from "../src/macro/macro";
 import { placeMacro, type Ground } from "../src/macro/place";
@@ -170,7 +170,7 @@ test("each species is put by its own stream, shade lovers on the sides, and noth
   // the same every time, and leaving one out moves no other
   expect(placeMacro(ground, all)).toEqual(perches);
   expect(placeMacro(ground, all.slice(1))).toEqual(perches.slice(1));
-  // nothing is put where no diver can come to look
+  // where no diver can come to look anywhere, they are still all put on the rock
   const shut = placeMacro({ ...ground, distance: () => 0.1 }, [all[0]]);
   expect(shut[0]).toHaveLength(all[0].entry.behaviour.count);
   expect(namedStream("macro:x")()).toBe(namedStream("macro:x")());
@@ -201,15 +201,32 @@ test("alone, a small animal is shown close, named and logged", async ({
     await openDive(page, `${target}?fish=${id}`);
     await busy(page, 2000);
     await expect(page.locator("#label b")).toHaveText(s.name);
+    if (id === "thor-amboinensis")
+      await expect(page.locator("#label small")).toContainText(
+        "1 iNaturalist record here",
+      );
     await expect(page.locator("body")).toContainText(/1 of \d+ species found/);
     const far = await page.evaluate(() => {
       const a = window.__macro.animals.find((x) => x.show)!;
       return Math.hypot(...a.p.map((x, i) => x - window.__cam.p[i]));
     });
     expect(far).toBeLessThan(s.size * 2 + 0.15);
+    // in open water it throws no shade
+    expect(await shades(page)).toEqual([0]);
   }
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
+
+/** For each small animal drawn, whether it shades what is under it. */
+const shades = (page: Page) =>
+  page.evaluate(() =>
+    window.__macro.kinds.flatMap((k) =>
+      Array.from(
+        { length: k.counts[0] + k.counts[1] },
+        (_, i) => k.rows[i * 16 + 15],
+      ),
+    ),
+  );
 
 test("on the reef they sit on the rock, cost nothing from afar, and are named up close", async ({
   page,
@@ -258,5 +275,6 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
     window.__macro.kinds.reduce((n, k) => n + k.counts[0] + k.counts[1], 0),
   );
   expect(drawn).toBeGreaterThan(0);
+  expect(new Set(await shades(page))).toEqual(new Set([1]));
   expect(g.problems, "page or GPU errors").toEqual([]);
 });

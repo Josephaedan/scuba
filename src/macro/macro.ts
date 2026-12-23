@@ -48,7 +48,7 @@ interface Kind {
   /** Built when first wanted: the near mesh and the far one. */
   meshes: ({ v: GPUBuffer; i: GPUBuffer; n: number } | undefined)[];
   rows: Float32Array<ArrayBuffer>;
-  buffers: GPUBuffer[];
+  buffer: GPUBuffer;
   counts: number[];
 }
 
@@ -173,12 +173,10 @@ export function createMacro(o: MacroOptions) {
       animals: own,
       meshes: [undefined, undefined],
       rows,
-      buffers: [0, 1].map(() =>
-        dev.createBuffer({
-          size: Math.max(64, rows.byteLength),
-          usage: VB | GPUBufferUsage.COPY_DST,
-        }),
-      ),
+      buffer: dev.createBuffer({
+        size: Math.max(64, rows.byteLength),
+        usage: VB | GPUBufferUsage.COPY_DST,
+      }),
       counts: [0, 0],
     };
   });
@@ -323,7 +321,8 @@ export function createMacro(o: MacroOptions) {
               (a.id * 0.37 + a.home[0] * 3.1) % 1,
               a.fade,
               kind.species.entry.family === "shrimp" ? bob(kind.species) : 0,
-              0,
+              // one shown in open water has no rock below it to shade
+              a.show ? 0 : 1,
             ],
             at * 16,
           );
@@ -331,7 +330,7 @@ export function createMacro(o: MacroOptions) {
         }
         kind.counts[level] = list.length;
       }
-      if (at) dev.queue.writeBuffer(kind.buffers[0], 0, kind.rows, 0, at * 16);
+      if (at) dev.queue.writeBuffer(kind.buffer, 0, kind.rows, 0, at * 16);
     }
   }
 
@@ -371,7 +370,7 @@ export function createMacro(o: MacroOptions) {
             pass.setPipeline(pipes.body);
             pass.setBindGroup(0, groups[0]);
             pass.setVertexBuffer(0, m.v);
-            pass.setVertexBuffer(1, kind.buffers[0]);
+            pass.setVertexBuffer(1, kind.buffer);
             pass.setIndexBuffer(m.i, "uint32");
             pass.drawIndexed(m.n, n, 0, 0, at);
           }
@@ -386,7 +385,7 @@ export function createMacro(o: MacroOptions) {
         if (!n || !pipes || !groups) continue;
         pass.setPipeline(pipes.shade);
         pass.setBindGroup(0, groups[1]);
-        pass.setVertexBuffer(0, kind.buffers[0]);
+        pass.setVertexBuffer(0, kind.buffer);
         pass.draw(6, n);
       }
     },
