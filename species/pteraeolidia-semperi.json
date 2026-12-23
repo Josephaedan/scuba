@@ -1,0 +1,108 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "pteraeolidia-semperi",
+  "family": "nudibranch",
+  "name": "Blue Dragon",
+  "scientificName": "Pteraeolidia semperi",
+  "size": 0.09,
+  "shape": {
+    "width": 0.055,
+    "height": 0.085,
+    "square": 1.9,
+    "wave": 0,
+    "waves": 0,
+    "tail": 0.16,
+    "overhang": 0,
+    "foot": {
+      "base": [0.23, 0.19, 0.16],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.24, 0.19, 0.16],
+      "marks": [
+        {
+          "type": "patches",
+          "colour": [0.78, 0.6, 0.18],
+          "at": [[0.1, 0]],
+          "radius": 0.05,
+          "ragged": 0.3
+        },
+        {
+          "type": "speckle",
+          "colour": [0.4, 0.38, 0.55],
+          "density": 80,
+          "cover": 0.2
+        }
+      ]
+    },
+    "rhinophores": {
+      "length": 0.13,
+      "radius": 0.012,
+      "paint": {
+        "base": [0.75, 0.72, 0.76],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.2, 0.03, 0.33],
+            "at": [
+              [0.45, 0.02],
+              [0.85, 0.016]
+            ]
+          }
+        ]
+      },
+      "at": 0.1,
+      "apart": 0.025,
+      "rings": 10
+    },
+    "tentacles": {
+      "length": 0.3,
+      "radius": 0.012,
+      "paint": {
+        "base": [0.75, 0.72, 0.76],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.2, 0.03, 0.33],
+            "at": [
+              [0.3, 0.028],
+              [0.65, 0.028],
+              [0.95, 0.014]
+            ]
+          }
+        ]
+      },
+      "at": 0.03,
+      "apart": 0.028
+    },
+    "cerata": {
+      "tufts": 9,
+      "perTuft": 12,
+      "length": 0.16,
+      "radius": 0.008,
+      "from": 0.18,
+      "to": 0.96,
+      "paint": {
+        "base": [0.19, 0.15, 0.13],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.2, 0.22, 0.5],
+            "at": [[0.68, 0.03]]
+          },
+          {
+            "type": "bands",
+            "colour": [0.6, 0.55, 0.75],
+            "at": [[0.95, 0.012]]
+          }
+        ]
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 1,
+    "speed": 0.002
+  }
+}

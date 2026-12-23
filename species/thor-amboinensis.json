@@ -1,0 +1,120 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "thor-amboinensis",
+  "family": "shrimp",
+  "name": "Squat Anemone Shrimp",
+  "scientificName": "Thor amboinensis",
+  "size": 0.022,
+  "shape": {
+    "carapace": {
+      "length": 0.36,
+      "width": 0.11,
+      "height": 0.13
+    },
+    "rostrum": {
+      "length": 0.08,
+      "rise": 0.1
+    },
+    "abdomen": {
+      "length": 0.44,
+      "bend": -1.9,
+      "width": 0.095
+    },
+    "fan": {
+      "length": 0.17,
+      "spread": 0.6
+    },
+    "eyes": {
+      "radius": 0.045,
+      "stalk": 0.045,
+      "colour": [0.1, 0.06, 0.03]
+    },
+    "stance": 0.19,
+    "tilt": -0.05,
+    "body": {
+      "base": [0.2, 0.1, 0.012],
+      "marks": [
+        {
+          "type": "patches",
+          "colour": [0.82, 0.82, 0.8],
+          "rim": [0.15, 0.4, 0.8],
+          "at": [
+            [0.12, 0.25],
+            [0.24, 0],
+            [0.3, 0.6],
+            [0.45, 0.05],
+            [0.52, 0.6],
+            [0.63, 0.25]
+          ],
+          "radius": 0.05,
+          "ragged": 0.15
+        },
+        {
+          "type": "bands",
+          "colour": [0.82, 0.82, 0.8],
+          "at": [
+            [0.74, 0.018],
+            [0.9, 0.018]
+          ]
+        }
+      ]
+    },
+    "legs": {
+      "reach": 0.27,
+      "radius": 0.018,
+      "paint": {
+        "base": [0.65, 0.24, 0.01],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.82, 0.82, 0.8],
+            "at": [[0.55, 0.02]]
+          }
+        ]
+      }
+    },
+    "claws": {
+      "kind": "small",
+      "length": 0.25,
+      "size": 0.028,
+      "paint": {
+        "base": [0.65, 0.24, 0.01],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.82, 0.82, 0.8],
+            "at": [[0.6, 0.025]]
+          }
+        ]
+      }
+    },
+    "antennae": [
+      {
+        "length": 0.5,
+        "radius": 0.007,
+        "way": [0.8, 0.45, 0.4],
+        "droop": 0.4,
+        "paint": {
+          "base": [0.65, 0.24, 0.01],
+          "marks": [
+            {
+              "type": "bands",
+              "colour": [0.82, 0.82, 0.8],
+              "at": [
+                [0.3, 0.015],
+                [0.75, 0.015]
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "habitat": "anemone",
+  "behaviour": {
+    "movement": "perch",
+    "count": 4,
+    "speed": 0.012,
+    "group": 4
+  }
+}

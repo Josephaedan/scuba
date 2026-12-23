@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "phyllidia-coelestis",
+  "family": "nudibranch",
+  "name": "Sky-blue Phyllidia",
+  "scientificName": "Phyllidia coelestis",
+  "size": 0.06,
+  "shape": {
+    "width": 0.19,
+    "height": 0.17,
+    "square": 2.5,
+    "wave": 0.004,
+    "waves": 3,
+    "tail": 0.04,
+    "overhang": 0.75,
+    "foot": {
+      "base": [0.12, 0.3, 0.5],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.13, 0.38, 0.66],
+      "marks": [
+        {
+          "type": "speckle",
+          "colour": [0.02, 0.08, 0.24],
+          "density": 60,
+          "cover": 0.22
+        },
+        {
+          "type": "edge",
+          "colour": [0.07, 0.2, 0.46],
+          "width": 0.03
+        },
+        {
+          "type": "stripes",
+          "colour": [0.004, 0.004, 0.005],
+          "at": [0.3],
+          "width": 0.036,
+          "from": 0.1,
+          "to": 0.92,
+          "wobble": 0.05
+        }
+      ]
+    },
+    "warts": {
+      "rows": [
+        {
+          "t": 0,
+          "count": 8,
+          "radius": 0.04,
+          "height": 0.05
+        },
+        {
+          "t": 0.6,
+          "count": 10,
+          "radius": 0.022,
+          "height": 0.022
+        }
+      ],
+      "side": [0.3, 0.55, 0.75],
+      "cap": [0.82, 0.42, 0.008],
+      "capSize": 0.6
+    },
+    "rhinophores": {
+      "length": 0.14,
+      "radius": 0.022,
+      "paint": {
+        "base": [0.82, 0.42, 0.008],
+        "marks": []
+      },
+      "at": 0.17,
+      "apart": 0.055,
+      "rings": 16
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 2,
+    "speed": 0.0016
+  }
+}
