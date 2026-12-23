@@ -1,6 +1,6 @@
 // The class of every family. Kept apart from the classes, so that one family file can build on another.
 import type { Fish } from "./base";
-import type { FamilyName } from "../species/schema";
+import type { FishFamily } from "../species/schema";
 import {
   Jack,
   Snapper,
@@ -43,7 +43,7 @@ import {
   SeaCucumber,
 } from "./creatures";
 
-export const FAMILY_CLASSES: Record<FamilyName, new () => Fish> = {
+export const FAMILY_CLASSES: Record<FishFamily, new () => Fish> = {
   jack: Jack,
   snapper: Snapper,
   clownfish: Clownfish,

@@ -1,0 +1,103 @@
+{
+  "size": 0.065,
+  "shape": {
+    "width": 0.19,
+    "height": 0.15,
+    "square": 2.3,
+    "wave": 0.028,
+    "waves": 3,
+    "tail": 0.14,
+    "overhang": 0.8,
+    "foot": {
+      "base": [0.8, 0.78, 0.73],
+      "marks": [
+        {
+          "type": "spots",
+          "colour": [0.82, 0.24, 0.008],
+          "spacing": 0.075,
+          "radius": [0.016, 0.026]
+        }
+      ]
+    },
+    "mantle": {
+      "base": [0.84, 0.82, 0.77],
+      "marks": [
+        {
+          "type": "spots",
+          "colour": [0.82, 0.24, 0.008],
+          "spacing": 0.058,
+          "radius": [0.017, 0.028]
+        },
+        {
+          "type": "patches",
+          "colour": [0.16, 0.02, 0.3],
+          "at": [
+            [0.19, 0.3],
+            [0.19, -0.3]
+          ],
+          "radius": 0.045
+        },
+        {
+          "type": "patches",
+          "colour": [0.84, 0.82, 0.77],
+          "at": [
+            [0.19, 0.3],
+            [0.19, -0.3]
+          ],
+          "radius": 0.03
+        },
+        {
+          "type": "patches",
+          "colour": [0.16, 0.02, 0.3],
+          "at": [[0.77, 0]],
+          "radius": 0.1
+        },
+        {
+          "type": "patches",
+          "colour": [0.84, 0.82, 0.77],
+          "at": [[0.77, 0]],
+          "radius": 0.08
+        },
+        {
+          "type": "edge",
+          "colour": [0.16, 0.02, 0.3],
+          "width": 0.014
+        }
+      ]
+    },
+    "rhinophores": {
+      "length": 0.13,
+      "radius": 0.022,
+      "paint": {
+        "base": [0.2, 0.025, 0.34],
+        "marks": []
+      },
+      "at": 0.19,
+      "apart": 0.06,
+      "rings": 14
+    },
+    "gills": {
+      "at": 0.77,
+      "count": 9,
+      "length": 0.17,
+      "radius": 0.014,
+      "paint": {
+        "base": [0.7, 0.55, 0.5],
+        "marks": [
+          {
+            "type": "stripes",
+            "colour": [0.2, 0.025, 0.05],
+            "at": [0],
+            "width": 0.012
+          }
+        ]
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 2,
+    "speed": 0.0022
+  }
+}

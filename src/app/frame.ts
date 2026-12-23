@@ -8,6 +8,7 @@ import { REACH } from "../shaders/detail";
 import { wrap } from "../swim/swim";
 import { concat } from "../maths/util";
 import type { Scene } from "./scene";
+import type { Vec3 } from "../maths/types";
 
 /** Returns the per-frame function: one call steps the dive and draws it. The caller drives it with requestAnimationFrame. */
 export function createFrame(sc: Scene): (now: number) => void {
@@ -229,6 +230,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     }
     corals.end(e, F, t);
     swimFish(sc, dt, t);
+    sc.macro.update(dt, t, e as Vec3, F, cam.yaw, sc.pop.show);
 
     const en = dev.createCommandEncoder(),
       cpz = en.beginComputePass();
@@ -319,6 +321,7 @@ export function createFrame(sc: Scene): (now: number) => void {
         p.setVertexBuffer(0, FB[s.fish.id][k].b);
         p.drawIndirect(s.ar, k * 16);
       }
+    sc.macro.draw(p);
     // The rock is drawn after everything that stands in front of it: its pixels are by far the dearest to shade,
     // and those already covered fail the depth test first.
     p.setPipeline(pT);
@@ -335,6 +338,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       p.setPipeline(pSea!);
     }
     seabed.draw(p);
+    sc.macro.drawShade(p);
     p.setPipeline(pS);
     p.setBindGroup(0, bind.bS);
     p.draw(3);

@@ -1,0 +1,138 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "thor-amboinensis",
+  "family": "shrimp",
+  "name": "Squat Anemone Shrimp",
+  "scientificName": "Thor amboinensis",
+  "size": 0.022,
+  "shape": {
+    "carapace": {
+      "length": 0.36,
+      "width": 0.11,
+      "height": 0.13
+    },
+    "rostrum": {
+      "length": 0.08,
+      "rise": 0.1
+    },
+    "abdomen": {
+      "length": 0.44,
+      "bend": -1.9,
+      "width": 0.095
+    },
+    "fan": {
+      "length": 0.17,
+      "spread": 0.6
+    },
+    "eyes": {
+      "radius": 0.045,
+      "stalk": 0.045,
+      "colour": [0.09, 0.008, 0.003],
+      "cap": [0.88, 0.9, 0.88]
+    },
+    "stance": 0.19,
+    "tilt": -0.05,
+    "body": {
+      "base": [0.038, 0.0026, 0.0014],
+      "marks": [
+        {
+          "type": "mottle",
+          "colour": [0.16, 0.011, 0.002],
+          "scale": 11,
+          "cover": 0.38
+        },
+        {
+          "type": "patches",
+          "colour": [0.8, 0.84, 0.82],
+          "rim": [0.2, 0.55, 0.95],
+          "rimWidth": 0.016,
+          "veins": {
+            "colour": [0.42, 0.2, 0.008],
+            "scale": 31,
+            "width": 0.5
+          },
+          "at": [
+            [0.21, 0.31],
+            [0.43, 0.02]
+          ],
+          "radius": 0.08,
+          "ragged": 0.05
+        },
+        {
+          "type": "patches",
+          "colour": [0.8, 0.84, 0.82],
+          "rim": [0.2, 0.55, 0.95],
+          "rimWidth": 0.016,
+          "veins": {
+            "colour": [0.42, 0.2, 0.008],
+            "scale": 31,
+            "width": 0.5
+          },
+          "at": [
+            [0.05, 0.25],
+            [0.52, 0.55],
+            [0.6, 0.05]
+          ],
+          "radius": 0.056,
+          "ragged": 0.05
+        },
+        {
+          "type": "bands",
+          "colour": [0.8, 0.84, 0.82],
+          "rim": [0.3, 0.62, 0.9],
+          "at": [
+            [0.71, 0.02],
+            [0.82, 0.018],
+            [0.9, 0.012],
+            [0.985, 0.014]
+          ]
+        }
+      ]
+    },
+    "legs": {
+      "reach": 0.27,
+      "radius": 0.015,
+      "paint": {
+        "base": [0.45, 0.045, 0.005],
+        "marks": []
+      }
+    },
+    "claws": {
+      "kind": "small",
+      "length": 0.25,
+      "size": 0.028,
+      "paint": {
+        "base": [0.38, 0.022, 0.004],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.88, 0.9, 0.88],
+            "at": [
+              [0.5, 0.018],
+              [0.97, 0.012]
+            ]
+          }
+        ]
+      }
+    },
+    "antennae": [
+      {
+        "length": 0.5,
+        "radius": 0.007,
+        "way": [0.8, 0.45, 0.4],
+        "droop": 0.4,
+        "paint": {
+          "base": [0.075, 0.005, 0.003],
+          "marks": []
+        }
+      }
+    ]
+  },
+  "habitat": "anemone",
+  "behaviour": {
+    "movement": "perch",
+    "count": 4,
+    "speed": 0.012,
+    "group": 4
+  }
+}

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import type { Fish } from "../src/fish/base";
 import { buildFish } from "../src/fish/mesh";
 import { FAMILY_CLASSES } from "../src/fish/registry";
-import { speciesEntry } from "../src/species/schema";
+import { speciesEntry, type FishFamily } from "../src/species/schema";
 import { entryJson } from "./entries";
 import { busy, guard, openDive } from "./helpers";
 
@@ -15,7 +15,7 @@ function fish(
   const raw = entryJson(id);
   Object.assign(raw.proportions, proportions);
   const entry = speciesEntry.parse(raw);
-  const F = new FAMILY_CLASSES[entry.family]();
+  const F = new FAMILY_CLASSES[entry.family as FishFamily]();
   F.apply(entry as never);
   return Object.assign(F, change);
 }

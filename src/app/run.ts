@@ -19,6 +19,8 @@ import { placeExtras } from "../growth/extras";
 import { openness, SPECIES, speciesOf } from "../growth/zoo";
 import { createCorals } from "../growth/render";
 import { populate } from "../wildlife/population";
+import { createMacro, pickMacro } from "../macro/macro";
+import { meshSurface } from "../macro/surface";
 import { createIdentifier } from "../wildlife/identify";
 import { setupSchools } from "../wildlife/schools";
 import { B, arr, bg } from "../render/bindings";
@@ -29,6 +31,7 @@ import {
   boidsPipeline,
   cullPipeline,
   diverPipeline,
+  macroPipelines,
   scenePipelines,
   reefPipeline,
   seatPipeline,
@@ -139,6 +142,7 @@ export function buildScene(o: BuildOptions): {
     softCoralPipeline(dev, lit),
     reefPipeline(dev, lit),
     T.field.layered ? undefined : seatPipeline(dev, lit, surfaces.shader),
+    zoo.macro.length ? macroPipelines(dev, lit) : undefined,
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
 
@@ -147,7 +151,15 @@ export function buildScene(o: BuildOptions): {
   const { inst, vtx } = placeGrowth(T, site);
 
   // Fish: every solitary fish is placed here.
-  const pop = populate(dev, vtx, inst, T.field.floorHeight, o.fish, zoo.fish);
+  const shown = pickMacro(o.fish, zoo.macro, zoo.fish);
+  const pop = populate(
+    dev,
+    vtx,
+    inst,
+    T.field.floorHeight,
+    shown ? "" : o.fish,
+    zoo.fish,
+  );
   const { FB } = pop;
   // Sponges and the like the prototype had none of, clear of the animals that sit on the rock.
   const added = placeExtras(
@@ -156,6 +168,22 @@ export function buildScene(o: BuildOptions): {
     inst,
     pop.indiv.filter((f) => f.b === "rest" || f.b === "crawl").map((f) => f.p),
   );
+
+  // Small animals, from streams of their own.
+  const macro = createMacro({
+    dev,
+    species: zoo.macro,
+    ground: {
+      surface: meshSurface(T.V, T.I, T.reefN),
+      growth: [...inst, ...added],
+      floorY: T.field.floorHeight,
+      distance: T.field.distance,
+    },
+    shown,
+    all: pop.sq === "all",
+    firstId: zoo.fish.length,
+  });
+  if (shown) settings.third = false;
 
   const sdf = T.field.createTexture(dev),
     smpl = dev.createSampler({ magFilter: "linear", minFilter: "linear" });
@@ -203,9 +231,15 @@ export function buildScene(o: BuildOptions): {
     if (f.b === "rest" || f.b === "perch") rests.push(...f.h, f.z * 0.5);
     // a walker keeps within a couple of metres of home each way
     else if (f.b === "crawl") rests.push(...f.h, 2);
+  // Small animals creep and hop within a few times their length of home, on the mesh's own surface. One on an
+  // anemone goes with it, so the anemone must not be moved either.
+  const still: number[] = [];
+  for (const { show, home, z, perch } of macro.animals)
+    if (perch.rim) still.push(...perch.rim.centre, perch.rim.radius);
+    else if (!show) still.push(...home, 0.3 + z);
   const reef = T.field.layered
     ? undefined
-    : createReefChunks(dev, T, rests, [...inst, ...added]);
+    : createReefChunks(dev, T, rests, [...inst, ...added], still);
 
   // The seabed beyond the reef mesh. finish() makes what is near the start, the rest as the diver swims.
   let ground: (points: GPUBuffer) => GPUBindGroup;
@@ -299,6 +333,7 @@ export function buildScene(o: BuildOptions): {
     calm,
     swim: me,
     pop,
+    macro,
     growth: { inst, added, vtx, corals },
     T,
     reef,
@@ -316,7 +351,11 @@ export function buildScene(o: BuildOptions): {
     gu,
     gd,
     targets,
-    identify: createIdentifier(() => scene, zoo.fish.length, hud),
+    identify: createIdentifier(
+      () => scene,
+      zoo.fish.length + zoo.macro.length,
+      hud,
+    ),
     flip: 0,
   };
   // finish() adds the pipelines and what is bound to them.
@@ -329,6 +368,7 @@ export function buildScene(o: BuildOptions): {
     window.__site = site;
     window.__zoo = zoo.fish;
     window.__show = pop.show;
+    window.__macro = macro;
     window.__s = me;
     window.__ob = ob;
     window.__K = K;
@@ -371,7 +411,7 @@ export function buildScene(o: BuildOptions): {
   };
 
   /** The bind groups, once there are pipelines to make them for. */
-  const bind = ([sp, pB, pK, pD, pA, pSoft, pReef]: Awaited<
+  const bind = ([sp, pB, pK, pD, pA, pSoft, pReef, , pM]: Awaited<
     typeof compiling
   >): void => {
     // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
@@ -421,6 +461,7 @@ export function buildScene(o: BuildOptions): {
       bN: bg(dev, sp.pN, B(gu)),
     };
     post = (hdr, dep) => lg(sp.pP, B(gu), hdr, dep);
+    if (pM) macro.use(pM, lg(pM.body, B(gu)), gu);
     corals.use(pSoft, pReef);
     for (const g of pop.groups) {
       g.gh = fb(g.b, g.hi, g.F);

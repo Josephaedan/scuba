@@ -533,6 +533,15 @@ test("wide growth and resting animals lie on the rock as drawn", async ({
   expect(r.animals.worst, "rock carved from under an animal, m").toBeLessThan(
     0.12,
   );
+  expect(r.small.count).toBeGreaterThan(20);
+  expect(
+    r.small.worst,
+    "drawn rock off the mesh under a nudibranch or shrimp, m",
+  ).toBeLessThan(0.01);
+  expect(r.small.anemones).toBeGreaterThan(0);
+  expect(r.small.moved, "an anemone with shrimps on it moved, m").toBeLessThan(
+    0.01,
+  );
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
@@ -954,6 +963,7 @@ async function probeGaps() {
     return {
       gap: lift + Math.max(...below),
       buried: -(lift + mean),
+      off: Math.max(...below.map(Math.abs)),
     };
   };
   const eye = [-14, -16, -4];
@@ -1025,6 +1035,34 @@ async function probeGaps() {
     const g = await gap(h, tris, h, unit(at(near, 3)), radius + 0.1, 0);
     if (g !== null) animals.push(g);
   }
+  // Nudibranchs and shrimps are a few centimetres long and stand on the mesh itself, over which they creep or hop
+  // a little way from home: all the rock there must be drawn where the mesh has it.
+  const small = { count: 0, worst: 0, anemones: 0, moved: 0 };
+  for (const a of window.__macro.animals) {
+    if (a.show) continue;
+    const rim = a.perch.rim;
+    if (rim) {
+      // one on an anemone goes where its anemone goes, which must be nowhere
+      const host = window.__t.growth.find(
+        (o) => Math.hypot(...o.p.map((x, k) => x - rim.centre[k])) < 1e-6,
+      )!;
+      small.anemones++;
+      small.moved = Math.max(small.moved, ...(host.seat ?? []).map(Math.abs));
+      continue;
+    }
+    const h = a.home,
+      radius = 0.15 + a.z,
+      tris: number[] = [];
+    for (let t = 0; t < I.length / 3; t++) {
+      const i = I[t * 3] * 8;
+      if (Math.hypot(V[i] - h[0], V[i + 1] - h[1], V[i + 2] - h[2]) < 1.2)
+        tris.push(t);
+    }
+    const g = await gap(h, tris, h, a.up, radius, 0);
+    if (g === null) continue;
+    small.count++;
+    small.worst = Math.max(small.worst, g.off);
+  }
   const share = (v: { gap: number; buried: number }[]) => ({
     count: v.length,
     floating: v.filter((g) => g.gap > 0.12).length / v.length,
@@ -1036,5 +1074,6 @@ async function probeGaps() {
     turf: share(turf),
     flat: share(flat),
     animals: share(animals),
+    small,
   };
 }

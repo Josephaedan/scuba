@@ -66,8 +66,10 @@ fn rockDetail(p:vec3f,n:vec3f,pin:f32,w:vec2f)->vec4f{
   off-=h*ledge*w.y;cav=max(cav,ledge/.40*.75*w.y);
  }
  if(w.x>0.){
-  let crack=crackAt(p)*mix(.1,1.,pin);
-  let knob=(vn(p*3.1+3.)-.62)*.15*mix(.1,1.,pin);
+  // a little is left where growth stands, and nothing at all under a small animal
+  let held=min(1.,pin*4.)*mix(.1,1.,pin);
+  let crack=crackAt(p)*held;
+  let knob=(vn(p*3.1+3.)-.62)*.15*held;
   off+=n*(knob-crack*.30)*w.x;cav=max(cav,crack*w.x);
  }
  return vec4f(off*above,cav*above);}

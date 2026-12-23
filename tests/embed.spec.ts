@@ -472,6 +472,7 @@ test("a second load gives the same reef as the first", async ({ page }) => {
         uploads: window.__probe.hash,
         bytes: window.__probe.bytes,
         fish: window.__t.indiv.map((f) => [f.n, f.z, f.p]),
+        small: window.__macro.animals.map((a) => [a.n, a.z, a.home]),
       };
     }, bundle);
   const first = await build();
@@ -493,7 +494,10 @@ test("a second load gives the same reef as the first", async ({ page }) => {
   expect((await build(minimal)).species).toEqual([]);
   expect((await build(family)).species).toEqual(["Peacock Grouper"]);
   const second = await build();
-  expect(second.species).toHaveLength(rockSite.species.length);
+  // the small animals are kept apart from the fish
+  const small = new Set(second.small.map(([n]) => n));
+  expect(small.size).toBe(11);
+  expect(second.species).toHaveLength(rockSite.species.length - small.size);
   expect(second.bytes).toBeGreaterThan(1e7);
   expect(second).toEqual(first);
   expect(stats()).toBe(firstStats);

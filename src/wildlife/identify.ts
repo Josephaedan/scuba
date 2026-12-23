@@ -4,13 +4,14 @@ import { siteCoral, SPECIES, speciesOf } from "../growth/zoo";
 import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
 import type { Individual } from "./population";
+import { nameRange, type MacroAnimal } from "../macro/macro";
 import type { Display, Label } from "../ui/hud";
 import { clamp } from "../maths/util";
 import { add, dot, len, norm, sub } from "../maths/vec";
 import type { Scene } from "../app/scene";
 
-/** Anything the eye can land on: a solitary fish, a school, or a growth shape. */
-type Target = Individual | SchoolEntry | Growth;
+/** Anything the eye can land on: a solitary fish, a school, a small animal or a growth shape. */
+type Target = Individual | SchoolEntry | MacroAnimal | Growth;
 
 /** Growth has a kind `k` and an up vector `u`, and no `a`. Schools have `a` (a function) so they never match. */
 const isFixed = (t: Target): t is Growth =>
@@ -65,10 +66,17 @@ export function createIdentifier(
     const sc = getScene();
     let best = null as Target | null,
       bs = 0.06;
-    const chk = (p: number[], r: number, inf: Target, w = 1) => {
+    const chk = (
+      p: number[],
+      r: number,
+      inf: Target,
+      w = 1,
+      // nearer and farther than this it is not named, m
+      [near, far] = [0.2, sc.settings.visR * 0.75],
+    ) => {
       const d = sub(p, eye),
         L = len(d);
-      if (L > sc.settings.visR * 0.75 || L < 0.2) return;
+      if (L > far || L < near) return;
       const u = norm(d),
         a = Math.acos(clamp(dot(u, F), -1, 1)),
         lim = Math.max(0.035, r / L);
@@ -83,6 +91,10 @@ export function createIdentifier(
     };
     for (const f of sc.pop.indiv) chk(f.p, f.z * 0.6, f);
     for (const s of sc.schools) chk(s.at, s.h * 0.6, s, 1.2);
+    // a small animal is named only from close by, and may be looked at from closer than a fish
+    for (const a of sc.macro.animals)
+      if (a.fade)
+        chk(a.p, a.z * 0.6, a, 0.9, [0.08, a.show ? 2 : nameRange(a.z)]);
     const alone = sc.growth.corals.specimen?.o;
     if (alone) chk(add(alone.p, alone.u, alone.s * 0.36), alone.s * 0.5, alone);
     if (!best)

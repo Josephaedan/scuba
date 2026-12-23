@@ -1,0 +1,105 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "phestilla-sibogae",
+  "family": "nudibranch",
+  "name": "Sibogae Aeolid",
+  "scientificName": "Trinchesia sibogae",
+  "size": 0.035,
+  "shape": {
+    "width": 0.09,
+    "height": 0.13,
+    "square": 2,
+    "wave": 0,
+    "waves": 0,
+    "tail": 0.2,
+    "overhang": 0,
+    "foot": {
+      "base": [0.52, 0.12, 0.46],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.52, 0.12, 0.46],
+      "marks": [
+        {
+          "type": "speckle",
+          "colour": [0.75, 0.36, 0.68],
+          "density": 70,
+          "cover": 0.2
+        }
+      ]
+    },
+    "rhinophores": {
+      "length": 0.19,
+      "radius": 0.014,
+      "paint": {
+        "base": [0.52, 0.12, 0.46],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.17, 0.012, 0.4],
+            "at": [[0.7, 0.045]]
+          }
+        ]
+      },
+      "at": 0.14,
+      "apart": 0.035,
+      "rings": 0
+    },
+    "tentacles": {
+      "length": 0.2,
+      "radius": 0.014,
+      "paint": {
+        "base": [0.52, 0.12, 0.46],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.17, 0.012, 0.4],
+            "at": [[0.65, 0.05]]
+          }
+        ]
+      },
+      "at": 0.05,
+      "apart": 0.04
+    },
+    "cerata": {
+      "tufts": 7,
+      "perTuft": 6,
+      "length": 0.2,
+      "radius": 0.018,
+      "from": 0.26,
+      "to": 0.93,
+      "paint": {
+        "base": [0.46, 0.07, 0.5],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.72, 0.36, 0.66],
+            "at": [[0.3, 0.008]]
+          },
+          {
+            "type": "bands",
+            "colour": [0.2, 0.004, 0.07],
+            "at": [[0.69, 0.022]]
+          },
+          {
+            "type": "bands",
+            "colour": [0.9, 0.4, 0.004],
+            "fluorescence": [0.05, 0.09, 0.008],
+            "at": [[0.87, 0.018]]
+          },
+          {
+            "type": "bands",
+            "colour": [0.9, 0.62, 0.02],
+            "at": [[0.98, 0.007]]
+          }
+        ]
+      }
+    }
+  },
+  "habitat": "hydroid",
+  "behaviour": {
+    "movement": "creep",
+    "count": 2,
+    "speed": 0.0008
+  }
+}

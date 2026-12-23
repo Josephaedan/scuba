@@ -4,7 +4,7 @@
 import { Fish, foil, med, pair, tailfin } from "./base";
 import type { Curve } from "./types";
 import type { Traits } from "../species/schema";
-import type { FamilyName } from "../species/schema";
+import type { FishFamily } from "../species/schema";
 
 /* ---- open-water predators ---- */
 export class Jack extends Fish<"jack"> {
@@ -663,7 +663,7 @@ export class MoorishIdol extends Fish<"moorish-idol"> {
 
 /* ---- slow and odd ---- */
 /** The puffer's body, shared by the puffers and the boxfish. */
-export abstract class PufferBody<F extends FamilyName> extends Fish<F> {
+export abstract class PufferBody<F extends FishFamily> extends Fish<F> {
   puff = 1; // swells when a diver comes too close
   body = 0.81;
   blunt = 0.075;

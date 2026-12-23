@@ -1956,6 +1956,76 @@
         "deep": 15
       },
       "size": 0.048
+    },
+    {
+      "id": "phyllidia-varicosa",
+      "records": 10,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
+      "stream": "own",
+      "depth": { "shallow": 10, "deep": 20 }
+    },
+    {
+      "id": "phyllidiella-nigra",
+      "records": 10,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "phyllidia-coelestis",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "goniobranchus-annulatus",
+      "records": 5,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "hypselodoris-pulchella",
+      "records": 3,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "phestilla-sibogae",
+      "records": 5,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "pteraeolidia-semperi",
+      "records": 3,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "hymenocera-picta",
+      "records": 5,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
+      "stream": "own",
+      "depth": { "shallow": 1, "deep": 20 }
+    },
+    {
+      "id": "rhynchocinetes-durbanensis",
+      "records": 4,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "stenopus-hispidus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
+      "stream": "own",
+      "depth": { "shallow": 1, "deep": 200 }
+    },
+    {
+      "id": "thor-amboinensis",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
+      "stream": "own",
+      "depth": { "shallow": 0, "deep": 60 }
     }
   ],
   "corals": [

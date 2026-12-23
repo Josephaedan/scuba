@@ -2,6 +2,8 @@
 // growth and fish are placed on it. Here its triangles are sorted into cubes, and each frame the cubes in view
 // are split by their distance: the vertex shader (shaders/detail.ts) shapes the new points.
 import type { Growth } from "../growth/place";
+import { onTriangle } from "../macro/surface";
+import type { Vec3 } from "../maths/types";
 import type { Terrain } from "./mesh";
 import { COARSE, FINE, CARVE } from "../shaders/detail";
 import { ST, VB } from "../render/gpu";
@@ -64,6 +66,57 @@ function pattern(n: number): Uint32Array {
 }
 
 /**
+ * Holds back the whole shape at the corners of every triangle that comes within a disk's radius of its centre, so
+ * that what is drawn there is the mesh itself. A small animal stands on the mesh.
+ */
+function holdUnder(
+  pins: Float32Array,
+  V: Float32Array,
+  I: Uint32Array,
+  reefN: number,
+  disks: number[],
+) {
+  // the disks by the cubic metre they reach into
+  const cells = new Map<number, number[]>(),
+    key = (x: number, y: number, z: number) =>
+      ((x + 512) * 1024 + y + 512) * 1024 + z + 512;
+  for (let d = 0; d < disks.length; d += 4) {
+    const [x, y, z, r] = [0, 1, 2, 3].map((j) => disks[d + j]);
+    for (let a = Math.floor(x - r); a <= x + r; a++)
+      for (let b = Math.floor(y - r); b <= y + r; b++)
+        for (let c = Math.floor(z - r); c <= z + r; c++) {
+          const k = key(a, b, c);
+          cells.get(k)?.push(d) ?? cells.set(k, [d]);
+        }
+  }
+  const corner = (i: number): Vec3 => [V[i * 8], V[i * 8 + 1], V[i * 8 + 2]];
+  for (let t = 0; t < I.length; t += 3) {
+    const i = I[t],
+      j = I[t + 1],
+      k = I[t + 2];
+    if (i >= reefN || j >= reefN || k >= reefN) continue;
+    const span = [0, 1, 2].map((a) => {
+      const x = V[i * 8 + a],
+        y = V[j * 8 + a],
+        z = V[k * 8 + a];
+      return [Math.floor(Math.min(x, y, z)), Math.floor(Math.max(x, y, z))];
+    });
+    let near = false;
+    for (let a = span[0][0]; a <= span[0][1] && !near; a++)
+      for (let b = span[1][0]; b <= span[1][1] && !near; b++)
+        for (let c = span[2][0]; c <= span[2][1] && !near; c++)
+          near = !!cells.get(key(a, b, c))?.some((d) => {
+            const p: Vec3 = [disks[d], disks[d + 1], disks[d + 2]],
+              q = onTriangle(p, corner(i), corner(j), corner(k));
+            return (
+              Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < disks[d + 3]
+            );
+          });
+    if (near) pins[i] = pins[j] = pins[k] = 0;
+  }
+}
+
+/**
  * How much of the fine shape each point of the reef takes, 0 to 1: none within a resting animal's radius and a
  * little beyond, then more, up to all of it.
  */
@@ -108,12 +161,14 @@ export type Reef = ReturnType<typeof createReefChunks>;
 
 /**
  * `rests` holds x, y, z and a radius for each animal that lies on the rock: the fine shape leaves it solid there.
+ * `still` holds the same for each small animal: there the drawn rock is the mesh's own surface, to the millimetre.
  */
 export function createReefChunks(
   dev: GPUDevice,
   T: Terrain,
   rests: number[],
   growth: Growth[],
+  still: number[],
 ) {
   const { V, I, reefN } = T;
   // The flat sand sheet under the block is not drawn: the seabed tiles take its place beyond the block.
@@ -158,6 +213,7 @@ export function createReefChunks(
     for (const t of list) ids.push(t);
   }
   const pins = pinsFor(V, reefN, rests);
+  holdUnder(pins, V, I, reefN, still);
   // Growth stands on the mesh's points, which are carved less.
   for (const o of growth)
     if (o.at !== undefined)

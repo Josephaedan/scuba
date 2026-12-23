@@ -178,7 +178,7 @@ export function createDisplay(
           element(
             "small",
             (inf[2]
-              ? `${inf[2]} iNaturalist records here`
+              ? `${inf[2]} iNaturalist record${inf[2] === 1 ? "" : "s"} here`
               : "Not in the records for this site") +
               (inf[3] ? " · approximate appearance" : ""),
           ),
