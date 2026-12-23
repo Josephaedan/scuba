@@ -26,6 +26,12 @@ Bloody Bay diver visibility rose from 20 to 24 m and now agrees.
 A review then opened 44 of the cited values: 39 right, 3 wrong (season notes) and 2 unreadable.
 
 
+On 2026-12-23 the owner chose Palancar Gardens for the Palancar entry. The counts and the two "Palancar Reef" rows
+below are of the first pass and are kept as they were. The entry's position is now Wikipedia's point for the reef, the
+page it was compared with, so it has no independent check. Its depth (12 to 21 m) and visibility (30 m) are from
+[islandlifemexico.com](https://www.islandlifemexico.com/cozumel-scuba-diving-guide/), on the Gardens; the satellite
+estimate at the new point is again a mean of 32 m, which agrees with that.
+
 ## Comparisons, listed sites
 
 | Site | Imported value | Guide says | Result | Page |
@@ -134,16 +140,17 @@ Liberty no formal designation was found; SS Thistlegorm is often called a war gr
 
 ## Wrecks: photographs and site plans
 
-Links only; nothing was copied. No builder's plan was found for any wreck.
+Links only; nothing was copied. Each was opened again on 2026-12-23. No builder's plan was found for any wreck.
+A NOAA media page listed before for the Fujikawa Maru refused automated reading (403), so it was dropped unseen.
 
-| Wreck | What | Link |
+| Wreck | What the page shows | Link |
 |---|---|---|
-| SS Thistlegorm | photogrammetry survey and site plan | [The Thistlegorm Project](https://thethistlegormproject.com/wreck-survey/) |
-| SS Yongala | photomosaic | [DeepReef](https://deepreef.org/2017/03/16/yongala-photogrammetry/) |
-| Zenobia | 3D model | [Sketchfab](https://sketchfab.com/3d-models/zenobia-shipwreck-3506790b4f6945a697eb936d1d6b9acd) |
-| Fujikawa Maru | photographs | [Pacific Wrecks](https://img.pacificwrecks.com/ship/maru/fujikawa.html), [NOAA](https://www.noaa.gov/media/61673) |
-| SS President Coolidge | photographs and dive account | [Michael McFadyen](https://michaelmcfadyenscuba.info/viewpage.php?page_id=28) |
-| Le Donator | photographs | [The Rebreather Site](https://archief.therebreathersite.nl/02_Photo_Galleries/Frankrijk%202005%20paginas/le_donateur.htm) |
+| SS Thistlegorm | a survey project's page on its 3D models, photo mosaics of the site's layout and 360° video | [The Thistlegorm Project](https://thethistlegormproject.com/wreck-survey/) |
+| SS Yongala | an account of a 2015 photogrammetry survey, offering a photo mosaic and a 3D model to download | [DeepReef](https://www.deepreef.org/2017/03/16/yongala-photogrammetry/) |
+| Zenobia | a 3D model of the wreck published by Visit Cyprus | [Sketchfab](https://sketchfab.com/3d-models/zenobia-shipwreck-3506790b4f6945a697eb936d1d6b9acd) |
+| Fujikawa Maru | the ship's history, with a few underwater photographs of its guns and cargo | [Pacific Wrecks](https://pacificwrecks.com/ship/maru/fujikawa.html) |
+| SS President Coolidge | a diver's account of the dive to the stern, with photographs | [Michael McFadyen](https://michaelmcfadyenscuba.info/viewpage.php?page_id=28) |
+| Le Donator | a dive report with the ship's history, photographs and a drawing of the wreck | [The Rebreather Site](https://archief.therebreathersite.nl/02_Photo_Galleries/Frankrijk%202005%20paginas/le_donateur.htm) |
 
 ## Limits of this check
 

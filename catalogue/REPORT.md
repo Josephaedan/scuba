@@ -64,6 +64,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | 36.5200, -121.9386 | www.openstreetmap.org |
 | maximum depth | 9 m | correction |
 | description | yes | en.wikipedia.org |
 | temperature by month | 12/12 months, mean 13.1 °C | pae-paha.pacioos.hawaii.edu |
@@ -76,7 +77,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 4.4 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), hazards, season notes.
+**Missing:** charted seabed depth (approximate), hazards, season notes.
 
 **Sources disagree:** no conflict found by the automatic check.
 
@@ -208,6 +209,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | -35.4717, 174.7393 | www.openstreetmap.org |
 | description | yes | en.wikipedia.org |
 | temperature by month | 12/12 months, mean 18.6 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 4/12 months, mean 22.0 m | geoserver-portal.aodn.org.au |
@@ -219,7 +221,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 6.9 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.2 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, maximum depth, charted seabed depth (approximate), hazards, season notes.
+**Missing:** maximum depth, charted seabed depth (approximate), hazards, season notes.
 
 **Sources disagree:** no conflict found by the automatic check.
 
@@ -235,6 +237,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | 58.9000, -3.0500 | en.wikipedia.org |
 | description | yes | en.wikipedia.org |
 | temperature by month | 12/12 months, mean 10.1 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 10/12 months, mean 13.8 m (satellite estimate) | oceanwatch.pifsc.noaa.gov |
@@ -247,7 +250,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 8.8 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, maximum depth, charted seabed depth (approximate), hazards, season notes.
+**Missing:** maximum depth, charted seabed depth (approximate), hazards, season notes.
 
 **Sources disagree:** 
 - KONIG position: sources are up to 1801 m away
@@ -712,19 +715,19 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 - UKHO wrecks (EMODnet): nothing for this site
 - Reef Life Survey: nothing for this site
 
-## Palancar Reef (Cozumel)
+## Palancar Gardens (Cozumel)
 
 | Value | Preferred | From |
 |---|---|---|
-| position | 20.2970, -87.0320 | codeload.github.com |
-| maximum depth | 34 m | correction |
+| position | 20.3439, -87.0261 | en.wikipedia.org |
+| maximum depth | 21 m | correction |
 | description | yes | en.wikivoyage.org |
 | temperature by month | 12/12 months, mean 28.5 °C | pae-paha.pacioos.hawaii.edu |
-| visibility by month | 12/12 months, mean 32.1 m (satellite estimate) | oceanwatch.pifsc.noaa.gov |
-| sightings by month | 345 observations | api.inaturalist.org |
-| species | 193 | api.inaturalist.org |
+| visibility by month | 12/12 months, mean 30.0 m | correction |
+| sightings by month | 453 observations | api.inaturalist.org |
+| species | 173 | api.inaturalist.org |
 | plants (kelp) | 1 | api.inaturalist.org |
-| animal sizes and depth ranges | 180 species | huggingface.co |
+| animal sizes and depth ranges | 163 species | huggingface.co |
 | waves by month | 12/12 months, mean 1.2 m | pae-paha.pacioos.hawaii.edu |
 | wind by month | 12/12 months, mean 4.8 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 1.2 days a year | www.ncei.noaa.gov |
@@ -733,11 +736,11 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 **Sources disagree:** no conflict found by the automatic check.
 
-**Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): 
-- position 20.2970, -87.0320; guide says 20.3439, -87.0261, about 5 km (a long reef)
+**Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): nothing recorded.
 
 **Sources with no data:**
 - dive-sites-open: nothing for this site
+- opendiving-commons: nothing for this site
 - Wikipedia: nothing for this site
 - UKHO wrecks (EMODnet): nothing for this site
 - Reef Life Survey: nothing for this site
@@ -924,6 +927,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | 5.5281, -87.0611 | en.wikipedia.org |
 | maximum depth | 35 m | correction |
 | description | yes | en.wikipedia.org |
 | temperature by month | 12/12 months, mean 28.2 °C | pae-paha.pacioos.hawaii.edu |
@@ -935,7 +939,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 4.8 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), hazards, season notes, plants (kelp).
+**Missing:** charted seabed depth (approximate), hazards, season notes, plants (kelp).
 
 **Sources disagree:** 
 - visibility: yearly means of 25 / 44 m
@@ -1548,17 +1552,17 @@ Listed sites: ss-thistlegorm, ras-mohammed, blue-hole-dahab, brother-islands, sh
 
 ## Region: Caribbean and Mexico
 
-Listed sites: great-blue-hole, palancar-reef, cenote-dos-ojos, 1000-steps, bloody-bay-wall.
+Listed sites: great-blue-hole, palancar-gardens, cenote-dos-ojos, 1000-steps, bloody-bay-wall.
 
 | Value | Preferred | From |
 |---|---|---|
 | where it is | The western Caribbean (Cozumel, Belize, Cayman, Bonaire) and the Yucatan cenotes. | guess |
-| temperature by month | 12/12 months, mean 28.5 °C | pae-paha.pacioos.hawaii.edu |
+| temperature by month | 12/12 months, mean 28.4 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 12/12 months, mean 25.0 m | guess |
 | waves by month | 12/12 months, mean 1.2 m | pae-paha.pacioos.hawaii.edu |
 | tropical storms by month | 0.9 days a year | www.ncei.noaa.gov |
 | season notes | yes | by hand |
-| typical species | 39 | listed sites |
+| typical species | 40 | listed sites |
 
 **Missing:** nothing.
 
@@ -1796,3 +1800,39 @@ Listed sites: poor-knights, ss-president-coolidge, tiputa-pass, beqa-lagoon.
 **Missing:** nothing.
 
 **Sites differ widely:** temperature by month: by site, yearly means 18.6 to 28.6 °C.
+
+## Region: Iceland
+
+Listed sites: silfra.
+
+| Value | Preferred | From |
+|---|---|---|
+| where it is | The Silfra fissure, a fresh-water site in Thingvellir National Park. | guess |
+| temperature by month | 12/12 months, mean 3.0 °C | by hand |
+| visibility by month | 12/12 months, mean 100.0 m | by hand |
+| season notes | yes | by hand |
+| typical species | 3 | listed sites |
+
+**Missing:** nothing.
+
+**Does not apply (fresh water):** waves by month, tropical storms by month.
+
+**Sites differ widely:** no.
+
+## Region: Malaysia
+
+Listed sites: sipadan.
+
+| Value | Preferred | From |
+|---|---|---|
+| where it is | Sipadan, an island in the Celebes Sea off Sabah, Malaysian Borneo. | guess |
+| temperature by month | 12/12 months, mean 29.5 °C | pae-paha.pacioos.hawaii.edu |
+| visibility by month | 12/12 months, mean 22.0 m | guess |
+| waves by month | 12/12 months, mean 0.4 m | pae-paha.pacioos.hawaii.edu |
+| tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
+| season notes | yes | by hand |
+| typical species | 25 | listed sites |
+
+**Missing:** nothing.
+
+**Sites differ widely:** no.

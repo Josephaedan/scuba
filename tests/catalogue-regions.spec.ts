@@ -16,6 +16,8 @@ import { makeGet } from "../scripts/catalogue/cache.mjs";
 // @ts-expect-error A plain Node script, without types.
 import { regionFiles, REGIONS } from "../scripts/catalogue/regions.mjs";
 // @ts-expect-error A plain Node script, without types.
+import { report } from "../scripts/catalogue/report.mjs";
+// @ts-expect-error A plain Node script, without types.
 import { SITES } from "../scripts/catalogue/sites.mjs";
 
 const { publishedRegionSchema, RegionFileSchema } = format;
@@ -29,7 +31,7 @@ test("every listed site has an entry, and every approved region its own", () => 
   for (const site of listed)
     expect(existsSync(join(root, "catalogue", site.id)), site.id).toBe(true);
   const ids = Object.keys(REGIONS as object);
-  expect(ids).toHaveLength(15);
+  expect(ids).toHaveLength(17);
   expect(readdirSync(regions).sort()).toEqual([...ids].sort());
   for (const id of ids) {
     const files = readdirSync(join(regions, id)).map((f) => {
@@ -279,4 +281,37 @@ test("sites too different for one figure are kept apart", () => {
   ]);
   expect(apart.waves.map((t: { of: string }) => t.of)).toEqual(["a", "b"]);
   expect(RegionFileSchema.safeParse(apart).success).toBe(true);
+});
+
+test("sea figures are not reported missing for a fresh-water region", () => {
+  const month = Array(12).fill(3);
+  const region = (fresh: boolean) =>
+    report(
+      [
+        {
+          site: { id: "a", name: "A", fresh },
+          resolved: undefined,
+          missing: [],
+        },
+      ],
+      [
+        {
+          id: "iceland",
+          files: [
+            {
+              name: "Iceland",
+              group: "open",
+              sites: ["a"],
+              temperature: [{ celsius: month, guess: true }],
+            },
+          ],
+        },
+      ],
+    ).split("## Region: Iceland")[1];
+  expect(region(true)).toContain(
+    "**Does not apply (fresh water):** waves by month, tropical storms by month.",
+  );
+  expect(region(true)).not.toMatch(/Missing:\*\*.*(waves|storm)/);
+  expect(region(false)).not.toContain("Does not apply");
+  expect(region(false)).toMatch(/Missing:\*\*.*waves by month/);
 });

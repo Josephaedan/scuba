@@ -1,0 +1,34 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "palancar-gardens",
+  "name": "Palancar Gardens (Cozumel)",
+  "group": "corrections",
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 21,
+      "note": "40 to 70 ft at the Gardens",
+      "source": "https://www.islandlifemexico.com/cozumel-scuba-diving-guide/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "kind": "min",
+      "metres": 12,
+      "note": "40 to 70 ft at the Gardens",
+      "source": "https://www.islandlifemexico.com/cozumel-scuba-diving-guide/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+      "note": "regularly over 100 ft at the Gardens; no monthly figures are given",
+      "source": "https://www.islandlifemexico.com/cozumel-scuba-diving-guide/",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

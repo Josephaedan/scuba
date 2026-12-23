@@ -114,7 +114,7 @@ const origin = (f) =>
       ? "by hand"
       : new URL(f.source).host;
 
-function regionReport(regions) {
+function regionReport(regions, fresh) {
   const out = [];
   for (const { files } of regions) {
     const ordered = REGION_ORDER.flatMap((g) =>
@@ -132,10 +132,16 @@ function regionReport(regions) {
     );
     const lacking = [];
     const wide = [];
+    // Sea figures have no meaning where every listed site is fresh water.
+    const inland = head.sites.every((id) => fresh.has(id));
+    const never = [];
     for (const [name, section, show] of REGION_WANTED) {
       const found = first(section);
       if (!found) {
-        lacking.push(name);
+        (inland && ["waves", "storms"].includes(section)
+          ? never
+          : lacking
+        ).push(name);
         continue;
       }
       let value = show(found);
@@ -156,6 +162,8 @@ function regionReport(regions) {
       out.push(`| typical species | ${species.size} | listed sites |`);
     else lacking.push("typical species");
     out.push("", `**Missing:** ${lacking.join(", ") || "nothing"}.`, "");
+    if (never.length)
+      out.push(`**Does not apply (fresh water):** ${never.join(", ")}.`, "");
     out.push(
       `**Sites differ widely:** ${wide.length ? wide.join("; ") : "no"}.`,
       "",
@@ -220,6 +228,9 @@ export function report(built, regions = []) {
     for (const m of missing) out.push(`- ${m.source}: ${m.reason}`);
     out.push("");
   }
-  out.push(...regionReport(regions));
+  const fresh = new Set(
+    built.filter((b) => b.site.fresh).map((b) => b.site.id),
+  );
+  out.push(...regionReport(regions, fresh));
   return out.join("\n");
 }
