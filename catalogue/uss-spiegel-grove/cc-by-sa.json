@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "uss-spiegel-grove",
+  "name": "USS Spiegel Grove",
+  "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 25.06672222,
+      "longitude": -80.30019444,
+      "source": "https://en.wikipedia.org/wiki/USS_Spiegel_Grove",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "text": [
+    {
+      "kind": "description",
+      "text": "USS Spiegel Grove (LSD-32) was a Thomaston-class dock landing ship of the United States Navy. She was named for Spiegel Grove, the home and estate in Fremont, Ohio, of Rutherford B. Hayes, the 19th President of the United States.",
+      "source": "https://en.wikipedia.org/wiki/USS_Spiegel_Grove",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

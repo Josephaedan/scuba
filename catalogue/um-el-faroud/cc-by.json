@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "um-el-faroud",
+  "name": "Um El Faroud",
+  "group": "cc-by",
+  "location": [
+    {
+      "latitude": 35.818437,
+      "longitude": 14.4504,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=35.8113,14.4418,35.8239,14.4574,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "UKHO wreck 38022 \"UM EL FAROUD\""
+    }
+  ],
+  "depth": [
+    {
+      "kind": "charted-seabed",
+      "metres": 33,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=35.8113,14.4418,35.8239,14.4574,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate charted seabed depth, UKHO wreck 38022 \"UM EL FAROUD\""
+    },
+    {
+      "kind": "min",
+      "metres": 10,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=35.8113,14.4418,35.8239,14.4574,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "charted least depth over the wreck, UKHO wreck 38022 \"UM EL FAROUD\""
+    }
+  ]
+}

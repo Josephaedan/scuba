@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "zenobia",
+  "name": "Zenobia",
+  "group": "cc-by",
+  "location": [
+    {
+      "latitude": 34.897696,
+      "longitude": 33.657351,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=34.8882,33.6466,34.9062,33.6686,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "UKHO wreck 39908 \"ZENOBIA\""
+    }
+  ],
+  "depth": [
+    {
+      "kind": "charted-seabed",
+      "metres": 40,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=34.8882,33.6466,34.9062,33.6686,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate charted seabed depth, UKHO wreck 39908 \"ZENOBIA\""
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "donator",
+  "name": "Donator (Porquerolles)",
+  "group": "cc-by",
+  "location": [
+    {
+      "latitude": 42.9933,
+      "longitude": 6.273933,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=42.9878,6.2697,43.0004,6.2869,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "UKHO wreck 36019 \"P SCHIAFFINO\""
+    }
+  ],
+  "depth": [
+    {
+      "kind": "charted-seabed",
+      "metres": 45,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=42.9878,6.2697,43.0004,6.2869,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate charted seabed depth, UKHO wreck 36019 \"P SCHIAFFINO\""
+    },
+    {
+      "kind": "min",
+      "metres": 34,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=42.9878,6.2697,43.0004,6.2869,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "charted least depth over the wreck, UKHO wreck 36019 \"P SCHIAFFINO\""
+    }
+  ]
+}

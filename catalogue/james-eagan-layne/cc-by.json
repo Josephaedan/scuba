@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "james-eagan-layne",
+  "name": "James Eagan Layne",
+  "group": "cc-by",
+  "location": [
+    {
+      "latitude": 50.32675,
+      "longitude": -4.245167,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=50.3204,-4.2551,50.333,-4.2353,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "UKHO wreck 17655 \"JAMES EAGAN LAYNE\""
+    }
+  ],
+  "depth": [
+    {
+      "kind": "charted-seabed",
+      "metres": 17,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=50.3204,-4.2551,50.333,-4.2353,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate charted seabed depth, UKHO wreck 17655 \"JAMES EAGAN LAYNE\""
+    },
+    {
+      "kind": "min",
+      "metres": 7.27,
+      "source": "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:wwshipwrecks&outputFormat=application/json&bbox=50.3204,-4.2551,50.333,-4.2353,urn:ogc:def:crs:EPSG::4326",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "charted least depth over the wreck, UKHO wreck 17655 \"JAMES EAGAN LAYNE\""
+    }
+  ]
+}

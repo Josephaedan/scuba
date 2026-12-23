@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "fujikawa-maru",
+  "name": "Fujikawa Maru (Chuuk Lagoon)",
+  "group": "odbl",
+  "location": [
+    {
+      "country": "Federated States of Micronesia",
+      "latitude": 7.3445825,
+      "longitude": 151.8844405,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Fujikawa Maru\" (osm:node/4031617721)"
+    },
+    {
+      "latitude": 7.344582,
+      "longitude": 151.884441,
+      "source": "https://codeload.github.com/opendiving/opendiving-commons/tar.gz/refs/heads/main",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Fujikawa Maru\" (openstreetmap)"
+    }
+  ],
+  "depth": [
+    {
+      "kind": "max",
+      "metres": 27,
+      "source": "https://raw.githubusercontent.com/AndreiC79/dive-sites-open/main/data/divesites.csv",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-22",
+      "note": "record \"Fujikawa Maru\" (osm:node/4031617721)"
+    }
+  ]
+}
