@@ -76,15 +76,19 @@ function holdUnder(
   reefN: number,
   disks: number[],
 ) {
-  // the disks by the cubic metre they reach into
+  // The disks by cubic metre. A triangle is under a metre across, so one that reaches a disk has its first corner in
+  // a cube within a metre of it: the few hundred thousand others are passed over at once.
   const cells = new Map<number, number[]>(),
     key = (x: number, y: number, z: number) =>
-      ((x + 512) * 1024 + y + 512) * 1024 + z + 512;
+      ((Math.floor(x) + 512) * 1024 + Math.floor(y) + 512) * 1024 +
+      Math.floor(z) +
+      512;
   for (let d = 0; d < disks.length; d += 4) {
-    const [x, y, z, r] = [0, 1, 2, 3].map((j) => disks[d + j]);
-    for (let a = Math.floor(x - r); a <= x + r; a++)
-      for (let b = Math.floor(y - r); b <= y + r; b++)
-        for (let c = Math.floor(z - r); c <= z + r; c++) {
+    const [x, y, z, r] = [0, 1, 2, 3].map((j) => disks[d + j]),
+      far = r + 1;
+    for (let a = Math.floor(x - far); a <= x + far; a++)
+      for (let b = Math.floor(y - far); b <= y + far; b++)
+        for (let c = Math.floor(z - far); c <= z + far; c++) {
           const k = key(a, b, c);
           cells.get(k)?.push(d) ?? cells.set(k, [d]);
         }
@@ -95,24 +99,13 @@ function holdUnder(
       j = I[t + 1],
       k = I[t + 2];
     if (i >= reefN || j >= reefN || k >= reefN) continue;
-    const span = [0, 1, 2].map((a) => {
-      const x = V[i * 8 + a],
-        y = V[j * 8 + a],
-        z = V[k * 8 + a];
-      return [Math.floor(Math.min(x, y, z)), Math.floor(Math.max(x, y, z))];
+    const near = cells.get(key(V[i * 8], V[i * 8 + 1], V[i * 8 + 2]));
+    const reached = near?.some((d) => {
+      const p: Vec3 = [disks[d], disks[d + 1], disks[d + 2]],
+        q = onTriangle(p, corner(i), corner(j), corner(k));
+      return Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < disks[d + 3];
     });
-    let near = false;
-    for (let a = span[0][0]; a <= span[0][1] && !near; a++)
-      for (let b = span[1][0]; b <= span[1][1] && !near; b++)
-        for (let c = span[2][0]; c <= span[2][1] && !near; c++)
-          near = !!cells.get(key(a, b, c))?.some((d) => {
-            const p: Vec3 = [disks[d], disks[d + 1], disks[d + 2]],
-              q = onTriangle(p, corner(i), corner(j), corner(k));
-            return (
-              Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < disks[d + 3]
-            );
-          });
-    if (near) pins[i] = pins[j] = pins[k] = 0;
+    if (reached) pins[i] = pins[j] = pins[k] = 0;
   }
 }
 
