@@ -14,6 +14,7 @@ import type { Identifier } from "../wildlife/identify";
 import type { SwimState } from "../swim/swim";
 import type { DiverRig } from "../diver/pose";
 import type { School } from "../fish/types";
+import type { Macro } from "../macro/macro";
 
 /** Time for the frame loop: `t` is the simulation clock, `last` the previous frame's timestamp. */
 export interface Clock {
@@ -62,6 +63,7 @@ export interface Scene {
   calm: boolean;
   swim: SwimState;
   pop: Population;
+  macro: Macro;
   growth: {
     inst: Growth[];
     /** The pieces the prototype had none of. */

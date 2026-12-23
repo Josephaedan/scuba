@@ -5,6 +5,8 @@ import { REEF } from "../shaders/reef";
 import { SOFTCORAL } from "../shaders/softcoral";
 import { DIVER } from "../shaders/diver";
 import { FISH, CULL } from "../shaders/fish";
+import { MACRO, MACRO_SHADE } from "../shaders/macro";
+import { STRIDE } from "../macro/mesh";
 import { POST } from "../shaders/post";
 import { SKY } from "../shaders/sky";
 import { SNOW } from "../shaders/snow";
@@ -215,4 +217,40 @@ export function diverPipeline(
   return pipe(dev, DIVER + query, "diver", [
     { arrayStride: 60, attributes: fl([0, 3], [1, 3], [2, 3], [3, 4], [4, 2]) },
   ]);
+}
+
+/** The instance rows of the small animals: four vec4 to an animal. */
+const macroRows: GPUVertexBufferLayout = {
+  arrayStride: 64,
+  stepMode: "instance",
+  attributes: fl([4, 4], [5, 4], [6, 4], [7, 4]),
+};
+
+/** Nudibranchs and shrimps, and the shade under them. Made only when a site has one. */
+export function macroPipelines(
+  dev: GPUDevice,
+  query: string,
+): Promise<{ body: GPURenderPipeline; shade: GPURenderPipeline }> {
+  const body = pipe(dev, MACRO + query, "macro", [
+    {
+      arrayStride: STRIDE,
+      attributes: [
+        ...fl([0, 3], [1, 3]),
+        { shaderLocation: 2, offset: 24, format: "unorm8x4" },
+        { shaderLocation: 3, offset: 28, format: "float32x4" },
+      ],
+    },
+    macroRows,
+  ]);
+  // multiplies what is behind it, after the rock is drawn
+  const shade = pipe(dev, MACRO_SHADE, "macro shade", [macroRows], {
+    nw: 1,
+    blend: {
+      color: { srcFactor: "zero", dstFactor: "src" },
+      alpha: { srcFactor: "zero", dstFactor: "one" },
+    },
+  });
+  return quiet(
+    Promise.all([body, shade]).then(([body, shade]) => ({ body, shade })),
+  );
 }

@@ -13,6 +13,7 @@ import type { Specimen } from "../growth/render";
 import type { ReefHook } from "./reefhook";
 import type { DiveBundle } from "../species/bundle";
 import type { Site } from "../config/parse";
+import type { Macro } from "../macro/macro";
 import type { Surfaces } from "../materials/surfaces";
 
 /** What window.__dive() returns: depth below the surface (m), position, species seen so far, frame rate, clock and torch. */
@@ -45,6 +46,8 @@ declare global {
     __b: Buddy[];
     __show: Show;
     __zoo: Fish[];
+    /** The small animals. */
+    __macro: Macro;
     __fps: () => number;
     __dive: () => DiveReadout;
     __t: {
@@ -79,6 +82,7 @@ const HOOKS = [
   "__b",
   "__show",
   "__zoo",
+  "__macro",
   "__fps",
   "__dive",
   "__t",
