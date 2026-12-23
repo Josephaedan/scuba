@@ -18,6 +18,22 @@ import type { Surfaces } from "../materials/surfaces";
 import type { Reef } from "../terrain/reef-chunks";
 import type { Seabed } from "../terrain/seabed";
 import type { TimeSlot } from "../growth/zoo";
+import type {
+  QualityControllerSnapshot,
+  QualityLevel,
+  QualityMode,
+} from "./quality";
+
+/** Diagnostics exposed on window.__quality for tests and measurement scripts. */
+export interface QualityReadout extends QualityControllerSnapshot {
+  resolution: { width: number; height: number; scale: number };
+  reefChunks: number[] | null;
+  seabedTiles: { held: number; reach: number; byLevel: [number, number, number] };
+  growthDrawn: { total: number; byLevel: [number, number, number] };
+  fishDrawn: { hi: number; lo: number; schoolLoOnly: boolean };
+  gpuMs: number | null;
+  timestampsSupported: boolean;
+}
 
 /** What window.__dive() returns: depth below the surface (m), position, species seen so far, frame rate, clock and torch. */
 export interface DiveReadout {
@@ -30,6 +46,10 @@ export interface DiveReadout {
   torch: boolean;
   /** Active time-of-day slot. */
   timeSlot: TimeSlot;
+  /** Selected quality mode ("auto" or fixed level). */
+  quality: QualityMode;
+  /** Currently active quality level. */
+  qualityLevel: QualityLevel;
 }
 
 declare global {
@@ -74,6 +94,8 @@ declare global {
     };
     /** The growth added since the prototype, and what each piece is. */
     __reef: ReefHook;
+    /** Active quality state and per-subsystem counts, for tests and measurements. */
+    __quality: () => QualityReadout;
   }
   interface Navigator {
     /** Keyboard lock (Chromium). Not in every TypeScript DOM library. */
@@ -104,6 +126,7 @@ const HOOKS = [
   "__stream",
   "__reef",
   "__surfaces",
+  "__quality",
 ] as const satisfies readonly (keyof Window)[];
 
 let owner: object | null = null;

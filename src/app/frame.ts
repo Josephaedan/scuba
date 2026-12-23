@@ -49,7 +49,8 @@ export function createFrame(sc: Scene): (now: number) => void {
   const { pT, pSea, pF, pS, pN, pP, pB, pK, pD, pA } = pipes;
   const targets = sc.targets;
   let labT = 0,
-    outside = false;
+    outside = false,
+    hasGpuTiming = false;
   // Smooth lighting blend when switching time slot mid-dive.
   let shownSlot = settings.timeSlot;
   let lightFrom: LightingState = slotLighting(sc.site, shownSlot);
@@ -65,14 +66,17 @@ export function createFrame(sc: Scene): (now: number) => void {
     clk.start += dt;
     clk.fr++;
     clk.ema += (raw - clk.ema) * 0.05;
-    // Step resolution down on slower GPUs.
-    if (clk.fr > 120 && clk.ema > 27 && clk.scale > 0.55) {
-      if (++clk.slow > 90) {
-        clk.scale *= 0.82;
-        clk.slow = 0;
-        clk.ema = 18;
-      }
-    } else clk.slow = 0;
+    const qState = sc.quality.state;
+    const gpuMs = sc.gpuTimer.takeMs();
+    if (gpuMs !== null) hasGpuTiming = true;
+    sc.quality.update({
+      ms: gpuMs !== null ? gpuMs : hasGpuTiming ? 0 : raw,
+      source: hasGpuTiming ? "gpu" : "frame",
+      hidden: document.hidden,
+      loading: clk.fr < 2,
+      dt,
+    });
+    clk.scale = qState.resScale;
     targets.resize(clk.scale);
     const t = clk.t;
     // A quick tap still earns a whole kick.
@@ -237,14 +241,20 @@ export function createFrame(sc: Scene): (now: number) => void {
       lightNow.torchPower,
     ]);
     dev.queue.writeBuffer(gu, 0, gd);
-    seabed.update(e, settings.visR);
-    reef?.select(e, F, Math.atan(tn * Math.hypot(asp, 1)));
+    seabed.update(e, settings.visR, undefined, {
+      minLevel: qState.seabedMinLevel,
+      reach: qState.seabedReach,
+    });
+    reef?.select(e, F, Math.atan(tn * Math.hypot(asp, 1)), qState.reefMinSplit);
 
     // no further than there is ground for it to stand on
-    const far = Math.min(settings.visR * 1.25 + 2, REACH - 2);
+    const far =
+      Math.min(settings.visR * 1.25 + 2, REACH - 2) * qState.growthFar;
     corals.begin(settings.timeSlot, lightNow.sunDir, {
       immediate: clk.fr === 1,
       dt,
+      density: qState.growthDensity,
+      lodBias: qState.growthLodBias,
     });
     // The reef's growth, then that of the seabed tiles held now.
     for (const o of concat(pieces, seabed.growth())) {
@@ -256,13 +266,16 @@ export function createFrame(sc: Scene): (now: number) => void {
         (L > 3 && dot(q, F) / L < (asp > 2 ? 0.3 : 0.42))
       )
         continue;
-      if (o.k === 5 && L > (o.within ?? 17)) continue;
-      if (o.within && L > o.within) continue;
+      if (o.k === 5 && L > (o.within ?? 17) * qState.growthFar) continue;
+      if (o.within && L > o.within * qState.growthFar) continue;
       corals.add(o, L);
     }
     corals.end(e, F, t);
-    swimFish(sc, dt, t);
-    sc.macro.update(dt, t, e as Vec3, F, cam.yaw, sc.pop.show);
+    swimFish(sc, dt, t, { fishFar: qState.fishFar, fishHi: qState.fishHi });
+    sc.macro.update(dt, t, e as Vec3, F, cam.yaw, sc.pop.show, {
+      far: qState.fishFar,
+      hi: qState.fishHi,
+    });
 
     const en = dev.createCommandEncoder(),
       cpz = en.beginComputePass();
@@ -290,13 +303,16 @@ export function createFrame(sc: Scene): (now: number) => void {
     sc.flip = 1 - sc.flip;
     cpz.setPipeline(pK);
     for (const s of schools) {
+      s.a0[0] = FB[s.fish.id][qState.schoolLoOnly ? 1 : 0].n;
       dev.queue.writeBuffer(s.ar, 0, s.a0);
       cpz.setBindGroup(0, s.kg[sc.flip]);
       cpz.dispatchWorkgroups(Math.ceil(s.k / 64));
     }
     cpz.end();
     const views = targets.views;
+    const tsWrites = sc.gpuTimer.begin();
     const p = en.beginRenderPass({
+      ...(tsWrites ? { timestampWrites: tsWrites } : {}),
       colorAttachments: [
         {
           view: views.ms,
@@ -348,9 +364,10 @@ export function createFrame(sc: Scene): (now: number) => void {
     }
     for (const s of schools)
       for (const k of [0, 1]) {
+        const vk = qState.schoolLoOnly ? 1 : k;
         use(s.fish.motion);
         p.setBindGroup(0, s.rg[sc.flip][k]);
-        p.setVertexBuffer(0, FB[s.fish.id][k].b);
+        p.setVertexBuffer(0, FB[s.fish.id][vk].b);
         p.drawIndirect(s.ar, k * 16);
       }
     sc.macro.draw(p);
@@ -378,6 +395,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     p.setBindGroup(0, bind.bN);
     p.draw(4, 2645);
     p.end();
+    sc.gpuTimer.resolve(en);
     const o = en.beginRenderPass({
       colorAttachments: [
         {

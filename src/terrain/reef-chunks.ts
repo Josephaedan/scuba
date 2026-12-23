@@ -236,8 +236,9 @@ export function createReefChunks(
     chunks,
     /**
      * Chooses what to draw from `eye`, looking along F, with `half` the angle from F to a corner of the view.
+     * `minSplit` clamps the finest allowed split (0 = 4x, 1 = 2x, 2 = 1x base mesh).
      */
-    select(eye: number[], F: number[], half: number): void {
+    select(eye: number[], F: number[], half: number, minSplit = 0): void {
       order.length = 0;
       const [x, y, z] = eye;
       for (const c of chunks) {
@@ -250,6 +251,7 @@ export function createReefChunks(
         c.distance = d;
         c.split = 0;
         while (d >= SPLITS[c.split].within) c.split++;
+        if (c.split < minSplit) c.split = Math.min(minSplit, SPLITS.length - 1);
         const tx = (lo[0] + hi[0]) / 2 - x,
           ty = (lo[1] + hi[1]) / 2 - y,
           tz = (lo[2] + hi[2]) / 2 - z,

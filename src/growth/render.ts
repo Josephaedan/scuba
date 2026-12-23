@@ -12,6 +12,7 @@ import { paintLayers } from "./painter";
 import type { Growth } from "./place";
 import { softCoralTextures } from "./softcoral";
 import { Strokes } from "./strokes";
+import { growthFade, growthKeep } from "../app/quality";
 import {
   findCoral,
   hash,
@@ -100,10 +101,19 @@ export interface Corals {
   begin(
     slot: TimeSlot,
     sunDir?: Vec,
-    opts?: { immediate?: boolean; dt?: number },
+    opts?: {
+      immediate?: boolean;
+      dt?: number;
+      /** Fraction of growth pieces kept via stable hash. 1 = all. */
+      density?: number;
+      /** Multiplier on LOD distance (> 1 uses coarser meshes sooner). 1 = unchanged. */
+      lodBias?: number;
+    },
   ): void;
   /** Diagnostic counts for tests: how many cached visible pieces have up-to-date shadows. */
   shadowStats(): { total: number; pending: number; settling: number };
+  /** Counts of growth instances drawn in the last frame, by LOD level [0, 1, 2]. */
+  drawnStats(): { total: number; byLevel: [number, number, number] };
   /** Lets go of what was kept for a piece that has been removed. */
   forget(o: Growth): void;
   /** Adds one placed piece, `distance` metres from the eye. */
@@ -310,6 +320,8 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   let immediateSun = false;
   let easeRate = 1;
   let useBaked = true;
+  let curDensity = 1;
+  let curLodBias = 1;
   let pending: {
     p: Growth;
     r: NonNullable<ReturnType<typeof rows.get>>;
@@ -357,10 +369,12 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     row: Float32Array,
     distance: number,
     drawn?: Drawn[],
+    fadeMul = 1,
   ) => {
     const put = (level: number, fade: number) => {
-      push(sp, variant, level, row, fade);
-      drawn?.push({ level, fade });
+      const f = fadeMul >= 1 ? fade : fade >= 0 ? fade * fadeMul : fade;
+      push(sp, variant, level, row, f);
+      drawn?.push({ level, fade: f });
     };
     let level = 0;
     for (const [a, b] of SPECIES[sp].data.lods) {
@@ -443,6 +457,8 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       pending.length = 0;
       settlingCount = 0;
       immediateSun = !!opts?.immediate;
+      curDensity = opts?.density ?? 1;
+      curLodBias = opts?.lodBias ?? 1;
       const dt = opts?.dt ?? 1 / 60;
       easeRate = immediateSun ? 1 : Math.min(1, dt * 8);
       if (dir && o.shadow) {
@@ -470,10 +486,24 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         settling: settlingCount,
       };
     },
+    drawnStats() {
+      const byLevel: [number, number, number] = [0, 0, 0];
+      let total = 0;
+      for (const k of buckets)
+        for (const v of k)
+          for (let l = 0; l < v.length; l++) {
+            byLevel[l] += v[l].n;
+            total += v[l].n;
+          }
+      return { total, byLevel };
+    },
     forget(o) {
       rows.delete(o);
     },
     add(p, distance) {
+      const fadeMul =
+        curDensity >= 1 ? 1 : growthFade(growthKeep(p.p), curDensity);
+      if (fadeMul <= 0) return;
       let r = rows.get(p);
       if (!r) {
         const sp = speciesOf(p);
@@ -524,7 +554,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         r.row[13] = r.sh;
       }
       if (p.seat) drawnAt(p, distance, r.row);
-      select(r.sp, r.variant, r.row, distance);
+      select(r.sp, r.variant, r.row, distance * curLodBias, undefined, fadeMul);
     },
     end(eye, F, t) {
       // Update nearest visible pieces first on a mid-dive switch so close corals never lag.

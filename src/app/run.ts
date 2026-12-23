@@ -45,6 +45,12 @@ import type { TimeSlot } from "../growth/zoo";
 import type { Stage } from "../ui/stage";
 import type { Site } from "../config/parse";
 import { rewindToReefStart } from "../maths/noise";
+import {
+  createGpuTimer,
+  createQualityController,
+  type QualityLevel,
+  type QualityMode,
+} from "./quality";
 import type { Scene } from "./scene";
 
 export interface BuildOptions {
@@ -70,6 +76,8 @@ export interface BuildOptions {
   onMonth: (month: number) => void;
   /** Told when the diver picks a time slot on the display. */
   onTimeSlot?: (slot: TimeSlot) => void;
+  /** Told when the quality mode or active quality level changes. */
+  onQuality?: (mode: QualityMode, level: QualityLevel) => void;
 }
 
 /** Something in the data the dive could not use as listed. The dive runs without it. */
@@ -312,6 +320,15 @@ export function buildScene(o: BuildOptions): {
   };
   const input = { two: false };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const gpuTimer = createGpuTimer(dev, o.gpu.hasTimestamps);
+  const quality = createQualityController({
+    initialMode: settings.quality,
+    onChange: (mode, level) => {
+      settings.quality = mode;
+      hud?.setQuality(mode);
+      o.onQuality?.(mode, level);
+    },
+  });
   const hud =
     o.display === "off"
       ? null
@@ -322,6 +339,7 @@ export function buildScene(o: BuildOptions): {
           o.display === "hidden",
           o.onMonth,
           o.onTimeSlot,
+          (mode) => quality.setMode(mode, false),
         );
 
   // Render targets and the post-processing bind group. The targets are first sized by the first frame, after
@@ -370,6 +388,8 @@ export function buildScene(o: BuildOptions): {
       zoo.fish.length + zoo.macro.length,
       hud,
     ),
+    quality,
+    gpuTimer,
     flip: 0,
   };
   // finish() adds the pipelines and what is bound to them.
@@ -424,7 +444,42 @@ export function buildScene(o: BuildOptions): {
       time: clock.t,
       torch: settings.torch === 1,
       timeSlot: settings.timeSlot,
+      quality: quality.mode,
+      qualityLevel: quality.level,
     });
+    window.__quality = () => {
+      const st = seabed.stats();
+      const byLevel: [number, number, number] = [0, 0, 0];
+      for (const t of st.tiles) byLevel[t.level]++;
+      let fishHi = 0,
+        fishLo = 0;
+      for (const q of pop.groups) {
+        fishHi += q.nh;
+        fishLo += q.nl;
+      }
+      return {
+        ...quality.snapshot(),
+        resolution: {
+          width: targets.W,
+          height: targets.H,
+          scale: quality.state.resScale,
+        },
+        reefChunks: reef ? reef.drawn() : null,
+        seabedTiles: {
+          held: st.held,
+          reach: quality.state.seabedReach,
+          byLevel,
+        },
+        growthDrawn: corals.drawnStats(),
+        fishDrawn: {
+          hi: fishHi,
+          lo: fishLo,
+          schoolLoOnly: quality.state.schoolLoOnly,
+        },
+        gpuMs: gpuTimer.lastMs,
+        timestampsSupported: gpuTimer.supported,
+      };
+    };
   };
 
   /** The bind groups, once there are pipelines to make them for. */
@@ -468,7 +523,10 @@ export function buildScene(o: BuildOptions): {
         ? lg(sp.pT, B(gu), ...surfaces.bindings, B(points), B(reef.pin), B(ti))
         : lg(sp.pSea!, B(gu), ...surfaces.bindings, B(points));
     // The seabed near the start is made now.
-    seabed.update(cam.p, settings.visR, Infinity);
+    seabed.update(cam.p, settings.visR, Infinity, {
+      minLevel: quality.state.seabedMinLevel,
+      reach: quality.state.seabedReach,
+    });
     scene.pipes = { ...sp, pB, pK, pD, pA };
     scene.bind = {
       bT: reef ? ground(tv) : lg(sp.pT, B(gu), ...surfaces.bindings),
