@@ -35,7 +35,7 @@
 //     vector, turn and baked light; colour and flex are compared for the last four kinds only;
 //   - growth instance rows are not compared, and the pieces the build adds are left out of the build line;
 //   - every shader module of the prototype must be unchanged, except the growth one, which is gone; added
-//     modules are listed.
+//     modules are listed. In `post`, the lines that step the light beams are left out (see withoutBeamSteps).
 // Exit code 1 if any exact check differs.
 import { chromium } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -136,6 +136,14 @@ function withoutTerrainQuery(code) {
     .replace(/^fn D\(p:vec3f\).*\n/gm, "")
     .replace("@group(0)@binding(3) var sd:texture_3d<f32>;", "")
     .replace(/\b(rockAt|D)\(/g, "terrainDistance(");
+}
+/* The one change to the post shader: how the light beams are stepped, so that they show no dots. Those lines
+   are taken out of both sides, and every other character must still match. */
+function withoutBeamSteps(code) {
+  return code
+    .replace(/var s=0\.;let j=fract\([^\n]*?let st=far\/14\.;/, "BEAM_STEPS")
+    .replace(/ \/\/ The beams are stepped[\s\S]*?\/14\.;\n/, " BEAM_STEPS\n")
+    .replace(/ let half=\.5-[^\n]*\n s\+=dpdx[^\n]*\n/, "");
 }
 // Lets the painted skin textures be copied out. They are the only rgba8unorm textures with this usage.
 const keepSkins = () => {
@@ -642,8 +650,12 @@ for (const l of labels) {
     console.log(`EXEMPT shader module "${l}"`);
     continue;
   }
-  const x = (ga.get(l) ?? []).map(withoutTerrainQuery),
-    y = (gc.get(l) ?? []).map(withoutTerrainQuery);
+  const strip = (s) =>
+    l === "post"
+      ? withoutBeamSteps(withoutTerrainQuery(s))
+      : withoutTerrainQuery(s);
+  const x = (ga.get(l) ?? []).map(strip),
+    y = (gc.get(l) ?? []).map(strip);
   if (!x.length) {
     console.log(`ADDED shader module "${l}" (${y.length})`);
     continue;

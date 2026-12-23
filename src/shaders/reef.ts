@@ -15,6 +15,8 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
  // a closing polyp draws each corner back to where it came from, until nothing of it is left
  let q=p-off*(1.-open);
  var w=ps.xyz+(X*q.x+U*q.y+Z*q.z)*ps.w;
+ // a sponge on a wreck is lumpy and uneven in outline
+ if(part==3&&l.x>1.5){w+=(X*n.x+U*n.y+Z*n.z)*(vn(w*11.)+.5*vn(w*27.)-.75)*.2*ps.w;}
  // the same surge as the soft corals, so neighbours lean together; how far each bends is its species' own
  let ph=ps.x*.5+ps.z*.4;let t=g.cam.w;let h=max(q.y,0.);
  let surge=vec3f(sin(t*.9+ph)+.35*sin(t*2.1+ph*1.7),.0,.7*cos(t*.8+ph)+.25*sin(t*1.7+ph*2.3));
@@ -53,7 +55,9 @@ fn cells(q:vec3f)->V{
   // a sheet's rim breaks up into the rock, and darkens as it thins
   if(i.u.y<0.){
    let in_=-1.-i.u.y;
-   if(vn(i.q*34.+11.)*.6+vn(i.q*93.)*.4>.18+in_*4.){discard;}
+   if(i.m.x<1.5){if(vn(i.q*34.+11.)*.6+vn(i.q*93.)*.4>.18+in_*4.){discard;}}
+   // on a wreck it breaks up far into the sheet, in bays as well as crumbs
+   else if(vn(i.q*13.+11.)*.6+vn(i.q*41.)*.4>.2+in_*1.3){discard;}
    ao=.55+.45*smoothstep(0.,.25,in_);
   }
   let cell=i.k.x;
@@ -85,6 +89,12 @@ fn cells(q:vec3f)->V{
     let f=cells(i.q/(cell*.34));n=normalize(n+(f.to-n*dot(f.to,n))*.32*smoothstep(0.,.3,f.b-f.a)*near*(1.-smoothstep(.2,.5,foot/(cell*.34))));
    }
   }else if(part==1){alb=mix(alb,i.col,.22);}
+  // on a wreck no sheet or sponge is of one even colour, and sponges are full of pores
+  if(i.m.x>1.5){
+   alb*=.55+.9*smoothstep(.2,.8,vn(i.q*19.+2.));
+   if(part==3){let v=cells(i.q/.034);let k=1.-smoothstep(.2,.5,foot/.034);
+    let pore=(1.-smoothstep(.16,.34,v.a+v.id*.2))*k;alb*=1.-.75*pore;n=normalize(n+(v.to-n*dot(v.to,n))*.9*pore);}
+  }
   // the pale growing edge of plates, and pale rims
   if(part==1){alb=mix(alb,i.col*1.1,smoothstep(.9,.98,i.u.y)*.8*step(i.k.y,.5));}
   alb*=.82+.36*vn(i.q*71.);
@@ -111,13 +121,16 @@ fn cells(q:vec3f)->V{
   if(dot(n,V_)<0.){n=-n;}
   alb=mix(i.trunk,i.col,smoothstep(.2,1.,i.u.y))*(.6+.6*vn(i.q*46.));glow=.25;wet=.008;
   ao=.55+.45*i.u.y;
+  // a wreck's tufts are lit as the face they stand on, or every other hair shows as a black fleck
+  if(i.m.x>1.5){n=normalize(n*.3+vec3f(0.,1.,0.));ao=.75+.25*i.u.y;alb=mix(alb,i.col*(.7+.5*vn(i.q*90.)),.4);}
  }else if(part==9){
   if(dot(n,V_)<0.){n=-n;}
   // the mat under the turf: patches of its colours, thinning to nothing at a ragged edge
   let a=vn(i.q*31.);let b=vn(i.q*11.+7.);
   if(vn(i.q*38.+3.)*.6+vn(i.q*97.)*.4>.2+i.u.y*.55){discard;}
   alb=mix(i.trunk*(.6+.8*a),i.col*.6,smoothstep(.45,.75,b));
-  alb=mix(alb,vec3f(.2,.09,.11),smoothstep(.62,.8,vn(i.q*19.+21.))*.7)*1.35;
+  // purple patches on the reef, rust on a wreck
+  alb=mix(alb,select(vec3f(.2,.09,.11),vec3f(.2,.11,.04),i.m.x>1.5),smoothstep(.62,.8,vn(i.q*19.+21.))*.7)*1.35;
   let k=1.-smoothstep(.2,.5,foot/.016);
   let v=cells(i.q/.016);alb*=mix(1.,.75+.5*v.id,k);n=normalize(n+(v.to-n*dot(v.to,n))*.45*smoothstep(0.,.35,v.b-v.a)*k);
   glow=.2;wet=.01;
@@ -155,6 +168,11 @@ fn cells(q:vec3f)->V{
   alb=mix(i.trunk,i.col,max(smoothstep(.1,.5,x),smoothstep(.85,1.,i.u.y))*(.75+.25*open));
   alb*=.8+.4*vn(i.q*90.);glow=.5;wet=.01;
  }
- let c=flesh(alb*clamp(shade,0.,1.3),i.p,n,V_,clamp(i.m.x*ao*(.4+.6*min(shade,1.)),0.,1.),i.m.y,i.caus,glow,wet);
- return vec4f(fog(c,i.p),alpha);}
+ let ship=step(1.5,i.m.x);
+ let c=flesh(alb*clamp(shade,0.,1.3),i.p,n,V_,clamp((i.m.x-2.*ship)*ao*(.4+.6*min(shade,1.)),0.,1.),i.m.y,i.caus,glow,wet);
+ var col=fog(c,i.p);
+ // on a wreck, close to, it keeps its olive and tan as the plating round it does (see the layered terrain shader)
+ let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
+ col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*distance(i.p,g.cam.xyz))));
+ return vec4f(col,alpha);}
 `;

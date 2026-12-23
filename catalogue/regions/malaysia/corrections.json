@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "malaysia",
+  "name": "Malaysia",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "Sipadan, an island in the Celebes Sea off Sabah, Malaysian Borneo.",
+      "guess": true,
+      "note": "written by hand from the region's listed site"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22],
+      "guess": true,
+      "note": "a rough figure for Sipadan, the middle of 15 to 30 m; monthly figures are not given"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "Sipadan: open; rainy season, windy spells possible",
+        "Sipadan: open; rainy season, windy spells possible",
+        "Sipadan: at its best; rainy season",
+        "Sipadan: at its best; usually calm",
+        "Sipadan: at its best; usually calm",
+        "Sipadan: open; usually calm",
+        "Sipadan: open; usually calm",
+        "Sipadan: open; usually calm, windy spells possible",
+        "Sipadan: open; usually calm",
+        "Sipadan: open; usually calm",
+        "Sipadan: open; rainy season",
+        "Sipadan: open; rainy season"
+      ],
+      "note": "Sipadan, Mabul and Kapalai are dived all year, best from March to May; calm from April to October, rainy from November to March, with windy spells in January, February and August. From a dive travel agency's overview.",
+      "source": "https://www.bluewaterdivetravel.com/destination/sipadan-diving",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "notes": [
+        "Sabah: open; east coast of the peninsula: outside the dry season; west coast: dry season",
+        "Sabah: open; east coast of the peninsula: dry season; west coast: dry season",
+        "Sabah: open; east coast of the peninsula: dry season; west coast: dry season",
+        "Sabah: open; east coast of the peninsula: dry season; west coast: dry season",
+        "Sabah: open; east coast of the peninsula: best conditions; west coast: outside the dry months",
+        "Sabah: open; east coast of the peninsula: best conditions; west coast: outside the dry months",
+        "Sabah: open; east coast of the peninsula: best conditions; west coast: outside the dry months",
+        "Sabah: open; east coast of the peninsula: best conditions; west coast: outside the dry months",
+        "Sabah: open; east coast of the peninsula: dry season; west coast: outside the dry months",
+        "Sabah: open; east coast of the peninsula: dry season; west coast: outside the dry months",
+        "Sabah: open; east coast of the peninsula: dry season; west coast: dry season",
+        "Sabah: open; east coast of the peninsula: outside the dry season; west coast: dry season"
+      ],
+      "note": "Not about the listed site alone: Sabah is dived all year; the peninsula's east coast is dry from February to November and best from May to August; its west coast is dry from November to April. From a dive travel agency's overview, which speaks of dry months, not diving conditions.",
+      "source": "https://www.zubludiving.com/destination/malaysia",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

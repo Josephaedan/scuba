@@ -31,7 +31,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     buddies,
     bind,
   } = sc;
-  const { gu, gd, T, tv, ti, identify, calm } = sc;
+  const { gu, gd, T, tv, ti, th, identify, calm } = sc;
   const { groups, FB } = sc.pop;
   const { distance: smp, gradient: grad, sand } = T.field;
   const reach = sc.site.boundary.radius;
@@ -218,7 +218,8 @@ export function createFrame(sc: Scene): (now: number) => void {
         (L > 3 && dot(q, F) / L < (asp > 2 ? 0.3 : 0.42))
       )
         continue;
-      if (o.k === 5 && L > 17) continue;
+      if (o.k === 5 && L > (o.within ?? 17)) continue;
+      if (o.within && L > o.within) continue;
       corals.add(o, L);
     }
     corals.end(e, F, t);
@@ -320,6 +321,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     p.setPipeline(pT);
     p.setBindGroup(0, bind.bT);
     p.setVertexBuffer(0, tv);
+    if (th) p.setVertexBuffer(1, th);
     p.setIndexBuffer(ti, "uint32");
     p.drawIndexed(T.I.length);
     sc.macro.drawShade(p);

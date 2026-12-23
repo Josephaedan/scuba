@@ -4,6 +4,16 @@
   "id": "scapa-flow",
   "name": "Scapa Flow",
   "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 58.9,
+      "longitude": -3.05,
+      "source": "https://en.wikipedia.org/wiki/Scapa_Flow",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: the harbour as a whole, not a wreck"
+    }
+  ],
   "text": [
     {
       "kind": "description",

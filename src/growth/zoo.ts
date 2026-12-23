@@ -116,6 +116,7 @@ export function speciesOf(o: Growth): number {
 
 /** The colour form of a piece: soft corals and fans carry it as their colour. */
 export function morphOf(o: Growth, sp: number): number {
+  if (o.morph !== undefined) return o.morph;
   const { morphs } = SPECIES[sp].data,
     colour = o.c.join();
   if (sp < SOFT.length)
@@ -136,6 +137,8 @@ export interface CoralEntry {
   scientificName: string;
   records: number;
   approximate: boolean;
+  /** The colour forms the site records, by their place in the species' list. */
+  morphs?: number[];
 }
 
 /** Soft corals and sea fans grow, and are named, only where the site lists them by id. */
@@ -155,6 +158,7 @@ export function siteCoral(site: Site, sp: number): CoralEntry | undefined {
       scientificName: own.scientificName,
       records: own.records ?? 0,
       approximate: !!data.approximate,
+      morphs: own.morphs,
     };
   if (byIdOnly(data.kind) || !site.corals?.some((c) => c.kind === data.kind))
     return undefined;
@@ -167,6 +171,14 @@ export function siteCoral(site: Site, sp: number): CoralEntry | undefined {
 }
 
 /** Whether a species grows on this site at all. */
+/** How much of a species' kind the site asks for. */
+export function amount(site: Site, sp: number): number {
+  return Number(
+    site.growth?.[SPECIES[sp].data.kind as keyof NonNullable<Site["growth"]>] ??
+      1,
+  );
+}
+
 export const grows = (site: Site, sp: number): boolean =>
   !byIdOnly(SPECIES[sp].data.kind) || siteCoral(site, sp) !== undefined;
 

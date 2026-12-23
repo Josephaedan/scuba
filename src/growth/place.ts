@@ -2,10 +2,11 @@
 import { hex } from "../maths/colour";
 import { R } from "../maths/random";
 import { rr } from "../maths/util";
-import { add, len, norm, sub } from "../maths/vec";
+import { add, norm } from "../maths/vec";
 import { vn } from "../maths/noise";
 import type { Terrain } from "../terrain/mesh";
-import { grows, SOFT } from "./zoo";
+import { grows, siteCoral, SOFT, speciesIndex } from "./zoo";
+import { fits } from "./wreck";
 import type { Site } from "../config/parse";
 import type { Habitat } from "./species";
 
@@ -24,6 +25,14 @@ export interface Growth {
   l: number[];
   f: number;
   sp?: number;
+  /** Its colour form, where that is not chosen from its place. */
+  morph?: number;
+  /** On a wreck: how far its colour is turned to the olive and tan of the crust round it, 0 to 1. */
+  mute?: number;
+  /** Lies on the face it was placed on: `u` is that face's normal. */
+  seated?: boolean;
+  /** Not drawn from farther off than this, m. */
+  within?: number;
 }
 
 /** A point on the reef: position, normal and the baked light there. */
@@ -40,7 +49,23 @@ export interface Placement {
 
 /** A surface point at random on the reef. */
 export function placeGrowth(T: Terrain, site: Site): Placement {
-  const { floorHeight: floorY } = T.field;
+  const { floorHeight: floorY, layered, ships } = T.field;
+  const mix: NonNullable<Site["growth"]> = site.growth ?? {};
+  /** How many of each kind to place, as the site asks. */
+  const amount = [
+    mix["soft-coral"],
+    mix["sea-fan"],
+    mix.anemone,
+    mix["hard-coral"],
+    mix["sun-coral"],
+    mix.turf,
+  ].map((m) => m ?? 1);
+  // A wreck site shows no anemones or sun coral, and only part of its turf, so no time is spent looking for places
+  // for the rest. Asking for more turf than fits is slow: every try for a full surface is wasted.
+  if (ships.length) {
+    amount[2] = amount[4] = 0;
+    amount[5] *= 0.3;
+  }
   const [soft, seaFan] = SOFT,
     purple = soft.data.morphs.map((m) => hex(m.polyp)),
     fans = seaFan.data.morphs.map((m) => hex(m.polyp)),
@@ -49,23 +74,57 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
   const habitat = (h: Habitat, v: { p: number[]; n: number[] }): boolean =>
     v.n[1] > h.normalY[0] && v.n[1] < h.normalY[1] && v.p[1] < -h.minDepth;
   const inst: Growth[] = [],
-    hash = new Map<string, Growth[]>(),
-    key = (p: number[]) =>
-      `${Math.floor(p[0])},${Math.floor(p[1])},${Math.floor(p[2])}`;
+    hash = new Map<number, Growth[]>();
+  // One number for each cubic metre. A wreck site makes millions of these lookups, too many to build text for.
+  const key = (x: number, y: number, z: number) =>
+    Math.floor(x) + 2048 + 4096 * (Math.floor(y) + 2048 + 4096 * Math.floor(z));
   const clear = (p: number[], r: number): boolean => {
     for (let x = -1; x < 2; x++)
       for (let y = -1; y < 2; y++)
-        for (let z = -1; z < 2; z++)
-          for (const o of hash.get(key([p[0] + x, p[1] + y, p[2] + z])) || [])
-            if (len(sub(o.p, p)) < (r + o.r) * 0.62) return false;
+        for (let z = -1; z < 2; z++) {
+          const near = hash.get(key(p[0] + x, p[1] + y, p[2] + z));
+          if (!near) continue;
+          for (const o of near) {
+            const dx = o.p[0] - p[0],
+              dy = o.p[1] - p[1],
+              dz = o.p[2] - p[2];
+            if (Math.sqrt(dx * dx + dy * dy + dz * dz) < (r + o.r) * 0.62)
+              return false;
+          }
+        }
     return true;
+  };
+  const tones = ["#6e4420", "#4e5020", "#94803e", "#5c3418"].map(hex);
+  // By position, not by the random stream.
+  const muted = (c: number[], p: number[]) => {
+    const to = tones[Math.abs(Math.floor(p[0] * 7 + p[2] * 3 + p[1] * 5)) % 4];
+    return c.map((x, i) => (x + (to[i] - x) * 0.92) * 0.72);
+  };
+  // The colour forms a wreck site records, by position and not by the random stream.
+  // A soft coral or sea fan's kind is also its species' place in the list.
+  const recorded = [0, 1].map((k) =>
+    ships.length ? siteCoral(site, k)?.morphs : undefined,
+  );
+  const colour = (k: number, p: number[], c: number[]) => {
+    const list = recorded[k];
+    if (list) {
+      const i = Math.floor(
+        ((vn(p[0] * 5.7, p[1] * 5.7, p[2] * 5.7) + 1) / 2) * 97,
+      );
+      return hex(SOFT[k].data.morphs[list[i % list.length]].polyp);
+    }
+    // Growth on a wreck is muted toward the olive and tan of the crust it sits in.
+    return ships.length ? muted(c, p) : c;
   };
   const vtx = () => {
     const i = Math.floor(R() * T.reefN) * 8,
       V = T.V;
+    let n = [V[i + 3], V[i + 4], V[i + 5]];
+    // Where the normal's length names the material, take the length back off.
+    if (layered) n = norm(n);
     return {
       p: [V[i], V[i + 1], V[i + 2]],
-      n: [V[i + 3], V[i + 4], V[i + 5]],
+      n,
       l: [V[i + 6], V[i + 7]],
     };
   };
@@ -79,9 +138,12 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     flex: number,
   ) => {
     let c = 0;
+    want = Math.round(want * amount[k]);
     for (let t = 0; t < want * 60 && c < want; t++) {
       const v = vtx();
       if (v.p[1] - floorY(v.p[0], v.p[2]) < 0.7 || !ok(v)) continue;
+      // Ways through a wreck stay open.
+      if (!ships.every((s) => s.mayGrow(v.p))) continue;
       const s = rr(size[0], size[1]),
         r = s * (k == 0 ? 0.27 : k == 5 ? 0.2 : 0.5);
       if (!clear(v.p, r)) continue;
@@ -92,12 +154,12 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
         s,
         u: norm(up(v.n)),
         y: R() * 6.28,
-        c: col(v.p),
+        c: colour(k, v.p, col(v.p)),
         l: v.l,
         f: flex,
       };
       inst.push(o);
-      const q = key(v.p);
+      const q = key(v.p[0], v.p[1], v.p[2]);
       hash.has(q) || hash.set(q, []);
       hash.get(q)!.push(o);
       c++;
@@ -173,9 +235,30 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     () => grow[(R() * 9) | 0],
     0.1,
   );
+  /**
+   * On a wreck: no boulders, anemones or sun coral, whose shapes spoil a ship's lines (its lumps of growth are
+   * part of its mesh). Soft corals and sea fans stand mostly on what faces up, and very few inside.
+   */
+  const sparse = (o: Growth): boolean => {
+    if (!ships.some((s) => s.distance(o.p[0], o.p[1], o.p[2]) < 0.6))
+      return true;
+    if (o.k > 1 && o.k < 5) return false;
+    // No turf: its blades stand off the plate like loose leaves. The crust carries the growth.
+    if (o.k === 5) return false;
+    const pick = (vn(o.p[0] * 3.1, o.p[1] * 3.1, o.p[2] * 3.1) + 1) / 2;
+    return pick < (o.u[1] > 0.8 && o.l[0] > 0.45 ? 0.33 : 0.18);
+  };
   // Every kind is placed, so the random draws and the positions are the same on every site. Then soft corals
   // and sea fans (kinds 0 and 1) are kept only if the site lists them.
   // Soft corals and sea fans are the first species, in the same order as their kinds.
   const listed = [grows(site, 0), grows(site, 1)];
-  return { inst: inst.filter((o) => o.k > 1 || listed[o.k]), vtx };
+  const shown = inst.filter((o) => o.k > 1 || listed[o.k]);
+  if (!ships.length) return { inst: shown, vtx };
+  const kept = shown.filter(sparse);
+  for (const o of kept) {
+    // Turf that stays stays turf: on a wreck it does not become sponge or hydroid.
+    if (o.k === 5) o.sp = speciesIndex("turf");
+    if (o.k > 1) o.mute = 0.8;
+  }
+  return { inst: kept.filter((o) => fits(ships, o)), vtx };
 }

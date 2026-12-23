@@ -11,7 +11,7 @@ import type {
   SpeciesEntry,
   Traits,
 } from "../species/schema";
-import { pinnacles } from "../config/parse";
+import { pinnacles, wrecks } from "../config/parse";
 import type { Site, SiteSpecies, Station } from "../config/parse";
 
 const looks = import.meta.glob("./looks/*.json", {
@@ -114,6 +114,10 @@ function anyStation(i: number, site: Site) {
   const rock = Math.max(
       ...pinnacles(site).map(
         ({ position: p, radius }) => Math.hypot(p.x, p.z) + radius.base,
+      ),
+      // A wreck is long and narrow: go round its beam, not its ends.
+      ...wrecks(site).map(
+        ({ position: p, beam }) => Math.hypot(p.x, p.z) + beam,
       ),
     ),
     out = Math.min(rock + 5 + (i % 3) * 1.5, site.boundary.radius - 4),

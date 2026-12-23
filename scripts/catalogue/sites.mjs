@@ -37,6 +37,7 @@ export const SITES = [
     match: /whaler|lobos/i,
     wikipedia: "Point Lobos State Natural Reserve",
     wholeArea: "Point Lobos State Natural Reserve",
+    osm: [{ id: 369165918, note: "the cove" }],
   },
   {
     id: "ss-thistlegorm",
@@ -52,6 +53,7 @@ export const SITES = [
   },
   {
     id: "silfra",
+    region: "iceland",
     name: "Silfra",
     country: "Iceland",
     lat: 64.255,
@@ -74,6 +76,7 @@ export const SITES = [
   },
   {
     id: "sipadan",
+    region: "malaysia",
     name: "Sipadan",
     country: "Malaysia",
     lat: 4.115,
@@ -95,6 +98,9 @@ export const SITES = [
     wikipedia: "Poor Knights Islands",
     wikivoyage: "Diving the Poor Knights Islands",
     wholeArea: "an island group with many dive sites",
+    osm: [
+      { id: 3454964254, note: "approximate: the island group, not a dive" },
+    ],
   },
   {
     id: "scapa-flow",
@@ -110,6 +116,10 @@ export const SITES = [
     wrecks:
       /karlsruhe|dresden|brummer|c(o|ö|oe)ln|k(o|ö|oe)ln|k(o|ö|oe)nig|markgraf|kronprinz/i,
     wholeArea: "a harbour with many wrecks",
+    areaArticle: {
+      title: "Scapa Flow",
+      note: "approximate: the harbour as a whole, not a wreck",
+    },
   },
   {
     id: "sas-pietermaritzburg",
@@ -292,16 +302,20 @@ export const SITES = [
     wikipedia: "Great Blue Hole",
   },
   {
-    id: "palancar-reef",
+    id: "palancar-gardens",
     region: "caribbean-mexico",
-    name: "Palancar Reef (Cozumel)",
+    name: "Palancar Gardens (Cozumel)",
     country: "Mexico",
-    lat: 20.297,
-    lon: -87.032,
-    radiusKm: 2,
-    match: /palancar/i,
+    lat: 20.3439,
+    lon: -87.0261,
+    radiusKm: 1,
+    match: /palancar gardens|jardines (de )?palancar/i,
     wikivoyage: "Cozumel",
     articleOn: "the island of Cozumel",
+    areaArticle: {
+      title: "Palancar Reef",
+      note: "approximate: Wikipedia's point for Palancar Reef; no open source gives one for the Gardens",
+    },
   },
   {
     id: "cenote-dos-ojos",
@@ -392,6 +406,10 @@ export const SITES = [
     match: /alcyone/i,
     wikipedia: "Cocos Island",
     articleOn: "the whole island",
+    areaArticle: {
+      title: "Cocos Island",
+      note: "approximate: Cocos Island, not the seamount",
+    },
   },
   {
     id: "roca-partida",

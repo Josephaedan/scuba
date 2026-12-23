@@ -17,6 +17,85 @@
       "type": "string",
       "minLength": 1
     },
+    "disclaimer": {
+      "description": "Shown to the visitor beside the site's name.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "waterColour": {
+      "description": "The open water's colour. Default green.",
+      "type": "string",
+      "enum": [
+        "green",
+        "blue"
+      ]
+    },
+    "growth": {
+      "description": "Multiplies how much of each growth shape is placed. Default 1.",
+      "type": "object",
+      "properties": {
+        "soft-coral": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "sea-fan": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "anemone": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "hard-coral": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "sun-coral": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "turf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "black-coral": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "whip-coral": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "sponge": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "hydroid": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guess": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
     "location": {
       "type": "object",
       "properties": {
@@ -227,14 +306,858 @@
                 "properties": {
                   "type": {
                     "type": "string",
+                    "const": "slope"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "x": {
+                    "type": "number",
+                    "description": "A point the slope passes through."
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Depth of the floor at that point, m."
+                  },
+                  "angle": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 40,
+                    "description": "Degrees below level."
+                  },
+                  "bearing": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 360,
+                    "description": "Compass direction the floor goes down, degrees. 90 is east."
+                  },
+                  "shore": {
+                    "description": "Metres up the slope from the point to the waterline.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "steepenAt": {
+                    "description": "Metres up the slope where the run to the waterline begins. Default 6.",
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "banks": {
+                    "description": "Sand heaped along a line, as against the underside of a wreck: the depth of its flat top at each end, and how wide that is, m.",
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "z": {
+                              "type": "number"
+                            },
+                            "depth": {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "z",
+                            "depth"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "to": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "z": {
+                              "type": "number"
+                            },
+                            "depth": {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "z",
+                            "depth"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "width": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to",
+                        "width"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "guess": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "z",
+                  "depth",
+                  "angle",
+                  "bearing"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "wreck"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "position": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "z": {
+                        "type": "number"
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "z"
+                    ],
+                    "additionalProperties": false,
+                    "description": "The middle of the hull: half its length, on the centre of its cross-section."
+                  },
+                  "heading": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 360,
+                    "description": "Compass direction the bow points, degrees."
+                  },
+                  "lean": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180,
+                    "description": "Roll in degrees. Positive is onto the starboard side."
+                  },
+                  "trim": {
+                    "description": "Degrees the stern rides above the bow.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "length": {
+                    "type": "number",
+                    "minimum": 10,
+                    "maximum": 200
+                  },
+                  "beam": {
+                    "type": "number",
+                    "minimum": 4,
+                    "maximum": 30
+                  },
+                  "hullDepth": {
+                    "type": "number",
+                    "minimum": 3,
+                    "maximum": 20,
+                    "description": "Keel to main deck, m, with the ship upright."
+                  },
+                  "bottom": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Depth of the lowest point of the hull amidships, m."
+                  },
+                  "form": {
+                    "type": "object",
+                    "properties": {
+                      "deck": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Half breadth of the weather deck, by metres aft of the stem."
+                      },
+                      "bottom": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Half breadth low in the water, by metres aft of the stem."
+                      },
+                      "sheer": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Height of the weather deck over the keel, by metres aft."
+                      },
+                      "islands": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "number"
+                            },
+                            "to": {
+                              "type": "number"
+                            },
+                            "rise": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "required": [
+                            "from",
+                            "to",
+                            "rise"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "Lengths where the deck is raised: forecastle, bridge, poop."
+                      },
+                      "stem": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Metres the stem stands aft of its foremost, by height."
+                      },
+                      "stern": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Metres from the stem to where the hull ends aft, by height."
+                      },
+                      "bulwarks": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Lengths of the deck edge walled in, from and to metres aft."
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "deck",
+                      "bottom",
+                      "sheer",
+                      "islands",
+                      "stem",
+                      "stern",
+                      "bulwarks"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "plate": {
+                    "description": "Thickness of hull and deck as built. Default 1.",
+                    "type": "number",
+                    "minimum": 0.9,
+                    "maximum": 2
+                  },
+                  "collapse": {
+                    "description": "How far the deck and upper side have fallen in.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "breaks": {
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "aft": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "description": "Where the hull broke, m."
+                        },
+                        "gap": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 30,
+                          "description": "Open water between the halves."
+                        },
+                        "swing": {
+                          "description": "Degrees the forward half turned, clockwise.",
+                          "type": "number",
+                          "minimum": -45,
+                          "maximum": 45
+                        },
+                        "drop": {
+                          "description": "How much lower it lies, m.",
+                          "type": "number"
+                        },
+                        "collapse": {
+                          "description": "State of the hull forward of this break, if not the ship's.",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "shift": {
+                          "description": "How far it moved to starboard of the old heading, m.",
+                          "type": "number"
+                        },
+                        "lean": {
+                          "description": "Degrees from upright of the hull forward of this break, if not the ship's.",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 140
+                        },
+                        "crust": {
+                          "description": "How far lumps of growth stand out from the forward half, m. Its outline breaks up with them.",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.5
+                        },
+                        "source": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "guess": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "aft",
+                        "gap"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "holes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "description": "A name, when it is a part of note.",
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "at": {
+                          "type": "object",
+                          "properties": {
+                            "aft": {
+                              "type": "number"
+                            },
+                            "starboard": {
+                              "type": "number"
+                            },
+                            "above": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "aft",
+                            "starboard",
+                            "above"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "size": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 3,
+                          "maxItems": 3,
+                          "description": "Along the ship, across it and up from the keel, m."
+                        },
+                        "rim": {
+                          "description": "A hatch in the deck: clean edges, inside a raised rim that is broken in places.",
+                          "type": "boolean"
+                        },
+                        "source": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "guess": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "at",
+                        "size"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "parts": {
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "anchor",
+                            "boiler",
+                            "bollard",
+                            "boom",
+                            "bulkhead",
+                            "chain",
+                            "column",
+                            "debris",
+                            "deckhouse",
+                            "gear",
+                            "girder",
+                            "gun",
+                            "ladder",
+                            "railing",
+                            "rudder",
+                            "winch",
+                            "drum",
+                            "plate",
+                            "house",
+                            "funnel",
+                            "ventilator",
+                            "davit",
+                            "boat"
+                          ]
+                        },
+                        "at": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "aft": {
+                                  "type": "number"
+                                },
+                                "starboard": {
+                                  "type": "number"
+                                },
+                                "above": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "aft",
+                                "starboard",
+                                "above"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "number"
+                                },
+                                "z": {
+                                  "type": "number"
+                                },
+                                "above": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "z"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "to": {
+                          "description": "The far end of a long part.",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "aft": {
+                                  "type": "number"
+                                },
+                                "starboard": {
+                                  "type": "number"
+                                },
+                                "above": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "aft",
+                                "starboard",
+                                "above"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "number"
+                                },
+                                "z": {
+                                  "type": "number"
+                                },
+                                "above": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "z"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "size": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 3,
+                          "maxItems": 3
+                        },
+                        "radius": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "only": {
+                          "description": "A part that only the ship as built had, or only the wreck has. Without it, both.",
+                          "type": "string",
+                          "enum": [
+                            "as-built",
+                            "wreck"
+                          ]
+                        },
+                        "storeys": {
+                          "description": "The storeys of a house on deck, from the lowest, which stands on `at`.",
+                          "minItems": 1,
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "length": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "width": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "height": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "forward": {
+                                "description": "Its middle, m ahead of the part's `at`.",
+                                "type": "number"
+                              },
+                              "deck": {
+                                "description": "Width of the deck over it, where that overhangs its walls.",
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "windows": {
+                                "description": "Round ports along its walls, or square panes along its front and sides.",
+                                "type": "string",
+                                "enum": [
+                                  "ports",
+                                  "panes"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "length",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "wings": {
+                          "description": "Half the width the open bridge wings reach, at the floor of a house's top storey, m.",
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "broken": {
+                          "description": "The upper forward corner to port of a house has fallen away.",
+                          "type": "boolean"
+                        },
+                        "tilt": {
+                          "description": "Degrees a fallen plate is raised at its left-hand edge, looking along it.",
+                          "type": "number",
+                          "minimum": -80,
+                          "maximum": 80
+                        },
+                        "heading": {
+                          "description": "Compass direction of a part on the floor, degrees.",
+                          "type": "number"
+                        },
+                        "door": {
+                          "description": "The doorway through a bulkhead, centred on `at`.",
+                          "type": "object",
+                          "properties": {
+                            "width": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            },
+                            "height": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "required": [
+                            "width",
+                            "height"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "source": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "guess": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "routes": {
+                    "description": "Ways a diver can swim through. Growth keeps out of them.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "points": {
+                          "minItems": 2,
+                          "maxItems": 12,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "aft": {
+                                "type": "number"
+                              },
+                              "starboard": {
+                                "type": "number"
+                              },
+                              "above": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "aft",
+                              "starboard",
+                              "above"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Swum in straight lines. Both ends are in open water."
+                        },
+                        "source": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "guess": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "points"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "guess": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "position",
+                  "heading",
+                  "lean",
+                  "length",
+                  "beam",
+                  "hullDepth",
+                  "bottom"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
                     "enum": [
                       "wall",
-                      "slope",
                       "flat",
                       "channel",
                       "cave",
-                      "sand",
-                      "wreck"
+                      "sand"
                     ]
                   },
                   "name": {
@@ -898,6 +1821,15 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "morphs": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
           },
           "source": {
             "type": "string",

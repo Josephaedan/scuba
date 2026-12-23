@@ -154,8 +154,40 @@ export class Hydroid extends ReefFamily {
   }
 }
 
+/** Turf on a wreck: short fine hairs, close set in small clumps with bare mat between. */
+function clumps(m: ReefMesh, R: Rng, level: Level): void {
+  crust(m, R, level, SKIN.mat, 0.44, 0.022, 0.02);
+  const jitter = () => R.range(-1, 1),
+    step = [1, 4, 16][level];
+  let tuft: Vec3 = [0, 0, 0],
+    tall = 0;
+  for (let i = 0; i < 1100; i++) {
+    if (i % 24 === 0) {
+      const a = R.range(0, 6.28),
+        r = 0.43 * Math.sqrt(R.next());
+      tuft = [Math.cos(a) * r, 0, Math.sin(a) * r];
+      tall = R.range(0.014, 0.034);
+    }
+    const out: Vec3 = [jitter(), 0, jitter()],
+      foot = add(tuft, out, 0.035),
+      h = tall * R.range(0.6, 1.2),
+      lean: Vec3 = [out[0] + 0.5 * jitter(), 1.1, out[2] + 0.5 * jitter()],
+      across: Vec3 = [jitter(), jitter() * 0.3, jitter()],
+      shade = R.range(0.8, 1.4);
+    if (i % step) continue;
+    foot[1] = 0.03 * (1 - (Math.hypot(foot[0], foot[2]) / 0.56) ** 2) - 0.012;
+    const w = 0.0042 * [1, 2.8, 5][level];
+    m.ribbon([foot, add(foot, lean, h)], across, (t) => w * (1 - 0.6 * t), {
+      part: SKIN.turf,
+      ph: i,
+      shade,
+    });
+  }
+}
+
 export class Turf extends ReefFamily {
   protected build(m: ReefMesh, R: Rng, level: Level, variant: number): void {
+    if (variant >= this.data.variants) return clumps(m, R, level);
     // hairy, short fuzz, knobby and tufted
     const [count, high, wide, spread] = [
       [460, 0.06, 0.005, 0.45],

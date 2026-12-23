@@ -9,9 +9,15 @@ struct O{@builtin(position)c:vec4f,@location(0)q:vec2f};
 @vertex fn vs(@builtin(vertex_index)i:u32)->O{let p=vec2f(f32(i&1u)*4.-1.,f32(i>>1u)*4.-1.);return O(vec4f(p,0.,1.),p);}
 @fragment fn fs(i:O)->@location(0)vec4f{let px=vec2i(i.c.xy);var c=textureLoad(hdr,px,0).rgb;let z=textureLoad(dep,px,0);
  let lin=.1*200./(200.-z*199.9);let ray=g.fwd.xyz+i.q.x*g.rt.xyz+i.q.y*g.up.xyz;let rl=length(ray);let far=min(lin*rl,g.fwd.w*1.1);let d=ray/rl;
- var s=0.;let j=fract(52.9829*fract(dot(i.c.xy,vec2f(.06711,.00584))));let st=far/14.;
+ // The beams are stepped coarsely. The four pixels of a 2x2 block start a quarter of a step apart and are
+ // averaged, which makes 56 steps of them with no random offset, so no dot pattern shows; across an edge in depth
+ // each keeps its own. The steps end at the surface, so that no edge shows where one more of them falls under it.
+ var s=0.;let j=(f32((u32(px.x&1)*2u+u32(px.y&1)*3u)&3u)+.5)*.25;
+ let st=min(far,select(far,max(-.2-g.cam.y,0.)/d.y,d.y>0.))/14.;
  for(var k=0;k<14;k++){let t=(f32(k)+j)*st;let p=g.cam.xyz+d*t;if(p.y>-.2){break;}let q=p.xz-g.sun.xz/g.sun.y*p.y;
   let m=vn(vec3f(q*.42,g.cam.w*.16))*vn(vec3f(q*1.05+5.,g.cam.w*.24));s+=smoothstep(.27,.55,m)*exp(-t*2.2/g.fwd.w)*exp(p.y*.045)*st;}
+ let half=.5-vec2f(px&vec2i(1));let level=step(fwidth(far),far*.08+.3);
+ s+=dpdxFine(s)*half.x*level;s+=dpdyFine(s)*half.y*level;
  c+=vec3f(.16,.50,.44)*exp(g.cam.y*.02)*s*.060*(.5+1.3*pow(max(dot(d,g.sun.xyz),0.),2.));
  // torch beam: equiangular samples around the lamp, shadowed by the reef
  if(g.misc.x>0.){let o=g.cam.xyz-g.lamp.xyz;let tc=-dot(o,d);let D=max(length(o+d*tc),.02);let a0=atan(-tc/D);let a1=atan((min(lin*rl,40.)-tc)/D);var b=0.;let jb=hash(vec3f(i.c.xy*1.37,fract(g.cam.w*3.1)*117.));

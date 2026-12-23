@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "whalers-cove",
+  "name": "Whalers Cove (Point Lobos)",
+  "group": "odbl",
+  "location": [
+    {
+      "latitude": 36.519962,
+      "longitude": -121.938566,
+      "source": "https://www.openstreetmap.org/node/369165918",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-23",
+      "note": "the cove"
+    }
+  ]
+}
