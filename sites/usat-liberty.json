@@ -2770,6 +2770,30 @@
       "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
     },
     {
+      "id": "anthogorgia-caerulea",
+      "kind": "sea-fan",
+      "name": "Knotted Fan Coral",
+      "scientificName": "Melithaea ochracea",
+      "records": 9,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "xestospongia-testudinaria",
+      "kind": "sponge",
+      "name": "Giant Barrel Sponge",
+      "scientificName": "Xestospongia testudinaria",
+      "records": 32,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "hydroid",
+      "kind": "hydroid",
+      "name": "Hydroid",
+      "scientificName": "Pachyrhynchia cuppressina",
+      "records": 27,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
       "id": "annella-mollis",
       "morphs": [4],
       "kind": "sea-fan",

@@ -1,7 +1,7 @@
 // The thin parts of a wreck as triangles. They are too slight for the distance field to mesh.
-import { mesh } from "../growth/mesh";
 import { vn } from "../maths/noise";
 import { add, cross, len, norm, sub } from "../maths/vec";
+import { rods } from "./rods";
 import type { Tube } from "./wreck";
 
 /**
@@ -9,12 +9,12 @@ import type { Tube } from "./wreck";
  * with ragged strands hanging from them. All of it is placed by noise, not by the random stream.
  */
 export function detailMesh(tubes: Tube[], bare = false): number[] {
-  const m = mesh();
+  const m = rods();
   for (const t of tubes) {
     if (t.fitting) {
-      m.tube(t.a, t.b, t.radius, t.flare ?? t.radius, 0, 0, 10);
+      m.tube(t.a, t.b, t.radius, t.flare ?? t.radius, 10);
       // Its end, closed, unless it is a mouth.
-      if (!t.flare) m.ball(t.b, t.radius, 0, 0.35);
+      if (!t.flare) m.ball(t.b, t.radius, 0.35);
       continue;
     }
     const thick = !bare && t.radius > 0.2,
@@ -43,19 +43,15 @@ export function detailMesh(tubes: Tube[], bare = false): number[] {
         b,
         width(a, i / pieces),
         width(b, (i + 1) / pieces),
-        0,
-        0,
         thick ? 12 : 4,
       );
       const n = vn(a[0] * 3.1 + 7, a[1] * 3.1, a[2] * 3.1);
       if (bare || t.radius < 0.085 || n < -0.15) continue;
       const lump = add(a, [n * 0.2, 0.05, -n * 0.15]);
-      m.ball(lump, t.radius * (0.9 + Math.abs(n)) + 0.05, 0, 0.8);
+      m.ball(lump, t.radius * (0.9 + Math.abs(n)) + 0.05, 0.8);
     }
   }
-  // growth/mesh.ts keeps two more numbers per vertex, which a wreck has no use for.
-  // growth/mesh.ts keeps two more numbers per vertex: one of them is replaced by how much of an edge this is.
-  return m.v.flatMap((x, i) => (i % 8 < 6 ? [x] : i % 8 === 6 ? [0.35] : []));
+  return m.v;
 }
 
 /** What a scattering of growth is like: how far apart, how large and how tall, and how much is left bare. */

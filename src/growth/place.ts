@@ -5,12 +5,15 @@ import { rr } from "../maths/util";
 import { add, norm } from "../maths/vec";
 import { vn } from "../maths/noise";
 import type { Terrain } from "../terrain/mesh";
+import { grows, siteCoral, SOFT, speciesIndex } from "./zoo";
+import { fits } from "./wreck";
 import type { Site } from "../config/parse";
-import { VB } from "../render/gpu";
-import { CORALS, siteCoral } from "./zoo";
 import type { Habitat } from "./species";
 
-/** One placed piece of growth. Kind k: 0 soft coral, 1 sea fan, 2 anemone, 3 hard coral, 4 sun coral, 5 turf. */
+/**
+ * One placed piece of growth. Kind k: 0 soft coral, 1 sea fan, 2 anemone, 3 hard coral, 4 sun coral, 5 turf,
+ * 6 the ones added since (growth/extras), which carry their species.
+ */
 export interface Growth {
   k: number;
   p: number[];
@@ -21,7 +24,15 @@ export interface Growth {
   c: number[];
   l: number[];
   f: number;
-  row?: Float32Array;
+  sp?: number;
+  /** Its colour form, where that is not chosen from its place. */
+  morph?: number;
+  /** On a wreck: how far its colour is turned to the olive and tan of the crust round it, 0 to 1. */
+  mute?: number;
+  /** Lies on the face it was placed on: `u` is that face's normal. */
+  seated?: boolean;
+  /** Not drawn from farther off than this, m. */
+  within?: number;
 }
 
 /** A point on the reef: position, normal and the baked light there. */
@@ -55,7 +66,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     amount[2] = amount[4] = 0;
     amount[5] *= 0.3;
   }
-  const [soft, seaFan] = CORALS,
+  const [soft, seaFan] = SOFT,
     purple = soft.data.morphs.map((m) => hex(m.polyp)),
     fans = seaFan.data.morphs.map((m) => hex(m.polyp)),
     hc = ["#6a5530", "#4d5a30", "#735c40", "#5a3a2a"].map(hex);
@@ -90,6 +101,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     return c.map((x, i) => (x + (to[i] - x) * 0.92) * 0.72);
   };
   // The colour forms a wreck site records, by position and not by the random stream.
+  // A soft coral or sea fan's kind is also its species' place in the list.
   const recorded = [0, 1].map((k) =>
     ships.length ? siteCoral(site, k)?.morphs : undefined,
   );
@@ -99,7 +111,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
       const i = Math.floor(
         ((vn(p[0] * 5.7, p[1] * 5.7, p[2] * 5.7) + 1) / 2) * 97,
       );
-      return hex(CORALS[k].data.morphs[list[i % list.length]].polyp);
+      return hex(SOFT[k].data.morphs[list[i % list.length]].polyp);
     }
     // Growth on a wreck is muted toward the olive and tan of the crust it sits in.
     return ships.length ? muted(c, p) : c;
@@ -238,43 +250,15 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
   };
   // Every kind is placed, so the random draws and the positions are the same on every site. Then soft corals
   // and sea fans (kinds 0 and 1) are kept only if the site lists them.
-  const listed = CORALS.map((_, k) => siteCoral(site, k) !== undefined);
+  // Soft corals and sea fans are the first species, in the same order as their kinds.
+  const listed = [grows(site, 0), grows(site, 1)];
   const shown = inst.filter((o) => o.k > 1 || listed[o.k]);
-  return { inst: ships.length ? shown.filter(sparse) : shown, vtx };
-}
-
-/** One vertex buffer per growth shape and variant, sized for the instances placed in each. */
-export interface Bucket {
-  k: number;
-  l: number;
-  m: { b: GPUBuffer; n: number };
-  d: Float32Array;
-  b: GPUBuffer;
-  n: number;
-}
-
-export function growthBuckets(
-  dev: GPUDevice,
-  kinds: { b: GPUBuffer; n: number }[][],
-  inst: Growth[],
-): { vis: Bucket[]; VI: Bucket[] } {
-  const vis: Bucket[] = kinds.flatMap((a, k) =>
-    a.map((m, l) => {
-      const cap = inst.filter((o) => o.k === k).length;
-      return {
-        k,
-        l,
-        m,
-        d: new Float32Array(cap * 14),
-        b: dev.createBuffer({
-          size: Math.max(56, cap * 56),
-          usage: VB | GPUBufferUsage.COPY_DST,
-        }),
-        n: 0,
-      };
-    }),
-  );
-  const VI: Bucket[] = [];
-  for (const v of vis) VI[v.k * 2 + v.l] = v;
-  return { vis, VI };
+  if (!ships.length) return { inst: shown, vtx };
+  const kept = shown.filter(sparse);
+  for (const o of kept) {
+    // Turf that stays stays turf: on a wreck it does not become sponge or hydroid.
+    if (o.k === 5) o.sp = speciesIndex("turf");
+    if (o.k > 1) o.mute = 0.8;
+  }
+  return { inst: kept.filter((o) => fits(ships, o)), vtx };
 }

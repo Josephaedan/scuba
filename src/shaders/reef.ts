@@ -1,0 +1,165 @@
+// Render shader for hard and cup corals, anemones, sponges, black and whip corals, hydroids and turf. All of
+// their surface detail is worked out here: they have no textures. Part numbers are those of growth/builder.
+import { COMMON } from "./common";
+import { FLESH } from "./flesh";
+
+export const REEF =
+  COMMON +
+  /*wgsl*/ `
+struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)u:vec4f,@location(3)@interpolate(flat)col:vec3f,@location(4)@interpolate(flat)trunk:vec3f,@location(5)@interpolate(flat)m:vec3f,@location(6)q:vec3f,@location(7)caus:f32,@location(8)@interpolate(flat)k:vec3f};
+fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&255u),f32(i&255u))/255.,vec3f(2.2));}
+@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)uv:vec2f,@location(3)ps_:vec2f,@location(8)off:vec3f,@location(9)ph_:f32,@location(4)ps:vec4f,@location(5)uy:vec4f,@location(6)cs:vec4f,@location(7)l:vec4f,@location(10)o:vec4f)->O{
+ let U=uy.xyz;let a=normalize(cross(U,select(vec3f(0,1,0),vec3f(1,0,0),abs(U.y)>.9)));let b=cross(U,a);let s=sin(uy.w);let c=cos(uy.w);
+ let X=a*c+b*s;let Z=cross(X,U);
+ let open=o.x;let part=i32(ps_.x+.5);
+ // a closing polyp draws each corner back to where it came from, until nothing of it is left
+ let q=p-off*(1.-open);
+ var w=ps.xyz+(X*q.x+U*q.y+Z*q.z)*ps.w;
+ // the same surge as the soft corals, so neighbours lean together; how far each bends is its species' own
+ let ph=ps.x*.5+ps.z*.4;let t=g.cam.w;let h=max(q.y,0.);
+ let surge=vec3f(sin(t*.9+ph)+.35*sin(t*2.1+ph*1.7),.0,.7*cos(t*.8+ph)+.25*sin(t*1.7+ph*2.3));
+ w+=surge*h*h*cs.w*ps.w;
+ // and each tentacle, frond or strand stirs by itself, more towards its tip
+ var tip=0.;if(part==2||part==8||part==4){tip=uv.y*uv.y*open;if(part!=2){tip=uv.y*uv.y;}}
+ let f=ph_+dot(ps.xyz,vec3f(3.1,1.7,2.3));
+ w+=vec3f(sin(t*1.5+f+q.y*9.),.45*sin(t*1.1+f*2.),cos(t*1.2+f*1.3+q.x*11.))*(o.y*ps.w*tip);
+ let N=normalize(X*n.x+U*n.y+Z*n.z);
+ var caus=1.;let far=distance(ps.xyz,g.cam.xyz);if(far<9.){caus=mix(sunCaus(w),1.,smoothstep(6.5,9.,far));}
+ return O(g.vp*vec4f(w,1.),w,N,vec4f(uv,ps_),cs.rgb,unpack(l.w),vec3f(l.xyz),p*ps.w,caus,vec3f(o.zw,open));}
+` +
+  FLESH +
+  /*wgsl*/ `
+// The nearest and second nearest of points scattered one to a cell: the way to the nearest, and both distances.
+struct V{to:vec3f,a:f32,b:f32,id:f32};
+fn cells(q:vec3f)->V{
+ let i=floor(q);let f=q-i;var r=V(vec3f(0),9.,9.,0.);
+ let s=select(vec3f(-1),vec3f(0),f>vec3f(.5));
+ for(var z=0;z<2;z++){for(var y=0;y<2;y++){for(var x=0;x<2;x++){
+  let c=s+vec3f(f32(x),f32(y),f32(z));let h=hash(i+c);
+  let d=c+.5+(vec3f(h,fract(h*17.),fract(h*131.))-.5)*.62-f;let l=length(d);
+  if(l<r.a){r.b=r.a;r.a=l;r.to=d;r.id=h;}else if(l<r.b){r.b=l;}}}}
+ return r;}
+@fragment fn fs(i:O)->@location(0)vec4f{
+ let part=i32(i.u.z+.5);let shade=i.u.w;
+ let noise=fract(52.9829189*fract(dot(floor(i.c.xy),vec2f(.06711056,.00583715))));let fade=i.m.z;
+ if((fade>0.&&noise>=fade)||(fade<0.&&noise<-fade)){discard;}
+ let V_=normalize(g.cam.xyz-i.p);var n=normalize(i.n);
+ // derivatives must be taken on every pixel, so before any branch
+ let foot=length(fwidth(i.q));let du=fwidth(i.u.x);let dv=fwidth(i.u.y);
+ let open=i.k.z;
+ var alb=i.trunk;var glow=.2;var wet=.02;var alpha=1.;var ao=1.;
+ if(part==1||part==3){
+  if(dot(n,V_)<0.){n=-n;}
+  // a sheet's rim breaks up into the rock, and darkens as it thins
+  if(i.u.y<0.){
+   let in_=-1.-i.u.y;
+   if(vn(i.q*34.+11.)*.6+vn(i.q*93.)*.4>.18+in_*4.){discard;}
+   ao=.55+.45*smoothstep(0.,.25,in_);
+  }
+  let cell=i.k.x;
+  // detail fades out as a cell shrinks towards a pixel
+  let near=1.-smoothstep(.25,.6,foot/cell);
+  alb=i.trunk*(.55+.9*fbm(i.q*14.));
+  n=normalize(n+(vec3f(vn(i.q*27.),vn(i.q*27.+5.),vn(i.q*27.+9.))-.5)*.75*(1.-smoothstep(.15,.5,foot*27.)));
+  if(near>0.){
+   let v=cells(i.q/cell);let edge=v.b-v.a;let dir=v.to/max(v.a,.01);let tg=dir-n*dot(dir,n);
+   if(part==1){
+    // each corallite: a raised pale wall, a ring inside it and a dark mouth, the tip colour in the middle
+    let wall=1.-smoothstep(.02,.22,edge);let mouth=1.-smoothstep(.14,.3,v.a);
+    let ring=smoothstep(.2,.32,v.a)*(1.-smoothstep(.32,.48,v.a));
+    var c=mix(alb*.8,mix(i.trunk,i.col,.55),wall);c=mix(c,i.col,ring*(.5+.5*v.id));
+    c=mix(c,mix(i.trunk*.35,i.col*1.15,step(.55,v.id)*.6+open*.3),mouth);
+    alb=mix(alb,c,near);
+    // the walls stand up, the middle sinks
+    let slope=smoothstep(.55,.2,edge)*.9-smoothstep(.45,.1,v.a)*.8;
+    n=normalize(n+tg*slope*near*.85);
+   }else{
+    let hole=1.-smoothstep(.14,.36,v.a+(1.-i.k.y)*.16+v.id*.32);
+    let vein=1.-smoothstep(.04,.2,edge);
+    var c=alb*(.9+.2*v.id);
+    c=mix(c,i.col,vein*.16*smoothstep(.35,.7,vn(i.q*31.)));c*=1.-hole*(.55+.35*i.k.y);
+    alb=mix(alb,c,near);
+    n=normalize(n+tg*(hole*(.4+i.k.y)-.12)*smoothstep(0.,.2,edge)*near);
+    ao*=1.-hole*near*.35*i.k.y;
+    // fine grain
+    let f=cells(i.q/(cell*.34));n=normalize(n+(f.to-n*dot(f.to,n))*.32*smoothstep(0.,.3,f.b-f.a)*near*(1.-smoothstep(.2,.5,foot/(cell*.34))));
+   }
+  }else if(part==1){alb=mix(alb,i.col,.22);}
+  // the pale growing edge of plates, and pale rims
+  if(part==1){alb=mix(alb,i.col*1.1,smoothstep(.9,.98,i.u.y)*.8*step(i.k.y,.5));}
+  alb*=.82+.36*vn(i.q*71.);
+  glow=select(.15,.35,part==3);wet=.025;
+ }else if(part==2){
+  let t=i.u.y;
+  if(dot(n,V_)<0.){n=-n;}
+  let base=mix(i.trunk,i.col,.55)*.75;
+  alb=mix(base,i.col,smoothstep(.05,.75,t));
+  // banded and knobbed tentacles, or a pale blunt tip
+  if(i.k.y>.5){alb*=mix(.55,1.35,smoothstep(.3,.7,.5+.5*sin(t*37.)));}
+  alb=mix(alb,mix(i.col,vec3f(.75,.72,.62),.55),smoothstep(.86,.99,t));
+  // the disc: fine stripes running into the mouth
+  if(t<.001){alb=base*(.6+.5*smoothstep(-.3,.6,sin(atan2(i.q.z,i.q.x)*52.+vn(i.q*40.)*3.)));}
+  alb*=.85+.3*vn(i.q*55.);
+  let rim=pow(1.-max(dot(n,V_),0.),2.);alb*=.8+.6*rim;glow=.6+.6*rim;wet=.02;
+ }else if(part==0){
+  if(dot(n,V_)<0.){n=-n;}
+  let a=atan2(i.q.z,i.q.x);
+  alb=i.trunk*(.75+.5*vn(i.q*23.))*(.88+.24*smoothstep(-.2,.7,sin(a*44.)));
+  let v=cells(i.q/.02);alb=mix(alb,mix(i.col,i.trunk,.5),(1.-smoothstep(.12,.3,v.a))*(1.-smoothstep(.2,.5,foot/.02)));
+  glow=.5;wet=.05;
+ }else if(part==4){
+  if(dot(n,V_)<0.){n=-n;}
+  alb=mix(i.trunk,i.col,smoothstep(.2,1.,i.u.y))*(.6+.6*vn(i.q*46.));glow=.25;wet=.008;
+  ao=.55+.45*i.u.y;
+ }else if(part==9){
+  if(dot(n,V_)<0.){n=-n;}
+  // the mat under the turf: patches of its colours, thinning to nothing at a ragged edge
+  let a=vn(i.q*31.);let b=vn(i.q*11.+7.);
+  if(vn(i.q*38.+3.)*.6+vn(i.q*97.)*.4>.2+i.u.y*.55){discard;}
+  alb=mix(i.trunk*(.6+.8*a),i.col*.6,smoothstep(.45,.75,b));
+  alb=mix(alb,vec3f(.2,.09,.11),smoothstep(.62,.8,vn(i.q*19.+21.))*.7)*1.35;
+  let k=1.-smoothstep(.2,.5,foot/.016);
+  let v=cells(i.q/.016);alb*=mix(1.,.75+.5*v.id,k);n=normalize(n+(v.to-n*dot(v.to,n))*.45*smoothstep(0.,.35,v.b-v.a)*k);
+  glow=.2;wet=.01;
+ }else if(part==5){
+  if(dot(n,V_)<0.){n=-n;}
+  let rib=sin(i.u.x*100.5)*(1.-smoothstep(.2,.55,du*16.));
+  alb=i.trunk*(.72+.56*vn(i.q*120.))*(1.+.16*rib);
+  alb=mix(alb,i.trunk*.45,smoothstep(.55,.8,vn(i.q*9.))*.6);
+  alb=mix(alb,i.col,smoothstep(.55,.74,i.u.y)*(1.-smoothstep(.76,.95,i.u.y))*.55);
+  let t=normalize(cross(n,vec3f(.2,.9,.4)));n=normalize(n+t*rib*.22);
+  glow=.25;wet=.04;
+ }else if(part==6){
+  if(dot(n,V_)<0.){n=-n;}
+  // thin walls running into the mouth
+  let septa=.5+.5*sin(i.u.x*150.8)*(1.-smoothstep(.2,.55,du*24.));
+  alb=mix(i.trunk,i.col,.55)*(.35+.9*septa*(1.-i.u.y*.4));
+  alb*=1.-.88*smoothstep(.35,.9,i.u.y);glow=.35;wet=.05;
+ }else if(part==7){
+  if(dot(n,V_)<0.){n=-n;}
+  let near=1.-smoothstep(.25,.6,foot/.009);
+  alb=i.trunk*(.75+.5*vn(i.q*27.));
+  alb=mix(alb,i.col,max(smoothstep(.75,1.,i.u.y),smoothstep(.8,1.25,shade)*.55));
+  if(near>0.){let v=cells(i.q/.009);let dot_=1.-smoothstep(.18,.38,v.a);
+   alb=mix(alb,i.col*1.1,dot_*near*.55);n=normalize(n-(v.to-n*dot(v.to,n))*near*.9);}
+  glow=.35;wet=.02;
+ }else{
+  // a feather: a stem with two rows of side hairs, cut from a flat strip
+  if(dot(n,V_)<0.){n=-n;}
+  let x=abs(i.u.x);let y=i.u.y*34.-x*4.5;
+  let fy=max(dv*34.+du*4.5,.001);
+  let hair=clamp((.2+.09*open-abs(fract(y)-.5))/fy+.5,0.,1.)*step(x,.75+.22*vn(vec3f(floor(y)*.7,i.u.x*.3,0.)*3.));
+  let stem=clamp((.11-x)/max(du,.001)+.5,0.,1.);
+  alpha=max(stem,mix(hair,.42,smoothstep(.35,.9,fy))*(1.-.3*x));
+  if(alpha<.06){discard;}
+  alb=mix(i.trunk,i.col,max(smoothstep(.1,.5,x),smoothstep(.85,1.,i.u.y))*(.75+.25*open));
+  alb*=.8+.4*vn(i.q*90.);glow=.5;wet=.01;
+ }
+ let ship=step(1.5,i.m.x);
+ let c=flesh(alb*clamp(shade,0.,1.3),i.p,n,V_,clamp((i.m.x-2.*ship)*ao*(.4+.6*min(shade,1.)),0.,1.),i.m.y,i.caus,glow,wet);
+ var col=fog(c,i.p);
+ // on a wreck, close to, it keeps its olive and tan as the plating round it does (see the layered terrain shader)
+ let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
+ col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*distance(i.p,g.cam.xyz))));
+ return vec4f(col,alpha);}
+`;

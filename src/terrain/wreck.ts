@@ -1761,6 +1761,25 @@ export function createWreck(
       }
       return [id, d];
     },
+    /**
+     * True where a ball of radius `r` round p stays out of the 2.5 m a diver swims through, from over every
+     * hatch, and out of every doorway.
+     */
+    keepsClear(p: number[], r: number): boolean {
+      if (toRoute(p[0], p[1], p[2]) < 1.25 + r) return false;
+      const [a, s, h] = coords(p);
+      for (const { at, size } of hatches)
+        if (
+          Math.abs(a - at.aft) < size[0] / 2 + r &&
+          Math.abs(s - at.starboard) < size[1] / 2 + r &&
+          Math.abs(h - at.above) < size[2] / 2 + 0.5 + r
+        )
+          return false;
+      // The first of the clearings are the wide ones round the hatches, which the test above is closer about.
+      return !clearings
+        .slice(hatches.length)
+        .some((c) => dot(sub(p, c.c), sub(p, c.c)) < (c.r + r) ** 2);
+    },
     /** True where a point of the ship is exposed enough to bear growth. */
     mayGrow: (p: number[]) =>
       toRoute(p[0], p[1], p[2]) > 2 &&

@@ -1,23 +1,36 @@
-// Draws the corals: builds each species' meshes and textures, picks a detail level for every coral on screen,
+// Draws all growth: builds each species' meshes and textures, picks a detail level for every piece on screen,
 // and holds the one shown alone by ?coral=.
-import type { Vec } from "../maths/types";
+import type { Vec, Vec3 } from "../maths/types";
 import type { Site } from "../config/parse";
 import { hex } from "../maths/colour";
 import { add } from "../maths/vec";
 import { buf, VB } from "../render/gpu";
+import { REEF_STRIDE } from "./builder";
 import { STRIDE } from "./geometry";
 import { paintLayers } from "./painter";
 import type { Growth } from "./place";
 import { softCoralTextures } from "./softcoral";
 import { Strokes } from "./strokes";
-import { CORALS, findCoral } from "./zoo";
+import {
+  findCoral,
+  hash,
+  morphOf,
+  openness,
+  SOFT,
+  SPECIES,
+  speciesOf,
+  type TimeSlot,
+} from "./zoo";
 
-/** Floats per instance: position and size, up and yaw, colour and sway, light, fade and trunk colour. */
-const ROW = 16;
+/**
+ * Floats per instance: position and size; up and yaw; colour and sway; light, fade and trunk colour; how open,
+ * its own stirring, corallite spacing and a look switch.
+ */
+const ROW = 20;
 const LEVELS = [0, 1, 2] as const;
 
 /**
- * One detail level of one coral drawn this frame. \`fade\` is 1 when whole. Otherwise it is dithered: a positive
+ * One detail level of one piece drawn this frame. `fade` is 1 when whole. Otherwise it is dithered: a positive
  * value is the share of pixels drawn, a negative one the share left out.
  */
 export interface Drawn {
@@ -25,7 +38,7 @@ export interface Drawn {
   fade: number;
 }
 
-/** The coral shown alone, and the controls the tests use on it. */
+/** The piece shown alone, and the controls the tests use on it. */
 export interface Specimen {
   o: Growth;
   /** Which shape and which colour form is shown. */
@@ -41,8 +54,17 @@ export interface Specimen {
   drawn: Drawn[];
 }
 
+interface Mesh {
+  vertices: GPUBuffer;
+  indices: GPUBuffer | undefined;
+  count: number;
+  /** Triangles, for the tests. */
+  triangles: number;
+}
+
 interface Bucket {
-  mesh: { b: GPUBuffer; n: number };
+  soft: boolean;
+  mesh: Mesh;
   d: Float32Array;
   b: GPUBuffer;
   n: number;
@@ -50,45 +72,47 @@ interface Bucket {
 
 export interface Corals {
   specimen: Specimen | undefined;
-  /** Starts a frame. */
-  begin(): void;
-  /** Adds one placed coral, `distance` metres from the eye. */
+  /** Starts a frame, in a time slot. */
+  begin(slot: TimeSlot): void;
+  /** Adds one placed piece, `distance` metres from the eye. */
   add(o: Growth, distance: number): void;
   /** Adds the ?coral= specimen in front of the eye, then uploads the frame's instances. */
   end(eye: Vec, F: Vec, t: number): void;
   draw(p: GPURenderPassEncoder): void;
+  /** How high a species' tentacles stand and how far they reach, in units of a piece's size. */
+  reach(sp: number): { top: number; radius: number };
 }
 
-/** A fixed number from a position, so each individual keeps its shape and tint. */
-const hash = (p: number[], k: number): number => {
-  const x =
-    Math.sin(p[0] * 127.1 + p[1] * 311.7 + p[2] * 74.7 + k) * 43758.5453;
-  return x - Math.floor(x);
-};
+/** What the colours of growth on a wreck are turned toward. */
+const TONES = ["#a89660", "#8a8a50", "#b8a070", "#767a48", "#98784c"].map(hex);
 
-/** An sRGB colour packed into one float, which holds 24-bit whole numbers exactly. */
-const pack = (h: string): number => parseInt(h.slice(1), 16);
+export interface CoralOptions {
+  soft: GPURenderPipeline;
+  reef: GPURenderPipeline;
+  globals: GPUBuffer;
+  /** Every placed piece. */
+  pieces: Growth[];
+  site: Site;
+  param: string;
+  /** The way the rock faces, for pieces that lie along it. */
+  normal: (p: number[]) => Vec3;
+}
 
-export function createCorals(
-  dev: GPUDevice,
-  pipeline: GPURenderPipeline,
-  bind: (...r: GPUBindingResource[]) => GPUBindGroup,
-  globals: GPUBuffer,
-  inst: Growth[],
-  site: Site,
-  param: string,
-): Corals {
-  const shownKind = findCoral(site, param),
-    // A kind the site does not grow takes no meshes and no large textures.
-    used = (k: number) => k === shownKind || inst.some((o) => o.k === k);
+export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
+  const shown = findCoral(o.site, o.param);
+  const kinds = o.pieces.map(speciesOf);
+  // A species nobody grows or shows takes no meshes and no large textures.
+  const used = (sp: number) => sp === shown || kinds.includes(sp);
   const small = paintLayers(dev, softCoralTextures(), 512, [0.8, 0, 0, 0]),
-    fan = CORALS[1],
+    fan = SOFT[1],
+    // the small fan is painted with the giant fan's nets
+    anyFan = used(1) || used(2),
     nets = paintLayers(
       dev,
-      used(1)
+      anyFan
         ? Array.from({ length: fan.data.variants }, (_, v) => fan.texture(v))
         : [new Strokes()],
-      used(1) ? 2048 : 4,
+      anyFan ? 2048 : 4,
       [0.8, 0, 0, 0],
     ),
     sampler = dev.createSampler({
@@ -98,79 +122,138 @@ export function createCorals(
       addressModeU: "repeat",
       addressModeV: "repeat",
       maxAnisotropy: 2,
-    }),
-    group = bind(
-      { buffer: globals },
+    });
+  const group = (pipeline: GPURenderPipeline, r: GPUBindingResource[]) =>
+    dev.createBindGroup({
+      layout: pipeline.getBindGroupLayout(0),
+      entries: r.map((resource, binding) => ({ binding, resource })),
+    });
+  const softGroup = group(o.soft, [
+      { buffer: o.globals },
       small.createView({ dimension: "2d-array" }),
       nets.createView({ dimension: "2d-array" }),
       sampler,
-    );
+    ]),
+    reefGroup = group(o.reef, [{ buffer: o.globals }]);
 
-  // buckets[kind][variant][level]
-  const buckets: Bucket[][][] = CORALS.map((c, k) => {
-    if (!used(k)) return [];
-    const cap = inst.filter((o) => o.k === k).length + 1;
-    return Array.from({ length: c.data.variants }, (_, v) =>
-      LEVELS.map((level) => {
-        const data = new Float32Array(c.mesh(v, level).v);
-        return {
-          mesh: { b: buf(dev, data, VB), n: data.length / STRIDE },
-          d: new Float32Array(cap * ROW),
-          b: dev.createBuffer({
-            size: cap * ROW * 4,
-            usage: VB | GPUBufferUsage.COPY_DST,
-          }),
-          n: 0,
-        };
-      }),
-    );
+  const reaches: { top: number; radius: number }[] = [];
+  const build = (sp: number, v: number, level: 0 | 1 | 2): Mesh => {
+    const s = SPECIES[sp];
+    if (sp < SOFT.length) {
+      const data = new Float32Array(SOFT[sp].mesh(v, level).v);
+      return {
+        vertices: buf(dev, data, VB),
+        indices: undefined,
+        count: data.length / STRIDE,
+        triangles: data.length / STRIDE / 3,
+      };
+    }
+    const m = (s as Exclude<typeof s, (typeof SOFT)[number]>).mesh(v, level),
+      data = new Float32Array(m.v);
+    if (level === 0) {
+      const r = (reaches[sp] ||= { top: 0, radius: 0 });
+      for (let i = 0; i < data.length; i += REEF_STRIDE) {
+        r.top = Math.max(r.top, data[i + 1]);
+        r.radius = Math.max(r.radius, Math.hypot(data[i], data[i + 2]));
+      }
+    }
+    return {
+      vertices: buf(dev, data, VB),
+      indices: buf(dev, new Uint32Array(m.i), GPUBufferUsage.INDEX),
+      count: m.i.length,
+      triangles: m.i.length / 3,
+    };
+  };
+
+  const variantOf = (p: Growth, sp: number) =>
+    Math.floor(hash(p.p, 1) * SPECIES[sp].data.variants);
+  // How many pieces each shape of each species has: the room its instance buffers need.
+  const count = new Map<string, number>();
+  o.pieces.forEach((p, i) => {
+    const k = `${kinds[i]}/${variantOf(p, kinds[i])}`;
+    count.set(k, (count.get(k) ?? 0) + 1);
   });
-  // Nearest detail level first, so what is behind it fails the depth test early.
+
+  // buckets[species][variant][level]
+  const buckets: Bucket[][][] = SPECIES.map((s, sp) => {
+    if (!used(sp)) return [];
+    return Array.from({ length: s.data.variants }, (_, v) => {
+      // one more for the specimen
+      const cap = (count.get(`${sp}/${v}`) ?? 0) + (sp === shown ? 1 : 0);
+      // a shape no piece has is not built
+      if (!cap) return [];
+      return LEVELS.map((level) => ({
+        soft: sp < SOFT.length,
+        mesh: build(sp, v, level),
+        d: new Float32Array(cap * ROW),
+        b: dev.createBuffer({
+          size: cap * ROW * 4,
+          usage: VB | GPUBufferUsage.COPY_DST,
+        }),
+        n: 0,
+      }));
+    });
+  });
+  // Nearest detail level first, so what is behind it fails the depth test early. The reef's pieces go first,
+  // as they are opaque and nearest the rock.
   const byLevel = LEVELS.flatMap((l) =>
-    buckets.flatMap((k) => k.map((v) => v[l])),
-  );
+    buckets.flatMap((k) => k.flatMap((v) => (v.length ? [v[l]] : []))),
+  ).sort((a, b) => Number(a.soft) - Number(b.soft));
 
-  // Morphs are found by the colour placement gave the coral.
-  const morphs = CORALS.map(
-    (c) => new Map(c.data.morphs.map((m, i) => [hex(m.polyp).join(), i])),
-  );
-
-  const rows = new Map<Growth, { row: Float32Array; variant: number }>();
-  const makeRow = (o: Growth, variant: number, morph: number) => {
-    const { data } = CORALS[o.k],
+  const rows = new Map<
+    Growth,
+    { row: Float32Array; sp: number; variant: number }
+  >();
+  const makeRow = (p: Growth, sp: number, morph: number) => {
+    const { data } = SPECIES[sp],
       m = data.morphs[morph],
       [sun, shade] = data.habitat.sunShade,
-      size = o.s * (shade + (sun - shade) * o.l[1]),
-      tint = 0.85 + 0.3 * hash(o.p, 2),
-      warm = 0.85 + 0.3 * hash(o.p, 3),
-      c = hex(m.polyp);
-    const row = new Float32Array([
-      ...o.p,
+      reef = "family" in data ? data : undefined,
+      size = p.s * (shade + (sun - shade) * p.l[1]),
+      tint = 0.85 + 0.3 * hash(p.p, 2),
+      warm = 0.85 + 0.3 * hash(p.p, 3),
+      to = TONES[Math.floor(hash(p.p, 5) * TONES.length)],
+      mute = p.mute ?? 0,
+      // on a wreck, turned toward the olive and tan of the crust it sits in
+      dull = (x: number[]) => x.map((v, i) => v + (to[i] - v) * mute),
+      c = dull(hex(m.polyp)),
+      trunk = dull(hex(m.trunk))
+        // the shader takes this one as sRGB
+        .map((x) => Math.round(x ** (1 / 2.2) * 255))
+        .reduce((a, x) => a * 256 + x, 0);
+    return new Float32Array([
+      ...p.p,
       size,
-      ...o.u,
-      o.y,
+      ...(reef?.hug && !p.seated ? o.normal(p.p) : p.u),
+      p.y,
       c[0] * tint,
       c[1] * tint * warm,
       c[2] * tint,
-      o.f,
-      o.l[0],
-      o.l[1],
+      data.sway,
+      // 2 more marks growth on a wreck, which keeps its own colour as the plating does
+      p.l[0] + (p.mute !== undefined && sp >= SOFT.length ? 2 : 0),
+      p.l[1],
       1,
-      pack(m.trunk),
+      trunk,
+      1,
+      reef?.wave ?? 0,
+      reef?.cell ?? (SPONGE_CELL[reef?.family ?? ""] || 0.01),
+      LOOK[reef?.family ?? ""] ?? (reef?.form.beads || 0),
     ]);
-    return { row, variant };
   };
 
+  let open = SPECIES.map(() => 1);
   const push = (
-    k: number,
+    sp: number,
     variant: number,
     level: number,
     row: Float32Array,
     fade: number,
   ) => {
-    const b = buckets[k][variant][level];
+    const b = buckets[sp][variant][level];
     b.d.set(row, b.n * ROW);
     b.d[b.n * ROW + 14] = fade;
+    b.d[b.n * ROW + 16] = open[sp];
     b.n++;
   };
   /**
@@ -179,18 +262,18 @@ export function createCorals(
    * see-through speckle where their shapes differ.
    */
   const select = (
-    k: number,
+    sp: number,
     variant: number,
     row: Float32Array,
     distance: number,
     drawn?: Drawn[],
   ) => {
     const put = (level: number, fade: number) => {
-      push(k, variant, level, row, fade);
+      push(sp, variant, level, row, fade);
       drawn?.push({ level, fade });
     };
     let level = 0;
-    for (const [a, b] of CORALS[k].data.lods) {
+    for (const [a, b] of SPECIES[sp].data.lods) {
       if (distance >= b) level++;
       else {
         const f = (distance - a) / (b - a);
@@ -206,14 +289,15 @@ export function createCorals(
   };
 
   let specimen: Specimen | undefined;
-  if (shownKind >= 0) {
-    const d = CORALS[shownKind].data;
+  if (shown >= 0) {
+    const d = SPECIES[shown].data;
     specimen = {
       o: {
-        k: shownKind,
+        k: 6,
+        sp: shown,
         p: [0, -12, 24],
         r: 0,
-        s: shownKind ? 1.25 : 0.85,
+        s: SPECIMEN_SIZE[d.id] ?? 0.75,
         u: [0, 1, 0],
         y: 0,
         c: hex(d.morphs[0].polyp),
@@ -231,40 +315,48 @@ export function createCorals(
 
   return {
     specimen,
-    begin() {
+    reach: (sp) => reaches[sp] ?? { top: 0, radius: 0 },
+    begin(slot) {
       for (const b of byLevel) b.n = 0;
+      open = SPECIES.map((s) => openness(s.data.kind, slot));
     },
-    add(o, distance) {
-      let r = rows.get(o);
+    add(p, distance) {
+      let r = rows.get(p);
       if (!r) {
-        const c = CORALS[o.k];
+        const sp = speciesOf(p);
         rows.set(
-          o,
-          (r = makeRow(
-            o,
-            Math.floor(hash(o.p, 1) * c.data.variants),
-            morphs[o.k].get(o.c.join()) ?? 0,
-          )),
+          p,
+          (r = {
+            row: makeRow(p, sp, morphOf(p, sp)),
+            sp,
+            variant: variantOf(p, sp),
+          }),
         );
       }
-      select(o.k, r.variant, r.row, distance);
+      select(r.sp, r.variant, r.row, distance);
     },
     end(eye, F, t) {
       if (specimen) {
-        const { o } = specimen,
-          distance = o.s * (o.k ? 1.1 : 0.9) + 0.05;
-        o.p = add(add(eye, F, distance), [0, -o.s * 0.36, 0]);
+        const s = specimen.o,
+          sp = s.sp!,
+          { data } = SPECIES[sp],
+          // far enough to see the whole of a wide or tall one
+          { top, radius } = reaches[sp] ?? { top: 0, radius: 0 },
+          distance =
+            s.s * Math.max(sp ? 1.1 : 0.9, (top + radius) * 1.15) + 0.05;
+        s.p = add(add(eye, F, distance), [0, -s.s * (top ? top / 2 : 0.36), 0]);
         // At angle 0 its front faces the eye: a fan is shown broadside.
-        o.y = Math.atan2(F[2], -F[0]) + (specimen.angle ?? t * 0.3);
-        o.f = specimen.still ? 0 : CORALS[o.k].data.sway;
-        o.c = hex(CORALS[o.k].data.morphs[specimen.morph].polyp);
-        const { row } = makeRow(o, specimen.variant, specimen.morph);
-        // It is drawn at its set size and colour, not the ones its moving position would give.
-        row[3] = o.s;
-        row.set(o.c, 8);
+        s.y = Math.atan2(F[2], -F[0]) + (specimen.angle ?? t * 0.3);
+        s.c = hex(data.morphs[specimen.morph].polyp);
+        const row = makeRow(s, sp, specimen.morph);
+        // It is drawn at its set size and colour, standing up, not as its moving position would have it.
+        row[3] = s.s;
+        row.set(s.u, 4);
+        row.set(s.c, 8);
+        if (specimen.still) row[11] = row[17] = 0;
         specimen.drawn = [];
         select(
-          o.k,
+          sp,
           specimen.variant,
           row,
           specimen.lodDistance ?? distance,
@@ -275,14 +367,50 @@ export function createCorals(
         if (b.n) dev.queue.writeBuffer(b.b, 0, b.d, 0, b.n * ROW);
     },
     draw(p) {
-      p.setPipeline(pipeline);
-      p.setBindGroup(0, group);
-      for (const b of byLevel)
-        if (b.n) {
-          p.setVertexBuffer(0, b.mesh.b);
-          p.setVertexBuffer(1, b.b);
-          p.draw(b.mesh.n, b.n);
+      let soft: boolean | undefined;
+      for (const b of byLevel) {
+        if (!b.n) continue;
+        if (b.soft !== soft) {
+          soft = b.soft;
+          p.setPipeline(soft ? o.soft : o.reef);
+          p.setBindGroup(0, soft ? softGroup : reefGroup);
         }
+        const { mesh } = b;
+        p.setVertexBuffer(0, mesh.vertices);
+        p.setVertexBuffer(1, b.b);
+        if (mesh.indices) {
+          p.setIndexBuffer(mesh.indices, "uint32");
+          p.drawIndexed(mesh.count, b.n);
+        } else p.draw(mesh.count, b.n);
+      }
     },
   };
 }
+
+/** Spacing of the pores or holes of a sponge, m. */
+const SPONGE_CELL: Record<string, number> = {
+  barrel: 0.02,
+  tube: 0.017,
+  lumpySponge: 0.04,
+  sponge: 0.012,
+};
+/** How holed a sponge is, or a switch a family's shader part reads. */
+const LOOK: Record<string, number> = {
+  barrel: 0.55,
+  tube: 0.3,
+  lumpySponge: 1,
+  sponge: 0.4,
+  massive: 1,
+};
+/** The sizes the specimens are shown at, where the usual one does not suit. */
+const SPECIMEN_SIZE: Record<string, number> = {
+  dendronephthya: 0.85,
+  "annella-mollis": 1.25,
+  "xestospongia-testudinaria": 0.6,
+  "acanthella-cavernosa": 0.5,
+  "tubastraea-micranthus": 0.9,
+  junceella: 0.85,
+  "monanchora-clathrata": 0.5,
+  turf: 0.45,
+  hydroid: 0.45,
+};

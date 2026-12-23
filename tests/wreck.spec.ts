@@ -7,6 +7,11 @@ import { parseSite, type Site } from "../src/config/parse";
 import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { slabDistance } from "../src/terrain/slab";
+import { placeExtras } from "../src/growth/extras";
+import { placeGrowth } from "../src/growth/place";
+import { REEF_STRIDE } from "../src/growth/builder";
+import { STRIDE } from "../src/growth/geometry";
+import { SOFT, speciesOf, SPECIES } from "../src/growth/zoo";
 import { buildTerrain } from "../src/terrain/mesh";
 import { busy, capturesDir, guard, openDive, target } from "./helpers";
 import { root } from "./entries";
@@ -845,4 +850,152 @@ test("a wreck site with values that cannot be built is refused by name", () => {
   expect(() => parseSite(colours)).toThrow(
     /corals\[0\]\.morphs\[1\]: there is no colour form 99/,
   );
+});
+
+test("growth on the wreck stands on it, muted, and leaves every way through open", () => {
+  const site = parseSite(siteJson()),
+    T = buildTerrain(site),
+    ship = T.field.ships[0];
+  const { inst } = placeGrowth(T, site),
+    added = placeExtras(T, site, inst, []);
+  expect(added.length, "pieces grown on the wreck").toBeGreaterThan(6000);
+  const kinds = new Set(added.map((o) => SPECIES[speciesOf(o)].data.kind));
+  for (const kind of [
+    "turf",
+    "hard-coral",
+    "sponge",
+    "hydroid",
+    "sea-fan",
+    "black-coral",
+    "whip-coral",
+  ])
+    expect(kinds, "kinds grown").toContain(kind);
+  expect(
+    added.filter((o) => (o.mute ?? 0) > 0.3).length / added.length,
+    "share muted toward olive and tan",
+  ).toBeGreaterThan(0.7);
+
+  // Every vertex of a species' shapes, as how far up the piece it is and how far out from its middle.
+  const shapes = new Map<number, [number, number][]>();
+  const shape = (sp: number) => {
+    let found = shapes.get(sp);
+    if (found) return found;
+    const { data } = SPECIES[sp],
+      stride = sp < SOFT.length ? STRIDE : REEF_STRIDE,
+      most = Math.max(...data.habitat.sunShade),
+      // the furthest out at each height, to 2 cm
+      out = new Map<number, number>();
+    for (let v = 0; v < data.variants; v++) {
+      const m = SPECIES[sp].mesh(v, 2).v;
+      for (let i = 0; i < m.length; i += stride) {
+        const up = Math.round(m[i + 1] * most * 50) / 50,
+          wide = Math.hypot(m[i], m[i + 2]) * most;
+        out.set(up, Math.max(out.get(up) ?? 0, wide));
+      }
+    }
+    shapes.set(sp, (found = [...out]));
+    return found;
+  };
+
+  const route = (p: number[]) =>
+    Math.min(
+      ...ship.routes.flatMap(({ points }) =>
+        points.slice(1).map((b, i) => {
+          const a = points[i],
+            run = [0, 1, 2].map((k) => b[k] - a[k]),
+            t = Math.min(
+              1,
+              Math.max(
+                0,
+                run.reduce((sum, x, k) => sum + x * (p[k] - a[k]), 0) /
+                  run.reduce((sum, x) => sum + x * x, 0),
+              ),
+            );
+          return Math.hypot(...run.map((x, k) => p[k] - a[k] - x * t));
+        }),
+      ),
+    );
+  const raw = siteJson().terrain.pieces[1] as unknown as {
+    holes: {
+      rim?: boolean;
+      at: { aft: number; starboard: number; above: number };
+      size: [number, number, number];
+    }[];
+  };
+  const hatches = raw.holes.filter((h) => h.rim);
+  expect(hatches.length, "hatches").toBeGreaterThan(3);
+
+  const inWay: string[] = [],
+    overHatch: string[] = [];
+  for (const o of [...inst, ...added]) {
+    const u = o.u as number[];
+    for (const [up, wide] of shape(speciesOf(o))) {
+      const p = o.p.map((x, k) => x + u[k] * up * o.s);
+      // 5 cm for the places between those the placement looks at
+      if (route(p) - wide * o.s < 1.2) {
+        inWay.push(
+          `${SPECIES[speciesOf(o)].data.id} at ${o.p.map(Math.round)}`,
+        );
+        break;
+      }
+    }
+    const [aft, starboard, above] = ship.coords(o.p);
+    if (
+      hatches.some(
+        ({ at, size }) =>
+          Math.abs(aft - at.aft) < size[0] / 2 &&
+          Math.abs(starboard - at.starboard) < size[1] / 2 &&
+          Math.abs(above - at.above) < size[2] / 2,
+      )
+    )
+      overHatch.push(`${o.p.map(Math.round)}`);
+  }
+  expect(inWay.slice(0, 5), `${inWay.length} pieces in a way through`).toEqual(
+    [],
+  );
+  expect(overHatch.slice(0, 5), `${overHatch.length} over a hatch`).toEqual([]);
+
+  const onRod = (p: number[]) =>
+    ship.tubes.some(({ a, b, radius }) => {
+      const run = [0, 1, 2].map((k) => b[k] - a[k]),
+        t = Math.min(
+          1,
+          Math.max(
+            0,
+            run.reduce((sum, x, k) => sum + x * (p[k] - a[k]), 0) /
+              run.reduce((sum, x) => sum + x * x, 0),
+          ),
+        );
+      return (
+        Math.hypot(...run.map((x, k) => p[k] - a[k] - x * t)) < radius + 0.1
+      );
+    });
+  // on a face of a plate as it is drawn, which the diver's stand-in for it is thicker than
+  const onPlate = (p: number[]) =>
+    ship.slabs.some((s) => {
+      const d = [0, 1, 2].map((k) => p[k] - s.o[k]),
+        on = (e: number[]) =>
+          Math.abs(e.reduce((sum, x, k) => sum + x * d[k], 0));
+      return on(s.ex) <= s.hx && on(s.ez) <= s.hz && on(s.ey) <= s.hy + 0.1;
+    });
+  // or on a corner of the hull as it is drawn, where the field is a little off a thin wall
+  const onHull = (p: number[]) => {
+    for (let i = 0; i < T.reefN * 8; i += 8)
+      if (
+        Math.hypot(T.V[i] - p[0], T.V[i + 1] - p[1], T.V[i + 2] - p[2]) < 0.08
+      )
+        return true;
+    return false;
+  };
+  const loose = added.filter(
+    (o) =>
+      Math.abs(T.field.distance(o.p as [number, number, number])) > 0.2 &&
+      !onPlate(o.p) &&
+      !onRod(o.p) &&
+      !onHull(o.p),
+  );
+  expect(
+    loose.slice(0, 5).map((o) => o.p.map((x) => +x.toFixed(1))),
+    `${loose.length} pieces off the ship`,
+  ).toEqual([]);
 });

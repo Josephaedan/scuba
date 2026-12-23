@@ -2,7 +2,8 @@
 import { z } from "zod";
 import { SiteSchema, VERSION } from "./schema";
 import { createSlope } from "../terrain/slope";
-import { ANNELLA, DENDRONEPHTHYA } from "../growth/species";
+import { ANNELLA, ANTHOGORGIA, DENDRONEPHTHYA } from "../growth/species";
+import { REEF } from "../growth/reefspecies";
 
 export type SiteConfig = z.infer<typeof SiteSchema>;
 export type SiteSpecies = NonNullable<SiteConfig["species"]>[number];
@@ -205,7 +206,9 @@ function crossCheck(c: SiteConfig): string[] {
         bad([list, i, "id"], `"${entry.id}" is listed twice`);
     });
   c.corals?.forEach(({ id, morphs }, i) => {
-    const forms = [DENDRONEPHTHYA, ANNELLA].find((d) => d.id === id)?.morphs;
+    const forms = [DENDRONEPHTHYA, ANNELLA, ANTHOGORGIA, ...REEF].find(
+      (d) => d.id === id,
+    )?.morphs;
     morphs?.forEach((m, j) => {
       if (forms && m >= forms.length)
         bad(

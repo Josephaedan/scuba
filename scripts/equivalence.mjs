@@ -27,14 +27,15 @@
 // differ wherever the ground shows. Every other module, upload and state is still compared as before.
 // Frame rate is measured separately, by scripts/fps.mjs.
 //
-// Soft corals and sea fans are deliberately no longer the prototype's: new meshes, textures, shader, colours and
-// pixels. So the check is exact for everything else and says what it leaves out:
-//   - every upload of the prototype except its three soft coral and sea fan meshes must be made, byte for byte and
-//     in the same order, by the build (which may make more);
-//   - every piece of growth (all six kinds) must have the same kind, position, spacing, size, up vector, turn and
-//     baked light; colour and flex are compared for the other four kinds only;
-//   - the instance rows of the other four kinds must be the prototype's;
-//   - every shader module of the prototype must be unchanged; added modules are listed.
+// All growth is deliberately no longer the prototype's: new meshes, textures, shaders, colour forms and pixels.
+// So the check is exact for everything else and says what it leaves out:
+//   - every upload of the prototype except its seven growth meshes must be made, byte for byte and in the same
+//     order, by the build (which may make more);
+//   - every piece of the prototype's growth (all six kinds) must have the same kind, position, spacing, size, up
+//     vector, turn and baked light; colour and flex are compared for the last four kinds only;
+//   - growth instance rows are not compared, and the pieces the build adds are left out of the build line;
+//   - every shader module of the prototype must be unchanged, except the growth one, which is gone; added
+//     modules are listed.
 // Exit code 1 if any exact check differs.
 import { chromium } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -217,9 +218,8 @@ const syntheticFrames = () => {
     window.__h = h;
     window.__bytes += u.length;
   };
-  // One entry per upload: whole-buffer uploads (three arguments), and growth instance rows (five).
+  // One entry per whole-buffer upload (three arguments). Growth instance rows (five) are only in the running hash.
   window.__uploads = [];
-  window.__rows = [];
   window.__textures = [];
   const one = (d) => {
     const u = new Uint8Array(d.buffer ?? d, d.byteOffset ?? 0, d.byteLength);
@@ -232,7 +232,6 @@ const syntheticFrames = () => {
     window.__queue = this;
     mix(a[2]);
     if (a.length === 3) window.__uploads.push(one(a[2]));
-    else window.__rows.push([one(a[2]), [...a[2].slice(0, 3)].join()]);
     return wb.apply(this, a);
   };
   const wt = GPUQueue.prototype.writeTexture;
@@ -293,7 +292,6 @@ async function deterministicRun(target, query, screenshotPath) {
         hash: window.__h,
         bytes: window.__bytes,
         uploads: [...window.__uploads],
-        rows: [...window.__rows],
         growth: (window.__growth ?? window.__t.growth).map((o) => [
           o.k,
           o.p,
@@ -390,7 +388,6 @@ async function swimRun(target, screenshotPath) {
     return {
       schools,
       uploads: window.__uploads,
-      rows: window.__rows,
       textures: window.__textures,
     };
   });
@@ -465,8 +462,9 @@ const a = runs.original,
 const checks = [];
 const check = (name, ok, detail = "") => checks.push({ name, ok, detail });
 const first = (r) => r["third-person"];
-// The load time in ms varies run to run, so it is removed before comparing.
-const noMs = (s) => s.replace(/built in \d+ ms, /, "built in <ms>, ");
+// The load time in ms varies run to run, so it is removed before comparing, and so is the count of added pieces.
+const noMs = (s) =>
+  s.replace(/built in \d+ ms, /, "built in <ms>, ").replace(/ \d+ added,/, "");
 const eq = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 // True if every item of `part` is found in `whole`, in the same order.
 const within = (part, whole) => {
@@ -475,15 +473,8 @@ const within = (part, whole) => {
   return i === part.length;
 };
 // The prototype's uploads in order are the terrain's vertices and indices, then the growth meshes: soft coral near
-// and far, sea fan, anemone, hard coral, sun coral, turf. The three replaced meshes are the third to fifth.
-const keptUploads = (uploads) => uploads.filter((_, i) => i < 2 || i > 4);
-// An upload of instance rows begins with a piece's place, which tells its kind. Kinds 0 and 1 are the soft corals
-// and sea fans; the rows of the others must be the prototype's.
-const kindAt = new Map(
-  first(a).setup.growth.map(([k, p]) => [p.map(Math.fround).join(), k]),
-);
-const rowsOf = (rows) => rows.filter(([, place]) => !(kindAt.get(place) < 2));
-
+// and far, sea fan, anemone, hard coral, sun coral, turf. All seven are replaced.
+const keptUploads = (uploads) => uploads.filter((_, i) => i < 2 || i > 8);
 check(
   "build statistics line (load time ignored)",
   noMs(first(a).built) === noMs(first(c).built),
@@ -510,13 +501,13 @@ for (const v of views) {
     `original-vs-original stable: ${eq(x.setup.schools, y.setup.schools)}`,
   );
   check(
-    "the prototype's uploads before the first frame, less its soft coral and sea fan meshes" +
+    "the prototype's uploads before the first frame, less its growth meshes" +
       tag,
     within(keptUploads(x.setup.uploads), z.setup.uploads),
     `${keptUploads(x.setup.uploads).length} of ${x.setup.uploads.length} uploads; original-vs-original stable: ${x.setup.hash === y.setup.hash}`,
   );
   check(
-    "place, size, turn and light of all growth; colour and flex of the other four kinds" +
+    "place, size, turn and light of the prototype's growth; colour and flex of its last four kinds" +
       tag,
     eq(x.setup.growth, z.setup.growth),
     `${x.setup.growth.length} pieces; original-vs-original stable: ${eq(x.setup.growth, y.setup.growth)}`,
@@ -531,14 +522,6 @@ for (const v of views) {
     `uploads during ${FRAMES} frames, other than growth instance rows` + tag,
     eq(after(x), after(z)),
     `${after(x).length} uploads; original-vs-original stable: ${eq(after(x), after(y))}`,
-  );
-  const xr = rowsOf(x.end.rows).map(String),
-    zr = rowsOf(z.end.rows).map(String);
-  check(
-    `instance rows of anemones, hard coral, sun coral and turf over ${FRAMES} frames` +
-      tag,
-    xr.length > 0 && eq(zr, xr),
-    `${zr.length} uploads`,
   );
   check(
     "no page or console errors" + tag,
@@ -610,11 +593,9 @@ check(
   `${sa.end.schools.length} numbers; original-vs-original stable: ${eq(sa.end.schools, sb.end.schools)}`,
 );
 check(
-  "swim: the prototype's buffer uploads, less its soft coral and sea fan meshes and their instance rows",
-  within(keptUploads(sa.end.uploads), sc.end.uploads) &&
-    rowsOf(sa.end.rows).length > 0 &&
-    eq(rowsOf(sc.end.rows), rowsOf(sa.end.rows)),
-  `${sa.end.uploads.length} whole-buffer uploads, ${rowsOf(sc.end.rows).length} instance rows; original-vs-original stable: ${eq(sa.end.uploads, sb.end.uploads) && eq(sa.end.rows, sb.end.rows)}`,
+  "swim: the prototype's buffer uploads, less its growth meshes",
+  within(keptUploads(sa.end.uploads), sc.end.uploads),
+  `${sa.end.uploads.length} whole-buffer uploads; original-vs-original stable: ${eq(sa.end.uploads, sb.end.uploads)}`,
 );
 check(
   "swim: all texture uploads",
@@ -651,6 +632,11 @@ const labels = [...new Set([...ga.keys(), ...gc.keys()])].sort();
 for (const l of labels) {
   // Made from species entries. The painted textures, compared above, stand in for its text.
   if (l === "skins") continue;
+  // The prototype's growth shader. Every kind it drew is drawn by the new ones.
+  if (l === "coral") {
+    console.log(`EXEMPT shader module "${l}"`);
+    continue;
+  }
   // The ground's new look, and nothing else: see the top of this file.
   if (l === "terrain" || l.startsWith("surfaces")) {
     console.log(`EXEMPT shader module "${l}"`);

@@ -473,14 +473,19 @@ const Species = fact({
   station: Station.optional(),
 });
 
-/** The drawn growth shapes, in the order of the growth kinds in src/growth/shapes.ts. */
+/** The kinds of coral and other fixed life that are drawn. */
 export const CORAL_KINDS = [
   "soft-coral",
   "sea-fan",
   "anemone",
   "hard-coral",
   "sun-coral",
+  "black-coral",
+  "whip-coral",
+  "sponge",
+  "hydroid",
 ] as const;
+export type CoralKind = (typeof CORAL_KINDS)[number];
 
 const Coral = fact({
   id,
@@ -522,6 +527,10 @@ export const SiteSchema = z.strictObject({
     "hard-coral": z.number().min(0).max(5).optional(),
     "sun-coral": z.number().min(0).max(5).optional(),
     turf: z.number().min(0).max(5).optional(),
+    "black-coral": z.number().min(0).max(5).optional(),
+    "whip-coral": z.number().min(0).max(5).optional(),
+    sponge: z.number().min(0).max(5).optional(),
+    hydroid: z.number().min(0).max(5).optional(),
   })
     .optional()
     .describe("Multiplies how much of each growth shape is placed. Default 1."),

@@ -156,7 +156,9 @@ export class SoftCoral {
     const { limbs, bundles } = this.skeleton(variant),
       R = rng(`${this.data.seed}/${variant}/${level}`),
       m = new CoralMesh(),
-      lump = () => R.next();
+      lump = () => R.next(),
+      // how bright each bundle is, the same at every level
+      tone = rng(`${this.data.seed}/${variant}/tone`);
     const shadeAt = (y: number) =>
       0.55 + 0.45 * Math.min(1, Math.max(0, y * 2.4));
     for (const l of limbs) {
@@ -183,7 +185,7 @@ export class SoftCoral {
       const shade =
         shadeAt(b.c[1]) *
         (0.82 + 0.3 * Math.max(-0.6, b.out[1])) *
-        R.range(0.78, 1.16);
+        tone.range(0.78, 1.16);
       if (level === 2) {
         if (b.tuft) return;
         if (bi % 2) return;

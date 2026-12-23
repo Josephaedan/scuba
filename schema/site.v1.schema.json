@@ -65,6 +65,26 @@
           "minimum": 0,
           "maximum": 5
         },
+        "black-coral": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "whip-coral": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "sponge": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "hydroid": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
         "source": {
           "type": "string",
           "minLength": 1
@@ -1782,7 +1802,11 @@
               "sea-fan",
               "anemone",
               "hard-coral",
-              "sun-coral"
+              "sun-coral",
+              "black-coral",
+              "whip-coral",
+              "sponge",
+              "hydroid"
             ]
           },
           "name": {
