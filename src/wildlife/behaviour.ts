@@ -9,7 +9,7 @@ import type { Scene } from "../app/scene";
 export function swimFish(sc: Scene, dt: number, t: number): void {
   const { cam, pop, view, settings, dev } = sc;
   const vtx = sc.growth.vtx;
-  const { distance: smp, gradient: grad, sand } = sc.T.field;
+  const { distance: smp, gradient: grad, sand, layered } = sc.T.field;
   const { indiv, show, sq, groups } = pop;
   const eye = view.eye,
     VF = view.VF;
@@ -110,7 +110,9 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
     {
       const go = f.v * (0.78 + 0.38 * Math.sin(t * 0.7 + f.sd * 3)),
         tn = -(pd[2] * f.d[0] - pd[0] * f.d[2]) / Math.max(dt, 0.004);
-      f.p = add(f.p, f.d, go * dt);
+      // A wreck's plates are thinner than a turn: never step through one.
+      const next = add(f.p, f.d, go * dt);
+      if (!layered || smp(next) > 0.15 || smp(next) > s) f.p = next;
       f.ph += dt * (2.2 + (go * 3.4) / Math.max(f.z, 0.3)) * f.F.swim.rate;
       f.bend +=
         (clamp(tn * 0.16, -0.24, 0.24) - f.bend) * (1 - Math.exp(-dt * 4));

@@ -1,17 +1,63 @@
 // Surface mesh extracted from the distance field.
 import { createField, type Field } from "./field";
+import { add, len, norm, sub } from "../maths/vec";
+import type { Vec3 } from "../maths/types";
+import { vn } from "../maths/noise";
+import { detailMesh, lumpMesh, type Scatter } from "./wreck-detail";
+import { slabMesh } from "./slab";
 import { reject, type Site } from "../config/parse";
+
+/**
+ * What a vertex is made of, where a site has more than rock. It is carried as the length of the normal, so that
+ * the vertex layout stays as it is. A wreck goes from 3 on its plates to 4 along its edges and rails.
+ */
+export const MATERIAL = { rock: 1, sand: 2, wreck: 3, edge: 4 } as const;
 
 /** The reef surface: vertices, indices and the index of the first sand vertex. */
 export interface Terrain {
   V: Float32Array;
   I: Uint32Array;
   reefN: number;
+  /** For a site with a wreck or slope: the hull coordinates of each vertex, the terrain's second buffer. */
+  hull?: Float32Array;
   /** The distance field the surface was extracted from. */
   field: Field;
 }
 
 /** Rejects a site whose rock is cut open by the edge of the grid, or whose dive starts inside something solid. */
+/** Directions up and around, for asking how open a place is. */
+const SKY = [
+  [0, 1, 0],
+  [0.8, 0.6, 0],
+  [-0.8, 0.6, 0],
+  [0, 0.6, 0.8],
+  [0, 0.6, -0.8],
+  [0.98, 0.2, 0],
+  [0, 0.2, 0.98],
+  [0, 0.2, -0.98],
+];
+
+/** Three numbers per vertex: where it is on the wreck (see WreckShape.coords), or zeros off the wreck. */
+function hullCoords(V: Float32Array, field: Field): Float32Array {
+  const out = new Float32Array((V.length / 8) * 3);
+  for (let i = 0; i < V.length / 8; i++) {
+    const [x, y, z, nx, ny, nz] = V.subarray(i * 8, i * 8 + 6);
+    const p = [x, y, z];
+    if (Math.hypot(nx, ny, nz) < MATERIAL.wreck - 0.5) {
+      // What is not the ship but lies inside it, the sand in the bottom of a hold, is dark as the plating there
+      // is. It is marked below the keel, where nothing of the ship is: -1 in a whole hold, less under a fallen deck.
+      const day = field.ships.reduce((d, s) => Math.min(d, s.daylight(p)), 1);
+      if (day < 1) out[i * 3 + 2] = -(1 - day) / 0.7;
+      continue;
+    }
+    const ship = field.ships.reduce((a, b) =>
+      b.distance(x, y, z) < a.distance(x, y, z) ? b : a,
+    );
+    out.set(ship.coords(p), i * 3);
+  }
+  return out;
+}
+
 function checkFits(site: Site, field: Field): void {
   const { values: D, size: N, origin: O, cell: CELL } = field.block,
     NX = N[0],
@@ -40,16 +86,64 @@ function checkFits(site: Site, field: Field): void {
   const { x, z, depth } = site.start;
   if (field.distance([x, -depth, z]) < 0.4)
     problems.push("start: is inside the rock or the floor");
+  // Rails and booms are drawn on their own and are not in the field yet.
+  if (field.ships.some((ship) => ship.standIn(x, -depth, z) < 0.4))
+    problems.push("start: is inside a rail or a boom of the wreck");
   if (problems.length) reject(problems);
 }
 
-export function buildTerrain(site: Site): Terrain {
+/** `bare` leaves the growth off a wreck, to compare its form with its plans. */
+export function buildTerrain(site: Site, bare = false): Terrain {
   const field = createField(site);
-  const { floorHeight, shade } = field;
+  const { floorHeight, shade, bakeLight, layered, ships } = field;
   const { values: D, size: N, origin: O, cell: CELL } = field.block,
     NX = N[0],
     NXY = N[0] * N[1];
+  /** The floor's unit normal, made as long as the number for sand. */
+  const sandNormal = (x: number, z: number) =>
+    (field.floorNormal?.(x, z) ?? [0, 1, 0]).map((n) => n * MATERIAL.sand);
+  const material = (p: number[]): number => {
+    const above = p[1] - floorHeight(p[0], p[2]);
+    for (const s of ships)
+      if (s.distance(p[0], p[1], p[2]) < Math.min(0.3, above))
+        return MATERIAL.wreck + s.edge([p[0], p[1], p[2]]);
+    return above < 0.7 ? MATERIAL.sand : MATERIAL.rock;
+  };
+  /**
+   * How much of the water above can be seen from a point of the wreck, 0 to 1. The holds are nearly black by
+   * day: the plain ambient light in the shaders knows nothing of the plating overhead.
+   */
+  const openness = (p: number[], n: number[]): number => {
+    let seen = 0;
+    for (const [x, y, z] of SKY) {
+      // Start off the surface, so that a ray does not stop at the plate it leaves.
+      let t = 1;
+      for (; t < 14;) {
+        const h = field.distance([
+          p[0] + n[0] * 0.6 + x * t,
+          p[1] + n[1] * 0.6 + y * t,
+          p[2] + n[2] * 0.6 + z * t,
+        ]);
+        if (h < 0.1) break;
+        t += Math.max(0.6, h);
+      }
+      if (
+        t >= 14 &&
+        !ships.some((s) =>
+          s.shaded(
+            [p[0] + n[0] * 0.3, p[1] + n[1] * 0.3, p[2] + n[2] * 0.3],
+            [x, y, z],
+            14,
+          ),
+        )
+      )
+        seen++;
+    }
+    return seen / SKY.length;
+  };
   checkFits(site, field);
+  const daylight = (p: number[]) =>
+    field.ships.reduce((d, s) => Math.min(d, s.daylight(p)), 1);
   const id = new Int32Array(D.length).fill(-1),
     V: number[] = [],
     I: number[] = [];
@@ -94,9 +188,28 @@ export function buildTerrain(site: Site): Terrain {
             O[1] + (j + y / n) * CELL,
             O[2] + (k + z / n) * CELL,
           ],
-          { normal: G, light: L } = shade(P);
+          { normal: G, light: L } = shade(P),
+          made = layered ? material(P) : MATERIAL.rock;
+        if (made >= MATERIAL.wreck) {
+          // The hull's own skin is not darkened by the hole beside it: that drew soft smudges round every one.
+          const skin = G[1] > -0.3 && ships.some((s) => s.skin(P));
+          const open = Math.max(
+            Math.min(1, openness(P, G) * 1.5) ** 1.3,
+            skin ? 0.7 : 0,
+          );
+          L[0] *= 0.16 + 0.84 * open;
+          L[1] *= 0.3 + 0.7 * open;
+          // Nor by the shadows that a rail or a spar would throw on a face the sun only grazes.
+          if (skin) {
+            L[0] = Math.max(L[0], 0.6);
+            L[1] = Math.max(L[1], 0.4);
+          }
+        }
+        const day = daylight(P);
+        L[0] *= day;
+        L[1] *= day;
         id[i] = V.length / 8;
-        V.push(...P, ...G, ...L);
+        V.push(...P, G[0] * made, G[1] * made, G[2] * made, ...L);
         if (a && j && k) {
           const s = D[i] < 0;
           const q4 = (
@@ -125,13 +238,131 @@ export function buildTerrain(site: Site): Terrain {
     for (let a = 0; a <= M; a++) {
       const x = (a - M / 2) * W,
         z = (k - M / 2) * W,
-        inn = Math.max(Math.abs(x), Math.abs(z)) < 54;
-      V.push(x, floorHeight(x, z) - (inn ? 1.5 : 0.05), z, 0, 1, 0, 1, 1);
+        // Where the sampled block has its own floor, this sheet lies under it.
+        inn =
+          x > O[0] + 4 &&
+          x < O[0] + (N[0] - 1) * CELL - 4 &&
+          z > O[2] + 4 &&
+          z < O[2] + (N[2] - 1) * CELL - 4;
+      const n = layered ? sandNormal(x, z) : [0, 1, 0];
+      V.push(x, floorHeight(x, z) - (inn ? 1.5 : 0.05), z, ...n, 1, 1);
     }
   for (let k = 0; k < M; k++)
     for (let a = 0; a < M; a++) {
       const i = b0 + a + k * (M + 1);
       I.push(i, i + M + 1, i + 1, i + 1, i + M + 1, i + M + 2);
     }
-  return { V: new Float32Array(V), I: new Uint32Array(I), reefN: b0, field };
+  // The thin parts of wrecks, lit like the rest. Then they go into the field, to be bumped into.
+  const lights = new Map<number, number[]>();
+  /** Light on a thin part: baked as for the hull, once for each half metre and facing. */
+  const lightOn = (p: number[], n: number[]) => {
+    // One number for the place and the facing: a string for each corner is slow to make.
+    let key = 0;
+    for (let k = 0; k < 3; k++)
+      key = key * 4096 + Math.round(p[k] * 1.6) + 2048;
+    for (let k = 0; k < 3; k++) key = key * 3 + Math.round(n[k]) + 1;
+    let l = lights.get(key);
+    if (!l) {
+      l = bakeLight(p, n);
+      const open = Math.min(1, openness(p, n) * 1.5) ** 1.3;
+      const day = daylight(p);
+      lights.set(
+        key,
+        (l = [
+          l[0] * (0.16 + 0.84 * open) * day,
+          l[1] * (0.3 + 0.7 * open) * day,
+        ]),
+      );
+    }
+    return l;
+  };
+  /** Adds triangles given as position, normal and how much of an edge each corner is. */
+  const extra = (d: number[], clear = 0) => {
+    for (let i = 0; i < d.length; i += 7) {
+      const p = d.slice(i, i + 3),
+        n = d.slice(i + 3, i + 6);
+      I.push(V.length / 8);
+      V.push(
+        ...p,
+        ...n.map((x) => x * (MATERIAL.wreck + d[i + 6])),
+        // A lump lies against the plate: its light is that of the water just over it.
+        ...lightOn(
+          p.map((x, k) => x + n[k] * clear),
+          n,
+        ),
+      );
+    }
+  };
+  for (const ship of ships) {
+    // Growth on the hull: a few low lumps on what faces up, small clumps and sponges all over the outside, and
+    // the thickest of it along the edges of the deck and the upper rail.
+    const up: { p: number[]; n: number[]; light?: number[] }[] = [],
+      all: typeof up = [],
+      rim: typeof up = [],
+      rail: typeof up = [];
+    for (let i = 0; i < b0; i++) {
+      const v = V.slice(i * 8, i * 8 + 6),
+        long = Math.hypot(v[3], v[4], v[5]);
+      if (long < 2.5) continue;
+      const seat = {
+        p: v.slice(0, 3),
+        n: v.slice(3).map((x) => x / long),
+        light: [V[i * 8 + 6], V[i * 8 + 7]],
+      };
+      if (seat.n[1] < -0.2 || !ship.skin(seat.p)) continue;
+      all.push(seat);
+      if (seat.n[1] > 0.55) up.push(seat);
+      if (ship.edge(seat.p as Vec3) > 0.6) rim.push(seat);
+    }
+    for (const t of ship.tubes) {
+      if (!t.grown) continue;
+      const run = sub(t.b, t.a),
+        steps = Math.ceil(len(run) / 0.2);
+      for (let i = 0; i <= steps; i++) {
+        const p = add(t.a, run, i / steps),
+          n = vn(p[0] * 4, p[1] * 4, p[2] * 4);
+        rail.push({ p, n: norm([n, 1, -n]) });
+      }
+    }
+    // A clump is lit as the plate it stands on: tracing the light to each of its corners is slow.
+    const lumps = (seats: typeof up, scatter: Scatter) => {
+      if (bare) return;
+      lumpMesh(seats, scatter, ({ p, n, light }, dome) => {
+        const l = light ?? lightOn(add(p as Vec3, n as Vec3, 0.7), n);
+        for (let i = 0; i < dome.length; i += 7) {
+          I.push(V.length / 8);
+          const facing = dome.slice(i + 3, i + 6);
+          V.push(
+            ...dome.slice(i, i + 3),
+            ...facing.map((x) => x * (MATERIAL.wreck + dome[i + 6])),
+            ...l,
+          );
+        }
+      });
+    };
+    lumps(up, { every: 2.4, radius: [0.2, 0.45], tall: 0.3, bare: 0.45 });
+    lumps(all, {
+      every: 0.8,
+      radius: [0.08, 0.42],
+      tall: 0.45,
+      bare: 0.3,
+      patchy: true,
+    });
+    lumps(rim, { every: 0.55, radius: [0.1, 0.34], tall: 0.8, bare: 0.2 });
+    lumps(rail, { every: 0.3, radius: [0.08, 0.24], tall: 1, bare: 0.3 });
+    // Rails and rods carry thick pale growth.
+    extra(detailMesh(ship.tubes, bare));
+    const plates: number[] = [];
+    for (const s of ship.slabs) slabMesh(s, plates);
+    extra(plates);
+  }
+  field.addStandIns();
+  const vertices = new Float32Array(V);
+  return {
+    V: vertices,
+    I: new Uint32Array(I),
+    reefN: b0,
+    field,
+    hull: layered ? hullCoords(vertices, field) : undefined,
+  };
 }

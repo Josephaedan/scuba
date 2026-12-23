@@ -11,7 +11,7 @@ import {
   SIZE,
   TILES,
 } from "../shaders/materials";
-import { terrainShader } from "../shaders/terrain";
+import { terrainLayered, terrainShader } from "../shaders/terrain";
 import { chosen } from "./presets";
 import type { Surfaces as Choice } from "./schema";
 
@@ -22,6 +22,8 @@ export interface Surfaces {
   detail: GPUTexture;
   /** The terrain shader for this site, without the terrain query. */
   shader: string;
+  /** The same for a site with a wreck or a slope. */
+  layered: string;
   /** Bindings 1 to 3 of the terrain bind group. */
   bindings: GPUBindingResource[];
   /** Texture memory held while the dive is open, in bytes. The session frees it with the rest. */
@@ -172,6 +174,7 @@ export function createSurfaces(
     colour,
     detail,
     shader: terrainShader(chosen(choice), plating),
+    layered: terrainLayered(chosen(choice)),
     bindings: [arr(colour), arr(detail), sampler],
     bytes: texels * 4 * LAYERS.length * 2,
     painted,

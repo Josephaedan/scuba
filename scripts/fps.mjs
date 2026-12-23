@@ -6,7 +6,8 @@
 // --query sets the view, such as "cam=0,-2,20,0,-0.3&t=1".
 //
 // Run it with nothing else using the GPU. The order is prototype, build, build, prototype, so that a machine
-// that is warming up or slowing down affects both alike.
+// that is warming up or slowing down affects both alike. The wreck site has no prototype to compare with, and
+// is measured from its start point.
 import { chromium } from "@playwright/test";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -24,12 +25,14 @@ const original = {
 };
 const candidate = { name: "candidate", url: url("dist/index.html") };
 
+const wreck = { name: "liberty", url: `${candidate.url}?site=usat-liberty` };
+
 const browser = await chromium.launch({
   channel: "chrome",
   headless: true,
   args: ["--enable-unsafe-webgpu", "--force-high-performance-gpu"],
 });
-for (const t of [original, candidate, candidate, original]) {
+for (const t of [original, candidate, candidate, original, wreck, wreck]) {
   const context = await browser.newContext({
     viewport: { width: 2560, height: 1440 },
     deviceScaleFactor: 1,
@@ -41,7 +44,9 @@ for (const t of [original, candidate, candidate, original]) {
     window.requestAnimationFrame = (f) => raf(() => f(performance.now()));
   });
   const page = await context.newPage();
-  await page.goto(t.url + (query ? "?" + query : ""));
+  await page.goto(
+    t.url + (query ? (t.url.includes("?") ? "&" : "?") + query : ""),
+  );
   await page.waitForFunction(() => window.__ready === 1, null, {
     timeout: 90_000,
   });

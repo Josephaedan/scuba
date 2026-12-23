@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { DiveBundle } from "../src/species/bundle";
 import { entryJson } from "./entries";
-import { guard, openDive } from "./helpers";
+import { guard, openDive, target } from "./helpers";
 import { held, installProbes, NOTHING } from "./probes";
 
 declare global {
@@ -27,59 +27,66 @@ const rock: DiveBundle = {
   entries: site.species.flatMap((s) => (s.family ? [] : [entryJson(s.id)])),
 };
 
-test("every large pipeline compiles off the graphics thread, the skins first", async ({
-  page,
-}) => {
-  const g = guard(page);
-  await page.addInitScript(() => {
-    window.__asked = [];
-    const device = GPUDevice.prototype as unknown as Record<
-      string,
-      (d: never) => unknown
-    >;
-    for (const name of [
-      "createRenderPipeline",
-      "createComputePipeline",
-      "createRenderPipelineAsync",
-      "createComputePipelineAsync",
-    ]) {
-      const make = device[name];
-      device[name] = function (
-        this: GPUDevice,
-        d: GPURenderPipelineDescriptor & GPUComputePipelineDescriptor,
-      ) {
-        const module = (d.compute ?? d.vertex).module;
-        window.__asked.push(`${name} ${module.label}`);
-        return make.call(this, d as never);
+// The wreck's ground is drawn by another terrain shader, with the hull's coordinates beside its vertices.
+for (const [name, url] of [
+  ["Richelieu Rock", target],
+  ["the Liberty", `${target.split("?")[0]}?site=usat-liberty`],
+]) {
+  test(`every large pipeline compiles off the graphics thread, the skins first: ${name}`, async ({
+    page,
+  }) => {
+    const g = guard(page);
+    await page.addInitScript(() => {
+      window.__asked = [];
+      const device = GPUDevice.prototype as unknown as Record<
+        string,
+        (d: never) => unknown
+      >;
+      for (const name of [
+        "createRenderPipeline",
+        "createComputePipeline",
+        "createRenderPipelineAsync",
+        "createComputePipelineAsync",
+      ]) {
+        const make = device[name];
+        device[name] = function (
+          this: GPUDevice,
+          d: GPURenderPipelineDescriptor & GPUComputePipelineDescriptor,
+        ) {
+          const module = (d.compute ?? d.vertex).module;
+          window.__asked.push(`${name} ${module.label}`);
+          return make.call(this, d as never);
+        };
+      }
+      const buffer = GPUDevice.prototype.createBuffer;
+      GPUDevice.prototype.createBuffer = function (d) {
+        // the first vertex buffer is the reef's
+        if (d.usage & 0x20) window.__asked.push("vertices");
+        return buffer.call(this, d);
       };
-    }
-    const buffer = GPUDevice.prototype.createBuffer;
-    GPUDevice.prototype.createBuffer = function (d) {
-      // the first vertex buffer is the reef's
-      if (d.usage & 0x20) window.__asked.push("vertices");
-      return buffer.call(this, d);
-    };
+    });
+    await openDive(page, url);
+    const asked = await page.evaluate(() => window.__asked);
+
+    // Only the two tiny painters of the coral textures are made in place.
+    const inPlace = asked.filter((a) => /^create\w+Pipeline /.test(a));
+    expect([...new Set(inPlace)].sort()).toEqual([
+      "createRenderPipeline coral mips",
+      "createRenderPipeline coral paint",
+    ]);
+
+    // The ground's and both coral pipelines are among those compiled off the graphics thread.
+    expect(asked).toContain("createRenderPipelineAsync terrain");
+    expect(asked).toContain("createRenderPipelineAsync soft coral");
+    expect(asked).toContain("createRenderPipelineAsync reef growth");
+
+    // The longest compile starts before the reef is built, so that the two run side by side.
+    const skins = asked.indexOf("createComputePipelineAsync skins");
+    expect(skins).toBeGreaterThanOrEqual(0);
+    expect(skins).toBeLessThan(asked.indexOf("vertices"));
+    expect(g.problems, "page or GPU errors").toEqual([]);
   });
-  await openDive(page);
-  const asked = await page.evaluate(() => window.__asked);
-
-  // Only the two tiny painters of the coral textures are made in place.
-  const inPlace = asked.filter((a) => /^create\w+Pipeline /.test(a));
-  expect([...new Set(inPlace)].sort()).toEqual([
-    "createRenderPipeline coral mips",
-    "createRenderPipeline coral paint",
-  ]);
-
-  // Both coral pipelines are among those compiled off the graphics thread.
-  expect(asked).toContain("createRenderPipelineAsync soft coral");
-  expect(asked).toContain("createRenderPipelineAsync reef growth");
-
-  // The longest compile starts before the reef is built, so that the two run side by side.
-  const skins = asked.indexOf("createComputePipelineAsync skins");
-  expect(skins).toBeGreaterThanOrEqual(0);
-  expect(skins).toBeLessThan(asked.indexOf("vertices"));
-  expect(g.problems, "page or GPU errors").toEqual([]);
-});
+}
 
 test("a compile that fails or is abandoned leaves nothing behind", async ({
   page,

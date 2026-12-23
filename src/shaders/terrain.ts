@@ -70,3 +70,96 @@ ${plating ? PLATING : REEF}
  let alb=s.c*mix(.62,1.,cav)*mix(1.,.55+1.25*smoothstep(.25,.75,vn(i.p*.75+40.)),far*rocky);
  return vec4f(fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss),i.p),1.);}
 `;
+
+// Terrain where rock, sand and wreck meet. The length of the normal says which a vertex is: 1, 2, or 3 to 4 from
+// the middle of a wreck's plate to its edge. h is where a vertex of the wreck is on the ship: m aft of the bow, to
+// starboard and above the keel.
+export const terrainLayered = (choice: SurfaceChoice) =>
+  COMMON +
+  surfaceWgsl(choice) +
+  /*wgsl*/ `
+struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f};
+@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f)->O{return O(g.vp*vec4f(p,1.),p,n,l,h);}
+@fragment fn fs(i:O)->@location(0)vec4f{
+ let d=distance(i.p,g.cam.xyz);let m=length(i.n);let N=i.n/m;
+ let sandy=clamp(1.-abs(m-2.),0.,1.);let ship=clamp(m-2.,0.,1.);let edge=clamp(m-3.,0.,1.);
+ let dx=dpdx(i.p);let dy=dpdy(i.p);
+ // Which way this triangle faces on the ship, so that the strakes run along it: across it, up it or through it.
+ let f=abs(normalize(cross(dpdx(i.h),dpdy(i.h))+vec3f(1e-7,2e-7,3e-7)));
+ var hull=i.h.xz;if(f.x>f.y&&f.x>f.z){hull=i.h.yz;}else if(f.z>f.y){hull=i.h.xy;}
+ var s=shipSurface(i.p,N,hull,edge);
+ // Old plating: dull olive grey and tan, only a little of its rust showing, rivets all but buried.
+ let lum=dot(s.c,vec3f(.3,.55,.15));
+ let tone=mix(vec3f(.80,.92,.62),vec3f(1.22,.98,.66),smoothstep(.35,.65,vn(i.p*.45+17.)));
+ s.c=mix(s.c,lum*tone,.72);
+ s.g*=.45;
+ // Crust stands in low broad lumps, paler on the edges and on what faces up.
+ let lump=vn(i.p*2.6)*.65+vn(i.p*6.5+9.)*.35;
+ let pale=smoothstep(.50,.72,lump+.22*edge+.12*smoothstep(.3,.9,N.y))*(.25+.55*max(edge,smoothstep(.45,.95,N.y)));
+ s.c=mix(s.c,vec3f(.33,.29,.18),pale);
+ s.c*=.8+.4*smoothstep(.2,.8,vn(i.p*1.15+5.));
+ // Where the crust is thin the plating shows through it: the seams between strakes, staggered butts, and here and
+ // there the line of a frame behind.
+ let strake=floor(hull.y/1.5);
+ let across=abs(fract(hull.y/1.5)-.5)*1.5;let butt=abs(fract((hull.x+strake*2.3)/5.4)-.5)*5.4;
+ let thin=smoothstep(.38,.62,vn(i.p*.33+51.))*ship*(1.-smoothstep(18.,30.,d));
+ let seam=max(smoothstep(.70,.74,across),smoothstep(2.66,2.70,butt));
+ let lip=max(smoothstep(.62,.68,across),smoothstep(2.57,2.64,butt))*(1.-seam);
+ let frame=(1.-smoothstep(.07,.2,abs(fract(hull.x/2.2)-.5)*2.2))*smoothstep(.52,.7,vn(i.p*.5+12.));
+ s.c*=1.-thin*(.55*seam-.28*lip-.32*frame);
+ var n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035));
+ // Turf and crust over most of the steel, in clumps of olive, tan, rust and cream with a fine grain close to.
+ // Undersides and deep shade stay smooth. It is worked out from the lumps above, to cost little.
+ let cover=ship*smoothstep(-.55,.05,N.y)*smoothstep(.18,.55,i.l.x)*smoothstep(.36,.56,lump);
+ if(cover>0.){
+  let hue=vn(i.p*1.9+71.);
+  var turf=mix(vec3f(.12,.13,.05),vec3f(.30,.24,.11),smoothstep(.30,.55,hue));
+  turf=mix(turf,vec3f(.23,.10,.05),smoothstep(.62,.74,hue));
+  turf=mix(turf,vec3f(.46,.41,.27),smoothstep(.60,.72,lump+.1*edge));
+  let near=1.-smoothstep(6.,20.,d);
+  if(near>0.){
+   let tuft=vn(i.p*27.)-.5;
+   turf*=1.+1.8*tuft*near;
+   n=normalize(n+vec3f(tuft,.5*tuft,-tuft)*cover*near);
+  }
+  s.c=mix(s.c,turf,cover*.85);
+ }
+ var alb=s.c;var cav=s.ao;var gloss=.02;
+ if(ship<.999){
+  // Black volcanic sand with pale grit, and dark rock.
+  let a=sfPlane(SAND_LAYER,i.p.xz*SAND_PER,0.,dx.xz*SAND_PER,dy.xz*SAND_PER);
+  let b=sfPlane(SAND_LAYER,i.p.xz*SAND_PER*.59,2.3,dx.xz*SAND_PER*.59,dy.xz*SAND_PER*.59);
+  let mixed=smoothstep(.40,.60,vn(i.p*.9+7.));
+  let grain=dot(mix(a.c,b.c,mixed),vec3f(.3,.55,.15));
+  var sc=vec3f(.34,.31,.27)*grain*(.6+.8*vn(i.p*.55));
+  sc=mix(sc,vec3f(.40,.36,.30),smoothstep(.72,.80,vn(i.p*13.))*.45);
+  let sl=mix(a.s,b.s,mixed);
+  var rock=sfTri(ROCK_LAYER,i.p,N,ROCK_PER,0.,dx,dy);
+  rock.c*=.6;rock=rockGrowth(rock,i.p,N,i.l.y,dx,dy);
+  let rip=cos(i.p.x*7.+4.*vn(i.p*.8)+i.p.z*1.5)*.11;
+  let slope=mix(rock.g,vec3f(sl.x,0.,sl.y),sandy);
+  let under=normalize(N-(slope-N*dot(slope,N))*exp(-d*.035)+vec3f(1.,0.,.2)*rip*sandy*exp(-d*.12));
+  alb=mix(mix(rock.c,sc,sandy),alb,ship);
+  cav=mix(mix(rock.ao,mix(a.ao,b.ao,mixed),sandy),cav,ship);
+  n=normalize(mix(under,n,ship));
+ }
+ // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
+ let inside=max(min(1.,ship*12.)*(1.-smoothstep(.10,.55,i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
+ // Plating that does not face the sky still gets the light the sand throws back up.
+ alb*=1.+ship*.9*clamp(.6-n.y,0.,1.2)*(1.-inside);
+ // The dark takes light from the surface, and from the last metres of water before it, which are inside the ship too
+ // and have no light to fill in. The water between the diver and the ship still does, so far off the dark fades.
+ // Close to, most of that way lies inside the hull, so a hold reads nearly black beside the open water. Farther
+ // off that would cut hard black shapes into the murk, so it is gone by 17 m.
+ let torch=g.misc.x*cone(normalize(i.p-g.lamp.xyz))*exp(-.2*distance(i.p,g.lamp.xyz));
+ let dark=inside*(1.-torch);let away=(i.p-g.cam.xyz)/max(d,.001);
+ var col=surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)));
+ // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
+ let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
+ col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
+ return vec4f(col,1.);}
+`
+    .replaceAll("SAND_LAYER", `${SAND}`)
+    .replaceAll("SAND_PER", per(TILES.sand.size))
+    .replaceAll("ROCK_LAYER", `${ROCK}`)
+    .replaceAll("ROCK_PER", per(TILES.rock.size));

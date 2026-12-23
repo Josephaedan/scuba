@@ -1,5 +1,6 @@
 // Start-up: builds the reef, the fish, the diver and the pipelines in the prototype's order.
 // The order of random draws is fixed. Changing it changes the whole reef.
+import { add } from "../maths/vec";
 import { buildZoo } from "../fish/zoo";
 import { fishOutline, fishParams } from "../fish/mesh";
 import type { Fish } from "../fish/base";
@@ -18,7 +19,8 @@ import { populate } from "../wildlife/population";
 import { createIdentifier } from "../wildlife/identify";
 import { setupSchools } from "../wildlife/schools";
 import { B, arr, bg } from "../render/bindings";
-import { buf, ST, VB, type Gpu } from "../render/gpu";
+import { buf, shaderEdits, ST, VB, type Gpu } from "../render/gpu";
+import { siteEdits } from "../shaders/water";
 import {
   animalPipeline,
   boidsPipeline,
@@ -111,13 +113,21 @@ export function buildScene(o: BuildOptions): {
   // Terrain.
   const t0 = performance.now();
   const T = buildTerrain(site);
+  shaderEdits.set(dev, siteEdits(site.waterColour, T.field.layered));
   const tv = buf(dev, T.V, VB),
-    ti = buf(dev, T.I, GPUBufferUsage.INDEX);
+    ti = buf(dev, T.I, GPUBufferUsage.INDEX),
+    th = T.hull && buf(dev, T.hull, VB);
 
   // The rest of the pipelines need only the terrain's query.
   const lit = T.field.wgsl("sample");
   const compiling = Promise.all([
-    scenePipelines(dev, fmt, lit, surfaces.shader),
+    scenePipelines(
+      dev,
+      fmt,
+      lit,
+      T.field.layered ? surfaces.layered : surfaces.shader,
+      T.field.layered,
+    ),
     boidsPipeline(dev, T.field.wgsl("load")),
     cullPipeline(dev, lit),
     diverPipeline(dev, lit),
@@ -187,6 +197,14 @@ export function buildScene(o: BuildOptions): {
     gu,
     sdf,
     FB,
+    // On a wreck site a school may gather against the plating: no fish starts inside it.
+    clear: T.field.layered
+      ? (p) => {
+          for (let i = 0; i < 12 && T.field.distance(p) < 0.3; i++)
+            p = add(p, T.field.gradient(p), 0.35);
+          return p;
+        }
+      : undefined,
   });
 
   console.log(
@@ -260,6 +278,7 @@ export function buildScene(o: BuildOptions): {
     T,
     tv,
     ti,
+    th,
     diver,
     dvb,
     dvn,

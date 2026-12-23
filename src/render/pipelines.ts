@@ -135,9 +135,11 @@ export function scenePipelines(
   fmt: GPUTextureFormat,
   query: string,
   terrain: string,
+  layered: boolean,
 ) {
   const pT = pipe(dev, terrain + query, "terrain", [
     { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
+    ...(layered ? [{ arrayStride: 12, attributes: fl([3, 3]) }] : []),
   ]);
   const pF = pipe(
     dev,
