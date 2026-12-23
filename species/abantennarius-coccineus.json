@@ -1,0 +1,64 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "abantennarius-coccineus",
+  "family": "anglerfish",
+  "name": "Freckled Anglerfish",
+  "scientificName": "Abantennarius coccineus",
+  "size": 0.104,
+  "proportions": {},
+  "colours": {
+    "iris": "#a8502c"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.4, 0.09, 0.04],
+      "flank": [0.55, 0.17, 0.06],
+      "belly": [0.62, 0.34, 0.18]
+    },
+    "silver": 0,
+    "gloss": 0.12,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.68, 0.5, 0.24],
+        "scale": 13,
+        "cover": 0.28
+      },
+      {
+        "type": "mottle",
+        "colour": [0.14, 0.03, 0.02],
+        "scale": 24,
+        "cover": 0.24
+      },
+      {
+        "type": "dots",
+        "colour": [0.2, 0.03, 0.02],
+        "density": 26,
+        "radius": 0.22
+      },
+      {
+        "type": "spot",
+        "colour": [0.02, 0.012, 0.012],
+        "at": [0.82, 0.72],
+        "radius": 0.035
+      }
+    ],
+    "bumps": 2
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.52, 0.17, 0.07],
+      "spots": [0.14, 0.03, 0.02],
+      "pectoral": [0.55, 0.22, 0.09]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 1,
+    "speed": 0
+  }
+}

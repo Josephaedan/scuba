@@ -1053,15 +1053,12 @@
     {
       "id": "abantennarius-coccineus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22; colours and lure from FishBase (CC BY-NC 4.0) and Fishes of Australia (CC BY 4.0), retrieved 2026-12-23",
       "stream": "own",
       "depth": {
         "shallow": 10,
         "deep": 75
       },
-      "family": "scorpionfish",
-      "name": "Freckled Anglerfish",
-      "scientificName": "Abantennarius coccineus",
       "size": 0.104
     },
     {
@@ -1395,15 +1392,12 @@
     {
       "id": "corythoichthys-benedetto",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22; markings from FishBase (CC BY-NC 4.0) and Fishes of Australia (CC BY 4.0), retrieved 2026-12-23",
       "stream": "own",
       "depth": {
         "shallow": 5,
         "deep": 20
       },
-      "family": "pipefish",
-      "name": "Benedetto's Pipefish",
-      "scientificName": "Corythoichthys benedetto",
       "size": 0.054
     },
     {
@@ -1709,15 +1703,12 @@
     {
       "id": "lutjanus-indicus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22; markings from FishBase (CC BY-NC 4.0), retrieved 2026-12-23",
       "stream": "own",
       "depth": {
         "shallow": 5,
         "deep": 50
       },
-      "family": "snapper",
-      "name": "Indian Snapper",
-      "scientificName": "Lutjanus indicus",
       "size": 0.181
     },
     {
@@ -1781,15 +1772,12 @@
     {
       "id": "plectorhinchus-macrospilus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22; markings from FishBase (CC BY-NC 4.0), retrieved 2026-12-23",
       "stream": "own",
       "depth": {
         "shallow": 5,
         "deep": 30
       },
-      "family": "snapper",
-      "name": "Largespot Sweetlips",
-      "scientificName": "Plectorhinchus macrospilus",
       "size": 0.228
     },
     {
@@ -1961,15 +1949,12 @@
     {
       "id": "verulux-cypselurus",
       "records": 1,
-      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth and size from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22; markings from FishBase (CC BY-NC 4.0), retrieved 2026-12-23",
       "stream": "own",
       "depth": {
         "shallow": 2,
         "deep": 15
       },
-      "family": "cardinalfish",
-      "name": "Schooling Cardinalfish",
-      "scientificName": "Verulux cypselurus",
       "size": 0.048
     }
   ],

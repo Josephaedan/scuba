@@ -95,7 +95,8 @@ export function buildFish(F: Fish, hi: boolean) {
     RN = hi ? (F.body > 0.95 ? 90 : later ? 40 : 52) : F.body > 0.95 ? 24 : 14,
     SG = hi ? (later ? 24 : 30) : 8;
   {
-    const S = (i: number) => Math.pow(i / RN, 1.45),
+    const open = (j: number) => Math.cos((j / SG) * Math.PI * 2) < F.mouth.y,
+      S = (i: number) => Math.pow(i / RN, 1.45),
       G: [Vec3, Vec3, number, number][][] = [];
     for (let i = 0; i <= RN; i++) {
       G.push([]);
@@ -132,7 +133,11 @@ export function buildFish(F: Fish, hi: boolean) {
           [i, j + 1],
         ]) {
           const g = G[a][b];
-          put(g[0], g[1], g[2], g[3], 0, 0);
+          // What is stretched between the lips of a gaping mouth is its dark inside, drawn in the colour
+          // the pelvic fins would have.
+          if (F.jaws && S(i + 1) <= F.mouth.len && open(j) !== open(j + 1))
+            put(g[0], g[1], 0.3, (4 + 0.5) / 6, 3, 0);
+          else put(g[0], g[1], g[2], g[3], 0, 0);
         }
   }
   const quadgrid = (
@@ -352,7 +357,77 @@ export function buildFish(F: Fish, hi: boolean) {
       cone(put, p, add(p, out, l), length * 0.16, [s, s], a, 0);
     }
   }
+  if (F.jaws) jaws(F, A, put, hi);
+  if (F.frills) frills(F, A, put, hi);
+  if (F.lure) {
+    // a thin rod leaning forward over the mouth, with a pale tuft in the colour of the belly
+    const root = A.pt(F.eye.s * 0.6, 0),
+      end = add(root, [F.lure * 0.45, F.lure * 0.9, 0]);
+    cone(put, root, end, 0.004, [0, 0], 0, 0);
+    for (const to of [
+      [0.022, 0.008, 0],
+      [0.006, 0.024, 0.008],
+      [0.008, -0.004, -0.016],
+    ])
+      cone(put, end, add(end, to), 0.007, [0.5, 0.5], 3.14159, 0);
+  }
   return new Float32Array(V);
+}
+
+/** Two tube nostrils at the tip of the snout, and a row of teeth along each lip. */
+function jaws(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
+  const lip = Math.acos(clamp(F.mouth.y, -1, 1));
+  for (const side of [1, -1]) {
+    const p = A.pt(0.006, side * 0.55);
+    cone(put, p, add(p, [0.011, 0.007, side * 0.004]), 0.0028, [0, 0], 0, 0);
+    if (!hi) continue;
+    // white, in the colour the pectoral fins would have
+    const tooth: Put = (q, n) => put(q, n, 0.5, (3 + 0.5) / 6, 3, 0);
+    for (let i = 0; i < 6; i++) {
+      const s = F.mouth.len * (0.1 + 0.12 * i),
+        long = F.gape * 0.42 * (1 - s / F.mouth.len) * (i % 2 ? 0.7 : 1);
+      // one row hangs from the upper lip and one stands on the lower
+      for (const [a, up] of [
+        [lip - 0.2, -1],
+        [lip + 0.22, 1],
+      ]) {
+        const base = A.pt(s, side * a);
+        base[2] *= 0.94;
+        cone(tooth, base, add(base, [0, up * long, 0]), 0.0022, [0, 0], 0, 0);
+      }
+    }
+  }
+}
+
+/** Ragged, forked flaps of skin all over the body, the same on every visit. */
+function frills(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
+  const n = hi ? F.frills : F.frills / 3;
+  for (let i = 0; i < n; i++) {
+    const s = 0.03 + 0.94 * ((i + 0.5) / n),
+      a = i * 2.39996,
+      p = A.pt(s, a),
+      [t, b] = A.sec(s),
+      out = norm([Math.sin(i * 5.3) * 0.5, p[1] - (t + b) / 2 + 1e-4, p[2]]),
+      along = norm(sub(A.pt(Math.min(1, s + 0.035), a), p)),
+      l = 0.055 * (0.65 + 0.35 * Math.sin(i * 7.1)),
+      face = norm(cross(along, out)),
+      u = clamp(s, 0, 1),
+      v = around(a),
+      /** A point of the flap: so far out from the hide, and so far along the body. */
+      at = (o: number, x: number) => add(add(p, out, l * o), along, l * x);
+    // a narrow stalk that widens and splits into three ragged tips
+    const root = [at(0, -0.14), at(0, 0.14)],
+      wide = [at(0.6, -0.26), at(0.6, 0.26)],
+      middle = at(0.6, 0);
+    for (const corner of [
+      ...[root[0], root[1], wide[1]],
+      ...[root[0], wide[1], wide[0]],
+      ...[wide[0], middle, at(0.95, -0.44)],
+      ...[at(0.6, -0.13), at(0.6, 0.13), at(1.1, 0.04)],
+      ...[middle, wide[1], at(0.88, 0.46)],
+    ])
+      put(corner, face, u, v, 0, 0);
+  }
 }
 
 /** Adds one vertex: position, normal, texture position, the part it belongs to and how it moves. */
