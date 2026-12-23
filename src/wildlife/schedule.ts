@@ -26,7 +26,10 @@ export type ScheduleState =
 export interface IndividualSchedule {
   /** Index within this species group (deterministic seed key for rank & spots). */
   index: number;
-  /** Deterministic rank in [0, 1) deciding whether this individual is out in a given (month, slot). */
+  /**
+   * Its place in its species' order, in [0, 1): it is out when this is below the fraction wanted. The first is
+   * at 0, so a species that is found in a month always has one animal out.
+   */
   rank: number;
   /** Effective activity profile (from entry or family default). */
   activity: ResolvedActivity;
@@ -304,6 +307,23 @@ function postureFor(
   return { state: "active", speedMul: 1.0, beatMul: 1.0 };
 }
 
+/** Each animal's place in its species' own shuffled order, spread evenly over [0, 1). */
+function speciesRanks(indiv: Individual[]): Map<Individual, number> {
+  const groups = new Map<string, { f: Individual; draw: number }[]>();
+  for (const f of indiv) {
+    const key = f.F.key || f.n;
+    const group = groups.get(key) ?? [];
+    groups.set(key, group);
+    group.push({ f, draw: individualRank(key, group.length) });
+  }
+  const ranks = new Map<Individual, number>();
+  for (const group of groups.values())
+    group
+      .sort((a, b) => a.draw - b.draw)
+      .forEach(({ f }, i) => ranks.set(f, i / group.length));
+  return ranks;
+}
+
 /**
  * Initializes deterministic schedules for all solitary fish and schools at load time.
  * Uses only `namedStream(...)` so the shared random stream `R()` is never touched.
@@ -319,12 +339,13 @@ export function initSchedule(
   field: Field,
 ): void {
   const perSpecies = new Map<string, number>();
+  const ranks = speciesRanks(pop.indiv);
   for (const f of pop.indiv) {
     const key = f.F.key || f.n;
     const index = perSpecies.get(key) ?? 0;
     perSpecies.set(key, index + 1);
     const activity = activityOf(f.F);
-    const rank = individualRank(key, index);
+    const rank = ranks.get(f)!;
     const item = siteSpeciesItem(site, key);
     const wanted =
       f.b === "show" ||

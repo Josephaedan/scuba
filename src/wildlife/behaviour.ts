@@ -111,13 +111,10 @@ export function swimFish(
     ) {
       f.to = f.b === "anem" ? rr(0.5, 2) : rr(8, 20);
       if (f.b === "anem") {
-        const tight = f.sched?.state === "resting" ? 0.16 : 0.4;
+        const [tight, high] =
+          f.sched?.state === "resting" ? [0.16, 0.14] : [0.4, 0.35];
         f.t = add(
-          add(f.h, [
-            rr(-tight, tight),
-            rr(-0.05, tight * 0.85),
-            rr(-tight, tight),
-          ]),
+          add(f.h, [rr(-tight, tight), rr(-0.05, high), rr(-tight, tight)]),
           [0, 0, 0],
         );
       } else

@@ -74,6 +74,8 @@ export interface BuildOptions {
   coral: string;
   /** Draws the ground as ship plating, to look at that material. */
   plating: boolean;
+  /** Leaves out the wildlife's month and time of day. */
+  unscheduled: boolean;
   /** Where the simulation clock starts, in seconds. */
   time: number;
   /** Which dive number rotates the macro rock's species selection. */
@@ -333,16 +335,17 @@ export function buildScene(o: BuildOptions): {
       pit: cq ? cq.pitch : site.start.pitch,
       v: [0, 0, 0],
     };
-  initSchedule(
-    pop,
-    schools,
-    site,
-    settings.month,
-    settings.timeSlot,
-    settings.visR,
-    cam.p,
-    T.field,
-  );
+  if (!o.unscheduled)
+    initSchedule(
+      pop,
+      schools,
+      site,
+      settings.month,
+      settings.timeSlot,
+      settings.visR,
+      cam.p,
+      T.field,
+    );
   const K: Record<string, number> = {},
     tap: Record<string, number> = {},
     ob = [0, 0],

@@ -41,6 +41,7 @@ function options(): DiveOptions {
     fish: q.get("fish") || "",
     coral: q.get("coral") || "",
     plating: q.get("surfaces") === "plating",
+    unscheduled: q.get("schedule") === "off",
     time: +(q.get("t") || 0),
     dive: (() => {
       const d = q.get("dive");

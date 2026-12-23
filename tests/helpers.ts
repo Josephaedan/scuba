@@ -101,7 +101,13 @@ export async function readDive(page: Page): Promise<DiveState> {
 export function lookAtFish(page: Page): Promise<{ name: string }> {
   return page.evaluate(() => {
     const fish = window.__t.indiv.find(
-      (f) => f.o > 0 && f.b === "near" && f.sched?.state !== "hidden",
+      (f) =>
+        f.o > 0 &&
+        f.b === "near" &&
+        f.z > 0.3 &&
+        f.sched?.state !== "hidden" &&
+        // some start inside the rock, where no one can see them
+        window.__t.smp(f.p) > 0.3,
     )!;
     const p = fish.p as number[];
     const dirs = [

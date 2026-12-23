@@ -296,6 +296,30 @@ test("no animal in sight moves faster than it could swim, there and back between
   expect(problems).toEqual([]);
 });
 
+test("a species found in a month always has an animal out by day", async ({
+  page,
+}) => {
+  const { problems } = guard(page);
+  for (const month of [2, 8]) {
+    await openDive(
+      page,
+      `${target}?site=richelieu-rock&month=${month}&slot=afternoon&t=1`,
+    );
+    const out = await page.evaluate(() => {
+      const n: Record<string, number> = {};
+      for (const f of window.__t.indiv)
+        n[f.F.key] = (n[f.F.key] ?? 0) + (f.sched?.state === "hidden" ? 0 : 1);
+      return n;
+    });
+    const site = readSite("richelieu-rock");
+    for (const [key, n] of Object.entries(out)) {
+      const wanted = monthWeight(siteSpeciesItem(site, key), month - 1);
+      expect(n > 0, `${key} in month ${month}`).toBe(wanted > 0);
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
 test("same site, month, slot and seed produce identical animals and states", async ({
   page,
 }) => {

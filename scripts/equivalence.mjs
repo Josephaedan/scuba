@@ -298,7 +298,9 @@ async function openPage(url, { synthetic, reportMs, bundle }) {
 // Deterministic run: the state just after the build, then after FRAMES frames, then a screenshot.
 async function deterministicRun(target, query, screenshotPath) {
   const url =
-    target.url + "?" + ["quality=full", query].filter(Boolean).join("&");
+    target.url +
+    "?" +
+    ["quality=full&schedule=off", query].filter(Boolean).join("&");
   const { context, page, errors, logs } = await openPage(url, {
     synthetic: true,
     bundle: target.bundle,
@@ -367,7 +369,7 @@ const SWIM_QUERY = "cam=-1,-21,3,-0.35,0.05&t=0";
 
 async function swimRun(target, screenshotPath) {
   const { context, page, errors } = await openPage(
-    target.url + "?" + SWIM_QUERY,
+    target.url + "?quality=full&schedule=off&" + SWIM_QUERY,
     { synthetic: true, bundle: target.bundle },
   );
   const path = [];

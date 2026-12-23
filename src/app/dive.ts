@@ -46,6 +46,8 @@ export interface DiveOptions {
   coral?: string;
   /** Draws the ground as ship plating, to look at that material. */
   plating?: boolean;
+  /** Leaves out the wildlife's month and time of day: every animal is out and swims as by day. */
+  unscheduled?: boolean;
   /** Where the simulation clock starts, in seconds. Default 0. */
   time?: number;
   /** Which dive number rotates the macro rock's species selection. Default 0 (deterministic). */
@@ -428,6 +430,7 @@ export function createDive(
           fish: options.fish ?? "",
           coral: options.coral ?? "",
           plating: options.plating ?? false,
+          unscheduled: options.unscheduled ?? false,
           time: options.time ?? 0,
           dive: options.dive ?? 0,
           onMonth: (m) => {
