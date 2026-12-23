@@ -573,3 +573,25 @@ test("an outage is not kept as missing data, but a definite refusal is", async (
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("an article on more than the site gives neither position nor depth", async () => {
+  const article = {
+    query: {
+      pages: {
+        1: {
+          extract:
+            "A reef system off a long coast, with many places to dive.\n== Depth ==\nThe maximum depth is 30 metres.",
+          coordinates: [{ lat: 1, lon: 2 }],
+          fullurl: "https://en.wikivoyage.org/wiki/P",
+        },
+      },
+    },
+  };
+  const facts = await run(
+    "Wikivoyage",
+    { ...site, wikivoyage: "P", articleOn: "the whole reef" },
+    answers([[/wikivoyage/, article]]).get,
+  );
+  expect(facts.map((f: Fact) => f.section)).toEqual(["text"]);
+  expect(facts[0].fact.note).toContain("the whole reef");
+});

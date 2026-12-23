@@ -200,15 +200,13 @@ async function wikimedia(site, get, wiki) {
     facts.push(
       fact("cc-by-sa", name, "CC-BY-SA-4.0", response, body, page.fullurl),
     );
-  const about = site.wholeArea
-    ? { note: `describes ${site.wholeArea}, not one dive` }
-    : {};
+  const broad = site.articleOn ?? site.wholeArea;
+  const about = broad ? { note: `describes ${broad}, not one dive` } : {};
   const text = opening(page.extract);
   if (text) add("text", { kind: "description", text, ...about });
   const at = page.coordinates?.[0];
   // The article on a whole reserve or bay is positioned at its middle, not at the dive.
-  if (at && !site.wholeArea)
-    add("location", { latitude: at.lat, longitude: at.lon });
+  if (at && !broad) add("location", { latitude: at.lat, longitude: at.lon });
   if (wiki !== "wikivoyage") return facts;
   for (const [kind, heading] of [
     ["hazards", "Hazards"],
@@ -222,8 +220,7 @@ async function wikimedia(site, get, wiki) {
   const max = depths?.match(
     /maximum depth[^.]{0,60}?(\d+(?:\.\d+)?) ?(?:m|met(?:er|re)s?)\b/i,
   )?.[1];
-  if (max && !site.wholeArea)
-    add("depth", { kind: "max", metres: Number(max) });
+  if (max && !broad) add("depth", { kind: "max", metres: Number(max) });
   return facts;
 }
 
