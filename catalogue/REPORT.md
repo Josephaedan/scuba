@@ -387,7 +387,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
-| position | 34.8972, 33.6576 | raw.githubusercontent.com |
+| position | 34.8922, 33.6545 | correction |
 | maximum depth | 42 m | correction |
 | charted seabed depth (approximate) | 40 m | ows.emodnet-humanactivities.eu |
 | description | yes | en.wikipedia.org |
@@ -402,7 +402,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 **Missing:** hazards, season notes, plants (kelp), waves by month.
 
 **Sources disagree:** 
-- position: sources are up to 1071 m away
+- position: sources are up to 668 m away
 
 **Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): 
 - position 34.8972, 33.6576; guide says 34°53'31.8"N 33°39'16.2"E, about 630 m
@@ -626,6 +626,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | 26.3137, 34.8449 | www.openstreetmap.org |
 | maximum depth | 40 m | correction |
 | temperature by month | 12/12 months, mean 26.0 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 12/12 months, mean 25.0 m | guess |
@@ -636,7 +637,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 5.9 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), description, hazards, season notes, plants (kelp), waves by month.
+**Missing:** charted seabed depth (approximate), description, hazards, season notes, plants (kelp), waves by month.
 
 **Sources disagree:** 
 - visibility: yearly means of 25 / 47 m
@@ -804,24 +805,24 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | 19.6896, -80.0764 | www.openstreetmap.org |
 | temperature by month | 12/12 months, mean 28.8 °C | pae-paha.pacioos.hawaii.edu |
-| visibility by month | 12/12 months, mean 24.8 m | geoserver-portal.aodn.org.au, gaps guessed |
-| sightings by month | 1380 observations | api.inaturalist.org |
-| species | 260 | api.inaturalist.org, geoserver-portal.aodn.org.au |
+| visibility by month | 12/12 months, mean 27.5 m | geoserver-portal.aodn.org.au, gaps guessed |
+| sightings by month | 1720 observations | api.inaturalist.org |
+| species | 247 | api.inaturalist.org, geoserver-portal.aodn.org.au |
 | plants (kelp) | 2 | api.inaturalist.org |
-| animal sizes and depth ranges | 227 species | huggingface.co |
+| animal sizes and depth ranges | 212 species | huggingface.co |
 | waves by month | 12/12 months, mean 1.0 m | pae-paha.pacioos.hawaii.edu |
 | wind by month | 12/12 months, mean 6.3 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.8 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, maximum depth, charted seabed depth (approximate), description, hazards, season notes.
+**Missing:** maximum depth, charted seabed depth (approximate), description, hazards, season notes.
 
 **Sources disagree:** 
-- visibility: yearly means of 30 / 20 / 21 m
+- visibility: yearly means of 30 / 24 / 21 m
 
 **Differs from guide pages, checked by hand** (docs/catalogue-handcheck.md): 
 - satellite visibility, mean 21 m; guide says usually 30 to 33 m, up to 66 m in summer
-- diver visibility, mean 20 m; guide says usually 30 to 33 m, up to 66 m in summer
 
 **Sources with no data:**
 - dive-sites-open: nothing for this site
@@ -834,6 +835,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | 33.3489, -118.3249 | www.openstreetmap.org |
 | maximum depth | 30 m | correction |
 | temperature by month | 12/12 months, mean 17.6 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 12/12 months, mean 26.3 m (satellite estimate) | oceanwatch.pifsc.noaa.gov |
@@ -845,7 +847,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 3.5 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), description, hazards, season notes.
+**Missing:** charted seabed depth (approximate), description, hazards, season notes.
 
 **Sources disagree:** no conflict found by the automatic check.
 
@@ -863,6 +865,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | 36.6101, -121.8958 | www.openstreetmap.org |
 | maximum depth | 18 m | correction |
 | temperature by month | 12/12 months, mean 13.3 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 1/12 months, mean 6.0 m | geoserver-portal.aodn.org.au |
@@ -874,7 +877,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 4.4 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), description, hazards, season notes.
+**Missing:** charted seabed depth (approximate), description, hazards, season notes.
 
 **Sources disagree:** 
 - visibility: yearly means of 6 / 9 m
@@ -978,6 +981,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | 55.6220, -1.6280 | en.wikipedia.org |
 | maximum depth | 20 m | correction |
 | description | yes | en.wikipedia.org |
 | temperature by month | 12/12 months, mean 10.3 °C | pae-paha.pacioos.hawaii.edu |
@@ -990,7 +994,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 7.0 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), hazards, season notes.
+**Missing:** charted seabed depth (approximate), hazards, season notes.
 
 **Sources disagree:** no conflict found by the automatic check.
 
@@ -1007,6 +1011,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | 5.1740, 73.1442 | www.openstreetmap.org |
 | maximum depth | 15 m | correction |
 | description | yes | en.wikipedia.org |
 | temperature by month | 12/12 months, mean 29.1 °C | pae-paha.pacioos.hawaii.edu |
@@ -1018,7 +1023,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 4.9 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), hazards, season notes, plants (kelp).
+**Missing:** charted seabed depth (approximate), hazards, season notes, plants (kelp).
 
 **Sources disagree:** no conflict found by the automatic check.
 
@@ -1063,17 +1068,18 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | -23.9813, 35.5228 | www.openstreetmap.org |
 | maximum depth | 32 m | correction |
 | temperature by month | 12/12 months, mean 26.0 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 12/12 months, mean 23.3 m (satellite estimate) | oceanwatch.pifsc.noaa.gov |
-| sightings by month | 33 observations | api.inaturalist.org |
-| species | 39 | api.inaturalist.org |
-| animal sizes and depth ranges | 35 species | huggingface.co |
+| sightings by month | 32 observations | api.inaturalist.org |
+| species | 35 | api.inaturalist.org |
+| animal sizes and depth ranges | 32 species | huggingface.co |
 | waves by month | 12/12 months, mean 1.6 m | pae-paha.pacioos.hawaii.edu |
 | wind by month | 12/12 months, mean 6.3 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.5 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), description, hazards, season notes, plants (kelp).
+**Missing:** charted seabed depth (approximate), description, hazards, season notes, plants (kelp).
 
 **Sources disagree:** no conflict found by the automatic check.
 
@@ -1091,6 +1097,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | -30.2669, 30.8872 | en.wikipedia.org |
 | maximum depth | 27 m | correction |
 | description | yes | en.wikipedia.org |
 | temperature by month | 12/12 months, mean 23.5 °C | pae-paha.pacioos.hawaii.edu |
@@ -1102,7 +1109,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 6.6 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), hazards, season notes, plants (kelp).
+**Missing:** charted seabed depth (approximate), hazards, season notes, plants (kelp).
 
 **Sources disagree:** no conflict found by the automatic check.
 
@@ -1119,6 +1126,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | -27.5333, 32.6833 | en.wikipedia.org |
 | maximum depth | 18 m | correction |
 | description | yes | en.wikivoyage.org |
 | temperature by month | 12/12 months, mean 24.9 °C | pae-paha.pacioos.hawaii.edu |
@@ -1130,7 +1138,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 6.0 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.1 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), hazards, season notes, plants (kelp).
+**Missing:** charted seabed depth (approximate), hazards, season notes, plants (kelp).
 
 **Sources disagree:** no conflict found by the automatic check.
 
@@ -1204,6 +1212,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | -8.7155, 115.4575 | www.openstreetmap.org |
 | maximum depth | 35 m | correction |
 | temperature by month | 12/12 months, mean 28.6 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 12/12 months, mean 30.5 m (satellite estimate) | oceanwatch.pifsc.noaa.gov |
@@ -1214,7 +1223,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 4.5 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), description, hazards, season notes, plants (kelp).
+**Missing:** charted seabed depth (approximate), description, hazards, season notes, plants (kelp).
 
 **Sources disagree:** no conflict found by the automatic check.
 
@@ -1286,6 +1295,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | 1.4497, 125.2218 | en.wikipedia.org |
 | maximum depth | 30 m | correction |
 | description | yes | en.wikipedia.org |
 | temperature by month | 12/12 months, mean 29.2 °C | pae-paha.pacioos.hawaii.edu |
@@ -1298,7 +1308,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 3.7 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), hazards, season notes, plants (kelp).
+**Missing:** charted seabed depth (approximate), hazards, season notes, plants (kelp).
 
 **Sources disagree:** 
 - visibility: yearly means of 10 / 32 m
@@ -1315,6 +1325,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | 8.9533, 119.8675 | en.wikipedia.org |
 | maximum depth | 40 m | correction |
 | description | yes | en.wikipedia.org |
 | temperature by month | 12/12 months, mean 29.3 °C | pae-paha.pacioos.hawaii.edu |
@@ -1326,7 +1337,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 4.9 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.3 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), hazards, season notes, plants (kelp).
+**Missing:** charted seabed depth (approximate), hazards, season notes, plants (kelp).
 
 **Sources disagree:** no conflict found by the automatic check.
 
@@ -1343,10 +1354,10 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
-| maximum depth | 30 m | correction |
+| position | 11.3134, 124.1947 | www.openstreetmap.org |
 | temperature by month | 12/12 months, mean 29.2 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 12/12 months, mean 29.6 m (satellite estimate) | oceanwatch.pifsc.noaa.gov |
-| values of separate wrecks | MONAD SHOAL, MONAD SHOEL | correction, raw.githubusercontent.com, codeload.github.com |
+| values of separate wrecks | KIMUD SHOAL, MONAD SHOAL, MONAD SHOEL | correction, raw.githubusercontent.com, codeload.github.com, www.openstreetmap.org |
 | sightings by month | 953 observations | api.inaturalist.org |
 | species | 222 | api.inaturalist.org |
 | animal sizes and depth ranges | 212 species | huggingface.co |
@@ -1354,7 +1365,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 5.3 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 1.7 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, charted seabed depth (approximate), description, hazards, season notes, plants (kelp).
+**Missing:** maximum depth, charted seabed depth (approximate), description, hazards, season notes, plants (kelp).
 
 **Sources disagree:** 
 - MONAD SHOAL max depth: 30 / 50 m
@@ -1493,6 +1504,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 
 | Value | Preferred | From |
 |---|---|---|
+| position | -18.4000, 178.1333 | en.wikipedia.org |
 | description | yes | en.wikipedia.org |
 | temperature by month | 12/12 months, mean 27.6 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 12/12 months, mean 24.3 m (satellite estimate) | oceanwatch.pifsc.noaa.gov |
@@ -1504,7 +1516,7 @@ A missing value is left missing. Monthly sightings are sightings, not how common
 | wind by month | 12/12 months, mean 5.7 m/s | oceanwatch.pifsc.noaa.gov |
 | tropical storms by month | 0.8 days a year | www.ncei.noaa.gov |
 
-**Missing:** position, maximum depth, charted seabed depth (approximate), hazards, season notes.
+**Missing:** maximum depth, charted seabed depth (approximate), hazards, season notes.
 
 **Sources disagree:** no conflict found by the automatic check.
 
@@ -1524,7 +1536,7 @@ Listed sites: ss-thistlegorm, ras-mohammed, blue-hole-dahab, brother-islands, sh
 | Value | Preferred | From |
 |---|---|---|
 | where it is | The Red Sea coasts of Egypt and Sudan, with Ras Mohammed, Dahab, the offshore Brothers islands and the Sudanese reefs: warm, clear, desert-bordered water. | guess |
-| temperature by month | 12/12 months, mean 26.2 °C | pae-paha.pacioos.hawaii.edu |
+| temperature by month | by site, yearly means 24.8 to 29.1 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 12/12 months, mean 25.0 m | guess |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 | season notes | yes | by hand |
@@ -1532,7 +1544,7 @@ Listed sites: ss-thistlegorm, ras-mohammed, blue-hole-dahab, brother-islands, sh
 
 **Missing:** waves by month.
 
-**Sites differ widely:** temperature: yearly means of its sites run from 24.8 to 29.1 °C.
+**Sites differ widely:** temperature by month: by site, yearly means 24.8 to 29.1 °C.
 
 ## Region: Caribbean and Mexico
 
@@ -1546,7 +1558,7 @@ Listed sites: great-blue-hole, palancar-reef, cenote-dos-ojos, 1000-steps, blood
 | waves by month | 12/12 months, mean 1.2 m | pae-paha.pacioos.hawaii.edu |
 | tropical storms by month | 0.9 days a year | www.ncei.noaa.gov |
 | season notes | yes | by hand |
-| typical species | 38 | listed sites |
+| typical species | 39 | listed sites |
 
 **Missing:** nothing.
 
@@ -1577,7 +1589,7 @@ Listed sites: whalers-cove, casino-point, monterey-breakwater.
 | Value | Preferred | From |
 |---|---|---|
 | where it is | Southern and central California: kelp forest and rocky reef at Catalina Island and Monterey. | guess |
-| temperature by month | 12/12 months, mean 14.7 °C | pae-paha.pacioos.hawaii.edu |
+| temperature by month | by site, yearly means 13.1 to 17.6 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 12/12 months, mean 10.0 m | guess |
 | waves by month | 12/12 months, mean 1.4 m | pae-paha.pacioos.hawaii.edu |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
@@ -1586,7 +1598,7 @@ Listed sites: whalers-cove, casino-point, monterey-breakwater.
 
 **Missing:** nothing.
 
-**Sites differ widely:** temperature: yearly means of its sites run from 13.1 to 17.6 °C.
+**Sites differ widely:** temperature by month: by site, yearly means 13.1 to 17.6 °C.
 
 ## Region: Eastern Pacific
 
@@ -1621,7 +1633,7 @@ Listed sites: um-el-faroud, zenobia, donator.
 
 **Missing:** waves by month.
 
-**Sites differ widely:** temperature: yearly means of its sites run from 18.8 to 22.6 °C.
+**Sites differ widely:** no.
 
 ## Region: UK and Ireland
 
@@ -1639,7 +1651,7 @@ Listed sites: scapa-flow, james-eagan-layne, farne-islands.
 
 **Missing:** nothing.
 
-**Sites differ widely:** temperature: yearly means of its sites run from 10.1 to 13.3 °C.
+**Sites differ widely:** no.
 
 ## Region: Maldives
 
@@ -1666,16 +1678,16 @@ Listed sites: sas-pietermaritzburg, manta-reef-tofo, aliwal-shoal, sodwana-two-m
 | Value | Preferred | From |
 |---|---|---|
 | where it is | The south-western Indian Ocean coast: Aliwal Shoal and Sodwana Bay in South Africa and Tofo in Mozambique. | guess |
-| temperature by month | 12/12 months, mean 22.7 °C | pae-paha.pacioos.hawaii.edu |
+| temperature by month | by site, yearly means 16.3 to 26.0 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 12/12 months, mean 18.0 m | guess |
 | waves by month | 12/12 months, mean 2.2 m | pae-paha.pacioos.hawaii.edu |
 | tropical storms by month | 0.2 days a year | www.ncei.noaa.gov |
 | season notes | yes | by hand |
-| typical species | 45 | listed sites |
+| typical species | 44 | listed sites |
 
 **Missing:** nothing.
 
-**Sites differ widely:** temperature: yearly means of its sites run from 16.3 to 26 °C.
+**Sites differ widely:** temperature by month: by site, yearly means 16.3 to 26.0 °C.
 
 ## Region: Thailand
 
@@ -1704,14 +1716,14 @@ Listed sites: usat-liberty, crystal-bay, batu-bolong, cape-kri, lembeh-strait.
 | where it is | Bali, Nusa Penida, Komodo, Sulawesi and Raja Ampat, on and around the Coral Triangle. | guess |
 | temperature by month | 12/12 months, mean 29.1 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 12/12 months, mean 20.0 m | guess |
-| waves by month | 12/12 months, mean 0.8 m | pae-paha.pacioos.hawaii.edu |
+| waves by month | by site, yearly means 0.1 to 1.8 m | pae-paha.pacioos.hawaii.edu |
 | tropical storms by month | 0.0 days a year | www.ncei.noaa.gov |
 | season notes | yes | by hand |
 | typical species | 45 | listed sites |
 
 **Missing:** nothing.
 
-**Sites differ widely:** no.
+**Sites differ widely:** waves by month: by site, yearly means 0.1 to 1.8 m.
 
 ## Region: Philippines
 
@@ -1774,7 +1786,7 @@ Listed sites: poor-knights, ss-president-coolidge, tiputa-pass, beqa-lagoon.
 | Value | Preferred | From |
 |---|---|---|
 | where it is | French Polynesia, Fiji, Vanuatu and the Poor Knights Islands of New Zealand. | guess |
-| temperature by month | 12/12 months, mean 25.7 °C | pae-paha.pacioos.hawaii.edu |
+| temperature by month | by site, yearly means 18.6 to 28.6 °C | pae-paha.pacioos.hawaii.edu |
 | visibility by month | 12/12 months, mean 25.0 m | guess |
 | waves by month | 12/12 months, mean 1.1 m | pae-paha.pacioos.hawaii.edu |
 | tropical storms by month | 0.7 days a year | www.ncei.noaa.gov |
@@ -1783,4 +1795,4 @@ Listed sites: poor-knights, ss-president-coolidge, tiputa-pass, beqa-lagoon.
 
 **Missing:** nothing.
 
-**Sites differ widely:** temperature: yearly means of its sites run from 18.6 to 28.6 °C.
+**Sites differ widely:** temperature by month: by site, yearly means 18.6 to 28.6 °C.

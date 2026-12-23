@@ -4,6 +4,16 @@
   "id": "sodwana-two-mile-reef",
   "name": "Two Mile Reef (Sodwana Bay)",
   "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": -27.53333333,
+      "longitude": 32.68333333,
+      "source": "https://en.wikipedia.org/wiki/Sodwana_Bay",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: Sodwana Bay, not the reef"
+    }
+  ],
   "text": [
     {
       "kind": "description",

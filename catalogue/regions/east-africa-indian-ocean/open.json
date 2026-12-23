@@ -16,11 +16,36 @@
   ],
   "temperature": [
     {
-      "celsius": [24.9, 25.3, 24.6, 23.5, 22.7, 21.5, 20.7, 20.3, 20.7, 21.4, 22.6, 24],
+      "celsius": [18.5, 18.4, 17.1, 15.5, 15.6, 15.2, 14.7, 14.4, 14.9, 15.8, 16.8, 18.3],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv",
+      "licence": "public-domain",
+      "retrieved": "2026-12-22",
+      "note": "sea surface temperature, °C: this site only; the listed sites differ too much for one figure",
+      "of": "sas-pietermaritzburg"
+    },
+    {
+      "celsius": [28.4, 28.7, 27.8, 27.2, 26.2, 24.7, 23.8, 23.5, 24, 24.9, 26, 27.3],
       "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv",
       "licence": "public-domain",
       "retrieved": "2026-12-23",
-      "note": "sea surface temperature, °C: mean of 4 listed site(s), sas-pietermaritzburg, manta-reef-tofo, aliwal-shoal, sodwana-two-mile-reef; their yearly means run from 16.3 to 26"
+      "note": "sea surface temperature, °C: this site only; the listed sites differ too much for one figure",
+      "of": "manta-reef-tofo"
+    },
+    {
+      "celsius": [25.6, 26.3, 26, 24.8, 23.9, 22.5, 21.7, 21.2, 21.2, 21.8, 22.9, 24.2],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv",
+      "licence": "public-domain",
+      "retrieved": "2026-12-23",
+      "note": "sea surface temperature, °C: this site only; the listed sites differ too much for one figure",
+      "of": "aliwal-shoal"
+    },
+    {
+      "celsius": [27.2, 27.9, 27.3, 26.4, 25, 23.7, 22.7, 22.3, 22.5, 23.1, 24.6, 26],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv",
+      "licence": "public-domain",
+      "retrieved": "2026-12-23",
+      "note": "sea surface temperature, °C: this site only; the listed sites differ too much for one figure",
+      "of": "sodwana-two-mile-reef"
     }
   ],
   "waves": [
@@ -43,7 +68,7 @@
   ],
   "storms": [
     {
-      "daysPerYear": [0.02, 0.08, 0.05, 0, 0, 0.02, 0, 0, 0, 0, 0, 0],
+      "daysPerYear": [0.03, 0.08, 0.05, 0, 0, 0.02, 0, 0, 0, 0, 0, 0],
       "source": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.since1980.list.v04r01.points.zip",
       "licence": "IBTrACS-no-formal-licence",
       "retrieved": "2026-12-22",

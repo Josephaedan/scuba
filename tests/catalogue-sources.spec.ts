@@ -595,3 +595,48 @@ test("an article on more than the site gives neither position nor depth", async 
   expect(facts.map((f: Fact) => f.section)).toEqual(["text"]);
   expect(facts[0].fact.note).toContain("the whole reef");
 });
+
+test("a picked map object or area article gives only a position", async () => {
+  const way = {
+    elements: [
+      { type: "way", id: 7 },
+      { type: "node", lat: 10, lon: 20 },
+      { type: "node", lat: 12, lon: 22 },
+    ],
+  };
+  const osm = await run(
+    "OpenStreetMap",
+    { ...site, osm: [{ type: "way", id: 7, note: "approximate: middle" }] },
+    answers([[/way\/7\/full/, way]]).get,
+  );
+  expect(osm).toEqual([
+    {
+      group: "odbl",
+      section: "location",
+      fact: expect.objectContaining({
+        latitude: 11,
+        longitude: 21,
+        note: "approximate: middle",
+        source: "https://www.openstreetmap.org/way/7",
+      }),
+    },
+  ]);
+  const article = {
+    query: {
+      pages: {
+        1: {
+          coordinates: [{ lat: 1, lon: 2 }],
+          fullurl: "https://en.wikipedia.org/wiki/A",
+        },
+      },
+    },
+  };
+  const area = await run(
+    "Wikipedia area point",
+    { ...site, areaArticle: { title: "A", note: "approximate: an area" } },
+    answers([[/titles=A/, article]]).get,
+  );
+  expect(area.map((f: Fact) => [f.group, f.section, f.fact.latitude])).toEqual([
+    ["cc-by-sa", "location", 1],
+  ]);
+});

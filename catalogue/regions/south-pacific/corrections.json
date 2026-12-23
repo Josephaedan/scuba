@@ -21,21 +21,41 @@
   "season": [
     {
       "notes": [
-        "outside the main season",
-        "outside the main season",
-        "outside the main season",
-        "outside the main season",
-        "main season",
-        "main season",
-        "main season",
-        "main season",
-        "main season",
-        "main season",
-        "outside the main season",
-        "outside the main season"
+        "Beqa: wet season",
+        "Beqa: wet season",
+        "Beqa: wet season",
+        "Beqa: wet season",
+        "Beqa: dry season",
+        "Beqa: dry season",
+        "Beqa: usually the best visibility",
+        "Beqa: usually the best visibility",
+        "Beqa: usually the best visibility",
+        "Beqa: dry season",
+        "Beqa: dry season",
+        "Beqa: wet season"
       ],
-      "note": "The dry season, May to November in Fiji, is usually the clearest in the tropics, with July to September best at Beqa; the Poor Knights are murkier from September to November.",
+      "note": "At Beqa in Fiji, May to November is the dry season, and July to September usually has the best visibility. This says nothing about Tahiti or Vanuatu.",
       "source": "https://diveadventures.com.au/?p=1907",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "notes": [
+        "Poor Knights: visibility generally 15 to 40 m for much of the year",
+        "Poor Knights: visibility generally 15 to 40 m for much of the year",
+        "Poor Knights: visibility generally 15 to 40 m for much of the year",
+        "Poor Knights: visibility generally 15 to 40 m for much of the year",
+        "Poor Knights: visibility generally 15 to 40 m for much of the year",
+        "Poor Knights: visibility generally 15 to 40 m for much of the year",
+        "Poor Knights: visibility generally 15 to 40 m for much of the year",
+        "Poor Knights: visibility generally 15 to 40 m for much of the year",
+        "Poor Knights: plankton may cut visibility to 5 to 10 m",
+        "Poor Knights: plankton may cut visibility to 5 to 10 m",
+        "Poor Knights: plankton may cut visibility to 5 to 10 m",
+        "Poor Knights: visibility generally 15 to 40 m for much of the year"
+      ],
+      "note": "At the Poor Knights, plankton may reduce visibility from September to November.",
+      "source": "https://en.wikivoyage.org/wiki/Diving_the_Poor_Knights_Islands",
       "licence": "facts",
       "retrieved": "2026-12-23"
     }

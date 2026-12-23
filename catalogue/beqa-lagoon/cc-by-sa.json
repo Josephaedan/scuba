@@ -4,6 +4,16 @@
   "id": "beqa-lagoon",
   "name": "Beqa Lagoon",
   "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": -18.4,
+      "longitude": 178.13333333,
+      "source": "https://en.wikipedia.org/wiki/Beqa",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: Beqa island, not a dive in the lagoon"
+    }
+  ],
   "text": [
     {
       "kind": "description",

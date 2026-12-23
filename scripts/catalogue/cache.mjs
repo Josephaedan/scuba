@@ -41,6 +41,15 @@ export function fault(url, body) {
       ? undefined
       : "JSON without the expected content";
   }
+  if (url.startsWith("https://api.openstreetmap.org/")) {
+    try {
+      return JSON.parse(body.toString("utf8")).elements
+        ? undefined
+        : "JSON without the expected content";
+    } catch {
+      return "not JSON";
+    }
+  }
   if (url.endsWith(".zip")) return starts(body, "PK") ? undefined : "not a zip";
   if (url.endsWith(".parquet"))
     return starts(body, "PAR1") ? undefined : "not a parquet file";

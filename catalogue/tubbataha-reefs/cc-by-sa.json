@@ -4,6 +4,16 @@
   "id": "tubbataha-reefs",
   "name": "Tubbataha Reefs",
   "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 8.95333333,
+      "longitude": 119.8675,
+      "source": "https://en.wikipedia.org/wiki/Tubbataha_Reef",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: the reefs as a whole, not a dive"
+    }
+  ],
   "text": [
     {
       "kind": "description",

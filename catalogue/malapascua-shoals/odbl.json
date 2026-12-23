@@ -42,6 +42,23 @@
       "licence": "ODbL-1.0",
       "retrieved": "2026-12-22",
       "note": "record \"Monad Shoel\" (openstreetmap)"
+    },
+    {
+      "latitude": 11.313391,
+      "longitude": 124.194724,
+      "source": "https://www.openstreetmap.org/node/6215139685",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: Monad Shoal; Kimud Shoal is about 7 km away"
+    },
+    {
+      "latitude": 11.283021,
+      "longitude": 124.254109,
+      "source": "https://www.openstreetmap.org/node/13640495338",
+      "of": "KIMUD SHOAL",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-23",
+      "note": "Kimud Shoal"
     }
   ],
   "depth": [

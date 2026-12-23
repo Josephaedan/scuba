@@ -4,6 +4,16 @@
   "id": "farne-islands",
   "name": "Farne Islands",
   "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 55.622,
+      "longitude": -1.628,
+      "source": "https://en.wikipedia.org/wiki/Farne_Islands",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: the island group, not a dive"
+    }
+  ],
   "text": [
     {
       "kind": "description",

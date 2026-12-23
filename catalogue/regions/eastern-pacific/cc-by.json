@@ -4,6 +4,15 @@
   "id": "eastern-pacific",
   "name": "Eastern Pacific",
   "group": "cc-by",
+  "visibility": [
+    {
+      "metres": [null, null, null, null, 20, null, null, null, null, null, null, null],
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "diver-recorded visibility in surveys, m: mean of 1 listed site(s), darwin-arch; their yearly means run from 20 to 20"
+    }
+  ],
   "species": [
     {
       "id": "acanthurus-nigricans",

@@ -29,6 +29,9 @@ function atSiteWins(facts) {
   );
 }
 
+/** Sources used only for sites that name an object or article in them. */
+const OPTIONAL = ["OpenStreetMap", "Wikipedia area point"];
+
 export async function collect(site, get) {
   let facts = [];
   const missing = [];
@@ -38,7 +41,8 @@ export async function collect(site, get) {
     try {
       const found = await adapter(site, get, known);
       if (found.length) facts.push(...found);
-      else missing.push({ source, reason: "nothing for this site" });
+      else if (!OPTIONAL.includes(source))
+        missing.push({ source, reason: "nothing for this site" });
     } catch (error) {
       fail(source, error);
     }

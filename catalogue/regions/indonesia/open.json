@@ -25,11 +25,44 @@
   ],
   "waves": [
     {
-      "heightM": [0.8, 0.9, 0.7, 0.7, 0.8, 0.8, 0.9, 0.9, 0.8, 0.8, 0.6, 0.7],
+      "heightM": [0.4, 0.5, 0.3, 0.2, 0.4, 0.4, 0.6, 0.6, 0.5, 0.3, 0.2, 0.3],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-22",
+      "note": "significant wave height, m: this site only; the listed sites differ too much for one figure",
+      "of": "usat-liberty"
+    },
+    {
+      "heightM": [1.7, 1.8, 1.6, 1.7, 1.9, 2, 2.2, 2.2, 2, 1.9, 1.4, 1.7],
       "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
       "licence": "PacIOOS-free",
       "retrieved": "2026-12-23",
-      "note": "significant wave height, m: mean of 5 listed site(s), usat-liberty, crystal-bay, batu-bolong, cape-kri, lembeh-strait; their yearly means run from 0.1 to 1.8"
+      "note": "significant wave height, m: this site only; the listed sites differ too much for one figure",
+      "of": "crystal-bay"
+    },
+    {
+      "heightM": [0.9, 0.9, 0.7, 0.7, 0.7, 0.8, 0.9, 0.9, 0.8, 0.8, 0.5, 0.8],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "significant wave height, m: this site only; the listed sites differ too much for one figure",
+      "of": "batu-bolong"
+    },
+    {
+      "heightM": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "significant wave height, m: this site only; the listed sites differ too much for one figure",
+      "of": "cape-kri"
+    },
+    {
+      "heightM": [0.9, 1, 0.9, 0.7, 0.7, 0.6, 0.9, 0.8, 0.8, 0.7, 0.6, 0.8],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "significant wave height, m: this site only; the listed sites differ too much for one figure",
+      "of": "lembeh-strait"
     }
   ],
   "wind": [

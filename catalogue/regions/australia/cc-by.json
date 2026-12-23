@@ -4,6 +4,15 @@
   "id": "australia",
   "name": "Australia",
   "group": "cc-by",
+  "visibility": [
+    {
+      "metres": [17, null, null, null, null, null, 26, 21.5, null, null, 22, null],
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "diver-recorded visibility in surveys, m: mean of 1 listed site(s), cod-hole; their yearly means run from 21.6 to 21.6"
+    }
+  ],
   "species": [
     {
       "id": "cirrhitichthys-falco",

@@ -4,128 +4,16 @@
   "id": "caribbean-mexico",
   "name": "Caribbean and Mexico",
   "group": "cc-by",
+  "visibility": [
+    {
+      "metres": [null, null, null, 20, null, 27.5, 30, null, 20, 20, null, null],
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "diver-recorded visibility in surveys, m: mean of 2 listed site(s), 1000-steps, bloody-bay-wall; their yearly means run from 24 to 25"
+    }
+  ],
   "species": [
-    {
-      "id": "halichoeres-garnoti",
-      "scientificName": "Halichoeres garnoti",
-      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
-      "licence": "CC-BY-4.0",
-      "retrieved": "2026-12-23",
-      "group": "fish",
-      "surveys": 26,
-      "monthlySurveys": [0, 0, 0, 1, 1, 14, 5, 1, 2, 0, 2, 0],
-      "atSites": 2
-    },
-    {
-      "id": "sparisoma-viride",
-      "scientificName": "Sparisoma viride",
-      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
-      "licence": "CC-BY-4.0",
-      "retrieved": "2026-12-23",
-      "group": "fish",
-      "surveys": 26,
-      "monthlySurveys": [0, 0, 0, 1, 1, 14, 5, 1, 2, 0, 2, 0],
-      "atSites": 2
-    },
-    {
-      "id": "thalassoma-bifasciatum",
-      "scientificName": "Thalassoma bifasciatum",
-      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
-      "licence": "CC-BY-4.0",
-      "retrieved": "2026-12-23",
-      "group": "fish",
-      "surveys": 26,
-      "monthlySurveys": [0, 0, 0, 1, 1, 14, 5, 1, 2, 0, 2, 0],
-      "atSites": 2
-    },
-    {
-      "id": "haemulon-flavolineatum",
-      "scientificName": "Haemulon flavolineatum",
-      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
-      "licence": "CC-BY-4.0",
-      "retrieved": "2026-12-23",
-      "group": "fish",
-      "surveys": 25,
-      "monthlySurveys": [0, 0, 0, 1, 1, 14, 5, 1, 1, 0, 2, 0],
-      "atSites": 2
-    },
-    {
-      "id": "scarus-taeniopterus",
-      "scientificName": "Scarus taeniopterus",
-      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
-      "licence": "CC-BY-4.0",
-      "retrieved": "2026-12-23",
-      "group": "fish",
-      "surveys": 25,
-      "monthlySurveys": [0, 0, 0, 1, 1, 14, 5, 0, 2, 0, 2, 0],
-      "atSites": 2
-    },
-    {
-      "id": "stegastes-partitus",
-      "scientificName": "Stegastes partitus",
-      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
-      "licence": "CC-BY-4.0",
-      "retrieved": "2026-12-23",
-      "group": "fish",
-      "surveys": 25,
-      "monthlySurveys": [0, 0, 0, 1, 1, 14, 5, 1, 2, 0, 1, 0],
-      "atSites": 2
-    },
-    {
-      "id": "canthigaster-rostrata",
-      "scientificName": "Canthigaster rostrata",
-      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
-      "licence": "CC-BY-4.0",
-      "retrieved": "2026-12-23",
-      "group": "fish",
-      "surveys": 24,
-      "monthlySurveys": [0, 0, 0, 1, 1, 13, 5, 1, 2, 0, 1, 0],
-      "atSites": 2
-    },
-    {
-      "id": "sparisoma-aurofrenatum",
-      "scientificName": "Sparisoma aurofrenatum",
-      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
-      "licence": "CC-BY-4.0",
-      "retrieved": "2026-12-23",
-      "group": "fish",
-      "surveys": 24,
-      "monthlySurveys": [0, 0, 0, 1, 1, 14, 5, 1, 2, 0, 0, 0],
-      "atSites": 2
-    },
-    {
-      "id": "stegastes-diencaeus",
-      "scientificName": "Stegastes diencaeus",
-      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
-      "licence": "CC-BY-4.0",
-      "retrieved": "2026-12-23",
-      "group": "fish",
-      "surveys": 24,
-      "monthlySurveys": [0, 0, 0, 1, 1, 13, 5, 0, 2, 0, 2, 0],
-      "atSites": 2
-    },
-    {
-      "id": "stegastes-planifrons",
-      "scientificName": "Stegastes planifrons",
-      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
-      "licence": "CC-BY-4.0",
-      "retrieved": "2026-12-23",
-      "group": "fish",
-      "surveys": 24,
-      "monthlySurveys": [0, 0, 0, 1, 1, 13, 5, 1, 2, 0, 1, 0],
-      "atSites": 2
-    },
-    {
-      "id": "acanthurus-coeruleus",
-      "scientificName": "Acanthurus coeruleus",
-      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
-      "licence": "CC-BY-4.0",
-      "retrieved": "2026-12-23",
-      "group": "fish",
-      "surveys": 23,
-      "monthlySurveys": [0, 0, 0, 0, 1, 12, 5, 1, 2, 0, 2, 0],
-      "atSites": 2
-    },
     {
       "id": "azurina-cyanea",
       "scientificName": "Azurina cyanea",
@@ -133,8 +21,8 @@
       "licence": "CC-BY-4.0",
       "retrieved": "2026-12-23",
       "group": "fish",
-      "surveys": 23,
-      "monthlySurveys": [0, 0, 0, 1, 1, 14, 5, 0, 2, 0, 0, 0],
+      "surveys": 22,
+      "monthlySurveys": [0, 0, 0, 1, 0, 15, 3, 0, 2, 1, 0, 0],
       "atSites": 2
     },
     {
@@ -144,8 +32,8 @@
       "licence": "CC-BY-4.0",
       "retrieved": "2026-12-23",
       "group": "fish",
-      "surveys": 23,
-      "monthlySurveys": [0, 0, 0, 1, 1, 14, 5, 0, 2, 0, 0, 0],
+      "surveys": 22,
+      "monthlySurveys": [0, 0, 0, 1, 0, 15, 3, 0, 2, 1, 0, 0],
       "atSites": 2
     },
     {
@@ -155,41 +43,74 @@
       "licence": "CC-BY-4.0",
       "retrieved": "2026-12-23",
       "group": "fish",
-      "surveys": 23,
-      "monthlySurveys": [0, 0, 0, 1, 1, 14, 4, 1, 2, 0, 0, 0],
+      "surveys": 22,
+      "monthlySurveys": [0, 0, 0, 1, 0, 15, 3, 0, 2, 1, 0, 0],
       "atSites": 2
     },
     {
-      "id": "coryphopterus-personatus",
-      "scientificName": "Coryphopterus personatus",
+      "id": "halichoeres-garnoti",
+      "scientificName": "Halichoeres garnoti",
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
       "licence": "CC-BY-4.0",
       "retrieved": "2026-12-23",
       "group": "fish",
       "surveys": 22,
-      "monthlySurveys": [0, 0, 0, 1, 1, 13, 5, 0, 2, 0, 0, 0],
+      "monthlySurveys": [0, 0, 0, 1, 0, 15, 3, 0, 2, 1, 0, 0],
       "atSites": 2
     },
     {
-      "id": "lutjanus-apodus",
-      "scientificName": "Lutjanus apodus",
+      "id": "scarus-taeniopterus",
+      "scientificName": "Scarus taeniopterus",
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
       "licence": "CC-BY-4.0",
       "retrieved": "2026-12-23",
       "group": "fish",
       "surveys": 22,
-      "monthlySurveys": [0, 0, 0, 1, 1, 10, 5, 1, 2, 0, 2, 0],
+      "monthlySurveys": [0, 0, 0, 1, 0, 15, 3, 0, 2, 1, 0, 0],
       "atSites": 2
     },
     {
-      "id": "microspathodon-chrysurus",
-      "scientificName": "Microspathodon chrysurus",
+      "id": "sparisoma-aurofrenatum",
+      "scientificName": "Sparisoma aurofrenatum",
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
       "licence": "CC-BY-4.0",
       "retrieved": "2026-12-23",
       "group": "fish",
       "surveys": 22,
-      "monthlySurveys": [0, 0, 0, 0, 1, 13, 3, 1, 2, 0, 2, 0],
+      "monthlySurveys": [0, 0, 0, 1, 0, 15, 3, 0, 2, 1, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "sparisoma-viride",
+      "scientificName": "Sparisoma viride",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 22,
+      "monthlySurveys": [0, 0, 0, 1, 0, 15, 3, 0, 2, 1, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "thalassoma-bifasciatum",
+      "scientificName": "Thalassoma bifasciatum",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 22,
+      "monthlySurveys": [0, 0, 0, 1, 0, 15, 3, 0, 2, 1, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "haemulon-flavolineatum",
+      "scientificName": "Haemulon flavolineatum",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 21,
+      "monthlySurveys": [0, 0, 0, 1, 0, 15, 3, 0, 1, 1, 0, 0],
       "atSites": 2
     },
     {
@@ -200,29 +121,84 @@
       "retrieved": "2026-12-23",
       "group": "fish",
       "surveys": 21,
-      "monthlySurveys": [0, 0, 0, 0, 1, 14, 4, 0, 2, 0, 0, 0],
+      "monthlySurveys": [0, 0, 0, 0, 0, 15, 3, 0, 2, 1, 0, 0],
       "atSites": 2
     },
     {
-      "id": "caranx-ruber",
-      "scientificName": "Caranx ruber",
+      "id": "stegastes-diencaeus",
+      "scientificName": "Stegastes diencaeus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 21,
+      "monthlySurveys": [0, 0, 0, 1, 0, 14, 3, 0, 2, 1, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "stegastes-partitus",
+      "scientificName": "Stegastes partitus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 21,
+      "monthlySurveys": [0, 0, 0, 1, 0, 14, 3, 0, 2, 1, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "canthigaster-rostrata",
+      "scientificName": "Canthigaster rostrata",
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
       "licence": "CC-BY-4.0",
       "retrieved": "2026-12-23",
       "group": "fish",
       "surveys": 20,
-      "monthlySurveys": [0, 0, 0, 1, 1, 10, 4, 1, 2, 0, 1, 0],
+      "monthlySurveys": [0, 0, 0, 1, 0, 13, 3, 0, 2, 1, 0, 0],
       "atSites": 2
     },
     {
-      "id": "abudefduf-saxatilis",
-      "scientificName": "Abudefduf saxatilis",
+      "id": "stegastes-planifrons",
+      "scientificName": "Stegastes planifrons",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 20,
+      "monthlySurveys": [0, 0, 0, 1, 0, 14, 3, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "acanthurus-coeruleus",
+      "scientificName": "Acanthurus coeruleus",
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
       "licence": "CC-BY-4.0",
       "retrieved": "2026-12-23",
       "group": "fish",
       "surveys": 19,
-      "monthlySurveys": [0, 0, 0, 0, 1, 10, 3, 1, 2, 0, 2, 0],
+      "monthlySurveys": [0, 0, 0, 0, 0, 13, 3, 0, 2, 1, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "coryphopterus-personatus",
+      "scientificName": "Coryphopterus personatus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 19,
+      "monthlySurveys": [0, 0, 0, 1, 0, 13, 3, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "lutjanus-apodus",
+      "scientificName": "Lutjanus apodus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 18,
+      "monthlySurveys": [0, 0, 0, 1, 0, 11, 3, 0, 2, 1, 0, 0],
       "atSites": 2
     },
     {
@@ -232,41 +208,19 @@
       "licence": "CC-BY-4.0",
       "retrieved": "2026-12-23",
       "group": "fish",
-      "surveys": 19,
-      "monthlySurveys": [0, 0, 0, 0, 1, 14, 4, 0, 0, 0, 0, 0],
+      "surveys": 18,
+      "monthlySurveys": [0, 0, 0, 0, 0, 15, 2, 0, 0, 1, 0, 0],
       "atSites": 2
     },
     {
-      "id": "chaetodon-capistratus",
-      "scientificName": "Chaetodon capistratus",
+      "id": "caranx-ruber",
+      "scientificName": "Caranx ruber",
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
       "licence": "CC-BY-4.0",
       "retrieved": "2026-12-23",
       "group": "fish",
       "surveys": 17,
-      "monthlySurveys": [0, 0, 0, 1, 1, 7, 4, 1, 2, 0, 1, 0],
-      "atSites": 2
-    },
-    {
-      "id": "mulloidichthys-martinicus",
-      "scientificName": "Mulloidichthys martinicus",
-      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
-      "licence": "CC-BY-4.0",
-      "retrieved": "2026-12-23",
-      "group": "fish",
-      "surveys": 17,
-      "monthlySurveys": [0, 0, 0, 1, 1, 10, 3, 1, 1, 0, 0, 0],
-      "atSites": 2
-    },
-    {
-      "id": "scarus-iseri",
-      "scientificName": "Scarus iseri",
-      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
-      "licence": "CC-BY-4.0",
-      "retrieved": "2026-12-23",
-      "group": "fish",
-      "surveys": 17,
-      "monthlySurveys": [0, 0, 0, 1, 1, 5, 5, 1, 2, 0, 2, 0],
+      "monthlySurveys": [0, 0, 0, 1, 0, 10, 3, 0, 2, 1, 0, 0],
       "atSites": 2
     },
     {
@@ -276,8 +230,63 @@
       "licence": "CC-BY-4.0",
       "retrieved": "2026-12-23",
       "group": "fish",
+      "surveys": 17,
+      "monthlySurveys": [0, 0, 0, 1, 0, 12, 2, 0, 1, 1, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "microspathodon-chrysurus",
+      "scientificName": "Microspathodon chrysurus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
       "surveys": 16,
-      "monthlySurveys": [0, 0, 0, 1, 0, 12, 2, 0, 1, 0, 0, 0],
+      "monthlySurveys": [0, 0, 0, 0, 0, 13, 1, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "abudefduf-saxatilis",
+      "scientificName": "Abudefduf saxatilis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 15,
+      "monthlySurveys": [0, 0, 0, 0, 0, 10, 3, 0, 2, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "mulloidichthys-martinicus",
+      "scientificName": "Mulloidichthys martinicus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 15,
+      "monthlySurveys": [0, 0, 0, 1, 0, 11, 2, 0, 1, 0, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "chaetodon-capistratus",
+      "scientificName": "Chaetodon capistratus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 14,
+      "monthlySurveys": [0, 0, 0, 1, 0, 8, 2, 0, 2, 1, 0, 0],
+      "atSites": 2
+    },
+    {
+      "id": "gramma-loreto",
+      "scientificName": "Gramma loreto",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 14,
+      "monthlySurveys": [0, 0, 0, 1, 0, 7, 3, 0, 2, 1, 0, 0],
       "atSites": 2
     }
   ]

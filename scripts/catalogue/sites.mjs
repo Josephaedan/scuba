@@ -261,6 +261,13 @@ export const SITES = [
     match: /brother|numidia|aida|نوميديا|عايدة/i,
     wholeArea: "two islands with several dives and wrecks",
     wrecks: /numidia|aida/i,
+    osm: [
+      {
+        type: "way",
+        id: 38813930,
+        note: "approximate: middle of Big Brother island",
+      },
+    ],
   },
   {
     id: "shaab-rumi",
@@ -323,10 +330,17 @@ export const SITES = [
     region: "caribbean-mexico",
     name: "Bloody Bay Wall",
     country: "Cayman Islands",
-    lat: 19.699,
-    lon: -80.073,
+    lat: 19.69,
+    lon: -80.08,
     radiusKm: 1.5,
     match: /bloody bay/i,
+    osm: [
+      {
+        type: "way",
+        id: 1351462913,
+        note: "approximate: middle of the bay, not a mooring on the wall",
+      },
+    ],
   },
   {
     id: "casino-point",
@@ -337,6 +351,7 @@ export const SITES = [
     lon: -118.3253,
     radiusKm: 0.4,
     match: /casino point/i,
+    osm: [{ id: 3645125154, note: "the cape the dive park is off" }],
   },
   {
     id: "monterey-breakwater",
@@ -347,6 +362,13 @@ export const SITES = [
     lon: -121.8935,
     radiusKm: 0.4,
     match: /monterey breakwater|san carlos beach/i,
+    osm: [
+      {
+        type: "relation",
+        id: 7037895,
+        note: "approximate: San Carlos Beach, the shore entry",
+      },
+    ],
   },
   {
     id: "darwin-arch",
@@ -394,6 +416,10 @@ export const SITES = [
     match: /farne/i,
     wikipedia: "Farne Islands",
     wholeArea: "an island group with many dive sites",
+    areaArticle: {
+      title: "Farne Islands",
+      note: "approximate: the island group, not a dive",
+    },
   },
   {
     id: "hanifaru-bay",
@@ -406,6 +432,7 @@ export const SITES = [
     match: /hanifaru/i,
     wikipedia: "Baa Atoll",
     articleOn: "the whole atoll",
+    osm: [{ id: 9180047747, note: "approximate: the protected bay" }],
   },
   {
     id: "maaya-thila",
@@ -422,10 +449,11 @@ export const SITES = [
     region: "east-africa-indian-ocean",
     name: "Manta Reef (Tofo)",
     country: "Mozambique",
-    lat: -23.995,
-    lon: 35.505,
+    lat: -23.981,
+    lon: 35.523,
     radiusKm: 3,
     match: /manta reef/i,
+    osm: [{ id: 14492715997, note: "the reef" }],
   },
   {
     id: "aliwal-shoal",
@@ -438,6 +466,10 @@ export const SITES = [
     match: /aliwal|produce wreck|nebo/i,
     wikipedia: "Aliwal Shoal",
     wholeArea: "a reef with many dive sites and two wrecks",
+    areaArticle: {
+      title: "Aliwal Shoal",
+      note: "approximate: the shoal as a whole, not a dive",
+    },
   },
   {
     id: "sodwana-two-mile-reef",
@@ -450,6 +482,10 @@ export const SITES = [
     match: /(two|2)[ -]mile/i,
     wikivoyage: "Sodwana Bay",
     articleOn: "the whole bay and its reefs",
+    areaArticle: {
+      title: "Sodwana Bay",
+      note: "approximate: Sodwana Bay, not the reef",
+    },
   },
   {
     id: "koh-bon",
@@ -480,6 +516,7 @@ export const SITES = [
     lon: 115.4575,
     radiusKm: 0.6,
     match: /crystal bay/i,
+    osm: [{ id: 4742534377, note: "approximate: a point named for the bay" }],
   },
   {
     id: "batu-bolong",
@@ -512,6 +549,10 @@ export const SITES = [
     match: /lembeh/i,
     wikipedia: "Lembeh Strait",
     wholeArea: "a strait with many dive sites",
+    areaArticle: {
+      title: "Lembeh Strait",
+      note: "approximate: the strait, not a dive",
+    },
   },
   {
     id: "tubbataha-reefs",
@@ -524,6 +565,10 @@ export const SITES = [
     match: /tubbataha/i,
     wikipedia: "Tubbataha Reef",
     wholeArea: "two atolls and a reef with many dive sites",
+    areaArticle: {
+      title: "Tubbataha Reef",
+      note: "approximate: the reefs as a whole, not a dive",
+    },
   },
   {
     id: "malapascua-shoals",
@@ -535,6 +580,13 @@ export const SITES = [
     radiusKm: 3,
     match: /kimud|monad/i,
     wholeArea: "two separate shoals",
+    osm: [
+      {
+        id: 6215139685,
+        note: "approximate: Monad Shoal; Kimud Shoal is about 7 km away",
+      },
+      { id: 13640495338, of: "KIMUD SHOAL", note: "Kimud Shoal" },
+    ],
   },
   {
     id: "german-channel",
@@ -591,5 +643,9 @@ export const SITES = [
     match: /beqa|bequ/i,
     wikipedia: "Beqa",
     wholeArea: "a lagoon with several dive sites",
+    areaArticle: {
+      title: "Beqa",
+      note: "approximate: Beqa island, not a dive in the lagoon",
+    },
   },
 ];

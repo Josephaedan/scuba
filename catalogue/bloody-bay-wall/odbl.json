@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "bloody-bay-wall",
+  "name": "Bloody Bay Wall",
+  "group": "odbl",
+  "location": [
+    {
+      "latitude": 19.689587,
+      "longitude": -80.076407,
+      "source": "https://www.openstreetmap.org/way/1351462913",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: middle of the bay, not a mooring on the wall"
+    }
+  ]
+}

@@ -21,21 +21,41 @@
   "season": [
     {
       "notes": [
-        "outside the main season",
-        "outside the main season",
-        "main season",
-        "main season",
-        "main season",
-        "main season",
-        "outside the main season",
-        "outside the main season",
-        "outside the main season",
-        "outside the main season",
-        "outside the main season",
-        "outside the main season"
+        "Tubbataha: closed",
+        "Tubbataha: closed",
+        "Tubbataha: opens in mid March",
+        "Tubbataha: open",
+        "Tubbataha: open",
+        "Tubbataha: closes in mid June",
+        "Tubbataha: closed",
+        "Tubbataha: closed",
+        "Tubbataha: closed",
+        "Tubbataha: closed",
+        "Tubbataha: closed",
+        "Tubbataha: closed"
       ],
       "note": "Tubbataha is dived only from mid March to mid June.",
       "source": "https://www.liveaboard.com/diving/season-calendar/best-time-to-dive-in-tubbataha",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "notes": [
+        "Malapascua: dived all year",
+        "Malapascua: dived all year",
+        "Malapascua: dived all year",
+        "Malapascua: dived all year",
+        "Malapascua: dived all year",
+        "Malapascua: dived all year",
+        "Malapascua: dived all year",
+        "Malapascua: dived all year",
+        "Malapascua: dived all year",
+        "Malapascua: dived all year",
+        "Malapascua: dived all year",
+        "Malapascua: dived all year"
+      ],
+      "note": "Malapascua is dived all year, and is busiest from December to April.",
+      "source": "https://zubludiving.com/articles/zublu-insights/thresher-sharks-of-malapascua",
       "licence": "facts",
       "retrieved": "2026-12-23"
     }

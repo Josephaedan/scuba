@@ -4,6 +4,16 @@
   "id": "lembeh-strait",
   "name": "Lembeh Strait",
   "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": 1.44972222,
+      "longitude": 125.22180556,
+      "source": "https://en.wikipedia.org/wiki/Lembeh_Strait",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: the strait, not a dive"
+    }
+  ],
   "text": [
     {
       "kind": "description",

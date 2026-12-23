@@ -2,6 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import {
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -180,12 +181,27 @@ test("an import from the cache is repeatable and keeps corrections", () => {
       "usat-liberty",
     );
     writeFileSync(join(folder, "corrections.json"), hand);
+    // A region entry already there: a build of one site cannot redo it, but its report still has it.
+    const region = join(work, "out", "regions", "indonesia");
+    mkdirSync(region, { recursive: true });
+    const entry_ = JSON.stringify({
+      schemaVersion: 1,
+      id: "indonesia",
+      name: "Indonesia",
+      group: "open",
+      sites: ["usat-liberty"],
+    });
+    writeFileSync(join(region, "open.json"), entry_);
     run("build.mjs");
     const first = snapshot();
     run("build.mjs");
     expect(snapshot()).toEqual(first);
     expect(readFileSync(join(folder, "corrections.json"), "utf8")).toBe(hand);
     expect(first[join(folder, "odbl.json")]).toContain('"latitude": -8.2739');
+    expect(first[join(work, "out", "REPORT.md")]).toContain(
+      "## Region: Indonesia",
+    );
+    expect(readFileSync(join(region, "open.json"), "utf8")).toBe(entry_);
     expect(first[join(work, "out", "REPORT.md")]).toContain(
       "| maximum depth | 20 m | correction |",
     );

@@ -109,7 +109,7 @@ test("a region sums up its sites, leaving out what the hand check rejected", () 
   const [region] = regionFiles(
     [
       member("a", 20),
-      member("b", 30, {
+      member("b", 22, {
         exclude: [{ species: "crab", reason: "lives ashore" }],
       }),
       member("c", 90, {
@@ -122,7 +122,7 @@ test("a region sums up its sites, leaving out what the hand check rejected", () 
   );
   const files = region.files.map((f: object) => RegionFileSchema.parse(f));
   const open = files.find((f: format.RegionFile) => f.group === "open");
-  expect(open.temperature[0].celsius).toEqual(month(25));
+  expect(open.temperature[0].celsius).toEqual(month(21));
   expect(open.temperature[0].source).toBe("https://example.org/sst");
   const seen = files.find((f: format.RegionFile) => f.group === "cc-by-nc");
   expect(
@@ -171,4 +171,112 @@ test("the published region schema matches the definition (npm run schema)", () =
   expect(read(join(root, "schema/catalogue-region.v1.schema.json"))).toEqual(
     publishedRegionSchema(),
   );
+});
+
+/** Every listed site as the build reads it. */
+const built = () =>
+  (SITES as Listed[]).map((site) => {
+    const folder = join(root, "catalogue", site.id);
+    return {
+      site,
+      files: readdirSync(folder)
+        .filter((f) => f !== "missing.json")
+        .map((f) => format.FileSchema.parse(read(join(folder, f)))),
+    };
+  });
+
+test("the committed region files are what the site files give", () => {
+  for (const { id, files } of regionFiles(built(), format) as {
+    id: string;
+    files: format.RegionFile[];
+  }[]) {
+    const committed = readdirSync(join(regions, id))
+      .filter((f) => f !== "corrections.json")
+      .sort();
+    expect(committed, id).toEqual(files.map((f) => `${f.group}.json`).sort());
+    for (const f of files)
+      expect(read(join(regions, id, `${f.group}.json`)), id).toEqual(
+        JSON.parse(JSON.stringify(RegionFileSchema.parse(f))),
+      );
+  }
+});
+
+test("a hand-made value replaces the open one, and divers' records stay", () => {
+  const fact = (licence: string) => ({
+    source: "https://example.org/a",
+    licence,
+    retrieved: "2026-12-22",
+  });
+  const month = (v: number) => Array(12).fill(v);
+  const member = (id: string, hand?: object) => ({
+    site: { id, region: "thailand", country: "Thailand" },
+    files: [
+      {
+        group: "open",
+        visibility: [{ metres: month(40), ...fact("ESA-CCI-free-and-open") }],
+        temperature: [{ celsius: month(28), ...fact("public-domain") }],
+      },
+      {
+        group: "cc-by",
+        visibility: [{ metres: month(12), ...fact("CC-BY-4.0") }],
+      },
+      ...(hand ? [{ group: "corrections", ...hand }] : []),
+    ],
+  });
+  const [region] = regionFiles(
+    [
+      member("a"),
+      member("b", {
+        temperature: [{ celsius: month(20), ...fact("facts") }],
+        visibility: [{ metres: month(10), guess: true }],
+      }),
+    ],
+    format,
+  );
+  const of = (group: string) =>
+    region.files.find((f: format.RegionFile) => f.group === group);
+  // Only site a's satellite temperature is left, and the hand-made 20 is not copied into an open file.
+  expect(of("open").temperature[0].celsius).toEqual(month(28));
+  expect(of("open").temperature[0].note).toContain("1 listed site(s), a;");
+  expect(of("cc-by").visibility[0].note).toContain("2 listed site(s), a, b;");
+});
+
+test("sites too different for one figure are kept apart", () => {
+  const month = (v: number) => Array(12).fill(v);
+  const member = (id: string, celsius: number, heightM: number) => ({
+    site: { id, region: "thailand", country: "Thailand" },
+    files: [
+      {
+        group: "open",
+        temperature: [
+          {
+            celsius: month(celsius),
+            source: "https://a.example/?x",
+            licence: "public-domain",
+            retrieved: "2026-12-22",
+          },
+        ],
+        waves: [
+          {
+            heightM: month(heightM),
+            source: "https://a.example/?y",
+            licence: "PacIOOS-free",
+            retrieved: "2026-12-22",
+          },
+        ],
+      },
+    ],
+  });
+  const open = (a: number, b: number, c: number, d: number) =>
+    regionFiles([member("a", a, c), member("b", b, d)], format)[0].files[0];
+  const close = open(20, 24, 0.5, 1.5);
+  expect(close.temperature).toHaveLength(1);
+  expect(close.waves).toHaveLength(1);
+  const apart = open(20, 24.5, 0.5, 1.6);
+  expect(apart.temperature.map((t: { of: string }) => t.of)).toEqual([
+    "a",
+    "b",
+  ]);
+  expect(apart.waves.map((t: { of: string }) => t.of)).toEqual(["a", "b"]);
+  expect(RegionFileSchema.safeParse(apart).success).toBe(true);
 });

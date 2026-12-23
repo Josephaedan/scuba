@@ -4,6 +4,16 @@
   "id": "aliwal-shoal",
   "name": "Aliwal Shoal",
   "group": "cc-by-sa",
+  "location": [
+    {
+      "latitude": -30.26694444,
+      "longitude": 30.88722222,
+      "source": "https://en.wikipedia.org/wiki/Aliwal_Shoal",
+      "licence": "CC-BY-SA-4.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: the shoal as a whole, not a dive"
+    }
+  ],
   "text": [
     {
       "kind": "description",

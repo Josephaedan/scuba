@@ -7,19 +7,24 @@ ten each. Pages were fetched once, with a generic client name. A page that refus
 
 ## Error rate, listed sites
 
-**Before corrections: 26 of 74 (35%) checked values disagree. After corrections: 5 of 74 (7%).**
+**Before corrections: 25 of 74 (34%) checked values disagree. After corrections: 4 of 74 (5%).**
 
 | Kind | Checked | Disagree before | Disagree after |
 |---|---|---|---|
 | Satellite visibility | 37 | 17 | 0 |
-| Diver-recorded visibility | 6 | 1 | 0 |
+| Diver-recorded visibility | 6 | 0 | 0 |
 | Depth | 11 | 6 | 3 |
-| Position (sample) | 10 | 2 | 2 |
+| Position (sample) | 10 | 2 | 1 |
 | Surface temperature (sample) | 10 | 0 | 0 |
 
 "After" compares the preferred value, corrections first, with the same pages. Where a correction was made from a page,
 it agrees with that page by construction, so this says what was fixed, not how accurate the catalogue now is. What still
-disagrees: two positions, and three UKHO charted depths, which stay beside a maximum depth from a guide.
+disagrees: one position (Palancar), and three UKHO charted depths, which stay beside a maximum depth from a guide. The
+search points at Bloody Bay Wall and Manta Reef were moved after the first pass, and their imported values redone: the
+Bloody Bay diver visibility rose from 20 to 24 m and now agrees.
+
+A review then opened 44 of the cited values: 39 right, 3 wrong (season notes) and 2 unreadable.
+
 
 ## Comparisons, listed sites
 
@@ -67,7 +72,7 @@ disagrees: two positions, and three UKHO charted depths, which stay beside a max
 | Tiputa Pass (Rangiroa) | satellite visibility, mean 54 m | 15 to 40 m | **disagrees** | [bluewaterdivetravel.com](https://www.bluewaterdivetravel.com/destination/rangiroa-diving) |
 | Beqa Lagoon | satellite visibility, mean 24 m | 20 to 30 m | agrees | [diveadventures.com.au](https://diveadventures.com.au/?p=1907) |
 | 1000 Steps (Bonaire) | diver visibility, mean 25 m | 10 to 30 m | agrees | [duikersgids.nl](https://www.duikersgids.nl/en/dive-spots/thousand-steps) |
-| Bloody Bay Wall | diver visibility, mean 20 m | usually 30 to 33 m, up to 66 m in summer | **disagrees** | [scubadiverlife.com](https://scubadiverlife.com/bloody-bay-marine-park-little-caymans-biggest-attraction/) |
+| Bloody Bay Wall | diver visibility, mean 24 m | usually 30 to 33 m, up to 66 m in summer | agrees | [scubadiverlife.com](https://scubadiverlife.com/bloody-bay-marine-park-little-caymans-biggest-attraction/) |
 | Monterey Breakwater | diver visibility, mean 6 m | 3 to 9 m | agrees | [cadivingnews.com](https://cadivingnews.com/a-pinniped-playground-diving-with-sea-lions-at-san-carlos-beach) |
 | Darwin Island (Darwin's Arch) | diver visibility, mean 20 m | 10 to 30 m | agrees | [masterliveaboards.com](https://masterliveaboards.com/darwins-arch-pinnacle-galapogos-diving/) |
 | Cape Kri (Raja Ampat) | diver visibility, mean 27 m | 20 to 30 m | agrees | [southeastasiadiving.com](https://www.southeastasiadiving.com/blog/-deep-dive-series-cape-kri-raja-ampat-indonesia) |
@@ -86,7 +91,7 @@ disagrees: two positions, and three UKHO charted depths, which stay beside a max
 | USS Spiegel Grove | position 25.0667, -80.3108 | 25°04.00'N 80°18.650'W | agrees | [wreckwiki.com](https://www.wreckwiki.com/wreck/spiegel-grove) |
 | USS Oriskany | position 30.0439, -87.0069 | 30°02.600'N 87°00.400'W, about 70 m | agrees | [visitflorida.com](https://www.visitflorida.com/travel-ideas/articles/outdoors-nature-diving-oriskany/) |
 | Um El Faroud | position 35.8176, 14.4496 | 35°49.128'N 14°26.952'E, about 140 m | agrees | [maltadives.com](https://maltadives.com/sites/umelfaroud-wiedizzurrieq) |
-| Zenobia | position 34.8972, 33.6576 | 34°53'31.8"N 33°39'16.2"E, about 630 m | **disagrees** | [visitcyprus.com](https://www.visitcyprus.com/discover-cyprus/sun-sea/diving/ms-zenobia-shipwreck/) |
+| Zenobia | position 34.8972, 33.6576 | 34°53'31.8"N 33°39'16.2"E, about 630 m | **disagrees** | [visitcyprus.com](https://www.visitcyprus.com/?p=469989) |
 | SS President Coolidge | position -15.5231, 167.2352 | 15°31.423'S 167°14.110'E, about 50 m | agrees | [reefsmartguides.com](https://reefsmartguides.com/?p=23606) |
 | SS Yongala | position -19.3073, 147.6254 | -19.3075, 147.625278 | agrees | [data.gov.au](https://data.gov.au/data/dataset/7c334fb1-2972-4a46-8e38-b290c0feae9e) |
 | Chumphon Pinnacle (Koh Tao) | position 10.1719, 99.7783 | 10°10.349'N 99°46.721'E, about 80 m | agrees | [thaiwreckdiver.com](https://thaiwreckdiver.com/gps_coordinatesx/) |
@@ -118,7 +123,7 @@ are less checked than the figures above.
 | Le Donator | not found; sunk by a mine with loss of life | wrecks are protected under French law, and nothing may be removed | [Port-Cros national park](https://geotrek-admin.portcros-parcnational.fr/api/fr/sites/29/plongee-sur-lepave-du-donator.pdf) |
 | SS James Eagan Layne | not found | not found | - |
 | Fujikawa Maru | human remains are reported in Chuuk wrecks | sources disagree on whether the law protects them | [US National Park Service](https://www.nps.gov/articles/000/uncovering-wwii-shipwrecks-in-chuuk-lagoon.htm) |
-| SS Yongala | not a war loss (cyclone, 1911) | protected under the Underwater Cultural Heritage Act 2018; a permit is needed to enter the zone | [DCCEEW](https://www.dcceew.gov.au), [Federal Register of Legislation](https://www.legislation.gov.au) |
+| SS Yongala | no official statement of grave status found; a dive guide calls it a [grave site](https://www.spiritoffreedom.com.au/diving-the-great-barrier-reef/ss-yongala-wreck-diving/) (not a war loss: cyclone, 1911) | a protected zone of 800 m radius: entry of persons or vessels, underwater activities and anchoring are prohibited | [2019 Protected Zones Declaration, Schedule 1 item 24](https://legislation.gov.au/F2019L00921/asmade/2019-06-28/text/original/epub/OEBPS/document_1/document_1.html) |
 | SS President Coolidge | not found | no salvage allowed; a marine reserve since 1983 | [Pacific Wrecks](https://pacificwrecks.com/ship/usn/president_coolidge.html) |
 | Numidia, Aida | not found | not found | - |
 
@@ -129,7 +134,7 @@ Liberty no formal designation was found; SS Thistlegorm is often called a war gr
 
 ## Wrecks: photographs and site plans
 
-Links only; nothing was copied, and not every link was opened. No builder's plan was found for any wreck.
+Links only; nothing was copied. No builder's plan was found for any wreck.
 
 | Wreck | What | Link |
 |---|---|---|

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/catalogue.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "manta-reef-tofo",
+  "name": "Manta Reef (Tofo)",
+  "group": "odbl",
+  "location": [
+    {
+      "latitude": -23.981311,
+      "longitude": 35.522816,
+      "source": "https://www.openstreetmap.org/node/14492715997",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-23",
+      "note": "the reef"
+    }
+  ]
+}

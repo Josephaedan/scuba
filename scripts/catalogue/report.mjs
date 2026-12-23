@@ -131,10 +131,23 @@ function regionReport(regions) {
       "|---|---|---|",
     );
     const lacking = [];
+    const wide = [];
     for (const [name, section, show] of REGION_WANTED) {
       const found = first(section);
-      if (found) out.push(`| ${name} | ${show(found)} | ${origin(found)} |`);
-      else lacking.push(name);
+      if (!found) {
+        lacking.push(name);
+        continue;
+      }
+      let value = show(found);
+      // Rows of single sites mean there is no figure for the region: show how far apart they are.
+      if (found.of) {
+        const rows = ordered.find((f) => f[section])[section];
+        const key = section === "waves" ? "heightM" : "celsius";
+        const years = rows.map((r) => mean(r[key]));
+        value = `by site, yearly means ${Math.min(...years).toFixed(1)} to ${Math.max(...years).toFixed(1)} ${section === "waves" ? "m" : "°C"}`;
+        wide.push(`${name}: ${value}`);
+      }
+      out.push(`| ${name} | ${value} | ${origin(found)} |`);
     }
     const species = new Set(
       ordered.flatMap((f) => (f.species ?? []).map((s) => s.id)),
@@ -143,16 +156,6 @@ function regionReport(regions) {
       out.push(`| typical species | ${species.size} | listed sites |`);
     else lacking.push("typical species");
     out.push("", `**Missing:** ${lacking.join(", ") || "nothing"}.`, "");
-    // Sites of one region may differ rightly; a wide spread says the one row stands for little.
-    const wide = ["temperature"].flatMap((section) => {
-      const note = first(section)?.note ?? "";
-      const [, low, high] = note.match(/from ([\d.]+) to ([\d.]+)/) ?? [];
-      return high - low > 3
-        ? [
-            `temperature: yearly means of its sites run from ${low} to ${high} °C`,
-          ]
-        : [];
-    });
     out.push(
       `**Sites differ widely:** ${wide.length ? wide.join("; ") : "no"}.`,
       "",

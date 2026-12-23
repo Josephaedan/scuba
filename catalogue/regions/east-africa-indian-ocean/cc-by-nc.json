@@ -150,18 +150,6 @@
       "atSites": 3
     },
     {
-      "id": "culcita-schmideliana",
-      "records": 12,
-      "name": "Spiny Cushion Star",
-      "scientificName": "Culcita schmideliana",
-      "source": "https://api.inaturalist.org/v1/observations/species_counts",
-      "licence": "CC-BY-NC-4.0",
-      "retrieved": "2026-12-23",
-      "group": "invertebrate",
-      "monthly": [0, 1, 0, 0, 0, 4, 5, 1, 0, 1, 0, 0],
-      "atSites": 3
-    },
-    {
       "id": "turrum-fulvoguttatum",
       "records": 8,
       "name": "Yellow Spotted Trevally",
@@ -174,6 +162,18 @@
       "atSites": 3
     },
     {
+      "id": "caretta-caretta",
+      "records": 7,
+      "name": "Loggerhead Sea Turtle",
+      "scientificName": "Caretta caretta",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-23",
+      "group": "turtle-mammal",
+      "monthly": [1, 0, 0, 0, 0, 1, 1, 2, 2, 0, 0, 0],
+      "atSites": 3
+    },
+    {
       "id": "gymnothorax-breedeni",
       "records": 7,
       "name": "Masked Moray",
@@ -183,18 +183,6 @@
       "retrieved": "2026-12-23",
       "group": "fish",
       "monthly": [0, 2, 0, 0, 2, 0, 1, 1, 0, 0, 1, 0],
-      "atSites": 3
-    },
-    {
-      "id": "caretta-caretta",
-      "records": 6,
-      "name": "Loggerhead Sea Turtle",
-      "scientificName": "Caretta caretta",
-      "source": "https://api.inaturalist.org/v1/observations/species_counts",
-      "licence": "CC-BY-NC-4.0",
-      "retrieved": "2026-12-23",
-      "group": "turtle-mammal",
-      "monthly": [1, 0, 0, 0, 0, 1, 1, 1, 2, 0, 0, 0],
       "atSites": 3
     },
     {
@@ -303,6 +291,18 @@
       "retrieved": "2026-12-23",
       "group": "invertebrate",
       "monthly": [5, 2, 5, 2, 2, 3, 4, 0, 1, 2, 12, 6],
+      "atSites": 2
+    },
+    {
+      "id": "diplodus-capensis",
+      "records": 44,
+      "name": "Cape White Seabream",
+      "scientificName": "Diplodus capensis",
+      "source": "https://api.inaturalist.org/v1/observations/species_counts",
+      "licence": "CC-BY-NC-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "monthly": [3, 3, 6, 3, 4, 1, 3, 3, 0, 4, 5, 9],
       "atSites": 2
     }
   ]

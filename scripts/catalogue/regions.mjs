@@ -24,14 +24,20 @@ const KEPT = 25;
 const round = (v, places = 1) => Math.round(v * 10 ** places) / 10 ** places;
 const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
 const MONTHS = [...Array(12).keys()];
+/** When sites differ this much in their yearly means, one row for the region would describe none of them. */
+const TOO_DIFFERENT = {
+  celsius: (low, high) => high - low > 4,
+  heightM: (low, high) => high > 3 * low,
+};
 
 /** The preferred file group's facts of one section of each member site, without those a correction rejects: a
  * value excluded by its source, or replaced by one the hand check found. */
 function facts(members, group, section) {
   return members.flatMap(({ site, files }) => {
     const hand = files.find((f) => f.group === "corrections");
-    // A site with a hand-made value of the same thing is left out of the sum: its imports are in doubt.
-    if (section !== "species" && hand?.[section]) return [];
+    // A hand-made value replaces the open (satellite or model) one, which is then left out. Its own licence keeps
+    // it out of these files. Divers' records stay, as they do when a site is resolved.
+    if (group === "open" && hand?.[section]) return [];
     const excluded = hand?.exclude ?? [];
     return (files.find((f) => f.group === group)?.[section] ?? [])
       .filter(
@@ -46,21 +52,33 @@ function facts(members, group, section) {
   });
 }
 
-/** One row by month over the sites: the mean of those that have a value. */
+/** Rows by month over the sites: the mean of those that have a value, or one row for each site where they differ
+ * too much for a mean. */
 function monthly(found, key, places, what) {
   if (!found.length) return;
+  const years = found.map((f) => mean(f.fact[key].filter((x) => x !== null)));
+  const [low, high] = [Math.min(...years), Math.max(...years)];
+  // The data set, without the box each site asked for.
+  const data = (fact) => ({
+    source: fact.source.split("?")[0],
+    licence: fact.licence,
+    retrieved: fact.retrieved,
+  });
+  if (TOO_DIFFERENT[key]?.(low, high))
+    return found.map(({ site, fact }) => ({
+      of: site,
+      [key]: fact[key],
+      note: `${what}: this site only; the listed sites differ too much for one figure`,
+      ...data(fact),
+    }));
   const row = MONTHS.map((m) => {
     const v = found.map((f) => f.fact[key][m]).filter((x) => x !== null);
     return v.length ? round(mean(v), places) : null;
   });
-  const years = found.map((f) => mean(f.fact[key].filter((x) => x !== null)));
-  const first = found[0].fact;
   return {
     [key]: row,
-    note: `${what}: mean of ${found.length} listed site(s), ${found.map((f) => f.site).join(", ")}; their yearly means run from ${round(Math.min(...years), places)} to ${round(Math.max(...years), places)}`,
-    // The data set, without the box each site asked for.
-    source: first.source.split("?")[0],
-    licence: first.licence,
+    note: `${what}: mean of ${found.length} listed site(s), ${found.map((f) => f.site).join(", ")}; their yearly means run from ${round(low, places)} to ${round(high, places)}`,
+    ...data(found[0].fact),
     retrieved: found
       .map((f) => f.fact.retrieved)
       .sort()

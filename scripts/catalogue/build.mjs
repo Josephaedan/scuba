@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { runnerImport } from "vite";
 import { makeGet, NotFetched, writeAtomic } from "./cache.mjs";
 import { collect, options, ROOT } from "./collect.mjs";
-import { regionFiles } from "./regions.mjs";
+import { REGIONS, regionFiles } from "./regions.mjs";
 import { report } from "./report.mjs";
 import { SITES } from "./sites.mjs";
 
@@ -107,11 +107,11 @@ const built = SITES.filter((s) => existsSync(join(out, s.id))).map((site) => {
 });
 
 // Regions are summed up from the site files just read, so they need no request of their own. A partial import
-// (--site) does not have every member, so it leaves them as they are.
-const regions = [];
+// (--site) does not have every member, so it leaves them as they are and reports what is there.
+const regionsFolder = join(out, "regions");
 if (!only)
   for (const { id, files } of regionFiles(built, format)) {
-    const folder = join(out, "regions", id);
+    const folder = join(regionsFolder, id);
     mkdirSync(folder, { recursive: true });
     for (const group of format.GROUP_NAMES) {
       if (group === "corrections") continue;
@@ -120,6 +120,13 @@ if (!only)
       if (file) write(path, format.RegionFileSchema.parse(file));
       else rmSync(path, { force: true });
     }
-    regions.push({ id, files: load(folder, format.RegionFileSchema) });
   }
+const regions = existsSync(regionsFolder)
+  ? Object.keys(REGIONS)
+      .filter((id) => existsSync(join(regionsFolder, id)))
+      .map((id) => ({
+        id,
+        files: load(join(regionsFolder, id), format.RegionFileSchema),
+      }))
+  : [];
 writeAtomic(join(out, "REPORT.md"), report(built, regions));

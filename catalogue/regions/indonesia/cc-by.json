@@ -6,11 +6,11 @@
   "group": "cc-by",
   "visibility": [
     {
-      "metres": [null, null, 20, null, null, null, null, 27, 32.5, null, null, null],
+      "metres": [null, null, 20, null, null, null, null, 27, 26.3, 15, 19, 15],
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
       "licence": "CC-BY-4.0",
       "retrieved": "2026-12-23",
-      "note": "diver-recorded visibility in surveys, m: mean of 1 listed site(s), cape-kri; their yearly means run from 26.5 to 26.5"
+      "note": "diver-recorded visibility in surveys, m: mean of 2 listed site(s), usat-liberty, cape-kri; their yearly means run from 17.3 to 26.5"
     }
   ],
   "species": [

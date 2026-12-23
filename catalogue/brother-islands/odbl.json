@@ -72,6 +72,14 @@
       "licence": "ODbL-1.0",
       "retrieved": "2026-12-22",
       "note": "record \"عايدة\" (openstreetmap)"
+    },
+    {
+      "latitude": 26.313669,
+      "longitude": 34.844908,
+      "source": "https://www.openstreetmap.org/way/38813930",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-23",
+      "note": "approximate: middle of Big Brother island"
     }
   ]
 }
