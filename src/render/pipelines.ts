@@ -10,6 +10,14 @@ import { SKY } from "../shaders/sky";
 import { SNOW } from "../shaders/snow";
 import { DF, HF, mod } from "./gpu";
 
+/* Every pipeline here is compiled off the graphics process's main thread, side by side. Compiled in place they
+   queued behind each other, and everything else sent to the card waited. A dive closed while they compile is
+   nobody's business, so a rejection is marked as handled; whoever awaits the promise still gets it. */
+function quiet<T>(p: Promise<T>): Promise<T> {
+  p.catch(() => {});
+  return p;
+}
+
 /** Vertex attributes: [shader location, number of float32 components]. */
 export function fl(...n: [number, number][]): GPUVertexAttribute[] {
   let o = 0;
@@ -42,9 +50,9 @@ export function pipe(
   label: string,
   buffers: GPUVertexBufferLayout[],
   o: PipeOpts = {},
-): GPURenderPipeline {
+): Promise<GPURenderPipeline> {
   const m = mod(dev, code, label);
-  return dev.createRenderPipeline({
+  const pipeline = dev.createRenderPipelineAsync({
     label,
     layout: "auto",
     vertex: { module: m, buffers },
@@ -61,6 +69,7 @@ export function pipe(
           multisample: { count: 4, alphaToCoverageEnabled: !!o.a2c },
         }),
   });
+  return quiet(pipeline);
 }
 
 export interface Pipelines {
@@ -79,7 +88,7 @@ export interface Pipelines {
 export function softCoralPipeline(
   dev: GPUDevice,
   query: string,
-): GPURenderPipeline {
+): Promise<GPURenderPipeline> {
   return pipe(
     dev,
     SOFTCORAL + query,
@@ -97,7 +106,10 @@ export function softCoralPipeline(
 }
 
 /** Every other coral, sponge and the turf: fourteen floats per vertex, twenty per instance. */
-export function reefPipeline(dev: GPUDevice, query: string): GPURenderPipeline {
+export function reefPipeline(
+  dev: GPUDevice,
+  query: string,
+): Promise<GPURenderPipeline> {
   return pipe(
     dev,
     REEF + query,
@@ -144,27 +156,37 @@ export function scenePipelines(
     },
   });
   const pP = pipe(dev, POST + query, "post", [], { post: 1, fmt });
-  return { pT, pF, pS, pN, pP };
+  return quiet(
+    Promise.all([pT, pF, pS, pN, pP]).then(([pT, pF, pS, pN, pP]) => ({
+      pT,
+      pF,
+      pS,
+      pN,
+      pP,
+    })),
+  );
 }
 
 export function boidsPipeline(
   dev: GPUDevice,
   query: string,
-): GPUComputePipeline {
-  return dev.createComputePipeline({
-    layout: "auto",
-    compute: {
-      module: mod(dev, boidShader + query, "boids"),
-      entryPoint: "main",
-    },
-  });
+): Promise<GPUComputePipeline> {
+  return quiet(
+    dev.createComputePipelineAsync({
+      layout: "auto",
+      compute: {
+        module: mod(dev, boidShader + query, "boids"),
+        entryPoint: "main",
+      },
+    }),
+  );
 }
 
 /** For species that move in other ways than a fish. Made only when a site has one. */
 export function animalPipeline(
   dev: GPUDevice,
   query: string,
-): GPURenderPipeline {
+): Promise<GPURenderPipeline> {
   return pipe(
     dev,
     ANIMAL + query,
@@ -177,17 +199,19 @@ export function animalPipeline(
 export function cullPipeline(
   dev: GPUDevice,
   query: string,
-): GPUComputePipeline {
-  return dev.createComputePipeline({
-    layout: "auto",
-    compute: { module: mod(dev, CULL + query, "cull"), entryPoint: "main" },
-  });
+): Promise<GPUComputePipeline> {
+  return quiet(
+    dev.createComputePipelineAsync({
+      layout: "auto",
+      compute: { module: mod(dev, CULL + query, "cull"), entryPoint: "main" },
+    }),
+  );
 }
 
 export function diverPipeline(
   dev: GPUDevice,
   query: string,
-): GPURenderPipeline {
+): Promise<GPURenderPipeline> {
   return pipe(dev, DIVER + query, "diver", [
     { arrayStride: 60, attributes: fl([0, 3], [1, 3], [2, 3], [3, 4], [4, 2]) },
   ]);

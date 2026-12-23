@@ -177,7 +177,7 @@ class Session {
 
   /** Runs the frame loop. A frame that throws ends it, and is given to onFault. */
   start(
-    afterFrame: (now: number, scene: Scene) => void,
+    afterFrame: (scene: Scene) => void,
     onFault: (e: unknown) => void,
   ): void {
     const scene = this.scene;
@@ -210,7 +210,7 @@ class Session {
       }
       // Asked for before the events, so that a listener that closes the dive cancels it.
       this.raf = requestAnimationFrame(tick);
-      afterFrame(now, scene);
+      afterFrame(scene);
     };
     scene.clock.last = performance.now();
     this.raf = requestAnimationFrame(tick);
@@ -322,11 +322,13 @@ export function createDive(
   }
 
   /** Sends the events a frame produced. */
-  function reporter(s: Session): (now: number, scene: Scene) => void {
+  function reporter(s: Session): (scene: Scene) => void {
     let species = 0,
       depthAt = -Infinity,
       depth = NaN;
-    return (now, scene) => {
+    return (scene) => {
+      // Timed when it is sent: a frame's own time is older by however long the frame took.
+      const now = performance.now();
       const found = [...scene.identify.seen.values()].slice(species);
       species += found.length;
       const d = Math.round(-scene.cam.p[1] * 10) / 10;
@@ -421,7 +423,10 @@ export function createDive(
         return superseded() ? null : site;
       } catch (e) {
         if (superseded()) return null;
-        const error = toDiveError(e);
+        // Whatever failed first, a lost device is the reason.
+        const error = s.lost
+          ? new DiveError("device-lost", LOST, { cause: e })
+          : toDiveError(e);
         s.release();
         const text =
           error.code === "no-webgpu" || error.code === "device-lost"

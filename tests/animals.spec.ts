@@ -272,14 +272,22 @@ test("animals that rest or crawl stay on the rock, and only the crawlers move", 
   expect(g.problems).toEqual([]);
 });
 
+test("every species the site lists has an entry of its own", () => {
+  expect(site.species.filter((s) => s.family || !hasEntry(s.id))).toEqual([]);
+});
+
 test("a species with no entry of its own says its appearance is approximate", async ({
   page,
 }) => {
-  const looks = site.species.filter((s) => s.family);
-  expect(looks.length).toBeGreaterThan(0);
-  expect(looks.filter((s) => hasEntry(s.id))).toEqual([]);
-  expect(site.species.filter((s) => !s.family && !hasEntry(s.id))).toEqual([]);
-  await open(page, site.species, "fish=lutjanus-indicus");
+  // the site has none left, so one is listed here the way a new record would be
+  const unentered = {
+    ...site.species.find((s) => s.id === "lutjanus-indicus")!,
+    id: "lutjanus-unentered",
+    family: "snapper",
+    name: "Unentered Snapper",
+    scientificName: "Lutjanus sp.",
+  };
+  await open(page, [...site.species, unentered], "fish=lutjanus-unentered");
   await busy(page, 1500);
   await expect(page.locator("#label")).toContainText("approximate appearance");
 });

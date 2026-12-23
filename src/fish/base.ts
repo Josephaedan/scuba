@@ -145,6 +145,16 @@ export abstract class Fish<F extends FamilyName = FamilyName> {
   spikes?: [count: number, length: number];
   /** How far the lower jaw hangs open, in fractions of the length. */
   gape = 0;
+  /** Teeth, nostrils and a dark inside to the open mouth. */
+  jaws = false;
+  /** How far into the rock an animal in a crevice sits, in fractions of its length. */
+  sink = 0;
+  /** How far a hovering animal hangs head down, 0 level to nearly 1 upright. */
+  headDown = 0;
+  /** Ragged flaps of skin standing off the body: how many. */
+  frills = 0;
+  /** A fishing lure on the snout: how long its rod is, in fractions of the length. */
+  lure = 0;
   /** A shape that is not a body with fins builds its own mesh. */
   declare build?: (hi: boolean) => Float32Array;
   declare life: Life;

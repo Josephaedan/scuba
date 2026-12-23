@@ -52,7 +52,10 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
         0.1 * Math.cos(t * 0.27 + f.z * 20),
       ]);
       const a = t * 0.05 + f.z * 90;
-      f.d = [Math.cos(a), 0.05, Math.sin(a)];
+      const down = f.F.headDown;
+      f.d = down
+        ? [Math.cos(a) * (1 - down), -down, Math.sin(a) * (1 - down)]
+        : [Math.cos(a), 0.05, Math.sin(a)];
       f.p = f.q;
       return;
     }

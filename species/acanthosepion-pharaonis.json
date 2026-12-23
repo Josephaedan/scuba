@@ -23,9 +23,9 @@
       {
         "type": "lines",
         "colour": [0.72, 0.66, 0.52],
-        "frequency": 95,
+        "frequency": 170,
         "angle": 0.25,
-        "width": 0.24,
+        "width": 0.2,
         "from": 0.36,
         "to": 0.95
       },
@@ -49,10 +49,10 @@
     "name": "painted",
     "colours": {
       "base": [0.3, 0.22, 0.15],
-      "edge": [0.45, 0.45, 0.6],
-      "spots": [0.7, 0.6, 0.42]
+      "edge": [0.6, 0.6, 0.75],
+      "pectoral": [0.01, 0.008, 0.006]
     },
-    "opacity": 0.85
+    "opacity": 0.55
   },
   "habitat": "open-water",
   "behaviour": {

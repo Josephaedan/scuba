@@ -544,9 +544,22 @@ export class Goby extends Fish<"goby"> {
     pair(3, 0.27, -0.45, [0.11, 0.17, 0.17, 0.11], [-0.85, 0.25], 0.65, 14),
     pair(4, 0.27, -0.88, [0.08, 0.12, 0.08], [-0.75, -0.3], 0.45, 6),
   ];
+  /** A tall first dorsal fin of separate spines, as hawkfish have. */
+  spiny = false;
+  apply(t: Traits<"goby">): void {
+    super.apply(t);
+    if (!this.spiny) return;
+    this.fins = [
+      med(5, "top", [0.26, 0.6], [0.09, 0.13, 0.12, 0.09], 0.5, 10, {
+        web: 0.45,
+      }),
+      med(0, "top", [0.61, 0.86], [0.075, 0.07, 0.04], 0.7, 12),
+      ...this.fins.slice(2),
+    ];
+  }
 }
 
-/** Scorpionfish, stonefish and frogfish: a heavy head, ragged spines, and patience. */
+/** Scorpionfish and stonefish: a heavy head, ragged spines, and patience. */
 export class Scorpionfish extends Fish<"scorpionfish"> {
   readonly family = "scorpionfish";
   motion = 3;
@@ -599,6 +612,55 @@ export class Scorpionfish extends Fish<"scorpionfish"> {
   ];
 }
 
+/** Anglerfish (frogfish): a deep bag of a body, an upturned mouth, a lure, and paired fins it stands on. */
+export class Anglerfish extends Fish<"anglerfish"> {
+  readonly family = "anglerfish";
+  motion = 3;
+  sit = 0.17;
+  spikes: [number, number] = [160, 0.012];
+  lure = 0.13;
+  body = 0.8;
+  blunt = 0.09;
+  scales = 0;
+  relief = 1;
+  gill = 0.45;
+  top: Curve = [
+    [0, 0.05],
+    [0.08, 0.13],
+    [0.2, 0.2],
+    [0.4, 0.22],
+    [0.6, 0.17],
+    [0.8, 0.09],
+    [1, 0.075],
+  ];
+  bot: Curve = [
+    [0, -0.07],
+    [0.1, -0.16],
+    [0.3, -0.2],
+    [0.55, -0.17],
+    [0.8, -0.09],
+    [1, -0.075],
+  ];
+  wid: Curve = [
+    [0, 0.05],
+    [0.1, 0.11],
+    [0.3, 0.14],
+    [0.55, 0.1],
+    [0.8, 0.045],
+    [1, 0.03],
+  ];
+  eye = { s: 0.13, y: 0.55, r: 0.018, iris: "#a8502c", pupil: 0.5 };
+  mouth = { len: 0.1, y: 0.35 };
+  swim = { a0: 0, a1: 0, pow: 2, k: 4, flap: 0.05, rate: 0.3 };
+  fins = [
+    med(0, "top", [0.6, 0.88], [0.07, 0.085, 0.05], 0.6, 11),
+    med(1, "bot", [0.68, 0.86], [0.06, 0.07, 0.04], 0.6, 7),
+    tailfin([0.17, 0.2, 0.21, 0.2, 0.17], [-0.6, 0.6], 9),
+    pair(3, 0.5, -0.7, [0.06, 0.14, 0.14, 0.06], [-1.3, -0.6], 0.7, 10),
+    pair(4, 0.22, -0.95, [0.05, 0.09, 0.06], [-1.2, -0.7], 0.5, 5),
+  ];
+}
+
 /** Pipefish, ghost pipefish and cornetfish: a stick with a long snout. */
 export class Pipefish extends Fish<"pipefish"> {
   readonly family = "pipefish";
@@ -639,6 +701,18 @@ export class Pipefish extends Fish<"pipefish"> {
   filament = 0;
   apply(t: Traits<"pipefish">): void {
     super.apply(t);
+    // A ghost pipefish: tall forked fans where a pipefish has small fins.
+    if (this.frills) {
+      this.fins = [
+        med(5, "top", [0.34, 0.46], [0.05, 0.12, 0.13, 0.08], 0.55, 7),
+        med(0, "top", [0.62, 0.76], [0.05, 0.09, 0.08, 0.03], 0.6, 8),
+        med(1, "bot", [0.64, 0.78], [0.05, 0.085, 0.07, 0.025], 0.6, 8),
+        tailfin([0.21, 0.14, 0.22, 0.14, 0.21], [-0.62, 0.62], 9),
+        pair(3, 0.33, -0.1, [0.05, 0.07, 0.07, 0.05], [-0.6, 0.6], 0.7, 9),
+        pair(4, 0.42, -0.85, [0.1, 0.19, 0.17, 0.09], [-1.35, -0.35], 0.3, 7),
+      ];
+      return;
+    }
     this.fins = [
       med(0, "top", [0.66, 0.78], [0.035, 0.03, 0.012], 0.6, 9),
       med(1, "bot", [0.68, 0.8], [0.03, 0.026, 0.01], 0.6, 8),

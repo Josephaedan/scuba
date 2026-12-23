@@ -92,6 +92,14 @@ A site may choose what grows on its rock and its wrecks with `surfaces`. A site 
 
 **Ship plating** is a WGSL function, `shipSurface(p, n, hull, edge)`: the position, the smooth normal, a coordinate along and round the hull in metres, and how close the point is to a plate edge or rail (0 to 1). It returns albedo, slope and crevice shading. No site draws a wreck yet; `surfaces=plating` in the address shows the material on the ground of any site. To put it on a wreck, give that shader `surfaceWgsl(choice)` (bindings 1 to 3), call `shipSurface` in uniform control flow (it takes screen derivatives), bend the normal by its slope `g`, and light `c` with `surfLit`, as `PLATING` in `src/shaders/terrain.ts` does.
 
+## Loading
+
+A dive at Richelieu Rock, with 127 species, is ready in about 6 s on a desktop with a fast graphics card. Most of that is the reef and the meshes, built in one unbroken run on the page's thread. Shaders compile beside it:
+
+- The skin painters start first, before the terrain is built. There is one shader for every eight species, so that they compile side by side.
+- The other pipelines start as soon as the terrain query is known, all with `createRenderPipelineAsync` or `createComputePipelineAsync`. A pipeline made in place compiles on the graphics process's one thread, and everything sent to the card after it waits.
+- `buildScene` does not await. Bind groups need the finished pipelines, so `finish()` makes them, and `load()` resolves once everything is compiled and painted. Nothing is painted after that.
+
 ## Sites
 
 Each site is one file, `sites/<id>.json`. The file name must match its `id`. All sites are built into the HTML file, and `?site=<id>` chooses one. The default is `richelieu-rock`. Under `npm run dev`, saving a site file reloads the page with the change. In a built file, run `npm run build` again.
@@ -119,12 +127,12 @@ A species is a data entry, `species/<id>.json`, shared between sites. The ID is 
 Each family is a class with the body shape, fins and way of moving its species share:
 
 - `src/fish/families.ts`: `jack`, `snapper`, `clownfish`, `angelfish`, `pufferfish`, `boxfish`, `billfish`, `shark`, `grouper`, `barracuda`, `damselfish`, `lionfish`, `batfish`, `moorish-idol`, `moray`.
-- `src/fish/reef-families.ts`: `butterflyfish`, `surgeonfish`, `wrasse`, `parrotfish`, `triggerfish` (also filefish), `goatfish`, `fusilier`, `squirrelfish` (also soldierfish), `cardinalfish`, `goby` (also blennies), `scorpionfish` (also stonefish and frogfish), `pipefish` (also ghost pipefish), `porcupinefish`.
+- `src/fish/reef-families.ts`: `butterflyfish`, `surgeonfish`, `wrasse`, `parrotfish`, `triggerfish` (also filefish), `goatfish`, `fusilier`, `squirrelfish` (also soldierfish), `cardinalfish`, `goby` (also blennies), `scorpionfish` (also stonefish), `anglerfish` (frogfish, with a lure), `pipefish` (also ghost pipefish), `porcupinefish`.
 - `src/fish/creatures.ts`: `cuttlefish`, `octopus`, `urchin`, `sea-star`, `feather-star`, `sea-cucumber`. They build their own meshes.
 
 A family has one definition of the traits it accepts, in `src/species/schema.ts`, written with zod. It gives the check at run time, the TypeScript types and the published `schema/species.v1.schema.json`. The patterns are named, parameterised WGSL in `src/species/patterns.ts` and `fins.ts`; `marks` and `painted` describe an animal as a list of bars, stripes, spots and nets. Animals that do not only swim by beating a tail (rippling fins, arms, sitting on rock) are drawn by `src/shaders/animal.ts`.
 
-**To add a species that fits a family**, copy a relative's file in `species/`, change it, and list its ID in the site file. No code is needed. `proportions` must give the body length, outlines, eye and mouth; anything else left out comes from the family.
+**To add a species that fits a family**, copy a relative's file in `species/`, change it, and list its ID in the site file. No code is needed. A few shape options add what one outline cannot: `frills` (ragged flaps of skin) and `headDown` (how steeply a hovering animal hangs), `spiny` (a hawkfish's first dorsal fin, on `goby`) and, on urchins, `bands` (bare bands between the spines). `proportions` may give the body length, outlines, eye and mouth; anything left out comes from the family.
 
 The module is given one bundle (`DiveBundle`, in `src/species/bundle.ts`): the site configuration, and the entries for the species it lists.
 
@@ -188,7 +196,7 @@ A page can hold several dives. The keys drive the one started, clicked or focuse
 
 The list holds every fish and every other animal of 5 cm or more recorded within 0.7 km in the imported catalogue (`catalogue/richelieu-rock/`). Corals, anemones and sponges are not listed as animals, and crustaceans and sea slugs are left to later macro work, whatever their size. Turtles, whale shark, rays and others recorded only within 25 km are not listed.
 
-Depth ranges, and the sizes of species shown with a family look, come from FishBase and SeaLifeBase (CC BY-NC 4.0): Froese, R. and D. Pauly (eds), FishBase, https://www.fishbase.org; Palomares, M.L.D. and D. Pauly (eds), SeaLifeBase, https://www.sealifebase.org. Full credits are in `catalogue/CREDITS.md`.
+Depth ranges, and the sizes the site file gives, come from FishBase and SeaLifeBase (CC BY-NC 4.0): Froese, R. and D. Pauly (eds), FishBase, https://www.fishbase.org; Palomares, M.L.D. and D. Pauly (eds), SeaLifeBase, https://www.sealifebase.org. Full credits are in `catalogue/CREDITS.md`. Where an entry's colours and markings were written from a published description, its item in the site file says whose, under which licence.
 
 Each species has its own skin textures. The first 24 listed are painted at full size; later ones at half size if they are 30 cm or longer, and at quarter size if shorter.
 

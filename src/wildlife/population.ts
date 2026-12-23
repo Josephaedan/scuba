@@ -148,7 +148,7 @@ export function populate(
             a = add(
               w.p,
               w.n,
-              b === "perch" ? -0.02 : b === "hover" ? 0.8 : 1.4,
+              b === "perch" ? -0.02 - Fi.sink * z : b === "hover" ? 0.8 : 1.4,
             );
             if (b === "perch") d = norm(add(w.n, [0, 0.35, 0]));
             h = a;
