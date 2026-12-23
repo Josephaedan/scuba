@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
 import { createField, SUN } from "../src/terrain/field";
 import {
+  clearestMonth,
   resolveVisibility,
   SLOT_LIGHTING,
   underwaterLightDir,
@@ -115,6 +116,11 @@ test("water clarity follows month, slot multiplier, and site overrides", () => {
     },
   };
   expect(resolveVisibility(withFactor, 8, "earlyMorning")).toBe(10);
+});
+
+test("a dive opens in the month with the clearest water, or February if that is not known", () => {
+  expect(clearestMonth(readSite("usat-liberty"))).toBe(8);
+  expect(clearestMonth(readSite("richelieu-rock"))).toBe(1);
 });
 
 test("terrain shadows depend on sun direction rather than staying fixed", () => {
