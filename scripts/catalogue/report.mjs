@@ -91,7 +91,77 @@ const WANTED = [
   ],
 ];
 
-export function report(built) {
+/** The region files read together: corrections first, so that a hand-made row is the one shown. */
+const REGION_ORDER = ["corrections", "cc-by", "open", "cc-by-nc"];
+const REGION_WANTED = [
+  ["where it is", "area", (a) => a.summary],
+  ["temperature by month", "temperature", (t) => `${months(t.celsius)} °C`],
+  ["visibility by month", "visibility", (v) => `${months(v.metres)} m`],
+  ["waves by month", "waves", (w) => `${months(w.heightM)} m`],
+  [
+    "tropical storms by month",
+    "storms",
+    (s) => `${s.daysPerYear.reduce((a, b) => a + b).toFixed(1)} days a year`,
+  ],
+  ["season notes", "season", () => "yes"],
+];
+
+/** How a value was come by. */
+const origin = (f) =>
+  f.guess
+    ? "guess"
+    : f.licence === "facts"
+      ? "by hand"
+      : new URL(f.source).host;
+
+function regionReport(regions) {
+  const out = [];
+  for (const { files } of regions) {
+    const ordered = REGION_ORDER.flatMap((g) =>
+      files.filter((f) => f.group === g),
+    );
+    const first = (section) => ordered.find((f) => f[section])?.[section][0];
+    const head = files.find((f) => f.sites);
+    out.push(
+      `## Region: ${files[0].name}`,
+      "",
+      `Listed sites: ${head.sites.join(", ")}.`,
+      "",
+      "| Value | Preferred | From |",
+      "|---|---|---|",
+    );
+    const lacking = [];
+    for (const [name, section, show] of REGION_WANTED) {
+      const found = first(section);
+      if (found) out.push(`| ${name} | ${show(found)} | ${origin(found)} |`);
+      else lacking.push(name);
+    }
+    const species = new Set(
+      ordered.flatMap((f) => (f.species ?? []).map((s) => s.id)),
+    );
+    if (species.size)
+      out.push(`| typical species | ${species.size} | listed sites |`);
+    else lacking.push("typical species");
+    out.push("", `**Missing:** ${lacking.join(", ") || "nothing"}.`, "");
+    // Sites of one region may differ rightly; a wide spread says the one row stands for little.
+    const wide = ["temperature"].flatMap((section) => {
+      const note = first(section)?.note ?? "";
+      const [, low, high] = note.match(/from ([\d.]+) to ([\d.]+)/) ?? [];
+      return high - low > 3
+        ? [
+            `temperature: yearly means of its sites run from ${low} to ${high} °C`,
+          ]
+        : [];
+    });
+    out.push(
+      `**Sites differ widely:** ${wide.length ? wide.join("; ") : "no"}.`,
+      "",
+    );
+  }
+  return out;
+}
+
+export function report(built, regions = []) {
   const out = [
     "# Catalogue import report",
     "",
@@ -147,5 +217,6 @@ export function report(built) {
     for (const m of missing) out.push(`- ${m.source}: ${m.reason}`);
     out.push("");
   }
+  out.push(...regionReport(regions));
   return out.join("\n");
 }
