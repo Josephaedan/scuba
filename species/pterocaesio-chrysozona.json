@@ -1,0 +1,49 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "pterocaesio-chrysozona",
+  "family": "fusilier",
+  "name": "Yellowband Fusilier",
+  "scientificName": "Pterocaesio chrysozona",
+  "size": 0.17,
+  "proportions": {},
+  "colours": {
+    "iris": "#cfd2c8"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.04, 0.18, 0.34],
+      "flank": [0.2, 0.42, 0.6],
+      "belly": [0.66, 0.55, 0.55]
+    },
+    "silver": 0.55,
+    "gloss": 0.75,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.82, 0.56, 0.02],
+        "y": 0.18,
+        "width": 0.13,
+        "from": 0.06,
+        "to": 0.98
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.35, 0.35, 0.4],
+      "tail": [0.3, 0.3, 0.3],
+      "tailEdge": [0.018, 0.018, 0.022]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 28,
+    "spread": 1.8,
+    "speed": [0.7, 1.7],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

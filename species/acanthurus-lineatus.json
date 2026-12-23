@@ -1,0 +1,104 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "acanthurus-lineatus",
+  "family": "surgeonfish",
+  "name": "Striped Surgeonfish",
+  "scientificName": "Acanthurus lineatus",
+  "size": 0.3,
+  "proportions": {},
+  "colours": {
+    "iris": "#b0a030"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.82, 0.56, 0.02],
+      "flank": [0.82, 0.56, 0.02],
+      "belly": [0.45, 0.55, 0.65]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.02, 0.11, 0.55],
+        "y": 0.78,
+        "width": 0.09,
+        "from": 0.04,
+        "to": 0.92
+      },
+      {
+        "type": "stripe",
+        "colour": [0.018, 0.018, 0.022],
+        "y": 0.78,
+        "width": 0.03,
+        "from": 0.04,
+        "to": 0.92
+      },
+      {
+        "type": "stripe",
+        "colour": [0.02, 0.11, 0.55],
+        "y": 0.44,
+        "width": 0.1,
+        "from": 0.04,
+        "to": 0.92
+      },
+      {
+        "type": "stripe",
+        "colour": [0.018, 0.018, 0.022],
+        "y": 0.44,
+        "width": 0.03,
+        "from": 0.04,
+        "to": 0.92
+      },
+      {
+        "type": "stripe",
+        "colour": [0.02, 0.11, 0.55],
+        "y": 0.08,
+        "width": 0.1,
+        "from": 0.1,
+        "to": 0.94
+      },
+      {
+        "type": "stripe",
+        "colour": [0.018, 0.018, 0.022],
+        "y": 0.08,
+        "width": 0.03,
+        "from": 0.1,
+        "to": 0.94
+      },
+      {
+        "type": "stripe",
+        "colour": [0.02, 0.11, 0.55],
+        "y": -0.28,
+        "width": 0.09,
+        "from": 0.14,
+        "to": 0.9
+      },
+      {
+        "type": "area",
+        "colour": [0.35, 0.42, 0.6],
+        "from": 0.1,
+        "to": 0.95,
+        "low": -1.2,
+        "high": -0.42
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.12, 0.1, 0.2],
+      "pelvic": [0.75, 0.24, 0.015],
+      "pectoral": [0.3, 0.3, 0.2],
+      "edge": [0.14, 0.4, 0.66]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 2,
+    "speed": 0.9
+  }
+}

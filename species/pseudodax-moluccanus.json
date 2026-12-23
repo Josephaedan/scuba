@@ -1,0 +1,85 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "pseudodax-moluccanus",
+  "family": "wrasse",
+  "name": "Chiseltooth Wrasse",
+  "scientificName": "Pseudodax moluccanus",
+  "size": 0.24,
+  "proportions": {
+    "deep": 1.2,
+    "mouth": {
+      "len": 0.06,
+      "y": -0.15,
+      "beak": 1
+    }
+  },
+  "colours": {
+    "iris": "#d0a030"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.24, 0.13, 0.09],
+      "flank": [0.36, 0.2, 0.12],
+      "belly": [0.4, 0.27, 0.18]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "net",
+        "colour": [0.1, 0.05, 0.04],
+        "density": 28,
+        "width": 0.1
+      },
+      {
+        "type": "stripe",
+        "colour": [0.75, 0.24, 0.015],
+        "y": -0.12,
+        "width": 0.05,
+        "from": 0,
+        "to": 0.2,
+        "slope": 0.4
+      },
+      {
+        "type": "stripe",
+        "colour": [0.82, 0.56, 0.02],
+        "y": 0,
+        "width": 0.03,
+        "from": 0,
+        "to": 0.16,
+        "slope": 0.4
+      },
+      {
+        "type": "bar",
+        "colour": [0.78, 0.78, 0.74],
+        "at": 0.88,
+        "width": 0.02
+      },
+      {
+        "type": "area",
+        "colour": [0.018, 0.018, 0.022],
+        "from": 0.91,
+        "to": 1.1,
+        "low": -1.2,
+        "high": 1.2
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.2, 0.08, 0.06],
+      "tail": [0.018, 0.018, 0.022],
+      "tailEdge": [0.02, 0.11, 0.55],
+      "edge": [0.14, 0.4, 0.66]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 1,
+    "speed": 0.7
+  }
+}

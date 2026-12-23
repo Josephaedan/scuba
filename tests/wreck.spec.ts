@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { parseSite, type Site } from "../src/config/parse";
 import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
+import { slabDistance } from "../src/terrain/slab";
 import { buildTerrain } from "../src/terrain/mesh";
 import { busy, capturesDir, guard, openDive, target } from "./helpers";
 import { root } from "./entries";
@@ -44,6 +45,10 @@ test("the site loads, named and marked as approximate", async ({ page }) => {
   );
   await expect(page.locator("#disclaimer")).toContainText(
     "not an exact replica",
+  );
+  await expect(page.locator("#title")).toContainText("Not for dive planning.");
+  await expect(page.locator("#title")).not.toContainText(
+    "Reconstruction from written descriptions",
   );
   await expect(page.locator("#notice")).toHaveClass(/off/);
   expect(g.problems, "page or GPU errors").toEqual([]);
@@ -295,6 +300,26 @@ test("the plates stop the diver at the deck, keel, side and both ends", async ({
     ["stern end", at(130, -3, 8), at(113, -3, 8)],
     ["stem", at(-6, 0, 6), at(8, 0, 6)],
   ];
+  // A thin wall of the bridge: only its stand-in in the field stops the diver there. The water before it is wide,
+  // because in a narrow gap the diver slides along the wall and out by a window.
+  const thin = ship.walls
+    .filter((s) => s.id === "bridge-house" && Math.abs(s.ey[1]) < 0.1)
+    .flatMap((s) =>
+      [-1, 1].map((side) => ({
+        s,
+        off: (d: number) => s.o.map((x, i) => x + side * d * s.ey[i]) as V,
+      })),
+    )
+    .find(
+      ({ s, off }) =>
+        [-1, 0, 1, 2, 3, 4, 5].every((d) => field.distance(off(d)) > 2) &&
+        [1, 2, 3, 4, 5].every((d) =>
+          ship.walls.every((o) => o === s || slabDistance(o, ...off(d)) > 1.9),
+        ) &&
+        slabDistance(s, ...off(0)) < 0,
+    );
+  expect(thin, "a bridge wall with open water before it").toBeDefined();
+  walls.push(["bridge wall", thin!.off(5), thin!.off(-0.6)]);
   await openDive(page, url);
   for (const [name, from, to] of walls) {
     // The wall as the field has it: the first solid place on the line.
@@ -808,5 +833,16 @@ test("a wreck site with values that cannot be built is refused by name", () => {
   );
   expect(broken(([, ship]) => (ship.holes[3].at.aft = 500))).toThrow(
     /holes\[3\]\.at: is off the ship/,
+  );
+  expect(broken(([, ship]) => ship.form.deck.reverse())).toThrow(
+    /form\.deck: the first number of each pair must be more/,
+  );
+  expect(
+    broken(([, ship]) => (ship.form.deck[1][0] = ship.form.deck[0][0])),
+  ).toThrow(/form\.deck: the first number of each pair must be more/);
+  const colours = siteJson() as any;
+  colours.corals[0].morphs = [3, 99];
+  expect(() => parseSite(colours)).toThrow(
+    /corals\[0\]\.morphs\[1\]: there is no colour form 99/,
   );
 });

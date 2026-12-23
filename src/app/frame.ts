@@ -36,7 +36,7 @@ export function createFrame(sc: Scene): (now: number) => void {
   const reach = sc.site.boundary.radius;
   const { inst, vis, VI, corals } = growth;
   const schools = sc.schools;
-  const { pT, pC, pF, pS, pN, pP, pB, pK, pD } = pipes;
+  const { pT, pC, pF, pS, pN, pP, pB, pK, pD, pA } = pipes;
   const targets = sc.targets;
   let labT = 0;
 
@@ -312,7 +312,12 @@ export function createFrame(sc: Scene): (now: number) => void {
       p.setBindGroup(0, x);
       p.draw(dm.torchAt);
     }
-    p.setPipeline(pF);
+    // Fish, then the animals that move in other ways.
+    let drawing: GPURenderPipeline | undefined;
+    const use = (motion: number) => {
+      const next = motion ? pA! : pF;
+      if (next !== drawing) p.setPipeline((drawing = next));
+    };
     for (const q of groups) {
       const passes: [number, GPUBindGroup, number][] = [
         [q.nh, q.gh!, 0],
@@ -320,6 +325,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       ];
       for (const [n, g, k] of passes)
         if (n) {
+          use(q.F.motion);
           p.setBindGroup(0, g);
           p.setVertexBuffer(0, FB[q.F.id][k].b);
           p.draw(FB[q.F.id][k].n, n);
@@ -327,6 +333,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     }
     for (const s of schools)
       for (const k of [0, 1]) {
+        use(s.fish.motion);
         p.setBindGroup(0, s.rg[sc.flip][k]);
         p.setVertexBuffer(0, FB[s.fish.id][k].b);
         p.drawIndirect(s.ar, k * 16);

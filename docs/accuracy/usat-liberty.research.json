@@ -3,7 +3,7 @@
   "site": "usat-liberty",
   "rows": [
     {
-      "label": "Length, the hull as built end to end",
+      "label": "Length, both parts of the broken hull, with their torn ends",
       "researched": "125.4 m, 411 ft 6 in overall (guides say about 120 m)",
       "measure": "hullLength",
       "unit": "m",
@@ -246,7 +246,7 @@
     }
   ],
   "disagreements": [
-    "**Length:** 125.4 m on paper (Navsource, Wikipedia), about 120 m in most dive guides. Built at 125.4 m.",
+    "**Length:** 125.4 m on paper (Navsource, Wikipedia), about 120 m in most dive guides. The hull is drawn to the 125.4 m plan; broken and torn, its two parts together measure more.",
     "**Beam:** 16.8 m (Navsource, Wikipedia) against 16 m (Duikersgids). Built at 16.8 m.",
     "**Which way it points and how it lies:** ZuBlu says the bow points north, Dive Concepts west. The owner's plan shows about 323° with the ship almost parallel to the shore, and the owner confirms that. The plan is used.",
     "**Which side it lies on:** Dive Concepts and the map: starboard, deck to the sea. ZuBlu says parts of the port side are buried, which does not fit and is not used.",
@@ -293,7 +293,7 @@
     "The part names are not shown on screen yet (issue #20), and the macro rock is not placed (issue #17).",
     "The routes are straight legs between open hatches. Deck beams and ragged plate are broken back along them so that each is at least 2.5 m wide.",
     "There are far more ways in than the research describes. The owner asked for plenty of holes to swim through, so most openings and all the routes are invented; the table of openings says which.",
-    "The measured beam is about 1 m short because the lower side of the hull is under the sand."
+    "Exposed ribs, stringers, deck beams and the torn teeth of plate are drawn but do not stop the diver, so the openings between them can be swum through. Whole plating, walls, rails and masts do stop the diver."
   ],
   "credits": [
     "Hull and upperworks measured from the EFC Design 1037 plans, US Shipping Board, about 1920, a US government publication (https://shipscribe.com/mckellar/pix/1037.html), and the builder's particulars for hull 955 (https://shipscribe.com/mercrefs/USSB_1920/plans/Plan-19b.html).",

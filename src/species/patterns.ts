@@ -163,6 +163,115 @@ export const eel = pattern(
   { grain: num, gillSpot: num },
 );
 
+/* ---- marks: one pattern made of layers, for any fish or creature ---- */
+const part = <N extends string, S extends z.ZodRawShape>(type: N, shape: S) =>
+  z.strictObject({ type: z.literal(type), colour: rgb, ...shape });
+/** One marking, painted over those before it. s runs from snout (0) to tail base (1), y from belly (-1) to back (1). */
+const mark = z.discriminatedUnion("type", [
+  /** An upright band, `width` to each side of s = at. A slant leans its top towards the tail. */
+  part("bar", {
+    at: num,
+    width: num,
+    slant: num.optional(),
+    soft: num.optional(),
+  }),
+  /** A lengthwise band at height y, from one s to another, `slope` rising towards the tail. */
+  part("stripe", {
+    y: num,
+    width: num,
+    from: num,
+    to: num,
+    slope: num.optional(),
+    soft: num.optional(),
+  }),
+  /** A round spot at [s, y], with an optional ring around it. */
+  part("spot", { at, radius: num, rim: rgb.optional() }),
+  /** Scattered dots. `density` is dots along the body, `radius` part of the space between them. */
+  part("dots", {
+    density: num,
+    radius: num,
+    from: num.optional(),
+    to: num.optional(),
+  }),
+  /** Fine parallel lines. `angle` 0 makes upright lines, 1.57 lengthwise ones. */
+  part("lines", {
+    frequency: num,
+    angle: num,
+    width: num,
+    from: num.optional(),
+    to: num.optional(),
+  }),
+  /** A filled region between two positions and two heights. */
+  part("area", {
+    from: num,
+    to: num,
+    low: num,
+    high: num,
+    soft: num.optional(),
+  }),
+  /** Irregular blotches covering about `cover` of the body (0 to 1). */
+  part("mottle", { scale: num, cover: num }),
+  /** A darker or lighter edge to every scale. */
+  part("net", { density: num, width: num }),
+]);
+export const marks = z.strictObject({
+  name: z.literal("marks"),
+  colours: z.strictObject(shaded),
+  silver: num,
+  gloss: num,
+  /** Height of small bumps in the skin. */
+  bumps: num.optional(),
+  marks: z.array(mark).max(24),
+});
+
+function markCode(m: z.infer<typeof mark>): string {
+  const col = v3(m.colour),
+    put = (amount: string) => `c=mix(c,${col},${amount});`,
+    between = (from?: number, to?: number) =>
+      (from === undefined
+        ? ""
+        : `*ss_(${f(from - 0.015)},${f(from + 0.015)},q.s)`) +
+      (to === undefined ? "" : `*ss_(${f(to + 0.015)},${f(to - 0.015)},q.s)`);
+  switch (m.type) {
+    case "bar":
+      return put(
+        `bar(q.s-${f(m.at)}-${f(m.slant ?? 0)}*q.y,${f(m.width)},${f(m.soft ?? 0.01)})`,
+      );
+    case "stripe":
+      return put(
+        `bar(q.y-${f(m.y)}-${f(m.slope ?? 0)}*(q.s-.5),${f(m.width)},${f(m.soft ?? 0.04)})${between(m.from, m.to)}`,
+      );
+    case "spot": {
+      const d = `length(vec2f(q.s-${f(m.at[0])},(q.y-${f(m.at[1])})*.15))`;
+      return (
+        (m.rim
+          ? `c=mix(c,${v3(m.rim)},1.-ss_(${f(m.radius * 1.3)},${f(m.radius * 1.5)},${d}));`
+          : "") + put(`1.-ss_(${f(m.radius * 0.85)},${f(m.radius * 1.1)},${d})`)
+      );
+    }
+    case "dots":
+      return put(
+        `(1.-ss_(${f(m.radius * 0.7)},${f(m.radius)},cell(vec2f(q.s*${f(m.density)},q.a*${f(m.density * 0.45)})).x))${between(m.from, m.to)}`,
+      );
+    case "lines":
+      return put(
+        `ss_(${f(1 - m.width * 2 - 0.15)},${f(1 - m.width * 2 + 0.15)},sin((q.s*${f(Math.cos(m.angle))}+q.y*${f(0.16 * Math.sin(m.angle))})*${f(m.frequency)}+1.2*vn(q.p*14.)))${between(m.from, m.to)}`,
+      );
+    case "area": {
+      const soft = m.soft ?? 0.03;
+      return put(
+        `ss_(${f(m.from - soft)},${f(m.from + soft)},q.s+.012*vn(q.p*24.))*ss_(${f(m.to + soft)},${f(m.to - soft)},q.s)*ss_(${f(m.low - soft * 4)},${f(m.low + soft * 4)},q.y)*ss_(${f(m.high + soft * 4)},${f(m.high - soft * 4)},q.y)`,
+      );
+    }
+    case "mottle":
+      return put(
+        `ss_(${f(1 - m.cover - 0.06)},${f(1 - m.cover + 0.06)},vn(q.p*${f(m.scale)})*.68+vn(q.p*${f(m.scale * 2.7)}+5.)*.32)`,
+      );
+    case "net":
+      return `{let cl=cell(vec2f(q.s*${f(m.density)},q.a*${f(m.density * 0.45)})+2.);${put(`ss_(${f(0.62 - m.width)},${f(0.78 - m.width)},cl.x)`)}h+=.6*cl.x;}`;
+  }
+}
+
 export type Pattern = z.infer<
   | typeof jack
   | typeof lined
@@ -185,6 +294,7 @@ export type Pattern = z.infer<
   | typeof blotched
   | typeof polka
   | typeof eel
+  | typeof marks
 >;
 
 type Shaded = {
@@ -276,6 +386,12 @@ export function skinCode(p: Pattern): string {
   let e=length(vec2f((q.s-.175)*3.2,(q.y-.60)*.62));c=mix(c,${v3(p.colours.mask)},(1.-ss_(.13,.24,e))*.85);c=mix(c,${v3(p.colours.snout)},ss_(.085,.055,q.s)*.85);`;
     case "polka":
       return `c=mix(${v3(p.colours.belly)},${v3(p.colours.back)},ss_(-.6,.8,q.y))*(.88+.2*vn(q.p*9.));gl=.42;let hx=cell(vec2f(q.s*15.,q.a*10.));h=1.2*ss_(.1,.5,hx.x);c*=.90+.12*ss_(.5,.2,hx.x);let f=cell(vec2f(q.s*${f(p.density[0])},q.a*${f(p.density[1])})+7.);c=mix(c,${v3(p.colours.spots)},1.-ss_(${f(p.radius[0])},${f(p.radius[1])},f.x));`;
+    case "marks":
+      return (
+        `c=${shade(p.colours)}*(.9+.2*vn(q.p*13.));sil=${f(p.silver)}*ss_(.75,-.1,q.y);gl=${f(p.gloss)};` +
+        (p.bumps ? `h=${f(p.bumps)}*(vn(q.p*46.)+.6*vn(q.p*120.));` : "") +
+        p.marks.map(markCode).join("")
+      );
     case "eel":
       return `c=mix(${v3(p.colours.belly)},${v3(p.colours.back)},ss_(-.5,.7,q.y));gl=.55;let n=vn(q.p*${f(p.grain)})*.55+vn(q.p*190.)*.45;c=mix(c,${v3(p.colours.blotches)},ss_(.50,.62,n)*.75);c=mix(c,${v3(p.colours.head)},ss_(.085,.045,q.s)*.75);h=.5*vn(q.p*90.);let g=1.-ss_(.004,.007,length(vec2f((q.s-${f(p.gillSpot)}),(q.y+.1)*.03)));c*=1.-.85*g;`;
   }

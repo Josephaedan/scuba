@@ -1,0 +1,62 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "octopus-cyanea",
+  "family": "octopus",
+  "name": "Day Octopus",
+  "scientificName": "Octopus cyanea",
+  "size": 0.6,
+  "proportions": {},
+  "colours": {
+    "iris": "#c8a050"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.24, 0.06, 0.03],
+      "flank": [0.36, 0.11, 0.055],
+      "belly": [0.55, 0.34, 0.26]
+    },
+    "silver": 0,
+    "gloss": 0.3,
+    "bumps": 1.6,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.09, 0.022, 0.015],
+        "scale": 8,
+        "cover": 0.38
+      },
+      {
+        "type": "mottle",
+        "colour": [0.6, 0.34, 0.24],
+        "scale": 15,
+        "cover": 0.22
+      },
+      {
+        "type": "dots",
+        "colour": [0.7, 0.6, 0.42],
+        "density": 34,
+        "radius": 0.2
+      },
+      {
+        "type": "spot",
+        "colour": [0.018, 0.018, 0.022],
+        "at": [0.16, 0],
+        "radius": 0.0001
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.3, 0.3]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "crawl",
+    "count": 2,
+    "speed": 0.14
+  }
+}

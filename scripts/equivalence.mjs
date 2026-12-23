@@ -19,6 +19,8 @@
 //     character of every module must still match.
 //   - Terrain samples: points above or below the prototype's grid are listed, not compared. There the prototype
 //     repeated its outermost layer, and the build gives the real distance.
+// The prototype has only its own species, so the candidate is given a bundle of those alone: the site's items that draw
+// from the shared random stream, without the later ones ("stream": "own").
 // The look of the ground was changed on purpose, so one thing is not compared at all: the "terrain" shader, and the
 // shaders that paint its materials once at load (labels beginning "surfaces", which the prototype does not have;
 // see src/materials/). Its textures are painted by compute shaders, so they add no uploads. The screenshot pairs
@@ -35,7 +37,7 @@
 //   - every shader module of the prototype must be unchanged; added modules are listed.
 // Exit code 1 if any exact check differs.
 import { chromium } from "@playwright/test";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -56,6 +58,22 @@ const pairsDir = resolve(outDir, "pairs");
 mkdirSync(pairsDir, { recursive: true });
 
 const FRAMES = 180;
+const readJson = (path) =>
+  JSON.parse(readFileSync(resolve(root, path), "utf8"));
+const site = readJson("sites/richelieu-rock.json");
+site.species = site.species.filter((s) => s.stream !== "own");
+// The site's counts have been refreshed since the prototype was built, so its own counts are given back.
+const prototypeRecords = readJson("scripts/prototype-records.json");
+for (const s of site.species) s.records = prototypeRecords[s.id];
+const originals = {
+  site,
+  entries: site.species.flatMap((s) =>
+    existsSync(resolve(root, "species", `${s.id}.json`))
+      ? [readJson(`species/${s.id}.json`)]
+      : [],
+  ),
+};
+
 // The prototype keeps its growth list to itself, so a copy that also puts it on window is made for this run.
 const marker = "console.log(`diver ";
 const source = readFileSync(originalFile, "utf8");
@@ -69,7 +87,11 @@ writeFileSync(
 const targets = [
   { name: "original", url: pathToFileURL(instrumented).href },
   { name: "original2", url: pathToFileURL(instrumented).href },
-  { name: "candidate", url: pathToFileURL(candidateFile).href },
+  {
+    name: "candidate",
+    url: pathToFileURL(candidateFile).href,
+    bundle: originals,
+  },
 ];
 // Same camera and time on every page. Each view is a separate page load.
 const views = [
@@ -232,8 +254,12 @@ const sleepInPage = (page, ms) =>
   page.evaluate((m) => new Promise((r) => setTimeout(r, m)), ms);
 
 // Opens a page with the given setup scripts and returns it with its console output and errors.
-async function openPage(url, { synthetic, reportMs }) {
+async function openPage(url, { synthetic, reportMs, bundle }) {
   const context = await browser.newContext(contextOptions);
+  if (bundle)
+    await context.addInitScript((b) => {
+      window.__bundle = b;
+    }, bundle);
   await context.addInitScript(recordShaders);
   await context.addInitScript(keepSkins);
   if (synthetic) await context.addInitScript(syntheticFrames);
@@ -258,6 +284,7 @@ async function deterministicRun(target, query, screenshotPath) {
   const url = target.url + (query ? "?" + query : "");
   const { context, page, errors, logs } = await openPage(url, {
     synthetic: true,
+    bundle: target.bundle,
   });
   const readState = () =>
     page.evaluate(async () => {
@@ -325,7 +352,7 @@ const SWIM_QUERY = "cam=-1,-21,3,-0.35,0.05&t=0";
 async function swimRun(target, screenshotPath) {
   const { context, page, errors } = await openPage(
     target.url + "?" + SWIM_QUERY,
-    { synthetic: true },
+    { synthetic: true, bundle: target.bundle },
   );
   const path = [];
   for (const [frames, keys] of SWIM) {

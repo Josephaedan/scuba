@@ -214,6 +214,9 @@ const Part = fact({
 const Curve = z
   .array(z.tuple([z.number(), z.number()]))
   .min(2)
+  .refine((pairs) => pairs.every(([x], i) => !i || x > pairs[i - 1][0]), {
+    message: "the first number of each pair must be more than the one before",
+  })
   .describe(
     "Pairs of numbers, straight between them, the first of each rising.",
   );
@@ -457,6 +460,15 @@ const Species = fact({
   family: name.optional(),
   name: name.optional(),
   scientificName: name.optional(),
+  /** Total length here, m, in place of the entry's or the family's. */
+  size: z.number().positive().max(40).optional(),
+  /** The depths it is found between, m. */
+  depth: z
+    .strictObject({ shallow: depth, deep: depth })
+    .refine((d) => d.shallow <= d.deep, "shallow must not be below deep")
+    .optional(),
+  /** Placed from a random stream of its own, so that listing it moves no other animal. */
+  stream: z.literal("own").optional(),
   /** A species that needs a station and has none gets one the module picks. */
   station: Station.optional(),
 });

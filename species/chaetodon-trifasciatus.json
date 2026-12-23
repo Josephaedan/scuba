@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "chaetodon-trifasciatus",
+  "family": "butterflyfish",
+  "name": "Indian Redfin Butterflyfish",
+  "scientificName": "Chaetodon trifasciatus",
+  "size": 0.13,
+  "proportions": {},
+  "colours": {
+    "iris": "#503018"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.55, 0.4, 0.35],
+      "flank": [0.75, 0.55, 0.15],
+      "belly": [0.78, 0.58, 0.1]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "lines",
+        "colour": [0.2, 0.14, 0.3],
+        "frequency": 150,
+        "angle": 1.57,
+        "width": 0.16,
+        "from": 0.26,
+        "to": 0.9
+      },
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.215,
+        "width": 0.022,
+        "slant": 0
+      },
+      {
+        "type": "bar",
+        "colour": [0.78, 0.78, 0.74],
+        "at": 0.255,
+        "width": 0.008
+      },
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.08,
+        "width": 0.012
+      },
+      {
+        "type": "bar",
+        "colour": [0.018, 0.018, 0.022],
+        "at": 0.93,
+        "width": 0.02
+      },
+      {
+        "type": "area",
+        "colour": [0.14, 0.045, 0.2],
+        "from": 0.45,
+        "to": 0.55,
+        "low": 0.45,
+        "high": 0.75
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.82, 0.56, 0.02],
+      "anal": [0.75, 0.24, 0.015],
+      "tail": [0.8, 0.68, 0.22],
+      "edge": [0.018, 0.018, 0.022]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 2,
+    "speed": 0.4
+  }
+}

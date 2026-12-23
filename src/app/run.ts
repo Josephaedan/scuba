@@ -3,7 +3,8 @@
 import { add } from "../maths/vec";
 import { buildZoo } from "../fish/zoo";
 import { fishOutline, fishParams } from "../fish/mesh";
-import { paintSkins } from "../fish/painter";
+import type { Fish } from "../fish/base";
+import { compileSkins, paintSkins, TIERS } from "../fish/painter";
 import { createBuddies } from "../diver/buddies";
 import { diverMesh } from "../diver/mesh";
 import { makeDiver } from "../diver/pose";
@@ -19,6 +20,7 @@ import { B, arr, bg } from "../render/bindings";
 import { buf, shaderEdits, ST, VB, type Gpu } from "../render/gpu";
 import { siteEdits } from "../shaders/water";
 import {
+  animalPipeline,
   boidsPipeline,
   cullPipeline,
   diverPipeline,
@@ -74,8 +76,11 @@ export interface Notice {
 export function buildScene(o: BuildOptions): {
   scene: Scene;
   notices: Notice[];
-  /** Settles once the ground's materials are painted. Until then it would be drawn black. */
-  painted: Promise<void>;
+  /**
+   * Waits for the ground's materials and paints the skins, then sets the test hooks. The dive can start when it resolves. `stopped` says that the
+   * dive is over, and then nothing more is done.
+   */
+  finish: (stopped: () => boolean) => Promise<void>;
 } {
   const { site, stage, settings } = o;
   const { dev, ctx, fmt } = o.gpu;
@@ -116,6 +121,12 @@ export function buildScene(o: BuildOptions): {
 
   // Pipelines.
   const lit = T.field.wgsl("sample");
+  // The species of each texture size. The first size is always made, so that there is one to bind.
+  const tiers = TIERS.map((_, tier) => {
+    const list = zoo.fish.filter((F) => F.tier === tier);
+    return tier && !list.length ? undefined : list;
+  });
+  const compiled = tiers.map((list) => list && compileSkins(dev, list, lit));
   const sp = scenePipelines(
     dev,
     fmt,
@@ -142,11 +153,21 @@ export function buildScene(o: BuildOptions): {
   const buddies = createBuddies(dev, dm.tip);
 
   // Fish skins, painted once per species.
-  const spb = buf(dev, fishParams(zoo.fish), ST),
-    olb = buf(dev, fishOutline(zoo.fish), ST);
-  const { tC, tD, tF, fsm } = paintSkins(dev, zoo.fish, spb, olb, lit);
+  // Each texture size has its own parameter buffer, indexed by the species' layer among that size.
+  const skins = tiers.map((list, tier) => {
+    if (!list) return undefined;
+    const spb = buf(dev, fishParams(list), ST),
+      olb = buf(dev, fishOutline(list), ST);
+    return {
+      spb,
+      ...paintSkins(dev, list, spb, olb, tier, compiled[tier]!),
+    };
+  });
   const pK = cullPipeline(dev, lit);
   const pD = diverPipeline(dev, lit);
+  const pA = zoo.fish.some((F) => F.motion)
+    ? animalPipeline(dev, lit)
+    : undefined;
 
   // Bind groups.
   const gd = new Float32Array(56),
@@ -178,9 +199,10 @@ export function buildScene(o: BuildOptions): {
       o.coral,
     );
   if (corals.specimen) settings.third = false;
-  const fb = (b: GPUBuffer, i: GPUBuffer) =>
-    dev.createBindGroup({
-      layout: sp.pF.getBindGroupLayout(0),
+  const fb = (b: GPUBuffer, i: GPUBuffer, F: Fish) => {
+    const { spb, tC, tD, tF, fsm } = skins[F.tier]!;
+    return dev.createBindGroup({
+      layout: (F.motion ? pA! : sp.pF).getBindGroupLayout(0),
       entries: [
         B(gu),
         B(b),
@@ -197,12 +219,13 @@ export function buildScene(o: BuildOptions): {
         resource,
       })),
     });
+  };
 
   // Distance field for the schools, then the schools themselves.
   T.field.upload(dev, sdf);
   for (const g of pop.groups) {
-    g.gh = fb(g.b, g.hi);
-    g.gl = fb(g.b, g.lo);
+    g.gh = fb(g.b, g.hi, g.F);
+    g.gl = fb(g.b, g.lo, g.F);
   }
   const schools = setupSchools(dev, zoo.schools, {
     gu,
@@ -293,7 +316,7 @@ export function buildScene(o: BuildOptions): {
     tv,
     ti,
     th,
-    pipes: { ...sp, pB, pK, pD },
+    pipes: { ...sp, pB, pK, pD, pA },
     diver,
     dvb,
     dvn,
@@ -309,33 +332,48 @@ export function buildScene(o: BuildOptions): {
     flip: 0,
   };
 
-  // Hooks for the tests and for debugging.
-  window.__b = buddies;
-  window.__site = site;
   window.__surfaces = surfaces;
-  window.__zoo = zoo.fish;
-  window.__show = pop.show;
-  window.__s = me;
-  window.__ob = ob;
-  window.__K = K;
-  window.__cam = cam;
-  window.__d = diver;
-  window.__fps = () => 1000 / clock.ema;
-  window.__t = {
-    indiv: pop.indiv,
-    sch: schools,
-    smp: T.field.distance,
-    growth: inst,
+  // Hooks for the tests and for debugging, set once the skins are painted.
+  const publish = () => {
+    window.__b = buddies;
+    window.__site = site;
+    window.__zoo = zoo.fish;
+    window.__show = pop.show;
+    window.__s = me;
+    window.__ob = ob;
+    window.__K = K;
+    window.__cam = cam;
+    window.__d = diver;
+    window.__fps = () => 1000 / clock.ema;
+    window.__t = {
+      indiv: pop.indiv,
+      sch: schools,
+      smp: T.field.distance,
+      growth: inst,
+    };
+    window.__coral = corals.specimen;
+    window.__dive = () => ({
+      depth: -cam.p[1],
+      position: [...cam.p],
+      speciesSeen: [...scene.identify.seen.keys()],
+      fps: 1000 / clock.ema,
+      time: clock.t,
+      torch: settings.torch === 1,
+    });
   };
-  window.__coral = corals.specimen;
-  window.__dive = () => ({
-    depth: -cam.p[1],
-    position: [...cam.p],
-    speciesSeen: [...scene.identify.seen.keys()],
-    fps: 1000 / clock.ema,
-    time: clock.t,
-    torch: settings.torch === 1,
-  });
 
-  return { scene, notices, painted: surfaces.painted };
+  /* The long work, left to run outside this function so that the build stays one unbroken run. The loading
+     message stays until the graphics card is done, not a still picture. */
+  const finish = async (stopped: () => boolean): Promise<void> => {
+    const paintSkins = async () => {
+      for (const skin of skins)
+        if (skin && !stopped()) await skin.paint(stopped);
+    };
+    await Promise.all([surfaces.painted, paintSkins()]);
+    if (stopped()) return;
+    await dev.queue.onSubmittedWorkDone();
+    if (!stopped()) publish();
+  };
+
+  return { scene, notices, finish };
 }

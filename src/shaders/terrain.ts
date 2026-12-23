@@ -131,15 +131,14 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let inside=ship*(1.-smoothstep(.10,.55,i.l.x));
  // Plating that does not face the sky still gets the light the sand throws back up.
  alb*=1.+ship*.9*clamp(.6-n.y,0.,1.2)*(1.-inside);
- // The dark takes light from the surface. Darkening what the water has already filled in would cut black holes in
- // it far off, so only what is near is darkened again after that, for a diver inside.
+ // The dark takes light from the surface, and from the last metres of water before it, which are inside the ship too
+ // and have no light to fill in. The water between the diver and the ship still does, so far off the dark fades.
  let torch=g.misc.x*cone(normalize(i.p-g.lamp.xyz))*exp(-.2*distance(i.p,g.lamp.xyz));
- let shade=1.-.78*inside*(1.-torch);let near=1.-smoothstep(6.,20.,d);
- var col=fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*mix(shade,1.,near),i.p);
+ let dark=inside*(1.-torch);let away=(i.p-g.cam.xyz)/max(d,.001);
+ var col=surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)));
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
  col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
- col*=mix(1.,shade,near);
  return vec4f(col,1.);}
 `
     .replaceAll("SAND_LAYER", `${SAND}`)

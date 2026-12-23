@@ -1,0 +1,111 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "ostracion-meleagris",
+  "family": "boxfish",
+  "name": "Spotted Boxfish",
+  "scientificName": "Ostracion meleagris",
+  "size": 0.15,
+  "proportions": {
+    "body": 0.81,
+    "top": [
+      [0, 0.04],
+      [0.06, 0.088],
+      [0.16, 0.13],
+      [0.4, 0.155],
+      [0.66, 0.14],
+      [0.8, 0.06],
+      [1, 0.036]
+    ],
+    "bot": [
+      [0, -0.066],
+      [0.06, -0.106],
+      [0.16, -0.13],
+      [0.4, -0.14],
+      [0.66, -0.128],
+      [0.8, -0.052],
+      [1, -0.036]
+    ],
+    "wid": [
+      [0, 0.046],
+      [0.08, 0.075],
+      [0.22, 0.12],
+      [0.45, 0.135],
+      [0.66, 0.118],
+      [0.8, 0.036],
+      [1, 0.016]
+    ],
+    "eye": {
+      "s": 0.19,
+      "y": 0.55,
+      "r": 0.026,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.028,
+      "y": -0.05,
+      "beak": 1
+    }
+  },
+  "colours": {
+    "iris": "#c09830"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.008, 0.008, 0.01],
+      "flank": [0.02, 0.06, 0.3],
+      "belly": [0.02, 0.07, 0.34]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "dots",
+        "colour": [0.82, 0.56, 0.02],
+        "density": 26,
+        "radius": 0.24,
+        "from": 0.1,
+        "to": 0.8
+      },
+      {
+        "type": "area",
+        "colour": [0.018, 0.018, 0.022],
+        "from": 0,
+        "to": 1.1,
+        "low": 0.55,
+        "high": 1.4,
+        "soft": 0.02
+      },
+      {
+        "type": "stripe",
+        "colour": [0.75, 0.24, 0.015],
+        "y": 0.55,
+        "width": 0.035,
+        "from": 0.1,
+        "to": 0.8
+      },
+      {
+        "type": "dots",
+        "colour": [0.78, 0.78, 0.74],
+        "density": 24,
+        "radius": 0.25,
+        "from": 0.02,
+        "to": 0.9
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.04, 0.08, 0.3],
+      "spots": [0.82, 0.56, 0.02]
+    },
+    "opacity": 0.75
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 1,
+    "speed": 0.3
+  }
+}

@@ -391,7 +391,8 @@ export function createDive(
           time: options.time ?? 0,
           onMonth: (m) => (month = m + 1),
         });
-        await built.painted;
+        // Painting takes a while. A later load or a close ends it.
+        await built.finish(() => s.released || superseded());
         if (superseded()) return null;
         if (s.lost) throw new DiveError("device-lost", LOST);
         s.scene = built.scene;

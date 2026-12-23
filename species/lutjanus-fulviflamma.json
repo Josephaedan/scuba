@@ -1,0 +1,116 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "lutjanus-fulviflamma",
+  "family": "snapper",
+  "name": "Blackspot Snapper",
+  "scientificName": "Lutjanus fulviflamma",
+  "size": 0.26,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.016],
+      [0.12, 0.057],
+      [0.3, 0.09],
+      [0.5, 0.088],
+      [0.75, 0.055],
+      [0.92, 0.029],
+      [1, 0.031]
+    ],
+    "bot": [
+      [0, -0.028],
+      [0.1, -0.055],
+      [0.3, -0.08],
+      [0.5, -0.08],
+      [0.75, -0.05],
+      [0.92, -0.028],
+      [1, -0.031]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.048],
+      [0.3, 0.068],
+      [0.5, 0.062],
+      [0.75, 0.032],
+      [0.92, 0.013],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.34,
+      "r": 0.022,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.075,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#c89848"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.4, 0.3, 0.12],
+      "flank": [0.72, 0.65, 0.42],
+      "belly": [0.8, 0.74, 0.55]
+    },
+    "silver": 0.3,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.82, 0.56, 0.02],
+        "y": 0.36,
+        "width": 0.035,
+        "from": 0.1,
+        "to": 0.9
+      },
+      {
+        "type": "stripe",
+        "colour": [0.82, 0.56, 0.02],
+        "y": 0.12,
+        "width": 0.035,
+        "from": 0.1,
+        "to": 0.9
+      },
+      {
+        "type": "stripe",
+        "colour": [0.82, 0.56, 0.02],
+        "y": -0.12,
+        "width": 0.035,
+        "from": 0.1,
+        "to": 0.9
+      },
+      {
+        "type": "stripe",
+        "colour": [0.82, 0.56, 0.02],
+        "y": -0.36,
+        "width": 0.035,
+        "from": 0.1,
+        "to": 0.9
+      },
+      {
+        "type": "spot",
+        "colour": [0.018, 0.018, 0.022],
+        "at": [0.68, 0.12],
+        "radius": 0.048
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.82, 0.56, 0.02]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "school",
+    "count": 24,
+    "spread": 1,
+    "speed": [0.2, 0.6],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

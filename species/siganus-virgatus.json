@@ -1,0 +1,59 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "siganus-virgatus",
+  "family": "surgeonfish",
+  "name": "Doublebar Rabbitfish",
+  "scientificName": "Siganus virgatus",
+  "size": 0.24,
+  "proportions": {},
+  "colours": {
+    "iris": "#c0a040"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.75, 0.55, 0.03],
+      "flank": [0.62, 0.62, 0.55],
+      "belly": [0.75, 0.75, 0.7]
+    },
+    "silver": 0.3,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.065, 0.035, 0.02],
+        "at": 0.13,
+        "width": 0.022,
+        "slant": 0.09
+      },
+      {
+        "type": "bar",
+        "colour": [0.065, 0.035, 0.02],
+        "at": 0.27,
+        "width": 0.025,
+        "slant": 0.09
+      },
+      {
+        "type": "dots",
+        "colour": [0.14, 0.4, 0.66],
+        "density": 60,
+        "radius": 0.3,
+        "from": 0.3
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.8, 0.68, 0.22],
+      "pectoral": [0.8, 0.68, 0.22]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 2,
+    "speed": 0.4
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "sufflamen-chrysopterum",
+  "family": "triggerfish",
+  "name": "Flagtail Triggerfish",
+  "scientificName": "Sufflamen chrysopterum",
+  "size": 0.24,
+  "proportions": {},
+  "colours": {
+    "iris": "#d0a840"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.11, 0.065, 0.035],
+      "flank": [0.19, 0.115, 0.055],
+      "belly": [0.24, 0.16, 0.09]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.78, 0.78, 0.74],
+        "at": 0.33,
+        "width": 0.008,
+        "slant": 0.06
+      },
+      {
+        "type": "area",
+        "colour": [0.7, 0.62, 0.45],
+        "from": 0,
+        "to": 0.045,
+        "low": -0.9,
+        "high": -0.1
+      },
+      {
+        "type": "net",
+        "colour": [0.065, 0.035, 0.02],
+        "density": 34,
+        "width": 0.06
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.55, 0.42, 0.12],
+      "tail": [0.8, 0.72, 0.3],
+      "tailEdge": [0.78, 0.78, 0.74]
+    },
+    "opacity": 0.75
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 2,
+    "speed": 0.4
+  }
+}

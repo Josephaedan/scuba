@@ -1,0 +1,51 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "caesio-cuning",
+  "family": "fusilier",
+  "name": "Yellowtail Fusilier",
+  "scientificName": "Caesio cuning",
+  "size": 0.3,
+  "proportions": {},
+  "colours": {
+    "iris": "#cfd2c8"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.02, 0.14, 0.34],
+      "flank": [0.14, 0.36, 0.55],
+      "belly": [0.66, 0.4, 0.42]
+    },
+    "silver": 0.55,
+    "gloss": 0.75,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.82, 0.56, 0.02],
+        "from": 0.66,
+        "to": 1.1,
+        "low": -0.1,
+        "high": 1.3,
+        "soft": 0.05
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.6, 0.45, 0.25],
+      "dorsal": [0.82, 0.56, 0.02],
+      "tail": [0.82, 0.56, 0.02],
+      "pectoral": [0.7, 0.6, 0.42]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 24,
+    "spread": 1.8,
+    "speed": [0.7, 1.7],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

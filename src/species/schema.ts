@@ -45,6 +45,38 @@ const proportions = z.strictObject({
   relief: num.optional(),
 });
 
+/** For families whose shape the family class holds: an entry gives only what differs. */
+const outline = {
+  ...proportions.partial().shape,
+  /** Multiplies the body's height and width. */
+  deep: num.positive().optional(),
+  thick: num.positive().optional(),
+};
+const shape = z.strictObject({
+  ...outline,
+  /** A long trailing dorsal filament, and a long thread from the tail, in fractions of length. */
+  banner: num.optional(),
+  filament: num.optional(),
+});
+const urchinShape = z.strictObject({
+  ...outline,
+  /** Spines: how many, and their length and width in fractions of the whole animal. */
+  spines: z.int().min(0).max(600).optional(),
+  spine: num.positive().optional(),
+  spineWidth: num.positive().optional(),
+  /** Flower-like cups instead of points. */
+  cups: num.optional(),
+});
+const starShape = z.strictObject({
+  ...outline,
+  arms: z.int().min(3).max(60).optional(),
+  armWidth: num.positive().optional(),
+  /** 0 flat, 1 as thick as it is wide. */
+  cushion: num.optional(),
+  spines: z.int().min(0).max(600).optional(),
+  spine: num.positive().optional(),
+});
+
 /** Where it lives. An animal of an anemone, crevice or ledge stays there. */
 const habitat = z.enum(["anemone", "crevice", "ledge", "reef", "open-water"]);
 
@@ -63,6 +95,37 @@ const behaviour = z.discriminatedUnion("movement", [
     steering: z.tuple([num, num, num, num]),
   }),
 ]);
+
+/** How an animal of a later family moves: also resting on the rock, crawling over it, or hanging in the water. */
+const animalBehaviour = z.discriminatedUnion("movement", [
+  z.strictObject({
+    movement: z.enum(["stay", "roam", "rest", "crawl", "drift"]),
+    count: z.int().min(0).max(200),
+    speed: num.min(0),
+  }),
+  behaviour.options[1],
+]);
+
+/** A family painted with marks, whose shape the entry need not give. */
+function animal<Name extends string, Shape extends z.ZodType>(
+  name: Name,
+  shapes: Shape,
+) {
+  return z.strictObject({
+    $schema: z.string().optional(),
+    id: kebab,
+    family: z.literal(name),
+    name: text,
+    scientificName: text,
+    size: num.positive().max(40).describe("Total length, m."),
+    proportions: shapes,
+    colours: z.strictObject({ iris: z.string().regex(/^#[0-9a-f]{6}$/) }),
+    pattern: P.marks,
+    fins: F.painted,
+    habitat,
+    behaviour: animalBehaviour,
+  });
+}
 
 /** The traits of one family: those every fish has, and the patterns this family can be painted with. */
 function family<
@@ -90,35 +153,87 @@ function family<
 export const families = {
   jack: family(
     "jack",
-    z.discriminatedUnion("name", [P.jack, P.lined]),
-    z.discriminatedUnion("name", [F.plain, F.dorsalTip]),
+    z.discriminatedUnion("name", [P.jack, P.lined, P.marks]),
+    z.discriminatedUnion("name", [F.plain, F.dorsalTip, F.painted]),
   ),
   snapper: family(
     "snapper",
-    z.discriminatedUnion("name", [P.stripedSnapper, P.twinSpot, P.mottled]),
-    F.plain,
+    z.discriminatedUnion("name", [
+      P.stripedSnapper,
+      P.twinSpot,
+      P.mottled,
+      P.marks,
+    ]),
+    z.discriminatedUnion("name", [F.plain, F.painted]),
   ),
   clownfish: family(
     "clownfish",
-    z.discriminatedUnion("name", [P.bars, P.saddle, P.backStripe]),
-    z.discriminatedUnion("name", [F.edged, F.plain]),
+    z.discriminatedUnion("name", [P.bars, P.saddle, P.backStripe, P.marks]),
+    z.discriminatedUnion("name", [F.edged, F.plain, F.painted]),
   ),
   angelfish: family(
     "angelfish",
     z.discriminatedUnion("name", [P.rings, P.imperator]),
     z.discriminatedUnion("name", [F.trimmed, F.regal]),
   ),
-  pufferfish: family("pufferfish", P.blotched, F.shaded),
-  boxfish: family("boxfish", P.polka, F.plain),
+  pufferfish: family(
+    "pufferfish",
+    z.discriminatedUnion("name", [P.blotched, P.marks]),
+    z.discriminatedUnion("name", [F.shaded, F.painted]),
+  ),
+  boxfish: family(
+    "boxfish",
+    z.discriminatedUnion("name", [P.polka, P.marks]),
+    z.discriminatedUnion("name", [F.plain, F.painted]),
+  ),
   billfish: family("billfish", P.billfish, F.dorsalFade),
   shark: family("shark", P.reefShark, F.blackTips),
-  grouper: family("grouper", P.spotted, F.dotted),
-  barracuda: family("barracuda", P.chevrons, F.fade),
-  damselfish: family("damselfish", P.demoiselle, F.plume),
-  lionfish: family("lionfish", P.zebra, F.barred),
+  grouper: family(
+    "grouper",
+    z.discriminatedUnion("name", [P.spotted, P.marks]),
+    z.discriminatedUnion("name", [F.dotted, F.painted]),
+  ),
+  barracuda: family(
+    "barracuda",
+    z.discriminatedUnion("name", [P.chevrons, P.marks]),
+    z.discriminatedUnion("name", [F.fade, F.painted]),
+  ),
+  damselfish: family(
+    "damselfish",
+    z.discriminatedUnion("name", [P.demoiselle, P.marks]),
+    z.discriminatedUnion("name", [F.plume, F.painted]),
+  ),
+  lionfish: family(
+    "lionfish",
+    z.discriminatedUnion("name", [P.zebra, P.marks]),
+    z.discriminatedUnion("name", [F.barred, F.painted]),
+  ),
   batfish: family("batfish", P.banded, F.sail),
   "moorish-idol": family("moorish-idol", P.idol, F.pennant),
-  moray: family("moray", P.eel, F.gradient),
+  moray: family(
+    "moray",
+    z.discriminatedUnion("name", [P.eel, P.marks]),
+    z.discriminatedUnion("name", [F.gradient, F.painted]),
+  ),
+  butterflyfish: animal("butterflyfish", shape),
+  surgeonfish: animal("surgeonfish", shape),
+  wrasse: animal("wrasse", shape),
+  parrotfish: animal("parrotfish", shape),
+  triggerfish: animal("triggerfish", shape),
+  goatfish: animal("goatfish", shape),
+  fusilier: animal("fusilier", shape),
+  squirrelfish: animal("squirrelfish", shape),
+  cardinalfish: animal("cardinalfish", shape),
+  goby: animal("goby", shape),
+  scorpionfish: animal("scorpionfish", shape),
+  pipefish: animal("pipefish", shape),
+  porcupinefish: animal("porcupinefish", shape),
+  cuttlefish: animal("cuttlefish", shape),
+  octopus: animal("octopus", shape),
+  "sea-cucumber": animal("sea-cucumber", shape),
+  urchin: animal("urchin", urchinShape),
+  "sea-star": animal("sea-star", starShape),
+  "feather-star": animal("feather-star", starShape),
 } as const;
 
 export type FamilyName = keyof typeof families;
@@ -139,6 +254,25 @@ export const speciesEntry = z.discriminatedUnion("family", [
   families.batfish,
   families["moorish-idol"],
   families.moray,
+  families.butterflyfish,
+  families.surgeonfish,
+  families.wrasse,
+  families.parrotfish,
+  families.triggerfish,
+  families.goatfish,
+  families.fusilier,
+  families.squirrelfish,
+  families.cardinalfish,
+  families.goby,
+  families.scorpionfish,
+  families.pipefish,
+  families.porcupinefish,
+  families.cuttlefish,
+  families.octopus,
+  families["sea-cucumber"],
+  families.urchin,
+  families["sea-star"],
+  families["feather-star"],
 ]);
 
 export type SpeciesEntry = z.infer<typeof speciesEntry>;
@@ -147,7 +281,14 @@ export type SpeciesEntry = z.infer<typeof speciesEntry>;
 export type Traits<F extends FamilyName> = Omit<
   z.infer<(typeof families)[F]>,
   "$schema" | "id" | "family" | "name" | "scientificName" | "proportions"
-> & { proportions?: z.infer<typeof proportions> };
+> & { proportions?: Partial<z.infer<typeof proportions>> & Extras };
+
+/** What the proportions of later families may also give. */
+type Extras = Partial<
+  z.infer<typeof shape> &
+    z.infer<typeof urchinShape> &
+    z.infer<typeof starShape>
+>;
 
 /** A family's generic look, for a species that has no entry: src/fish/looks/<family>.json. */
 export const genericLook = (name: FamilyName) =>

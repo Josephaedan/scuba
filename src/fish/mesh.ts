@@ -63,10 +63,15 @@ export function anatomy(F: Fish) {
     const [t, b, w] = sec(s),
       c = Math.cos(a),
       n = Math.sin(a),
-      p = 2 / F.e;
+      p = 2 / F.e,
+      // a gaping mouth drops everything below the mouth line, most at the tip
+      open =
+        F.gape && s < F.mouth.len && c < F.mouth.y
+          ? F.gape * (1 - s / F.mouth.len)
+          : 0;
     return [
       0.5 - F.body * s,
-      (t + b) / 2 + ((t - b) / 2) * Math.sign(c) * Math.abs(c) ** p,
+      (t + b) / 2 + ((t - b) / 2) * Math.sign(c) * Math.abs(c) ** p - open,
       w * Math.sign(n) * Math.abs(n) ** p,
     ];
   };
@@ -77,8 +82,10 @@ export function buildFish(F: Fish, hi: boolean) {
     A = anatomy(F),
     put = (p: Vec, n: Vec, u: number, v: number, r: number, w: number) =>
       V.push(...p, ...n, u, v, r, w),
-    RN = hi ? (F.body > 0.95 ? 90 : 52) : F.body > 0.95 ? 24 : 14,
-    SG = hi ? 30 : 8;
+    // later species are many, so their near mesh is a little coarser
+    later = F.tier > 0,
+    RN = hi ? (F.body > 0.95 ? 90 : later ? 40 : 52) : F.body > 0.95 ? 24 : 14,
+    SG = hi ? (later ? 24 : 30) : 8;
   {
     const S = (i: number) => Math.pow(i / RN, 1.45),
       G: [Vec3, Vec3, number, number][][] = [];
@@ -315,48 +322,110 @@ export function buildFish(F: Fish, hi: boolean) {
           sub(A.pt(E.s, a + 0.05), A.pt(E.s, a - 0.05)),
         ),
       ),
-      N: Vec3 = n[2] * side < 0 ? [-n[0], -n[1], -n[2]] : n,
-      D = norm(add(N, [0.12, 0.05, 0])),
-      U = norm(cross(D, [1, 0, 0])),
-      X = norm(cross(U, D)),
-      c = add(p, D, -E.r * 0.52),
-      nr = hi ? 9 : 2,
-      ns = hi ? 22 : 6,
-      Pe = (i: number, j: number): [Vec3, Vec3, number, number] => {
-        const t = (i / nr) * 1.25,
-          g = (j / ns) * 6.28318,
-          d = add(
-            add(
-              D.map((x) => x * Math.cos(t)),
-              X,
-              Math.sin(t) * Math.cos(g),
-            ),
-            U,
-            Math.sin(t) * Math.sin(g),
-          );
-        return [
-          add(c, d, E.r),
-          d,
-          Math.sin(t) * Math.cos(g),
-          Math.sin(t) * Math.sin(g),
-        ];
-      };
-    for (let i = 0; i < nr; i++)
-      for (let j = 0; j < ns; j++)
-        for (const [x, y] of [
-          [i, j],
-          [i + 1, j],
-          [i + 1, j + 1],
-          [i, j],
-          [i + 1, j + 1],
-          [i, j + 1],
-        ]) {
-          const q = Pe(x, y);
-          put(q[0], q[1], q[2], q[3], 2, 0);
-        }
+      N: Vec3 = n[2] * side < 0 ? [-n[0], -n[1], -n[2]] : n;
+    eyeDome(put, hi, p, norm(add(N, [0.12, 0.05, 0])), E.r);
+  }
+  if (F.spikes) {
+    const [count, length] = F.spikes;
+    // spread over the body by the golden angle, the same on every visit
+    for (let i = 0; i < (hi ? count : count / 4); i++) {
+      const s = 0.16 + 0.78 * ((i + 0.5) / (hi ? count : count / 4)),
+        a = i * 2.39996,
+        p = A.pt(s, a),
+        [t, b] = A.sec(s),
+        out = norm([-0.55, p[1] - (t + b) / 2, p[2]]),
+        l = length * (0.7 + 0.3 * Math.sin(i * 7.1));
+      cone(put, p, add(p, out, l), length * 0.16, [s, s], a, 0);
+    }
   }
   return new Float32Array(V);
 }
+
+/** Adds one vertex: position, normal, texture position, the part it belongs to and how it moves. */
+export type Put = (
+  p: Vec,
+  n: Vec,
+  u: number,
+  v: number,
+  r: number,
+  w: number,
+) => void;
+
+/** Height on the skin texture (0 back, 1 belly) of the angle a about the body. */
+export const around = (a: number) =>
+  1 - Math.abs(1 - ((((a / 6.28318) % 1) + 1) % 1) * 2);
+
+/** A pointed spine or arm tip from base to tip, painted with the hide between two positions along the body. */
+export function cone(
+  put: Put,
+  base: Vec,
+  tip: Vec,
+  radius: number,
+  [u0, u1]: [number, number],
+  angle: number,
+  w: number,
+): void {
+  const d = norm(sub(tip, base)),
+    x = norm(cross(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
+    y = cross(d, x);
+  const ring = (i: number): Vec3 => {
+    const g = i * 2.0944;
+    return add(add([0, 0, 0], x, Math.cos(g)), y, Math.sin(g));
+  };
+  for (let i = 0; i < 3; i++) {
+    const a = ring(i),
+      b = ring(i + 1);
+    put(add(base, a, radius), a, u0, around(angle + i), 0, 0);
+    put(add(base, b, radius), b, u0, around(angle + i + 1), 0, 0);
+    put(tip, d, u1, around(angle + i + 0.5), 0, w);
+  }
+}
+
+/** An eye of radius r set into the surface at p, looking along D. A flat eye has its slit pupil across. */
+export function eyeDome(
+  put: Put,
+  hi: boolean,
+  p: Vec,
+  D: Vec3,
+  r: number,
+  across = false,
+): void {
+  const U = norm(cross(D, [1, 0, 0])),
+    X = norm(cross(U, D)),
+    c = add(p, D, -r * 0.52),
+    nr = hi ? 9 : 2,
+    ns = hi ? 22 : 6,
+    Pe = (i: number, j: number): [Vec3, Vec3, number, number] => {
+      const t = (i / nr) * 1.25,
+        g = (j / ns) * 6.28318,
+        d = add(
+          add(
+            D.map((x) => x * Math.cos(t)),
+            X,
+            Math.sin(t) * Math.cos(g),
+          ),
+          U,
+          Math.sin(t) * Math.sin(g),
+        ),
+        ex = Math.sin(t) * Math.cos(g),
+        ey = Math.sin(t) * Math.sin(g);
+      return [add(c, d, r), d, across ? ey : ex, across ? ex : ey];
+    };
+  for (let i = 0; i < nr; i++)
+    for (let j = 0; j < ns; j++)
+      for (const [x, y] of [
+        [i, j],
+        [i + 1, j],
+        [i + 1, j + 1],
+        [i, j],
+        [i + 1, j + 1],
+        [i, j + 1],
+      ]) {
+        const q = Pe(x, y);
+        put(q[0], q[1], q[2], q[3], 2, 0);
+      }
+}
+
 // per-species numbers the shaders need, and the outline the painter needs
 // A dive with no species still needs a buffer that is not empty.
 export const fishParams = (zoo: Fish[]) =>
@@ -398,7 +467,7 @@ export const fishParams = (zoo: Fish[]) =>
             F.relief,
             M.from || 0,
             M.beak || 0,
-            0,
+            F.motion,
           ];
         }),
       );

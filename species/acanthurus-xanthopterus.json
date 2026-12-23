@@ -1,0 +1,76 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "acanthurus-xanthopterus",
+  "family": "surgeonfish",
+  "name": "Yellowfin Surgeonfish",
+  "scientificName": "Acanthurus xanthopterus",
+  "size": 0.45,
+  "proportions": {},
+  "colours": {
+    "iris": "#c8b040"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.16, 0.17, 0.17],
+      "flank": [0.27, 0.28, 0.28],
+      "belly": [0.36, 0.36, 0.34]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.9, 0.7, 0.02],
+        "from": 0.1,
+        "to": 0.22,
+        "low": 0.2,
+        "high": 0.75,
+        "soft": 0.03
+      },
+      {
+        "type": "lines",
+        "colour": [0.14, 0.15, 0.17],
+        "frequency": 150,
+        "angle": 1.57,
+        "width": 0.2,
+        "from": 0.3,
+        "to": 0.9
+      },
+      {
+        "type": "area",
+        "colour": [0.05, 0.06, 0.2],
+        "from": 0.92,
+        "to": 1.1,
+        "low": -1.2,
+        "high": 1.2,
+        "soft": 0.02
+      },
+      {
+        "type": "area",
+        "colour": [0.78, 0.78, 0.74],
+        "from": 0.89,
+        "to": 0.93,
+        "low": -0.3,
+        "high": 0.2
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.2, 0.2, 0.25],
+      "dorsal": [0.6, 0.45, 0.06],
+      "pectoral": [0.9, 0.7, 0.02],
+      "tail": [0.07, 0.08, 0.3],
+      "edge": [0.05, 0.1, 0.35]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 3,
+    "speed": 0.8
+  }
+}

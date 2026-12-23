@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { SiteSchema, VERSION } from "./schema";
 import { createSlope } from "../terrain/slope";
+import { ANNELLA, DENDRONEPHTHYA } from "../growth/species";
 
 export type SiteConfig = z.infer<typeof SiteSchema>;
 export type SiteSpecies = NonNullable<SiteConfig["species"]>[number];
@@ -203,6 +204,16 @@ function crossCheck(c: SiteConfig): string[] {
       if (all.findIndex((e) => e.id === entry.id) < i)
         bad([list, i, "id"], `"${entry.id}" is listed twice`);
     });
+  c.corals?.forEach(({ id, morphs }, i) => {
+    const forms = [DENDRONEPHTHYA, ANNELLA].find((d) => d.id === id)?.morphs;
+    morphs?.forEach((m, j) => {
+      if (forms && m >= forms.length)
+        bad(
+          ["corals", i, "morphs", j],
+          `there is no colour form ${m}: "${id}" has ${forms.length}, counted from 0`,
+        );
+    });
+  });
   return problems;
 }
 

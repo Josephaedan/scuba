@@ -1,0 +1,87 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "kyphosus-cinerascens",
+  "family": "snapper",
+  "name": "Highfin Chub",
+  "scientificName": "Kyphosus cinerascens",
+  "size": 0.36,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.02],
+      [0.12, 0.0713],
+      [0.3, 0.1125],
+      [0.5, 0.11],
+      [0.75, 0.0688],
+      [0.92, 0.0363],
+      [1, 0.0387]
+    ],
+    "bot": [
+      [0, -0.035],
+      [0.1, -0.0688],
+      [0.3, -0.1],
+      [0.5, -0.1],
+      [0.75, -0.0625],
+      [0.92, -0.035],
+      [1, -0.0387]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.048],
+      [0.3, 0.068],
+      [0.5, 0.062],
+      [0.75, 0.032],
+      [0.92, 0.013],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.34,
+      "r": 0.022,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.05,
+      "y": -0.3
+    }
+  },
+  "colours": {
+    "iris": "#a8a890"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.09, 0.12, 0.13],
+      "flank": [0.22, 0.27, 0.28],
+      "belly": [0.45, 0.48, 0.48]
+    },
+    "silver": 0.45,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "lines",
+        "colour": [0.1, 0.12, 0.12],
+        "frequency": 190,
+        "angle": 1.57,
+        "width": 0.18,
+        "from": 0.2,
+        "to": 0.95
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.08, 0.1, 0.1]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "school",
+    "count": 16,
+    "spread": 1.6,
+    "speed": [0.4, 1.1],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

@@ -96,7 +96,11 @@ export function createDisplay(
   if (site.disclaimer) {
     const note = element("p", site.disclaimer);
     note.id = "disclaimer";
-    (ui.querySelector("#title h1") as HTMLElement).after(note);
+    const title = ui.querySelector("#title h1") as HTMLElement;
+    // The site's own words replace the general ones about where the reconstruction comes from.
+    (title.nextElementSibling as HTMLElement).textContent =
+      "Not for dive planning.";
+    title.after(note);
   }
 
   const { temperature, records, season } = site.conditions ?? {};

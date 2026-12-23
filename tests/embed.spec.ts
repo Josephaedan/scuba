@@ -16,7 +16,10 @@ const rockSite = siteFile("richelieu-rock") as { species: { id: string }[] };
 /** Richelieu Rock with every species it lists. */
 const rock: DiveBundle = {
   site: rockSite,
-  entries: rockSite.species.map((s) => entryJson(s.id)),
+  // a few species wear their family's look, and have no entry
+  entries: rockSite.species.flatMap((s) =>
+    "family" in s ? [] : [entryJson(s.id)],
+  ),
 };
 /** The smallest site, which has no species. */
 const minimal: DiveBundle = { site: siteFile("minimal"), entries: [] };
@@ -490,7 +493,7 @@ test("a second load gives the same reef as the first", async ({ page }) => {
   expect((await build(minimal)).species).toEqual([]);
   expect((await build(family)).species).toEqual(["Peacock Grouper"]);
   const second = await build();
-  expect(second.species).toHaveLength(22);
+  expect(second.species).toHaveLength(rockSite.species.length);
   expect(second.bytes).toBeGreaterThan(1e7);
   expect(second).toEqual(first);
   expect(stats()).toBe(firstStats);

@@ -1,6 +1,7 @@
 // Schools: the flock buffers for each schooling species.
+import type { Fish } from "../fish/base";
 import type { School, SchoolEntry } from "../fish/types";
-import { R } from "../maths/random";
+import { R, drawingFrom, namedStream } from "../maths/random";
 import { rr } from "../maths/util";
 import { add, norm } from "../maths/vec";
 import { B, bg } from "../render/bindings";
@@ -18,14 +19,16 @@ export function setupSchools(
     pB: GPUComputePipeline;
     pK: GPUComputePipeline;
     FB: { b: GPUBuffer; n: number }[][];
-    fb: (b: GPUBuffer, i: GPUBuffer) => GPUBindGroup;
+    fb: (b: GPUBuffer, i: GPUBuffer, F: Fish) => GPUBindGroup;
   },
 ): School[] {
   const { clear = (p: number[]) => p, gu, sdf, pB, pK, FB, fb } = env;
   return entries.map((s) => {
     const d = new Float32Array(s.k * 16),
-      a = s.a(0);
-    for (let i = 0; i < s.k; i++) {
+      a = s.a(0),
+      // a later species starts from a stream of its own, so that no other school moves with it
+      rng = s.fish.own ? namedStream(`${s.fish.key} school`) : undefined;
+    const place = (i: number) => {
       const q = norm([rr(-1, 1), rr(-0.5, 0.5), rr(-1, 1)]);
       d.set(
         [
@@ -33,7 +36,7 @@ export function setupSchools(
           s.z * rr(0.8, 1.15),
           ...norm([rr(-1, 1), 0, rr(-1, 1)]),
           R() * 6,
-          s.fish.id,
+          s.fish.layer,
           rr(0.86, 1.1),
           0,
           R() * 6,
@@ -44,7 +47,10 @@ export function setupSchools(
         ],
         i * 16,
       );
-    }
+    };
+    drawingFrom(rng, () => {
+      for (let i = 0; i < s.k; i++) place(i);
+    });
     // Built in locals, then attached to the entry. The creation order is the same as before.
     const bufs = [buf(dev, d, ST), buf(dev, d, ST)];
     const u = dev.createBuffer({
@@ -74,7 +80,10 @@ export function setupSchools(
     const kg = [0, 1].map((i) =>
       bg(dev, pK, B(gu), B(bufs[i]), B(hi), B(lo), B(ar)),
     );
-    const rg = [0, 1].map((i) => [fb(bufs[i], hi), fb(bufs[i], lo)]);
+    const rg = [0, 1].map((i) => [
+      fb(bufs[i], hi, s.fish),
+      fb(bufs[i], lo, s.fish),
+    ]);
     return Object.assign(s, { at: a, bufs, u, cg, hi, lo, ar, a0, kg, rg });
   });
 }

@@ -1,0 +1,44 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "holothuria-atra",
+  "family": "sea-cucumber",
+  "name": "Lollyfish Sea Cucumber",
+  "scientificName": "Holothuria atra",
+  "size": 0.34,
+  "proportions": {},
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.008, 0.007, 0.007],
+      "flank": [0.012, 0.01, 0.01],
+      "belly": [0.02, 0.015, 0.014]
+    },
+    "silver": 0,
+    "gloss": 0.3,
+    "bumps": 1.8,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.3, 0.24, 0.16],
+        "scale": 70,
+        "cover": 0.08
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.3, 0.3]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 3,
+    "speed": 0
+  }
+}

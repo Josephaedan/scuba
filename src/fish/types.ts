@@ -128,7 +128,17 @@ export interface SchoolSpec {
 }
 
 /** Behaviour of a fish that is not in a school. Cruise fish use a path. */
-export type Behaviour = "near" | "roam" | "hover" | "perch" | "anem" | "cruise";
+export type Behaviour =
+  | "near"
+  | "roam"
+  | "hover"
+  | "perch"
+  | "anem"
+  | "cruise"
+  // lies on the rock, crawls over it, hangs in the water near one spot
+  | "rest"
+  | "crawl"
+  | "drift";
 
 /** A solitary fish that stays near the reef. */
 export interface ResidentLife {

@@ -42,8 +42,8 @@ test("builds the reef with the expected statistics, then swims with real key pre
   const built = g.logs.find((l) => l.startsWith("built in")) ?? "";
   expect(built).toMatch(/286678 reef triangles/);
   expect(built).toMatch(/35955 corals \(9000,230,75,420,230,26000\)/);
-  expect(built).toMatch(/111 fish/);
-  expect(built).toMatch(/3920 schooling/);
+  expect(built).toMatch(/291 fish/);
+  expect(built).toMatch(/4425 schooling/);
   expect(g.logs.some((l) => /^diver \d+ tris/.test(l))).toBe(true);
   await expect(page.locator("#msg")).toHaveClass(/off/);
 

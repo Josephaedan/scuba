@@ -1,0 +1,93 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "cirrhitichthys-oxycephalus",
+  "family": "goby",
+  "name": "Pixy Hawkfish",
+  "scientificName": "Cirrhitichthys oxycephalus",
+  "size": 0.085,
+  "proportions": {
+    "deep": 1.9,
+    "thick": 1.05,
+    "eye": {
+      "s": 0.13,
+      "y": 0.66,
+      "r": 0.03,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.06,
+      "y": -0.3
+    }
+  },
+  "colours": {
+    "iris": "#c04030"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.55, 0.4, 0.34],
+      "flank": [0.72, 0.6, 0.54],
+      "belly": [0.78, 0.72, 0.66]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "dots",
+        "colour": [0.8, 0.13, 0.01],
+        "density": 20,
+        "radius": 0.42
+      },
+      {
+        "type": "spot",
+        "colour": [0.2, 0.025, 0.02],
+        "at": [0.3, 0.55],
+        "radius": 0.05
+      },
+      {
+        "type": "spot",
+        "colour": [0.2, 0.025, 0.02],
+        "at": [0.48, 0.1],
+        "radius": 0.055
+      },
+      {
+        "type": "spot",
+        "colour": [0.2, 0.025, 0.02],
+        "at": [0.62, 0.7],
+        "radius": 0.048
+      },
+      {
+        "type": "spot",
+        "colour": [0.2, 0.025, 0.02],
+        "at": [0.74, -0.15],
+        "radius": 0.048
+      },
+      {
+        "type": "spot",
+        "colour": [0.2, 0.025, 0.02],
+        "at": [0.88, 0.45],
+        "radius": 0.038
+      },
+      {
+        "type": "dots",
+        "colour": [0.48, 0.045, 0.03],
+        "density": 26,
+        "radius": 0.3
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.6, 0.4, 0.3],
+      "spots": [0.2, 0.025, 0.02]
+    },
+    "opacity": 0.7
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 4,
+    "speed": 0.1
+  }
+}
