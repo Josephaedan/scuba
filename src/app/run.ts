@@ -436,25 +436,30 @@ export function buildScene(o: BuildOptions): {
       for (const skin of skins)
         if (skin && !stopped()) await skin.paint(stopped);
     };
+    // Asks where the drawn rock is under the growth, while the skins are still being painted.
+    const seating = compiling.then(async (p) => {
+      if (reef && !stopped())
+        await seatGrowth(
+          dev,
+          p[7]!,
+          T,
+          reef.pins,
+          [...inst, ...added],
+          corals.footing,
+        ).catch((e) => {
+          // closing while this waits rejects it, which is of no account then
+          if (!stopped()) throw e;
+        });
+    });
     const [pipelines] = await Promise.all([
       compiling,
+      seating,
       surfaces.painted,
       paintSkins(),
     ]);
     if (stopped()) return;
     bind(pipelines);
     // closing while this waits rejects it, which is of no account then
-    if (reef)
-      await seatGrowth(
-        dev,
-        pipelines[7]!,
-        T,
-        reef.pins,
-        [...inst, ...added],
-        corals.footing,
-      ).catch((e) => {
-        if (!stopped()) throw e;
-      });
     if (stopped()) return;
     await dev.queue.onSubmittedWorkDone();
     if (!stopped()) publish();
