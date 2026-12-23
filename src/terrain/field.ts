@@ -199,6 +199,17 @@ export function createField(site: Site) {
       return slope ? (p[1] - floorHeight(p[0], p[2])) * floorSafe : p[1] - sand;
     return sample(x, clamp(y, 0, TOP[1]), z);
   }
+  function shadowAt(p: Vec, dir: Vec): number {
+    let sh = 1,
+      t = 0.8;
+    while (t < 26) {
+      const h = blockOnly(add(p, dir, t));
+      sh = Math.min(sh, (3.5 * h) / t + 0.35);
+      if (sh < 0.02) break;
+      t += Math.max(0.5, h);
+    }
+    return clamp(sh, 0, 1);
+  }
   function bakeLight(p: Vec, n: Vec) {
     let ao = 0;
     for (let i = 1; i <= 4; i++) {
@@ -206,15 +217,7 @@ export function createField(site: Site) {
       ao += Math.max(0, h - blockOnly(add(p, n, h))) / h;
     }
     ao = clamp(1 - ao * 0.3, 0.15, 1);
-    let sh = 1,
-      t = 0.8;
-    while (t < 26) {
-      const h = blockOnly(add(p, SUN, t));
-      sh = Math.min(sh, (3.5 * h) / t + 0.35);
-      if (sh < 0.02) break;
-      t += Math.max(0.5, h);
-    }
-    return [ao, clamp(sh, 0, 1)];
+    return [ao, shadowAt(p, SUN)];
   }
   /** Normal and baked light (ambient, sun) of a point on the surface, for the reef mesh. */
   function shade(p: Vec) {
@@ -340,6 +343,7 @@ export function createField(site: Site) {
     layered,
     ships,
     addStandIns,
+    shadowAt,
     bakeLight,
     shade,
     /** The sampled block, for the mesh builder: values in x, then y, then z order. Read only. */

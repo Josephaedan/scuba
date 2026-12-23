@@ -96,8 +96,8 @@ interface Bucket {
 
 export interface Corals {
   specimen: Specimen | undefined;
-  /** Starts a frame, in a time slot. */
-  begin(slot: TimeSlot): void;
+  /** Starts a frame, in a time slot, with the current sun direction for dynamic shadows. */
+  begin(slot: TimeSlot, sunDir?: Vec): void;
   /** Lets go of what was kept for a piece that has been removed. */
   forget(o: Growth): void;
   /** Adds one placed piece, `distance` metres from the eye. */
@@ -131,6 +131,8 @@ export interface CoralOptions {
   param: string;
   /** The way the rock faces, for pieces that lie along it. */
   normal: (p: number[]) => Vec3;
+  /** Soft sun shadow along a direction, for dynamic shadows on growth. */
+  shadow?: (p: Vec, dir: Vec) => number;
 }
 
 export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
@@ -248,7 +250,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
 
   const rows = new Map<
     Growth,
-    { row: Float32Array; sp: number; variant: number }
+    { row: Float32Array; sp: number; variant: number; sun?: number }
   >();
   const makeRow = (p: Growth, sp: number, morph: number) => {
     const { data } = SPECIES[sp],
@@ -288,6 +290,10 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   };
 
   let open = SPECIES.map(() => 1);
+  let sunDir: Vec | undefined;
+  let lastSun: Vec | undefined;
+  let sunVer = 0;
+  let sunBudget = 0;
   const push = (
     sp: number,
     variant: number,
@@ -404,9 +410,23 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       if (SPECIES[sp].data.kind === "turf") return Math.min(r, TURF_RIM);
       return top > 0 && top < FLAT ? -Math.min(r, RIM) : Math.min(r, RIM);
     },
-    begin(slot) {
+    begin(slot, dir) {
       for (const b of byLevel) b.n = 0;
       open = SPECIES.map((s) => openness(s.data.kind, slot));
+      if (dir && o.shadow) {
+        if (
+          !lastSun ||
+          Math.abs(dir[0] - lastSun[0]) +
+            Math.abs(dir[1] - lastSun[1]) +
+            Math.abs(dir[2] - lastSun[2]) >
+            0.03
+        ) {
+          lastSun = [dir[0], dir[1], dir[2]];
+          sunVer++;
+        }
+        sunDir = dir;
+        sunBudget = 160;
+      } else sunDir = undefined;
     },
     forget(o) {
       rows.delete(o);
@@ -428,6 +448,18 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
               : built[variantOf(p, sp) % built.length],
           }),
         );
+      }
+      if (sunDir && o.shadow && r.sun !== sunVer && sunBudget > 0) {
+        r.row[13] = o.shadow(
+          [
+            p.p[0] + p.u[0] * 0.35,
+            p.p[1] + p.u[1] * 0.35,
+            p.p[2] + p.u[2] * 0.35,
+          ],
+          sunDir,
+        );
+        r.sun = sunVer;
+        sunBudget--;
       }
       if (p.seat) drawnAt(p, distance, r.row);
       select(r.sp, r.variant, r.row, distance);

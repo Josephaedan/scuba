@@ -29,19 +29,19 @@ export const SHADE = /*wgsl*/ `@fragment fn fs(i:O)->@location(0)vec4f{let V=nor
   // silver flanks are mirrors: they show the water around them, broken up scale by scale
   let env=water(normalize(vec3f(R.x,R.y*.8+.10,R.z)));c+=env*(al+.04)*s*1.9+env*(gl*.05+fr*.40*(.4+gl));
   let film=.5+.5*cos(6.283*(dot(N,V)*1.6+vec3f(0.,.33,.67)));c+=env*film*s*.10+L*film*al*gl*.05;
-  c+=al*L*pow(max(dot(-V,g.sun.xyz),0.),3.)*fr*1.2; // rim light through thin flesh
+  c+=al*L*g.sunCol.rgb*pow(max(dot(-V,g.sun.xyz),0.),3.)*fr*1.2; // rim light through thin flesh
   return vec4f(fog(c,i.p),1.);}
  if(r>1.5&&r<2.5){let e=i.u.xy;let d=length(e);let pd=select(d,length(e*vec2f(2.6,.75)),P.eye.w>.5);let a=atan2(e.y,e.x);let pu=P.eye.z*.80;
   var c0=P.iris.rgb*(.55+.75*vn(vec3f(cos(a)*5.,sin(a)*5.,d*5.)))*(.75+.5*smoothstep(pu,.85,d));c0=mix(c0,vec3f(.75,.62,.30),smoothstep(.05,.0,abs(pd-pu-.05))*.45);
   c0=mix(vec3f(.004,.005,.007),c0,smoothstep(pu-.03,pu+.03,pd));c0=mix(c0,vec3f(.012),smoothstep(.80,.93,d));
   var c=lit(c0*.5,i.p,N,1.,1.,.4,.0);let R=reflect(-V,N);let fr=.03+.5*pow(1.-max(dot(N,V),0.),4.);c+=water(R)*(fr+.55*smoothstep(.62,.80,R.y)*smoothstep(.99,.90,d));
-  c+=L*3.*pow(max(dot(N,normalize(V+g.sun.xyz)),0.),260.);let lv=normalize(g.lamp.xyz-i.p);c+=vec3f(1.,.97,.9)*g.misc.x*cone(-lv)*2.2*pow(max(dot(N,normalize(V+lv)),0.),300.);
+  c+=L*g.sunCol.rgb*3.*pow(max(dot(N,normalize(V+g.sun.xyz)),0.),260.);let lv=normalize(g.lamp.xyz-i.p);c+=vec3f(1.,.97,.9)*g.misc.x*cone(-lv)*2.2*pow(max(dot(N,normalize(V+lv)),0.),300.);
   return vec4f(fog(c,i.p),1.);}
  if(dot(N,V)<0.){N=-N;}let al=Fn.rgb*Fn.rgb*i.m.y*.42;
  if(r>2.5){var c=lit(al,i.p,N,1.,1.,.2,.14);c+=water(reflect(-V,N))*(.02+.30*pow(1.-max(dot(N,V),0.),4.));return vec4f(fog(c,i.p),1.);}
  if(Fn.a<.10){discard;}
  // membranes glow when the sun is behind them
- var c=lit(al,i.p,N,1.,1.,.5,.10);c+=al*L*sunCaus(i.p)*(.55+1.1*max(dot(-N,g.sun.xyz),0.));return vec4f(fog(c,i.p),Fn.a);}
+ var c=lit(al,i.p,N,1.,1.,.5,.10);c+=al*L*g.sunCol.rgb*sunCaus(i.p)*(.55+1.1*max(dot(-N,g.sun.xyz),0.));return vec4f(fog(c,i.p),Fn.a);}
 `;
 export const FISH = COMMON + FSTRUCT + SPS + BINDINGS + SWIM + SHADE;
 // picks, per school and frame, which fish are on screen and which deserve the detailed mesh

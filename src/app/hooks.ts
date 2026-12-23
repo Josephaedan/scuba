@@ -17,6 +17,7 @@ import type { Macro } from "../macro/macro";
 import type { Surfaces } from "../materials/surfaces";
 import type { Reef } from "../terrain/reef-chunks";
 import type { Seabed } from "../terrain/seabed";
+import type { TimeSlot } from "../growth/zoo";
 
 /** What window.__dive() returns: depth below the surface (m), position, species seen so far, frame rate, clock and torch. */
 export interface DiveReadout {
@@ -27,6 +28,8 @@ export interface DiveReadout {
   /** Simulation clock in seconds. Starts at ?t=. */
   time: number;
   torch: boolean;
+  /** Active time-of-day slot. */
+  timeSlot: TimeSlot;
 }
 
 declare global {

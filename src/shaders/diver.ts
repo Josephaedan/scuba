@@ -29,7 +29,7 @@ fn ins(f:f32)->f32{let w=max(fwidth(f),1e-5);return smoothstep(-w,w,f);}
  else if(i.m==3u){sp=.55;}
  var c=lit(a*(1.-.5*glow),i.p,N,1.,1.,.35,sp);let nv=max(dot(N,V),0.);let f=pow(1.-nv,2.6);
  c+=water(reflect(-V,N))*(f*(1.-.7*glow)*(.30+.55*max(N.y,0.))+vis*select(0.,.35,i.m==4u&&q.y>.52)); // soft rim keeps the dark suit readable
- c+=a*glow*(.13+.12*max(N.y+.3,0.))*down(i.p.y).g; // fluorescent dye: blue-green light excites it, so it keeps its hue at depth
+ c+=a*glow*(.13+.12*max(N.y+.3,0.))*down(i.p.y).g*g.watCol.g; // fluorescent dye: blue-green light excites it, so it keeps its hue at depth
  c+=vec3f(.7,.95,1.)*g.misc.x*.05*f*smoothstep(1.6,.1,distance(i.p,g.lamp.xyz));
  return vec4f(fog(c,i.p),1.);}
 `;

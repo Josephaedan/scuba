@@ -152,9 +152,9 @@ fn shipSurface(p:vec3f,N:vec3f,hull:vec2f,edge:f32)->Surf{
 // rolled off so that it brightens without bleaching
 fn surfLit(alb:vec3f,p:vec3f,n:vec3f,ao:f32,sh:f32,cav:f32,gloss:f32)->vec3f{
  let L=down(p.y);let nl=max((dot(n,g.sun.xyz)+.1)/1.1,0.);
- var c=alb*L*(((.24+.22*n.y)*ao*ao+.05)*.62*cav+2.1*nl*sh*sunCaus(p)*mix(1.,cav,.5));
+ var c=alb*L*(((.24+.22*n.y)*ao*ao+.05)*.62*cav*g.ambCol.rgb+2.1*nl*sh*sunCaus(p)*mix(1.,cav,.5)*g.sunCol.rgb);
  let v=g.cam.xyz-p;let d=length(v);let V=v/max(d,.001);
- c+=L*gloss*pow(max(dot(n,normalize(V+g.sun.xyz)),0.),24.)*sh*cav;
+ c+=L*g.sunCol.rgb*gloss*pow(max(dot(n,normalize(V+g.sun.xyz)),0.),24.)*sh*cav;
  let lv=g.lamp.xyz-p;let ld=length(lv);let l=lv/max(ld,.001);var k=cone(-l)*g.misc.x;
  if(k>.001){k*=lampShadow(p+n*.25,8,.7);
   var E=vec3f(1.,.97,.90)*k*(.05+.95*max(dot(n,l),0.))*3.4/(1.+.022*ld*ld)*smoothstep(-.6,2.6,ld)*exp(-beam()*ld*.5);

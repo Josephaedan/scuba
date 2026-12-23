@@ -404,6 +404,7 @@ const Conditions = z.strictObject({
 
 const Slot = fact({
   visibilityM: z.number().positive().optional(),
+  visibilityFactor: z.number().positive().optional(),
   sunStrength: z.number().min(0).optional(),
   notes: z.string().optional(),
 });

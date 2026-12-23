@@ -41,6 +41,7 @@ import { createTargets } from "../render/targets";
 import { createSurfaces } from "../materials/surfaces";
 import type { Camera } from "../input/controls";
 import { createDisplay, type Settings } from "../ui/hud";
+import type { TimeSlot } from "../growth/zoo";
 import type { Stage } from "../ui/stage";
 import type { Site } from "../config/parse";
 import { rewindToReefStart } from "../maths/noise";
@@ -67,6 +68,8 @@ export interface BuildOptions {
   time: number;
   /** Told when the diver picks a month (0 to 11) on the display. */
   onMonth: (month: number) => void;
+  /** Told when the diver picks a time slot on the display. */
+  onTimeSlot?: (slot: TimeSlot) => void;
 }
 
 /** Something in the data the dive could not use as listed. The dive runs without it. */
@@ -213,7 +216,7 @@ export function buildScene(o: BuildOptions): {
       ...paintSkins(dev, list, spb, olb, tier, compiled[tier]!),
     };
   });
-  const gd = new Float32Array(56),
+  const gd = new Float32Array(72),
     gu = buf(dev, gd, GPUBufferUsage.UNIFORM);
   const corals = createCorals(dev, {
     globals: gu,
@@ -221,6 +224,7 @@ export function buildScene(o: BuildOptions): {
     site,
     param: o.coral,
     normal: T.field.gradient,
+    shadow: T.field.shadowAt,
   });
   if (corals.specimen) settings.third = false;
   // The reef mesh in chunks, to be drawn finer near the eye. Its fine shape leaves the rock whole where animals
@@ -311,7 +315,14 @@ export function buildScene(o: BuildOptions): {
   const hud =
     o.display === "off"
       ? null
-      : createDisplay(stage, site, settings, o.display === "hidden", o.onMonth);
+      : createDisplay(
+          stage,
+          site,
+          settings,
+          o.display === "hidden",
+          o.onMonth,
+          o.onTimeSlot,
+        );
 
   // Render targets and the post-processing bind group. The targets are first sized by the first frame, after
   // finish(), so the pipeline is there by then.
@@ -410,6 +421,7 @@ export function buildScene(o: BuildOptions): {
       fps: 1000 / clock.ema,
       time: clock.t,
       torch: settings.torch === 1,
+      timeSlot: settings.timeSlot,
     });
   };
 

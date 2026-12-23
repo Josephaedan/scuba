@@ -29,7 +29,7 @@ function options(): DiveOptions {
         : "afternoon",
     month: Number.isInteger(month) && month >= 1 && month <= 12 ? month : 2,
     view: q.get("view") === "first" ? "first" : "third",
-    visibility: +(q.get("vis") || 22),
+    visibility: q.has("vis") ? +(q.get("vis") || 22) : undefined,
     torch: q.get("torch") !== "0",
     camera:
       cam.length > 4
