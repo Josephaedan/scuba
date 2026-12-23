@@ -279,12 +279,15 @@ export function createMacro(o: MacroOptions) {
     F: number[],
     yaw: number,
     show: { id: number; ang: number | null },
+    quality?: { far: number; hi: number },
   ): void {
+    const farScale = quality?.far ?? 1;
+    const hiScale = quality?.hi ?? 1;
     // one mesh to a frame, so that building them is never felt
     let budget = 1;
     for (const kind of kinds) {
       const size = kind.species.size,
-        range = drawRange(size),
+        range = drawRange(size) * farScale,
         lists: MacroAnimal[][] = [[], []];
       for (const a of kind.animals) {
         if (a.show) {
@@ -309,7 +312,7 @@ export function createMacro(o: MacroOptions) {
         if (!a.fade) continue;
         step(a, dt, eye);
         if (L > a.z * 3 && dot(v, F as Vec3) / L < 0.3) continue;
-        lists[L < nearRange(a.z) ? 0 : 1].push(a);
+        lists[L < nearRange(a.z) * hiScale ? 0 : 1].push(a);
       }
       for (const level of [0, 1]) {
         let list = lists[level];

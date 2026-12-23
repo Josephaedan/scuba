@@ -34,7 +34,11 @@ export function guard(page: Page) {
 
 /** Load the page and wait until the reef is built and the first frames have run. */
 export async function openDive(page: Page, url = target): Promise<void> {
-  await page.goto(url);
+  // Full quality unless the test says otherwise: a busy machine must not change what a test measures.
+  const at = new URL(url);
+  if (!at.searchParams.has("quality"))
+    at.search += (at.search ? "&" : "?") + "quality=full";
+  await page.goto(at.href);
   await page.waitForFunction(() => window.__ready === 1, null, {
     timeout: 90_000,
   });

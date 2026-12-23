@@ -269,7 +269,8 @@ export function createSeabed(
     next = 0,
     atX = NaN,
     atZ = NaN,
-    seen = NaN;
+    seen = NaN,
+    seenMinLevel = 0;
   let growth: Growth[] = [],
     made = 0,
     built = 0,
@@ -309,7 +310,7 @@ export function createSeabed(
   }
 
   /** Frees what is too far from the tile the eye is over, and lists what is to be made. */
-  function choose(x: number, z: number, reach: number): boolean {
+  function choose(x: number, z: number, reach: number, minLevel = 0): boolean {
     let changed = false;
     // from the whole of the eye's tile, so that nothing here depends on where in it the eye is
     const distance = (ix: number, iz: number) =>
@@ -342,9 +343,11 @@ export function createSeabed(
         t.distance = d;
         let level = SEA_WITHIN.findIndex((within) => d < within + PAD);
         if (level < 0) level = SEA_WITHIN.length;
-        // a tile finer than it need be is left, until it is well past
+        if (level < minLevel) level = Math.min(minLevel, LEVELS.length - 1);
+        // a tile finer than it need be is left, until it is well past (unless minLevel forces coarser)
         if (
           t.level >= 0 &&
+          t.level >= minLevel &&
           level > t.level &&
           d < SEA_WITHIN[t.level] + 2 * PAD
         )
@@ -363,15 +366,32 @@ export function createSeabed(
      * `budget` milliseconds, having done at least one, and carries on next time. While the eye stays over one
      * tile and nothing is waiting, it does nothing.
      */
-    update(eye: number[], visibility: number, budget = BUDGET): void {
+    update(
+      eye: number[],
+      visibility: number,
+      budget = BUDGET,
+      /** The finest detail a tile may have: 0 is all of it. */
+      minLevel = 0,
+    ): void {
       const x = Math.floor(eye[0] / TILE) * TILE,
         z = Math.floor(eye[2] / TILE) * TILE;
       let changed = false;
-      if (x !== atX || z !== atZ || visibility !== seen) {
+      if (
+        x !== atX ||
+        z !== atZ ||
+        visibility !== seen ||
+        minLevel !== seenMinLevel
+      ) {
         atX = x;
         atZ = z;
         seen = visibility;
-        changed = choose(x, z, Math.min(visibility * 1.25 + 8, REACH));
+        seenMinLevel = minLevel;
+        changed = choose(
+          x,
+          z,
+          Math.min(visibility * 1.25 + 8, REACH),
+          minLevel,
+        );
       } else if (next >= queue.length) return;
       const start = performance.now();
       while (next < queue.length) {

@@ -297,7 +297,8 @@ async function openPage(url, { synthetic, reportMs, bundle }) {
 
 // Deterministic run: the state just after the build, then after FRAMES frames, then a screenshot.
 async function deterministicRun(target, query, screenshotPath) {
-  const url = target.url + (query ? "?" + query : "");
+  const url =
+    target.url + "?" + ["quality=full", query].filter(Boolean).join("&");
   const { context, page, errors, logs } = await openPage(url, {
     synthetic: true,
     bundle: target.bundle,

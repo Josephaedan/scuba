@@ -17,6 +17,7 @@ import type { SwimState } from "../swim/swim";
 import type { DiverRig } from "../diver/pose";
 import type { School } from "../fish/types";
 import type { Macro } from "../macro/macro";
+import type { GpuTimer, QualityController } from "../app/quality";
 import type { MacroRock } from "../macro/rock";
 
 /** Time for the frame loop: `t` is the simulation clock, `last` the previous frame's timestamp. */
@@ -106,5 +107,7 @@ export interface Scene {
   gd: Float32Array;
   targets: Targets;
   identify: Identifier;
+  quality: QualityController;
+  gpuTimer: GpuTimer;
   flip: number;
 }

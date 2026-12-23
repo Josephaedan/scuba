@@ -6,7 +6,14 @@ import { add, dot, len, norm, sub } from "../maths/vec";
 import type { Scene } from "../app/scene";
 
 /** Advances every fish by dt seconds at time t, then writes each species' buffer for the GPU. */
-export function swimFish(sc: Scene, dt: number, t: number): void {
+export function swimFish(
+  sc: Scene,
+  dt: number,
+  t: number,
+  quality?: { fishFar: number; fishHi: number },
+): void {
+  const fishFar = quality?.fishFar ?? 1;
+  const fishHi = quality?.fishHi ?? 1;
   const { cam, pop, view, settings, dev } = sc;
   const vtx = sc.growth.vtx;
   const { distance: smp, gradient: grad, sand, layered } = sc.T.field;
@@ -148,11 +155,12 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
         i * 16,
       );
       // a later species is not drawn once it would be a speck, and takes the coarse mesh sooner
-      const far = f.F.own
-        ? Math.min(settings.visR * 1.7 + 2, Math.max(7, f.z * 70))
-        : settings.visR * 1.7 + 2;
+      const far =
+        (f.F.own
+          ? Math.min(settings.visR * 1.7 + 2, Math.max(7, f.z * 70))
+          : settings.visR * 1.7 + 2) * fishFar;
       if (L < far && (L < f.z * 1.5 || dot(v, VF) > -f.z))
-        (L < f.z * (f.F.own ? 8 : 13) ? hi : lo).push(i);
+        (L < f.z * (f.F.own ? 8 : 13) * fishHi ? hi : lo).push(i);
     });
     q.nh = hi.length;
     q.nl = lo.length;
