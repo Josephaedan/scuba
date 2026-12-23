@@ -270,8 +270,7 @@ export function createSeabed(
     atX = NaN,
     atZ = NaN,
     seen = NaN,
-    seenMinLevel = 0,
-    seenReach = REACH;
+    seenMinLevel = 0;
   let growth: Growth[] = [],
     made = 0,
     built = 0,
@@ -371,26 +370,28 @@ export function createSeabed(
       eye: number[],
       visibility: number,
       budget = BUDGET,
-      opts?: { minLevel?: number; reach?: number },
+      /** The finest detail a tile may have: 0 is all of it. */
+      minLevel = 0,
     ): void {
       const x = Math.floor(eye[0] / TILE) * TILE,
-        z = Math.floor(eye[2] / TILE) * TILE,
-        minLevel = opts?.minLevel ?? 0,
-        maxReach = opts?.reach ?? REACH;
+        z = Math.floor(eye[2] / TILE) * TILE;
       let changed = false;
       if (
         x !== atX ||
         z !== atZ ||
         visibility !== seen ||
-        minLevel !== seenMinLevel ||
-        maxReach !== seenReach
+        minLevel !== seenMinLevel
       ) {
         atX = x;
         atZ = z;
         seen = visibility;
         seenMinLevel = minLevel;
-        seenReach = maxReach;
-        changed = choose(x, z, Math.min(visibility * 1.25 + 8, maxReach), minLevel);
+        changed = choose(
+          x,
+          z,
+          Math.min(visibility * 1.25 + 8, REACH),
+          minLevel,
+        );
       } else if (next >= queue.length) return;
       const start = performance.now();
       while (next < queue.length) {

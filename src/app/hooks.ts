@@ -14,6 +14,7 @@ import type { ReefHook } from "./reefhook";
 import type { DiveBundle } from "../species/bundle";
 import type { Site } from "../config/parse";
 import type { Macro } from "../macro/macro";
+import type { MacroRock } from "../macro/rock";
 import type { Surfaces } from "../materials/surfaces";
 import type { Reef } from "../terrain/reef-chunks";
 import type { Seabed } from "../terrain/seabed";
@@ -28,18 +29,19 @@ import type {
 export interface QualityReadout extends QualityControllerSnapshot {
   resolution: { width: number; height: number; scale: number };
   reefChunks: number[] | null;
-  seabedTiles: { held: number; reach: number; byLevel: [number, number, number] };
+  seabedTiles: { held: number; byLevel: [number, number, number] };
   growthDrawn: { total: number; byLevel: [number, number, number] };
   fishDrawn: { hi: number; lo: number; schoolLoOnly: boolean };
   gpuMs: number | null;
   timestampsSupported: boolean;
 }
 
-/** What window.__dive() returns: depth below the surface (m), position, species seen so far, frame rate, clock and torch. */
+/** What window.__dive() returns: depth below the surface (m), position, species and landmarks seen so far, frame rate, clock and torch. */
 export interface DiveReadout {
   depth: number;
   position: number[];
   speciesSeen: string[];
+  landmarksSeen: string[];
   fps: number;
   /** Simulation clock in seconds. Starts at ?t=. */
   time: number;
@@ -73,6 +75,8 @@ declare global {
     __zoo: Fish[];
     /** The small animals. */
     __macro: Macro;
+    /** The site's macro rock, its position, kind and selected species keys. */
+    __macroRock?: { rock: MacroRock; species: string[] };
     __fps: () => number;
     __dive: () => DiveReadout;
     __t: {
@@ -119,6 +123,7 @@ const HOOKS = [
   "__show",
   "__zoo",
   "__macro",
+  "__macroRock",
   "__fps",
   "__dive",
   "__t",

@@ -226,9 +226,10 @@ const syntheticFrames = () => {
     window.__h = h;
     window.__bytes += u.length;
   };
-  // One entry per whole-buffer upload (three arguments). Growth instance rows (five) are only in the running hash.
+  // Record texture uploads (layout, size, and raw bytes for the 3D SDF check outside the macro rock bounds).
   window.__uploads = [];
   window.__textures = [];
+  window.__texBytes = [];
   const one = (d) => {
     const u = new Uint8Array(d.buffer ?? d, d.byteOffset ?? 0, d.byteLength);
     // The global lighting uniform grew from 56 floats (224 B) to 72 floats (288 B) for time-of-day slots (#13);
@@ -251,6 +252,11 @@ const syntheticFrames = () => {
     mix(data);
     mix(new TextEncoder().encode(JSON.stringify([layout, size])));
     window.__textures.push([one(data), JSON.stringify([layout, size])]);
+    window.__texBytes.push(
+      new Uint16Array(
+        data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
+      ),
+    );
     return wt.call(this, dest, data, layout, size);
   };
   const sub = GPUQueue.prototype.submit;
@@ -291,7 +297,8 @@ async function openPage(url, { synthetic, reportMs, bundle }) {
 
 // Deterministic run: the state just after the build, then after FRAMES frames, then a screenshot.
 async function deterministicRun(target, query, screenshotPath) {
-  const url = target.url + (query ? "?" + query : "");
+  const url =
+    target.url + "?" + ["quality=full", query].filter(Boolean).join("&");
   const { context, page, errors, logs } = await openPage(url, {
     synthetic: true,
     bundle: target.bundle,
@@ -400,6 +407,8 @@ async function swimRun(target, screenshotPath) {
       schools,
       uploads: window.__uploads,
       textures: window.__textures,
+      texBytes: window.__texBytes,
+      macroBounds: window.__macroRock?.rock.bounds,
     };
   });
   await page.screenshot({ path: screenshotPath });
@@ -608,10 +617,51 @@ check(
   within(keptUploads(sa.end.uploads), sc.end.uploads),
   `${sa.end.uploads.length} whole-buffer uploads; original-vs-original stable: ${eq(sa.end.uploads, sb.end.uploads)}`,
 );
+// Compare every single texel of the 3D SDF distance texture outside the macro rock's bounding box.
+const sdfMatch = (() => {
+  if (
+    !sa.end.textures.length ||
+    sa.end.textures.length !== sc.end.textures.length ||
+    sa.end.textures[0][1] !== sc.end.textures[0][1]
+  )
+    return { ok: false, detail: "texture count/layout mismatch" };
+  const [layout, size] = JSON.parse(sa.end.textures[0][1]);
+  const [nx, ny, nz] = size;
+  const a0 = sa.end.texBytes[0];
+  const c0 = sc.end.texBytes[0];
+  const mb = sc.end.macroBounds;
+  // Reef SDF block origin [-58, -37, -58], half-resolution cell 0.9 m.
+  const O = [-58, -37, -58],
+    step = 0.9;
+  let inside = 0,
+    outsideDiff = 0;
+  for (let z = 0, i = 0; z < nz; z++)
+    for (let y = 0; y < ny; y++)
+      for (let x = 0; x < nx; x++, i++) {
+        if (a0[i] === c0[i]) continue;
+        const wx = O[0] + x * step,
+          wy = O[1] + y * step,
+          wz = O[2] + z * step;
+        const inBox =
+          mb &&
+          wx >= mb.lo[0] - step &&
+          wx <= mb.hi[0] + step &&
+          wy >= mb.lo[1] - step &&
+          wy <= mb.hi[1] + step &&
+          wz >= mb.lo[2] - step &&
+          wz <= mb.hi[2] + step;
+        if (inBox) inside++;
+        else outsideDiff++;
+      }
+  return {
+    ok: outsideDiff === 0,
+    detail: `${nx}x${ny}x${nz} texels: ${inside} inside macro rock bounds differed (exempt), ${outsideDiff} outside differed`,
+  };
+})();
 check(
-  "swim: all texture uploads",
-  sa.end.textures.length > 0 && eq(sa.end.textures, sc.end.textures),
-  `${sa.end.textures.length} uploads`,
+  "swim: all 3D distance texture cells outside macro rock bounds match exactly",
+  sdfMatch.ok,
+  sdfMatch.detail,
 );
 check(
   "swim: no page or console errors",

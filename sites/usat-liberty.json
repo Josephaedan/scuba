@@ -186,7 +186,7 @@
             "at": {
               "aft": 66,
               "starboard": 0,
-              "above": 13.0
+              "above": 13
             },
             "size": [7, 11, 4],
             "guess": true
@@ -346,7 +346,7 @@
             "at": {
               "aft": 48,
               "starboard": -4,
-              "above": 13.0
+              "above": 13
             },
             "size": [3.6, 5, 3],
             "guess": true
@@ -356,7 +356,7 @@
             "at": {
               "aft": 74,
               "starboard": 4,
-              "above": 13.0
+              "above": 13
             },
             "size": [1.4, 1.2, 3],
             "guess": true
@@ -1576,7 +1576,11 @@
               "starboard": 0,
               "above": 14.85
             },
-            "to": { "aft": 2, "starboard": 0, "above": 15.35 },
+            "to": {
+              "aft": 2,
+              "starboard": 0,
+              "above": 15.35
+            },
             "size": [2.8, 5.2, 2.4],
             "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m; its size and the run of the anchor cables are a guess"
           },
@@ -1608,7 +1612,7 @@
             "at": {
               "aft": 31.4,
               "starboard": -2.2,
-              "above": 11.0
+              "above": 11
             },
             "size": [1.9, 2.6, 1.5],
             "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
@@ -1619,7 +1623,7 @@
             "at": {
               "aft": 31.4,
               "starboard": 2.2,
-              "above": 11.0
+              "above": 11
             },
             "size": [1.9, 2.6, 1.5],
             "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
@@ -2161,7 +2165,7 @@
             },
             "to": {
               "aft": 123.2,
-              "starboard": -5.0,
+              "starboard": -5,
               "above": 14.19
             },
             "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
@@ -2171,7 +2175,7 @@
             "kind": "railing",
             "at": {
               "aft": 123.2,
-              "starboard": -5.0,
+              "starboard": -5,
               "above": 14.19
             },
             "to": {
@@ -2236,7 +2240,7 @@
             },
             "to": {
               "aft": 123.2,
-              "starboard": 5.0,
+              "starboard": 5,
               "above": 14.19
             },
             "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
@@ -2246,7 +2250,7 @@
             "kind": "railing",
             "at": {
               "aft": 123.2,
-              "starboard": 5.0,
+              "starboard": 5,
               "above": 14.19
             },
             "to": {
@@ -2524,12 +2528,12 @@
             [117, 7.1],
             [120.6, 6.4],
             [123.2, 5.2],
-            [124.8, 3.0],
+            [124.8, 3],
             [125.4, 0.8]
           ],
           "bottom": [
             [0, 0.1],
-            [3, 1.0],
+            [3, 1],
             [7, 3.6],
             [12, 5.8],
             [18, 7.4],
@@ -2549,7 +2553,7 @@
             [77, 10.64],
             [95, 10.75],
             [107, 11.1],
-            [125.4, 12.0]
+            [125.4, 12]
           ],
           "islands": [
             {
@@ -2643,8 +2647,9 @@
       "name": "Rudder swim-through",
       "x": 32.2,
       "z": 48.7,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 10
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model, not of the map",
+      "depth": 14.9,
+      "guess": true
     },
     {
       "id": "stern-portholes",
@@ -2652,7 +2657,8 @@
       "x": 34.8,
       "z": 34.9,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 15
+      "depth": 15,
+      "guess": true
     },
     {
       "id": "stern-gun",
@@ -2660,7 +2666,8 @@
       "x": 41.7,
       "z": 33.7,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 25
+      "depth": 25,
+      "guess": true
     },
     {
       "id": "winch",
@@ -2668,7 +2675,8 @@
       "x": 22.8,
       "z": 12.8,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 25
+      "depth": 25,
+      "guess": true
     },
     {
       "id": "ladder-shaft",
@@ -2676,7 +2684,8 @@
       "x": 12.6,
       "z": 23.4,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 16
+      "depth": 16,
+      "guess": true
     },
     {
       "id": "lower-boiler",
@@ -2684,7 +2693,8 @@
       "x": 9.9,
       "z": 16.6,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 18
+      "depth": 18,
+      "guess": true
     },
     {
       "id": "gears",
@@ -2692,7 +2702,8 @@
       "x": 5.2,
       "z": 13.9,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 18
+      "depth": 18,
+      "guess": true
     },
     {
       "id": "hold-entry",
@@ -2700,7 +2711,8 @@
       "x": 1.3,
       "z": -7,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 18
+      "depth": 18,
+      "guess": true
     },
     {
       "id": "bulkhead",
@@ -2708,7 +2720,8 @@
       "x": -6.5,
       "z": -8.6,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 22
+      "depth": 22,
+      "guess": true
     },
     {
       "id": "foredeck-gun",
@@ -2716,7 +2729,8 @@
       "x": -23.3,
       "z": -54.7,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 20
+      "depth": 20,
+      "guess": true
     },
     {
       "id": "boom-upper",
@@ -2724,7 +2738,8 @@
       "x": -9.3,
       "z": -33.6,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 28
+      "depth": 28,
+      "guess": true
     },
     {
       "id": "anchor",
@@ -2732,7 +2747,8 @@
       "x": -5.2,
       "z": -57.5,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 28
+      "depth": 28,
+      "guess": true
     },
     {
       "id": "anchor-chain",
@@ -2740,15 +2756,17 @@
       "x": -33.9,
       "z": -55.5,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 30
+      "depth": 30,
+      "guess": true
     },
     {
       "id": "bollard-stern",
       "name": "Stern bollard",
       "x": 37,
       "z": 37.7,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 2
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model, not of the map",
+      "depth": 8.7,
+      "guess": true
     },
     {
       "id": "bridge-house",
@@ -2756,7 +2774,8 @@
       "x": -7.1,
       "z": -18.1,
       "depth": 18,
-      "source": "the project owner: a bridge stands tall in the front of the middle section; x, z and depth are guesses"
+      "source": "the project owner: a bridge stands tall in the front of the middle section; x, z and depth are guesses",
+      "guess": true
     }
   ],
   "corals": [
@@ -3000,6 +3019,66 @@
       "name": "Great Barracuda",
       "scientificName": "Sphyraena barracuda",
       "abundance": 0.5
+    },
+    {
+      "id": "phyllidia-varicosa",
+      "records": 51,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "rhynchocinetes-durbanensis",
+      "records": 45,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "stenopus-hispidus",
+      "records": 32,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "thor-amboinensis",
+      "records": 30,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "pteraeolidia-semperi",
+      "records": 25,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "hypselodoris-pulchella",
+      "records": 11,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "hymenocera-picta",
+      "records": 11,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "phestilla-sibogae",
+      "records": 4,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "phyllidiella-nigra",
+      "records": 1,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "phyllidia-coelestis",
+      "records": 1,
+      "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
+      "stream": "own"
     }
   ],
   "start": {
@@ -3008,6 +3087,12 @@
     "depth": 10.5,
     "yaw": -1.95,
     "pitch": -0.18,
+    "guess": true
+  },
+  "macroRock": {
+    "part": "main-mast",
+    "x": 32.6,
+    "z": 17.2,
     "guess": true
   },
   "surfaces": {

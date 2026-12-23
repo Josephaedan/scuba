@@ -116,8 +116,8 @@ export interface Corals {
   drawnStats(): { total: number; byLevel: [number, number, number] };
   /** Lets go of what was kept for a piece that has been removed. */
   forget(o: Growth): void;
-  /** Adds one placed piece, `distance` metres from the eye. */
-  add(o: Growth, distance: number): void;
+  /** Adds one placed piece, `distance` metres from the eye. `share` below 1 thins it out. */
+  add(o: Growth, distance: number, share?: number): void;
   /** Adds the ?coral= specimen in front of the eye, then uploads the frame's instances. */
   end(eye: Vec, F: Vec, t: number): void;
   draw(p: GPURenderPassEncoder): void;
@@ -500,9 +500,9 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     forget(o) {
       rows.delete(o);
     },
-    add(p, distance) {
+    add(p, distance, share = 1) {
       const fadeMul =
-        curDensity >= 1 ? 1 : growthFade(growthKeep(p.p), curDensity);
+        share * (curDensity >= 1 ? 1 : growthFade(growthKeep(p.p), curDensity));
       if (fadeMul <= 0) return;
       let r = rows.get(p);
       if (!r) {

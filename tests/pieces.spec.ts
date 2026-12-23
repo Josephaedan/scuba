@@ -100,6 +100,7 @@ test("published schema documents every piece type with position, size, depth and
     "flat",
     "channel",
     "cave",
+    "overhang",
     "sand",
   ]) {
     expect(types, `schema has ${kind}`).toContain(kind);
@@ -110,7 +111,7 @@ test("published schema documents every piece type with position, size, depth and
       s as { properties: Record<string, { description?: string }> },
     ]),
   );
-  for (const kind of ["wall", "flat", "channel", "cave", "sand"]) {
+  for (const kind of ["wall", "flat", "channel", "cave", "overhang", "sand"]) {
     const props = byType.get(kind)!.properties;
     expect(props.position?.description, `${kind}.position`).toBeTruthy();
     expect(props.bearing?.description, `${kind}.bearing`).toBeTruthy();
@@ -132,6 +133,22 @@ test("invalid piece dimensions are rejected clearly", () => {
   const ch = badChannel.terrain.pieces.find((p) => p.type === "channel")!;
   if (ch.type === "channel") ch.width = 1.5;
   expect(() => parseSite(badChannel)).toThrow(/width/);
+
+  const badOverhang = loadGarden();
+  const ov = badOverhang.terrain.pieces.find((p) => p.type === "overhang")!;
+  if (ov.type === "overhang") ov.reach = 1;
+  expect(() => parseSite(badOverhang)).toThrow(/reach/);
+
+  const badOverhangClear = loadGarden();
+  const ov2 = badOverhangClear.terrain.pieces.find(
+    (p) => p.type === "overhang",
+  )!;
+  if (ov2.type === "overhang") {
+    ov2.crest.depth = 19;
+    ov2.floorDepth = 22;
+    ov2.lipThickness = 2;
+  }
+  expect(() => parseSite(badOverhangClear)).toThrow(/clearance/);
 });
 
 test("solid pieces extending past the ±72 m drawn limit are rejected (including rotated and off-centre)", () => {
@@ -262,6 +279,20 @@ test("piece-garden cave and channel have clear bores and solid rock walls", () =
   expect(field.distance([-5.8, -19.5, 12]), "channel east spur").toBeLessThan(
     -0.5,
   );
+
+  // Overhang at (34, 6), bearing 270 (opens west), crest 11, lip 3.5, reach 6.5, floor 25.
+  expect(
+    field.distance([31, -18.5, 6]),
+    "open recess under overhang shelf",
+  ).toBeGreaterThan(1.5);
+  expect(
+    field.distance([31, -12.8, 6]),
+    "solid overhanging lip shelf",
+  ).toBeLessThan(-0.5);
+  expect(
+    field.distance([38, -18.5, 6]),
+    "solid overhang backing wall",
+  ).toBeLessThan(-1);
 });
 
 test("growth settles on walls, reef flat, pinnacles, channel sides and cave ceilings", () => {
@@ -294,12 +325,14 @@ test("growth settles on walls, reef flat, pinnacles, channel sides and cave ceil
   const onCaveCeiling = inst.filter(
     (g) => inBox(g.p, 9.5, 18.5, -17.5, -14, 3, 17) && g.u[1] < -0.25,
   );
+  const onOverhang = inst.filter((g) => inBox(g.p, 26, 43, -26, -10, -2, 14));
 
   expect(onWall.length, "growth on wall").toBeGreaterThan(20);
   expect(onFlat.length, "growth on reef flat").toBeGreaterThan(10);
   expect(onPinnacle.length, "growth on west pinnacle").toBeGreaterThan(15);
   expect(onChannelSides.length, "growth on channel sides").toBeGreaterThan(5);
   expect(onCaveCeiling.length, "growth on cave ceiling").toBeGreaterThan(0);
+  expect(onOverhang.length, "growth on overhang").toBeGreaterThan(15);
 });
 
 async function swimThrough(
@@ -518,6 +551,8 @@ test("piece-garden loads from JSON with disclaimer, passes strict cave/channel s
     // Aim straight at cave west wall, east wall, and ceiling to verify no rock holes.
     ["pieces-cave-wall-west", [14, -18.5, 10], -Math.PI / 2, 0],
     ["pieces-cave-ceiling", [14, -18.5, 10], 0, 0.85],
+    ["pieces-overhang", [25.5, -18, 10], 1.15, 0.2],
+    ["pieces-overhang-under", [29.5, -19.5, 6], Math.PI / 2, 0.45],
     ["pieces-pinnacle", [-12, -14, -2], -1.1, 0.08],
     ["pieces-sand-bay", [0, -21, 20], 0, -0.25],
   ];

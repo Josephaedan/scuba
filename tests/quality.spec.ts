@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   createQualityController,
+  edgeFade,
   growthFade,
   growthKeep,
   QUALITY_PRESETS,
@@ -124,7 +125,11 @@ test.describe("quality controller (pure logic)", () => {
     expect(ctrl.level).toBe("high");
     // Noisy 16.67/23ms frames stay at high.
     for (let i = 0; i < 120; i++) {
-      ctrl.update({ ms: i % 10 === 0 ? 23 : 16.67, source: "frame", dt: 1 / 60 });
+      ctrl.update({
+        ms: i % 10 === 0 ? 23 : 16.67,
+        source: "frame",
+        dt: 1 / 60,
+      });
     }
     expect(ctrl.level).toBe("high");
     // Solidly locked 16.67ms vsync frames cautiously recover to full.
@@ -147,9 +152,52 @@ test.describe("quality controller (pure logic)", () => {
     ctrl.update({ ms: 10, source: "gpu", dt: 1 / 60 });
     // Continuous density eases gradually rather than snapping in one frame.
     expect(ctrl.state.growthDensity).toBeLessThan(before);
-    expect(ctrl.state.growthDensity).toBeGreaterThan(QUALITY_PRESETS.low.growthDensity);
+    expect(ctrl.state.growthDensity).toBeGreaterThan(
+      QUALITY_PRESETS.low.growthDensity,
+    );
     feed(ctrl, 3.0, 10, "gpu");
     expect(ctrl.state.growthDensity).toBe(QUALITY_PRESETS.low.growthDensity);
+  });
+
+  /** Feeds samples with a quick GPU and frames of the length the level gives. */
+  const play = (
+    ctrl: ReturnType<typeof createQualityController>,
+    seconds: number,
+    frame: (level: QualityLevel) => number,
+  ) => {
+    for (let i = 0; i < seconds * 60; i++)
+      ctrl.update({
+        ms: 5,
+        source: "gpu",
+        frameMs: frame(ctrl.level),
+        dt: 1 / 60,
+      });
+  };
+
+  test("a slow processor lowers the level though the GPU is idle", () => {
+    const ctrl = createQualityController({ initialMode: "auto" });
+    const cost = { full: 45, high: 36, medium: 24, low: 16 };
+    play(ctrl, 60, (level) => cost[level]);
+    expect(ctrl.level).toBe("medium");
+  });
+
+  test("a screen or battery saver that holds frames to 30 a second costs no quality", () => {
+    const seen: QualityLevel[] = [];
+    const ctrl = createQualityController({
+      initialMode: "auto",
+      onChange: (_m, level) => seen.push(level),
+    });
+    play(ctrl, 60, () => 33.3);
+    expect(ctrl.level).toBe("full");
+    // one try is what it takes to tell
+    expect(seen).toEqual(["high", "full"]);
+  });
+
+  test("growth thins out toward a shortened drawing distance, and never at full quality", () => {
+    expect(edgeFade(10, 20, 0.55)).toBe(1);
+    expect(edgeFade(18, 20, 0.55)).toBeCloseTo(0.5);
+    expect(edgeFade(20, 20, 0.55)).toBe(0);
+    expect(edgeFade(19.9, 20, 1)).toBe(1);
   });
 
   test("growthKeep is deterministic and growthFade is 1 at full density", () => {
@@ -205,16 +253,7 @@ test.describe("quality levels (browser)", () => {
       stats.full.resolution.width,
     );
 
-    // 2. Terrain detail/reach strictly increases.
-    expect(stats.low.seabedTiles.reach).toBeLessThan(
-      stats.medium.seabedTiles.reach,
-    );
-    expect(stats.medium.seabedTiles.reach).toBeLessThan(
-      stats.high.seabedTiles.reach,
-    );
-    expect(stats.high.seabedTiles.reach).toBeLessThan(
-      stats.full.seabedTiles.reach,
-    );
+    // 2. Terrain detail. Its reach is the same at every level, so that its end is never seen.
     // Reef chunks at low never use 4x/2x splits; full can use 4x/2x.
     expect(stats.low.reefChunks![0]).toBe(0);
     expect(stats.low.reefChunks![1]).toBe(0);
@@ -248,7 +287,10 @@ test.describe("quality levels (browser)", () => {
       });
     }
 
-    console.log("Quality stats (Richelieu Rock):", JSON.stringify(stats, null, 2));
+    console.log(
+      "Quality stats (Richelieu Rock):",
+      JSON.stringify(stats, null, 2),
+    );
     expect(g.problems, "page or GPU errors").toEqual([]);
     expectNoExtraRequests(g.requests);
   });
@@ -257,15 +299,14 @@ test.describe("quality levels (browser)", () => {
     page,
   }) => {
     const g = guard(page);
-    await openDive(page, `${base}?cam=-1,-21,3,-0.35,0.24&t=0`);
+    await openDive(page, `${base}?quality=&cam=-1,-21,3,-0.35,0.24&t=0`);
 
     // Default mode is auto.
     const initial = await page.evaluate(() => window.__dive());
     expect(initial.quality).toBe("auto");
-    await expect(page.locator('#quality button[data-q="auto"]')).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(
+      page.locator('#quality button[data-q="auto"]'),
+    ).toHaveAttribute("aria-pressed", "true");
 
     // HUD control switches to low.
     await page.locator('#quality button[data-q="low"]').click();
@@ -287,10 +328,9 @@ test.describe("quality levels (browser)", () => {
     expect(emitted.mode).toBe("high");
     expect(emitted.level).toBe("high");
     expect(emitted.events).toContainEqual({ mode: "high", level: "high" });
-    await expect(page.locator('#quality button[data-q="high"]')).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(
+      page.locator('#quality button[data-q="high"]'),
+    ).toHaveAttribute("aria-pressed", "true");
 
     // Switch levels during a forward swim and verify no big frame hitch or errors.
     const maxFrameMs = await page.evaluate(
@@ -318,7 +358,9 @@ test.describe("quality levels (browser)", () => {
           requestAnimationFrame(step);
         }),
     );
-    console.log(`Max frame interval during mid-swim quality switches: ${maxFrameMs.toFixed(1)} ms`);
+    console.log(
+      `Max frame interval during mid-swim quality switches: ${maxFrameMs.toFixed(1)} ms`,
+    );
     expect(maxFrameMs).toBeLessThan(250);
     expect(g.problems, "page or GPU errors").toEqual([]);
     expectNoExtraRequests(g.requests);

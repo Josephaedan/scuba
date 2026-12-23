@@ -45,7 +45,10 @@ for (const t of [original, candidate, candidate, original, wreck, wreck]) {
   });
   const page = await context.newPage();
   await page.goto(
-    t.url + (query ? (t.url.includes("?") ? "&" : "?") + query : ""),
+    // full quality throughout, so that a slow run is measured and not answered with less detail
+    t.url +
+      (t.url.includes("?") ? "&" : "?") +
+      ["quality=full", query].filter(Boolean).join("&"),
   );
   await page.waitForFunction(() => window.__ready === 1, null, {
     timeout: 90_000,

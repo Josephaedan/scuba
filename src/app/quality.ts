@@ -26,8 +26,6 @@ export interface QualityPreset {
   readonly reefMinSplit: number;
   /** Minimum tile level for seabed.ts: 0 = 16x16, 1 = 8x8, 2 = 4x4. */
   readonly seabedMinLevel: number;
-  /** Maximum seabed reach in metres. 96 matches main. */
-  readonly seabedReach: number;
   /** Fraction of growth pieces kept via stable per-instance hash. 1.0 keeps all. */
   readonly growthDensity: number;
   /** Multiplier on growth draw distance. 1.0 matches main. */
@@ -49,11 +47,10 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     resScale: 0.6,
     reefMinSplit: 2,
     seabedMinLevel: 2,
-    seabedReach: 48,
     growthDensity: 0.35,
     growthFar: 0.55,
     growthLodBias: 2.0,
-    fishFar: 0.45,
+    fishFar: 0.75,
     fishHi: 0.0,
     schoolLoOnly: true,
   },
@@ -63,11 +60,10 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     resScale: 0.75,
     reefMinSplit: 1,
     seabedMinLevel: 1,
-    seabedReach: 64,
     growthDensity: 0.6,
     growthFar: 0.75,
     growthLodBias: 1.45,
-    fishFar: 0.65,
+    fishFar: 0.85,
     fishHi: 0.4,
     schoolLoOnly: true,
   },
@@ -77,11 +73,10 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     resScale: 0.85,
     reefMinSplit: 1,
     seabedMinLevel: 0,
-    seabedReach: 80,
     growthDensity: 0.8,
     growthFar: 0.9,
     growthLodBias: 1.2,
-    fishFar: 0.85,
+    fishFar: 0.95,
     fishHi: 0.7,
     schoolLoOnly: false,
   },
@@ -91,7 +86,6 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     resScale: 1.0,
     reefMinSplit: 0,
     seabedMinLevel: 0,
-    seabedReach: 96,
     growthDensity: 1.0,
     growthFar: 1.0,
     growthLodBias: 1.0,
@@ -124,7 +118,8 @@ export function checkQualityMode(mode: QualityMode): QualityMode {
  * Never consumes the shared random stream R(), so placement is identical at every quality level.
  */
 export function growthKeep(p: readonly number[]): number {
-  const s = Math.sin(p[0] * 12.9898 + p[1] * 78.233 + p[2] * 37.719) * 43758.5453;
+  const s =
+    Math.sin(p[0] * 12.9898 + p[1] * 78.233 + p[2] * 37.719) * 43758.5453;
   return s - Math.floor(s);
 }
 
@@ -144,6 +139,19 @@ export function growthFade(keep: number, density: number): number {
   return edge / FADE_BAND;
 }
 
+/**
+ * How much of a piece is drawn near the end of a shortened drawing distance: it thins out over the last fifth, so
+ * that nothing springs up while still in clear view. At full quality the water has hidden it by there.
+ */
+export function edgeFade(
+  distance: number,
+  far: number,
+  growthFar: number,
+): number {
+  if (growthFar >= 1) return 1;
+  return Math.max(0, Math.min(1, (far - distance) / (far * 0.2)));
+}
+
 /** Active smoothed quality values applied by a frame. */
 export interface QualityState {
   mode: QualityMode;
@@ -151,7 +159,6 @@ export interface QualityState {
   resScale: number;
   reefMinSplit: number;
   seabedMinLevel: number;
-  seabedReach: number;
   growthDensity: number;
   growthFar: number;
   growthLodBias: number;
@@ -165,6 +172,8 @@ export interface ControllerSample {
   ms: number;
   /** Which clock produced `ms`. */
   source: "gpu" | "frame";
+  /** The frame interval in ms, when `ms` is the GPU's: a slow processor shows only here. */
+  frameMs?: number;
   /** True when the tab is hidden; sample is ignored. */
   hidden?: boolean;
   /** True while the dive is still loading; sample is ignored. */
@@ -225,6 +234,9 @@ const UP_GPU_MS = 11;
 // drop past 26 ms (~38 fps), cautiously probe up only after sustained near-60fps lock (<= 18 ms).
 const DOWN_FRAME_MS = 26;
 const UP_FRAME_MS = 18;
+// If the GPU is idle, frames are slow and a lower level does not make them at least this much shorter, then the
+// browser or the display holds them back (a 30 Hz screen, a battery saver), and quality is not the cause.
+const HELPED = 0.92;
 // Reject bogus pauses and clamp single hitches so one spike cannot flip the level.
 const MAX_SAMPLE_MS = 250;
 const HITCH_CLAMP_MS = 100;
@@ -270,6 +282,11 @@ export function createQualityController(
   // For frame-interval timing, track how many frames in the good window were slow (hitchy) so we only
   // probe up on a truly steady vsync lock.
   let steadyFrameCount = 0;
+  let emaFrameMs = 0;
+  /** The frame interval and level before a step down made for the frame interval alone. */
+  let trial: { ms: number; from: QualityLevel } | null = null;
+  /** Frames are held back by something other than their cost, so their interval says nothing. */
+  let capped = false;
 
   const preset = QUALITY_PRESETS[level];
   const state: QualityState = {
@@ -278,7 +295,6 @@ export function createQualityController(
     resScale: preset.resScale,
     reefMinSplit: preset.reefMinSplit,
     seabedMinLevel: preset.seabedMinLevel,
-    seabedReach: preset.seabedReach,
     growthDensity: preset.growthDensity,
     growthFar: preset.growthFar,
     growthLodBias: preset.growthLodBias,
@@ -293,7 +309,6 @@ export function createQualityController(
     state.resScale = target.resScale;
     state.reefMinSplit = target.reefMinSplit;
     state.seabedMinLevel = target.seabedMinLevel;
-    state.seabedReach = target.seabedReach;
     state.schoolLoOnly = target.schoolLoOnly;
   }
 
@@ -328,6 +343,7 @@ export function createQualityController(
     steadyFrameCount = 0;
     settleLeftS = settleS;
     hasEma = false;
+    emaFrameMs = 0;
     if (prev !== level) opts.onChange?.(mode, level);
   }
 
@@ -350,6 +366,9 @@ export function createQualityController(
       const prevMode = mode;
       const prevLevel = level;
       mode = next;
+      trial = null;
+      capped = false;
+      emaFrameMs = 0;
       state.mode = mode;
       if (mode !== "auto") {
         level = mode;
@@ -375,7 +394,7 @@ export function createQualityController(
         opts.onChange?.(mode, level);
       }
     },
-    update({ ms, source, hidden = false, loading = false, dt }) {
+    update({ ms, source, frameMs, hidden = false, loading = false, dt }) {
       const target = QUALITY_PRESETS[level];
       // Ease continuous values smoothly even when auto decisions are paused.
       if (!hidden && !loading) easeContinuous(target, dt);
@@ -395,6 +414,11 @@ export function createQualityController(
         emaMs += (sampleMs - emaMs) * EMA_ALPHA;
       }
 
+      if (source === "gpu" && frameMs && frameMs <= MAX_SAMPLE_MS) {
+        const f = Math.min(frameMs, HITCH_CLAMP_MS);
+        emaFrameMs = emaFrameMs ? emaFrameMs + (f - emaFrameMs) * EMA_ALPHA : f;
+      }
+
       if (settleLeftS > 0) {
         settleLeftS = Math.max(0, settleLeftS - clampedDt);
         badHoldS = 0;
@@ -408,17 +432,37 @@ export function createQualityController(
       const upHoldNeeded = source === "gpu" ? upHoldGpuS : upHoldFrameS;
       const idx = QUALITY_LEVELS.indexOf(level);
 
-      if (emaMs > downThreshold && idx > 0) {
+      if (trial) {
+        const { ms: before, from } = trial;
+        trial = null;
+        if (emaFrameMs > before * HELPED && emaMs < UP_GPU_MS) {
+          capped = true;
+          failures[from] = Math.max(0, failures[from] - 1);
+          cooldownUntil[from] = 0;
+          setLevel(from, false);
+          return true;
+        }
+      }
+      // the GPU keeps up, but the frames do not: the processor has too much to draw
+      const slowFrames =
+        source === "gpu" && !capped && emaFrameMs > DOWN_FRAME_MS;
+
+      if ((emaMs > downThreshold || slowFrames) && idx > 0) {
         goodHoldS = 0;
         steadyFrameCount = 0;
         badHoldS += clampedDt;
         if (badHoldS >= downHoldS) {
           failures[level]++;
           cooldownUntil[level] = elapsedS + retryCooldownS * failures[level];
+          if (emaMs <= downThreshold) trial = { ms: emaFrameMs, from: level };
           setLevel(QUALITY_LEVELS[idx - 1], false);
           return true;
         }
-      } else if (emaMs < upThreshold && idx < QUALITY_LEVELS.length - 1) {
+      } else if (
+        emaMs < upThreshold &&
+        (capped || source === "frame" || emaFrameMs < UP_FRAME_MS + 3) &&
+        idx < QUALITY_LEVELS.length - 1
+      ) {
         const nextLevel = QUALITY_LEVELS[idx + 1];
         badHoldS = 0;
         if (!canRaiseTo(nextLevel)) {
@@ -475,10 +519,7 @@ export interface GpuTimer {
   takeMs(): number | null;
 }
 
-export function createGpuTimer(
-  dev: GPUDevice,
-  supported: boolean,
-): GpuTimer {
+export function createGpuTimer(dev: GPUDevice, supported: boolean): GpuTimer {
   if (!supported) {
     return {
       supported: false,

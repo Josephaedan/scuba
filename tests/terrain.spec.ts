@@ -347,9 +347,22 @@ ${query(form)}
         low.map((v, i) => Math.abs(v - high[i])),
       );
     }
-    const worked = await run("boids", "terrainExact", groups.samples);
+    // terrainExact computes the reef and floor shapes without the macro rock stored in the SDF block.
+    const mr = window.__macroRock?.rock;
+    const baseSamples = mr
+      ? groups.samples.filter(
+          (p) =>
+            Math.hypot(
+              p[0] - mr.centre[0],
+              p[1] - mr.centre[1],
+              p[2] - mr.centre[2],
+            ) >
+            mr.radius + 1,
+        )
+      : groups.samples;
+    const worked = await run("boids", "terrainExact", baseSamples);
     out["worked out near rock"] = stats(
-      groups.samples.map((p, i) => Math.abs(worked[i] - cpu(p))),
+      baseSamples.map((p, i) => Math.abs(worked[i] - cpu(p))),
     );
     return out;
   });

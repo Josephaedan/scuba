@@ -8,7 +8,7 @@ import { growthFade, growthKeep } from "../app/quality";
 import { REACH } from "../shaders/detail";
 import type { Individual } from "./population";
 import { nameRange, type MacroAnimal } from "../macro/macro";
-import type { Display, Label } from "../ui/hud";
+import type { Display, Label, LandmarkLabel } from "../ui/hud";
 import { clamp } from "../maths/util";
 import { add, dot, len, norm, sub } from "../maths/vec";
 import type { Scene } from "../app/scene";
@@ -41,9 +41,37 @@ function clearLine(
   L: number,
   d: number[],
 ): boolean {
-  for (let t = 0.6; t < L - 0.7;) {
+  const end = Math.max(0.6, L - 0.7);
+  for (let t = 0.6; t < end;) {
     const s = smp(add(eye, d, t));
     if (s < 0.04) return false;
+    t += Math.max(0.25, s * 0.8);
+  }
+  return true;
+}
+
+/**
+ * True if a landmark at `target` is in line of sight from `eye`.
+ * Landmarks placed inside a pinnacle, wall or hull self-occlude near the end of the ray;
+ * allow hitting that target's own front surface as long as no separate barrier and open gap lie ahead of it.
+ */
+function clearLandmarkLine(
+  smp: (p: number[]) => number,
+  eye: number[],
+  target: number[],
+  L: number,
+  d: number[],
+): boolean {
+  if (smp(target) > 0.3) return clearLine(smp, eye, L, d);
+  for (let t = 0.6; t < L - 0.5;) {
+    const s = smp(add(eye, d, t));
+    if (s < 0.04) {
+      if (L - t > 6.5) return false;
+      for (let u = t + 0.5; u < L - 0.5; u += 0.5) {
+        if (smp(add(eye, d, u)) > 1.0) return false;
+      }
+      return true;
+    }
     t += Math.max(0.25, s * 0.8);
   }
   return true;
@@ -54,17 +82,22 @@ export interface Identifier {
   update(F: number[], dt: number, eye: number[]): void;
   /** The species found, in the order they were found, by name. */
   seen: Map<string, Label>;
+  /** The landmarks seen, in the order they were first viewed, by id. */
+  seenLandmarks: Map<string, LandmarkLabel>;
 }
 
-/** Creates the identifier. It reads the scene's individuals, schools and growth, and the visibility setting. */
+/** Creates the identifier. It reads the scene's individuals, schools, growth and landmarks, and the visibility setting. */
 export function createIdentifier(
   getScene: () => Scene,
   species: number,
   display: Display | null,
 ): Identifier {
   const seenLog = new Map<string, Label>();
+  const seenLandmarks = new Map<string, LandmarkLabel>();
   let cur: Label | null | undefined = null,
-    curT = 0;
+    curT = 0,
+    curLm: LandmarkLabel | undefined,
+    curLmT = 0;
   const update = (F: number[], dt: number, eye: number[]): void => {
     const sc = getScene();
     let best = null as Target | null,
@@ -141,6 +174,46 @@ export function createIdentifier(
       const shapes = SPECIES.filter((_, sp) => siteCoral(sc.site, sp)).length;
       display?.log(seenLog, species + shapes);
     }
+
+    // Named landmarks: calm, distinct, and never shown at the same time as a species label.
+    let bestLm: LandmarkLabel | undefined;
+    if (!cur && sc.site.landmarks?.length) {
+      const far = Math.min(28, sc.settings.visR * 0.9);
+      let bestScore = Infinity;
+      for (const lm of sc.site.landmarks) {
+        const y = -(
+          lm.depth ?? Math.max(2, -sc.T.field.floorHeight(lm.x, lm.z) - 2)
+        );
+        const p = [lm.x, y, lm.z];
+        const d = sub(p, eye),
+          L = len(d);
+        if (L < 1.5 || L > far) continue;
+        const u = norm(d),
+          a = Math.acos(clamp(dot(u, F), -1, 1));
+        if (a > 0.36) continue;
+        const score = a * 2 + L / far;
+        if (
+          score < bestScore &&
+          clearLandmarkLine(sc.T.field.distance, eye, p, L, u)
+        ) {
+          bestScore = score;
+          bestLm = {
+            id: lm.id,
+            name: lm.name,
+            approximate: !lm.source || !!lm.guess,
+          };
+        }
+      }
+    }
+    if (bestLm?.id !== curLm?.id) {
+      curLm = bestLm;
+      curLmT = 0;
+      display?.landmark(curLm);
+    }
+    curLmT += dt;
+    if (curLm && curLmT > 0.5 && !seenLandmarks.has(curLm.id)) {
+      seenLandmarks.set(curLm.id, curLm);
+    }
   };
-  return { update, seen: seenLog };
+  return { update, seen: seenLog, seenLandmarks };
 }

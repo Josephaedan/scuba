@@ -110,6 +110,19 @@
         "shellThickness": 5,
         "bearing": 0,
         "guess": true
+      },
+      {
+        "type": "overhang",
+        "name": "East reef overhang",
+        "position": { "x": 34, "z": 6 },
+        "length": 14,
+        "thickness": 8,
+        "crest": { "depth": 11 },
+        "floorDepth": 25,
+        "reach": 6.5,
+        "lipThickness": 3.5,
+        "bearing": 270,
+        "guess": true
       }
     ]
   },
@@ -144,6 +157,16 @@
       "x": 14,
       "z": 10,
       "depth": 18.5,
+      "piece": "East swim-through cave",
+      "guess": true
+    },
+    {
+      "id": "east-overhang",
+      "name": "East Reef Overhang (made up)",
+      "x": 30.5,
+      "z": 6,
+      "depth": 16,
+      "piece": "East reef overhang",
       "guess": true
     }
   ],

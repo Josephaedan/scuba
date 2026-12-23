@@ -1,6 +1,7 @@
 // Frame loop: steps the diver, the buddies, the fish and the schools, then draws one frame.
 import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
+import { edgeFade } from "./quality";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
 import {
@@ -10,6 +11,7 @@ import {
   type LightingState,
 } from "../lighting/slots";
 import { REACH } from "../shaders/detail";
+import { DIVER, MACRO_DIVER } from "../macro/place";
 import { wrap } from "../swim/swim";
 import { concat } from "../maths/util";
 import type { Scene } from "./scene";
@@ -40,7 +42,12 @@ export function createFrame(sc: Scene): (now: number) => void {
   } = sc;
   const { gu, gd, T, tv, ti, th, reef, seabed, identify, calm } = sc;
   const { groups, FB } = sc.pop;
-  const { distance: smp, gradient: grad, sand } = T.field;
+  const {
+    distance: smp,
+    baseDistance: baseSmp,
+    gradient: grad,
+    sand,
+  } = T.field;
   const reach = sc.site.boundary.radius;
   const { inst, added, corals } = growth;
   // the added pieces are drawn after the prototype's, which keeps their order
@@ -72,6 +79,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     sc.quality.update({
       ms: gpuMs !== null ? gpuMs : hasGpuTiming ? 0 : raw,
       source: hasGpuTiming ? "gpu" : "frame",
+      frameMs: raw,
       hidden: document.hidden,
       loading: clk.fr < 2,
       dt,
@@ -110,9 +118,16 @@ export function createFrame(sc: Scene): (now: number) => void {
       U = cross(Rt, F);
     for (let i = 0; i < 3; i++) {
       const s = smp(cam.p);
-      if (s < 0.75) {
-        const n = grad(cam.p);
-        cam.p = add(cam.p, n, 0.75 - s);
+      // Let the diver come much closer to the macro rock without clipping than to other rock.
+      const mr = sc.macroRock?.rock;
+      const nearMacro =
+        mr &&
+        len(sub(cam.p, mr.centre)) < mr.radius + 1.5 &&
+        mr.distance(cam.p) <= baseSmp(cam.p) + 0.05;
+      const minClear = nearMacro ? MACRO_DIVER : DIVER;
+      if (s < minClear) {
+        const n = grad(cam.p, nearMacro ? 0.12 : 0.45);
+        cam.p = add(cam.p, n, minClear - s);
         const vn_ = dot(cam.v, n);
         if (vn_ < 0) cam.v = add(cam.v, n, -vn_);
       }
@@ -241,10 +256,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       lightNow.torchPower,
     ]);
     dev.queue.writeBuffer(gu, 0, gd);
-    seabed.update(e, settings.visR, undefined, {
-      minLevel: qState.seabedMinLevel,
-      reach: qState.seabedReach,
-    });
+    seabed.update(e, settings.visR, undefined, qState.seabedMinLevel);
     reef?.select(e, F, Math.atan(tn * Math.hypot(asp, 1)), qState.reefMinSplit);
 
     // no further than there is ground for it to stand on
@@ -266,9 +278,10 @@ export function createFrame(sc: Scene): (now: number) => void {
         (L > 3 && dot(q, F) / L < (asp > 2 ? 0.3 : 0.42))
       )
         continue;
-      if (o.k === 5 && L > (o.within ?? 17) * qState.growthFar) continue;
-      if (o.within && L > o.within * qState.growthFar) continue;
-      corals.add(o, L);
+      const within = o.within ?? (o.k === 5 ? 17 : Infinity),
+        end = Math.min(far, within * qState.growthFar);
+      if (L > end) continue;
+      corals.add(o, L, edgeFade(L, end, qState.growthFar));
     }
     corals.end(e, F, t);
     swimFish(sc, dt, t, { fishFar: qState.fishFar, fishHi: qState.fishHi });
@@ -387,6 +400,21 @@ export function createFrame(sc: Scene): (now: number) => void {
       p.setPipeline(pSea!);
     }
     seabed.draw(p);
+    if (
+      sc.macroRock?.rock.hasMesh &&
+      sc.macroRock.pipe &&
+      sc.macroRock.bind &&
+      sc.macroRock.v &&
+      sc.macroRock.i
+    ) {
+      const mr = sc.macroRock;
+      p.setPipeline(mr.pipe!);
+      p.setBindGroup(0, mr.bind!);
+      p.setVertexBuffer(0, mr.v!);
+      if (mr.h) p.setVertexBuffer(1, mr.h);
+      p.setIndexBuffer(mr.i!, "uint32");
+      p.drawIndexed(mr.rock.I.length);
+    }
     sc.macro.drawShade(p);
     p.setPipeline(pS);
     p.setBindGroup(0, bind.bS);
@@ -410,6 +438,38 @@ export function createFrame(sc: Scene): (now: number) => void {
     o.draw(3);
     o.end();
     dev.queue.submit([en.finish()]);
+
+    if (sc.hud && sc.macroRock) {
+      const hide =
+        sc.macroRock.species.length === 0 ||
+        sc.pop.sq !== "" ||
+        !!sc.growth.corals.specimen ||
+        sc.macro.animals.some((a) => a.show);
+      const mp = sc.macroRock.rock.marker;
+      const dist = len(sub(mp, e));
+      // Easy to notice from the start, fading smoothly as the diver arrives (3.2 m -> 1.3 m).
+      const fade = hide ? 0 : clamp((dist - 1.3) / 1.9, 0, 1);
+      // Clip-space projection using the same VP matrix uploaded to gd.
+      const cx = gd[0] * mp[0] + gd[4] * mp[1] + gd[8] * mp[2] + gd[12];
+      const cy = gd[1] * mp[0] + gd[5] * mp[1] + gd[9] * mp[2] + gd[13];
+      const cw = gd[3] * mp[0] + gd[7] * mp[1] + gd[11] * mp[2] + gd[15];
+      if (fade > 0.005) {
+        const boxW = sc.stage.canvas.clientWidth || W,
+          boxH = sc.stage.canvas.clientHeight || H;
+        // If behind the camera, push the marker gently to the bottom edge so it stays easy to find.
+        let nx = cw > 0.1 ? cx / cw : cx >= 0 ? 0.5 : -0.5;
+        let ny = cw > 0.1 ? cy / cw : -1;
+        // Keep softly inside the viewport edges with a small margin.
+        const edge = 0.88;
+        nx = clamp(nx, -edge, edge);
+        ny = clamp(ny, -edge, edge);
+        sc.hud.macroMarker(
+          (nx * 0.5 + 0.5) * boxW,
+          (0.5 - ny * 0.5) * boxH,
+          fade,
+        );
+      } else sc.hud.macroMarker(0, 0, 0);
+    }
 
     if ((labT += dt) > 0.12) {
       identify.update(F, labT, view.eye);

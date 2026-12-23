@@ -18,6 +18,7 @@ import type { DiverRig } from "../diver/pose";
 import type { School } from "../fish/types";
 import type { Macro } from "../macro/macro";
 import type { GpuTimer, QualityController } from "../app/quality";
+import type { MacroRock } from "../macro/rock";
 
 /** Time for the frame loop: `t` is the simulation clock, `last` the previous frame's timestamp. */
 export interface Clock {
@@ -67,6 +68,17 @@ export interface Scene {
   swim: SwimState;
   pop: Population;
   macro: Macro;
+  /** The site's macro rock: its high-detail mesh, SDF, marker anchor and GPU buffers. */
+  macroRock?: {
+    rock: MacroRock;
+    v?: GPUBuffer;
+    i?: GPUBuffer;
+    h?: GPUBuffer;
+    pipe?: GPURenderPipeline;
+    bind?: GPUBindGroup;
+    /** Species keys placed on the rock this dive (empty if site lists no macro species). */
+    species: string[];
+  };
   growth: {
     inst: Growth[];
     /** The pieces the prototype had none of. */

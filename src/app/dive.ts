@@ -48,6 +48,8 @@ export interface DiveOptions {
   plating?: boolean;
   /** Where the simulation clock starts, in seconds. Default 0. */
   time?: number;
+  /** Which dive number rotates the macro rock's species selection. Default 0 (deterministic). */
+  dive?: number;
 }
 
 export type DiveErrorCode =
@@ -78,6 +80,8 @@ export class DiveError extends Error {
 export interface DiveEvents {
   /** A species identified for the first time in this dive. */
   species: { name: string; scientificName: string };
+  /** A landmark seen for the first time in this dive. */
+  landmark: { id: string; name: string; approximate: boolean };
   /** Metres below the surface, to 0.1. Sent when it changes, at most twice a second. */
   depth: { depth: number };
   timeSlot: { timeSlot: TimeSlot };
@@ -260,6 +264,7 @@ export function createDive(
     [K in keyof DiveEvents]: Set<(event: DiveEvents[K]) => void>;
   } = {
     species: new Set(),
+    landmark: new Set(),
     depth: new Set(),
     timeSlot: new Set(),
     quality: new Set(),
@@ -342,6 +347,7 @@ export function createDive(
   /** Sends the events a frame produced. */
   function reporter(s: Session): (scene: Scene) => void {
     let species = 0,
+      landmarks = 0,
       depthAt = -Infinity,
       depth = NaN;
     return (scene) => {
@@ -349,6 +355,10 @@ export function createDive(
       const now = performance.now();
       const found = [...scene.identify.seen.values()].slice(species);
       species += found.length;
+      const foundLandmarks = [...scene.identify.seenLandmarks.values()].slice(
+        landmarks,
+      );
+      landmarks += foundLandmarks.length;
       const d = Math.round(-scene.cam.p[1] * 10) / 10;
       const due = now - depthAt >= DEPTH_INTERVAL_MS && d !== depth;
       if (due) {
@@ -359,6 +369,7 @@ export function createDive(
       const current = () => !s.released;
       for (const [name, scientificName] of found)
         emit("species", { name, scientificName }, current);
+      for (const lm of foundLandmarks) emit("landmark", lm, current);
       if (due) emit("depth", { depth: d }, current);
     };
   }
@@ -418,6 +429,7 @@ export function createDive(
           coral: options.coral ?? "",
           plating: options.plating ?? false,
           time: options.time ?? 0,
+          dive: options.dive ?? 0,
           onMonth: (m) => {
             month = m + 1;
             monthChosen = true;
