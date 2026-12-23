@@ -312,6 +312,39 @@ test("sea figures are not reported missing for a fresh-water region", () => {
     "**Does not apply (fresh water):** waves by month, tropical storms by month.",
   );
   expect(region(true)).not.toMatch(/Missing:\*\*.*(waves|storm)/);
+  expect(region(true)).toContain(
+    "| temperature by month | the same every month, 3.0 °C | guess |",
+  );
   expect(region(false)).not.toContain("Does not apply");
   expect(region(false)).toMatch(/Missing:\*\*.*waves by month/);
+});
+
+test("the report marks an approximate position", () => {
+  const position = (note?: string) =>
+    report([
+      {
+        site: { id: "a", name: "A" },
+        resolved: {
+          location: [{ latitude: 1, longitude: 2, note, guess: true }],
+          depth: [],
+          text: [],
+          temperature: [],
+          visibility: [],
+          season: [],
+          records: [],
+          species: [],
+          vegetation: [],
+          traits: [],
+          waves: [],
+          wind: [],
+          storms: [],
+          conflicts: [],
+        },
+        missing: [],
+      },
+    ]);
+  expect(position("approximate: the harbour as a whole")).toContain(
+    "| position | 1.0000, 2.0000 (approximate) |",
+  );
+  expect(position()).toContain("| position | 1.0000, 2.0000 |");
 });

@@ -148,7 +148,7 @@ A NOAA media page listed before for the Fujikawa Maru refused automated reading 
 | SS Thistlegorm | a survey project's page on its 3D models, photo mosaics of the site's layout and 360° video | [The Thistlegorm Project](https://thethistlegormproject.com/wreck-survey/) |
 | SS Yongala | an account of a 2015 photogrammetry survey, offering a photo mosaic and a 3D model to download | [DeepReef](https://www.deepreef.org/2017/03/16/yongala-photogrammetry/) |
 | Zenobia | a 3D model of the wreck published by Visit Cyprus | [Sketchfab](https://sketchfab.com/3d-models/zenobia-shipwreck-3506790b4f6945a697eb936d1d6b9acd) |
-| Fujikawa Maru | the ship's history, with a few underwater photographs of its guns and cargo | [Pacific Wrecks](https://pacificwrecks.com/ship/maru/fujikawa.html) |
+| Fujikawa Maru | the ship's history, with a few underwater photographs of its bow gun and aircraft cargo | [Pacific Wrecks](https://pacificwrecks.com/ship/maru/fujikawa.html) |
 | SS President Coolidge | a diver's account of the dive to the stern, with photographs | [Michael McFadyen](https://michaelmcfadyenscuba.info/viewpage.php?page_id=28) |
 | Le Donator | a dive report with the ship's history, photographs and a drawing of the wreck | [The Rebreather Site](https://archief.therebreathersite.nl/02_Photo_Galleries/Frankrijk%202005%20paginas/le_donateur.htm) |
 

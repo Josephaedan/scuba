@@ -16,6 +16,9 @@ const mean = (row) => {
 };
 const months = (row) => {
   const n = row.filter((x) => x !== null).length;
+  // Mostly one figure from a guide, repeated: a mean would make it look like a monthly record.
+  if (n === 12 && row.every((x) => x === row[0]))
+    return `the same every month, ${row[0].toFixed(1)}`;
   return `${n}/12 months, mean ${mean(row).toFixed(1)}`;
 };
 
@@ -24,7 +27,8 @@ const WANTED = [
   [
     "position",
     (r) => r.location.find((l) => l.latitude !== undefined && !l.of),
-    (l) => `${l.latitude.toFixed(4)}, ${l.longitude.toFixed(4)}`,
+    (l) =>
+      `${l.latitude.toFixed(4)}, ${l.longitude.toFixed(4)}${l.note?.startsWith("approximate") ? " (approximate)" : ""}`,
   ],
   [
     "maximum depth",
@@ -132,7 +136,7 @@ function regionReport(regions, fresh) {
     );
     const lacking = [];
     const wide = [];
-    // Sea figures have no meaning where every listed site is fresh water.
+    // Waves and storms have no meaning where every listed site is fresh water. Its own temperature does.
     const inland = head.sites.every((id) => fresh.has(id));
     const never = [];
     for (const [name, section, show] of REGION_WANTED) {
