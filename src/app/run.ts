@@ -12,6 +12,7 @@ import { buildTerrain } from "../terrain/mesh";
 import { skipShapes } from "../growth/shapes";
 import { placeGrowth } from "../growth/place";
 import { createReefChunks } from "../terrain/reef-chunks";
+import { seatGrowth } from "../terrain/seat";
 import { createSeabed } from "../terrain/seabed";
 import { placeExtras } from "../growth/extras";
 import { openness, SPECIES, speciesOf } from "../growth/zoo";
@@ -28,6 +29,7 @@ import {
   diverPipeline,
   scenePipelines,
   reefPipeline,
+  seatPipeline,
   softCoralPipeline,
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
@@ -126,6 +128,7 @@ export function buildScene(o: BuildOptions): {
     zoo.fish.some((F) => F.motion) ? animalPipeline(dev, lit) : undefined,
     softCoralPipeline(dev, lit),
     reefPipeline(dev, lit),
+    seatPipeline(dev, lit, surfaces.shader),
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
 
@@ -161,9 +164,6 @@ export function buildScene(o: BuildOptions): {
   const dbn = buf(dev, diver.out, ST);
   const buddies = createBuddies(dev, dm.tip);
 
-  // The reef mesh in chunks, to be drawn finer near the eye.
-  const reef = createReefChunks(dev, T, [...inst, ...added]);
-
   // Fish skins, painted once per species.
   // Each texture size has its own parameter buffer, indexed by the species' layer among that size.
   const skins = tiers.map((list, tier) => {
@@ -185,6 +185,15 @@ export function buildScene(o: BuildOptions): {
     normal: T.field.gradient,
   });
   if (corals.specimen) settings.third = false;
+  // The reef mesh in chunks, to be drawn finer near the eye. Its fine shape leaves the rock whole where animals
+  // lie or walk; growth moves with the rock instead (terrain/seat.ts).
+  const rests: number[] = [];
+  for (const f of pop.indiv)
+    if (f.b === "rest" || f.b === "perch") rests.push(...f.h, f.z * 0.5);
+    // a walker keeps within a couple of metres of home each way
+    else if (f.b === "crawl") rests.push(...f.h, 2);
+  const reef = createReefChunks(dev, T, rests, [...inst, ...added]);
+
   // The seabed beyond the reef mesh. finish() makes what is near the start, the rest as the diver swims.
   let ground: (points: GPUBuffer) => GPUBindGroup;
   const seabed = createSeabed(dev, T.field, {
@@ -406,6 +415,18 @@ export function buildScene(o: BuildOptions): {
     ]);
     if (stopped()) return;
     bind(pipelines);
+    // closing while this waits rejects it, which is of no account then
+    await seatGrowth(
+      dev,
+      pipelines[7],
+      T,
+      reef.pins,
+      [...inst, ...added],
+      corals.footing,
+    ).catch((e) => {
+      if (!stopped()) throw e;
+    });
+    if (stopped()) return;
     await dev.queue.onSubmittedWorkDone();
     if (!stopped()) publish();
   };

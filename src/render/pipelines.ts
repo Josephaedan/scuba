@@ -172,6 +172,23 @@ export function scenePipelines(
   );
 }
 
+/** Asks where the drawn rock is under each piece of growth. `terrain` is the ground's shader. */
+export function seatPipeline(
+  dev: GPUDevice,
+  query: string,
+  terrain: string,
+): Promise<GPUComputePipeline> {
+  return quiet(
+    dev.createComputePipelineAsync({
+      layout: "auto",
+      compute: {
+        module: mod(dev, terrain + query, "seat"),
+        entryPoint: "seat",
+      },
+    }),
+  );
+}
+
 export function boidsPipeline(
   dev: GPUDevice,
   query: string,

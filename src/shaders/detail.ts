@@ -15,6 +15,12 @@ export const FINE = [6.5, 10] as const,
 /** Most the drawn rock stands out from the surface the terrain query knows, and most it cuts into it, m. */
 export const REACH_OUT = 0.06,
   CARVE = 0.75;
+/* Metres from the eye by which a seabed tile's point has taken the shape of the next coarser grid, and of the
+   one after. The tiles are chosen to suit (terrain/seabed.ts). */
+export const SEA_WITHIN = [18, 36] as const;
+/** The furthest the seabed is made, m. Where the water is clearer than that, the ground fades into it. */
+export const REACH = 96;
+const morph = (within: number): string => `${within - 6}.,${within - 0.5}`;
 
 export const DETAIL = /*wgsl*/ `
 /** 1 on a crack, 0 away from any: thin lines where a bent noise crosses its middle, one set of them drawn out
@@ -42,8 +48,8 @@ fn rockDetail(p:vec3f,n:vec3f,pin:f32,w:vec2f)->vec4f{
   off-=h*ledge*w.y;cav=max(cav,ledge/.40*.75*w.y);
  }
  if(w.x>0.){
-  let crack=crackAt(p)*mix(.45,1.,pin);
-  let knob=(vn(p*3.1+3.)-.62)*.15*mix(.4,1.,pin);
+  let crack=crackAt(p)*mix(.1,1.,pin);
+  let knob=(vn(p*3.1+3.)-.62)*.15*mix(.1,1.,pin);
   off+=n*(knob-crack*.30)*w.x;cav=max(cav,crack*w.x);
  }
  return vec4f(off*above,cav*above);}
@@ -59,13 +65,40 @@ fn detailWeights(b:Base)->vec2f{if(length(b.n)>1.5){return vec2f(0.);}
 /* The one vertex shader of the ground. A second pipeline for the seabed would compile the fragment shader a
    second time, which takes about a second, so the seabed's tiles come through this one too, marked by SEA. */
 const SEA=0xffffffffu;
+/* How far the shape moves the rock under each piece of growth, asked once (terrain/seat.ts). In: a point and its
+   pin, then its normal and how far the piece rests on the rock around the point. Out: the coarse part, then the
+   fine. A piece is also sunk towards the deepest rock under its rim, so that its edge does not float. One that
+   lies flat on the rock would be lost that way, and is instead raised towards the highest: its distance is then
+   given below zero. */
+@group(0)@binding(10) var<storage,read> seats:array<vec4f>;
+@group(0)@binding(11) var<storage,read_write> seatMoves:array<vec4f>;
+fn seated(p:vec3f,n:vec3f,pin:f32,r:f32,w:vec2f)->vec3f{
+ let c=rockDetail(p,n,pin,w).xyz;
+ let u=normalize(cross(n,select(vec3f(0.,1.,0.),vec3f(1.,0.,0.),abs(n.y)>.9)));let v=cross(n,u);
+ var low=0.;var high=0.;
+ for(var k=0;k<6;k++){let a=f32(k)*1.0472;
+  let off=dot(rockDetail(p+(u*cos(a)+v*sin(a))*abs(r),n,pin,w).xyz-c,n);low=min(low,off);high=max(high,off);}
+ if(r<0.){return c+n*min(high,.1);}
+ return c+n*max(low,-min(.15,.6*r));}
+@compute @workgroup_size(64) fn seat(@builtin(global_invocation_id)id:vec3u){
+ let i=id.x*2u;if(i>=arrayLength(&seats)){return;}
+ let s=seats[i];let e=seats[i+1u];
+ // as detailWeights has it, a surface that is not rock is not shaped
+ let on=select(0.,1.,length(e.xyz)<=1.5);let n=normalize(e.xyz);
+ seatMoves[i]=vec4f(seated(s.xyz,n,s.w,e.w,vec2f(0.,on)),0.);
+ seatMoves[i+1u]=vec4f(seated(s.xyz,n,s.w,e.w,vec2f(on,0.)),0.);}
 /* A point of a seabed tile beyond the sampled block, its points bound where the reef mesh's are. The last two
-   numbers hold the height on the next coarser grid and the distance within which this grid is used, so that it
-   has become the coarser one by then. */
+   numbers are its height on the two coarser grids. Its shape depends only on how far it is from the eye, whatever
+   grid its tile is, so tiles of different grids meet with no gap. */
+/* How far a tile's point has taken the next grid's shape, by its distance over the floor, which is what tiles are
+   chosen by. It is taken at the corners of the metre square the point is in and mixed between them, so that along
+   an edge a finer tile's points follow the straight lines of its coarser neighbour exactly. */
+fn seaMorph(p:vec2f,from_:f32,to:f32)->f32{let c=floor(p);let f=p-c;let e=g.cam.xz-c;
+ return mix(mix(smoothstep(from_,to,length(e)),smoothstep(from_,to,length(e-vec2f(1.,0.))),f.x),
+  mix(smoothstep(from_,to,length(e-vec2f(0.,1.))),smoothstep(from_,to,length(e-vec2f(1.))),f.x),f.y);}
 fn seaPoint(v:u32)->O{
  let o=v*8u;let p=vec3f(reefV[o],reefV[o+1u],reefV[o+2u]);let n=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);
- let coarse=reefV[o+6u];let within=reefV[o+7u];
- var q=p;if(within>0.){q.y=mix(p.y,coarse,smoothstep(within-6.,within-.5,distance(p,g.cam.xyz)));}
+ var q=p;q.y=mix(mix(p.y,reefV[o+6u],seaMorph(p.xz,${morph(SEA_WITHIN[0])})),reefV[o+7u],seaMorph(p.xz,${morph(SEA_WITHIN[1])}));
  return O(g.vp*vec4f(q,1.),q,n,vec2f(1.),vec4f(q,0.));}
 /* For the reef, an index of the split pattern holds the split (1, 2 or 4) and the two steps along the triangle's
    sides, and t is the triangle. The shape is wanted at up to five points: this one, two beside it for the normal,

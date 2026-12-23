@@ -1,11 +1,19 @@
 // The reef mesh in chunks, drawn finer the nearer they are. The mesh itself is built once (mesh.ts), because
 // growth and fish are placed on it. Here its triangles are sorted into cubes, and each frame the cubes in view
 // are split by their distance: the vertex shader (shaders/detail.ts) shapes the new points.
-import type { Terrain } from "./mesh";
 import type { Growth } from "../growth/place";
+import type { Terrain } from "./mesh";
 import { COARSE, FINE, CARVE } from "../shaders/detail";
 import { ST, VB } from "../render/gpu";
 
+/** How much of the fine shape a mesh point takes where turf stands on it, and where anything else does. */
+const TURF_PIN = 0.6,
+  PIN = 0.25;
+/** Growth this large, but for fans, which touch only at their stem, has the points around it held back too. */
+const WIDE = 0.6,
+  RING_PIN = 0.65;
+/** The spacing of the reef mesh's points, m. */
+const PIN_CELL = 0.45;
 /** Side of a chunk, m. */
 const SIDE = 6;
 /** Splits of a triangle's side, finest first, and how near a chunk must be for each. */
@@ -21,6 +29,7 @@ interface Chunk {
   /** Its triangles in the buffer of triangle numbers. */
   first: number;
   count: number;
+  /** Which of SPLITS. */
   split: number;
   distance: number;
 }
@@ -54,9 +63,58 @@ function pattern(n: number): Uint32Array {
   return new Uint32Array(out);
 }
 
+/**
+ * How much of the fine shape each point of the reef takes, 0 to 1: none within a resting animal's radius and a
+ * little beyond, then more, up to all of it.
+ */
+function pinsFor(V: Float32Array, reefN: number, rests: number[]) {
+  const pins = new Float32Array(V.length / 8).fill(1);
+  // the points by the cubic metre, as linked lists
+  const first = new Map<number, number>(),
+    after = new Int32Array(reefN),
+    key = (x: number, y: number, z: number) =>
+      ((x + 512) * 1024 + y + 512) * 1024 + z + 512;
+  for (let i = 0; i < reefN; i++) {
+    const k = key(
+      Math.floor(V[i * 8]),
+      Math.floor(V[i * 8 + 1]),
+      Math.floor(V[i * 8 + 2]),
+    );
+    after[i] = first.get(k) ?? -1;
+    first.set(k, i);
+  }
+  for (let r = 0; r < rests.length; r += 4) {
+    const [x, y, z, radius] = [0, 1, 2, 3].map((j) => rests[r + j]),
+      // whole triangles under it are left alone, and the shape comes back over one more cell
+      none = radius + PIN_CELL * 0.75,
+      all = none + PIN_CELL;
+    for (let a = Math.floor(x - all); a <= x + all; a++)
+      for (let b = Math.floor(y - all); b <= y + all; b++)
+        for (let c = Math.floor(z - all); c <= z + all; c++)
+          for (let i = first.get(key(a, b, c)) ?? -1; i >= 0; i = after[i]) {
+            const d = Math.hypot(
+              V[i * 8] - x,
+              V[i * 8 + 1] - y,
+              V[i * 8 + 2] - z,
+            );
+            const t = Math.min(1, Math.max(0, (d - none) / (all - none)));
+            pins[i] = Math.min(pins[i], t * t * (3 - 2 * t));
+          }
+  }
+  return pins;
+}
+
 export type Reef = ReturnType<typeof createReefChunks>;
 
-export function createReefChunks(dev: GPUDevice, T: Terrain, inst: Growth[]) {
+/**
+ * `rests` holds x, y, z and a radius for each animal that lies on the rock: the fine shape leaves it solid there.
+ */
+export function createReefChunks(
+  dev: GPUDevice,
+  T: Terrain,
+  rests: number[],
+  growth: Growth[],
+) {
   const { V, I, reefN } = T;
   // The flat sand sheet under the block is not drawn: the seabed tiles take its place beyond the block.
   const sheetEnd = reefN + 101 * 101;
@@ -94,16 +152,25 @@ export function createReefChunks(dev: GPUDevice, T: Terrain, inst: Growth[]) {
       hi,
       first: ids.length,
       count: list.length,
-      split: 1,
+      split: SPLITS.length - 1,
       distance: 0,
     });
     for (const t of list) ids.push(t);
   }
-  // Growth stands on mesh points. There the shape carves less, so that nothing is left hanging over a hollow.
-  const pins = new Float32Array(V.length / 8).fill(1);
-  for (const o of inst)
+  const pins = pinsFor(V, reefN, rests);
+  // Growth stands on the mesh's points, which are carved less.
+  for (const o of growth)
     if (o.at !== undefined)
-      pins[o.at] = Math.min(pins[o.at], o.k === 5 ? 0.6 : 0.25);
+      pins[o.at] = Math.min(pins[o.at], o.k === 5 ? TURF_PIN : PIN);
+  // and under the widest, so are the points around
+  const wide = new Uint8Array(reefN);
+  for (const o of growth)
+    if (o.at !== undefined && o.k !== 5 && o.k !== 1 && o.s >= WIDE)
+      wide[o.at] = 1;
+  for (let t = 0; t < I.length; t += 3)
+    if (wide[I[t]] || wide[I[t + 1]] || wide[I[t + 2]])
+      for (let c = 0; c < 3; c++)
+        pins[I[t + c]] = Math.min(pins[I[t + c]], RING_PIN);
   const triangles = filled(dev, new Uint32Array(ids), VB),
     pin = filled(dev, pins, ST),
     patterns = SPLITS.map(({ n }) => {
@@ -111,49 +178,59 @@ export function createReefChunks(dev: GPUDevice, T: Terrain, inst: Growth[]) {
       return { n, b: filled(dev, p, GPUBufferUsage.INDEX), count: p.length };
     });
 
-  let order: Chunk[] = [];
+  // reused every frame, so that choosing makes no garbage
+  const order: Chunk[] = [];
+  const nearest = (a: Chunk, b: Chunk) => a.distance - b.distance;
   return {
     pin,
+    pins,
     chunks,
     /**
      * Chooses what to draw from `eye`, looking along F, with `half` the angle from F to a corner of the view.
      */
     select(eye: number[], F: number[], half: number): void {
-      order = [];
+      order.length = 0;
+      const [x, y, z] = eye;
       for (const c of chunks) {
-        const d = Math.hypot(
-          ...eye.map((e, k) => Math.max(c.lo[k] - e, 0, e - c.hi[k])),
-        );
-        c.distance = d;
-        c.split = SPLITS.find((s) => d < s.within)!.n;
-        const to = eye.map((e, k) => (c.lo[k] + c.hi[k]) / 2 - e),
-          far = Math.hypot(...to),
-          size = Math.hypot(...c.hi.map((h, k) => h - c.lo[k])) / 2 + CARVE;
-        if (far > size) {
-          const off = Math.acos(
-            Math.max(
-              -1,
-              Math.min(1, (to[0] * F[0] + to[1] * F[1] + to[2] * F[2]) / far),
-            ),
+        const { lo, hi } = c,
+          d = Math.hypot(
+            Math.max(lo[0] - x, 0, x - hi[0]),
+            Math.max(lo[1] - y, 0, y - hi[1]),
+            Math.max(lo[2] - z, 0, z - hi[2]),
           );
-          if (off > half + Math.asin(size / far)) continue;
+        c.distance = d;
+        c.split = 0;
+        while (d >= SPLITS[c.split].within) c.split++;
+        const tx = (lo[0] + hi[0]) / 2 - x,
+          ty = (lo[1] + hi[1]) / 2 - y,
+          tz = (lo[2] + hi[2]) / 2 - z,
+          far = Math.hypot(tx, ty, tz),
+          size =
+            Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + CARVE;
+        if (far > size) {
+          const cos = (tx * F[0] + ty * F[1] + tz * F[2]) / far;
+          if (
+            Math.acos(Math.max(-1, Math.min(1, cos))) >
+            half + Math.asin(size / far)
+          )
+            continue;
         }
         order.push(c);
       }
       // Near ones first, so that what is behind them fails the depth test early.
-      order.sort((a, b) => a.distance - b.distance);
+      order.sort(nearest);
     },
     /** Draws the chunks chosen. The reef pipeline and its bind group are set. */
     draw(p: GPURenderPassEncoder): void {
       p.setVertexBuffer(0, triangles);
       for (const c of order) {
-        const s = patterns.find((s) => s.n === c.split)!;
+        const s = patterns[c.split];
         p.setIndexBuffer(s.b, "uint32");
         p.drawIndexed(s.count, c.count, 0, 0, c.first);
       }
     },
     /** How many chunks were drawn at each split. */
     drawn: () =>
-      SPLITS.map(({ n }) => order.filter((c) => c.split === n).length),
+      SPLITS.map((_, i) => order.filter((c) => c.split === i).length),
   };
 }

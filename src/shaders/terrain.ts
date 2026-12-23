@@ -3,7 +3,7 @@ import { COMMON } from "./common";
 import type { SurfaceChoice } from "../materials/presets";
 import { LAYERS, TILES } from "./materials";
 import { surfaceWgsl } from "./surfaces";
-import { DETAIL } from "./detail";
+import { DETAIL, REACH } from "./detail";
 
 const ROCK = LAYERS.indexOf("rock"),
   SAND = LAYERS.indexOf("sand");
@@ -76,5 +76,9 @@ ${plating ? PLATING : REEF}
  // whole reef, so they fade out and broad pale and dark patches take their place.
  let far=smoothstep(5.,16.,d);let cav=mix(s.ao,1.,.7*far)*(1.-.7*line);
  let alb=s.c*(1.-.4*line)*mix(.62,1.,cav)*mix(1.,.55+1.25*smoothstep(.25,.75,vn(i.p*.75+40.)),far*rocky);
- return vec4f(fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss),i.p),1.);}
+
+ var col=fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss),i.p);
+ // in water so clear that the ground would be seen to end, it fades into the water before it does
+ if(g.fwd.w*1.25+8.>${REACH}.){col=mix(col,water(normalize(i.p-g.cam.xyz)),smoothstep(${REACH - 16}.,${REACH - 2}.,distance(i.p.xz,g.cam.xz)));}
+ return vec4f(col,1.);}
 `;

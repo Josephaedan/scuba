@@ -6,6 +6,7 @@
 import type { Field } from "./field";
 import { moundHeight } from "./mounds";
 import { filled } from "./reef-chunks";
+import { REACH, SEA_WITHIN } from "../shaders/detail";
 import { ANEMONE, HARD, SUNCORAL, TURF, type Growth } from "../growth/place";
 import { SOFT } from "../growth/zoo";
 import { namedStream } from "../maths/random";
@@ -14,14 +15,16 @@ import { norm } from "../maths/vec";
 
 /** Side of a tile, m. */
 export const TILE = 8;
-/** Cells along a side, finest first, and how near a tile must be for each. 0: the coarsest has no morph. */
-const LEVELS = [
-  { cells: 16, within: 18 },
-  { cells: 8, within: 36 },
-  { cells: 4, within: 0 },
-];
+/** Cells along a side, finest first. A vertex has taken the next grid's shape by `SEA_MORPH` of each. */
+const LEVELS = [16, 8, 4];
+/**
+ * A tile is made finer once it is nearer than the end of that level's morph by this much, and made coarser only
+ * when it is twice this much further. One step of the eye's tile moves a distance by less than this, so a tile is
+ * refined while all of it still has the coarse shape, and stepping back and forth rebuilds nothing.
+ */
+const PAD = 12;
 /** The widest cell, m. */
-const FAR = TILE / LEVELS[LEVELS.length - 1].cells;
+const FAR = TILE / LEVELS[LEVELS.length - 1];
 /** Milliseconds of each frame given to making tiles. */
 const BUDGET = 2;
 
@@ -66,7 +69,7 @@ export function createSeabed(
     z < block[1][1] - margin;
   // As an instance, tells the ground's vertex shader that the points are a tile's. See detail.ts.
   const sea = filled(dev, new Uint32Array([0xffffffff]), GPUBufferUsage.VERTEX);
-  const patterns = LEVELS.map(({ cells: M }) => {
+  const patterns = LEVELS.map((M) => {
     const I: number[] = [];
     for (let k = 0; k < M; k++)
       for (let a = 0; a < M; a++) {
@@ -79,9 +82,9 @@ export function createSeabed(
     };
   });
 
-  /** The points of one tile at one level: position, normal, then what the shader morphs with. */
+  /** The points of one tile at one level: position, normal, then its height on the two coarser grids. */
   function mesh(t: Tile, level: number): Float32Array {
-    const { cells: M, within } = LEVELS[level],
+    const M = LEVELS[level],
       step = TILE / M,
       ys = new Float32Array((M + 1) * (M + 1)),
       out = new Float32Array((M + 1) * (M + 1) * 8);
@@ -94,6 +97,22 @@ export function createSeabed(
         // amount, so that levels meet where they join.
         ys[i] = floorHeight(x, z) - (inside(x, z, FAR) ? 1.5 : 0.08);
       }
+    /** The height at vertex (a, k) of the surface through every n-th vertex, split along the same diagonals. */
+    const onGrid = (a: number, k: number, n: number): number => {
+      const a0 = Math.min(a - (a % n), M - n),
+        k0 = Math.min(k - (k % n), M - n),
+        i = a0 + k0 * (M + 1),
+        u = (a - a0) / n,
+        v = (k - k0) / n,
+        y10 = ys[i + n],
+        y01 = ys[i + n * (M + 1)];
+      if (u + v <= 1) return ys[i] + u * (y10 - ys[i]) + v * (y01 - ys[i]);
+      const y11 = ys[i + n * (M + 2)];
+      return y11 + (1 - u) * (y01 - y11) + (1 - v) * (y10 - y11);
+    };
+    // how many of this level's cells make one of each coarser level's
+    const next = Math.max(1, M / LEVELS[1]),
+      last = M / LEVELS[2];
     for (let k = 0, i = 0; k <= M; k++)
       for (let a = 0; a <= M; a++, i++) {
         const x = t.ix * TILE + a * step,
@@ -104,18 +123,19 @@ export function createSeabed(
           2 * e,
           floorHeight(x, z - e) - floorHeight(x, z + e),
         ]);
-        // Its height on the grid with half as many cells, along the same diagonals.
-        const da = a & 1,
-          dk = k & 1,
-          coarse =
-            da && dk
-              ? (ys[i - M] + ys[i + M]) / 2
-              : da
-                ? (ys[i - 1] + ys[i + 1]) / 2
-                : dk
-                  ? (ys[i - M - 1] + ys[i + M + 1]) / 2
-                  : ys[i];
-        out.set([x, ys[i], z, n[0], n[1], n[2], coarse, within], i * 8);
+        out.set(
+          [
+            x,
+            ys[i],
+            z,
+            n[0],
+            n[1],
+            n[2],
+            onGrid(a, k, next),
+            onGrid(a, k, last),
+          ],
+          i * 8,
+        );
       }
     return out;
   }
@@ -192,8 +212,16 @@ export function createSeabed(
   }
 
   const tiles = new Map<string, Tile>();
+  // The tiles held, for drawing, and those still to be made or remade, nearest first.
+  let held: Tile[] = [],
+    queue: { t: Tile; level: number; key: string }[] = [],
+    next = 0,
+    atX = NaN,
+    atZ = NaN,
+    seen = NaN;
   let growth: Growth[] = [],
     made = 0,
+    built = 0,
     freed = 0;
 
   /** A tile's box, from a few floor heights. Null if the reef mesh covers all of it. */
@@ -229,69 +257,80 @@ export function createSeabed(
     freed++;
   }
 
+  /** Frees what is too far from the tile the eye is over, and lists what is to be made. */
+  function choose(x: number, z: number, reach: number): boolean {
+    let changed = false;
+    // from the whole of the eye's tile, so that nothing here depends on where in it the eye is
+    const distance = (ix: number, iz: number) =>
+      Math.hypot(
+        Math.max(Math.abs(ix * TILE - x) - TILE, 0),
+        Math.max(Math.abs(iz * TILE - z) - TILE, 0),
+      );
+    for (const [key, t] of tiles) {
+      t.distance = distance(t.ix, t.iz);
+      if (t.distance > reach + 16) {
+        drop(key, t);
+        changed = true;
+      }
+    }
+    queue = [];
+    next = 0;
+    const n = Math.ceil(reach / TILE) + 1;
+    for (let ix = x / TILE - n; ix <= x / TILE + n; ix++)
+      for (let iz = z / TILE - n; iz <= z / TILE + n; iz++) {
+        // Tested first, so that the floor is only asked about where it may be needed.
+        const d = distance(ix, iz),
+          key = `${ix},${iz}`;
+        let t = tiles.get(key);
+        if (!t) {
+          if (d > reach) continue;
+          const found = survey(ix, iz);
+          if (!found) continue;
+          t = found;
+        }
+        t.distance = d;
+        let level = SEA_WITHIN.findIndex((within) => d < within + PAD);
+        if (level < 0) level = SEA_WITHIN.length;
+        // a tile finer than it need be is left, until it is well past
+        if (
+          t.level >= 0 &&
+          level > t.level &&
+          d < SEA_WITHIN[t.level] + 2 * PAD
+        )
+          continue;
+        if (level !== t.level) queue.push({ t, level, key });
+      }
+    queue.sort((a, b) => a.t.distance - b.t.distance);
+    return changed;
+  }
+
   return {
     /** The growth on the tiles held now. */
     growth: () => growth,
     /**
      * Makes, refines and frees tiles for a diver at `eye` who can see `visibility` metres. It stops after
-     * `budget` milliseconds, having done at least one, and carries on next time.
+     * `budget` milliseconds, having done at least one, and carries on next time. While the eye stays over one
+     * tile and nothing is waiting, it does nothing.
      */
     update(eye: number[], visibility: number, budget = BUDGET): void {
-      const reach = Math.min(visibility * 1.25 + 8, 60);
-      // Tiles are chosen by how far they are from the tile the eye is over, not from the eye itself, so that
-      // the same ones are held wherever in it the eye is. This is never further than the eye really is.
-      const under = [0, 2].map((i) => Math.floor(eye[i] / TILE) * TILE);
-      const far = (lo: number[], hi: number[]) =>
-        Math.hypot(
-          Math.max(lo[0] - under[0] - TILE, 0, under[0] - hi[0]),
-          Math.max(lo[2] - under[1] - TILE, 0, under[1] - hi[2]),
-        );
+      const x = Math.floor(eye[0] / TILE) * TILE,
+        z = Math.floor(eye[2] / TILE) * TILE;
       let changed = false;
-      for (const [key, t] of tiles) {
-        t.distance = far(t.lo, t.hi);
-        if (t.distance > reach + 16) {
-          drop(key, t);
-          changed = true;
-        }
-      }
-      const wanted: [Tile, number, string][] = [];
-      const span = (c: number) => [
-        Math.floor((c - reach) / TILE),
-        Math.floor((c + reach) / TILE),
-      ];
-      const [x0, x1] = span(eye[0]),
-        [z0, z1] = span(eye[2]);
-      for (let ix = x0; ix <= x1; ix++)
-        for (let iz = z0; iz <= z1; iz++) {
-          // Tested first, so that the floor is only asked about where it may be needed.
-          if (
-            far(
-              [ix * TILE, 0, iz * TILE],
-              [(ix + 1) * TILE, 0, (iz + 1) * TILE],
-            ) > reach
-          )
-            continue;
-          const key = `${ix},${iz}`;
-          let t = tiles.get(key);
-          if (!t) {
-            const found = survey(ix, iz);
-            if (!found) continue;
-            t = found;
-            t.distance = far(t.lo, t.hi);
-          }
-          const level = LEVELS.findIndex(
-            (l) => !l.within || t.distance < l.within,
-          );
-          if (level !== t.level) wanted.push([t, level, key]);
-        }
-      wanted.sort((a, b) => a[0].distance - b[0].distance);
+      if (x !== atX || z !== atZ || visibility !== seen) {
+        atX = x;
+        atZ = z;
+        seen = visibility;
+        changed = choose(x, z, Math.min(visibility * 1.25 + 8, REACH));
+      } else if (next >= queue.length) return;
       const start = performance.now();
-      for (const [t, level, key] of wanted) {
+      while (next < queue.length) {
+        const { t, level, key } = queue[next++];
         const fresh = !tiles.has(key);
         t.b?.destroy();
         t.b = filled(dev, mesh(t, level), GPUBufferUsage.STORAGE);
         t.bind = o.group(t.b);
         t.level = level;
+        built++;
         if (fresh) {
           t.growth = grow(t.ix, t.iz);
           tiles.set(key, t);
@@ -300,12 +339,15 @@ export function createSeabed(
         }
         if (performance.now() - start > budget) break;
       }
-      if (changed) growth = [...tiles.values()].flatMap((t) => t.growth);
+      if (changed) {
+        held = [...tiles.values()];
+        growth = held.flatMap((t) => t.growth);
+      }
     },
     /** Draws the tiles. The ground's pipeline is set. */
     draw(p: GPURenderPassEncoder): void {
       p.setVertexBuffer(0, sea);
-      for (const t of tiles.values()) {
+      for (const t of held) {
         const pattern = patterns[t.level];
         p.setBindGroup(0, t.bind!);
         p.setIndexBuffer(pattern.b, "uint32");
@@ -316,6 +358,8 @@ export function createSeabed(
     stats: () => ({
       held: tiles.size,
       made,
+      built,
+      waiting: queue.length - next,
       freed,
       tiles: [...tiles.values()].map((t) => ({
         ix: t.ix,
@@ -329,5 +373,7 @@ export function createSeabed(
       return t && Array.from(mesh(t, level));
     },
     grow,
+    /** Whether there is ground for the tile at (ix, iz). */
+    has: (ix: number, iz: number) => tiles.has(`${ix},${iz}`),
   };
 }

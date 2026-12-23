@@ -25,6 +25,8 @@ export interface Growth {
   f: number;
   /** The reef mesh vertex it stands on, if it stands on one. */
   at?: number;
+  /** How far the drawn rock under it moves: the coarse part's x, y, z, one spare, then the fine part's. */
+  seat?: Float32Array;
   sp?: number;
 }
 

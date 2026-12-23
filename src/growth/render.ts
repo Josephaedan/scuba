@@ -3,6 +3,7 @@
 import type { Vec, Vec3 } from "../maths/types";
 import type { Site } from "../config/parse";
 import { hex } from "../maths/colour";
+import { COARSE, FINE } from "../shaders/detail";
 import { add } from "../maths/vec";
 import { buf, VB } from "../render/gpu";
 import { REEF_STRIDE } from "./builder";
@@ -83,9 +84,18 @@ export interface Corals {
   draw(p: GPURenderPassEncoder): void;
   /** Gives it its two pipelines, which may compile after the corals are made. Called before any draw. */
   use(soft: GPURenderPipeline, reef: GPURenderPipeline): void;
+  /** How far from its own point a piece rests on the rock, m; below zero for one that lies flat on it. */
+  footing(o: Growth): number;
   /** How high a species' tentacles stand and how far they reach, in units of a piece's size. */
   reach(sp: number): { top: number; radius: number };
 }
+
+/** The widest foot a piece is sunk for, m: the far ends of a broader one hang free of the rock anyway. */
+const RIM = 0.35,
+  /** Turf's tufts are short, so they are sunk less, lest the rock cover them. */
+  TURF_RIM = 0.1,
+  /** A species no taller than this, in units of its size, lies flat on the rock. */
+  FLAT = 0.25;
 
 /** An sRGB colour packed into one float, which holds 24-bit whole numbers exactly. */
 const pack = (h: string): number => parseInt(h.slice(1), 16);
@@ -129,10 +139,20 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   let softGroup: GPUBindGroup, reefGroup: GPUBindGroup;
 
   const reaches: { top: number; radius: number }[] = [];
+  // how far each species spreads where it meets the rock, in units of a piece's size
+  const bases: number[] = [];
+  const spread = (sp: number, data: Float32Array, stride: number) => {
+    let most = bases[sp] ?? 0;
+    for (let i = 0; i < data.length; i += stride)
+      if (data[i + 1] < 0.06)
+        most = Math.max(most, Math.hypot(data[i], data[i + 2]));
+    bases[sp] = most;
+  };
   const build = (sp: number, v: number, level: 0 | 1 | 2): Mesh => {
     const s = SPECIES[sp];
     if (sp < SOFT.length) {
       const data = new Float32Array(SOFT[sp].mesh(v, level).v);
+      if (level === 0) spread(sp, data, STRIDE);
       return {
         vertices: buf(dev, data, VB),
         indices: undefined,
@@ -143,6 +163,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     const m = (s as Exclude<typeof s, (typeof SOFT)[number]>).mesh(v, level),
       data = new Float32Array(m.v);
     if (level === 0) {
+      spread(sp, data, REEF_STRIDE);
       const r = (reaches[sp] ||= { top: 0, radius: 0 });
       for (let i = 0; i < data.length; i += REEF_STRIDE) {
         r.top = Math.max(r.top, data[i + 1]);
@@ -199,9 +220,8 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   const makeRow = (p: Growth, sp: number, morph: number) => {
     const { data } = SPECIES[sp],
       m = data.morphs[morph],
-      [sun, shade] = data.habitat.sunShade,
       reef = "family" in data ? data : undefined,
-      size = p.s * (shade + (sun - shade) * p.l[1]),
+      size = sized(p, sp),
       tint = 0.85 + 0.3 * hash(p.p, 2),
       warm = 0.85 + 0.3 * hash(p.p, 3),
       c = hex(m.polyp);
@@ -283,6 +303,17 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     put(level, 1);
   };
 
+  const sized = (p: Growth, sp: number): number => {
+    const [sun, shade] = SPECIES[sp].data.habitat.sunShade;
+    return p.s * (shade + (sun - shade) * p.l[1]);
+  };
+
+  /** A share of the fine or coarse part of the rock's shape, as the reef's vertex shader fades it. */
+  const share = ([from, to]: readonly number[], d: number): number => {
+    const t = Math.min(1, Math.max(0, (d - from) / (to - from)));
+    return 1 - t * t * (3 - 2 * t);
+  };
+
   let specimen: Specimen | undefined;
   if (shown >= 0) {
     const d = SPECIES[shown].data;
@@ -330,6 +361,13 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       reefGroup = group(r, [{ buffer: o.globals }]);
     },
     reach: (sp) => reaches[sp] ?? { top: 0, radius: 0 },
+    footing(p) {
+      const sp = speciesOf(p),
+        r = (bases[sp] ?? 0) * sized(p, sp),
+        top = reaches[sp]?.top ?? 0;
+      if (SPECIES[sp].data.kind === "turf") return Math.min(r, TURF_RIM);
+      return top > 0 && top < FLAT ? -Math.min(r, RIM) : Math.min(r, RIM);
+    },
     begin(slot) {
       for (const b of byLevel) b.n = 0;
       open = SPECIES.map((s) => openness(s.data.kind, slot));
@@ -354,6 +392,13 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
               : built[variantOf(p, sp) % built.length],
           }),
         );
+      }
+      const s = p.seat;
+      if (s) {
+        const coarse = share(COARSE, distance),
+          fine = share(FINE, distance);
+        for (let k = 0; k < 3; k++)
+          r.row[k] = p.p[k] + s[k] * coarse + s[k + 4] * fine;
       }
       select(r.sp, r.variant, r.row, distance);
     },

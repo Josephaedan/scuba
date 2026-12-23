@@ -4,6 +4,7 @@ import { swimFish } from "../wildlife/behaviour";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
 import { SUN } from "../terrain/field";
+import { REACH } from "../shaders/detail";
 import { wrap } from "../swim/swim";
 import { concat } from "../maths/util";
 import type { Scene } from "./scene";
@@ -209,7 +210,8 @@ export function createFrame(sc: Scene): (now: number) => void {
     seabed.update(e, settings.visR);
     reef.select(e, F, Math.atan(tn * Math.hypot(asp, 1)));
 
-    const far = settings.visR * 1.25 + 2;
+    // no further than there is ground for it to stand on
+    const far = Math.min(settings.visR * 1.25 + 2, REACH - 2);
     corals.begin(settings.timeSlot);
     // The reef's growth, then that of the seabed tiles held now.
     for (const o of concat(pieces, seabed.growth())) {
