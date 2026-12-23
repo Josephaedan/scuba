@@ -94,9 +94,17 @@ export const terrainLayered = (choice: SurfaceChoice) =>
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f};
 // a point of a seabed tile, which is in the open: its normal's length already says sand or rock, and its light is
 // baked as the block's was, so that no edge shows between them. Its points are ten numbers, the last two that light.
-@vertex fn vsSea(@builtin(vertex_index)v:u32)->O{let o=v*10u;let q=seaShape(o);
- return O(g.vp*vec4f(q,1.),q,vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]),vec2f(reefV[o+8u],reefV[o+9u]),vec3f(0.));}
-@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f)->O{return O(g.vp*vec4f(p,1.),p,n,l,h);}
+@vertex fn vsSea(@builtin(vertex_index)v:u32)->O{let o=v*10u;let q=seaShape(o);let nrm=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);
+ let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
+ let bakedSh=reefV[o+9u];
+ let sh=select(mix(sunShadow(q+normalize(nrm)*.4,g.sun.xyz),bakedSh,baseW),bakedSh,baseW>.999);
+ return O(g.vp*vec4f(q,1.),q,nrm,vec2f(reefV[o+8u],sh),vec3f(0.));}
+@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f)->O{
+ let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
+ let m=length(n);let N=n/max(m,1e-4);
+ let occl=select(1.,clamp(l.x*1.4,0.,1.),m>2.5);
+ let sh=select(mix(sunShadow(p+N*.4,g.sun.xyz)*occl,l.y,baseW),l.y,baseW>.999);
+ return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),h);}
 @fragment fn fs(i:O)->@location(0)vec4f{
  let d=distance(i.p,g.cam.xyz);let m=length(i.n);let N=i.n/m;
  let sandy=clamp(1.-abs(m-2.),0.,1.);let ship=clamp(m-2.,0.,1.);let edge=clamp(m-3.,0.,1.);

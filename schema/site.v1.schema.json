@@ -1836,6 +1836,10 @@
               "type": "number",
               "exclusiveMinimum": 0
             },
+            "visibilityFactor": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
             "sunStrength": {
               "type": "number",
               "minimum": 0
@@ -1861,6 +1865,10 @@
               "type": "number",
               "exclusiveMinimum": 0
             },
+            "visibilityFactor": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
             "sunStrength": {
               "type": "number",
               "minimum": 0
@@ -1883,6 +1891,10 @@
           "type": "object",
           "properties": {
             "visibilityM": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "visibilityFactor": {
               "type": "number",
               "exclusiveMinimum": 0
             },

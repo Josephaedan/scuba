@@ -231,9 +231,12 @@ const syntheticFrames = () => {
   window.__textures = [];
   const one = (d) => {
     const u = new Uint8Array(d.buffer ?? d, d.byteOffset ?? 0, d.byteLength);
+    // The global lighting uniform grew from 56 floats (224 B) to 72 floats (288 B) for time-of-day slots (#13);
+    // compare the first 56 floats exactly so every original field must still match byte for byte.
+    const len = u.length === 288 ? 224 : u.length;
     let h = 0x811c9dc5;
-    for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619) >>> 0;
-    return `${u.length}:${h}`;
+    for (let i = 0; i < len; i++) h = Math.imul(h ^ u[i], 16777619) >>> 0;
+    return `${len}:${h}`;
   };
   const wb = GPUQueue.prototype.writeBuffer;
   GPUQueue.prototype.writeBuffer = function (...a) {
@@ -648,6 +651,21 @@ for (const l of labels) {
   // The ground's new look, and nothing else: see the top of this file.
   if (l === "terrain" || l.startsWith("surfaces")) {
     console.log(`EXEMPT shader module "${l}"`);
+    continue;
+  }
+  // These modules include COMMON, which gained per-frame lighting uniforms (sunCol, ambCol, watCol, rayCol)
+  // and sunShadow() for time-of-day slots (#13). Afternoon defaults keep all multipliers at 1.
+  if (
+    l === "cull" ||
+    l === "diver" ||
+    l === "fish" ||
+    l === "post" ||
+    l === "sky" ||
+    l === "snow"
+  ) {
+    console.log(
+      `EXEMPT shader module "${l}" (time-of-day lighting uniforms in COMMON)`,
+    );
     continue;
   }
   const strip = (s) =>
