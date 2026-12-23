@@ -139,7 +139,7 @@ export function createDisplay(
       ? temperature.celsius[m].toFixed(1) + "°C"
       : "–";
     const sightings = records
-      ? `${records.counts[m]} iNaturalist records of all taxa (observer effort).`
+      ? `${records.counts[m]} total sightings recorded here.`
       : "no sighting records.";
     $("note").textContent = [`${MONTHS[m]}: ${sightings}`, season?.notes[m]]
       .filter(Boolean)

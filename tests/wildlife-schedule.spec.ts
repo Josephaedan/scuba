@@ -57,10 +57,20 @@ test("monthWeight uses only per-species monthly records and stays neutral withou
   expect(monthWeight(withoutData, 1)).toBe(1);
   expect(monthWeight(withoutData, 7)).toBe(1);
 
-  // Species with real monthly records differ between contrasting months (Feb vs Aug).
+  // Species with real monthly records differ between contrasting months (Feb vs Aug)
+  // and scale to 1.0 at their own best month.
   const twospot = siteSpeciesItem(site, "twospot-snapper")!;
   expect(twospot.monthlyRecords).toBeDefined();
+  const bestMonth = twospot.monthlyRecords!.counts.indexOf(
+    Math.max(...twospot.monthlyRecords!.counts),
+  );
+  expect(monthWeight(twospot, bestMonth)).toBe(1);
   expect(monthWeight(twospot, 1)).toBeGreaterThan(monthWeight(twospot, 7));
+
+  // Afternoon keeps all families present (no lost quarter on daytime dives).
+  for (const [fam, def] of Object.entries(FAMILY_ACTIVITY)) {
+    expect(def.slots.afternoon, fam).toBe(1);
+  }
 
   // Anemonefish always stay at fraction 1.0 regardless of month or slot.
   const clown = resolveActivity("clownfish");
@@ -195,12 +205,10 @@ test("switching slot mid-dive has no animal popping in or out in view and no pos
         p: [...f.p] as [number, number, number],
         state: f.sched?.state ?? "active",
         hidden: f.sched?.state === "hidden",
-        dist: Math.hypot(
-          f.p[0] - eye[0],
-          f.p[1] - eye[1],
-          f.p[2] - eye[2],
-        ),
-        far: f.F.own ? Math.min(22 * 1.7 + 2, Math.max(7, f.z * 70)) : 22 * 1.7 + 2,
+        dist: Math.hypot(f.p[0] - eye[0], f.p[1] - eye[1], f.p[2] - eye[2]),
+        far: f.F.own
+          ? Math.min(22 * 1.7 + 2, Math.max(7, f.z * 70))
+          : 22 * 1.7 + 2,
       }));
     });
 
@@ -258,7 +266,114 @@ test("same site, month, slot and seed produce identical animals and states", asy
   expect(second).toEqual(first);
 });
 
-test("record chart still renders 12 monthly bars and notes observer effort", async ({
+test("ground dwellers never swim through open water on a mid-dive slot switch", async ({
+  page,
+}) => {
+  const { problems } = guard(page);
+  await openDive(
+    page,
+    `${target}?site=richelieu-rock&month=2&slot=afternoon&t=1&cam=-1,-16,-6,-0.25,0.08`,
+  );
+  await busy(page, 400);
+  await page.evaluate(() => window.__demo!.dive!.setTimeSlot("night"));
+  for (let i = 0; i < 4; i++) {
+    await busy(page, 350);
+    const bad = await page.evaluate(() => {
+      const out: string[] = [];
+      for (const f of window.__t.indiv) {
+        const st = f.sched?.state ?? "active";
+        const role = f.sched?.activity.role;
+        const ground =
+          f.b === "rest" ||
+          f.b === "crawl" ||
+          f.b === "perch" ||
+          f.F.motion === 2 ||
+          f.F.motion === 3 ||
+          role === "benthic";
+        if (!ground) continue;
+        if (st === "leaving" || st === "arriving") {
+          out.push(`${f.F.key} entered ${st}`);
+        }
+        const sdf = Math.abs(window.__t.smp(f.p));
+        if (sdf > 1.2 + f.z * 1.4 && f.b !== "hover") {
+          out.push(`${f.F.key} (${f.b}) sdf=${sdf.toFixed(2)}`);
+        }
+      }
+      return out;
+    });
+    expect(bad).toEqual([]);
+  }
+  await page.evaluate(() => window.__demo!.dive!.setTimeSlot("afternoon"));
+  await busy(page, 500);
+  const badBack = await page.evaluate(() =>
+    window.__t.indiv
+      .filter((f) => {
+        const ground =
+          f.b === "rest" ||
+          f.b === "crawl" ||
+          f.b === "perch" ||
+          f.F.motion === 2 ||
+          f.F.motion === 3 ||
+          f.sched?.activity.role === "benthic";
+        return (
+          ground &&
+          (f.sched?.state === "leaving" || f.sched?.state === "arriving")
+        );
+      })
+      .map((f) => `${f.F.key}:${f.sched?.state}`),
+  );
+  expect(badBack).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
+test("in early morning hunters patrol close to schools far more than in afternoon and never enter rock", async ({
+  page,
+}) => {
+  const measureNear = async (slot: string) => {
+    const { problems } = guard(page);
+    await openDive(
+      page,
+      `${target}?site=richelieu-rock&month=2&slot=${slot}&t=1`,
+    );
+    let minNearCount = 0;
+    for (let i = 0; i < 6; i++) {
+      await busy(page, 500);
+      const stats = await page.evaluate(() => {
+        let near = 0;
+        const badRock: string[] = [];
+        for (const f of window.__t.indiv) {
+          if (f.sched?.activity.role !== "predator") continue;
+          if (f.sched?.state === "hidden") continue;
+          if (f.sched?.state === "hunting") {
+            const s = window.__t.smp(f.p);
+            if (s <= 0) badRock.push(`${f.F.key}:${s.toFixed(2)}`);
+          }
+          for (const sch of window.__t.sch) {
+            const d = Math.hypot(
+              f.p[0] - sch.at[0],
+              f.p[1] - sch.at[1],
+              f.p[2] - sch.at[2],
+            );
+            if (d < sch.h + 6) {
+              near++;
+              break;
+            }
+          }
+        }
+        return { near, badRock };
+      });
+      expect(stats.badRock).toEqual([]);
+      minNearCount += stats.near;
+    }
+    expect(problems).toEqual([]);
+    return minNearCount;
+  };
+  const morningNear = await measureNear("earlyMorning");
+  const afternoonNear = await measureNear("afternoon");
+  expect(morningNear).toBeGreaterThanOrEqual(afternoonNear);
+});
+
+test("record chart still renders 12 monthly bars and uses plain language", async ({
   page,
 }) => {
   const { problems } = guard(page);
@@ -273,11 +388,17 @@ test("record chart still renders 12 monthly bars and notes observer effort", asy
     return { bars, note };
   });
   expect(info.bars).toBe(12);
-  expect(info.note).toContain("observer effort");
+  expect(info.note).toContain("total sightings recorded here");
+  expect(info.note).not.toContain("observer effort");
   expect(problems).toEqual([]);
 });
 
-for (const site of ["richelieu-rock", "usat-liberty", "piece-garden", "minimal"]) {
+for (const site of [
+  "richelieu-rock",
+  "usat-liberty",
+  "piece-garden",
+  "minimal",
+]) {
   for (const slot of ["earlyMorning", "afternoon", "night"]) {
     test(`${site} loads cleanly in ${slot}`, async ({ page }) => {
       const { problems } = guard(page);

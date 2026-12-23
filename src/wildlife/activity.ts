@@ -6,17 +6,10 @@ import type { FamilyName, TimeSlot } from "../species/schema";
 import { namedStream } from "../maths/random";
 
 export type ActivityPattern =
-  | "diurnal"
-  | "nocturnal"
-  | "crepuscular"
-  | "cathemeral";
+  "diurnal" | "nocturnal" | "crepuscular" | "cathemeral";
 
 export type WildlifeRole =
-  | "predator"
-  | "reef"
-  | "anemone"
-  | "benthic"
-  | "pelagic";
+  "predator" | "reef" | "anemone" | "benthic" | "pelagic";
 
 export type NightStyle = "rest" | "active" | "shelter" | "stay";
 
@@ -51,11 +44,14 @@ interface FamilyDefault {
   guess?: true;
 }
 
+// Afternoon stays at 1.0 across families because the recorded site lists come mainly
+// from daytime dives: nocturnal species stay sheltered close to rock by day (behaviour,
+// not absence), so differences between slots come from behaviour first and absence second.
 const SLOTS_BY_PATTERN: Record<ActivityPattern, Record<TimeSlot, number>> = {
-  diurnal: { earlyMorning: 0.75, afternoon: 1.0, night: 0.65 },
-  nocturnal: { earlyMorning: 0.45, afternoon: 0.28, night: 1.0 },
-  crepuscular: { earlyMorning: 1.0, afternoon: 0.7, night: 0.35 },
-  cathemeral: { earlyMorning: 0.9, afternoon: 1.0, night: 0.75 },
+  diurnal: { earlyMorning: 0.9, afternoon: 1.0, night: 0.78 },
+  nocturnal: { earlyMorning: 0.7, afternoon: 1.0, night: 1.0 },
+  crepuscular: { earlyMorning: 1.0, afternoon: 1.0, night: 0.45 },
+  cathemeral: { earlyMorning: 0.95, afternoon: 1.0, night: 0.85 },
 };
 
 /**
@@ -63,119 +59,119 @@ const SLOTS_BY_PATTERN: Record<ActivityPattern, Record<TimeSlot, number>> = {
  * Any family without a verified citation is explicitly marked `guess: true`.
  */
 export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
-  // --- Predators (active/hunting in early morning & twilight) ---
+  // --- Predators (actively patrol & hunt schools in early morning & twilight) ---
   jack: {
     pattern: "crepuscular",
     role: "predator",
     nightStyle: "shelter",
-    slots: { earlyMorning: 1.0, afternoon: 0.72, night: 0.2 },
+    slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0.35 },
     source: "https://www.fishbase.se/summary/Caranx-ignobilis.html",
   },
   barracuda: {
     pattern: "crepuscular",
     role: "predator",
     nightStyle: "shelter",
-    slots: { earlyMorning: 1.0, afternoon: 0.75, night: 0.22 },
+    slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0.35 },
     source: "https://www.fishbase.se/summary/Sphyraena-barracuda.html",
   },
   shark: {
     pattern: "crepuscular",
     role: "predator",
     nightStyle: "shelter",
-    slots: { earlyMorning: 1.0, afternoon: 0.68, night: 0.55 },
+    slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0.65 },
     source: "https://www.fishbase.se/summary/Carcharhinus-melanopterus.html",
   },
   grouper: {
     pattern: "crepuscular",
     role: "predator",
     nightStyle: "shelter",
-    slots: { earlyMorning: 1.0, afternoon: 0.78, night: 0.25 },
+    slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0.4 },
     source: "https://www.fishbase.se/summary/Plectropomus-leopardus.html",
   },
   billfish: {
     pattern: "diurnal",
     role: "pelagic",
     nightStyle: "shelter",
-    slots: { earlyMorning: 0.9, afternoon: 1.0, night: 0.15 },
+    slots: { earlyMorning: 0.95, afternoon: 1.0, night: 0.25 },
     guess: true,
   },
 
-  // --- Nocturnal reef fish & invertebrates (out and foraging at night) ---
+  // --- Nocturnal reef fish & invertebrates (shelter near rock by day, forage at night) ---
   snapper: {
     pattern: "nocturnal",
     role: "predator",
     nightStyle: "active",
-    slots: { earlyMorning: 0.6, afternoon: 0.55, night: 1.0 },
+    slots: { earlyMorning: 0.85, afternoon: 1.0, night: 1.0 },
     source: "https://www.fishbase.se/summary/FamilySummary.php?ID=323",
   },
   squirrelfish: {
     pattern: "nocturnal",
     role: "reef",
     nightStyle: "active",
-    slots: { earlyMorning: 0.4, afternoon: 0.25, night: 1.0 },
+    slots: { earlyMorning: 0.65, afternoon: 1.0, night: 1.0 },
     source: "https://www.fishbase.se/summary/FamilySummary.php?ID=225",
   },
   cardinalfish: {
     pattern: "nocturnal",
     role: "reef",
     nightStyle: "active",
-    slots: { earlyMorning: 0.42, afternoon: 0.3, night: 1.0 },
+    slots: { earlyMorning: 0.65, afternoon: 1.0, night: 1.0 },
     source: "https://www.fishbase.se/summary/FamilySummary.php?ID=315",
   },
   moray: {
     pattern: "nocturnal",
     role: "predator",
     nightStyle: "active",
-    slots: { earlyMorning: 0.45, afternoon: 0.4, night: 1.0 },
+    slots: { earlyMorning: 0.75, afternoon: 1.0, night: 1.0 },
     source: "https://www.fishbase.se/summary/FamilySummary.php?ID=53",
   },
   porcupinefish: {
     pattern: "nocturnal",
     role: "reef",
     nightStyle: "active",
-    slots: { earlyMorning: 0.38, afternoon: 0.28, night: 1.0 },
+    slots: { earlyMorning: 0.65, afternoon: 1.0, night: 1.0 },
     source: "https://www.fishbase.se/summary/Diodon-holocanthus.html",
   },
   lionfish: {
     pattern: "nocturnal",
     role: "predator",
     nightStyle: "active",
-    slots: { earlyMorning: 0.6, afternoon: 0.45, night: 1.0 },
+    slots: { earlyMorning: 0.8, afternoon: 1.0, night: 1.0 },
     guess: true,
   },
   urchin: {
     pattern: "nocturnal",
     role: "benthic",
     nightStyle: "active",
-    slots: { earlyMorning: 0.45, afternoon: 0.35, night: 1.0 },
+    slots: { earlyMorning: 0.75, afternoon: 1.0, night: 1.0 },
     source: "https://www.sealifebase.se/summary/Diadema-setosum.html",
   },
   "feather-star": {
     pattern: "nocturnal",
     role: "benthic",
     nightStyle: "active",
-    slots: { earlyMorning: 0.45, afternoon: 0.3, night: 1.0 },
+    slots: { earlyMorning: 0.75, afternoon: 1.0, night: 1.0 },
     source: "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4609032/",
   },
   "sea-cucumber": {
     pattern: "nocturnal",
     role: "benthic",
     nightStyle: "active",
-    slots: { earlyMorning: 0.55, afternoon: 0.45, night: 1.0 },
+    slots: { earlyMorning: 0.8, afternoon: 1.0, night: 1.0 },
     guess: true,
   },
   octopus: {
     pattern: "nocturnal",
     role: "benthic",
     nightStyle: "active",
-    slots: { earlyMorning: 0.45, afternoon: 0.35, night: 1.0 },
+    slots: { earlyMorning: 0.7, afternoon: 1.0, night: 1.0 },
     guess: true,
   },
   cuttlefish: {
     pattern: "crepuscular",
     role: "reef",
     nightStyle: "active",
-    slots: { earlyMorning: 0.85, afternoon: 0.75, night: 0.7 },
+    slots: { earlyMorning: 0.95, afternoon: 1.0, night: 0.8 },
     guess: true,
   },
 
@@ -184,126 +180,126 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     pattern: "diurnal",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.78, afternoon: 1.0, night: 0.82 },
+    slots: { earlyMorning: 0.88, afternoon: 1.0, night: 0.85 },
     source: "https://www.fishbase.se/summary/FamilySummary.php?ID=364",
   },
   fusilier: {
     pattern: "diurnal",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.75 },
+    slots: { earlyMorning: 0.92, afternoon: 1.0, night: 0.8 },
     source: "https://www.fishbase.se/summary/FamilySummary.php?ID=324",
   },
   wrasse: {
     pattern: "diurnal",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.75, afternoon: 1.0, night: 0.6 },
+    slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.65 },
     guess: true,
   },
   butterflyfish: {
     pattern: "diurnal",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.78, afternoon: 1.0, night: 0.75 },
+    slots: { earlyMorning: 0.88, afternoon: 1.0, night: 0.8 },
     guess: true,
   },
   surgeonfish: {
     pattern: "diurnal",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.8, afternoon: 1.0, night: 0.7 },
+    slots: { earlyMorning: 0.9, afternoon: 1.0, night: 0.75 },
     guess: true,
   },
   damselfish: {
     pattern: "diurnal",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.8, afternoon: 1.0, night: 0.72 },
+    slots: { earlyMorning: 0.9, afternoon: 1.0, night: 0.78 },
     guess: true,
   },
   angelfish: {
     pattern: "diurnal",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.78, afternoon: 1.0, night: 0.7 },
+    slots: { earlyMorning: 0.88, afternoon: 1.0, night: 0.75 },
     guess: true,
   },
   triggerfish: {
     pattern: "diurnal",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.78, afternoon: 1.0, night: 0.65 },
+    slots: { earlyMorning: 0.88, afternoon: 1.0, night: 0.7 },
     guess: true,
   },
   goatfish: {
     pattern: "cathemeral",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.8 },
+    slots: { earlyMorning: 0.9, afternoon: 1.0, night: 0.85 },
     guess: true,
   },
   batfish: {
     pattern: "diurnal",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.78, afternoon: 1.0, night: 0.65 },
+    slots: { earlyMorning: 0.88, afternoon: 1.0, night: 0.72 },
     guess: true,
   },
   "moorish-idol": {
     pattern: "diurnal",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.75, afternoon: 1.0, night: 0.7 },
+    slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.75 },
     guess: true,
   },
   pufferfish: {
     pattern: "diurnal",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.78, afternoon: 1.0, night: 0.7 },
+    slots: { earlyMorning: 0.88, afternoon: 1.0, night: 0.75 },
     guess: true,
   },
   boxfish: {
     pattern: "diurnal",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.75, afternoon: 1.0, night: 0.68 },
+    slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.72 },
     guess: true,
   },
   goby: {
     pattern: "diurnal",
     role: "benthic",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.75, afternoon: 1.0, night: 0.6 },
+    slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.7 },
     guess: true,
   },
   scorpionfish: {
     pattern: "cathemeral",
     role: "predator",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.85, afternoon: 0.9, night: 0.85 },
+    slots: { earlyMorning: 0.9, afternoon: 1.0, night: 0.9 },
     guess: true,
   },
   anglerfish: {
     pattern: "cathemeral",
     role: "benthic",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.9, afternoon: 0.9, night: 0.9 },
+    slots: { earlyMorning: 0.95, afternoon: 1.0, night: 0.95 },
     guess: true,
   },
   pipefish: {
     pattern: "diurnal",
     role: "reef",
     nightStyle: "rest",
-    slots: { earlyMorning: 0.75, afternoon: 1.0, night: 0.65 },
+    slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.7 },
     guess: true,
   },
   "sea-star": {
     pattern: "cathemeral",
     role: "benthic",
     nightStyle: "active",
-    slots: { earlyMorning: 0.85, afternoon: 0.9, night: 0.9 },
+    slots: { earlyMorning: 0.9, afternoon: 1.0, night: 0.95 },
     guess: true,
   },
 
@@ -321,14 +317,14 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     pattern: "cathemeral",
     role: "benthic",
     nightStyle: "active",
-    slots: { earlyMorning: 0.85, afternoon: 0.95, night: 0.95 },
+    slots: { earlyMorning: 0.9, afternoon: 1.0, night: 0.95 },
     guess: true,
   },
   shrimp: {
     pattern: "nocturnal",
     role: "benthic",
     nightStyle: "active",
-    slots: { earlyMorning: 0.6, afternoon: 0.45, night: 1.0 },
+    slots: { earlyMorning: 0.75, afternoon: 1.0, night: 1.0 },
     guess: true,
   },
 };
@@ -378,8 +374,8 @@ export function resolveActivity(
 
 /**
  * Seasonal likelihood weight for a species in a given month (0..11).
- * Uses ONLY per-species `monthlyRecords.counts` when present; species without
- * monthly records keep a neutral weight of 1.0.
+ * Uses ONLY per-species `monthlyRecords.counts` when present, scaled from 1.0 at that
+ * species' own best month. Species without monthly records keep a neutral weight of 1.0.
  * Never uses site-wide `conditions.records.counts` (which measures observer effort).
  */
 export function monthWeight(
@@ -390,13 +386,12 @@ export function monthWeight(
   if (!counts || counts.length !== 12) return 1;
   const total = counts.reduce((sum, n) => sum + n, 0);
   if (total <= 0) return 1;
+  const best = Math.max(...counts);
+  if (best <= 0) return 1;
   const count = counts[month] ?? 0;
   // If a species has substantial records (>= 20) and zero in this month, treat it as absent.
   if (count === 0 && total >= 20) return 0;
-  const mean = total / 12;
-  const ratio = count / Math.max(mean, 1e-6);
-  // Keep clamped in [0.15, 1.5] so rare months stay sparse without inventing absences.
-  return Math.max(0.15, Math.min(1.5, ratio));
+  return Math.max(0.25, Math.min(1, count / best));
 }
 
 /**
@@ -411,7 +406,7 @@ export function targetFraction(
 ): number {
   if (activity.role === "anemone") return 1;
   const slotFrac = activity.slots[slot];
-  const mw = Math.min(1, monthWeight(item, month));
+  const mw = monthWeight(item, month);
   return Math.max(0, Math.min(1, slotFrac * mw));
 }
 

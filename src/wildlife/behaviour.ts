@@ -43,8 +43,10 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
         settings.month,
         settings.timeSlot,
         eye,
+        VF,
         settings.visR,
         sc.T.field,
+        sc.schools,
         dt,
         t,
       )
@@ -96,7 +98,11 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
       if (f.b === "anem") {
         const tight = f.sched?.state === "resting" ? 0.16 : 0.4;
         f.t = add(
-          add(f.h, [rr(-tight, tight), rr(-0.05, tight * 0.85), rr(-tight, tight)]),
+          add(f.h, [
+            rr(-tight, tight),
+            rr(-0.05, tight * 0.85),
+            rr(-tight, tight),
+          ]),
           [0, 0, 0],
         );
       } else
@@ -132,10 +138,7 @@ export function swimFish(sc: Scene, dt: number, t: number): void {
       const next = add(f.p, f.d, go * dt);
       if (!layered || smp(next) > 0.15 || smp(next) > s) f.p = next;
       f.ph +=
-        dt *
-        (2.2 + (go * 3.4) / Math.max(f.z, 0.3)) *
-        f.F.swim.rate *
-        beatMul;
+        dt * (2.2 + (go * 3.4) / Math.max(f.z, 0.3)) * f.F.swim.rate * beatMul;
       f.bend +=
         (clamp(tn * 0.16, -0.24, 0.24) - f.bend) * (1 - Math.exp(-dt * 4));
       f.sp = go;

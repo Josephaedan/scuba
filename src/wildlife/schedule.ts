@@ -1,7 +1,10 @@
 // Wildlife schedule and smooth transitions for month and time-of-day slot changes.
-// Keeps every individual in its pre-allocated GPU buffer (no reallocations, no changes to shared R()),
-// transitions animals gradually off-screen / beyond visibility when leaving or arriving, and settles
-// diurnal reef fish near/on the reef surface (never inside rock) to rest at night.
+// Keeps every individual in its pre-allocated GPU buffer (no reallocations, no changes to shared R()).
+// - Ground dwellers (rest, crawl, perch, benthic/armed/sitting shapes) never swim through open water:
+//   they stay at home and toggle shown/hidden only while the diver cannot see them.
+// - Swimmers leave/arrive beyond visibility range, never popping in or out in view and never crossing rock.
+// - Nocturnal species stay sheltered near the reef by day and forage actively at night.
+// - Predators patrol toward schools and make short lunging bursts in early morning; schools tighten/flee.
 import type { Site } from "../config/parse";
 import type { Fish } from "../fish/base";
 import type { TimeSlot } from "../species/schema";
@@ -15,15 +18,10 @@ import {
   type ResolvedActivity,
 } from "./activity";
 import { namedStream } from "../maths/random";
-import { add, len, norm, sub } from "../maths/vec";
+import { add, dot, len, norm, sub } from "../maths/vec";
 
 export type ScheduleState =
-  | "active"
-  | "hunting"
-  | "resting"
-  | "leaving"
-  | "arriving"
-  | "hidden";
+  "active" | "hunting" | "resting" | "leaving" | "arriving" | "hidden";
 
 export interface IndividualSchedule {
   /** Index within this species group (deterministic seed key for rank & spots). */
@@ -34,6 +32,8 @@ export interface IndividualSchedule {
   activity: ResolvedActivity;
   /** Current behavioural / transition state. */
   state: ScheduleState;
+  /** Whether this individual is wanted in the current (month, slot). */
+  wanted: boolean;
   /** Last (month, slot) applied to this individual. */
   month: number;
   slot: TimeSlot;
@@ -45,12 +45,10 @@ export interface IndividualSchedule {
   farPos?: number[];
   /** 0 = active pose/location, 1 = settled resting pose/location. */
   restBlend: number;
-  /** Speed multiplier for hunting / resting / cruising. */
+  /** Speed multiplier for hunting / resting / sheltering. */
   speedMul: number;
   /** Tail-beat rate multiplier. */
   beatMul: number;
-  /** Optional saved heading for smooth resting orientation. */
-  savedDir?: number[];
 }
 
 export interface SchoolSchedule {
@@ -59,10 +57,14 @@ export interface SchoolSchedule {
   slot: TimeSlot;
   /** Fraction [0..1] of the school wanted in (month, slot). */
   fraction: number;
+  /** True when the school is currently away/absent (label skips it). */
+  absent: boolean;
   /** Whether the school is currently resting close to the reef (at night). */
   resting: boolean;
-  /** Smoothed vertical/radial offset applied to s.at so schools descend to rest or swim off gradually. */
+  /** Smoothed offset applied to s.at, rate-limited to swimming speed. */
   offset: [number, number, number];
+  /** Chosen exit direction away from the diver and clear of rock. */
+  exitDir: [number, number, number];
 }
 
 interface Field {
@@ -74,6 +76,9 @@ interface Field {
 
 const schoolSchedules = new WeakMap<School, SchoolSchedule>();
 
+/** Maximum speed (m/s) a school's centre offset may move when resting or leaving. */
+const MAX_SCHOOL_SPEED = 2.2;
+
 /** Returns the schedule attached to a school, if initialized. */
 export function schoolSchedule(s: School): SchoolSchedule | undefined {
   return schoolSchedules.get(s);
@@ -81,9 +86,46 @@ export function schoolSchedule(s: School): SchoolSchedule | undefined {
 
 /** Deterministic fallback activity if a Fish wasn't tagged in buildZoo. */
 function activityOf(f: Fish): ResolvedActivity {
+  return f.activity ?? resolveActivity("damselfish", undefined);
+}
+
+/**
+ * True for ground dwellers that must never swim off into open water:
+ * animals that rest, crawl, or perch on rock, plus benthic/armed/sitting shapes.
+ */
+export function isGroundDweller(f: Individual): boolean {
   return (
-    f.activity ?? resolveActivity("damselfish", undefined)
+    f.b === "rest" ||
+    f.b === "crawl" ||
+    f.b === "perch" ||
+    f.F.motion === 2 ||
+    f.F.motion === 3 ||
+    activityOf(f.F).role === "benthic"
   );
+}
+
+/** True if a point is hidden from the diver: beyond draw range, behind view frustum with margin, or behind rock. */
+export function isHiddenFromDiver(
+  p: number[],
+  eye: number[],
+  viewFwd: number[],
+  farDraw: number,
+  field: Field,
+): boolean {
+  const d = sub(p, eye);
+  const L = len(d);
+  if (L > farDraw * 1.05) return true;
+  if (L < 0.25) return false;
+  const u = norm(d);
+  // Outside the view frustum with generous margin, and not close enough to cast light/shadow into view.
+  if (L > 4.0 && dot(u, viewFwd) < -0.15) return true;
+  // Occluded by rock / wreck plating along line of sight.
+  for (let t = 0.6; t < L - 0.6;) {
+    const s = field.distance(add(eye, u, t));
+    if (s < 0.06) return true;
+    t += Math.max(0.3, s * 0.85);
+  }
+  return false;
 }
 
 /**
@@ -102,7 +144,6 @@ function findRestSpot(
     home[1] - 0.6,
     home[2] + (rng() - 0.5) * 1.4,
   ];
-  // Step gently toward the nearest solid surface until resting just outside it.
   for (let i = 0; i < 12; i++) {
     const d = field.distance(p);
     const g = field.gradient(p);
@@ -110,10 +151,8 @@ function findRestSpot(
     if (Math.abs(delta) < 0.04) break;
     p = add(p, g, -delta * 0.65);
   }
-  // Never sink below sand or pop above the surface.
   if (p[1] < field.sand + lift) p[1] = field.sand + lift;
   if (p[1] > -1.5) p[1] = -1.5;
-  // Guarantee strictly outside rock/wreck.
   const finalD = field.distance(p);
   const up = norm(field.gradient(p));
   if (finalD < lift * 0.75) {
@@ -123,7 +162,7 @@ function findRestSpot(
 }
 
 /**
- * Picks a safe open-water waypoint beyond `minDist` from `eye` for leaving/arriving.
+ * Picks a safe open-water waypoint beyond visibility range from `eye` for swimmers leaving/arriving.
  * Never places the point inside rock or above water.
  */
 function pickFarPoint(
@@ -142,7 +181,6 @@ function pickFarPoint(
   } else {
     dir = norm(dir);
   }
-  // Rotate slightly so each individual chooses its own exit/entry bearing.
   const spread = (rng() - 0.5) * 1.1;
   const c = Math.cos(spread),
     s = Math.sin(spread);
@@ -159,6 +197,84 @@ function pickFarPoint(
     p = add(p, field.gradient(p), 1.4 - d);
   }
   return p;
+}
+
+/** Picks a horizontal direction away from the diver that stays clear of rock for an exiting school. */
+function pickSchoolExitDir(
+  at: number[],
+  eye: number[],
+  field: Field,
+): [number, number, number] {
+  const base = sub(at, eye);
+  base[1] = 0;
+  const unit = len(base) > 0.5 ? norm(base) : [1, 0, 0];
+  let bestDir: [number, number, number] = [unit[0], 0, unit[2]];
+  let bestClear = -Infinity;
+  // Probe a few bearings away from the diver and keep the clearest open-water escape route.
+  for (const ang of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35]) {
+    const c = Math.cos(ang),
+      s = Math.sin(ang);
+    const dir: [number, number, number] = [
+      unit[0] * c - unit[2] * s,
+      0,
+      unit[0] * s + unit[2] * c,
+    ];
+    let minClear = Infinity;
+    for (const d of [6, 12, 20]) {
+      const probe = add(at, dir, d);
+      minClear = Math.min(minClear, field.distance(probe));
+    }
+    if (minClear > bestClear) {
+      bestClear = minClear;
+      bestDir = dir;
+    }
+  }
+  return bestDir;
+}
+
+/** Clamps a school's resting target offset so its centre never enters rock, the wreck, or the sand. */
+function safeRestOffset(
+  baseAt: number[],
+  desiredDrop: number,
+  radius: number,
+  field: Field,
+): [number, number, number] {
+  const minClear = Math.max(1.6, radius * 0.45);
+  let y = Math.max(field.sand + minClear, baseAt[1] + desiredDrop);
+  for (let i = 0; i < 6; i++) {
+    if (field.distance([baseAt[0], y, baseAt[2]]) >= minClear) break;
+    y += 0.9;
+  }
+  y = Math.min(y, -2.5);
+  return [0, y - baseAt[1], 0];
+}
+
+/** Computes baseline state, speed and tail-beat multipliers for an active/resting individual. */
+function postureFor(
+  f: Individual,
+  activity: ResolvedActivity,
+  slot: TimeSlot,
+): { state: ScheduleState; speedMul: number; beatMul: number } {
+  if (slot === "night") {
+    if (activity.nightStyle === "rest") {
+      return { state: "resting", speedMul: 0.08, beatMul: 0.35 };
+    }
+    if (activity.nightStyle === "stay") {
+      return { state: "resting", speedMul: 0.42, beatMul: 0.55 };
+    }
+    return { state: "active", speedMul: 1.15, beatMul: 1.1 };
+  }
+  if (slot === "earlyMorning") {
+    if (activity.role === "predator") {
+      return { state: "hunting", speedMul: 1.35, beatMul: 1.25 };
+    }
+    return { state: "active", speedMul: 0.95, beatMul: 0.95 };
+  }
+  // Afternoon: diurnal species are fully active; nocturnal species stay sheltered close to rock and move little.
+  if (activity.pattern === "nocturnal" && f.b !== "anem") {
+    return { state: "resting", speedMul: 0.25, beatMul: 0.45 };
+  }
+  return { state: "active", speedMul: 1.0, beatMul: 1.0 };
 }
 
 /**
@@ -189,6 +305,7 @@ export function initSchedule(
       rank < targetFraction(activity, item, month, slot);
 
     const rng = namedStream(`wildlife-rest:${key}:${index}`);
+    const ground = isGroundDweller(f);
     let state: ScheduleState = "active";
     let restPos: number[] | undefined;
     let restUp: number[] | undefined;
@@ -198,50 +315,34 @@ export function initSchedule(
 
     if (!wanted) {
       state = "hidden";
-      // Benthic resting/crawling/perching animals shelter in crevices at home rather than swimming out to open water.
-      if (f.b !== "rest" && f.b !== "crawl" && f.b !== "perch") {
+      // Ground dwellers always shelter at home on the rock, never out in open water.
+      if (!ground) {
         const far = pickFarPoint(eye, f.h, visR, field, rng);
         f.p = far;
         f.q = far;
       }
-    } else if (slot === "night" && activity.nightStyle === "rest") {
-      // Diurnal reef fish start settled near/on the reef when opening at night.
-      const isSwimmer =
-        f.b === "near" ||
-        f.b === "roam" ||
-        f.b === "cruise" ||
-        f.b === "drift" ||
-        f.b === "hover";
-      if (isSwimmer) {
-        const spot = findRestSpot(f.h, f.z, field, rng);
-        restPos = spot.pos;
-        restUp = spot.up;
-        f.p = [...spot.pos];
-        f.q = [...spot.pos];
-        state = "resting";
+    } else {
+      const posture = postureFor(f, activity, slot);
+      state = posture.state;
+      speedMul = posture.speedMul;
+      beatMul = posture.beatMul;
+      if (state === "resting") {
         restBlend = 1;
-        speedMul = 0.08;
-        beatMul = 0.35;
-      } else {
-        state = "resting";
-        restBlend = 1;
-        speedMul = 0.35;
-        beatMul = 0.45;
+        const isSwimmer =
+          !ground &&
+          (f.b === "near" ||
+            f.b === "roam" ||
+            f.b === "cruise" ||
+            f.b === "drift" ||
+            f.b === "hover");
+        if (isSwimmer) {
+          const spot = findRestSpot(f.h, f.z, field, rng);
+          restPos = spot.pos;
+          restUp = spot.up;
+          f.p = [...spot.pos];
+          f.q = [...spot.pos];
+        }
       }
-    } else if (slot === "night" && activity.nightStyle === "stay") {
-      // Anemonefish stay nestled tightly in their anemone at night.
-      state = "resting";
-      restBlend = 1;
-      speedMul = 0.42;
-      beatMul = 0.55;
-    } else if (slot === "earlyMorning" && activity.role === "predator") {
-      state = "hunting";
-      speedMul = 1.42;
-      beatMul = 1.3;
-    } else if (slot === "night" && activity.nightStyle === "active") {
-      state = "active";
-      speedMul = 1.12;
-      beatMul = 1.08;
     }
 
     f.sched = {
@@ -249,6 +350,7 @@ export function initSchedule(
       rank,
       activity,
       state,
+      wanted,
       month,
       slot,
       restPos,
@@ -264,29 +366,32 @@ export function initSchedule(
     const activity = activityOf(s.fish);
     const item = siteSpeciesItem(site, key);
     const fraction = targetFraction(activity, item, month, slot);
+    const absent = fraction <= 0.05;
     const resting = slot === "night" && activity.nightStyle === "rest";
-    const offset: [number, number, number] =
-      fraction <= 0.05
-        ? [Math.max(visR * 1.9, 36), 0, 0]
-        : resting
-          ? [0, -3.5, 0]
-          : [0, 0, 0];
+    const baseAt = s.a(0);
+    const exitDir = pickSchoolExitDir(baseAt, eye, field);
+    const dist = Math.max(visR * 1.9, 42);
+    const offset: [number, number, number] = absent
+      ? [exitDir[0] * dist, 0, exitDir[2] * dist]
+      : resting
+        ? safeRestOffset(baseAt, -3.5, s.h, field)
+        : [0, 0, 0];
     schoolSchedules.set(s, {
       activity,
       month,
       slot,
       fraction,
+      absent,
       resting,
       offset,
+      exitDir,
     });
   }
 }
 
 /**
- * Updates an individual's schedule target when (month, slot) changes mid-dive,
- * choosing a gradual transition (never popping in or vanishing in view).
- * Returns true if the caller should run custom transition motion (leaving/arriving/resting)
- * instead of the normal behaviour step.
+ * Updates an individual's schedule target when (month, slot) changes mid-dive.
+ * Returns true if the caller should use the transition/resting/hunting motion instead of the default step.
  */
 export function stepIndividualSchedule(
   f: Individual,
@@ -294,8 +399,10 @@ export function stepIndividualSchedule(
   month: number,
   slot: TimeSlot,
   eye: number[],
+  viewFwd: number[],
   visR: number,
   field: Field,
+  schools: School[],
   dt: number,
   t: number,
 ): boolean {
@@ -305,8 +412,8 @@ export function stepIndividualSchedule(
   const farDraw = f.F.own
     ? Math.min(visR * 1.7 + 2, Math.max(7, f.z * 70))
     : visR * 1.7 + 2;
-  const distToEye = len(sub(f.p, eye));
-  const inViewRange = distToEye < Math.max(farDraw, 40) * 0.98;
+  const hideMargin = Math.max(farDraw, 40);
+  const ground = isGroundDweller(f);
 
   // Detect mid-dive month or slot change for this individual.
   if (sc.month !== month || sc.slot !== slot) {
@@ -314,15 +421,35 @@ export function stepIndividualSchedule(
     sc.slot = slot;
     const key = f.F.key || f.n;
     const item = siteSpeciesItem(site, key);
-    const wanted =
-      f.b === "anem" || sc.rank < targetFraction(sc.activity, item, month, slot);
+    sc.wanted =
+      f.b === "anem" ||
+      sc.rank < targetFraction(sc.activity, item, month, slot);
     const rng = namedStream(
       `wildlife-move:${key}:${sc.index}:${month}:${slot}`,
     );
 
-    if (!wanted) {
+    if (ground) {
+      // Ground dwellers never swim away or teleport: toggle only when out of view.
+      const outOfView = isHiddenFromDiver(f.p, eye, viewFwd, farDraw, field);
+      if (!sc.wanted) {
+        if (outOfView) sc.state = "hidden";
+      } else {
+        const posture = postureFor(f, sc.activity, slot);
+        if (sc.state === "hidden") {
+          if (outOfView) {
+            sc.state = posture.state;
+            sc.speedMul = posture.speedMul;
+            sc.beatMul = posture.beatMul;
+          }
+        } else {
+          sc.state = posture.state;
+          sc.speedMul = posture.speedMul;
+          sc.beatMul = posture.beatMul;
+        }
+      }
+    } else if (!sc.wanted) {
       if (sc.state !== "hidden") {
-        if (!inViewRange) {
+        if (len(sub(f.p, eye)) >= hideMargin * 0.98) {
           sc.state = "hidden";
           sc.restBlend = 0;
         } else {
@@ -333,7 +460,7 @@ export function stepIndividualSchedule(
         }
       }
     } else {
-      // Wanted in the new month/slot.
+      const posture = postureFor(f, sc.activity, slot);
       if (sc.state === "hidden") {
         const entry = pickFarPoint(eye, f.h, visR, field, rng);
         f.p = entry;
@@ -344,39 +471,45 @@ export function stepIndividualSchedule(
         sc.restBlend = 0;
         sc.speedMul = 1.15;
         sc.beatMul = 1.1;
-      } else if (slot === "night" && sc.activity.nightStyle === "rest") {
-        const isSwimmer =
-          f.b === "near" ||
-          f.b === "roam" ||
-          f.b === "cruise" ||
-          f.b === "drift" ||
-          f.b === "hover";
-        if (isSwimmer && !sc.restPos) {
+      } else {
+        if (
+          posture.state === "resting" &&
+          !sc.restPos &&
+          (f.b === "near" ||
+            f.b === "roam" ||
+            f.b === "cruise" ||
+            f.b === "drift" ||
+            f.b === "hover")
+        ) {
           const spot = findRestSpot(f.h, f.z, field, rng);
           sc.restPos = spot.pos;
           sc.restUp = spot.up;
         }
-        sc.state = "resting";
-        sc.speedMul = 0.08;
-        sc.beatMul = 0.35;
-      } else if (slot === "night" && sc.activity.nightStyle === "stay") {
-        sc.state = "resting";
-        sc.speedMul = 0.42;
-        sc.beatMul = 0.55;
-      } else if (slot === "earlyMorning" && sc.activity.role === "predator") {
-        sc.state = "hunting";
-        sc.speedMul = 1.42;
-        sc.beatMul = 1.3;
-      } else if (slot === "night" && sc.activity.nightStyle === "active") {
-        sc.state = "active";
-        sc.speedMul = 1.12;
-        sc.beatMul = 1.08;
-      } else {
-        sc.state = "active";
-        sc.speedMul = 1.0;
-        sc.beatMul = 1.0;
+        sc.state = posture.state;
+        sc.speedMul = posture.speedMul;
+        sc.beatMul = posture.beatMul;
       }
     }
+  }
+
+  // Deferred hide/show for ground dwellers waiting until the diver cannot see them.
+  if (ground) {
+    if (!sc.wanted && sc.state !== "hidden") {
+      if (isHiddenFromDiver(f.p, eye, viewFwd, farDraw, field)) {
+        sc.state = "hidden";
+      }
+      return false;
+    }
+    if (sc.wanted && sc.state === "hidden") {
+      if (isHiddenFromDiver(f.p, eye, viewFwd, farDraw, field)) {
+        const posture = postureFor(f, sc.activity, slot);
+        sc.state = posture.state;
+        sc.speedMul = posture.speedMul;
+        sc.beatMul = posture.beatMul;
+      }
+      return true;
+    }
+    return sc.state === "hidden";
   }
 
   // Smoothly blend resting factor.
@@ -385,7 +518,7 @@ export function stepIndividualSchedule(
 
   if (sc.state === "hidden") return true;
 
-  // Leaving: swim gradually away beyond visibility range, avoiding rock/wreck.
+  // Leaving: swimmers swim gradually away beyond visibility range, avoiding rock/wreck.
   if (sc.state === "leaving") {
     const target = sc.farPos ?? pickFarPoint(eye, f.h, visR, field, () => 0.5);
     sc.farPos = target;
@@ -401,24 +534,26 @@ export function stepIndividualSchedule(
     f.d[1] = Math.max(-0.45, Math.min(0.45, f.d[1]));
     const speed = Math.max(0.8, f.v * 1.25);
     const next = add(f.p, f.d, speed * dt);
-    if (!field.layered || field.distance(next) > 0.15 || field.distance(next) > s) {
+    if (
+      !field.layered ||
+      field.distance(next) > 0.15 ||
+      field.distance(next) > s
+    ) {
       f.p = next;
     }
     f.ph += dt * (2.4 + (speed * 3.2) / Math.max(f.z, 0.3)) * f.F.swim.rate;
     f.q = f.p;
     f.sp = speed;
-    if (len(sub(f.p, eye)) >= Math.max(farDraw, 40) * 1.04) {
+    if (len(sub(f.p, eye)) >= hideMargin * 1.04) {
       sc.state = "hidden";
     }
     return true;
   }
 
-  // Arriving: swim smoothly from beyond visibility toward home, avoiding rock/wreck.
+  // Arriving: swimmers swim smoothly from beyond visibility toward home, avoiding rock/wreck.
   if (sc.state === "arriving") {
-    const dest =
-      slot === "night" && sc.activity.nightStyle === "rest" && sc.restPos
-        ? sc.restPos
-        : f.h;
+    const posture = postureFor(f, sc.activity, slot);
+    const dest = posture.state === "resting" && sc.restPos ? sc.restPos : f.h;
     const toDest = sub(dest, f.p);
     const dLen = len(toDest);
     let steer = dLen > 1e-4 ? norm(toDest) : f.d;
@@ -433,35 +568,93 @@ export function stepIndividualSchedule(
     f.d[1] = Math.max(-0.45, Math.min(0.45, f.d[1]));
     const speed = Math.max(0.75, f.v * 1.15);
     const next = add(f.p, f.d, speed * dt);
-    if (!field.layered || field.distance(next) > 0.15 || field.distance(next) > s) {
+    if (
+      !field.layered ||
+      field.distance(next) > 0.15 ||
+      field.distance(next) > s
+    ) {
       f.p = next;
     }
     f.ph += dt * (2.2 + (speed * 3.0) / Math.max(f.z, 0.3)) * f.F.swim.rate;
     f.q = f.p;
     f.sp = speed;
     if (dLen < 2.2) {
-      if (slot === "night" && sc.activity.nightStyle === "rest") {
-        sc.state = "resting";
-        sc.speedMul = 0.08;
-        sc.beatMul = 0.35;
-      } else if (slot === "earlyMorning" && sc.activity.role === "predator") {
-        sc.state = "hunting";
-        sc.speedMul = 1.42;
-        sc.beatMul = 1.3;
-      } else {
-        sc.state = "active";
-        sc.speedMul = slot === "night" ? 1.12 : 1.0;
-        sc.beatMul = slot === "night" ? 1.08 : 1.0;
-      }
+      sc.state = posture.state;
+      sc.speedMul = posture.speedMul;
+      sc.beatMul = posture.beatMul;
     }
     return true;
   }
 
-  // Resting: diurnal swimmers settle gently onto/near their reef spot (never inside rock).
+  // Hunting in early morning: patrol toward the nearest school and make short attack bursts,
+  // steering strictly clear of rock and wreck plating.
+  if (
+    sc.state === "hunting" &&
+    (f.b === "near" || f.b === "roam" || f.b === "cruise")
+  ) {
+    let targetSchool: School | undefined;
+    let bestD = 32;
+    for (const s of schools) {
+      if (schoolSchedules.get(s)?.absent) continue;
+      const d = len(sub(s.at, f.p));
+      if (d < bestD) {
+        bestD = d;
+        targetSchool = s;
+      }
+    }
+    if (targetSchool) {
+      // Periodic lunge cycle: steady patrol approach, then a brief high-speed burst past the school edge.
+      const cycle = (t * 0.22 + f.sd * 1.7) % 1;
+      const lunging = cycle > 0.68 && cycle < 0.88 && bestD < 14;
+      const edgeOffset = Math.max(1.2, targetSchool.h * 0.45);
+      const orbitAng = t * 0.35 + f.sd * 6;
+      const aim = lunging
+        ? targetSchool.at
+        : [
+            targetSchool.at[0] + Math.cos(orbitAng) * edgeOffset,
+            targetSchool.at[1] + 0.4 * Math.sin(t * 0.5 + f.sd),
+            targetSchool.at[2] + Math.sin(orbitAng) * edgeOffset,
+          ];
+      let steer = norm(sub(aim, f.p));
+      const s = field.distance(f.p);
+      const clearance = 0.65 + f.z * 1.1;
+      if (s < clearance) {
+        steer = norm(
+          add(steer, field.gradient(f.p), ((clearance - s) / clearance) * 4.0),
+        );
+      }
+      f.d = norm(add(f.d, steer, dt * (lunging ? 3.2 : 1.9)));
+      f.d[1] = Math.max(-0.45, Math.min(0.45, f.d[1]));
+      const speedMul = lunging ? 1.95 : 1.3;
+      const beatMul = lunging ? 1.75 : 1.25;
+      sc.speedMul = speedMul;
+      sc.beatMul = beatMul;
+      const speed = f.v * speedMul;
+      const next = add(f.p, f.d, speed * dt);
+      if (field.distance(next) > 0.35 || field.distance(next) > s) {
+        f.p = next;
+      }
+      f.ph +=
+        dt *
+        (2.4 + (speed * 3.4) / Math.max(f.z, 0.3)) *
+        f.F.swim.rate *
+        beatMul;
+      f.sp = speed;
+      f.q = f.p;
+      return true;
+    }
+  }
+
+  // Resting (at night for diurnal swimmers, or by day for nocturnal swimmers):
+  // settle gently onto/near their reef spot (never inside rock).
   if (
     sc.state === "resting" &&
     sc.restPos &&
-    (f.b === "near" || f.b === "roam" || f.b === "cruise" || f.b === "drift" || f.b === "hover")
+    (f.b === "near" ||
+      f.b === "roam" ||
+      f.b === "cruise" ||
+      f.b === "drift" ||
+      f.b === "hover")
   ) {
     const toRest = sub(sc.restPos, f.p);
     const dLen = len(toRest);
@@ -475,13 +668,16 @@ export function stepIndividualSchedule(
       f.d = norm(add(f.d, steer, dt * 1.8));
       const speed = Math.min(dLen * 1.2, Math.max(0.25, f.v * 0.65));
       const next = add(f.p, steer, speed * dt);
-      if (!field.layered || field.distance(next) > 0.1 || field.distance(next) > s) {
+      if (
+        !field.layered ||
+        field.distance(next) > 0.1 ||
+        field.distance(next) > s
+      ) {
         f.p = next;
       }
       f.ph += dt * 1.8 * f.F.swim.rate;
       f.sp = speed;
     } else {
-      // Gently hovering/resting just above the coral/rock with subtle breathing sway.
       const sway = 0.025 * Math.sin(t * 0.9 + f.sd * 5);
       f.p = [
         sc.restPos[0] + sway * 0.5,
@@ -492,7 +688,6 @@ export function stepIndividualSchedule(
       f.sp = 0;
       f.d = norm([f.d[0], 0.08, f.d[2]]);
     }
-    // Always enforce rock clearance while resting.
     const lift = Math.max(0.14, f.z * 0.35);
     const finalS = field.distance(f.p);
     if (finalS < lift) {
@@ -508,37 +703,65 @@ export function stepIndividualSchedule(
 
 /**
  * Updates a school's offset & speed multiplier for the current (month, slot).
- * Smoothly shifts schools downward to rest near the reef at night, or outward beyond visibility when absent.
+ * Moves at no more than MAX_SCHOOL_SPEED, chooses a rock-clear escape direction away from the diver,
+ * and clamps resting depth so the school centre never enters rock, wreck plating, or sand.
  */
 export function updateSchoolSchedule(
   s: School,
+  baseAt: number[],
   site: Site,
   month: number,
   slot: TimeSlot,
+  eye: number[],
   visR: number,
+  field: Field,
   dt: number,
-): { offset: [number, number, number]; speedMul: number; resting: boolean } {
+): {
+  offset: [number, number, number];
+  speedMul: number;
+  resting: boolean;
+  absent: boolean;
+} {
   const sc = schoolSchedules.get(s);
   if (!sc) {
-    return { offset: [0, 0, 0], speedMul: 1, resting: false };
+    return { offset: [0, 0, 0], speedMul: 1, resting: false, absent: false };
   }
   if (sc.month !== month || sc.slot !== slot) {
     sc.month = month;
     sc.slot = slot;
     const key = s.fish.key || s.n;
-    sc.fraction = targetFraction(sc.activity, siteSpeciesItem(site, key), month, slot);
+    sc.fraction = targetFraction(
+      sc.activity,
+      siteSpeciesItem(site, key),
+      month,
+      slot,
+    );
+    sc.absent = sc.fraction <= 0.05;
     sc.resting = slot === "night" && sc.activity.nightStyle === "rest";
+    if (sc.absent) {
+      sc.exitDir = pickSchoolExitDir(baseAt, eye, field);
+    }
   }
-  const target: [number, number, number] =
-    sc.fraction <= 0.05
-      ? [Math.max(visR * 1.9, 36), 0, 0]
-      : sc.resting
-        ? [0, -3.5, 0]
-        : [0, 0, 0];
-  const k = Math.min(1, dt * 0.55);
-  sc.offset[0] += (target[0] - sc.offset[0]) * k;
-  sc.offset[1] += (target[1] - sc.offset[1]) * k;
-  sc.offset[2] += (target[2] - sc.offset[2]) * k;
+  const dist = Math.max(visR * 1.9, 42);
+  const target: [number, number, number] = sc.absent
+    ? [sc.exitDir[0] * dist, 0, sc.exitDir[2] * dist]
+    : sc.resting
+      ? safeRestOffset(baseAt, -3.5, s.h, field)
+      : [0, 0, 0];
+
+  // Rate-limit centre motion to realistic swimming speed (never 20 m/s exponential snap).
+  const dx = target[0] - sc.offset[0];
+  const dy = target[1] - sc.offset[1];
+  const dz = target[2] - sc.offset[2];
+  const rem = Math.hypot(dx, dy, dz);
+  const step = Math.min(rem, MAX_SCHOOL_SPEED * Math.max(dt, 0));
+  if (rem > 1e-4) {
+    const k = step / rem;
+    sc.offset[0] += dx * k;
+    sc.offset[1] += dy * k;
+    sc.offset[2] += dz * k;
+  }
+
   const speedMul = sc.resting
     ? 0.35
     : slot === "earlyMorning" && sc.activity.role === "predator"
@@ -546,5 +769,33 @@ export function updateSchoolSchedule(
       : slot === "night" && sc.activity.nightStyle === "active"
         ? 1.12
         : 1;
-  return { offset: sc.offset, speedMul, resting: sc.resting };
+  return {
+    offset: sc.offset,
+    speedMul,
+    resting: sc.resting,
+    absent: sc.absent,
+  };
+}
+
+/**
+ * Returns the position of the threat a school should react to (the nearest hunting predator
+ * in early morning if closer than 12 m to the school, otherwise the diver camera position).
+ * Uses the existing boid threat uniform with zero new pipelines.
+ */
+export function schoolThreatPos(
+  schoolAt: number[],
+  indiv: Individual[],
+  camPos: number[],
+): number[] {
+  let threat = camPos;
+  let bestD = 12;
+  for (const f of indiv) {
+    if (f.sched?.state !== "hunting") continue;
+    const d = len(sub(f.p, schoolAt));
+    if (d < bestD) {
+      bestD = d;
+      threat = f.p;
+    }
+  }
+  return threat;
 }
