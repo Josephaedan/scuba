@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "mediterranean",
+  "name": "Mediterranean",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "Malta, Cyprus and the south coast of France, mostly wreck diving.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25],
+      "guess": true,
+      "note": "a rough figure for the region, the middle of 20 to 30 m; monthly figures are not given"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "outside the main season",
+        "outside the main season"
+      ],
+      "note": "May to October is the main season.",
+      "source": "https://www.bluewaterdivetravel.com/malta-diving",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

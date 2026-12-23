@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "eastern-pacific",
+  "name": "Eastern Pacific",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "Oceanic islands of the eastern Pacific: Galapagos, Cocos and the Revillagigedo (Socorro) group.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18],
+      "guess": true,
+      "note": "a rough figure for the region, the middle of 10 to 30 m; monthly figures are not given"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "main season"
+      ],
+      "note": "Cocos is dived all year and is wetter from June to November; Socorro from November to May; Galapagos is warmer and calmer from December to May and cooler from June to November.",
+      "source": "https://www.bluewaterdivetravel.com/article/socorro-cocos-galapagos-diving-comparison",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "indonesia",
+  "name": "Indonesia",
+  "group": "cc-by",
+  "visibility": [
+    {
+      "metres": [null, null, 20, null, null, null, null, 27, 32.5, null, null, null],
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "note": "diver-recorded visibility in surveys, m: mean of 1 listed site(s), cape-kri; their yearly means run from 26.5 to 26.5"
+    }
+  ],
+  "species": [
+    {
+      "id": "balistapus-undulatus",
+      "scientificName": "Balistapus undulatus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 40,
+      "monthlySurveys": [0, 0, 2, 0, 0, 2, 0, 10, 10, 11, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "chaetodon-kleinii",
+      "scientificName": "Chaetodon kleinii",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 40,
+      "monthlySurveys": [0, 0, 1, 0, 0, 2, 0, 11, 10, 11, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "labroides-dimidiatus",
+      "scientificName": "Labroides dimidiatus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 40,
+      "monthlySurveys": [0, 0, 2, 0, 0, 2, 0, 11, 10, 11, 3, 1],
+      "atSites": 2
+    },
+    {
+      "id": "thalassoma-lunare",
+      "scientificName": "Thalassoma lunare",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 40,
+      "monthlySurveys": [0, 0, 2, 0, 0, 2, 0, 10, 10, 11, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "moorish-idol",
+      "scientificName": "Zanclus cornutus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 40,
+      "monthlySurveys": [0, 0, 2, 0, 0, 2, 0, 10, 10, 11, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "pycnochromis-margaritifer",
+      "scientificName": "Pycnochromis margaritifer",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 39,
+      "monthlySurveys": [0, 0, 2, 0, 0, 2, 0, 9, 10, 11, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "dascyllus-reticulatus",
+      "scientificName": "Dascyllus reticulatus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 38,
+      "monthlySurveys": [0, 0, 1, 0, 0, 2, 0, 10, 9, 11, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "pomacentrus-auriventris",
+      "scientificName": "Pomacentrus auriventris",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 38,
+      "monthlySurveys": [0, 0, 2, 0, 0, 1, 0, 9, 10, 11, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "chromis-ternatensis",
+      "scientificName": "Chromis ternatensis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 35,
+      "monthlySurveys": [0, 0, 2, 0, 0, 1, 0, 10, 8, 10, 4, 0],
+      "atSites": 2
+    },
+    {
+      "id": "ctenochaetus-striatus",
+      "scientificName": "Ctenochaetus striatus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 35,
+      "monthlySurveys": [0, 0, 2, 0, 0, 1, 0, 11, 8, 9, 3, 1],
+      "atSites": 2
+    },
+    {
+      "id": "dascyllus-trimaculatus",
+      "scientificName": "Dascyllus trimaculatus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 35,
+      "monthlySurveys": [0, 0, 0, 0, 0, 2, 0, 7, 10, 11, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "halichoeres-hortulanus",
+      "scientificName": "Halichoeres hortulanus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 35,
+      "monthlySurveys": [0, 0, 1, 0, 0, 2, 0, 8, 8, 11, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "pomacentrus-amboinensis",
+      "scientificName": "Pomacentrus amboinensis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 34,
+      "monthlySurveys": [0, 0, 2, 0, 0, 1, 0, 11, 8, 8, 4, 0],
+      "atSites": 2
+    },
+    {
+      "id": "pseudanthias-huchtii",
+      "scientificName": "Pseudanthias huchtii",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 33,
+      "monthlySurveys": [0, 0, 2, 0, 0, 2, 0, 10, 7, 8, 4, 0],
+      "atSites": 2
+    },
+    {
+      "id": "scolopsis-bilineata",
+      "scientificName": "Scolopsis bilineata",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 33,
+      "monthlySurveys": [0, 0, 1, 0, 0, 2, 0, 8, 8, 9, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "stegastes-lacrymatus",
+      "scientificName": "Stegastes lacrymatus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 33,
+      "monthlySurveys": [0, 0, 2, 0, 0, 1, 0, 6, 9, 11, 3, 1],
+      "atSites": 2
+    },
+    {
+      "id": "thalassoma-amblycephalum",
+      "scientificName": "Thalassoma amblycephalum",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 33,
+      "monthlySurveys": [0, 0, 0, 0, 0, 1, 0, 8, 8, 11, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "pomacentrus-brachialis",
+      "scientificName": "Pomacentrus brachialis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 32,
+      "monthlySurveys": [0, 0, 2, 0, 0, 2, 0, 10, 5, 8, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "pseudocheilinus-hexataenia",
+      "scientificName": "Pseudocheilinus hexataenia",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 32,
+      "monthlySurveys": [0, 0, 2, 0, 0, 1, 0, 9, 8, 9, 3, 0],
+      "atSites": 2
+    },
+    {
+      "id": "zebrasoma-scopas",
+      "scientificName": "Zebrasoma scopas",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 32,
+      "monthlySurveys": [0, 0, 2, 0, 0, 2, 0, 10, 7, 8, 3, 0],
+      "atSites": 2
+    },
+    {
+      "id": "centropyge-vrolikii",
+      "scientificName": "Centropyge vrolikii",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 31,
+      "monthlySurveys": [0, 0, 1, 0, 0, 2, 0, 10, 6, 7, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "pomacentrus-moluccensis",
+      "scientificName": "Pomacentrus moluccensis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 31,
+      "monthlySurveys": [0, 0, 2, 0, 0, 1, 0, 9, 8, 7, 4, 0],
+      "atSites": 2
+    },
+    {
+      "id": "acanthurus-pyroferus",
+      "scientificName": "Acanthurus pyroferus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 30,
+      "monthlySurveys": [0, 0, 0, 0, 0, 1, 0, 10, 9, 9, 0, 1],
+      "atSites": 2
+    },
+    {
+      "id": "coral-grouper",
+      "scientificName": "Cephalopholis miniata",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 30,
+      "monthlySurveys": [0, 0, 0, 0, 0, 1, 0, 6, 8, 10, 4, 1],
+      "atSites": 2
+    },
+    {
+      "id": "chrysiptera-talboti",
+      "scientificName": "Chrysiptera talboti",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-23",
+      "group": "fish",
+      "surveys": 30,
+      "monthlySurveys": [0, 0, 2, 0, 0, 1, 0, 10, 8, 5, 3, 1],
+      "atSites": 2
+    }
+  ]
+}

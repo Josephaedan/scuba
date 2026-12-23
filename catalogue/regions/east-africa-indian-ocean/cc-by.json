@@ -1,0 +1,249 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "east-africa-indian-ocean",
+  "name": "East Africa and the Indian Ocean",
+  "group": "cc-by",
+  "visibility": [
+    {
+      "metres": [null, 8, null, null, null, null, null, null, null, 4, null, 7],
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "note": "diver-recorded visibility in surveys, m: mean of 1 listed site(s), sas-pietermaritzburg; their yearly means run from 6.3 to 6.3"
+    }
+  ],
+  "species": [
+    {
+      "id": "pachymetopon-blochii",
+      "scientificName": "Pachymetopon blochii",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 13,
+      "monthlySurveys": [0, 7, 0, 0, 0, 0, 0, 0, 0, 3, 0, 3],
+      "atSites": 1
+    },
+    {
+      "id": "clinus-superciliosus",
+      "scientificName": "Clinus superciliosus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 11,
+      "monthlySurveys": [0, 7, 0, 0, 0, 0, 0, 0, 0, 2, 0, 2],
+      "atSites": 1
+    },
+    {
+      "id": "chirodactylus-brachydactylus",
+      "scientificName": "Chirodactylus brachydactylus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 10,
+      "monthlySurveys": [0, 6, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1],
+      "atSites": 1
+    },
+    {
+      "id": "chrysoblephus-laticeps",
+      "scientificName": "Chrysoblephus laticeps",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 10,
+      "monthlySurveys": [0, 4, 0, 0, 0, 0, 0, 0, 0, 3, 0, 3],
+      "atSites": 1
+    },
+    {
+      "id": "cheilodactylus-fasciatus",
+      "scientificName": "Cheilodactylus fasciatus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 9,
+      "monthlySurveys": [0, 5, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1],
+      "atSites": 1
+    },
+    {
+      "id": "parascorpis-typus",
+      "scientificName": "Parascorpis typus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 9,
+      "monthlySurveys": [0, 4, 0, 0, 0, 0, 0, 0, 0, 2, 0, 3],
+      "atSites": 1
+    },
+    {
+      "id": "boopsoidea-inornata",
+      "scientificName": "Boopsoidea inornata",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 6,
+      "monthlySurveys": [0, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "caffrogobius-nudiceps",
+      "scientificName": "Caffrogobius nudiceps",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 4,
+      "monthlySurveys": [0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "sarpa-salpa",
+      "scientificName": "Sarpa salpa",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 4,
+      "monthlySurveys": [0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      "atSites": 1
+    },
+    {
+      "id": "chaetodon-marleyi",
+      "scientificName": "Chaetodon marleyi",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 3,
+      "monthlySurveys": [0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "diplodus-capensis",
+      "scientificName": "Diplodus capensis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 3,
+      "monthlySurveys": [0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      "atSites": 1
+    },
+    {
+      "id": "clinus-venustris",
+      "scientificName": "Clinus venustris",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 2,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1],
+      "atSites": 1
+    },
+    {
+      "id": "bathytoshia-brevicaudata",
+      "scientificName": "Bathytoshia brevicaudata",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "shark-ray",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      "atSites": 1
+    },
+    {
+      "id": "chelon-richardsonii",
+      "scientificName": "Chelon richardsonii",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "chrysaora-africana",
+      "scientificName": "Chrysaora africana",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "invertebrate",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "cremnochorites-capensis",
+      "scientificName": "Cremnochorites capensis",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "oplegnathus-conwayi",
+      "scientificName": "Oplegnathus conwayi",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      "atSites": 1
+    },
+    {
+      "id": "poroderma-africanum",
+      "scientificName": "Poroderma africanum",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "shark-ray",
+      "surveys": 1,
+      "monthlySurveys": [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "scombrops-boops",
+      "scientificName": "Scombrops boops",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "atSites": 1
+    },
+    {
+      "id": "spicara-axillare",
+      "scientificName": "Spicara axillare",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      "atSites": 1
+    },
+    {
+      "id": "trachurus-trachurus",
+      "scientificName": "Trachurus trachurus",
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-22",
+      "group": "fish",
+      "surveys": 1,
+      "monthlySurveys": [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "atSites": 1
+    }
+  ]
+}

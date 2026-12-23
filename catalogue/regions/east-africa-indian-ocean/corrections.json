@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "east-africa-indian-ocean",
+  "name": "East Africa and the Indian Ocean",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "The south-western Indian Ocean coast: Aliwal Shoal and Sodwana Bay in South Africa and Tofo in Mozambique.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18],
+      "guess": true,
+      "note": "a rough figure for the region, the middle of 15 to 20 m, up to 30 m at Sodwana in the best months; monthly figures are not given"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season"
+      ],
+      "note": "Ragged-tooth sharks are at Aliwal from June to November; April to September usually has the best visibility at Sodwana.",
+      "source": "https://en.wikipedia.org/wiki/Sodwana_Bay",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

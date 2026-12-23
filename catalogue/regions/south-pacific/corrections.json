@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "south-pacific",
+  "name": "South Pacific",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "French Polynesia, Fiji, Vanuatu and the Poor Knights Islands of New Zealand.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25],
+      "guess": true,
+      "note": "a rough figure for the region, the middle of 20 to 30 m; monthly figures are not given"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "outside the main season",
+        "outside the main season"
+      ],
+      "note": "The dry season, May to November in Fiji, is usually the clearest in the tropics, with July to September best at Beqa; the Poor Knights are murkier from September to November.",
+      "source": "https://diveadventures.com.au/?p=1907",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

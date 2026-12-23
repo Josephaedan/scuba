@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "philippines",
+  "name": "Philippines",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "The Visayas and the offshore Tubbataha atolls in the Sulu Sea.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [25, 25, 25, 25, 25, null, null, null, null, null, 25, 25],
+      "guess": true,
+      "note": "a rough figure for the region, the middle of 20 to 30 m in the dry months; monthly figures are not given, and months outside the best season are left empty"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "main season",
+        "main season"
+      ],
+      "note": "Tubbataha is dived only from about mid March to mid June; typhoons run from July to December; Malapascua is best from November to May.",
+      "source": "https://www.liveaboard.com/diving/season-calendar/best-time-to-dive-in-tubbataha",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

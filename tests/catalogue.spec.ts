@@ -24,7 +24,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 const catalogue = join(root, "catalogue");
 const sites = readdirSync(catalogue, { withFileTypes: true })
-  .filter((d) => d.isDirectory())
+  .filter((d) => d.isDirectory() && d.name !== "regions")
   .map((d) => d.name);
 const filesOf = (folder: string) =>
   readdirSync(folder).filter((f) => f !== "missing.json");

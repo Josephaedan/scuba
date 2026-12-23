@@ -19,3 +19,6 @@ separate and must stay separate: ODbL records are not merged with CC BY-SA or CC
 | `open.json` | CCMP winds, served by NOAA OceanWatch | Cross-Calibrated Multi-Platform (CCMP) wind vector analysis, Remote Sensing Systems, https://www.remss.com | Public use with citation |
 | `open.json` | IBTrACS (www.ncei.noaa.gov) | Knapp, K. R., et al. (2010), The International Best Track Archive for Climate Stewardship (IBTrACS), Bull. Amer. Meteor. Soc., 91, 363-376; NOAA NCEI | No formal licence stated |
 | `corrections.json` | Dive guides and reference pages, linked by each value | Facts read from the linked page; none of its text or drawings is copied | Not applicable |
+
+Files under `regions/` are summed up from the site files above and keep their licence groups and these credits:
+`open.json`, `cc-by.json` and `cc-by-nc.json` are derived, and `corrections.json` is hand-made.

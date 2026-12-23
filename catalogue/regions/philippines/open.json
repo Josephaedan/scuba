@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "philippines",
+  "name": "Philippines",
+  "group": "open",
+  "sites": [
+    "tubbataha-reefs",
+    "malapascua-shoals"
+  ],
+  "countries": [
+    "Philippines"
+  ],
+  "temperature": [
+    {
+      "celsius": [28.1, 27.9, 28.3, 29.2, 30, 30.2, 29.8, 30, 29.9, 29.8, 29.5, 28.9],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv",
+      "licence": "public-domain",
+      "retrieved": "2026-12-23",
+      "note": "sea surface temperature, °C: mean of 2 listed site(s), tubbataha-reefs, malapascua-shoals; their yearly means run from 29.2 to 29.3"
+    }
+  ],
+  "waves": [
+    {
+      "heightM": [0.9, 0.8, 0.6, 0.5, 0.3, 0.2, 0.6, 0.4, 0.4, 0.5, 0.5, 0.8],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "significant wave height, m: mean of 2 listed site(s), tubbataha-reefs, malapascua-shoals; their yearly means run from 0.3 to 0.7"
+    }
+  ],
+  "wind": [
+    {
+      "metresPerSecond": [7.4, 6.6, 5.9, 4.4, 3.2, 3.7, 4.6, 4.8, 4.5, 4.7, 5.5, 6.3],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ccmp-monthly-v2-0.csv",
+      "licence": "CCMP-public-use",
+      "retrieved": "2026-12-23",
+      "note": "mean wind speed, m/s: mean of 2 listed site(s), tubbataha-reefs, malapascua-shoals; their yearly means run from 4.9 to 5.3"
+    }
+  ],
+  "storms": [
+    {
+      "daysPerYear": [0.02, 0, 0.04, 0.07, 0.05, 0.09, 0.04, 0, 0.1, 0.04, 0.25, 0.32],
+      "source": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.since1980.list.v04r01.points.zip",
+      "licence": "IBTrACS-no-formal-licence",
+      "retrieved": "2026-12-22",
+      "note": "tropical storm days within 200 km: mean of 2 listed site(s), tubbataha-reefs, malapascua-shoals; their yearly means run from 0.03 to 0.14"
+    }
+  ]
+}

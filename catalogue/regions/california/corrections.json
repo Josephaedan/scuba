@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "california",
+  "name": "California",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "Southern and central California: kelp forest and rocky reef at Catalina Island and Monterey.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
+      "guess": true,
+      "note": "a rough figure for the region, between 6 to 9 m at Monterey and 9 to 18 m at Catalina; monthly figures are not given"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "main season",
+        "main season",
+        "outside the main season",
+        "outside the main season"
+      ],
+      "note": "At Catalina the best time is July to October; Monterey is best in autumn.",
+      "source": "https://divearoo.com/destinations/usa/california/catalina-island",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

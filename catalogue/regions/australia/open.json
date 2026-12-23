@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "australia",
+  "name": "Australia",
+  "group": "open",
+  "sites": [
+    "ss-yongala",
+    "cod-hole",
+    "exmouth-navy-pier"
+  ],
+  "countries": [
+    "Australia"
+  ],
+  "temperature": [
+    {
+      "celsius": [28.5, 28.9, 28.9, 28.4, 26.6, 25.1, 24.2, 23.9, 24.4, 25.5, 26.7, 27.8],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv",
+      "licence": "public-domain",
+      "retrieved": "2026-12-23",
+      "note": "sea surface temperature, °C: mean of 3 listed site(s), ss-yongala, cod-hole, exmouth-navy-pier; their yearly means run from 25.6 to 27.7"
+    }
+  ],
+  "waves": [
+    {
+      "heightM": [0.9, 1.1, 1, 1.1, 1.3, 1.2, 1.3, 1.3, 1.4, 1.2, 1, 1],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.csv",
+      "licence": "PacIOOS-free",
+      "retrieved": "2026-12-23",
+      "note": "significant wave height, m: mean of 3 listed site(s), ss-yongala, cod-hole, exmouth-navy-pier; their yearly means run from 0.8 to 1.6"
+    }
+  ],
+  "wind": [
+    {
+      "metresPerSecond": [6.3, 5.9, 6.5, 7.1, 7.5, 7.3, 7.6, 6.9, 7, 7.2, 6.9, 6.5],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ccmp-monthly-v2-0.csv",
+      "licence": "CCMP-public-use",
+      "retrieved": "2026-12-23",
+      "note": "mean wind speed, m/s: mean of 3 listed site(s), ss-yongala, cod-hole, exmouth-navy-pier; their yearly means run from 6.2 to 7.9"
+    }
+  ],
+  "storms": [
+    {
+      "daysPerYear": [0.23, 0.13, 0.38, 0.12, 0.03, 0, 0, 0, 0, 0, 0, 0.09],
+      "source": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.since1980.list.v04r01.points.zip",
+      "licence": "IBTrACS-no-formal-licence",
+      "retrieved": "2026-12-22",
+      "note": "tropical storm days within 200 km: mean of 3 listed site(s), ss-yongala, cod-hole, exmouth-navy-pier; their yearly means run from 0.05 to 0.11"
+    }
+  ]
+}

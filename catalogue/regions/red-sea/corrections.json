@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "red-sea",
+  "name": "Red Sea",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "The Red Sea coasts of Egypt and Sudan, with Ras Mohammed, Dahab, the offshore Brothers islands and the Sudanese reefs: warm, clear, desert-bordered water.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25],
+      "guess": true,
+      "note": "a rough figure for the region, the middle of 20 to 30 m that the guides for its sites mostly give; monthly figures are not given"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "outside the main season",
+        "outside the main season",
+        "main season",
+        "main season",
+        "main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "main season",
+        "main season",
+        "main season",
+        "outside the main season"
+      ],
+      "note": "Dived all year; spring and autumn are the best, winter is windy in the north.",
+      "source": "https://www.liveaboard.com/diving/season-calendar/best-time-to-dive-in-the-red-sea",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

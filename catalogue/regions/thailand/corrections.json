@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "thailand",
+  "name": "Thailand",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "The Andaman Sea islands (Similans and Richelieu Rock) and Koh Tao in the Gulf of Thailand.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20],
+      "guess": true,
+      "note": "a rough figure for the region, the middle of 15 to 30 m; monthly figures are not given"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "Andaman season",
+        "Andaman season",
+        "Andaman season",
+        "Andaman season",
+        "Similan park closed for part or all of the month",
+        "Similan park closed for part or all of the month",
+        "Similan park closed for part or all of the month",
+        "Similan park closed for part or all of the month",
+        "Similan park closed for part or all of the month",
+        "Similan park closed for part or all of the month",
+        "Andaman season",
+        "Andaman season"
+      ],
+      "note": "The Andaman coast is dived from October or November to May; the Similan park is closed from about mid May to mid October. In the Gulf, November and December are worst.",
+      "source": "https://www.nationthailand.com/news/tourism/40050202",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

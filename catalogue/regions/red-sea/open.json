@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "red-sea",
+  "name": "Red Sea",
+  "group": "open",
+  "sites": [
+    "ss-thistlegorm",
+    "ras-mohammed",
+    "blue-hole-dahab",
+    "brother-islands",
+    "shaab-rumi"
+  ],
+  "countries": [
+    "Egypt",
+    "Sudan"
+  ],
+  "temperature": [
+    {
+      "celsius": [24, 23, 23.1, 23.9, 25.7, 27.1, 29, 29.9, 28.9, 27.8, 26.9, 25.3],
+      "source": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv",
+      "licence": "public-domain",
+      "retrieved": "2026-12-23",
+      "note": "sea surface temperature, °C: mean of 5 listed site(s), ss-thistlegorm, ras-mohammed, blue-hole-dahab, brother-islands, shaab-rumi; their yearly means run from 24.8 to 29.1"
+    }
+  ],
+  "wind": [
+    {
+      "metresPerSecond": [5.4, 5.2, 5.5, 5, 5.1, 5.3, 4.9, 5.2, 5.3, 4.7, 4.9, 5.5],
+      "source": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ccmp-monthly-v2-0.csv",
+      "licence": "CCMP-public-use",
+      "retrieved": "2026-12-23",
+      "note": "mean wind speed, m/s: mean of 5 listed site(s), ss-thistlegorm, ras-mohammed, blue-hole-dahab, brother-islands, shaab-rumi; their yearly means run from 4.1 to 6"
+    }
+  ],
+  "storms": [
+    {
+      "daysPerYear": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "source": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.since1980.list.v04r01.points.zip",
+      "licence": "IBTrACS-no-formal-licence",
+      "retrieved": "2026-12-22",
+      "note": "tropical storm days within 200 km: mean of 5 listed site(s), ss-thistlegorm, ras-mohammed, blue-hole-dahab, brother-islands, shaab-rumi; their yearly means run from 0 to 0"
+    }
+  ]
+}

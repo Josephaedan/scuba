@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/catalogue-region.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "florida",
+  "name": "Florida",
+  "group": "corrections",
+  "area": [
+    {
+      "summary": "Wrecks sunk as artificial reefs in the Florida Keys and off Pensacola in the Panhandle.",
+      "guess": true,
+      "note": "written by hand from the region's listed sites"
+    }
+  ],
+  "visibility": [
+    {
+      "metres": [null, null, null, null, 21, 21, 21, 21, 21, null, null, null],
+      "guess": true,
+      "note": "a rough figure for the region, the middle of 18 to 24 m; monthly figures are not given, and months outside the best season are left empty"
+    }
+  ],
+  "season": [
+    {
+      "notes": [
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season",
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "main season",
+        "outside the main season",
+        "outside the main season",
+        "outside the main season"
+      ],
+      "note": "The Keys are dived all year; the Panhandle is best from May to September. August and September are the peak of hurricane season.",
+      "source": "https://dan.org/?p=46246",
+      "licence": "facts",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}
