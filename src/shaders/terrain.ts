@@ -109,16 +109,20 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  s.c*=1.-thin*(.55*seam-.28*lip-.32*frame);
  var n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035));
  // Turf and crust over most of the steel, in clumps of olive, tan, rust and cream with a fine grain close to.
- // Undersides and deep shade stay smooth.
- let cover=ship*smoothstep(-.55,.05,N.y)*smoothstep(.18,.55,i.l.x)*smoothstep(.34,.52,vn(i.p*1.4+31.)*.65+vn(i.p*4.3)*.35);
+ // Undersides and deep shade stay smooth. It is worked out from the lumps above, to cost little.
+ let cover=ship*smoothstep(-.55,.05,N.y)*smoothstep(.18,.55,i.l.x)*smoothstep(.36,.56,lump);
  if(cover>0.){
-  var turf=mix(vec3f(.12,.13,.05),vec3f(.30,.24,.11),smoothstep(.35,.65,vn(i.p*2.1+71.)));
-  turf=mix(turf,vec3f(.23,.10,.05),smoothstep(.62,.74,vn(i.p*1.7+3.)));
-  turf=mix(turf,vec3f(.46,.41,.27),smoothstep(.66,.76,vn(i.p*3.1+47.)+.1*edge));
-  let near=exp(-d*.09);
-  turf*=1.+near*(2.2*(vn(i.p*19.)*.6+vn(i.p*47.)*.4)-1.1);
+  let hue=vn(i.p*1.9+71.);
+  var turf=mix(vec3f(.12,.13,.05),vec3f(.30,.24,.11),smoothstep(.30,.55,hue));
+  turf=mix(turf,vec3f(.23,.10,.05),smoothstep(.62,.74,hue));
+  turf=mix(turf,vec3f(.46,.41,.27),smoothstep(.60,.72,lump+.1*edge));
+  let near=1.-smoothstep(6.,20.,d);
+  if(near>0.){
+   let tuft=vn(i.p*27.)-.5;
+   turf*=1.+1.8*tuft*near;
+   n=normalize(n+vec3f(tuft,.5*tuft,-tuft)*cover*near);
+  }
   s.c=mix(s.c,turf,cover*.85);
-  n=normalize(n+(vec3f(vn(i.p*13.),vn(i.p*13.+9.),vn(i.p*13.+23.))-.5)*1.1*cover*near);
  }
  var alb=s.c;var cav=s.ao;var gloss=.02;
  if(ship<.999){
