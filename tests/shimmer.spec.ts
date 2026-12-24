@@ -58,7 +58,7 @@ const LUMA = `async (png) => {
 
 // A slow sideways swim, 6 mm a frame. Each picture is compared with one of the same place drawn at twice the size
 // and averaged down, which is close to free of aliasing. What differs between the two and changes from one frame to
-// the next is shimmer. Without mipmaps these views measure 0.45 to 1.1.
+// the next is shimmer. With the mipmaps off the rock view measures about 1.1 and the sand 0.45.
 test("the ground and a wreck do not shimmer on a slow swim", async ({
   page,
 }) => {

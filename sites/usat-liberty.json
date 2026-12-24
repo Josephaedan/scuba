@@ -2781,7 +2781,7 @@
   "corals": [
     {
       "id": "dendronephthya",
-      "morphs": [8, 5, 7],
+      "morphs": [4, 5, 7],
       "kind": "soft-coral",
       "name": "Carnation Coral",
       "scientificName": "Dendronephthya sp.",
