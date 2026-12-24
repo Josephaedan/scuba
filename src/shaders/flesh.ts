@@ -1,11 +1,11 @@
 // The light on living tissue, shared by the soft coral and reef growth shaders.
 export const FLESH = /*wgsl*/ `
-// Light on thin, watery tissue: it wraps round, and it glows when lit from behind.
 // Where rock stands between the torch and a corner of the growth, 0 to 1. Marched at the corners, not at every
 // pixel of the many layers, and only where the torch's cone reaches.
 fn torchReach(p:vec3f,n:vec3f)->f32{let v=g.lamp.xyz-p;let d=length(v);
  if(g.misc.x*cone(-v/max(d,.001))<=.001||d>13.){return 1.;}
  return lampShadow(p+n*.25,8,.7);}
+// Light on thin, watery tissue: it wraps round, and it glows when lit from behind.
 // "torch" is torchReach at the corners.
 fn flesh(alb:vec3f,p:vec3f,n:vec3f,V:vec3f,ao:f32,sh:f32,caus:f32,glow:f32,wet:f32,torch:f32)->vec3f{
  let L=down(p.y);let nl=max((dot(n,g.sun.xyz)+.55)/1.55,0.);

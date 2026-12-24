@@ -53,7 +53,8 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
  if(part==1||part==2||part==4){// a hard edge: far mip levels average to half alpha, which alpha to coverage would draw as a field of dots
   alpha=clamp((a-.42)/clamp(fa,.04,.09)+.5,0.,1.);
   // a card seen edge-on would show as a sliver, so it thins away
-  if(part!=4){alpha*=smoothstep(.1,.22,abs(dot(normalize(cross(px,py)),V)));}
+  // the crossed cards of a tuft fade sooner: one of the three is always seen broadly enough to stay
+  if(part!=4){let e=select(vec2f(.1,.22),vec2f(.25,.52),part==2);alpha*=smoothstep(e.x,e.y,abs(dot(normalize(cross(px,py)),V)));}
   if(alpha<.04){discard;}}
  let white=T.g;var alb:vec3f;var glow=1.;var wet=.02;
  let pale=vec3f(.74,.70,.70);
