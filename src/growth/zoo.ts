@@ -11,7 +11,13 @@ import { REEF, type Family, type ReefData } from "./reefspecies";
 import { SeaFan } from "./seafan";
 import { SoftCoral } from "./softcoral";
 import { Barrel, LumpySponge, Sheet, Tube } from "./sponge";
-import { ANNELLA, ANTHOGORGIA, DENDRONEPHTHYA, type Kind } from "./species";
+import {
+  ANNELLA,
+  ANTHOGORGIA,
+  DENDRONEPHTHYA,
+  type Habitat,
+  type Kind,
+} from "./species";
 import { Branching, Crusting, Massive, Plate, Table } from "./stony";
 
 const FAMILIES: Record<Family, new (data: ReefData) => ReefFamily> = {
@@ -58,6 +64,11 @@ export const hash = (p: number[], k: number): number => {
     Math.sin(p[0] * 127.1 + p[1] * 311.7 + p[2] * 74.7 + k) * 43758.5453;
   return x - Math.floor(x);
 };
+
+/** Whether a species takes this place, by its light: `sun` is how much of the sun reaches it, 0 to 1. */
+export function suits({ light }: Habitat, p: number[], sun: number): boolean {
+  return !light || hash(p, 9) < light[0] + (light[1] - light[0]) * sun;
+}
 
 /** A choice from [species id, share] pairs, by a number from 0 to 1. The shares add up to 1. */
 function choose(x: number, shares: [string, number][]): number {

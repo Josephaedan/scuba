@@ -722,6 +722,12 @@ export const SiteSchema = z.strictObject({
   })
     .optional()
     .describe("Multiplies how much of each growth shape is placed. Default 1."),
+  growthLight: z
+    .boolean()
+    .optional()
+    .describe(
+      "Whether light helps decide where soft corals and sea fans stand, with depth and slope. Default true. False keeps every piece where the prototype's placement puts it. Wrecks grow their own way.",
+    ),
   location: fact({
     country: name.optional(),
     region: name.optional(),

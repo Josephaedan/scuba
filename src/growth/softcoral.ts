@@ -1,7 +1,7 @@
 // The soft coral family: a fleshy, translucent trunk with white sclerites, branches, and bundles of small polyps.
 // Also paints the three textures soft corals are drawn with.
 import type { Vec3 } from "../maths/types";
-import { add, dot, norm } from "../maths/vec";
+import { add, cross, dot, norm } from "../maths/vec";
 import { CoralMesh, PART } from "./geometry";
 import { rng, type Rng } from "./rng";
 import type { SoftCoralData } from "./species";
@@ -10,15 +10,18 @@ import { Strokes } from "./strokes";
 interface Limb {
   path: Vec3[];
   radius: number[];
-  /** 0 trunk, 1 branch, 2 twig. */
+  /** 0 trunk, 1 branch, 2 twig, 3 the shoots off a twig. */
   order: number;
 }
 interface Bundle {
   c: Vec3;
   r: number;
-  /** The way the bundle faces, away from the trunk. */
+  /** The way the bundle faces, away from the limb. */
   out: Vec3;
+  /** A small one straight on the trunk. */
   tuft: boolean;
+  /** Too fine to see far off. */
+  fine: boolean;
 }
 
 /** A curved limb from p, heading d and bending towards `bend`. */
@@ -59,6 +62,22 @@ const at = (l: Limb, f: number): [Vec3, number, Vec3] => {
   ];
 };
 
+/**
+ * The three cards of a bundle's tuft of polyps: at right angles to one another, so none of the views of it is
+ * edge-on to all of them.
+ */
+function cardsOf(R: Rng, b: Bundle) {
+  const random = (): Vec3 =>
+      norm([R.range(-1, 1), R.range(-1, 1), R.range(-1, 1)]),
+    a = norm(add(random(), b.out)),
+    c = norm(cross(a, random()));
+  return [a, c, cross(a, c)].map((n) => ({
+    n,
+    off: random(),
+    turn: R.range(0, 6.3),
+  }));
+}
+
 export class SoftCoral {
   readonly family = "softCoral";
   constructor(readonly data: SoftCoralData) {}
@@ -82,12 +101,65 @@ export class SoftCoral {
     );
     const limbs = [trunk],
       bundles: Bundle[] = [];
-    const bundle = (c: Vec3, out: Vec3, size = 1, tuft = false) =>
-      bundles.push({ c, r: R.range(...f.bundle) * size, out: norm(out), tuft });
+    const bundle = (
+      c: Vec3,
+      out: Vec3,
+      size = 1,
+      { tuft = false, fine = false } = {},
+    ) =>
+      bundles.push({
+        c,
+        r: R.range(...f.bundle) * size,
+        out: norm(out),
+        tuft,
+        fine,
+      });
+    // A bundle that sits on a limb, a share of the way along it, to one side of it.
+    const on = (
+      l: Limb,
+      along: number,
+      size: number,
+      how?: { tuft?: boolean; fine?: boolean },
+    ) => {
+      const [p, r, d] = at(l, along),
+        any: Vec3 = [R.range(-1, 1), R.range(-0.5, 1), R.range(-1, 1)],
+        // straight out from the limb
+        side = norm(add(any, d, -dot(any, d)));
+      bundle(p, side, size, how);
+      // half sunk in the skin
+      const b = bundles[bundles.length - 1];
+      b.c = add(p, side, r + b.r * 0.3);
+    };
+    const tip = (l: Limb, size: number, fine = false) => {
+      const [p, , d] = at(l, 1);
+      bundle(p, d, size, { fine });
+    };
+    /** A slender limb growing off another, out to one side. */
+    const shoot = (
+      from: Limb,
+      along: number,
+      length: number,
+      order: number,
+    ) => {
+      const [p, r, d] = at(from, along),
+        side = norm([R.range(-1, 1), R.range(-0.3, 0.9), R.range(-1, 1)]),
+        l = limb(
+          R,
+          p,
+          add(d, side, 1.2),
+          length,
+          r * 0.75,
+          r * 0.3,
+          [0, 1, 0],
+          order,
+        );
+      limbs.push(l);
+      return l;
+    };
     const n = R.int(...f.branches);
     for (let i = 0; i < n; i++) {
       const a = i * 2.4 + R.range(-0.4, 0.4),
-        h = 0.22 + 0.78 * (i / (n - 1)),
+        h = 0.32 + 0.68 * (i / (n - 1)),
         [p, r] = at(trunk, h),
         up = R.range(0, 0.4) + (i / n) * 0.9,
         b = limb(
@@ -95,59 +167,39 @@ export class SoftCoral {
           p,
           [Math.cos(a), up, Math.sin(a)],
           R.range(...f.branchLength) * (1.12 - 0.35 * h),
-          r * 0.78,
-          r * 0.36,
+          r * 0.55,
+          r * 0.22,
           [0, 1, 0],
           1,
         );
       limbs.push(b);
-      const tip = at(b, 1);
-      bundle(add(tip[0], tip[2], 0.008), tip[2], 1.1);
-      for (const along of [0.55, 0.8]) {
-        const [c, cr, cd] = at(b, along + R.range(-0.08, 0.08)),
-          side = norm(
-            add([R.range(-1, 1), R.range(-0.3, 1), R.range(-1, 1)], cd, -0.4),
-          );
-        bundle(add(c, side, cr + 0.012), side, R.range(0.55, 0.8));
-      }
+      tip(b, 1.1);
+      // bare at its foot, then crowded to the end
+      for (const along of [0.5, 0.66, 0.82]) on(b, along, R.range(0.75, 1));
       const m = R.int(...f.twigs);
       for (let j = 0; j < m; j++) {
-        const [q, qr, qd] = at(b, 0.35 + (0.55 * (j + 0.5)) / m),
-          side = norm([R.range(-1, 1), R.range(-0.2, 1), R.range(-1, 1)]),
-          t = limb(
-            R,
-            q,
-            add(qd, side, 1.3),
-            R.range(0.08, 0.15),
-            qr * 0.6,
-            qr * 0.35,
-            [0, 1, 0],
-            2,
-          );
-        limbs.push(t);
-        const e = at(t, 1);
-        bundle(add(e[0], e[2], 0.006), e[2], 0.92);
-        if (R.next() < 0.5) {
-          const [c, cr] = at(t, 0.5);
-          bundle(add(c, side, cr + 0.012), side, 0.6);
-        }
+        const t = shoot(
+          b,
+          0.3 + (0.65 * (j + 0.5)) / m,
+          R.range(0.07, 0.12),
+          2,
+        );
+        tip(t, 1);
+        on(t, 0.55, R.range(0.75, 0.95), { fine: j % 2 === 0 });
+        const s = shoot(t, R.range(0.3, 0.6), R.range(0.035, 0.065), 3);
+        tip(s, 0.85, true);
       }
     }
-    const top = at(trunk, 1);
-    bundle(add(top[0], top[2], 0.04), top[2], 1.35);
+    const [top, , up] = at(trunk, 1);
+    bundle(top, up, 1.3);
     for (let i = 0; i < 4; i++) {
-      const a = i * 1.6 + R.next(),
-        o: Vec3 = [Math.cos(a), 0.7, Math.sin(a)];
-      bundle(add(add(top[0], norm(o), 0.085), [0, -0.01, 0]), o, 0.95);
+      const c = shoot(trunk, 0.96, R.range(0.06, 0.1), 2);
+      tip(c, 1.05);
+      on(c, 0.5, 0.85);
     }
-    // Small tufts on the trunk and the big branches, with bare skin between them.
-    for (let i = 0; i < f.tufts; i++) {
-      const l = i % 3 === 0 ? (limbs[1 + (i % n)] ?? trunk) : trunk,
-        [p, r] = at(l, R.range(0.42, 0.95)),
-        a = R.range(0, Math.PI * 2),
-        o = norm([Math.cos(a), R.range(0, 0.7), Math.sin(a)]);
-      bundle(add(p, o, r + 0.008), o, R.range(0.34, 0.55), true);
-    }
+    // Small tufts on the upper trunk, with bare skin between them; its foot stays bare.
+    for (let i = 0; i < f.tufts; i++)
+      on(trunk, R.range(0.62, 0.83), R.range(0.4, 0.62), { tuft: true });
     return { limbs, bundles };
   }
 
@@ -158,12 +210,20 @@ export class SoftCoral {
       m = new CoralMesh(),
       lump = () => R.next(),
       // how bright each bundle is, the same at every level
-      tone = rng(`${this.data.seed}/${variant}/tone`);
+      tone = rng(`${this.data.seed}/${variant}/tone`),
+      // where each bundle's tufts stand, the same at every level too
+      place = rng(`${this.data.seed}/${variant}/tufts`);
     const shadeAt = (y: number) =>
       0.55 + 0.45 * Math.min(1, Math.max(0, y * 2.4));
     for (const l of limbs) {
-      if (level === 2 && l.order === 2) continue;
-      const pick = level === 2 ? [0, 3, 6] : l.path.map((_, i) => i),
+      if (level === 2 && l.order === 3) continue;
+      // Far off a limb is a few straight pieces, close enough to its curve that its tufts still sit on it.
+      const pick =
+          level < 2
+            ? l.path.map((_, i) => i)
+            : l.order === 2
+              ? [0, 4, 6]
+              : [0, 2, 4, 6],
         path = pick.map((i) => l.path[i]),
         // The last ring closes to a point, and the foot of the trunk flares onto the rock.
         radius = pick.map((i) =>
@@ -174,58 +234,45 @@ export class SoftCoral {
               (l.order === 0 && i === 0 ? 1.35 : 1),
         ),
         sides = [
-          [14, 9, 7],
-          [8, 5, 4],
-          [4, 3, 3],
+          [14, 8, 5, 4],
+          [8, 5, 3, 3],
+          [4, 3, 3, 3],
         ][level][l.order];
       m.tube(path, radius, sides, PART.skin, (i) => shadeAt(path[i][1]));
     }
     bundles.forEach((b, bi) => {
       // Bundles facing down or in are darker than those facing the light, so the crown reads as rounded.
       const shade =
-        shadeAt(b.c[1]) *
-        (0.82 + 0.3 * Math.max(-0.6, b.out[1])) *
-        tone.range(0.78, 1.16);
-      if (level === 2) {
-        if (b.tuft) return;
-        if (bi % 2) return;
-        m.ball(b.c, b.r * 1.15, false, PART.core, shade, lump, b.out);
+          shadeAt(b.c[1]) *
+          (0.96 + 0.16 * Math.max(-0.2, b.out[1])) *
+          tone.range(0.8, 1.16),
+        cards = cardsOf(place, b);
+      // Far off, the finest shoots and the small tufts on the trunk are too small to see.
+      if (level === 2 && (b.fine || b.tuft)) return;
+      // Three cards, each at a right angle to the others: from any side one is seen broadly. Far off, two do.
+      // Their middles are a little apart, so the tuft's outline is ragged and not round.
+      for (const card of cards.slice(0, level === 2 ? 2 : 3))
         m.card(
-          b.c,
-          b.out,
-          b.r * 1.9,
-          R.range(0, 6.3),
+          add(b.c, card.off, b.r * 0.4),
+          card.n,
+          b.r * [1.05, 1.15, 1.55][level],
+          card.turn,
           PART.cluster,
           shade,
-          b.out,
+          // lit a little from above on every side, so none of them turns into a dark ball
+          norm(add(add(card.n, b.out, 1.5), [0, 1, 0], 0.7)),
         );
-        return;
-      }
+      if (level) return;
       m.ball(
         add(b.c, b.out, -b.r * 0.12),
-        b.r * (level ? 0.62 : 0.6),
+        b.r * 0.55,
         false,
         PART.core,
         shade * 0.95,
         lump,
         b.out,
       );
-      // Crossed cards through the bundle give it a ragged, spiky outline from any side.
-      const cards = level ? (b.tuft ? 2 : 3) : 2;
-      for (let i = 0; i < cards; i++) {
-        const d = norm([R.range(-1, 1), R.range(-1, 1), R.range(-1, 1)]);
-        m.card(
-          add(b.c, d, b.r * 0.22),
-          d,
-          b.r * (level ? 1.6 : 1.25),
-          R.range(0, 6.3),
-          PART.cluster,
-          shade,
-          norm(add(d, b.out)),
-        );
-      }
-      if (level) return;
-      const count = Math.round(this.data.form.polyps * (b.tuft ? 0.3 : 1));
+      const count = Math.round(this.data.form.polyps * (b.tuft ? 0.4 : 1));
       for (let i = 0; i < count; i++) {
         // An even spread over the ball, thinned on the side that faces back into the coral.
         const y = 1 - (2 * (i + 0.5)) / count,
@@ -233,14 +280,14 @@ export class SoftCoral {
           a = i * 2.39996 + bi,
           d: Vec3 = [s * Math.cos(a), y, s * Math.sin(a)];
         if (dot(d, b.out) < -0.55) continue;
-        const reach = b.r * R.range(0.82, 1.3),
+        const reach = b.r * R.range(0.82, 1.35),
           face = norm(
             add(d, [R.range(-1, 1), R.range(-1, 1), R.range(-1, 1)], 0.45),
           );
         m.cup(
           add(b.c, d, reach),
           face,
-          b.r * R.range(0.27, 0.42),
+          b.r * R.range(0.3, 0.46),
           R.range(0, 6.3),
           PART.polyp,
           shade * (0.75 + 0.3 * (reach / b.r - 0.8)) * R.range(0.82, 1.15),

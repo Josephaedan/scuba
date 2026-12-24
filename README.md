@@ -256,11 +256,13 @@ A frame step can no longer be negative. In the prototype, the first frame after 
 
 They follow the same approach as the fish: a family is a class (`SoftCoral`, `SeaFan`), a species is a data entry (`growth/species.ts`, no functions or shader code, so it can move to JSON), and meshes and textures are generated at load. Shapes come from their own seeded random generator, so the reef's ordered stream, and with it every position, is unchanged.
 
+- A soft coral is a bare lower trunk under slender branches that divide again and again, crowded with tufts of polyps. Every tuft sits on a limb, and the tufts stand in the same places at every detail level, so the branching outline holds from arm's length to 12 m. Each tuft is crossed cards (three, or two far off), so none reads as a flat disc.
 - Each species has several shapes (four soft corals, three fans) and several colour forms. Which one a coral gets depends only on where it is.
 - There are three detail levels by distance. Where they change over, the new level dithers in over the old one and then the old one dithers out, so nothing pops and the coral never turns see-through.
 - One surge wave crosses the whole reef, so neighbours lean together. How far each bends is set per species (`sway`).
-- Placement uses each species' shallowest depth and range of rock slope. Light does not decide where they grow; it changes the drawn size.
-- The torch casts no shadow onto them. It is held by the eye, so shadows would mostly be hidden, and marching them cost more than the rest of the coral drawing.
+- Placement uses each species' shallowest depth, range of rock slope and, where the species has one, its preference for light (`habitat.light`: soft corals and fans take fewer places in full sun than in shade; the shares are guesses). Light also changes the drawn size.
+- Richelieu Rock sets `growthLight: false`, which keeps every piece of the prototype's growth exactly where it was; there, light chooses only among the places of the pieces added since (black and whip corals, the small fans and the sponges). Every other reef site chooses by light throughout. A wreck grows its own way.
+- Rock shades the torch on all growth. The shadow is worked out at the corners of each mesh, not at every pixel, and only within the torch's cone; the growth casts none on itself or on the rock.
 
 ## Corals, anemones, sponges and turf
 

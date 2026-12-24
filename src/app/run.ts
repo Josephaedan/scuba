@@ -598,7 +598,10 @@ export function buildScene(o: BuildOptions): {
       scene.macroRock.pipe = pMR;
       scene.macroRock.bind = lg(pMR, B(gu), ...surfaces.bindings);
     }
-    corals.use(pSoft, pReef);
+    corals.use(pSoft, pReef, [
+      { binding: 8, resource: sdf.createView() },
+      { binding: 9, resource: smpl },
+    ]);
     for (const g of pop.groups) {
       g.gh = fb(g.b, g.hi, g.F);
       g.gl = fb(g.b, g.lo, g.F);

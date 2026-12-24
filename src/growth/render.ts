@@ -134,8 +134,15 @@ export interface Corals {
   /** Adds the ?coral= specimen in front of the eye, then uploads the frame's instances. */
   end(eye: Vec, F: Vec, t: number): void;
   draw(p: GPURenderPassEncoder): void;
-  /** Gives it its two pipelines, which may compile after the corals are made. Called before any draw. */
-  use(soft: GPURenderPipeline, reef: GPURenderPipeline): void;
+  /**
+   * Gives it its two pipelines, which may compile after the corals are made. Called before any draw. `rock` is
+   * the distance field the torch's shadows are marched through, at bindings 8 and 9.
+   */
+  use(
+    soft: GPURenderPipeline,
+    reef: GPURenderPipeline,
+    rock: GPUBindGroupEntry[],
+  ): void;
   /** How far from its own point a piece rests on the rock, m; below zero for one that lies flat on it. */
   footing(o: Growth): number;
   /** How high a species' tentacles stand and how far they reach, in units of a piece's size. */
@@ -420,14 +427,17 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
 
   return {
     specimen,
-    use(s, r) {
+    use(s, r, rock) {
       const group = (
         pipeline: GPURenderPipeline,
         entries: GPUBindingResource[],
       ) =>
         dev.createBindGroup({
           layout: pipeline.getBindGroupLayout(0),
-          entries: entries.map((resource, binding) => ({ binding, resource })),
+          entries: [
+            ...entries.map((resource, binding) => ({ binding, resource })),
+            ...rock,
+          ],
         });
       soft = s;
       reef = r;
