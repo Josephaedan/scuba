@@ -626,7 +626,8 @@ export class Scorpionfish extends Fish<"scorpionfish"> {
 export class Anglerfish extends Fish<"anglerfish"> {
   readonly family = "anglerfish";
   motion = 3;
-  sit = 0.17;
+  // the belly reaches 0.25 below the middle: it rests on it, not in the rock
+  sit = 0.26;
   spikes: [number, number] = [220, 0.022];
   lure = 0.13;
   body = 0.8;
