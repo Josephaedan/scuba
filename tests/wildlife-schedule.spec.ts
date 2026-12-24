@@ -313,6 +313,8 @@ test("a species found in a month always has an animal out by day", async ({
     });
     const site = readSite("richelieu-rock");
     for (const [key, n] of Object.entries(out)) {
+      // a rare visitor is away most of the time, whatever the month
+      if (siteSpeciesItem(site, key)?.visit) continue;
       const wanted = monthWeight(siteSpeciesItem(site, key), month - 1);
       expect(n > 0, `${key} in month ${month}`).toBe(wanted > 0);
     }
@@ -485,7 +487,7 @@ test("record chart still renders 12 monthly bars and uses plain language", async
 for (const site of [
   "richelieu-rock",
   "usat-liberty",
-  "darwins-arch",
+  "darwin-arch",
   "piece-garden",
   "minimal",
 ]) {

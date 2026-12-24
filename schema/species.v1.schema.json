@@ -4429,6 +4429,726 @@
       "type": "object",
       "properties": {
         "$schema": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "family": {
+          "type": "string",
+          "const": "whale-shark"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "scientificName": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m. A manta's is its width across the wings.",
+          "$ref": "#/$defs/__schema2"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guess": {
+          "type": "boolean",
+          "const": true
+        },
+        "colours": {
+          "type": "object",
+          "properties": {
+            "iris": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          },
+          "required": [
+            "iris"
+          ],
+          "additionalProperties": false
+        },
+        "pattern": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "const": "whale-shark"
+            },
+            "colours": {
+              "type": "object",
+              "properties": {
+                "back": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "belly": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "spots": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "back",
+                "belly",
+                "spots"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "name",
+            "colours"
+          ],
+          "additionalProperties": false
+        },
+        "habitat": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "activity": {
+          "$ref": "#/$defs/__schema24"
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "name",
+        "scientificName",
+        "size",
+        "colours",
+        "pattern",
+        "habitat",
+        "behaviour"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "family": {
+          "type": "string",
+          "const": "hammerhead"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "scientificName": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m. A manta's is its width across the wings.",
+          "$ref": "#/$defs/__schema2"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guess": {
+          "type": "boolean",
+          "const": true
+        },
+        "colours": {
+          "type": "object",
+          "properties": {
+            "iris": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          },
+          "required": [
+            "iris"
+          ],
+          "additionalProperties": false
+        },
+        "pattern": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "const": "hammerhead"
+            },
+            "colours": {
+              "type": "object",
+              "properties": {
+                "back": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "belly": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "back",
+                "belly"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "name",
+            "colours"
+          ],
+          "additionalProperties": false
+        },
+        "habitat": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "activity": {
+          "$ref": "#/$defs/__schema24"
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "name",
+        "scientificName",
+        "size",
+        "colours",
+        "pattern",
+        "habitat",
+        "behaviour"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "family": {
+          "type": "string",
+          "const": "dolphin"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "scientificName": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m. A manta's is its width across the wings.",
+          "$ref": "#/$defs/__schema2"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guess": {
+          "type": "boolean",
+          "const": true
+        },
+        "colours": {
+          "type": "object",
+          "properties": {
+            "iris": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          },
+          "required": [
+            "iris"
+          ],
+          "additionalProperties": false
+        },
+        "pattern": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "const": "dolphin"
+            },
+            "colours": {
+              "type": "object",
+              "properties": {
+                "back": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "belly": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "flank": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "back",
+                "belly",
+                "flank"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "name",
+            "colours"
+          ],
+          "additionalProperties": false
+        },
+        "habitat": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "activity": {
+          "$ref": "#/$defs/__schema24"
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "name",
+        "scientificName",
+        "size",
+        "colours",
+        "pattern",
+        "habitat",
+        "behaviour"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "family": {
+          "type": "string",
+          "const": "manta"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "scientificName": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m. A manta's is its width across the wings.",
+          "$ref": "#/$defs/__schema2"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guess": {
+          "type": "boolean",
+          "const": true
+        },
+        "colours": {
+          "type": "object",
+          "properties": {
+            "iris": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          },
+          "required": [
+            "iris"
+          ],
+          "additionalProperties": false
+        },
+        "pattern": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "const": "reef-manta"
+                },
+                "colours": {
+                  "type": "object",
+                  "properties": {
+                    "back": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "belly": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "shoulder": {
+                      "$ref": "#/$defs/__schema13"
+                    }
+                  },
+                  "required": [
+                    "back",
+                    "belly",
+                    "shoulder"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "colours"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "const": "oceanic-manta"
+                },
+                "colours": {
+                  "type": "object",
+                  "properties": {
+                    "back": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "belly": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "shoulder": {
+                      "$ref": "#/$defs/__schema13"
+                    }
+                  },
+                  "required": [
+                    "back",
+                    "belly",
+                    "shoulder"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "colours"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "habitat": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "activity": {
+          "$ref": "#/$defs/__schema24"
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "name",
+        "scientificName",
+        "size",
+        "colours",
+        "pattern",
+        "habitat",
+        "behaviour"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "family": {
+          "type": "string",
+          "const": "turtle"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "scientificName": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m. A manta's is its width across the wings.",
+          "$ref": "#/$defs/__schema2"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guess": {
+          "type": "boolean",
+          "const": true
+        },
+        "colours": {
+          "type": "object",
+          "properties": {
+            "iris": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          },
+          "required": [
+            "iris"
+          ],
+          "additionalProperties": false
+        },
+        "pattern": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "const": "green-turtle"
+                },
+                "colours": {
+                  "type": "object",
+                  "properties": {
+                    "shell": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "streak": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "seam": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "skin": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "edge": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "belly": {
+                      "$ref": "#/$defs/__schema13"
+                    }
+                  },
+                  "required": [
+                    "shell",
+                    "streak",
+                    "seam",
+                    "skin",
+                    "edge",
+                    "belly"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "colours"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "const": "hawksbill"
+                },
+                "colours": {
+                  "type": "object",
+                  "properties": {
+                    "shell": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "streak": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "seam": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "skin": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "edge": {
+                      "$ref": "#/$defs/__schema13"
+                    },
+                    "belly": {
+                      "$ref": "#/$defs/__schema13"
+                    }
+                  },
+                  "required": [
+                    "shell",
+                    "streak",
+                    "seam",
+                    "skin",
+                    "edge",
+                    "belly"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "colours"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "habitat": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "activity": {
+          "$ref": "#/$defs/__schema24"
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "name",
+        "scientificName",
+        "size",
+        "colours",
+        "pattern",
+        "habitat",
+        "behaviour"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "family": {
+          "type": "string",
+          "const": "iguana"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "scientificName": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m. A manta's is its width across the wings.",
+          "$ref": "#/$defs/__schema2"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guess": {
+          "type": "boolean",
+          "const": true
+        },
+        "colours": {
+          "type": "object",
+          "properties": {
+            "iris": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          },
+          "required": [
+            "iris"
+          ],
+          "additionalProperties": false
+        },
+        "pattern": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "const": "marine-iguana"
+            },
+            "colours": {
+              "type": "object",
+              "properties": {
+                "back": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "belly": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "crest": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "back",
+                "belly",
+                "crest"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "name",
+            "colours"
+          ],
+          "additionalProperties": false
+        },
+        "habitat": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "activity": {
+          "$ref": "#/$defs/__schema24"
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "name",
+        "scientificName",
+        "size",
+        "colours",
+        "pattern",
+        "habitat",
+        "behaviour"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
           "$ref": "#/$defs/__schema43"
         },
         "id": {
@@ -5680,726 +6400,6 @@
         "behaviour",
         "family",
         "shape"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "$schema": {
-          "type": "string"
-        },
-        "id": {
-          "$ref": "#/$defs/__schema0"
-        },
-        "family": {
-          "type": "string",
-          "const": "whale-shark"
-        },
-        "name": {
-          "$ref": "#/$defs/__schema1"
-        },
-        "scientificName": {
-          "$ref": "#/$defs/__schema1"
-        },
-        "size": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 40,
-          "description": "Total length, m. A manta's is its width across the wings.",
-          "$ref": "#/$defs/__schema2"
-        },
-        "source": {
-          "type": "string",
-          "minLength": 1
-        },
-        "guess": {
-          "type": "boolean",
-          "const": true
-        },
-        "colours": {
-          "type": "object",
-          "properties": {
-            "iris": {
-              "type": "string",
-              "pattern": "^#[0-9a-f]{6}$"
-            }
-          },
-          "required": [
-            "iris"
-          ],
-          "additionalProperties": false
-        },
-        "pattern": {
-          "type": "object",
-          "properties": {
-            "name": {
-              "type": "string",
-              "const": "whale-shark"
-            },
-            "colours": {
-              "type": "object",
-              "properties": {
-                "back": {
-                  "$ref": "#/$defs/__schema13"
-                },
-                "belly": {
-                  "$ref": "#/$defs/__schema13"
-                },
-                "spots": {
-                  "$ref": "#/$defs/__schema13"
-                }
-              },
-              "required": [
-                "back",
-                "belly",
-                "spots"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "required": [
-            "name",
-            "colours"
-          ],
-          "additionalProperties": false
-        },
-        "habitat": {
-          "$ref": "#/$defs/__schema21"
-        },
-        "behaviour": {
-          "$ref": "#/$defs/__schema22"
-        },
-        "activity": {
-          "$ref": "#/$defs/__schema24"
-        }
-      },
-      "required": [
-        "id",
-        "family",
-        "name",
-        "scientificName",
-        "size",
-        "colours",
-        "pattern",
-        "habitat",
-        "behaviour"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "$schema": {
-          "type": "string"
-        },
-        "id": {
-          "$ref": "#/$defs/__schema0"
-        },
-        "family": {
-          "type": "string",
-          "const": "hammerhead"
-        },
-        "name": {
-          "$ref": "#/$defs/__schema1"
-        },
-        "scientificName": {
-          "$ref": "#/$defs/__schema1"
-        },
-        "size": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 40,
-          "description": "Total length, m. A manta's is its width across the wings.",
-          "$ref": "#/$defs/__schema2"
-        },
-        "source": {
-          "type": "string",
-          "minLength": 1
-        },
-        "guess": {
-          "type": "boolean",
-          "const": true
-        },
-        "colours": {
-          "type": "object",
-          "properties": {
-            "iris": {
-              "type": "string",
-              "pattern": "^#[0-9a-f]{6}$"
-            }
-          },
-          "required": [
-            "iris"
-          ],
-          "additionalProperties": false
-        },
-        "pattern": {
-          "type": "object",
-          "properties": {
-            "name": {
-              "type": "string",
-              "const": "hammerhead"
-            },
-            "colours": {
-              "type": "object",
-              "properties": {
-                "back": {
-                  "$ref": "#/$defs/__schema13"
-                },
-                "belly": {
-                  "$ref": "#/$defs/__schema13"
-                }
-              },
-              "required": [
-                "back",
-                "belly"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "required": [
-            "name",
-            "colours"
-          ],
-          "additionalProperties": false
-        },
-        "habitat": {
-          "$ref": "#/$defs/__schema21"
-        },
-        "behaviour": {
-          "$ref": "#/$defs/__schema22"
-        },
-        "activity": {
-          "$ref": "#/$defs/__schema24"
-        }
-      },
-      "required": [
-        "id",
-        "family",
-        "name",
-        "scientificName",
-        "size",
-        "colours",
-        "pattern",
-        "habitat",
-        "behaviour"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "$schema": {
-          "type": "string"
-        },
-        "id": {
-          "$ref": "#/$defs/__schema0"
-        },
-        "family": {
-          "type": "string",
-          "const": "dolphin"
-        },
-        "name": {
-          "$ref": "#/$defs/__schema1"
-        },
-        "scientificName": {
-          "$ref": "#/$defs/__schema1"
-        },
-        "size": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 40,
-          "description": "Total length, m. A manta's is its width across the wings.",
-          "$ref": "#/$defs/__schema2"
-        },
-        "source": {
-          "type": "string",
-          "minLength": 1
-        },
-        "guess": {
-          "type": "boolean",
-          "const": true
-        },
-        "colours": {
-          "type": "object",
-          "properties": {
-            "iris": {
-              "type": "string",
-              "pattern": "^#[0-9a-f]{6}$"
-            }
-          },
-          "required": [
-            "iris"
-          ],
-          "additionalProperties": false
-        },
-        "pattern": {
-          "type": "object",
-          "properties": {
-            "name": {
-              "type": "string",
-              "const": "dolphin"
-            },
-            "colours": {
-              "type": "object",
-              "properties": {
-                "back": {
-                  "$ref": "#/$defs/__schema13"
-                },
-                "belly": {
-                  "$ref": "#/$defs/__schema13"
-                },
-                "flank": {
-                  "$ref": "#/$defs/__schema13"
-                }
-              },
-              "required": [
-                "back",
-                "belly",
-                "flank"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "required": [
-            "name",
-            "colours"
-          ],
-          "additionalProperties": false
-        },
-        "habitat": {
-          "$ref": "#/$defs/__schema21"
-        },
-        "behaviour": {
-          "$ref": "#/$defs/__schema22"
-        },
-        "activity": {
-          "$ref": "#/$defs/__schema24"
-        }
-      },
-      "required": [
-        "id",
-        "family",
-        "name",
-        "scientificName",
-        "size",
-        "colours",
-        "pattern",
-        "habitat",
-        "behaviour"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "$schema": {
-          "type": "string"
-        },
-        "id": {
-          "$ref": "#/$defs/__schema0"
-        },
-        "family": {
-          "type": "string",
-          "const": "manta"
-        },
-        "name": {
-          "$ref": "#/$defs/__schema1"
-        },
-        "scientificName": {
-          "$ref": "#/$defs/__schema1"
-        },
-        "size": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 40,
-          "description": "Total length, m. A manta's is its width across the wings.",
-          "$ref": "#/$defs/__schema2"
-        },
-        "source": {
-          "type": "string",
-          "minLength": 1
-        },
-        "guess": {
-          "type": "boolean",
-          "const": true
-        },
-        "colours": {
-          "type": "object",
-          "properties": {
-            "iris": {
-              "type": "string",
-              "pattern": "^#[0-9a-f]{6}$"
-            }
-          },
-          "required": [
-            "iris"
-          ],
-          "additionalProperties": false
-        },
-        "pattern": {
-          "oneOf": [
-            {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "const": "reef-manta"
-                },
-                "colours": {
-                  "type": "object",
-                  "properties": {
-                    "back": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "belly": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "shoulder": {
-                      "$ref": "#/$defs/__schema13"
-                    }
-                  },
-                  "required": [
-                    "back",
-                    "belly",
-                    "shoulder"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "required": [
-                "name",
-                "colours"
-              ],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "const": "oceanic-manta"
-                },
-                "colours": {
-                  "type": "object",
-                  "properties": {
-                    "back": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "belly": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "shoulder": {
-                      "$ref": "#/$defs/__schema13"
-                    }
-                  },
-                  "required": [
-                    "back",
-                    "belly",
-                    "shoulder"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "required": [
-                "name",
-                "colours"
-              ],
-              "additionalProperties": false
-            }
-          ]
-        },
-        "habitat": {
-          "$ref": "#/$defs/__schema21"
-        },
-        "behaviour": {
-          "$ref": "#/$defs/__schema22"
-        },
-        "activity": {
-          "$ref": "#/$defs/__schema24"
-        }
-      },
-      "required": [
-        "id",
-        "family",
-        "name",
-        "scientificName",
-        "size",
-        "colours",
-        "pattern",
-        "habitat",
-        "behaviour"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "$schema": {
-          "type": "string"
-        },
-        "id": {
-          "$ref": "#/$defs/__schema0"
-        },
-        "family": {
-          "type": "string",
-          "const": "turtle"
-        },
-        "name": {
-          "$ref": "#/$defs/__schema1"
-        },
-        "scientificName": {
-          "$ref": "#/$defs/__schema1"
-        },
-        "size": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 40,
-          "description": "Total length, m. A manta's is its width across the wings.",
-          "$ref": "#/$defs/__schema2"
-        },
-        "source": {
-          "type": "string",
-          "minLength": 1
-        },
-        "guess": {
-          "type": "boolean",
-          "const": true
-        },
-        "colours": {
-          "type": "object",
-          "properties": {
-            "iris": {
-              "type": "string",
-              "pattern": "^#[0-9a-f]{6}$"
-            }
-          },
-          "required": [
-            "iris"
-          ],
-          "additionalProperties": false
-        },
-        "pattern": {
-          "oneOf": [
-            {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "const": "green-turtle"
-                },
-                "colours": {
-                  "type": "object",
-                  "properties": {
-                    "shell": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "streak": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "seam": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "skin": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "edge": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "belly": {
-                      "$ref": "#/$defs/__schema13"
-                    }
-                  },
-                  "required": [
-                    "shell",
-                    "streak",
-                    "seam",
-                    "skin",
-                    "edge",
-                    "belly"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "required": [
-                "name",
-                "colours"
-              ],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "const": "hawksbill"
-                },
-                "colours": {
-                  "type": "object",
-                  "properties": {
-                    "shell": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "streak": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "seam": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "skin": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "edge": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "belly": {
-                      "$ref": "#/$defs/__schema13"
-                    }
-                  },
-                  "required": [
-                    "shell",
-                    "streak",
-                    "seam",
-                    "skin",
-                    "edge",
-                    "belly"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "required": [
-                "name",
-                "colours"
-              ],
-              "additionalProperties": false
-            }
-          ]
-        },
-        "habitat": {
-          "$ref": "#/$defs/__schema21"
-        },
-        "behaviour": {
-          "$ref": "#/$defs/__schema22"
-        },
-        "activity": {
-          "$ref": "#/$defs/__schema24"
-        }
-      },
-      "required": [
-        "id",
-        "family",
-        "name",
-        "scientificName",
-        "size",
-        "colours",
-        "pattern",
-        "habitat",
-        "behaviour"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "$schema": {
-          "type": "string"
-        },
-        "id": {
-          "$ref": "#/$defs/__schema0"
-        },
-        "family": {
-          "type": "string",
-          "const": "iguana"
-        },
-        "name": {
-          "$ref": "#/$defs/__schema1"
-        },
-        "scientificName": {
-          "$ref": "#/$defs/__schema1"
-        },
-        "size": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 40,
-          "description": "Total length, m. A manta's is its width across the wings.",
-          "$ref": "#/$defs/__schema2"
-        },
-        "source": {
-          "type": "string",
-          "minLength": 1
-        },
-        "guess": {
-          "type": "boolean",
-          "const": true
-        },
-        "colours": {
-          "type": "object",
-          "properties": {
-            "iris": {
-              "type": "string",
-              "pattern": "^#[0-9a-f]{6}$"
-            }
-          },
-          "required": [
-            "iris"
-          ],
-          "additionalProperties": false
-        },
-        "pattern": {
-          "type": "object",
-          "properties": {
-            "name": {
-              "type": "string",
-              "const": "marine-iguana"
-            },
-            "colours": {
-              "type": "object",
-              "properties": {
-                "back": {
-                  "$ref": "#/$defs/__schema13"
-                },
-                "belly": {
-                  "$ref": "#/$defs/__schema13"
-                },
-                "crest": {
-                  "$ref": "#/$defs/__schema13"
-                }
-              },
-              "required": [
-                "back",
-                "belly",
-                "crest"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "required": [
-            "name",
-            "colours"
-          ],
-          "additionalProperties": false
-        },
-        "habitat": {
-          "$ref": "#/$defs/__schema21"
-        },
-        "behaviour": {
-          "$ref": "#/$defs/__schema22"
-        },
-        "activity": {
-          "$ref": "#/$defs/__schema24"
-        }
-      },
-      "required": [
-        "id",
-        "family",
-        "name",
-        "scientificName",
-        "size",
-        "colours",
-        "pattern",
-        "habitat",
-        "behaviour"
       ],
       "additionalProperties": false
     }

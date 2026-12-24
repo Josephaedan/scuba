@@ -5,7 +5,7 @@ import { busy, guard, openDive, target } from "./helpers";
 
 const base = target.split("?")[0];
 const at = (query = "") =>
-  `${base}?site=darwins-arch&month=6&slot=afternoon${query}`;
+  `${base}?site=darwin-arch&month=6&slot=afternoon${query}`;
 
 const HERE = [
   "scalloped-hammerhead",
@@ -80,7 +80,7 @@ test("Darwin's Arch loads in every time slot with its big animals", async ({
 }) => {
   const { problems } = guard(page);
   for (const slot of ["earlyMorning", "afternoon", "night"]) {
-    await openDive(page, `${base}?site=darwins-arch&slot=${slot}&month=6`);
+    await openDive(page, `${base}?site=darwin-arch&slot=${slot}&month=6`);
     const zoo = await page.evaluate(() => window.__zoo.map((f) => f.key));
     expect(zoo.sort()).toEqual([...HERE].sort());
   }

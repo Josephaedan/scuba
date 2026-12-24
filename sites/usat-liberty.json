@@ -3132,9 +3132,13 @@
           "x": 30,
           "depth": 13,
           "z": 6,
-          "radius": { "x": 10, "z": 20 },
+          "radius": {
+            "x": 10,
+            "z": 20
+          },
           "rise": 1
-        }
+        },
+        "guess": true
       },
       "source": "https://zubludiving.com/destination/indonesia/bali/tulamben (turtles are spotted around the wreck; it names no species, and that green turtles live there is a guess)",
       "guess": true
@@ -3148,9 +3152,13 @@
           "x": 31,
           "depth": 16,
           "z": -12,
-          "radius": { "x": 9, "z": 18 },
+          "radius": {
+            "x": 9,
+            "z": 18
+          },
           "rise": 1
-        }
+        },
+        "guess": true
       },
       "source": "https://xray-mag.com/content/balis-famous-liberty-wreck (a photograph of a hawksbill on the Liberty; that it lives there is a guess)",
       "guess": true
@@ -3164,11 +3172,19 @@
           "x": 46,
           "depth": 9,
           "z": 2,
-          "radius": { "x": 20, "z": 34 },
+          "radius": {
+            "x": 20,
+            "z": 34
+          },
           "rise": 1.5
-        }
+        },
+        "guess": true
       },
-      "visit": { "everyMinutes": 9, "staysMinutes": 3, "guess": true },
+      "visit": {
+        "everyMinutes": 9,
+        "staysMinutes": 3,
+        "guess": true
+      },
       "monthlyRecords": {
         "counts": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
         "licence": "CC-BY-NC-4.0",

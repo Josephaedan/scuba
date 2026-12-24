@@ -179,7 +179,7 @@ Hammerheads school, with a flocking pass that keeps room by their size (`src/sha
 
 A site item may give `"visit": { "everyMinutes": 8, "staysMinutes": 3 }`: the animal is then away most of the time, swims in from beyond what the diver can see, and swims off again. It never appears or vanishes in view. The months of its `monthlyRecords`, where given, make it rarer.
 
-Darwin's Arch (`sites/darwins-arch.json`, `?site=darwins-arch`) is the foot of the two towers left by the arch, its "theatre" plateau, ledges, boulders and drop-off. Depths come from dive guides where its `source` says so; the layout is a guess.
+Darwin's Arch (`sites/darwin-arch.json`, `?site=darwin-arch`) is the foot of the two towers left by the arch, its "theatre" plateau, ledges, boulders and drop-off. Depths come from dive guides where its `source` says so; the layout is a guess.
 
 ## Small animals
 
