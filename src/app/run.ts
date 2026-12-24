@@ -25,6 +25,8 @@ import { buildMacroRock } from "../macro/rock";
 import { meshSurface } from "../macro/surface";
 import { createIdentifier } from "../wildlife/identify";
 import { setupSchools } from "../wildlife/schools";
+import { bigBoidShader } from "../shaders/big-boids";
+import { directGiant, giantState } from "../wildlife/giants";
 import { initSchedule } from "../wildlife/schedule";
 import { B, arr, bg } from "../render/bindings";
 import { buf, shaderEdits, ST, VB, type Gpu } from "../render/gpu";
@@ -168,6 +170,9 @@ export function buildScene(o: BuildOptions): {
       T.field.layered ? surfaces.layered : surfaces.shader,
       T.field.layered,
     ),
+    zoo.schools.some((s) => s.fish.giant)
+      ? boidsPipeline(dev, T.field.wgsl("load"), bigBoidShader)
+      : undefined,
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
 
@@ -456,6 +461,7 @@ export function buildScene(o: BuildOptions): {
     window.__b = buddies;
     window.__site = site;
     window.__zoo = zoo.fish;
+    window.__giants = { state: giantState, direct: directGiant };
     window.__show = pop.show;
     window.__macro = macro;
     window.__macroRock = scene.macroRock && {
@@ -542,7 +548,7 @@ export function buildScene(o: BuildOptions): {
   };
 
   /** The bind groups, once there are pipelines to make them for. */
-  const bind = ([sp, pB, pK, pD, pA, pSoft, pReef, , pM, pMR]: Awaited<
+  const bind = ([sp, pB, pK, pD, pA, pSoft, pReef, , pM, pMR, pBig]: Awaited<
     typeof compiling
   >): void => {
     // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
@@ -583,7 +589,7 @@ export function buildScene(o: BuildOptions): {
         : lg(sp.pSea!, B(gu), ...surfaces.bindings, B(points));
     // The seabed near the start is made now.
     seabed.update(cam.p, settings.visR, Infinity, quality.state.seabedMinLevel);
-    scene.pipes = { ...sp, pB, pK, pD, pA };
+    scene.pipes = { ...sp, pB, pK, pD, pA, pBig };
     scene.bind = {
       bT: reef ? ground(tv) : lg(sp.pT, B(gu), ...surfaces.bindings),
       bD: lg(pD, B(gu), B(dbn)),
@@ -602,7 +608,7 @@ export function buildScene(o: BuildOptions): {
       g.gh = fb(g.b, g.hi, g.F);
       g.gl = fb(g.b, g.lo, g.F);
     }
-    bindSchools(pB, pK, fb);
+    bindSchools(pB, pK, fb, pBig);
   };
 
   /* The long work, left to run outside this function so that the build stays one unbroken run. The loading

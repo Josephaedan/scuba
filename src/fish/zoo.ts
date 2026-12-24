@@ -211,7 +211,7 @@ const FULL = 24;
 function setTiers(fish: Fish[]): void {
   const layers = [0, 0, 0];
   for (const [i, F] of fish.entries()) {
-    F.tier = i < FULL ? 0 : F.life.size >= 0.3 ? 1 : 2;
+    F.tier = i < FULL || F.giant ? 0 : F.life.size >= 0.3 ? 1 : 2;
     F.layer = layers[F.tier]++;
   }
 }
@@ -252,6 +252,7 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
       key: item.id,
       seen: item.records ?? 0,
       own: item.stream === "own",
+      nearbyOnly: !!item.nearbyOnly,
       depths: item.depth,
       activity: resolveActivity(
         family,

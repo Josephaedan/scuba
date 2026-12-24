@@ -88,6 +88,8 @@ export interface Pipelines {
   pK: GPUComputePipeline;
   pD: GPURenderPipeline;
   pA?: GPURenderPipeline;
+  /** The flocking of big animals, where a site has a school of them. */
+  pBig?: GPUComputePipeline;
 }
 
 /** Soft corals and sea fans: ten floats per vertex, sixteen per instance, with alpha to coverage for fine edges. */
@@ -221,12 +223,13 @@ export function seatPipeline(
 export function boidsPipeline(
   dev: GPUDevice,
   query: string,
+  code = boidShader,
 ): Promise<GPUComputePipeline> {
   return quiet(
     dev.createComputePipelineAsync({
       layout: "auto",
       compute: {
-        module: mod(dev, boidShader + query, "boids"),
+        module: mod(dev, code + query, "boids"),
         entryPoint: "main",
       },
     }),

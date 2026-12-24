@@ -1,0 +1,26 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "oceanic-manta-ray",
+  "family": "manta",
+  "name": "Oceanic Manta Ray",
+  "scientificName": "Mobula birostris",
+  "size": 4.8,
+  "source": "https://en.wikipedia.org/wiki/Giant_oceanic_manta_ray",
+  "colours": {
+    "iris": "#201c18"
+  },
+  "pattern": {
+    "name": "oceanic-manta",
+    "colours": {
+      "back": [0.012, 0.014, 0.018],
+      "shoulder": [0.66, 0.68, 0.68],
+      "belly": [0.66, 0.67, 0.65]
+    }
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "cruise",
+    "count": 1,
+    "speed": 0.9
+  }
+}

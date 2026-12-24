@@ -27,6 +27,7 @@ export function setupSchools(
     pB: GPUComputePipeline,
     pK: GPUComputePipeline,
     fb: (b: GPUBuffer, i: GPUBuffer, F: Fish) => GPUBindGroup,
+    pBig?: GPUComputePipeline,
   ) => void;
 } {
   const { clear = (p: number[]) => p, gu, sdf, FB } = env;
@@ -35,13 +36,18 @@ export function setupSchools(
       a = s.a(0),
       // a later species starts from a stream of its own, so that no other school moves with it
       rng = s.fish.own ? namedStream(`${s.fish.key} school`) : undefined;
+    // A school of big animals sets off together, the way its centre is moving.
+    const on = s.fish.giant && s.a(2),
+      way = on && norm([on[0] - a[0], 0, on[2] - a[2]]);
+    const heading = (x: number, z: number) =>
+      norm(way ? [way[0] + x * 0.25, 0, way[2] + z * 0.25] : [x, 0, z]);
     const place = (i: number) => {
       const q = norm([rr(-1, 1), rr(-0.5, 0.5), rr(-1, 1)]);
       d.set(
         [
           ...clear(add(a, q, rr(0, s.h))),
           s.z * rr(0.8, 1.15),
-          ...norm([rr(-1, 1), 0, rr(-1, 1)]),
+          ...heading(rr(-1, 1), rr(-1, 1)),
           R() * 6,
           s.fish.layer,
           rr(0.86, 1.1),
@@ -96,11 +102,18 @@ export function setupSchools(
   });
   return {
     schools,
-    bind(pB, pK, fb) {
+    bind(pB, pK, fb, pBig) {
       for (const s of schools) {
         const { bufs, u, hi, lo, ar } = s;
         s.cg = [0, 1].map((i) =>
-          bg(dev, pB, B(u), B(bufs[i]), B(bufs[1 - i]), sdf.createView()),
+          bg(
+            dev,
+            s.fish.giant ? pBig! : pB,
+            B(u),
+            B(bufs[i]),
+            B(bufs[1 - i]),
+            sdf.createView(),
+          ),
         );
         s.kg = [0, 1].map((i) =>
           bg(dev, pK, B(gu), B(bufs[i]), B(hi), B(lo), B(ar)),

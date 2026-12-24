@@ -649,6 +649,19 @@ const Species = fact({
   stream: z.literal("own").optional(),
   /** A species that needs a station and has none gets one the module picks. */
   station: Station.optional(),
+  /** Seen nearby, but never recorded at this site itself: shown so, and not counted as a record here. */
+  nearbyOnly: z.literal(true).optional(),
+  /**
+   * It is not about all the time: it swims in from beyond what the diver can see, stays a while and swims off
+   * again. The months of \`monthlyRecords\`, where given, make it rarer or keep it away.
+   */
+  visit: fact({
+    everyMinutes: z
+      .number()
+      .positive()
+      .describe("Minutes it is away between visits, on average."),
+    staysMinutes: z.number().positive().describe("Minutes a visit lasts."),
+  }).optional(),
   /** Recorded sightings of THIS species by month (January first), with provenance. */
   monthlyRecords: fact({
     counts: month(count),

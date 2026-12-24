@@ -3,6 +3,7 @@
 import { z } from "zod";
 import * as P from "./patterns";
 import * as F from "./fins";
+import * as H from "./hides";
 import { num } from "./values";
 import { nudibranch, shrimp } from "./macro";
 
@@ -132,6 +133,32 @@ export const activity = z.strictObject({
   source: z.string().min(1).optional(),
   guess: z.literal(true).optional(),
 });
+
+/** A big ocean animal: its family class holds the whole shape, and one hide pattern paints it. */
+function giant<Name extends string, Pattern extends z.ZodType>(
+  name: Name,
+  pattern: Pattern,
+) {
+  return z.strictObject({
+    $schema: z.string().optional(),
+    id: kebab,
+    family: z.literal(name),
+    name: text,
+    scientificName: text,
+    size: num
+      .positive()
+      .max(40)
+      .describe("Total length, m. A manta's is its width across the wings."),
+    /** Where the size and the look come from. */
+    source: z.string().min(1).optional(),
+    guess: z.literal(true).optional(),
+    colours: z.strictObject({ iris: z.string().regex(/^#[0-9a-f]{6}$/) }),
+    pattern,
+    habitat,
+    behaviour,
+    activity: activity.optional(),
+  });
+}
 
 /** A family painted with marks, whose shape the entry need not give. */
 function animal<Name extends string, Shape extends z.ZodType>(
@@ -266,6 +293,18 @@ export const families = {
   "feather-star": animal("feather-star", starShape),
   nudibranch,
   shrimp,
+  "whale-shark": giant("whale-shark", H.whaleShark),
+  hammerhead: giant("hammerhead", H.hammerhead),
+  dolphin: giant("dolphin", H.dolphin),
+  manta: giant(
+    "manta",
+    z.discriminatedUnion("name", [H.reefManta, H.oceanicManta]),
+  ),
+  turtle: giant(
+    "turtle",
+    z.discriminatedUnion("name", [H.greenTurtle, H.hawksbill]),
+  ),
+  iguana: giant("iguana", H.marineIguana),
 } as const;
 
 export type FamilyName = keyof typeof families;
@@ -308,6 +347,12 @@ export const speciesEntry = z.discriminatedUnion("family", [
   families["feather-star"],
   families.nudibranch,
   families.shrimp,
+  families["whale-shark"],
+  families.hammerhead,
+  families.dolphin,
+  families.manta,
+  families.turtle,
+  families.iguana,
 ]);
 
 export type SpeciesEntry = z.infer<typeof speciesEntry>;
@@ -343,9 +388,14 @@ export const genericLook = (name: FamilyName) => {
     name: true,
     scientificName: true,
   } as const;
-  return isMacroFamily(name)
-    ? families[name].omit(own)
-    : families[name].omit({ ...own, proportions: true });
+  if (isMacroFamily(name)) return families[name].omit(own);
+  // The big ocean animals have no proportions: their family classes hold their whole shape.
+  if (!("proportions" in families[name].shape))
+    return (families[name] as typeof families.turtle).omit(own);
+  return (families[name] as typeof families.jack).omit({
+    ...own,
+    proportions: true,
+  });
 };
 
 export const publishedSchema = () =>

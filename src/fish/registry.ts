@@ -42,6 +42,14 @@ import {
   FeatherStar,
   SeaCucumber,
 } from "./creatures";
+import {
+  WhaleShark,
+  Hammerhead,
+  Dolphin,
+  Manta,
+  Turtle,
+  Iguana,
+} from "./giants";
 
 export const FAMILY_CLASSES: Record<FishFamily, new () => Fish> = {
   jack: Jack,
@@ -79,4 +87,10 @@ export const FAMILY_CLASSES: Record<FishFamily, new () => Fish> = {
   "sea-star": SeaStar,
   "feather-star": FeatherStar,
   "sea-cucumber": SeaCucumber,
+  "whale-shark": WhaleShark,
+  hammerhead: Hammerhead,
+  dolphin: Dolphin,
+  manta: Manta,
+  turtle: Turtle,
+  iguana: Iguana,
 };
