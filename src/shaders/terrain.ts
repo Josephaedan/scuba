@@ -3,6 +3,7 @@ import { COMMON } from "./common";
 import type { SurfaceChoice } from "../materials/presets";
 import { LAYERS, TILES } from "./materials";
 import { surfaceWgsl } from "./surfaces";
+import { CLOSE_UP } from "./closeup";
 import { DETAIL, REACH, SEA_SHAPE } from "./detail";
 
 const ROCK = LAYERS.indexOf("rock"),
@@ -48,6 +49,7 @@ const REEF = /*wgsl*/ `
  let isMacro=i.b.w<0.;
  // a slow bend of the coordinates, so that no tile lies on a straight grid
  var p=i.p+(vec3f(vn(i.p*.8),vn(i.p*.8+31.7),vn(i.p*.8+73.1))-.5)*.45;
+ let px=max(length(dx),length(dy));let cu=select(closeUp(px),0.,isMacro);p=closeWarp(p,cu);
  let flatness=select(0.,smoothstep(.72,.92,N.y)*smoothstep(-21.,-26.,i.p.y+3.*vn(i.p*.4)),!isMacro);
  var s=Surf(vec3f(0.),0.,vec3f(0.),1.,1.);
  if(flatness<.999){
@@ -75,6 +77,7 @@ const REEF = /*wgsl*/ `
   sandy=flatness;if(flatness<.999){sandy=smoothstep(.30,.70,flatness*1.5-.25+(.5-s.h)*.6);}
   s.c=mix(s.c,sc,sandy);s.g=mix(s.g,vec3f(sl.x,0.,sl.y),sandy);s.ao=mix(s.ao,mix(a.ao,b.ao,m),sandy);
  }
+ s=closeGrain(s,i.p,px,cu);
  let rip=cos(i.p.z*9.+4.*vn(i.p*.8)+i.p.x*2.)*.10;
  var n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035)+vec3f(.2,0.,1.)*rip*sandy*exp(-d*.12));
  let rocky=1.-sandy;let gloss=.05*rocky;
@@ -93,6 +96,7 @@ const PLATING = /*wgsl*/ `
 export const terrainShader = (choice: SurfaceChoice, plating = false) =>
   COMMON +
   surfaceWgsl(choice) +
+  CLOSE_UP +
   DETAIL +
   CRUST +
   /*wgsl*/ `
@@ -124,6 +128,7 @@ ${plating ? PLATING : REEF}
 export const terrainLayered = (choice: SurfaceChoice) =>
   COMMON +
   surfaceWgsl(choice) +
+  CLOSE_UP +
   SEA_SHAPE +
   /*wgsl*/ `
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f};
@@ -147,6 +152,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  // Which way this triangle faces on the ship, so that the strakes run along it: across it, up it or through it.
  let f=abs(normalize(cross(dpdx(i.h),dpdy(i.h))+vec3f(1e-7,2e-7,3e-7)));
  var hull=i.h.xz;if(f.x>f.y&&f.x>f.z){hull=i.h.yz;}else if(f.z>f.y){hull=i.h.xy;}
+ let px=max(length(dx),length(dy));let cu=closeUp(px);
  var s=shipSurface(i.p,N,hull,edge);
  // Old plating: dull olive grey and tan, only a little of its rust showing, rivets all but buried.
  let lum=dot(s.c,vec3f(.3,.55,.15));
@@ -194,8 +200,8 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   var sc=vec3f(.34,.31,.27)*grain*(.6+.8*vn(i.p*.55));
   sc=mix(sc,vec3f(.40,.36,.30),smoothstep(.72,.80,vn(i.p*13.))*.45);
   let sl=mix(a.s,b.s,mixed);
-  var rock=sfTri(ROCK_LAYER,i.p,N,ROCK_PER,0.,dx,dy);
-  rock.c*=.6;rock=rockGrowth(rock,i.p,N,i.l.y,dx,dy);
+  let wp=closeWarp(i.p,cu);var rock=sfTri(ROCK_LAYER,wp,N,ROCK_PER,0.,dx,dy);
+  rock.c*=.6;rock=rockGrowth(rock,wp,N,i.l.y,dx,dy);
   let rip=cos(i.p.x*7.+4.*vn(i.p*.8)+i.p.z*1.5)*.11;
   let slope=mix(rock.g,vec3f(sl.x,0.,sl.y),sandy);
   let under=normalize(N-(slope-N*dot(slope,N))*exp(-d*.035)+vec3f(1.,0.,.2)*rip*sandy*exp(-d*.12));
@@ -203,6 +209,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   cav=mix(mix(rock.ao,mix(a.ao,b.ao,mixed),sandy),cav,ship);
   n=normalize(mix(under,n,ship));
  }
+ if(cu>0.){let fine=closeGrain(Surf(alb,0.,vec3f(0.),cav,1.),i.p,px,cu);alb=fine.c;cav=fine.ao;n=normalize(n-(fine.g-n*dot(fine.g,n)));}
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(.10,.55,i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Plating that does not face the sky still gets the light the sand throws back up.

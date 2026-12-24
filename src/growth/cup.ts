@@ -23,7 +23,7 @@ function cup(
     ring = (a: number, k: number): Vec3 =>
       add(add([0, 0, 0], s, Math.cos(a) * k), t, Math.sin(a) * k),
     shade = R.range(0.82, 1.12);
-  const sides = [9, 6, 4][level];
+  const sides = [12, 6, 4][level];
   m.tube(
     [
       foot,

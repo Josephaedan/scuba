@@ -53,7 +53,8 @@ export class Anemone extends ReefFamily {
 
     const n = f.tentacles,
       step = [1, 2, 5][level],
-      sides = [5, 4, 3][level],
+      // round enough near by to be looked at through the magnified view
+      sides = [7, 4, 3][level],
       segments = f.beads ? [9, 4, 2][level] : [6, 3, 2][level],
       wide = [1, 1.4, 2.4][level];
     for (let i = 0; i < n; i++) {
@@ -93,9 +94,14 @@ export class Anemone extends ReefFamily {
         norm(add(points[segments], points[segments - 1], -1)),
         thick * 0.75,
       );
+      // near by, the end is rounded off rather than drawn to a point
+      const cap =
+        level === 0
+          ? [add(points[segments], add(tip, points[segments], -1), 0.7)]
+          : [];
       m.tube(
-        [...points, tip],
-        [...radius, 0],
+        [...points, ...cap, tip],
+        [...radius, ...cap.map(() => radius[segments] * 0.75), 0],
         sides,
         { part: SKIN.tentacle, ph, base: root, shade },
         (k) => shade * (0.72 + 0.34 * Math.min(1, k / segments)),

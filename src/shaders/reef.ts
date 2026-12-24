@@ -49,6 +49,8 @@ fn cells(q:vec3f)->V{
  // derivatives must be taken on every pixel, so before any branch
  let foot=length(fwidth(i.q));let du=fwidth(i.u.x);let dv=fwidth(i.u.y);
  let open=i.k.z;
+ // the magnified view's share: 0 wherever a pixel covers more than the grain it brings
+ let cu=1.-smoothstep(.0003,.0008,foot);
  var alb=i.trunk;var glow=.2;var wet=.02;var alpha=1.;var ao=1.;
  if(part==1||part==3){
   if(dot(n,V_)<0.){n=-n;}
@@ -121,6 +123,10 @@ fn cells(q:vec3f)->V{
   if(dot(n,V_)<0.){n=-n;}
   alb=mix(i.trunk,i.col,smoothstep(.2,1.,i.u.y))*(.6+.6*vn(i.q*46.));glow=.25;wet=.008;
   ao=.55+.45*i.u.y;
+  // close to, each flat strip is cut to a ragged hair that comes to a point, and shaded as if round
+  if(cu>0.){let x=abs(i.u.x);
+   if(x>mix(1.,(1.-.75*i.u.y*i.u.y)*(.22+.4*vn(i.q*260.)),cu)){discard;}
+   alb*=1.-.4*x*x*cu;}
   // a wreck's tufts are lit as the face they stand on, or every other hair shows as a black fleck
   if(i.m.x>1.5){n=normalize(n*.3+vec3f(0.,1.,0.));ao=.75+.25*i.u.y;alb=mix(alb,i.col*(.7+.5*vn(i.q*90.)),.4);}
  }else if(part==9){
@@ -167,6 +173,13 @@ fn cells(q:vec3f)->V{
   if(alpha<.06){discard;}
   alb=mix(i.trunk,i.col,max(smoothstep(.1,.5,x),smoothstep(.85,1.,i.u.y))*(.75+.25*open));
   alb*=.8+.4*vn(i.q*90.);glow=.5;wet=.01;
+ }
+ // through the magnified view: skin and skeleton have a grain
+ if(cu>0.&&part!=8){
+  let a=vn(i.q*330.)-.5;let b=vn(i.q.zxy*870.+5.)-.5;
+  alb*=1.+(a*.5+b*.4)*cu;
+  alb=mix(alb,alb*1.25+vec3f(.02),smoothstep(.74,.88,vn(i.q.yzx*760.+3.))*cu*.35);
+  n=normalize(n+(vec3f(vn(i.q*410.),vn(i.q*410.+7.),vn(i.q*410.+13.))-.5)*.55*cu);
  }
  let ship=step(1.5,i.m.x);
  let c=flesh(alb*clamp(shade,0.,1.3),i.p,n,V_,clamp((i.m.x-2.*ship)*ao*(.4+.6*min(shade,1.)),0.,1.),i.m.y,i.caus,glow,wet);
