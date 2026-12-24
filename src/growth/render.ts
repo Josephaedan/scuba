@@ -117,7 +117,7 @@ export interface Corals {
   /** Lets go of what was kept for a piece that has been removed. */
   forget(o: Growth): void;
   /** Adds one placed piece, `distance` metres from the eye. `share` below 1 thins it out. */
-  add(o: Growth, distance: number, share?: number): void;
+  add(o: Growth, distance: number, share?: number, seenAt?: number): void;
   /** Adds the ?coral= specimen in front of the eye, then uploads the frame's instances. */
   end(eye: Vec, F: Vec, t: number): void;
   draw(p: GPURenderPassEncoder): void;
@@ -500,7 +500,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     forget(o) {
       rows.delete(o);
     },
-    add(p, distance, share = 1) {
+    add(p, distance, share = 1, seenAt = distance) {
       const fadeMul =
         share * (curDensity >= 1 ? 1 : growthFade(growthKeep(p.p), curDensity));
       if (fadeMul <= 0) return;
@@ -554,7 +554,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         r.row[13] = r.sh;
       }
       if (p.seat) drawnAt(p, distance, r.row);
-      select(r.sp, r.variant, r.row, distance * curLodBias, undefined, fadeMul);
+      select(r.sp, r.variant, r.row, seenAt * curLodBias, undefined, fadeMul);
     },
     end(eye, F, t) {
       // Update nearest visible pieces first on a mid-dive switch so close corals never lag.

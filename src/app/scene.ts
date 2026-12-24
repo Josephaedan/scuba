@@ -19,6 +19,7 @@ import type { School } from "../fish/types";
 import type { Macro } from "../macro/macro";
 import type { GpuTimer, QualityController } from "../app/quality";
 import type { MacroRock } from "../macro/rock";
+import type { Magnifier } from "./magnify";
 
 /** Time for the frame loop: `t` is the simulation clock, `last` the previous frame's timestamp. */
 export interface Clock {
@@ -50,6 +51,11 @@ export interface Binds {
 }
 
 export interface Scene {
+  magnify: Magnifier;
+  /** Whether the diver has been told of it, kept from one load to the next. */
+  magnifyHint: { shown: boolean };
+  /** The post-processing bind group of a picture and the depth it was drawn with. */
+  post: (hdr: GPUTextureView, depth: GPUTextureView) => GPUBindGroup;
   site: Site;
   stage: Stage;
   /** The built-in display, or null when the host turned it off. */

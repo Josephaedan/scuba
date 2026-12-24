@@ -21,6 +21,10 @@ export interface ControlBinding {
   setView: (v: boolean) => void;
   /** Hides or shows the display. */
   toggleDisplay: () => void;
+  /** Opens or closes the magnified view. */
+  magnify: () => void;
+  /** Turns the mouse's movement into a look round the magnified patch. False when it is not magnified. */
+  magnifiedLook: (x: number, y: number) => boolean;
   stage: Stage;
   /** Aborting it removes every listener, closes the sound and leaves pointer lock and full screen. */
   signal: AbortSignal;
@@ -40,6 +44,7 @@ const LOCKED_KEYS = [
   "KeyV",
   "KeyM",
   "KeyH",
+  "KeyE",
   "Space",
   "ControlLeft",
   "ControlRight",
@@ -126,6 +131,7 @@ export function bindControls(o: ControlBinding): void {
     if (e.code === "KeyV") o.setView(!settings.third);
     if (e.code === "KeyH") o.toggleDisplay();
     if (e.code === "KeyM") sound();
+    if (e.code === "KeyE") o.magnify();
   };
   addEventListener("keydown", keydown, opts);
   addEventListener("keyup", (e) => (K[e.code] = 0), opts);
@@ -133,6 +139,7 @@ export function bindControls(o: ControlBinding): void {
 
   // Ctrl is "descend", and a browser closes the tab on Ctrl+W. Full screen with the keyboard captured prevents that.
   const look = (x: number, y: number): void => {
+    if (o.magnifiedLook(x, y)) return;
     if (K.KeyR && settings.third) {
       ob[0] += x * 0.0035;
       ob[1] = clamp(ob[1] - y * 0.0035, -1.2, 1.2);

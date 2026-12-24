@@ -1,0 +1,369 @@
+// The magnified view. It looks closely at the patch in the crosshair, as a diver's macro lens does: the eye moves
+// up the line of sight it already had, the view narrows, and what is out of focus goes soft. The diver stays put.
+//
+// Where the patch is comes from the depth that was drawn, so it is the same for shaped rock, growth, wrecks and
+// sand, and the eye's way to it is one already seen to be clear.
+import type { Vec3 } from "../maths/types";
+import { clamp } from "../maths/util";
+import { add, cross, dot, len, norm, sub } from "../maths/vec";
+import { HF } from "../render/gpu";
+import { LENS, PROBE } from "../shaders/lens";
+
+/** Seconds to move in or out. */
+const MOVE_S = 0.7;
+/** How far from the diver a patch may be, m. */
+const REACH = 2.3;
+/** How far the eye stands from the patch, m, where there is room. */
+const STAND = 0.34;
+/** Half the height of the patch that fills the view, m, when no small animal is picked out. */
+const PATCH = 0.065;
+
+export interface Camera3 {
+  eye: number[];
+  /** Where it looks, a unit vector. */
+  F: number[];
+  /** Half the view's height, at 1 m. */
+  tn: number;
+}
+
+/** A small thing that can be picked out: where it is and how long it is, m. */
+export interface Subject {
+  p: number[];
+  z: number;
+}
+
+interface Target {
+  p: Vec3;
+  /** The eye's place, and half the patch's height, m. */
+  eye: Vec3;
+  half: number;
+}
+
+export interface Magnifier {
+  /** True while there is a patch to look at, from when it is found until E or a kick. The diver holds still. */
+  readonly open: boolean;
+  /** From 0 (not magnified) to 1, eased. */
+  readonly amount: number;
+  /** When the view was last asked for, on the dive's clock. */
+  readonly since: number;
+  /** Asks for the view, which opens when there is something near enough to look at. */
+  set(on: boolean, now: number): void;
+  toggle(now: number): void;
+  /** Turns the mouse's movement into a look round the patch. False when the view is closed. */
+  look(x: number, y: number): boolean;
+  /** Steps the move in or out and returns the camera: the diver's own when the view is closed. */
+  camera(own: Camera3, asp: number, dt: number): Camera3;
+  /** The point looked at, while there is one. */
+  readonly point: Vec3 | null;
+  /** Reads the drawn depth, when the view has been asked for. Call after the scene's pass. */
+  probe(
+    encoder: GPUCommandEncoder,
+    at: {
+      depth: GPUTextureView;
+      W: number;
+      H: number;
+      camera: Camera3;
+      asp: number;
+      diver: number[];
+      subjects: readonly Subject[];
+      distance: (p: number[]) => number;
+      now: number;
+    },
+  ): void;
+  /** Call once the frame's commands are submitted. */
+  submitted(): void;
+  /**
+   * Softens what is out of focus. Returns the picture to post-process: `hdr` itself while the view is closed
+   * or its shaders are not yet compiled.
+   */
+  lens(
+    encoder: GPUCommandEncoder,
+    hdr: GPUTextureView,
+    depth: GPUTextureView,
+    W: number,
+    H: number,
+  ): GPUTextureView;
+}
+
+export function createMagnifier(dev: GPUDevice): Magnifier {
+  /** Asked for; whether a probe is out; and where the view is going. */
+  let wanted = false,
+    probing = false,
+    since = 0,
+    at = 0;
+  let target: Target | null = null;
+  /** The look round the patch, in half heights. */
+  const pan = [0, 0];
+
+  let pipes: { probe: GPUComputePipeline; lens: GPURenderPipeline } | undefined;
+  let compiling = false;
+  function compile(): void {
+    if (pipes || compiling) return;
+    compiling = true;
+    const module = (label: string, code: string) =>
+      dev.createShaderModule({ label, code });
+    const lens = module("lens", LENS);
+    Promise.all([
+      dev.createComputePipelineAsync({
+        layout: "auto",
+        compute: { module: module("probe", PROBE), entryPoint: "cs" },
+      }),
+      dev.createRenderPipelineAsync({
+        layout: "auto",
+        vertex: { module: lens, entryPoint: "vs" },
+        fragment: {
+          module: lens,
+          entryPoint: "fs",
+          targets: [{ format: HF }],
+        },
+      }),
+    ]).then(
+      ([probe, lensPipe]) => (pipes = { probe, lens: lensPipe }),
+      (e) => console.warn("The magnified view is not available.", e),
+    );
+  }
+
+  const PIXELS = 64;
+  let io:
+    | {
+        at: GPUBuffer;
+        got: GPUBuffer;
+        read: GPUBuffer;
+        u: GPUBuffer;
+        soft?: GPUTexture;
+        softView?: GPUTextureView;
+      }
+    | undefined;
+  const buffers = () =>
+    (io ??= {
+      at: dev.createBuffer({
+        size: PIXELS * 8,
+        usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      }),
+      got: dev.createBuffer({
+        size: PIXELS * 4,
+        usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC,
+      }),
+      read: dev.createBuffer({
+        size: PIXELS * 4,
+        usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST,
+      }),
+      u: dev.createBuffer({
+        size: 16,
+        usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+      }),
+    });
+
+  const close = () => {
+    wanted = false;
+  };
+  const set = (on: boolean, now: number) => {
+    if (on === wanted) return;
+    if (!on) return close();
+    compile();
+    wanted = true;
+    since = now;
+  };
+
+  const eased = () => at * at * (3 - 2 * at);
+  /** What the probe found, to be mapped once it is submitted. */
+  let pending: (() => void) | undefined;
+
+  return {
+    get open() {
+      return wanted && !!target;
+    },
+    get amount() {
+      return eased();
+    },
+    get since() {
+      return since;
+    },
+    get point() {
+      return target && target.p;
+    },
+    set,
+    toggle: (now) => set(!wanted, now),
+    look(x, y) {
+      if (!wanted || !target) return wanted;
+      // a sweep of the mouse crosses the patch, and no more than that
+      pan[0] = clamp(pan[0] + x * 0.004, -1.4, 1.4);
+      pan[1] = clamp(pan[1] - y * 0.004, -1, 1);
+      return true;
+    },
+    camera(own, asp, dt) {
+      const goal = wanted && target ? 1 : 0;
+      at = clamp(at + (goal ? dt : -dt) / MOVE_S, 0, 1);
+      if (!at && !wanted) target = null;
+      if (!target || !at) return own;
+      const s = eased(),
+        { p, eye, half } = target;
+      const ahead = norm(sub(p, eye)),
+        right = norm(cross(ahead, [0, 1, 0])),
+        up = cross(right, ahead),
+        looked = add(add(p, right, pan[0] * half), up, pan[1] * half),
+        F = norm(sub(looked, eye)),
+        // a narrow screen keeps the patch's width in view
+        tn = half / len(sub(p, eye)) / Math.min(1, asp * 1.2);
+      return {
+        eye: add(own.eye, sub(eye, own.eye), s),
+        F: norm(add(own.F, sub(F, own.F), s)),
+        tn: own.tn * (tn / own.tn) ** s,
+      };
+    },
+    probe(encoder, o) {
+      // one that is closing is let finish first, or the eye would jump to the new patch
+      if (!wanted || target || probing || !pipes) return;
+      const { W, H, asp, camera, diver, distance } = o,
+        { eye, F, tn } = camera,
+        right = norm(cross(F, [0, 1, 0])),
+        up = cross(right, F);
+      /** Where a pixel's ray goes, one metre along the view. */
+      const ray = (x: number, y: number) =>
+        add(add(F, right, x * tn * asp), up, y * tn);
+      /** Pixels to read, as x and y from -1 to 1, the ones most wanted first. */
+      const picks: { x: number; y: number; subject?: Subject }[] = [];
+      // a small animal near the crosshair is what is meant
+      const near = o.subjects
+        .flatMap((subject) => {
+          const v = sub(subject.p, eye),
+            ahead = dot(v, F);
+          if (ahead < 0.15 || len(sub(subject.p, diver)) > REACH) return [];
+          const x = dot(v, right) / (ahead * tn * asp),
+            y = dot(v, up) / (ahead * tn),
+            off = Math.hypot(x * asp, y);
+          return off < 0.22 ? [{ x, y, subject, off }] : [];
+        })
+        .sort((a, b) => a.off - b.off);
+      picks.push(...near.slice(0, 8));
+      const grid = [];
+      for (let i = -3; i <= 3; i++)
+        for (let j = -3; j <= 3; j++) grid.push({ x: i * 0.09, y: j * 0.15 });
+      grid.sort(
+        (a, b) => Math.hypot(a.x * asp, a.y) - Math.hypot(b.x * asp, b.y),
+      );
+      picks.push(...grid);
+      picks.length = Math.min(picks.length, PIXELS);
+      const pixels = new Uint32Array(PIXELS * 2);
+      picks.forEach((q, i) => {
+        pixels[i * 2] = clamp(Math.floor((q.x * 0.5 + 0.5) * W), 0, W - 1);
+        pixels[i * 2 + 1] = clamp(Math.floor((0.5 - q.y * 0.5) * H), 0, H - 1);
+      });
+      const b = buffers();
+      dev.queue.writeBuffer(b.at, 0, pixels);
+      const pass = encoder.beginComputePass();
+      pass.setPipeline(pipes.probe);
+      pass.setBindGroup(
+        0,
+        dev.createBindGroup({
+          layout: pipes.probe.getBindGroupLayout(0),
+          entries: [
+            { binding: 0, resource: o.depth },
+            { binding: 1, resource: { buffer: b.at } },
+            { binding: 2, resource: { buffer: b.got } },
+          ],
+        }),
+      );
+      pass.dispatchWorkgroups(1);
+      pass.end();
+      encoder.copyBufferToBuffer(b.got, 0, b.read, 0, PIXELS * 4);
+      probing = true;
+      const asked = since,
+        from = [...eye],
+        here = [...diver];
+      const chosen = picks.map((q) => ({ ...q, ray: ray(q.x, q.y) }));
+      pending = () =>
+        b.read.mapAsync(GPUMapMode.READ).then(
+          () => {
+            const depth = new Float32Array(b.read.getMappedRange().slice(0));
+            b.read.unmap();
+            probing = false;
+            // closed, or asked for again, in the meantime
+            if (!wanted || asked !== since) return;
+            /** What a picked pixel shows that can be looked at, or nothing. */
+            const seen = (q: (typeof chosen)[number], z: number) => {
+              if (z >= 1) return;
+              const lin = (0.1 * 200) / (200 - z * 199.9),
+                p = add(from, q.ray, lin),
+                way = sub(p, here);
+              // in front of the diver, within reach, and on or by the reef rather than in open water
+              if (dot(way, F) < 0.2 || len(way) > REACH || distance(p) > 1)
+                return;
+              if (!q.subject) return { on: p as Vec3, half: PATCH, lin };
+              // seen only if nothing stands in front of it
+              const away = len(sub(q.subject.p, from));
+              if (Math.abs(len(sub(p, from)) - away) > 0.06) return;
+              const half = clamp(q.subject.z * 0.85, 0.018, 0.1);
+              return { on: q.subject.p as Vec3, half, lin };
+            };
+            const found = chosen.flatMap((q, i) => {
+              const got = seen(q, depth[i]);
+              return got ? [{ ...q, ...got }] : [];
+            });
+            // The first is the most wanted. But what stands well in front of it close by the crosshair, such as
+            // a sea fan's branch before the rock behind, is what the diver is looking at.
+            let best = found[0];
+            if (best && !best.subject)
+              for (const c of found)
+                if (Math.hypot(c.x * asp, c.y) < 0.2 && c.lin < best.lin - 0.12)
+                  best = c;
+            if (best) {
+              const { on, half } = best,
+                line = sub(on, from),
+                L = len(line),
+                stand = Math.min(Math.max(STAND, half * 3), L * 0.85);
+              target = {
+                p: on,
+                eye: add(from, line, (L - stand) / L) as Vec3,
+                half,
+              };
+              pan[0] = pan[1] = 0;
+              return;
+            }
+            // nothing near enough: the key does nothing
+            wanted = false;
+          },
+          () => (probing = false), // the dive closed while it was read
+        );
+    },
+    submitted() {
+      pending?.();
+      pending = undefined;
+    },
+    lens(encoder, hdr, depth, W, H) {
+      if (!at || !pipes) return hdr;
+      const b = buffers();
+      if (!b.soft || b.soft.width !== W || b.soft.height !== H) {
+        b.soft?.destroy();
+        b.soft = dev.createTexture({
+          size: [W, H],
+          format: HF,
+          usage:
+            GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+        });
+        b.softView = b.soft.createView();
+      }
+      dev.queue.writeBuffer(b.u, 0, new Float32Array([eased(), 0, 0, 0]));
+      const pass = encoder.beginRenderPass({
+        colorAttachments: [
+          { view: b.softView!, loadOp: "clear", storeOp: "store" },
+        ],
+      });
+      pass.setPipeline(pipes.lens);
+      pass.setBindGroup(
+        0,
+        dev.createBindGroup({
+          layout: pipes.lens.getBindGroupLayout(0),
+          entries: [
+            { binding: 0, resource: hdr },
+            { binding: 1, resource: depth },
+            { binding: 2, resource: { buffer: b.u } },
+          ],
+        }),
+      );
+      pass.draw(3);
+      pass.end();
+      return b.softView!;
+    },
+  };
+}

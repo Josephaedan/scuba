@@ -23,7 +23,7 @@ const MONTHS = [
 
 const MARKUP = `
 <div class="hud" id="title"><h1></h1><p>Reconstruction from written descriptions. Not for dive planning.</p>
-<p id="keys">Click to dive (full screen) · W kick · S back-kick to stop · A / D pivot · Space add air, rise · Ctrl vent, sink · Mouse look · T torch · V view · hold R look around diver · M sound · H hide · Esc leaves</p></div>
+<p id="keys">Click to dive (full screen) · W kick · S back-kick to stop · A / D pivot · Space add air, rise · Ctrl vent, sink · Mouse look · T torch · V view · E look closely · hold R look around diver · M sound · H hide · Esc leaves</p></div>
 <div class="hud" id="computer"><div><span>Depth</span><b id="dep">–</b></div><div><span>Time</span><b id="tim">0:00</b></div><div><span>Water</span><b id="tmp">–</b></div><div><span>Heading</span><b id="hdg">–</b></div></div>
 <div class="hud" id="panel">
 <label><span>Wildlife sightings by month</span></label><div id="bars"></div><p id="note"></p>
@@ -33,6 +33,7 @@ const MARKUP = `
 <div id="sw"><span>View</span><button type="button" id="bv"></button></div>
 </div>
 <div class="hud" id="log"></div>
+<div class="hud off" id="hint" role="status">Press E to look closely · move the mouse to look around · E again or swim to go back</div>
 <div class="hud off" id="turn" role="status">Turn back: you are leaving the dive site</div>
 <div class="hud" id="macro-marker" aria-hidden="true"></div>
 <div class="hud" id="dot"></div><div class="hud" id="label"></div><div class="hud" id="landmark" role="status"></div>
@@ -84,6 +85,10 @@ export interface Display {
   landmark(inf: LandmarkLabel | null | undefined): void;
   /** Asks the diver to turn back, or stops asking. */
   turnBack(on: boolean): void;
+  /** Clears the middle of the picture for the magnified view, or gives the display back. */
+  magnified(on: boolean): void;
+  /** Tells the diver of the magnified view, once. False while the display is hidden. */
+  hint(on: boolean): boolean;
   /** Places and fades the soft floating marker above the macro rock. */
   macroMarker(x: number, y: number, opacity: number): void;
   /** The species found so far, newest first. */
@@ -257,6 +262,14 @@ export function createDisplay(
           element("b", inf.name),
           element("small", inf.approximate ? "approximate" : "landmark"),
         );
+    },
+    magnified(on) {
+      ui.classList.toggle("magnified", on);
+    },
+    hint(on) {
+      if (ui.classList.contains("off")) return false;
+      $("hint").classList.toggle("off", !on);
+      return true;
     },
     turnBack(on) {
       $("turn").classList.toggle("off", !on);

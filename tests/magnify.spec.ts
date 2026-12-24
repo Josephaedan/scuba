@@ -1,0 +1,220 @@
+// The magnified view: E, or setMagnified, looks closely at the patch in the crosshair.
+import { expect, test, type Page } from "@playwright/test";
+import { busy, guard, openDive, target } from "./helpers";
+import { held, installProbes, NOTHING } from "./probes";
+
+/**
+ * Puts the diver an arm's length off a small animal on the reef, looking straight at it.
+ * Returns where it is and how long.
+ */
+function faceAnimal(page: Page): Promise<{ p: number[]; z: number }> {
+  return page.evaluate(() => {
+    const smp = window.__t.smp;
+    for (const a of window.__macro.animals) {
+      if (a.show || a.up[1] < 0.75 || a.species.entry.family !== "nudibranch")
+        continue;
+      for (const d of [
+        [0.6, 0.55, 0.6],
+        [-0.6, 0.55, 0.6],
+        [0.6, 0.55, -0.6],
+        [-0.6, 0.55, -0.6],
+      ]) {
+        const eye = a.p.map((x, i) => x + d[i]);
+        let clear = smp(eye) > 0.75;
+        for (let t = 0.1; clear && t < 0.9; t += 0.1)
+          clear = smp(a.p.map((x, i) => x + d[i] * t)) > 0.02;
+        if (!clear) continue;
+        const v = a.p.map((x, i) => x - eye[i]);
+        const yaw = Math.atan2(v[0], -v[2]),
+          pit = Math.asin(v[1] / Math.hypot(...v));
+        window.__cam.p = eye;
+        window.__cam.v = [0, 0, 0];
+        window.__s.v = [0, 0, 0];
+        window.__cam.yaw = window.__s.yaw = yaw;
+        window.__cam.pit = pit;
+        return { p: [...a.p], z: a.z };
+      }
+    }
+    throw new Error("no animal to look at");
+  });
+}
+
+const state = (page: Page) =>
+  page.evaluate(() => ({
+    magnified: window.__demo!.dive!.magnified,
+    diver: [...window.__cam.p],
+    eye: window.__stream.eye!(),
+  }));
+
+const apart = (a: number[], b: number[]) =>
+  Math.hypot(...a.map((x, i) => x - b[i]));
+
+const url = `${target}?view=first&schedule=off`;
+
+declare global {
+  interface Window {
+    __magnified: boolean[];
+  }
+}
+
+test("E magnifies the animal in the crosshair, the diver holds still, E goes back", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(page, url);
+  const animal = await faceAnimal(page);
+  await busy(page, 800);
+  const before = await state(page);
+  expect(before.magnified).toBe(false);
+
+  await page.keyboard.press("KeyE");
+  await busy(page, 1500);
+  const open = await state(page);
+  expect(open.magnified).toBe(true);
+  expect(apart(open.eye, animal.p), "the eye moves up to it").toBeLessThan(
+    0.45,
+  );
+  // the label and the log name it
+  const name = await page.locator("#label b").innerText();
+  expect(name, "a label under the magnified animal").not.toBe("");
+  await expect(page.locator("#log")).toContainText(name);
+  await busy(page, 2000);
+  const later = await state(page);
+  expect(apart(later.diver, open.diver), "no drift").toBe(0);
+
+  await page.keyboard.press("KeyE");
+  await busy(page, 1500);
+  const closed = await state(page);
+  expect(closed.magnified).toBe(false);
+  expect(apart(closed.eye, closed.diver)).toBeLessThan(0.2);
+  expect(g.problems).toEqual([]);
+});
+
+/** Puts the diver in open water, high above the reef and looking up: there is nothing to look closely at. */
+const faceOpenWater = (page: Page) =>
+  page.evaluate(() => {
+    const p = [window.__cam.p[0], -2.5, window.__cam.p[2]];
+    for (let i = 0; i < 400 && window.__t.smp(p) < 3; i++) p[0] += 0.5;
+    window.__cam.p = p;
+    window.__cam.v = [0, 0, 0];
+    window.__s.v = [0, 0, 0];
+    window.__cam.pit = 1.3;
+  });
+
+/** Keeps every "magnified" event in window.__magnified. */
+const listen = (page: Page) =>
+  page.evaluate(() => {
+    window.__magnified = [];
+    window.__demo!.dive!.on("magnified", (e) =>
+      window.__magnified.push(e.magnified),
+    );
+  });
+const events = (page: Page) => page.evaluate(() => window.__magnified);
+const set = (page: Page, on: boolean) =>
+  page.evaluate((on) => window.__demo!.dive!.setMagnified(on), on);
+const magnified = (page: Page) => state(page).then((s) => s.magnified);
+
+test("swimming closes it, and the module opens, closes and reports it", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(page, url);
+  await listen(page);
+  await faceAnimal(page);
+  await busy(page, 800);
+
+  await set(page, true);
+  await busy(page, 1500);
+  expect(await magnified(page)).toBe(true);
+  await page.keyboard.down("KeyW");
+  await busy(page, 600);
+  await page.keyboard.up("KeyW");
+  expect(await magnified(page)).toBe(false);
+  expect(await events(page)).toEqual([true, false]);
+
+  await faceAnimal(page);
+  await busy(page, 800);
+  await set(page, true);
+  await busy(page, 1500);
+  await set(page, false);
+  await busy(page, 1500);
+  expect(await events(page)).toEqual([true, false, true, false]);
+  expect(g.problems).toEqual([]);
+});
+
+test("in open water E does nothing, and the hint keeps away", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(page, url);
+  await listen(page);
+  await faceOpenWater(page);
+  await busy(page, 800);
+  const before = await state(page);
+  await page.keyboard.press("KeyE");
+  await busy(page, 1500);
+  const after = await state(page);
+  expect(after.magnified).toBe(false);
+  expect(apart(after.eye, after.diver)).toBeLessThan(0.2);
+  expect(apart(after.diver, before.diver)).toBeLessThan(1);
+  expect(await events(page)).toEqual([]);
+  expect(g.problems).toEqual([]);
+});
+
+test("the hint is shown the first time only", async ({ page }) => {
+  await openDive(page, url);
+  const hint = page.locator("#hint");
+  await faceAnimal(page);
+  await busy(page, 800);
+  await expect(hint).toBeVisible();
+  await page.keyboard.press("KeyE");
+  await busy(page, 1500);
+  await page.keyboard.press("KeyE");
+  await busy(page, 1500);
+  await expect(hint).toBeHidden();
+  await faceOpenWater(page);
+  await busy(page, 500);
+  await faceAnimal(page);
+  await busy(page, 800);
+  await expect(hint).toBeHidden();
+});
+
+test("in third person it works too, and with the display hidden", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(page, `${target}?view=third&schedule=off&hud=0`);
+  await faceAnimal(page);
+  await busy(page, 1500);
+  await page.keyboard.press("KeyE");
+  await busy(page, 1500);
+  expect(await magnified(page)).toBe(true);
+  await expect(page.locator("#hint")).toBeHidden();
+  expect(g.problems).toEqual([]);
+});
+
+test("month, time and quality change under it, and closing leaves nothing held", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await installProbes(page);
+  await openDive(page, url);
+  await listen(page);
+  await faceAnimal(page);
+  await busy(page, 800);
+  await page.keyboard.press("KeyE");
+  await busy(page, 1500);
+  await page.evaluate(() => {
+    const dive = window.__demo!.dive!;
+    dive.setMonth(11);
+    dive.setTimeSlot("night");
+    dive.setQuality("low");
+  });
+  await busy(page, 1500);
+  expect(await magnified(page)).toBe(true);
+  await page.evaluate(() => window.__demo!.dive!.close());
+  await busy(page, 500);
+  expect(await events(page)).toEqual([true, false]);
+  expect(await held(page)).toEqual(NOTHING);
+  expect(g.problems).toEqual([]);
+});

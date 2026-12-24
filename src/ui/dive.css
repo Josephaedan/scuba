@@ -204,6 +204,30 @@ input:focus-visible {
   color: #f6c96f;
   font-size: 16px;
 }
+#hint {
+  left: 50%;
+  bottom: 110px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90cqw;
+  text-align: center;
+  background: #062b3ad9;
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+/* The magnified patch is left clear: the species label moves to the foot of the picture. */
+.magnified #dot,
+.magnified #landmark {
+  display: none;
+}
+.magnified #label {
+  top: auto;
+  bottom: 40px;
+  transform: translateX(-50%);
+}
+.magnified #hint {
+  bottom: 135px;
+}
 #dot {
   left: 50%;
   top: 50%;
@@ -354,6 +378,13 @@ input:focus-visible {
     left: 12px;
     right: 12px;
     bottom: 12px;
+  }
+  #hint,
+  .magnified #label {
+    bottom: 300px;
+  }
+  .magnified #hint {
+    bottom: 395px;
   }
   #computer {
     bottom: 225px;

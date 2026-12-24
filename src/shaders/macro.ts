@@ -24,7 +24,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  if(kind>=5u){q.z+=sin(t*1.3)*max(p.y,0.)*.05*own.z;}
  let U=normalize(up.xyz);let X=normalize(head.xyz-U*dot(head.xyz,U)+vec3f(1e-5,0.,0.));let Z=normalize(cross(X,U));
  // a thread thinner than a pixel is widened to stay whole
- if(m.w>0.){let far=distance(at.xyz,g.cam.xyz);q+=n*max(0.,far*.00055/at.w-m.w);}
+ if(m.w>0.){let far=distance(at.xyz,g.cam.xyz);q+=n*max(0.,far*.00055*min(length(g.up.xyz)/.66,1.)/at.w-m.w);}
  let wp=at.xyz+(X*q.x+U*q.y+Z*q.z)*at.w;
  return O(g.vp*vec4f(wp,1.),wp,X*n.x+U*n.y+Z*n.z,col,p,own.y,gl.rgb*gl.rgb);}
 @fragment fn fs(i:O)->@location(0)vec4f{

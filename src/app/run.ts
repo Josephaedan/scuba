@@ -42,6 +42,7 @@ import {
   softCoralPipeline,
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
+import { createMagnifier } from "./magnify";
 import { createSurfaces } from "../materials/surfaces";
 import type { Camera } from "../input/controls";
 import { createDisplay, type Settings } from "../ui/hud";
@@ -80,6 +81,8 @@ export interface BuildOptions {
   time: number;
   /** Which dive number rotates the macro rock's species selection. */
   dive: number;
+  /** Whether the diver has been told of the magnified view. */
+  magnifyHint: { shown: boolean };
   /** Told when the diver picks a month (0 to 11) on the display. */
   onMonth: (month: number) => void;
   /** Told when the diver picks a time slot on the display. */
@@ -445,6 +448,10 @@ export function buildScene(o: BuildOptions): {
     ),
     quality,
     gpuTimer,
+    magnify: createMagnifier(dev),
+    magnifyHint: o.magnifyHint,
+    // finish() makes the groups, once the pipeline is there
+    post: (hdr, dep) => post(hdr, dep),
     flip: 0,
   };
   // finish() adds the pipelines and what is bound to them.
