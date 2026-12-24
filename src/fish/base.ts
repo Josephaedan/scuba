@@ -140,15 +140,15 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   skin = "";
   fin = "";
   /** How the shape moves (see shaders/animal.ts): 0 as a fish, 1 rippling fins, 2 arms, 3 sitting on rock, 4 a
-   * cuttlefish's skirt. Fish that move as fish use the fish shader. */
+   * cuttlefish's skirt, 5 a moray's breathing jaw. Fish that move as fish use the fish shader. */
   motion = 0;
   /** How far above the rock its middle is when it rests there, in fractions of its length. */
   sit = 0;
   /** Short spines standing on the hide: how many, and how long. */
   spikes?: [count: number, length: number];
-  /** How far the lower jaw hangs open, in fractions of the length. */
+  /** How far the lower jaw hangs open, in radians. */
   gape = 0;
-  /** Teeth, nostrils and a dark inside to the open mouth. */
+  /** A head built as two jaws, with teeth, nostrils and a lined mouth. */
   jaws = false;
   /** How far into the rock an animal in a crevice sits, in fractions of its length. */
   sink = 0;
