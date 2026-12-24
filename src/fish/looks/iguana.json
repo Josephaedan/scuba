@@ -1,0 +1,20 @@
+{
+  "size": 0.48,
+  "colours": {
+    "iris": "#2a1a10"
+  },
+  "pattern": {
+    "name": "marine-iguana",
+    "colours": {
+      "back": [0.085, 0.075, 0.062],
+      "belly": [0.27, 0.22, 0.15],
+      "crest": [0.48, 0.45, 0.35]
+    }
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "cruise",
+    "count": 7,
+    "speed": 0.35
+  }
+}

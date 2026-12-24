@@ -2310,6 +2310,86 @@
       "records": 2,
       "source": "iNaturalist records within 0.7 km identified only to genus (https://www.inaturalist.org/observations/232340434, CC BY-NC 4.0), retrieved 2026-12-24",
       "stream": "own"
+    },
+    {
+      "id": "whale-shark",
+      "nearbyOnly": true,
+      "size": 6.5,
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": 0,
+          "depth": 9,
+          "z": -8,
+          "radius": {
+            "x": 38,
+            "z": 38
+          },
+          "rise": 1.5
+        },
+        "guess": true
+      },
+      "visit": {
+        "everyMinutes": 8,
+        "staysMinutes": 3,
+        "guess": true
+      },
+      "monthlyRecords": {
+        "counts": [0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-24",
+        "note": "iNaturalist observations within 25 km, none of them known to be at this site",
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Rhincodon%20typus&lat=9.3634&lng=98.0221&radius=25&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&date_field=observed&interval=month_of_year"
+      },
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=9.3634&lng=98.0221&radius=25 (seen within 25 km, not recorded at this site)"
+    },
+    {
+      "id": "green-turtle",
+      "nearbyOnly": true,
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": 2,
+          "depth": 16,
+          "z": -10,
+          "radius": {
+            "x": 30,
+            "z": 28
+          },
+          "rise": 1
+        },
+        "guess": true
+      },
+      "visit": {
+        "everyMinutes": 4,
+        "staysMinutes": 5,
+        "guess": true
+      },
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=9.3634&lng=98.0221&radius=25 (seen within 25 km, not recorded at this site)"
+    },
+    {
+      "id": "hawksbill-turtle",
+      "nearbyOnly": true,
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": -2,
+          "depth": 19,
+          "z": -12,
+          "radius": {
+            "x": 29,
+            "z": 27
+          },
+          "rise": 1
+        },
+        "guess": true
+      },
+      "visit": {
+        "everyMinutes": 5,
+        "staysMinutes": 5,
+        "guess": true
+      },
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=9.3634&lng=98.0221&radius=25 (seen within 25 km, not recorded at this site)"
     }
   ],
   "corals": [
@@ -2435,7 +2515,8 @@
       "kind": "hard-coral",
       "name": "Cauliflower Coral",
       "scientificName": "Pocillopora sp.",
-      "guess": true
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
     },
     {
       "id": "encrusting-coral",
@@ -2471,6 +2552,118 @@
       "name": "Stinging Hydroid",
       "scientificName": "Aglaophenia sp.",
       "guess": true
+    },
+    {
+      "id": "euplexaura",
+      "kind": "sea-fan",
+      "name": "Candelabra Sea Fan",
+      "scientificName": "Euplexaura sp.",
+      "records": 4,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "parasphaerasclera",
+      "kind": "soft-coral",
+      "name": "Finger Leather Coral",
+      "scientificName": "Parasphaerasclera sp.",
+      "records": 4,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "melithaea-ochracea",
+      "kind": "sea-fan",
+      "name": "Knotted Fan Coral",
+      "scientificName": "Melithaea ochracea",
+      "records": 3,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "pavona-varians",
+      "kind": "hard-coral",
+      "name": "Corrugated Coral",
+      "scientificName": "Pavona varians",
+      "records": 2,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "scleronephthya",
+      "kind": "soft-coral",
+      "name": "Orange Soft Coral",
+      "scientificName": "Scleronephthya sp.",
+      "records": 2,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "leptastrea",
+      "kind": "hard-coral",
+      "name": "Crust Star Coral",
+      "scientificName": "Leptastrea sp.",
+      "records": 2,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "hydnophora",
+      "kind": "hard-coral",
+      "name": "Horn Coral",
+      "scientificName": "Hydnophora sp.",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "gardineroseris-planulata",
+      "kind": "hard-coral",
+      "name": "Honeycomb Plate Coral",
+      "scientificName": "Gardineroseris planulata",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "pavona-maldivensis",
+      "kind": "hard-coral",
+      "name": "Knobbly Leaf Coral",
+      "scientificName": "Pavona maldivensis",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "entacmaea-quadricolor",
+      "kind": "anemone",
+      "name": "Bubble-tip Anemone",
+      "scientificName": "Entacmaea quadricolor",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "stichodactyla-mertensii",
+      "kind": "anemone",
+      "name": "Mertens' Carpet Anemone",
+      "scientificName": "Stichodactyla mertensii",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "acanthogorgia",
+      "kind": "sea-fan",
+      "name": "Bushy Sea Fan",
+      "scientificName": "Acanthogorgia sp.",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "ctenocella-pectinata",
+      "kind": "sea-fan",
+      "name": "Harp Gorgonian",
+      "scientificName": "Ctenocella pectinata",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "rhodactis-rhodostoma",
+      "kind": "anemone",
+      "name": "Mushroom Anemone",
+      "scientificName": "Rhodactis rhodostoma",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
     }
   ],
   "start": {

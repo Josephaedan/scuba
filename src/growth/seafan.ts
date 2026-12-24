@@ -30,13 +30,17 @@ interface Plan {
 
 export class SeaFan {
   readonly family = "seaFan";
-  private plans: Plan[] = [];
+  /** Held weakly: a plan is large, grows again the same from its seed, and must not outlive its dive. */
+  private plans: WeakRef<Plan>[] = [];
   constructor(readonly data: SeaFanData) {}
 
   private plan(variant: number): Plan {
-    return (this.plans[variant] ||= this.grow(
-      rng(`${this.data.seed}/${variant}`),
-    ));
+    let plan = this.plans[variant]?.deref();
+    if (!plan) {
+      plan = this.grow(rng(`${this.data.seed}/${variant}`));
+      this.plans[variant] = new WeakRef(plan);
+    }
+    return plan;
   }
 
   private grow(R: Rng): Plan {

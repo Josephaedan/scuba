@@ -1,0 +1,23 @@
+{
+  "size": 1.25,
+  "colours": {
+    "iris": "#2a1c10"
+  },
+  "pattern": {
+    "name": "green-turtle",
+    "colours": {
+      "shell": [0.08, 0.07, 0.028],
+      "streak": [0.26, 0.17, 0.055],
+      "seam": [0.3, 0.26, 0.13],
+      "skin": [0.07, 0.06, 0.035],
+      "edge": [0.5, 0.43, 0.24],
+      "belly": [0.62, 0.55, 0.3]
+    }
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "cruise",
+    "count": 1,
+    "speed": 0.4
+  }
+}

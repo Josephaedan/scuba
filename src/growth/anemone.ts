@@ -17,12 +17,18 @@ export class Anemone extends ReefFamily {
       H = f.column,
       disc = f.disc,
       edge = ragged(R),
-      wave = R.range(0, 6.3);
+      wave = R.range(0, 6.3),
+      // how deeply the disc is folded: a carpet anemone's far more than others'
+      fold = f.fold ?? 1;
     // The disc's rim is folded and uneven, and the column follows it.
     const rim = (a: number) => disc * (1 + 0.16 * edge(a));
+    // folds run in from the rim, lifting it in lobes
+    const lobe = (a: number, t: number) =>
+      (fold - 1) * 0.05 * Math.sin(a * 6 + wave * 2 + 2 * edge(a)) * t ** 3;
     const top = (a: number, t: number): number =>
       H +
       0.035 * Math.sin(a * 5 + wave) * t * t +
+      lobe(a, t) +
       0.02 * edge(a * 2) * t -
       0.02 * t * t;
     const [nu, nv] = [close ? [96, 16] : [48, 8], [24, 4], [12, 2]][level];

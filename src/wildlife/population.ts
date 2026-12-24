@@ -49,6 +49,8 @@ export interface Show {
   ang: number | null;
   puff: number;
   d: number;
+  /** How far a big ocean animal is tipped to show its back (radians), or its belly when negative. */
+  tip?: number;
   id: number;
 }
 

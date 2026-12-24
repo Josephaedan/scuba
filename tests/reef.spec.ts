@@ -1,6 +1,6 @@
 // Hard and cup corals, anemones, sponges, black and whip corals, hydroids and turf.
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   busy,
@@ -14,6 +14,12 @@ import { compare, freeze, holdableClock } from "./pictures";
 
 mkdirSync(capturesDir, { recursive: true });
 const base = target.split("?")[0];
+const site = JSON.parse(
+  readFileSync(
+    new URL("../sites/richelieu-rock.json", import.meta.url),
+    "utf8",
+  ),
+) as { corals: { id: string; scientificName: string; records?: number }[] };
 test.beforeEach(({ page }) => holdableClock(page));
 
 /** Id, name, scientific name, what the label says about records, and whether it is a family look. */
@@ -31,7 +37,7 @@ const SPECIES = [
   ["porites", "Massive Coral", "Porites sp.", 0],
   ["dipsastraea", "Honeycomb Coral", "Dipsastraea sp.", 0],
   ["acropora-table", "Table Coral", "Acropora sp.", 0],
-  ["pocillopora", "Cauliflower Coral", "Pocillopora sp.", 0],
+  ["pocillopora", "Cauliflower Coral", "Pocillopora sp.", 1],
   ["pavona-explanulata", "Leaf coral", "Pavona explanulata", 2],
   ["encrusting-coral", "Encrusting Coral", "Montipora sp.", 0],
   [
@@ -48,6 +54,30 @@ const SPECIES = [
   ["junceella", "Whip Coral", "Junceella sp.", 0],
   ["hydroid", "Stinging Hydroid", "Aglaophenia sp.", 0],
   ["turf", "Turf Algae", "mixed algae", 0],
+  ["entacmaea-quadricolor", "Bubble-tip Anemone", "Entacmaea quadricolor", 1],
+  [
+    "stichodactyla-mertensii",
+    "Mertens' Carpet Anemone",
+    "Stichodactyla mertensii",
+    1,
+  ],
+  ["rhodactis-rhodostoma", "Mushroom Anemone", "Rhodactis rhodostoma", 1],
+  ["parasphaerasclera", "Finger Leather Coral", "Parasphaerasclera sp.", 4],
+  ["euplexaura", "Candelabra Sea Fan", "Euplexaura sp.", 4],
+  ["ctenocella-pectinata", "Harp Gorgonian", "Ctenocella pectinata", 1],
+  ["scleronephthya", "Orange Soft Coral", "Scleronephthya sp.", 2],
+  ["melithaea-ochracea", "Knotted Fan Coral", "Melithaea ochracea", 3],
+  ["acanthogorgia", "Bushy Sea Fan", "Acanthogorgia sp.", 1],
+  ["pavona-maldivensis", "Knobbly Leaf Coral", "Pavona maldivensis", 1],
+  ["pavona-varians", "Corrugated Coral", "Pavona varians", 2],
+  ["leptastrea", "Crust Star Coral", "Leptastrea sp.", 2],
+  ["hydnophora", "Horn Coral", "Hydnophora sp.", 1],
+  [
+    "gardineroseris-planulata",
+    "Honeycomb Plate Coral",
+    "Gardineroseris planulata",
+    1,
+  ],
 ] as const;
 const RECORDED = new Set([
   "radianthus-magnifica",
@@ -60,7 +90,107 @@ const RECORDED = new Set([
   "monanchora-clathrata",
   "acanthella-cavernosa",
   "anthogorgia-caerulea",
+  "entacmaea-quadricolor",
+  "stichodactyla-mertensii",
+  "rhodactis-rhodostoma",
+  "ctenocella-pectinata",
 ]);
+
+/**
+ * Corals and anemones recorded within 3 km of Richelieu Rock (iNaturalist species counts, retrieved
+ * 2026-12-24), by the name recorded. A genus stands for its records without a species.
+ */
+const RECORDED_HERE = [
+  "Dendronephthya",
+  "Radianthus magnifica",
+  "Heteractis aurora",
+  "Annella mollis",
+  "Tubastraea micranthus",
+  "Euplexaura",
+  "Parasphaerasclera",
+  "Tubastraea coccinea",
+  "Melithaea ochracea",
+  "Pavona explanulata",
+  "Pavona varians",
+  "Scleronephthya",
+  "Leptastrea",
+  "Tubastraea violacea",
+  "Pocillopora",
+  "Hydnophora",
+  "Gardineroseris planulata",
+  "Pavona maldivensis",
+  "Entacmaea quadricolor",
+  "Stichodactyla mertensii",
+  "Acanthogorgia",
+  "Ctenocella pectinata",
+  "Rhodactis rhodostoma",
+  "Anthogorgia caerulea",
+];
+
+test("every coral and anemone recorded here is listed, drawn and growing", async ({
+  page,
+}) => {
+  const g = guard(page);
+  const listed = site.corals.filter((c) => c.records);
+  for (const name of RECORDED_HERE)
+    expect(
+      listed.map((c) => c.scientificName.replace(/ sp\.$/, "")),
+      `${name} is in the site's coral list`,
+    ).toContain(name);
+  await openDive(page, `${base}?view=first`);
+  const grown = await page.evaluate(() => {
+    const { added, species } = window.__reef;
+    return [...new Set([...window.__t.growth, ...added].map(species))];
+  });
+  for (const c of listed) expect(grown, c.id).toContain(c.id);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+/** Closed by day and out at night. */
+const NIGHT = [
+  "tubastraea-micranthus",
+  "tubastraea-coccinea",
+  "tubastraea-violacea",
+  "porites",
+  "dipsastraea",
+  "acropora-table",
+  "pocillopora",
+  "encrusting-coral",
+  "pavona-varians",
+  "pavona-maldivensis",
+  "gardineroseris-planulata",
+];
+/** Out by day as well. */
+const BY_DAY = [
+  "pavona-explanulata",
+  "hydnophora",
+  "leptastrea",
+  "radianthus-magnifica",
+  "heteractis-aurora",
+  "entacmaea-quadricolor",
+  "stichodactyla-mertensii",
+];
+
+test("night feeders open at night and close by day", async ({ page }) => {
+  const g = guard(page);
+  await openDive(page, `${base}?view=first&hud=0`);
+  const open = () =>
+    page.evaluate(
+      (ids) => ids.map((id) => [id, window.__reef.open(id)] as const),
+      [...NIGHT, ...BY_DAY],
+    );
+  const day = new Map(await open());
+  await page.evaluate(() => window.__demo!.dive!.setTimeSlot("night"));
+  await busy(page, 400);
+  const night = new Map(await open());
+  for (const id of NIGHT) {
+    expect(day.get(id), `${id} by day`).toBeLessThan(0.2);
+    expect(night.get(id), `${id} at night`).toBe(1);
+  }
+  for (const id of BY_DAY)
+    expect(day.get(id), `${id} by day`).toBeGreaterThan(0.8);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
 
 /** Sets the specimen's controls and waits for frames to be drawn with them. */
 async function set(page: Page, change: Record<string, unknown>) {

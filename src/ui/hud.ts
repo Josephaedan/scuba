@@ -58,6 +58,8 @@ export type Label = [
   seen: number,
   /** The species has no entry of its own, so it wears its family's look. */
   approximate?: boolean,
+  /** Seen near this site, never at it. */
+  nearbyOnly?: boolean,
 ];
 
 /** A landmark name and whether its position is approximate. */
@@ -249,7 +251,9 @@ export function createDisplay(
             "small",
             (inf[2]
               ? `${inf[2]} iNaturalist record${inf[2] === 1 ? "" : "s"} here`
-              : "Not in the records for this site") +
+              : inf[4]
+                ? "Seen nearby, never recorded at this site"
+                : "Not in the records for this site") +
               (inf[3] ? " · approximate appearance" : ""),
           ),
         );

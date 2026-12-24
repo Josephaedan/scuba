@@ -59,6 +59,39 @@ test("patterned morays have jaws and stay in their holes; the white-eyed moray i
   expect([old.jaws, old.sink]).toEqual([false, 0]);
 });
 
+/** The vertices of the lining of the mouth: the part a vertex belongs to is its ninth number. */
+function lining(F: Fish): number[][] {
+  const mesh = buildFish(F, true);
+  return Array.from({ length: mesh.length / 10 }, (_, i) => [
+    ...mesh.subarray(i * 10, i * 10 + 10),
+  ]).filter((v) => v[8] === 4);
+}
+
+test("a patterned moray's mouth opens deepest at the front and closes to a corner", () => {
+  for (const id of [
+    "gymnothorax-javanicus",
+    "gymnothorax-fimbriatus",
+    "gymnomuraena-zebra",
+  ]) {
+    const F = fish(id),
+      inside = lining(F),
+      corner = 0.5 - F.body * F.mouth.len;
+    /** The lips are the lining's edges, where its normal leans furthest to the side. */
+    const lips = inside.filter((v) => Math.abs(v[5]) > 0.66);
+    /** The gap between the lips, so far from the corner towards the snout. */
+    const gap = (from: number) => {
+      const x = corner + (0.5 - corner) * from,
+        y = lips.filter((v) => Math.abs(v[0] - x) < 0.008).map((v) => v[1]);
+      return Math.max(...y) - Math.min(...y);
+    };
+    expect(gap(0.75), id).toBeGreaterThan(gap(0.15) + 0.01);
+    expect(gap(0.15), id).toBeLessThan(0.01);
+    // the eye is in front of the corner
+    expect(F.eye.s, id).toBeLessThan(F.mouth.len);
+  }
+  expect(lining(fish("white-eyed-moray"))).toEqual([]);
+});
+
 test("frills, bare bands and spiny fins change the outline", () => {
   const ghost = fish("solenostomus-paradoxus");
   expect(points(ghost).length).toBeGreaterThan(
