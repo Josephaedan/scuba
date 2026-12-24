@@ -195,6 +195,20 @@ test("the torch lights the ground close up without bleaching it", async ({
   expect(g.problems).toEqual([]);
 });
 
+test("the torch does not bleach a wreck's plating at arm's length", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(
+    page,
+    `${base}?site=usat-liberty&hud=0&view=first&t=20&cam=3.44,-4.75,6.76,2.50,-1.12`,
+  );
+  await busy(page, 1500);
+  const { white } = await measure(page, "surfaces-torch-plating.png");
+  expect(white, "share of pixels near white").toBeLessThan(0.03);
+  expect(g.problems).toEqual([]);
+});
+
 test("a site chooses what covers its rock", async ({ browser }) => {
   const shot = async (surfaces: object | undefined, name: string) => {
     const page = await browser.newPage({
@@ -230,6 +244,6 @@ test("the plating can be looked at on a site with no wreck", async ({
   await openWith(page, SAND + "&surfaces=plating");
   await measure(page, "surfaces-plating.png");
   const code = await page.evaluate(() => window.__surfaces.shader);
-  expect(code).toContain("shipSurface(i.p,N,hull,edge)");
+  expect(code).toContain("shipSurface(i.p,N,hull,edge,1.)");
   expect(g.problems).toEqual([]);
 });
