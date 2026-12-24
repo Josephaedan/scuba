@@ -96,6 +96,10 @@
       },
       "additionalProperties": false
     },
+    "growthLight": {
+      "description": "Whether light helps decide where soft corals and sea fans stand, with depth and slope. Default true. False keeps every piece where the prototype's placement puts it. Wrecks grow their own way.",
+      "type": "boolean"
+    },
     "location": {
       "type": "object",
       "properties": {
