@@ -193,11 +193,12 @@ const mark = z.discriminatedUnion("type", [
     from: num.optional(),
     to: num.optional(),
   }),
-  /** Fine parallel lines. `angle` 0 makes upright lines, 1.57 lengthwise ones. */
+  /** Fine parallel lines. `angle` 0 makes upright lines, 1.57 lengthwise ones. `warp` is how wavy they are. */
   part("lines", {
     frequency: num,
     angle: num,
     width: num,
+    warp: num.optional(),
     from: num.optional(),
     to: num.optional(),
   }),
@@ -255,7 +256,7 @@ function markCode(m: z.infer<typeof mark>): string {
       );
     case "lines":
       return put(
-        `ss_(${f(1 - m.width * 2 - 0.15)},${f(1 - m.width * 2 + 0.15)},sin((q.s*${f(Math.cos(m.angle))}+q.y*${f(0.16 * Math.sin(m.angle))})*${f(m.frequency)}+1.2*vn(q.p*14.)))${between(m.from, m.to)}`,
+        `ss_(${f(1 - m.width * 2 - 0.15)},${f(1 - m.width * 2 + 0.15)},sin((q.s*${f(Math.cos(m.angle))}+q.y*${f(0.16 * Math.sin(m.angle))})*${f(m.frequency)}+${f(m.warp ?? 1.2)}*vn(q.p*14.)))${between(m.from, m.to)}`,
       );
     case "area": {
       const soft = m.soft ?? 0.03;

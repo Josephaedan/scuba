@@ -239,10 +239,11 @@ export class Cuttlefish extends Creature<"cuttlefish"> {
           put,
           (t) => [
             0.29 + reach * t,
-            y * 0.035 * (1 - 0.85 * t) - 0.05 * t * t,
-            z * 0.052 * (1 - 0.9 * t),
+            // held together at first, then parting and curling a little at the tips
+            y * 0.042 * (1 - 0.5 * t) - 0.07 * t * t + 0.02 * y * t ** 3,
+            z * 0.062 * (1 - 0.6 * t) + 0.025 * z * t ** 3,
           ],
-          (t) => 0.032 * (1 - t) ** 0.7 + 0.002,
+          (t) => 0.042 * (1 - t) ** 0.6 + 0.003,
           hi ? 14 : 5,
           hi ? 8 : 4,
           [0.2, 0],
@@ -258,11 +259,11 @@ export class Cuttlefish extends Creature<"cuttlefish"> {
             (a, b) => {
               const s = 0.4 + 0.59 * a,
                 [t, bt, w] = A.sec(s),
-                out = 0.1 * Math.sin(Math.PI * (0.06 + 0.9 * a)) ** 0.5;
+                out = 0.125 * Math.sin(Math.PI * (0.06 + 0.9 * a)) ** 0.5;
               return [
                 0.5 - s,
                 // the skirt hangs a little, so that it shows from the side
-                (t + bt) / 2 + face * 0.0012 - out * b * 0.2,
+                (t + bt) / 2 + face * 0.0012 - out * b * 0.45,
                 side * (w * 0.92 + out * b),
               ];
             },
