@@ -6,7 +6,7 @@ import { SPECIES, speciesOf, variantOf } from "../growth/zoo";
 import { PART, STRIDE } from "../growth/geometry";
 import { REEF_STRIDE, SKIN } from "../growth/builder";
 import type { Vec3 } from "../maths/types";
-import { add, cross, norm, sub } from "../maths/vec";
+import { add, cross, dot, norm, sub } from "../maths/vec";
 
 /** The habitats that are a place on a host. */
 export const HOSTED = ["fan", "suncoral", "whip"] as const;
@@ -156,30 +156,7 @@ export function mountPose(m: Mount, t: number, standing: boolean): Pose {
     along = norm(world(m.along));
   const k = SPECIES[sp].data.kind === "sea-fan" ? m.local[1] * size : 0,
     stretch: Vec3 = [U[0] * k, U[1] * k, U[2] * k];
-  if (!standing)
-    // upright on the stalk, facing away from it
-    return {
-      stretch,
-      p: at,
-      up: along,
-      d: norm(
-        add(
-          out,
-          along,
-          -(out[0] * along[0] + out[1] * along[1] + out[2] * along[2]),
-        ),
-      ),
-    };
-  return {
-    stretch,
-    p: at,
-    up: out,
-    d: norm(
-      add(
-        along,
-        out,
-        -(out[0] * along[0] + out[1] * along[1] + out[2] * along[2]),
-      ),
-    ),
-  };
+  // a seahorse is upright on the stalk and faces away from it; the others stand on the surface, head along it
+  const [up, way] = standing ? [out, along] : [along, out];
+  return { stretch, p: at, up, d: norm(add(way, up, -dot(way, up))) };
 }

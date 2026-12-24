@@ -551,3 +551,25 @@ test("each new small animal can be shown alone by its ID", async ({ page }) => {
   }
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
+
+test("one known only to genus is shown with its family's look, and says so", async ({
+  page,
+}) => {
+  test.setTimeout(200_000);
+  const g = guard(page);
+  for (const [id, name] of [
+    ["urocaridella", "Urocaridella Shrimp"],
+    ["tenellia", "Tenellia Sea Slug"],
+    ["hantazuia", "Hantazuia Sea Slug"],
+    ["favartia", "Favartia Murex"],
+    ["epidendrium", "Epidendrium Wentletrap"],
+  ]) {
+    await openDive(page, `${target}?fish=${id}`);
+    await busy(page, 600);
+    await expect(page.locator("#label b"), id).toHaveText(name);
+    await expect(page.locator("#label"), id).toContainText(
+      "approximate appearance",
+    );
+  }
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});

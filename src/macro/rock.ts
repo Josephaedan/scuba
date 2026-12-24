@@ -627,7 +627,7 @@ function placeRockGrowth(
       const s = sizeRange[0] + R() * (sizeRange[1] - sizeRange[0]);
       const r = s * 0.32;
       if (!isClear(w.p, r, sheet)) continue;
-      // Leave small open perches near the top for nudibranchs and shrimps.
+      // Leave small open perches near the top for the small animals.
       if (!sheet && rawN[1] > 0.88 && R() < 0.55) continue;
       const morph = Math.floor(R() * data.morphs.length);
       out.push({

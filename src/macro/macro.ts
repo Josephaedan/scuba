@@ -104,11 +104,11 @@ export function buildMacroMesh(
   }
 }
 
-/** Letters only, as ?fish= is compared. */
 /** Floats of one animal's instance row: four vec4 of its own, and two for riding on a fan. */
 export const ROW = 24;
 const NO_RIDE = [0, 0, 0, 0, 0, 0, 0, 0];
 
+/** Letters only, as ?fish= is compared. */
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
 
 /**

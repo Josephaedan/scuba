@@ -297,7 +297,7 @@ export function macroRockPipeline(
   );
 }
 
-/** Nudibranchs and shrimps, and the shade under them. Made only when a site has one. */
+/** The small animals, and the shade under them. Made only when a site has one. */
 export function macroPipelines(
   dev: GPUDevice,
   query: string,

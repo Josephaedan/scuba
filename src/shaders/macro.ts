@@ -1,4 +1,4 @@
-// Nudibranchs and shrimps: colours come with the mesh (src/macro), so there are no textures. The vertex shader
+// The small animals: colours come with the mesh (src/macro), so there are no textures. The vertex shader
 // moves the parts; which part a vertex is, and how freely it moves, is in its fourth attribute.
 import { COMMON } from "./common";
 
