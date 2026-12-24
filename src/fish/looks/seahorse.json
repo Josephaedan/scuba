@@ -1,0 +1,56 @@
+{
+  "size": 0.09,
+  "shape": {
+    "girth": 0.075,
+    "snout": 0.13,
+    "knobs": {
+      "count": 24,
+      "length": 0.03,
+      "colour": [0.687, 0.604, 0.188]
+    },
+    "coronet": 0.055,
+    "body": {
+      "base": [0.392, 0.323, 0.0296],
+      "marks": [
+        {
+          "type": "mottle",
+          "colour": [0.578, 0.479, 0.0513],
+          "scale": 7,
+          "cover": 0.45
+        },
+        {
+          "type": "mottle",
+          "colour": [0.144, 0.117, 0.0144],
+          "scale": 13,
+          "cover": 0.3
+        },
+        {
+          "type": "bands",
+          "colour": [0.195, 0.144, 0.0212],
+          "at": [
+            [0.12, 0.012],
+            [0.24, 0.012],
+            [0.37, 0.014]
+          ]
+        },
+        {
+          "type": "speckle",
+          "colour": [0.863, 0.791, 0.434],
+          "density": 60,
+          "cover": 0.1
+        }
+      ]
+    },
+    "eye": {
+      "radius": 0.03,
+      "colour": [0.578, 0.456, 0.0802]
+    },
+    "fin": [0.687, 0.604, 0.216]
+  },
+  "habitat": "whip",
+  "behaviour": {
+    "movement": "perch",
+    "count": 1,
+    "speed": 0
+  }
+}
