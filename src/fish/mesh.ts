@@ -98,6 +98,11 @@ function hide(A: ReturnType<typeof anatomy>, s: number, a: number): Vertex {
   if (s === 0) n = [1, 0, 0];
   return [A.pt(s, a), n, s, around(a)];
 }
+/** 0 up to 0, 1 from 1 on, and an S between. */
+const ease = (x: number) => {
+  const k = clamp(x, 0, 1);
+  return k * k * (3 - 2 * k);
+};
 /** The two triangles of one square of a grid. */
 const quad = (i: number, j: number) => [
   [i, j],
@@ -411,15 +416,11 @@ function jaws(
     NT = hi ? 12 : 4,
     along = (i: number) => len * Math.pow(i / NS, 1.3);
   /** How fully a section so far along swings with the lower jaw: not at all at the corner. */
-  const swing = (s: number) => {
-    const k = clamp((len - s) / (len * 0.45), 0, 1);
-    return k * k * (3 - 2 * k);
-  };
+  const swing = (s: number) => ease((len - s) / (len * 0.45));
   /** How much of the head's width the hide keeps: the lips are drawn in, inside the cheeks behind them. */
   const drawn = (s: number, a: number) => {
-    const k = clamp((len - s) / (len * 0.35), 0, 1),
-      from = (Math.acos(Math.cos(a)) - lipAngle(F, s)) / 0.6;
-    return 1 - 0.4 * k * k * (3 - 2 * k) * Math.exp(-from * from);
+    const from = (Math.acos(Math.cos(a)) - lipAngle(F, s)) / 0.6;
+    return 1 - 0.4 * ease((len - s) / (len * 0.35)) * Math.exp(-from * from);
   };
   const skin = (s: number, a: number) => {
     const g = hide(A, s, a);
@@ -472,7 +473,7 @@ function jaws(
   const inside: Put = (p, n, u, v) => put(p, n, u, v, 4, 0),
     depth = (s: number, t: number) =>
       clamp((s / len) * 0.8 + 0.3 * (1 - t * t), 0, 1),
-    V = (4 + 0.5) / 6;
+    pelvic = (4 + 0.5) / 6;
   for (const top of [true, false]) {
     const jaw = top ? upper : lower;
     for (let i = 0; i < NS; i++)
@@ -484,7 +485,7 @@ function jaws(
             lining(s, t, top),
             norm([0, top ? -1 : 1, (top ? 0.9 : -0.9) * t]),
             depth(s, t),
-            V,
+            pelvic,
             4,
             0,
           );
@@ -501,14 +502,11 @@ function jaws(
   rim.forEach((a, i) => {
     const b = rim[(i + 1) % rim.length];
     for (const c of [a, b, { p: deepest, u: 1 }])
-      inside(c.p, [1, 0, 0], c.u, V, 4, 0);
+      inside(c.p, [1, 0, 0], c.u, pelvic, 4, 0);
   });
 
   // cheeks: skin grows from both lips towards the corner, where it closes the side of the mouth
-  const shut = (s: number) => {
-    const k = clamp((s / len - 0.15) / 0.5, 0, 1);
-    return k * k * (3 - 2 * k);
-  };
+  const shut = (s: number) => ease((s / len - 0.15) / 0.5);
   for (const side of [1, -1])
     for (const top of [true, false])
       for (let i = 0; i < NS; i++)
