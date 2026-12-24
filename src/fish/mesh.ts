@@ -121,6 +121,20 @@ export function buildFish(F: Fish, hi: boolean) {
         if (i === 0) n = [1, 0, 0];
         G[i].push([A.pt(s, a), n, s, 1 - Math.abs(1 - (j / SG) * 2)]);
       }
+      // the lips meet at the corner of a gaping mouth, so that it opens as a wedge
+      const s = S(i);
+      if (!F.jaws || s > F.mouth.len) continue;
+      const shut = (s / F.mouth.len) ** 2;
+      for (let j = 0; j < SG; j++) {
+        if (open(j) === open(j + 1)) continue;
+        const [low, high] = open(j) ? [j, j + 1] : [j + 1, j],
+          [from, to] = [G[i][low][0], G[i][high][0]];
+        G[i][low][0] = [
+          from[0],
+          from[1] + (to[1] - from[1]) * shut,
+          from[2] + (to[2] - from[2]) * shut,
+        ];
+      }
     }
     for (let i = 0; i < RN; i++)
       for (let j = 0; j < SG; j++)
@@ -407,9 +421,10 @@ function frills(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
       a = i * 2.39996,
       p = A.pt(s, a),
       [t, b] = A.sec(s),
-      out = norm([Math.sin(i * 5.3) * 0.5, p[1] - (t + b) / 2 + 1e-4, p[2]]),
+      round = norm([0, p[1] - (t + b) / 2 + 1e-4, p[2]]),
+      out = norm(add(round, [Math.sin(i * 5.3) * 0.5, 0, 0])),
       along = norm(sub(A.pt(Math.min(1, s + 0.035), a), p)),
-      l = 0.055 * (0.65 + 0.35 * Math.sin(i * 7.1)),
+      l = 0.05 * (0.65 + 0.35 * Math.sin(i * 7.1)),
       face = norm(cross(along, out)),
       u = clamp(s, 0, 1),
       v = around(a),
