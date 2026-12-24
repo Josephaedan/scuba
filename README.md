@@ -209,7 +209,7 @@ Call `dive.close()` when you take the dive off the page.
 | `load(bundle)`                  | Checks the bundle and builds it, replacing any site loaded before. Resolves to the checked site, or to `null` if a later `load` or `close` took over. Rejects with a `DiveError`. |
 | `start()`                       | Starts the dive. Throws if no site is loaded, as before `load` and after `close`.                                                                                                 |
 | `setMonth(1 to 12)`, `month`    | The month for sea temperature and sightings. Kept across loads. The setters do nothing after `close`, and throw a `RangeError` for a value that is not listed.                    |
-| `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. It changes the light and visibility, opens and closes polyps and changes which animals are out.                                                                |
+| `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. It changes the light and visibility, opens and closes polyps and changes which animals are out.                           |
 | `on(type, listener)`            | Listens. Returns a function that stops listening.                                                                                                                                 |
 | `close()`                       | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again.          |
 
