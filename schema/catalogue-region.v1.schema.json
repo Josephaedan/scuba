@@ -679,6 +679,38 @@
             },
             "additionalProperties": false
           },
+          "nearbyOnly": {
+            "type": "boolean",
+            "const": true
+          },
+          "visit": {
+            "type": "object",
+            "properties": {
+              "everyMinutes": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Minutes it is away between visits, on average."
+              },
+              "staysMinutes": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Minutes a visit lasts."
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "guess": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "everyMinutes",
+              "staysMinutes"
+            ],
+            "additionalProperties": false
+          },
           "monthlyRecords": {
             "type": "object",
             "properties": {
@@ -785,10 +817,6 @@
               "minimum": 0,
               "maximum": 9007199254740991
             }
-          },
-          "nearbyOnly": {
-            "type": "boolean",
-            "const": true
           },
           "maxSeenCm": {
             "type": "number",

@@ -1,0 +1,20 @@
+{
+  "size": 9,
+  "colours": {
+    "iris": "#202830"
+  },
+  "pattern": {
+    "name": "whale-shark",
+    "colours": {
+      "back": [0.045, 0.063, 0.085],
+      "belly": [0.6, 0.62, 0.63],
+      "spots": [0.46, 0.52, 0.56]
+    }
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "cruise",
+    "count": 1,
+    "speed": 0.8
+  }
+}

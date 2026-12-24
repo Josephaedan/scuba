@@ -3,6 +3,7 @@ import { clamp, rr } from "../maths/util";
 import { drawingFrom } from "../maths/random";
 import { moveAnimal } from "./animals";
 import { stepIndividualSchedule } from "./schedule";
+import { stepGiant } from "./giants";
 import { add, dot, len, norm, sub } from "../maths/vec";
 import type { Scene } from "../app/scene";
 
@@ -41,8 +42,14 @@ export function swimFish(
       // an animal that stands on the rock is tipped towards the camera, to be seen from above
       if (f.F.motion === 2 || f.F.motion === 3)
         f.up = f.F.sit ? [0, 1, 0] : norm([-D[0], 0.9, -D[2]]);
+      if (f.F.motion >= 5 && f.F.motion <= 8) {
+        const tip = show.tip ?? 0;
+        f.up = [-D[0] * Math.sin(tip), Math.cos(tip), -D[2] * Math.sin(tip)];
+      }
       return;
     }
+    // The big ocean animals keep their own hours and ways (giants.ts).
+    if (f.F.giant) return stepGiant(f, sc, dt, t);
     if (
       stepIndividualSchedule(
         f,
@@ -166,7 +173,12 @@ export function swimFish(
         v = sub(p, eye),
         L = len(v),
         // Only shapes with arms or that sit on rock are drawn by their way up; the others bend instead.
-        up = f.F.motion === 2 || f.F.motion === 3 ? f.up || [0, 1, 0] : null;
+        up =
+          f.F.motion === 2 ||
+          f.F.motion === 3 ||
+          (f.F.motion >= 5 && f.F.motion <= 8)
+            ? f.up || [0, 1, 0]
+            : null;
       q.d.set(
         [
           ...p,

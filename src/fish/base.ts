@@ -67,6 +67,8 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   name = "";
   sci = "";
   seen = 0;
+  /** Recorded near the site, never at it. */
+  nearbyOnly = false;
   approximate = false;
   /** The depths it is found between here, m, and whether it is placed from a random stream of its own. */
   depths?: { shallow: number; deep: number };
@@ -140,7 +142,8 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   skin = "";
   fin = "";
   /** How the shape moves (see shaders/animal.ts): 0 as a fish, 1 rippling fins, 2 arms, 3 sitting on rock, 4 a
-   * cuttlefish's skirt, 5 a moray's breathing jaw. Fish that move as fish use the fish shader. */
+   * cuttlefish's skirt, 5 dolphin, 6 manta, 7 turtle, 8 marine iguana, 9 a moray's breathing jaw. Fish that move as
+   * fish use the fish shader. */
   motion = 0;
   /** How far above the rock its middle is when it rests there, in fractions of its length. */
   sit = 0;
@@ -160,6 +163,10 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   lure = 0;
   /** A shape that is not a body with fins builds its own mesh. */
   declare build?: (hi: boolean) => Float32Array;
+  /** Raised lines along the hide: how much further out the body stands at (along, around), as a fraction. */
+  declare ridge?: (s: number, a: number) => number;
+  /** One of the big ocean animals (giants.ts): painted at full size, and moved by wildlife/giants.ts. */
+  giant = false;
   declare life: Life;
 
   /** Takes on the look in a species entry, or a family's generic look. */
@@ -173,7 +180,9 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
     }
     if (thick) this.wid = scale(this.wid, thick);
     this.eye = { ...this.eye, ...eye, iris: t.colours.iris };
-    this.skin = skinCode(t.pattern);
-    this.fin = finCode(t.fins);
+    // The big ocean animals (giants.ts) have hides and no ray fins, and take on their looks themselves.
+    const painted = t as unknown as Traits<"shark">;
+    this.skin = skinCode(painted.pattern);
+    this.fin = finCode(painted.fins);
   }
 }

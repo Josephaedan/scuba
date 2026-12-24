@@ -1,0 +1,477 @@
+{
+  "$schema": "../schema/site.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "darwin-arch",
+  "name": "Darwin's Arch",
+  "disclaimer": "The arch fell in 2021: its two remaining towers mark the site. Depths and shapes are from dive guides or guessed, not surveyed.",
+  "waterColour": "blue",
+  "location": {
+    "country": "Ecuador",
+    "region": "Galápagos",
+    "latitude": 1.672,
+    "longitude": -91.99072222,
+    "source": "https://en.wikipedia.org/wiki/Darwin%27s_Arch (CC BY-SA 4.0)"
+  },
+  "terrain": {
+    "source": "https://en.wikipedia.org/wiki/Darwin%27s_Arch (a submerged rocky plateau, \"the theatre\", with a platform at 18 m and a wall dropping away); https://diventuresmag.com/dive-sites/darwins-arch-pillars-of-evolution/ (ledges at 18 to 24 m, boulder slopes, 40 m at most). The layout is a guess.",
+    "sand": {
+      "depth": 34.5,
+      "guess": true
+    },
+    "pieces": [
+      {
+        "type": "pinnacle",
+        "name": "West tower",
+        "position": {
+          "x": -8,
+          "z": -14,
+          "guess": true
+        },
+        "crest": {
+          "depth": 3,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.6,
+          "base": 9,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "name": "East tower",
+        "position": {
+          "x": 7,
+          "z": -16,
+          "guess": true
+        },
+        "crest": {
+          "depth": 3.4,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.2,
+          "base": 8,
+          "guess": true
+        }
+      },
+      {
+        "type": "flat",
+        "name": "The theatre",
+        "position": {
+          "x": 0,
+          "z": -6
+        },
+        "width": 40,
+        "length": 34,
+        "depth": 18,
+        "edgeSlope": 2.5,
+        "source": "https://en.wikipedia.org/wiki/Darwin%27s_Arch"
+      },
+      {
+        "type": "flat",
+        "name": "East ledge",
+        "position": {
+          "x": 22,
+          "z": -4
+        },
+        "width": 12,
+        "length": 24,
+        "depth": 23,
+        "edgeSlope": 2.5,
+        "source": "https://diventuresmag.com/dive-sites/darwins-arch-pillars-of-evolution/"
+      },
+      {
+        "type": "flat",
+        "name": "South ledge",
+        "position": {
+          "x": -6,
+          "z": 14
+        },
+        "width": 22,
+        "length": 8,
+        "depth": 21.5,
+        "edgeSlope": 2.5,
+        "source": "https://diventuresmag.com/dive-sites/darwins-arch-pillars-of-evolution/"
+      },
+      {
+        "type": "flat",
+        "name": "Back step",
+        "position": {
+          "x": -20,
+          "z": -14
+        },
+        "width": 14,
+        "length": 20,
+        "depth": 14,
+        "edgeSlope": 2.5,
+        "guess": true
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": -13,
+          "z": 4,
+          "guess": true
+        },
+        "crest": {
+          "depth": 15.4,
+          "guess": true
+        },
+        "radius": {
+          "top": 0.9,
+          "base": 3.2,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": -6,
+          "z": 8,
+          "guess": true
+        },
+        "crest": {
+          "depth": 16.2,
+          "guess": true
+        },
+        "radius": {
+          "top": 0.9,
+          "base": 3.2,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 9,
+          "z": 6,
+          "guess": true
+        },
+        "crest": {
+          "depth": 15.8,
+          "guess": true
+        },
+        "radius": {
+          "top": 0.9,
+          "base": 3.2,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 14,
+          "z": -4,
+          "guess": true
+        },
+        "crest": {
+          "depth": 14.6,
+          "guess": true
+        },
+        "radius": {
+          "top": 0.9,
+          "base": 3.2,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": -15,
+          "z": -5,
+          "guess": true
+        },
+        "crest": {
+          "depth": 13.5,
+          "guess": true
+        },
+        "radius": {
+          "top": 0.9,
+          "base": 3.2,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 2,
+          "z": -1,
+          "guess": true
+        },
+        "crest": {
+          "depth": 16.6,
+          "guess": true
+        },
+        "radius": {
+          "top": 0.9,
+          "base": 3.2,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 17,
+          "z": 9,
+          "guess": true
+        },
+        "crest": {
+          "depth": 21,
+          "guess": true
+        },
+        "radius": {
+          "top": 0.9,
+          "base": 3.2,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": -4,
+          "z": -10,
+          "guess": true
+        },
+        "crest": {
+          "depth": 12,
+          "guess": true
+        },
+        "radius": {
+          "top": 0.9,
+          "base": 3.2,
+          "guess": true
+        }
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "theatre",
+      "name": "The Theatre",
+      "x": 0,
+      "z": 4,
+      "depth": 18,
+      "source": "https://en.wikipedia.org/wiki/Darwin%27s_Arch"
+    },
+    {
+      "id": "drop-off",
+      "name": "The drop-off",
+      "x": 0,
+      "z": 14,
+      "depth": 24,
+      "guess": true
+    },
+    {
+      "id": "towers",
+      "name": "Foot of the towers",
+      "x": 0,
+      "z": -15,
+      "depth": 8,
+      "guess": true
+    }
+  ],
+  "surfaces": {
+    "rock": [
+      {
+        "material": "coralline",
+        "amount": 0.35
+      },
+      {
+        "material": "turf",
+        "amount": 1.3
+      },
+      {
+        "material": "barnacles",
+        "amount": 1.2
+      }
+    ]
+  },
+  "growth": {
+    "soft-coral": 0,
+    "sea-fan": 0.15,
+    "anemone": 0,
+    "hard-coral": 0.35,
+    "sun-coral": 0.2,
+    "turf": 1.4
+  },
+  "species": [
+    {
+      "id": "scalloped-hammerhead",
+      "depth": {
+        "shallow": 5,
+        "deep": 30
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": 0,
+            "swing": 26,
+            "wave": "sin",
+            "rate": 0.034
+          },
+          "depth": {
+            "middle": 10,
+            "swing": 1.5,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "z": {
+            "middle": 22,
+            "swing": 15,
+            "wave": "cos",
+            "rate": 0.034
+          }
+        },
+        "guess": true
+      },
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (2 of 6 surveys within 2 km)"
+    },
+    {
+      "id": "green-turtle",
+      "records": 1,
+      "station": {
+        "loop": {
+          "x": 0,
+          "depth": 13,
+          "z": -4,
+          "radius": {
+            "x": 17,
+            "z": 15
+          },
+          "rise": 1
+        },
+        "guess": true
+      },
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=1.672&lng=-91.9907&radius=1"
+    },
+    {
+      "id": "hawksbill-turtle",
+      "nearbyOnly": true,
+      "station": {
+        "loop": {
+          "x": 2,
+          "depth": 14.5,
+          "z": -2,
+          "radius": {
+            "x": 19,
+            "z": 17
+          },
+          "rise": 1
+        },
+        "guess": true
+      },
+      "visit": {
+        "everyMinutes": 4,
+        "staysMinutes": 5,
+        "guess": true
+      },
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=1.672&lng=-91.9907&radius=25 (seen within 25 km, not recorded at this site)"
+    },
+    {
+      "id": "marine-iguana",
+      "station": {
+        "loop": {
+          "x": 0,
+          "depth": 4.5,
+          "z": -15,
+          "radius": {
+            "x": 14,
+            "z": 9
+          },
+          "rise": 0.6
+        },
+        "guess": true
+      },
+      "guess": true
+    },
+    {
+      "id": "whale-shark",
+      "nearbyOnly": true,
+      "size": 11,
+      "station": {
+        "loop": {
+          "x": 0,
+          "depth": 11,
+          "z": 2,
+          "radius": {
+            "x": 31,
+            "z": 30
+          },
+          "rise": 1.5
+        },
+        "guess": true
+      },
+      "visit": {
+        "everyMinutes": 6,
+        "staysMinutes": 3,
+        "guess": true
+      },
+      "monthlyRecords": {
+        "counts": [1, 0, 0, 0, 0, 6, 5, 4, 2, 1, 0, 0],
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-24",
+        "note": "iNaturalist observations within 25 km, none of them known to be at this site",
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Rhincodon%20typus&lat=1.672&lng=-91.9907&radius=25&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&date_field=observed&interval=month_of_year"
+      },
+      "source": "https://en.wikipedia.org/wiki/Darwin%27s_Arch"
+    },
+    {
+      "id": "common-bottlenose-dolphin",
+      "nearbyOnly": true,
+      "station": {
+        "loop": {
+          "x": 0,
+          "depth": 7,
+          "z": 4,
+          "radius": {
+            "x": 33,
+            "z": 30
+          },
+          "rise": 2
+        },
+        "guess": true
+      },
+      "visit": {
+        "everyMinutes": 4,
+        "staysMinutes": 3,
+        "guess": true
+      },
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=1.672&lng=-91.9907&radius=25 (seen within 25 km, not recorded at this site)"
+    },
+    {
+      "id": "oceanic-manta-ray",
+      "station": {
+        "loop": {
+          "x": 0,
+          "depth": 11.5,
+          "z": 12,
+          "radius": {
+            "x": 27,
+            "z": 23
+          },
+          "rise": 1.5
+        },
+        "guess": true
+      },
+      "visit": {
+        "everyMinutes": 5,
+        "staysMinutes": 3,
+        "guess": true
+      },
+      "source": "https://blog.padi.com/top-dive-sites-in-the-galapagos/"
+    }
+  ],
+  "start": {
+    "x": 3,
+    "z": 6,
+    "depth": 15.5,
+    "yaw": 3.14159,
+    "pitch": 0.12,
+    "guess": true
+  },
+  "boundary": {
+    "radius": 70,
+    "guess": true
+  }
+}

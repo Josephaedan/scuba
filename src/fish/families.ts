@@ -790,7 +790,7 @@ export class Moray extends Fish<"moray"> {
     this.gape = 0.42;
     this.jaws = true;
     // drawn by the animal shader, which swings the lower jaw and darkens the mouth
-    this.motion = 5;
+    this.motion = 9;
     // only the head and neck stand out of the hole
     this.sink = 0.24;
     // one high fin from behind the head to the tail, and another below

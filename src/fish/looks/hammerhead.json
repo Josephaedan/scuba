@@ -1,0 +1,21 @@
+{
+  "size": 2.5,
+  "colours": {
+    "iris": "#8a8468"
+  },
+  "pattern": {
+    "name": "hammerhead",
+    "colours": {
+      "back": [0.13, 0.115, 0.09],
+      "belly": [0.62, 0.62, 0.58]
+    }
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 120,
+    "speed": [0.6, 1.3],
+    "spread": 17,
+    "steering": [3.4, 1.6, 0.12, 0]
+  }
+}
