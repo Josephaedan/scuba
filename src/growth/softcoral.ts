@@ -1,7 +1,7 @@
 // The soft coral family: a fleshy, translucent trunk with white sclerites, branches, and bundles of small polyps.
 // Also paints the three textures soft corals are drawn with.
 import type { Vec3 } from "../maths/types";
-import { add, dot, norm } from "../maths/vec";
+import { add, cross, dot, norm } from "../maths/vec";
 import { CoralMesh, PART } from "./geometry";
 import { rng, type Rng } from "./rng";
 import type { SoftCoralData } from "./species";
@@ -59,6 +59,28 @@ const at = (l: Limb, f: number): [Vec3, number, Vec3] => {
   ];
 };
 
+/**
+ * The tufts of polyps a bundle breaks into: each a card facing its own way, so the outline is ragged from any
+ * side. A small tuft on the trunk is one.
+ */
+function tuftsOf(R: Rng, b: Bundle) {
+  const random = (): Vec3 =>
+      norm([R.range(-1, 1), R.range(-1, 1), R.range(-1, 1)]),
+    a = random(),
+    c = norm(cross(a, random())),
+    faces = [a, c, cross(a, c)];
+  return (b.tuft ? [a] : faces).map((n, i) => {
+    // spread out from the bundle's middle, the first two to opposite sides
+    const d = i === 1 ? norm(add(b.out, a, -1)) : norm(add(b.out, random(), 1));
+    return {
+      c: add(b.c, d, b.r * (b.tuft ? 0.2 : 0.8)),
+      d,
+      n,
+      turn: R.range(0, 6.3),
+    };
+  });
+}
+
 export class SoftCoral {
   readonly family = "softCoral";
   constructor(readonly data: SoftCoralData) {}
@@ -95,8 +117,8 @@ export class SoftCoral {
           p,
           [Math.cos(a), up, Math.sin(a)],
           R.range(...f.branchLength) * (1.12 - 0.35 * h),
-          r * 0.78,
-          r * 0.36,
+          r * 0.8,
+          r * 0.42,
           [0, 1, 0],
           1,
         );
@@ -158,12 +180,14 @@ export class SoftCoral {
       m = new CoralMesh(),
       lump = () => R.next(),
       // how bright each bundle is, the same at every level
-      tone = rng(`${this.data.seed}/${variant}/tone`);
+      tone = rng(`${this.data.seed}/${variant}/tone`),
+      // where each bundle's tufts stand, the same at every level too
+      place = rng(`${this.data.seed}/${variant}/tufts`);
     const shadeAt = (y: number) =>
       0.55 + 0.45 * Math.min(1, Math.max(0, y * 2.4));
     for (const l of limbs) {
       if (level === 2 && l.order === 2) continue;
-      const pick = level === 2 ? [0, 3, 6] : l.path.map((_, i) => i),
+      const pick = level === 2 ? [0, 4, 6] : l.path.map((_, i) => i),
         path = pick.map((i) => l.path[i]),
         // The last ring closes to a point, and the foot of the trunk flares onto the rock.
         radius = pick.map((i) =>
@@ -186,49 +210,36 @@ export class SoftCoral {
         shadeAt(b.c[1]) *
         (0.82 + 0.3 * Math.max(-0.6, b.out[1])) *
         tone.range(0.78, 1.16);
-      if (level === 2) {
-        if (b.tuft) return;
-        if (bi % 2) return;
-        m.ball(b.c, b.r * 1.15, false, PART.core, shade, lump, b.out);
-        m.card(
-          b.c,
-          b.out,
-          b.r * 1.9,
-          R.range(0, 6.3),
-          PART.cluster,
-          shade,
+      const tufts = tuftsOf(place, b);
+      // Far off, the small tufts on the trunk and one of each bundle's three are too fine to see: the rest keep
+      // the outline, a little larger.
+      const shown = level < 2 ? tufts : b.tuft ? [] : tufts.slice(0, 2);
+      if (level < 2)
+        m.ball(
+          add(b.c, b.out, -b.r * 0.12),
+          b.r * 0.55,
+          false,
+          PART.core,
+          shade * 0.95,
+          lump,
           b.out,
         );
-        return;
-      }
-      m.ball(
-        add(b.c, b.out, -b.r * 0.12),
-        b.r * (level ? 0.62 : 0.6),
-        false,
-        PART.core,
-        shade * 0.95,
-        lump,
-        b.out,
-      );
-      // Crossed cards through the bundle give it a ragged, spiky outline from any side.
-      const cards = level ? (b.tuft ? 2 : 3) : 2;
-      for (let i = 0; i < cards; i++) {
-        const d = norm([R.range(-1, 1), R.range(-1, 1), R.range(-1, 1)]);
+      for (const t of shown)
         m.card(
-          add(b.c, d, b.r * 0.22),
-          d,
-          b.r * (level ? 1.6 : 1.25),
-          R.range(0, 6.3),
+          t.c,
+          t.n,
+          b.r * [1.1, 1.15, 1.4][level],
+          t.turn,
           PART.cluster,
           shade,
-          norm(add(d, b.out)),
+          norm(add(t.d, b.out)),
         );
-      }
       if (level) return;
       const count = Math.round(this.data.form.polyps * (b.tuft ? 0.3 : 1));
       for (let i = 0; i < count; i++) {
-        // An even spread over the ball, thinned on the side that faces back into the coral.
-        const y = 1 - (2 * (i + 0.5)) / count,
+        // An even spread over each tuft, thinned on the side that faces back into the coral.
+        const t = tufts[i % tufts.length],
+          y = 1 - (2 * (i + 0.5)) / count,
           s = Math.sqrt(1 - y * y),
           a = i * 2.39996 + bi,
           d: Vec3 = [s * Math.cos(a), y, s * Math.sin(a)];
@@ -238,7 +249,7 @@ export class SoftCoral {
             add(d, [R.range(-1, 1), R.range(-1, 1), R.range(-1, 1)], 0.45),
           );
         m.cup(
-          add(b.c, d, reach),
+          add(t.c, d, reach * 0.7),
           face,
           b.r * R.range(0.27, 0.42),
           R.range(0, 6.3),

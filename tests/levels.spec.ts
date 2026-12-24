@@ -53,3 +53,53 @@ for (const coral of SOFT.filter((f) => f instanceof SoftCoral)) {
     }
   });
 }
+
+/** The middles of the polyp cards of a soft coral mesh: six vertices each. */
+function cards(v: number[]): number[][] {
+  const at: number[][] = [];
+  for (let i = 0; i < v.length;) {
+    if (v[i + 8] !== PART.cluster) {
+      i += STRIDE;
+      continue;
+    }
+    // Vertices 0 and 2 are opposite corners.
+    at.push([0, 1, 2].map((k) => (v[i + k] + v[i + 2 * STRIDE + k]) / 2));
+    i += 6 * STRIDE;
+  }
+  return at;
+}
+
+// A soft coral's outline is its tufts of polyps on their branches. A coarser level that puts them elsewhere,
+// or leaves branches out, changes shape in front of the diver.
+for (const coral of SOFT.filter((f) => f instanceof SoftCoral)) {
+  test(`${coral.data.id}: the coarser levels keep the tufts of level 0`, () => {
+    for (let v = 0; v < coral.data.variants; v++) {
+      const near = cards(coral.mesh(v, 0).v);
+      for (const level of [1, 2] as const) {
+        const far = cards(coral.mesh(v, level).v);
+        expect(
+          far.filter(
+            (p) =>
+              !near.some(
+                (q) => Math.hypot(...p.map((x, k) => x - q[k])) < 0.003,
+              ),
+          ).length,
+          `variant ${v}, level ${level}: tufts that level 0 has not`,
+        ).toBe(0);
+        // It reaches as far as level 0 does, from any side.
+        for (let a = 0; a < 8; a++) {
+          const reach = (all: number[][]) =>
+            Math.max(
+              ...all.map(
+                (p) => p[0] * Math.cos(a * 0.785) + p[2] * Math.sin(a * 0.785),
+              ),
+            );
+          expect(
+            reach(near) - reach(far),
+            `variant ${v}, level ${level}, side ${a}`,
+          ).toBeLessThan(0.04);
+        }
+      }
+    }
+  });
+}
