@@ -105,10 +105,11 @@ function findSpots(f: Individual, sc: Scene, rng: () => number) {
     let d = distance([x, y, z]);
     if (d < lift + 0.2) continue;
     while (y > floor && d > lift + 0.02) {
-      y -= Math.max(0.04, (d - lift) * 0.8);
+      // the field can read further than the rock is, so creep, and drop a step that ended inside it
+      y -= Math.max(0.02, (d - lift) * 0.5);
       d = distance([x, y, z]);
     }
-    if (d > lift + 0.06 || y <= deepest) continue;
+    if (d > lift + 0.06 || d < lift * 0.6 || y <= deepest) continue;
     const p = [x, y, z],
       n = gradient(p, 0.3);
     // a turtle lies on something nearly level; an iguana clings to a slope as well
@@ -455,7 +456,13 @@ export function stepGiant(
     }
     const step = Math.min(far, Math.max(0.15, f.v * 0.5) * dt),
       share = Math.min(1, step / Math.max(far, 1e-3) + dt * 0.5);
-    f.p = f.q = add(f.p, norm(add(gap, [1e-6, 0, 0])), step);
+    let next = add(f.p, norm(add(gap, [1e-6, 0, 0])), step);
+    // round a bulge of the rock, not through it
+    const lift = f.F.sit * f.z,
+      d = sc.T.field.distance(next);
+    if (d < lift * 0.8)
+      next = add(next, sc.T.field.gradient(next, 0.1), lift - d);
+    f.p = f.q = next;
     f.up = norm(add(f.up!, sub(spot.n, f.up!), share));
     f.d = norm(add(f.d, spot.n, -dot(f.d, spot.n) * share));
     f.inf = Math.min(1, f.inf + dt * 0.6);

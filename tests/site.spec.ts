@@ -105,7 +105,7 @@ test("a minimal configuration loads with generated defaults and can be swum", as
 test("an unknown ?site= says which sites exist", async ({ page }) => {
   await page.goto(`${base}?site=atlantis`);
   await expect(page.locator("#msg")).toHaveText(
-    'Could not start: Unknown site "atlantis". Sites in this build: minimal, piece-garden, richelieu-rock, usat-liberty.',
+    'Could not start: Unknown site "atlantis". Sites in this build: darwins-arch, minimal, piece-garden, richelieu-rock, usat-liberty.',
   );
 });
 

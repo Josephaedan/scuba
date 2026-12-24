@@ -485,6 +485,7 @@ test("record chart still renders 12 monthly bars and uses plain language", async
 for (const site of [
   "richelieu-rock",
   "usat-liberty",
+  "darwins-arch",
   "piece-garden",
   "minimal",
 ]) {
