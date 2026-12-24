@@ -82,7 +82,7 @@ let su=q.s*31.+1.1*(vn(vec3f(q.a*7.,q.s*9.,4.))-.5);let col=floor(su);let sv=q.a
 let d=length(vec2f((fract(su)-.5)*1.05,fract(sv)-.5));let rad=.13+.19*hash(vec3f(col,floor(sv),5.));
 let spot=ss_(rad+.07,rad-.05,d)*(1.-head);
 let stripe=bar(fract(su)-.02,.05,.045)*ss_(.25,.7,vn(vec3f(q.s*60.,q.a*26.,1.)))*(1.-head)*ss_(.04,.14,q.a);
-let fine=cell(vec2f(q.s*92.,q.a*44.));let freckle=ss_(.34,.2,fine.x)*head;
+let fine=cell(vec2f(q.s*46.,q.a*48.));let freckle=ss_(.34,.2,fine.x)*head;
 c=mix(c,${v3(spots)},up*max(max(spot,freckle),stripe*.55)*ss_(.985,.955,q.s));
 ${gills(0.205, 0.022, 5)}
 let mouth=ss_(.013,.009,q.s)*bar(q.a-.55,.04,.02);c=mix(c,vec3f(.004),mouth);h-=mouth*.01;`;
@@ -160,9 +160,9 @@ ${scaled(v3(skin), v3(edge))}`;
       return `gl=.2;${countershade(v3(back), v3(belly), 0.72, 0.15)}
 let f=cell(vec2f(q.s*120.,q.a*34.));c*=.8+.4*f.y;h+=(1.-ss_(.2,.6,f.x))*.0012;
 // faint bands over the back and tail, and pale salt on the crown
-c*=1.+.45*ss_(.55,.8,vn(vec3f(q.s*19.,q.a*1.5,3.)))*ss_(.7,.4,q.a);
+c*=1.+.8*ss_(.55,.8,vn(vec3f(q.s*19.,q.a*1.5,3.)))*ss_(.7,.4,q.a);
 c=mix(c,${v3(crest)},ss_(.56,.72,vn(vec3f(q.s*90.,q.a*26.,6.)))*ss_(.15,.08,q.s)*ss_(.35,.15,q.a));
-c=mix(c,${v3(crest)},ss_(.965,.975,q.s)*ss_(.995,.985,q.s)*ss_(.04,.01,q.a));
+c=mix(c,${v3(crest)},ss_(.965,.975,q.s)*ss_(.995,.985,q.s));
 let lip=bar(q.a-.6,.012,.008)*ss_(.085,.07,q.s);c*=1.-.7*lip;h-=lip*.002;
 c=mix(c,vec3f(.004),ss_(.55,.3,distance(vec2f(q.s*90.,q.a*14.),vec2f(1.6,3.2))));`;
     }

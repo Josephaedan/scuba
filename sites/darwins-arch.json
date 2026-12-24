@@ -271,6 +271,13 @@
       "guess": true
     }
   ],
+  "surfaces": {
+    "rock": [
+      { "material": "coralline", "amount": 0.35 },
+      { "material": "turf", "amount": 1.3 },
+      { "material": "barnacles", "amount": 1.2 }
+    ]
+  },
   "growth": {
     "soft-coral": 0,
     "sea-fan": 0.15,

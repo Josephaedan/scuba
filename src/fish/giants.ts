@@ -24,8 +24,9 @@ function blade(
   u: (a: number, b: number) => number,
   weight: (b: number) => number,
   [na, nb]: [number, number],
-  /** How far round the skin the faces run from root to tip, so that a mottled hide mottles them too. */
-  spread = 0,
+  /** How far round the skin the faces run from root to tip, and from front edge to back, so that a mottled
+   * or scaled hide breaks up on them too, instead of drawing bands. */
+  [spread, across]: [number, number] = [0, 0],
 ): void {
   for (const side of [1, -1]) {
     sheet(
@@ -42,7 +43,12 @@ function blade(
           l[2] + (t[2] - l[2]) * a + face[2] * d,
         ];
       },
-      (a, b) => [u(a, b), (side > 0 ? front : back) + spread * b, 0, weight(b)],
+      (a, b) => [
+        u(a, b),
+        (side > 0 ? front : back) + spread * b + across * a,
+        0,
+        weight(b),
+      ],
       () => [face[0] * side, face[1] * side, face[2] * side],
     );
   }
@@ -94,7 +100,7 @@ function median(
     (x, t) => from + (to - from) * x + t * 0.04,
     () => 0,
     hi ? [10, 8] : [3, 3],
-    spread,
+    [spread, spread && 0.12],
   );
 }
 
@@ -132,10 +138,10 @@ function flippers(
       [0, 1, side * 0.35],
       (t) => 0.009 * (1 - t * 0.85),
       [0.1, 0.93],
-      (x, t) => from + t * 0.2 + x * 0.03,
+      (x, t) => from + t * 0.03 + x * 0.04,
       () => 0,
       hi ? [10, 10] : [3, 3],
-      spread,
+      [spread, spread && 0.12],
     );
   }
 }
@@ -227,7 +233,7 @@ export class WhaleShark extends Lofted<"whale-shark"> {
     let r = 0;
     for (const line of [0.3, 0.82, 1.38])
       r += Math.exp(-(((from - line) / 0.075) ** 2));
-    return 0.075 * r * run;
+    return 0.12 * r * run;
   };
   protected detail(put: Put, hi: boolean) {
     median(this, put, hi, [0.45, 0.6], [0.085, 0.022], 0.095, 1, 0.3);
@@ -256,10 +262,10 @@ export class WhaleShark extends Lofted<"whale-shark"> {
         [0, 0, 1],
         (t) => 0.008 * (1 - t * 0.85),
         [0.07, 0.07],
-        (a, t) => 0.9 + 0.09 * t + a * 0.01,
+        (a, t) => 0.944 + 0.012 * t + a * 0.008,
         () => 0,
         hi ? [10, 14] : [3, 4],
-        0.35,
+        [0.3, 0.1],
       );
     eyes(put, hi, [0.5 - this.body * 0.055, -0.004, 0.084], 0.0065);
   }
@@ -450,8 +456,8 @@ export class Iguana extends Lofted<"iguana"> {
     [0.22, 0.046],
     [0.34, 0.052],
     [0.46, 0.038],
-    [0.62, 0.038],
-    [0.85, 0.022],
+    [0.62, 0.05],
+    [0.85, 0.032],
     [1, 0.003],
   ];
   bot: Curve = [
@@ -462,8 +468,8 @@ export class Iguana extends Lofted<"iguana"> {
     [0.25, -0.052],
     [0.36, -0.052],
     [0.47, -0.03],
-    [0.62, -0.026],
-    [0.85, -0.018],
+    [0.62, -0.035],
+    [0.85, -0.024],
     [1, -0.003],
   ];
   wid: Curve = [
@@ -494,7 +500,7 @@ export class Iguana extends Lofted<"iguana"> {
         [p[0], p[1] - 0.003, p[2]],
         [p[0] - long * 0.4, p[1] + long, p[2]],
         hi ? 0.006 : 0.009,
-        [0.98, 0.99],
+        [0.98, 0.98],
         0,
         0,
       );
@@ -519,14 +525,14 @@ export class Iguana extends Lofted<"iguana"> {
     // a weight of the leg's number (1, 2 in front, 3, 4 behind) and how far along it.
     let leg = 1;
     for (const [s, long, thick] of [
-      [0.23, 0.13, 0.019],
-      [0.45, 0.16, 0.025],
+      [0.23, 0.13, 0.025],
+      [0.45, 0.16, 0.031],
     ])
       for (const side of [1, -1]) {
         const x = 0.5 - s,
           root: Vec3 = [x, -0.022, side * 0.035],
-          knee: Vec3 = [x - long * 0.45, -0.036, side * 0.066],
-          foot: Vec3 = [x - long, -0.042, side * 0.062],
+          knee: Vec3 = [x - long * 0.45, -0.042, side * 0.08],
+          foot: Vec3 = [x - long, -0.052, side * 0.078],
           path = (t: number): Vec3 =>
             t < 0.5
               ? add(root, [
@@ -555,11 +561,11 @@ export class Iguana extends Lofted<"iguana"> {
             put,
             (t) =>
               add(foot, [
-                t * (-0.024 + Math.abs(k) * 0.004),
-                t * -0.004,
-                t * (side * 0.008 + k * 0.009),
+                t * (-0.036 + Math.abs(k) * 0.006),
+                t * -0.008,
+                t * (side * 0.012 + k * 0.014),
               ]),
-            (t) => 0.0045 * (1 - t),
+            (t) => 0.0065 * (1 - t * 0.8),
             hi ? 4 : 2,
             4,
             [0.4, 0.42],
@@ -878,10 +884,11 @@ export class Turtle extends Fish<"turtle"> {
           ]),
           [0, 1, 0],
           (b) => 0.018 * (1 - b * 0.8),
-          [0.81, 0.94],
+          [0.775, 0.9],
           (a, b) => b * 0.9 + a * 0.1,
           (b) => side * (0.001 + b * 0.999),
           hi ? [10, 20] : [3, 6],
+          [0, 0.055],
         );
         blade(
           put,
@@ -897,10 +904,11 @@ export class Turtle extends Fish<"turtle"> {
           ]),
           [0, 1, 0],
           (b) => 0.012 * (1 - b * 0.7),
-          [0.83, 0.96],
+          [0.79, 0.915],
           (a, b) => b * 0.6 + a * 0.3,
           (b) => side * (2 + b * 0.999),
           hi ? [8, 10] : [3, 3],
+          [0, 0.055],
         );
       }
       cone(
