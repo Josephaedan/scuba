@@ -105,6 +105,15 @@ fn sfTri(layer:i32,p:vec3f,N:vec3f,per:f32,ang:f32,dx:vec3f,dy:vec3f)->Surf{
  if(w.y>.004){let f=sfPlane(layer,q.xz,ang,qx.xz,qy.xz);s.c+=f.c*w.y;s.h+=f.h*w.y;s.g+=vec3f(f.s.x,0.,f.s.y)*w.y;s.ao+=f.ao*w.y;s.cov+=f.cov*w.y;}
  if(w.z>.004){let f=sfPlane(layer,q.xy,ang,qx.xy,qy.xy);s.c+=f.c*w.z;s.h+=f.h*w.z;s.g+=vec3f(f.s.x,f.s.y,0.)*w.z;s.ao+=f.ao*w.z;s.cov+=f.cov*w.z;}
  return s;}
+// a layer from the one side the normal faces most: a third of the cost, for grain too fine to show where sides change
+fn sfOne(layer:i32,p:vec3f,N:vec3f,per:f32,ang:f32,dx:vec3f,dy:vec3f)->Surf{
+ let a=abs(N);let q=p*per;let qx=dx*per;let qy=dy*per;
+ if(a.y>=max(a.x,a.z)){let f=sfPlane(layer,q.xz,ang,qx.xz,qy.xz);return Surf(f.c,f.h,vec3f(f.s.x,0.,f.s.y),f.ao,f.cov);}
+ if(a.x>a.z){let f=sfPlane(layer,q.zy,ang,qx.zy,qy.zy);return Surf(f.c,f.h,vec3f(0.,f.s.y,f.s.x),f.ao,f.cov);}
+ let f=sfPlane(layer,q.xy,ang,qx.xy,qy.xy);return Surf(f.c,f.h,vec3f(f.s.x,f.s.y,0.),f.ao,f.cov);}
+// A place bent out of true by up to about 0.1 m, smoothly, for laying patches so that none has a straight or a
+// round edge. Sines, which cost far less than the noise.
+fn sfBend(p:vec3f)->vec3f{return p+sin(p.yzx*4.3+p.zxy*2.3)*.085;}
 // the height alone, from one texture, for looking into the relief
 fn sfHeight(layer:i32,p:vec3f,N:vec3f,per:f32,dx:vec3f,dy:vec3f)->f32{
  var w=max(abs(N)-.42,vec3f(0.));w*=w;w/=w.x+w.y+w.z;var h=0.;let q=p*per;let qx=dx*per;let qy=dy*per;
@@ -128,16 +137,23 @@ fn wreckGrowth(start:Surf,p:vec3f,N:vec3f,sun:f32,dx:vec3f,dy:vec3f)->Surf{var s
 ${grow(choice.wreck)}
  return s;}
 
+// How the two hull coordinates run across the surface, from the screen derivatives: the gradient of each in the
+// world. It takes screen derivatives, so call it in uniform control flow.
+fn hullSlopes(p:vec3f,N:vec3f,hull:vec2f)->mat2x3f{
+ let dx=dpdx(p);let dy=dpdy(p);let hx=dpdx(hull);let hy=dpdy(hull);
+ let a=cross(dy,N);let b=cross(N,dx);var det=dot(dx,a);det=select(1.,det,abs(det)>1e-12);
+ return mat2x3f((a*hx.x+b*hy.x)/det,(a*hx.y+b*hy.y)/det);}
+
 /* The plating of a wreck: riveted strakes, a little rust, and pale lumpy crust on the edges and upward faces.
    hull: metres along the hull and round it, any smooth coordinates of the surface. edge: 0 in the middle of a
-   plate, 1 on an edge or a rail. It takes screen derivatives, so call it in uniform control flow. */
-fn shipSurface(p:vec3f,N:vec3f,hull:vec2f,edge:f32)->Surf{
+   plate, 1 on an edge or a rail. on: 0 where there is no plating and the result is thrown away, to cost nothing
+   there. It takes screen derivatives, so call it in uniform control flow. */
+fn shipSurface(p:vec3f,N:vec3f,hull:vec2f,edge:f32,on:f32)->Surf{
  let dx=dpdx(p);let dy=dpdy(p);let hx=dpdx(hull);let hy=dpdy(hull);
- // the slopes of the two hull coordinates across the surface, from the screen derivatives
- let a=cross(dy,N);let b=cross(N,dx);var det=dot(dx,a);det=select(1.,det,abs(det)>1e-12);
- let gu=(a*hx.x+b*hy.x)/det;let gv=(a*hx.y+b*hy.y)/det;
+ let m2=hullSlopes(p,N,hull);let gu=m2[0];let gv=m2[1];
  let f=sfPlane(${id("plating")},hull*${per("plating")},0.,hx*${per("plating")},hy*${per("plating")});
  var s=Surf(f.c,f.h,gu*f.s.x+gv*f.s.y,f.ao,1.);
+ if(on<=0.){return s;}
  let up=smoothstep(.35,.9,N.y);
  // old felt is patchy at the scale of the whole plate
  s.c*=.72+.56*vn(p*.55+11.);
@@ -146,7 +162,7 @@ fn shipSurface(p:vec3f,N:vec3f,hull:vec2f,edge:f32)->Surf{
  let cq=p*2.1+57.;let cc=clamp((1.05*edge+.42*up+.10)*smoothstep(.34-.22*edge,.66-.16*edge,vn(cq)*.65+vn(cq*3.1)*.35)+.35*edge,0.,1.);
  if(cc>.01){let m=sfTri(${id("coralline")},p,N,${num(1.6 / TILES.coralline.size)},1.1,dx,dy);let l=dot(m.c,vec3f(.3,.55,.15));
   sfOver(&s,m,vec3f(l)*mix(vec3f(.62,.50,.29),vec3f(.40,.37,.24),vn(p*1.7)),cc,false);s.g+=m.g*.6*cc;s.h+=.2*edge*cc;}
- return wreckGrowth(s,p,N,.7,dx,dy);}
+ return wreckGrowth(s,sfBend(p),N,.7,dx,dy);}
 
 // lit() for these materials: light also has to reach into their crevices, and the torch close to a surface is
 // rolled off so that it brightens without bleaching

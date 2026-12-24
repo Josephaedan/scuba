@@ -606,6 +606,59 @@ test("far off, the wreck fades into the water, its openings and shade with it", 
   expect(darkest, "darkest of the wreck below the water").toBeLessThan(8);
 });
 
+// Inside a hold little of the sky reaches the plating, so without the torch it is far darker than the hull outside.
+test("the holds are dark from close by, and the torch lights them", async ({
+  page,
+}) => {
+  const ship = createField(parseSite(siteJson())).ships[0];
+  // Half way along the second leg of the way across the break, facing the plating two to three metres off.
+  const way = ship.routes.find((r) => r.id === "across-break")!;
+  const at = along(way.points[1] as V, way.points[2] as V, 0.5),
+    yaw = -2.36;
+  const g = guard(page);
+  await openDive(page, `${url}&hud=0&t=20`);
+  /** The median brightness in the middle of the picture from here, looking along `yaw`, 0 to 255. */
+  const brightness = async (p: V, yaw: number, torch: boolean) => {
+    await place(page, p, yaw);
+    if ((await page.evaluate(() => window.__dive().torch)) !== torch)
+      await page.keyboard.press("KeyT");
+    await busy(page, 700);
+    const png = (await page.screenshot()).toString("base64");
+    return page.evaluate(async (data) => {
+      const im = await createImageBitmap(
+        await (await fetch("data:image/png;base64," + data)).blob(),
+      );
+      const c = new OffscreenCanvas(im.width, im.height).getContext("2d")!;
+      c.drawImage(im, 0, 0);
+      // the middle third, which the torch's beam covers
+      const d = c.getImageData(
+          im.width / 3,
+          im.height / 3,
+          im.width / 3,
+          im.height / 3,
+        ).data,
+        all: number[] = [];
+      for (let i = 0; i < d.length; i += 4 * 7)
+        all.push(0.3 * d[i] + 0.55 * d[i + 1] + 0.15 * d[i + 2]);
+      return all.sort((a, b) => a - b)[all.length >> 1];
+    }, png);
+  };
+  const dark = await brightness(at, yaw, false);
+  await page.screenshot({ path: `${capturesDir}/wreck-hold-dark.png` });
+  const lit = await brightness(at, yaw, true);
+  await page.screenshot({ path: `${capturesDir}/wreck-hold-torch.png` });
+  // The open side of the hull, from as near.
+  const out = ship.onShip(70, -10, 5) as V;
+  const open = await brightness(
+    out,
+    facing(out, ship.onShip(70, -8, 5) as V),
+    false,
+  );
+  expect(dark, "the hold, against the hull outside").toBeLessThan(open * 0.55);
+  expect(lit, "the torch lights the hold").toBeGreaterThan(dark + 15);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
 test("torchlight does not get through the plating", async ({ page }) => {
   await page.addInitScript(() => {
     const seen = window as unknown as {

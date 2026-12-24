@@ -91,9 +91,9 @@ fn strand(u:vec2f,f:i32,s:u32)->vec3f{let p=u*f32(f);let i=vec2i(floor(p));var b
 fn turf(u:vec2f)->P{
  let a=strand(warp(u,7,61u,.04),17,62u);let b=strand(u,31,75u);let base=fbp(u,9,63u,4);
  let h=.18+.30*base+.42*a.x+.26*b.x;
- var c=mix(vec3f(.075,.085,.030),vec3f(.17,.14,.055),smoothstep(.35,.7,base));
+ var c=mix(vec3f(.080,.064,.034),vec3f(.170,.115,.058),smoothstep(.35,.7,base));
  let t=select(b,a,a.x>b.x);let m=max(a.x,b.x);
- let sc=mix(mix(vec3f(.12,.19,.045),vec3f(.30,.24,.07),t.y),vec3f(.46,.44,.20),t.z*t.z*.7);
+ let sc=mix(mix(vec3f(.14,.125,.050),vec3f(.29,.150,.070),t.y),vec3f(.46,.37,.22),t.z*t.z*.7);
  c=mix(c,sc,smoothstep(.05,.45,m));c*=(.62+.55*h)*(.8+.4*vnp(u,170,64u));
  return P(c,h);}
 
@@ -140,40 +140,47 @@ fn barnacles(u:vec2f)->P{
    if(broken){if(rr<.72){hh=.14+.06*gr;v=.13+.10*gr+.12*ridge*smoothstep(.45,.72,rr);col=vec3f(.45,.33,.25);}
     else{hh*=.55+.55*vnp(u,55,128u);}}
    var colr=col*v*(.82+.36*gr)*(.88+.24*fz);
-   if(grown){let patchy=smoothstep(.34,.62,fbp(u,17,129u,3));let over=select(select(vec3f(.19,.17,.06),vec3f(.34,.10,.17),r.x>.45),vec3f(.40,.18,.06),r.x>.82);
+   if(grown){let patchy=smoothstep(.34,.62,fbp(u,17,129u,3));let over=select(select(vec3f(.19,.12,.065),vec3f(.34,.10,.17),r.x>.45),vec3f(.40,.18,.06),r.x>.82);
     colr=mix(colr,over*(.45+.75*v)*(.7+.6*gr),patchy*.85);hh+=.07*patchy*(fz-.3);}
    hh=hh*scale*min(1.,R*1.9)+.015*(gr-.5);
    if(hh>best.h){best=P(colr,hh);}
   }}}
  return best;}
 
-// overlapping cupped shells, narrow at the hinge, with a wavy lip and a few bold layers
+// Heaped rough shells whose two halves meet in a sharp zigzag, as cock's comb and rock oysters do: a few deep
+// folds, a dark gape between pale lips, and a skin of crusts and knobs.
 fn oysters(u:vec2f)->P{
- var best=P(vec3f(.085,.068,.050),0.);let gr=vnp(u,160,151u);
+ var best=P(vec3f(.085,.060,.052),0.);let gr=vnp(u,160,151u);
+ let knobs=worley(warp(u,37,159u,.008),43,161u);let knob=max(0.,1.-knobs.f1*knobs.f1*3.)*step(.55,knobs.id.x);
+ let patch_=fbp(u,14,157u,3);let patch2=fbp(u,23,158u,3);
  let fs=array<i32,3>(7,9,14);
- for(var k=0;k<3;k++){let f=fs[k];let p=warp(u,21,152u,.010)*f32(f);let i=vec2i(floor(p));let s=160u+u32(k)*5u;
+ for(var k=0;k<3;k++){let f=fs[k];let p=warp(u,21,152u,.014)*f32(f);let i=vec2i(floor(p));let s=160u+u32(k)*5u;
   for(var y=-1;y<=1;y++){for(var x=-1;x<=1;x++){let c=i+vec2i(x,y);let r=h4(wrap(c,f),s);let q=h4(wrap(c,f),s+1u);
    let ctr=vec2f(c)+.5+(r.xy-.5)*.75;if(vnp(ctr/f32(f),4,153u)+.35*(q.x-.5)<.47){continue;}
-   let R=.66+.22*r.z;var d=rot(r.w*TAU,p-ctr);d.y+=.22*d.x*d.x*(q.y-.5)*2.;
-   let along=clamp(d.x/R,-1.,1.);
-   let e=vec2f(d.x/R,d.y/(R*(.46+.14*q.z)*(1.+.42*along)));
-   let th=atan2(e.y,e.x);let wav=1.+.075*sin(th*6.+q.y*20.)*smoothstep(-.6,.6,along)+.07*(vnp(u,26,154u)-.5);
-   let rr=length(e)/wav;if(rr>=1.){continue;}
-   // the layers: each ends in a raised lip, centred towards the hinge
-   let hinge=length((e-vec2f(-.82,0.))*vec2f(.56,1.))/wav;
-   let lam=hinge*3.6+.45*vnp(u,22,155u)+.10*sin(th*6.+q.y*20.);let saw=fract(lam);let lip=smoothstep(.55,.93,saw)*smoothstep(1.,.94,saw);
-   let shade=smoothstep(.28,.0,saw)*step(1.,lam);
-   let flute=sin(atan2(e.y,e.x+.82)*9.+2.*vnp(u,18,156u));
+   let R=.62+.22*r.z;let d=rot(r.w*TAU,p-ctr);
+   let e=vec2f(d.x/R,d.y/(R*(.62+.20*q.z)));
+   let th=atan2(e.y,e.x);
+   // the folds, a whole number of them round the shell so that they close on themselves, deep at the lip and
+   // smoothed away towards the hinge
+   let folds=5.+floor(q.y*3.);let lipward=smoothstep(-.75,.55,cos(th));
+   let zig=mix(.5,abs(fract(th/TAU*folds+.75*vnp(u,16,155u)+q.w)*2.-1.),.12+.88*lipward);
+   let rr=length(e)/((.86+.30*zig+.22*(vnp(u,29,154u)-.5))*(.86+.20*lipward));if(rr>=1.){continue;}
    let body=sqrt(max(0.,1.-rr*rr*rr));
-   var hh=.16+.40*q.w+body*(.16+.16*hinge)+.10*saw*body+.05*flute*hinge*body;
-   hh*=smoothstep(1.,.86,rr)*.30+.70;
-   var colr=mix(vec3f(.19,.155,.125),vec3f(.42,.36,.28),q.y);
-   colr=mix(colr,vec3f(.27,.13,.19),smoothstep(.55,.9,hinge)*step(.55,q.x)*.75);
-   colr*=(1.-.55*shade)*(1.+.14*flute)*(.72+.56*gr)*(.55+.45*body);
-   colr=mix(colr,vec3f(.62,.55,.46),lip*.55);
-   colr=mix(colr,vec3f(.64,.56,.50),smoothstep(.82,.92,rr)*smoothstep(1.,.97,rr)*.7);
-   colr=mix(colr,vec3f(.17,.17,.065),smoothstep(.50,.68,fbp(u,14,157u,3))*.65);
-   colr=mix(colr,vec3f(.33,.11,.17),smoothstep(.60,.72,fbp(u,23,158u,3))*.6);
+   let ridge=zig*smoothstep(.10,.85,rr);
+   // ragged growth ridges, one behind another
+   let lam=fract(rr*4.2+.8*vnp(u,30,156u));let lip=smoothstep(.62,.90,lam)*smoothstep(1.,.90,lam);
+   let gape=smoothstep(.060,.020,abs(rr-.80))*lipward;let lips=smoothstep(.14,.06,abs(rr-.80))*(1.-gape)*lipward;
+   var hh=.16+.38*q.w+body*(.20+.20*ridge)+.035*lip*body-.14*gape+.09*knob;
+   hh*=smoothstep(1.,.88,rr)*.30+.70;
+   var colr=mix(vec3f(.165,.105,.085),vec3f(.36,.26,.20),q.y);
+   colr=mix(colr,vec3f(.26,.085,.12),step(.55,q.x)*.6);
+   colr*=(.55+.90*gr)*(.50+.50*body)*(.72+.56*ridge);
+   colr=mix(colr,vec3f(.52,.42,.36),lip*.14+lips*.55);
+   colr=mix(colr,vec3f(.026,.012,.016),gape);
+   // crusts and sponge over the shell, leaving the gape
+   colr=mix(colr,vec3f(.20,.115,.055),smoothstep(.50,.68,patch_)*.65*(1.-gape));
+   colr=mix(colr,vec3f(.38,.095,.045),smoothstep(.58,.68,patch2)*.7*(1.-gape));
+   colr=mix(colr,vec3f(.46,.36,.30),knob*.45*(1.-gape));
    if(hh>best.h){best=P(colr,hh);}
   }}}
  return best;}
@@ -182,7 +189,7 @@ fn sand(u:vec2f)->P{
  let a=worley(u,170,181u);let b=worley(warp(u,60,182u,.004),90,183u);
  let low=fbp(u,6,184u,4);let gr=vnp(u,384,185u);
  var h=.28+.30*(low-.5)+.16*max(0.,1.-a.f1*a.f1*2.)*a.id.y+.10*gr;
- var c=vec3f(.47,.41,.30)*(.86+.28*a.id.x)*(.90+.20*low)*(.93+.14*gr);
+ var c=vec3f(.50,.40,.29)*(.86+.28*a.id.x)*(.90+.20*low)*(.93+.14*gr);
  if(a.id.z<.04){c=vec3f(.20,.16,.12);} else if(a.id.z>.93){c=vec3f(.68,.61,.49);}
  if(b.id.x<.10){let m=smoothstep(.46,.28,b.f1);c=mix(c,mix(vec3f(.42,.28,.20),vec3f(.74,.66,.52),b.id.y),m);h+=m*.22;}
  // shells and shards
