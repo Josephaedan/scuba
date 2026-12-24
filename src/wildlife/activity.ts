@@ -312,7 +312,7 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     guess: true,
   },
 
-  // --- Macro families ---
+  // --- Big ocean animals ---
   "whale-shark": {
     pattern: "cathemeral",
     role: "pelagic",
@@ -355,6 +355,7 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     slots: { earlyMorning: 0.9, afternoon: 1.0, night: 0 },
     guess: true,
   },
+  // --- Macro families ---
   nudibranch: {
     pattern: "cathemeral",
     role: "benthic",

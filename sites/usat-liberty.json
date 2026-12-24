@@ -3135,7 +3135,8 @@
           "rise": 1
         }
       },
-      "source": "https://www.padi.com/diving-in/indonesia/tulamben/ (turtles are met on the wreck; how many live there is a guess)"
+      "source": "https://zubludiving.com/destination/indonesia/bali/tulamben (turtles are spotted around the wreck; it names no species, and that green turtles live there is a guess)",
+      "guess": true
     },
     {
       "id": "hawksbill-turtle",
@@ -3150,7 +3151,8 @@
           "rise": 1
         }
       },
-      "source": "https://www.padi.com/diving-in/indonesia/tulamben/ (turtles are met on the wreck; how many live there is a guess)"
+      "source": "https://xray-mag.com/content/balis-famous-liberty-wreck (a photograph of a hawksbill on the Liberty; that it lives there is a guess)",
+      "guess": true
     },
     {
       "id": "reef-manta-ray",
