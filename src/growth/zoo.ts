@@ -244,6 +244,12 @@ const NIGHT_FEEDER: Record<TimeSlot, number> = {
   afternoon: 0.06,
   night: 1,
 };
+/** A sun coral's arms are longer, and show sooner. */
+const NIGHT_SUN_CORAL: Record<TimeSlot, number> = {
+  earlyMorning: 0.49,
+  afternoon: 0.08,
+  night: 1,
+};
 const DAY_FEEDER: Record<TimeSlot, number> = {
   earlyMorning: 1,
   afternoon: 1,
@@ -258,10 +264,7 @@ const ANY_HOUR: Partial<Record<Kind, Record<TimeSlot, number>>> = {
 
 export function openness({ kind, feeds }: CoralData, slot: TimeSlot): number {
   if (feeds?.at === "night")
-    // a sun coral's arms are longer, and show sooner
-    return kind === "sun-coral" && slot !== "night"
-      ? NIGHT_FEEDER[slot] * 1.4
-      : NIGHT_FEEDER[slot];
+    return (kind === "sun-coral" ? NIGHT_SUN_CORAL : NIGHT_FEEDER)[slot];
   if (feeds?.at === "day") return DAY_FEEDER[slot];
   return ANY_HOUR[kind]?.[slot] ?? 1;
 }

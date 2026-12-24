@@ -29,10 +29,14 @@ export const PORITES = night(
 export const DIPSASTRAEA = night(
   "Levy et al. 2001, Factors controlling the expansion behavior of Favia favus, Biological Bulletin 200",
 );
+/**
+ * The study also saw some species of Acropora and Pocillopora out by day. Those two stay night feeders here, as
+ * the genera are mostly described.
+ */
 export const HYDNOPHORA: Feeds = {
   at: "day",
   source:
-    "https://eprints.soton.ac.uk/481801/1/1_s2.0_S0025326X23007993_main.pdf (Hydnophora exesa)",
+    "Levy et al. 2006, J. Exp. Mar. Biol. Ecol. 333, doi:10.1016/j.jembe.2005.11.016 (Hydnophora exesa)",
 };
 /** Anemones with symbiotic algae stay spread in the light. */
 export const ANEMONE: Feeds = {
