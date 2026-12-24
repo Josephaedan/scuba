@@ -6079,6 +6079,9 @@
             "width": {
               "$ref": "#/$defs/__schema2"
             },
+            "warp": {
+              "$ref": "#/$defs/__schema2"
+            },
             "from": {
               "$ref": "#/$defs/__schema2"
             },
@@ -6516,6 +6519,9 @@
           "maximum": 0.95
         },
         "spiny": {
+          "type": "boolean"
+        },
+        "forked": {
           "type": "boolean"
         }
       },

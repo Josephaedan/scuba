@@ -70,6 +70,8 @@ const shape = z.strictObject({
   headDown: z.number().min(0).max(0.95).optional(),
   /** A tall first dorsal fin of separate spines (gobies and hawkfish). */
   spiny: z.boolean().optional(),
+  /** A deeply forked tail (cardinalfish). */
+  forked: z.boolean().optional(),
 });
 const urchinShape = z.strictObject({
   ...outline,
