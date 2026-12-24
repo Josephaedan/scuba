@@ -504,6 +504,7 @@ export function buildScene(o: BuildOptions): {
       eye: () => [...view.eye],
       looking: () => [...view.VF],
       drawn: (o) => corals.drew(o),
+      depthAt: (p) => scene.magnify.depthAt(p),
     };
     window.__dive = () => ({
       depth: -cam.p[1],

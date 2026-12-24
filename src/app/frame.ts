@@ -1,4 +1,6 @@
 // Frame loop: steps the diver, the buddies, the fish and the schools, then draws one frame.
+import type { MacroAnimal } from "../macro/macro";
+import type { Subject } from "./magnify";
 import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
 import { schoolThreatPos, updateSchoolSchedule } from "../wildlife/schedule";
@@ -35,6 +37,23 @@ const SWIM_KEYS = [
 ];
 
 /** Returns the per-frame function: one call steps the dive and draws it. The caller drives it with requestAnimationFrame. */
+/** A small animal as the magnified view picks it out. */
+function subjectOf(a: MacroAnimal): Subject {
+  // a seahorse stands on its tail, so its middle is half its height up
+  const horse = a.species.entry.family === "seahorse",
+    middle = () =>
+      add(add(a.p, a.lift ?? [0, 0, 0]), a.up, a.z * (horse ? 0.5 : 0.22));
+  if (!a.perch.mount) return { p: middle(), z: a.z };
+  const side = norm(cross(a.d, a.up)),
+    from = (across: number, ahead: number, up: number) =>
+      norm(add(add(add([0, 0, 0], side, across), a.d, ahead), a.up, up));
+  // a seahorse faces away from its stalk and is best seen side on; the others stand on their host
+  const open = horse
+    ? [from(1, 0.4, 0.2), from(-1, 0.4, 0.2), from(0, 1, 0.2)]
+    : [from(0, 0, 1), from(1, 0, 1), from(-1, 0, 1)];
+  return { p: middle(), z: a.z, host: { now: middle, open } };
+}
+
 export function createFrame(sc: Scene): (now: number) => void {
   const {
     dev,
@@ -259,6 +278,8 @@ export function createFrame(sc: Scene): (now: number) => void {
       lp = add(lp, sub(strobe, lp), zoomed) as typeof lp;
       ld = norm(add(ld, sub(norm(sub(mag.point, strobe)), ld), zoomed));
     }
+    // where the growth shaders clear the way to
+    const [wx, wy, wz, open] = mag.clearing;
     const n = 0.1,
       f = 200,
       X = 1 / (tn * asp),
@@ -296,11 +317,11 @@ export function createFrame(sc: Scene): (now: number) => void {
       Rt[0] * tn * asp,
       Rt[1] * tn * asp,
       Rt[2] * tn * asp,
-      0,
+      wx,
       U[0] * tn,
       U[1] * tn,
       U[2] * tn,
-      0,
+      wy,
       ...e,
       t,
       ...F,
@@ -319,9 +340,9 @@ export function createFrame(sc: Scene): (now: number) => void {
       ...ld,
       1,
       ...mo,
-      0,
+      wz,
       ...view.bv,
-      0,
+      open,
       ...lightNow.sunCol,
       lightNow.shafts,
       ...lightNow.ambCol,
@@ -557,7 +578,8 @@ export function createFrame(sc: Scene): (now: number) => void {
       diver: cam.p,
       sight: SF,
       third: settings.third,
-      subjects: () => sc.macro.animals.filter((a) => a.fade && !a.show),
+      subjects: () =>
+        sc.macro.animals.filter((a) => a.fade && !a.show).map(subjectOf),
       distance: smp,
       now: t,
     });

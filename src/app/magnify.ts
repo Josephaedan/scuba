@@ -26,10 +26,15 @@ export interface Camera3 {
   tn: number;
 }
 
-/** A small thing that can be picked out: where it is and how long it is, m. */
+/** A small thing that can be picked out: where its middle is and how long it is, m. */
 export interface Subject {
   p: number[];
   z: number;
+  /**
+   * Of one that sits on a host, which the surge bends: where its middle is now, and the ways from it, unit
+   * vectors, that the host leaves open.
+   */
+  host?: { now: () => number[]; open: number[][] };
 }
 
 interface Target {
@@ -44,6 +49,10 @@ interface Target {
   /** Whether the depth has been read again from where the eye ends up, and what that changes. */
   looked: boolean;
   to: { eye: Vec3; half: number; soft: number };
+  /** The animal looked at, where it moves with its host: the eye goes with it. */
+  follow?: () => number[];
+  /** A place the eye's way bends toward, to keep it out of the rock. */
+  via?: Vec3;
   /** The share of the ordinary blur: less where a branch stands before open gaps, so that more of it reads. */
   soft: number;
 }
@@ -64,6 +73,11 @@ export interface Magnifier {
   camera(own: Camera3, asp: number, dt: number): Camera3;
   /** The point looked at, while there is one. */
   readonly point: Vec3 | null;
+  /**
+   * For the growth shaders: the point, and how far the view is open, less than 0 when no animal is looked at. All
+   * 0 while the view is closed.
+   */
+  readonly clearing: readonly number[];
   /** Reads the drawn depth, when the view has been asked for. Call after the scene's pass. */
   probe(
     encoder: GPUCommandEncoder,
@@ -83,6 +97,8 @@ export interface Magnifier {
       now: number;
     },
   ): void;
+  /** For the tests: how far along the view `p` is, and how far what was drawn at its pixel is, m. */
+  depthAt(p: number[]): Promise<{ drawn: number; along: number }>;
   /** Call once the frame's commands are submitted. */
   submitted(): void;
   /**
@@ -98,6 +114,9 @@ export interface Magnifier {
   ): GPUTextureView;
 }
 
+/** How far along the view a depth of 0 to 1 is, m. */
+const linear = (z: number) => (0.1 * 200) / (200 - z * 199.9);
+
 /** Half the height of the view a small animal fills, m. */
 const frame = (s: Subject) => clamp(s.z * 0.85, 0.018, 0.1);
 
@@ -105,32 +124,37 @@ const frame = (s: Subject) => clamp(s.z * 0.85, 0.018, 0.1);
 const standing = (half: number, away: number) =>
   Math.min(Math.max(STAND, half * 3), away * 0.85);
 
-/** The small animal nearest the diver's line of sight, with no rock between it and them or the camera. */
+/** Whether no rock stands on the way from `a` to `b`, but for the last `short` metres. */
+function clear(
+  a: number[],
+  b: number[],
+  short: number,
+  distance: (p: number[]) => number,
+): boolean {
+  const v = sub(b, a),
+    L = len(v);
+  for (let t = 0.05; t < L - short; t += 0.05)
+    if (distance(add(a, v, t / L)) < 0.005) return false;
+  return true;
+}
+
+/** The small animal nearest the diver's line of sight, with no rock between it and them. */
 function inSight(
   subjects: readonly Subject[],
   diver: number[],
   sight: number[],
-  camera: number[],
+  /** The widest angle from that line, radians. */
+  within: number,
   distance: (p: number[]) => number,
 ): Subject | null {
-  const clear = (a: number[], b: number[], short: number) => {
-    const v = sub(b, a),
-      L = len(v);
-    for (let t = 0.05; t < L - short; t += 0.05)
-      if (distance(add(a, v, t / L)) < 0.005) return false;
-    return true;
-  };
   let best: Subject | null = null,
-    least = 0.3;
+    least = within;
   for (const s of subjects) {
     const v = sub(s.p, diver),
       L = len(v);
-    if (L < 0.2 || L > REACH) continue;
+    if (L < 0.15 || L > REACH) continue;
     const off = Math.acos(clamp(dot(v, sight) / L, -1, 1));
-    if (off >= least || !clear(diver, s.p, 0.08)) continue;
-    // and the eye's way there, from where it is now
-    const to = add(s.p, v, -standing(frame(s), L) / L);
-    if (!clear(camera, to, 0)) continue;
+    if (off >= least || !clear(diver, s.p, 0.08, distance)) continue;
     best = s;
     least = off;
   }
@@ -224,10 +248,30 @@ export function createMagnifier(dev: GPUDevice): Magnifier {
       focus: animal ? len(sub(on, eye)) : 0,
       animal,
       looked: false,
-      to: { eye, half, soft: 1 },
+      to: { eye: [...eye] as Vec3, half, soft: 1 },
       soft: 1,
     };
     pan[0] = pan[1] = 0;
+  };
+
+  /**
+   * Sets the view's course for a small animal seen from `from`. One on a host is come at from the side the host
+   * leaves open that is nearest that way, or it would be behind the host.
+   */
+  const aimAt = (
+    s: Subject,
+    from: number[],
+    distance: (p: number[]) => number,
+  ) => {
+    const line = sub(from, s.p),
+      L = len(line),
+      way = s.host?.open
+        .filter((d) =>
+          clear(add(s.p, d, standing(frame(s), L)), s.p, 0.02, distance),
+        )
+        .sort((a, b) => dot(b, line) - dot(a, line))[0];
+    aim(s.p as Vec3, frame(s), way ? add(s.p, way, L) : from, true);
+    target!.follow = s.host?.now;
   };
 
   /**
@@ -266,8 +310,49 @@ export function createMagnifier(dev: GPUDevice): Magnifier {
   };
 
   const eased = () => at * at * (3 - 2 * at);
+  /** A measurement the tests are waiting for. */
+  let measure:
+    | { p: number[]; done: (v: { drawn: number; along: number }) => void }
+    | undefined;
   /** What the probe found, to be mapped once it is submitted. */
   let pending: (() => void) | undefined;
+
+  /** Reads the depth at the pixels now in `at`, and calls `then` with it once the frame is submitted. */
+  const read = (
+    encoder: GPUCommandEncoder,
+    view: GPUTextureView,
+    then: (depth: Float32Array) => void,
+  ) => {
+    const b = buffers(),
+      { probe } = pipes!;
+    const pass = encoder.beginComputePass();
+    pass.setPipeline(probe);
+    pass.setBindGroup(
+      0,
+      dev.createBindGroup({
+        layout: probe.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: view },
+          { binding: 1, resource: { buffer: b.at } },
+          { binding: 2, resource: { buffer: b.got } },
+        ],
+      }),
+    );
+    pass.dispatchWorkgroups(1);
+    pass.end();
+    encoder.copyBufferToBuffer(b.got, 0, b.read, 0, PIXELS * 4);
+    probing = true;
+    pending = () =>
+      b.read.mapAsync(GPUMapMode.READ).then(
+        () => {
+          const depth = new Float32Array(b.read.getMappedRange().slice(0));
+          b.read.unmap();
+          probing = false;
+          then(depth);
+        },
+        () => (probing = false), // the dive closed while it was read
+      );
+  };
 
   return {
     get open() {
@@ -282,6 +367,12 @@ export function createMagnifier(dev: GPUDevice): Magnifier {
     get point() {
       return target && target.p;
     },
+    get clearing() {
+      return target && at
+        ? [...target.p, target.animal ? eased() : -eased()]
+        : [0, 0, 0, 0];
+    },
+    depthAt: (p) => new Promise((done) => (measure = { p, done })),
     set,
     toggle: (now) => set(!wanted, now),
     look(x, y) {
@@ -298,6 +389,12 @@ export function createMagnifier(dev: GPUDevice): Magnifier {
       at = clamp(at + ((goal ? 1 : -1) * Math.min(dt, 1 / 30)) / MOVE_S, 0, 1);
       if (!at && !wanted) target = null;
       if (!target || !at) return own;
+      if (target.follow) {
+        const moved = sub(target.follow(), target.p);
+        target.p = add(target.p, moved) as Vec3;
+        target.eye = add(target.eye, moved) as Vec3;
+        target.to.eye = add(target.to.eye, moved) as Vec3;
+      }
       const k = 1 - Math.exp(-dt * 6),
         { to } = target;
       target.eye = add(target.eye, sub(to.eye, target.eye), k) as Vec3;
@@ -312,13 +409,37 @@ export function createMagnifier(dev: GPUDevice): Magnifier {
         F = norm(sub(looked, eye)),
         // a narrow screen keeps the patch's width in view
         tn = half / len(sub(p, eye)) / Math.min(1, asp * 1.2);
+      const mix = (a: number[], b: number[]) => add(a, sub(b, a), s),
+        { via } = target;
       return {
-        eye: add(own.eye, sub(eye, own.eye), s),
+        eye: via ? mix(mix(own.eye, via), mix(via, eye)) : mix(own.eye, eye),
         F: norm(add(own.F, sub(F, own.F), s)),
         tn: own.tn * (tn / own.tn) ** s,
       };
     },
     probe(encoder, o) {
+      if (measure && !probing && pipes) {
+        const { p, done } = measure,
+          { eye, F, tn } = o.camera,
+          right = norm(cross(F, [0, 1, 0])),
+          v = sub(p, eye),
+          along = dot(v, F),
+          x = dot(v, right) / (along * tn * o.asp),
+          y = dot(v, cross(right, F)) / (along * tn),
+          b = buffers();
+        measure = undefined;
+        const pixel = [
+          clamp(Math.floor((x * 0.5 + 0.5) * o.W), 0, o.W - 1),
+          clamp(Math.floor((0.5 - y * 0.5) * o.H), 0, o.H - 1),
+        ];
+        const all = new Uint32Array(PIXELS * 2);
+        for (let i = 0; i < PIXELS; i++) all.set(pixel, i * 2);
+        dev.queue.writeBuffer(b.at, 0, all);
+        read(encoder, o.depth, (depth) =>
+          done({ drawn: linear(depth[0]), along }),
+        );
+        return;
+      }
       // one that is closing is let finish first, or the eye would jump to the new patch
       if (!wanted || probing || !pipes) return;
       // once the eye has arrived, the nearer growth that is now drawn may stand before the patch
@@ -363,12 +484,12 @@ export function createMagnifier(dev: GPUDevice): Magnifier {
       }
       picks.push(...grid);
       picks.length = Math.min(picks.length, PIXELS);
-      // From behind the diver the crosshair passes above them and to one side of what they look at, and they
-      // may stand in the way of it. So an animal in their own line of sight is found without the picture.
-      const front =
-        third && !again
-          ? inSight(o.subjects(), diver, sight, eye, distance)
-          : null;
+      // Growth may hide an animal from the picture, and from behind the diver the crosshair passes above and to one
+      // side of what they look at. So one in their own line of sight is found without the picture: it is cleared
+      // of what covers it. From behind, where the diver aims less exactly, it is looked for more widely.
+      const front = again
+        ? null
+        : inSight(o.subjects(), diver, sight, third ? 0.42 : 0.2, distance);
       const pixels = new Uint32Array(PIXELS * 2);
       picks.forEach((q, i) => {
         pixels[i * 2] = clamp(Math.floor((q.x * 0.5 + 0.5) * W), 0, W - 1);
@@ -376,22 +497,6 @@ export function createMagnifier(dev: GPUDevice): Magnifier {
       });
       const b = buffers();
       dev.queue.writeBuffer(b.at, 0, pixels);
-      const pass = encoder.beginComputePass();
-      pass.setPipeline(pipes.probe);
-      pass.setBindGroup(
-        0,
-        dev.createBindGroup({
-          layout: pipes.probe.getBindGroupLayout(0),
-          entries: [
-            { binding: 0, resource: o.depth },
-            { binding: 1, resource: { buffer: b.at } },
-            { binding: 2, resource: { buffer: b.got } },
-          ],
-        }),
-      );
-      pass.dispatchWorkgroups(1);
-      pass.end();
-      encoder.copyBufferToBuffer(b.got, 0, b.read, 0, PIXELS * 4);
       probing = true;
       const asked = since,
         from = [...eye],
@@ -399,68 +504,66 @@ export function createMagnifier(dev: GPUDevice): Magnifier {
         along = [...sight],
         looking = target;
       const chosen = picks.map((q) => ({ ...q, ray: ray(q.x, q.y) }));
-      pending = () =>
-        b.read.mapAsync(GPUMapMode.READ).then(
-          () => {
-            const depth = new Float32Array(b.read.getMappedRange().slice(0));
-            b.read.unmap();
-            probing = false;
-            // closed, or asked for again, in the meantime
-            if (!wanted || asked !== since) return;
-            const linear = (z: number) => (0.1 * 200) / (200 - z * 199.9);
-            if (again) {
-              if (looking && looking === target)
-                lookAgain(
-                  looking,
-                  chosen.map((_, i) =>
-                    depth[i] < 1 ? linear(depth[i]) : Infinity,
-                  ),
-                  from as Vec3,
-                  F as Vec3,
-                );
-              return;
-            }
-            /** What a picked pixel shows that can be looked at, or nothing. */
-            const seen = (q: (typeof chosen)[number], z: number) => {
-              if (z >= 1) return;
-              const lin = linear(z),
-                p = add(from, q.ray, lin),
-                way = sub(p, here);
-              // in front of the diver, within reach, and on or by the reef rather than in open water
-              if (dot(way, F) < 0.2 || len(way) > REACH || distance(p) > 1)
-                return;
-              // nor the diver's own body, seen from behind
-              if (third && !q.subject && onDiver(p, here, along)) return;
-              if (!q.subject) return { on: p as Vec3, half: PATCH, lin };
-              // seen only if nothing stands in front of it
-              const away = len(sub(q.subject.p, from));
-              if (Math.abs(len(sub(p, from)) - away) > 0.06) return;
-              return {
-                on: q.subject.p as Vec3,
-                half: frame(q.subject),
-                lin,
-              };
-            };
-            const found = chosen.flatMap((q, i) => {
-              const got = seen(q, depth[i]);
-              return got ? [{ ...q, ...got }] : [];
-            });
-            if (found[0]?.subject)
-              return aim(found[0].on, found[0].half, from, true);
-            if (front) return aim(front.p as Vec3, frame(front), here, true);
-            // The first is the most wanted. But what stands well in front of it close by the crosshair, such as
-            // a sea fan's branch before the rock behind, is what the diver is looking at.
-            let best = found[0];
-            if (best)
-              for (const c of found)
-                if (Math.hypot(c.x * asp, c.y) < 0.2 && c.lin < best.lin - 0.12)
-                  best = c;
-            if (best) return aim(best.on, best.half, from, false);
-            // nothing near enough: the key does nothing
-            wanted = false;
-          },
-          () => (probing = false), // the dive closed while it was read
-        );
+      read(encoder, o.depth, (depth) => {
+        // closed, or asked for again, in the meantime
+        if (!wanted || asked !== since) return;
+        if (again) {
+          if (looking && looking === target)
+            lookAgain(
+              looking,
+              chosen.map((_, i) =>
+                depth[i] < 1 ? linear(depth[i]) : Infinity,
+              ),
+              from as Vec3,
+              F as Vec3,
+            );
+          return;
+        }
+        /** What a picked pixel shows that can be looked at, or nothing. */
+        const seen = (q: (typeof chosen)[number], z: number) => {
+          if (z >= 1) return;
+          const lin = linear(z),
+            p = add(from, q.ray, lin),
+            way = sub(p, here);
+          // in front of the diver, within reach, and on or by the reef rather than in open water
+          if (dot(way, F) < 0.2 || len(way) > REACH || distance(p) > 1) return;
+          // nor the diver's own body, seen from behind
+          if (third && !q.subject && onDiver(p, here, along)) return;
+          if (!q.subject) return { on: p as Vec3, half: PATCH, lin };
+          // seen only if nothing stands in front of it
+          const away = len(sub(q.subject.p, from));
+          if (Math.abs(len(sub(p, from)) - away) > 0.06) return;
+          return {
+            on: q.subject.p as Vec3,
+            half: frame(q.subject),
+            lin,
+          };
+        };
+        const found = chosen.flatMap((q, i) => {
+          const got = seen(q, depth[i]);
+          return got ? [{ ...q, ...got }] : [];
+        });
+        // The animal the diver faces comes first; only where the eye ends up need see it.
+        if (front) {
+          aimAt(front, here, distance);
+          // the eye goes by way of the diver where rock stands on its straight way
+          if (!clear(from, target!.eye, 0, distance))
+            target!.via = add(here, [0, 1, 0], 0.35) as Vec3;
+          return;
+        }
+        if (found[0]?.subject) return aimAt(found[0].subject, from, distance);
+        // The first is the most wanted. But what stands well in front of it close by the crosshair, such as
+        // a sea fan's branch before the rock behind, is what the diver is looking at.
+        let best = found[0];
+        if (best)
+          for (const c of found)
+            if (Math.hypot(c.x * asp, c.y) < 0.2 && c.lin < best.lin - 0.12)
+              best = c;
+        if (best?.subject) return aimAt(best.subject, from, distance);
+        if (best) return aim(best.on, best.half, from, false);
+        // nothing near enough: the key does nothing
+        wanted = false;
+      });
     },
     submitted() {
       pending?.();

@@ -43,6 +43,7 @@ fn cells(q:vec3f)->V{
  return r;}
 @fragment fn fs(i:O)->@location(0)vec4f{
  // 16 more than its part marks a shape made for the magnified view
+ if(inTheWay(i.p)){discard;}
  let code=i32(i.u.z+.5);let part=code%16;let close=code>=16;let shade=i.u.w;
  let noise=fract(52.9829189*fract(dot(floor(i.c.xy),vec2f(.06711056,.00583715))));let fade=i.m.z;
  if((fade>0.&&noise>=fade)||(fade<0.&&noise<-fade)){discard;}

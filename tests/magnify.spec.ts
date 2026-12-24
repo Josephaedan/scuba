@@ -41,6 +41,58 @@ function faceAnimal(
   });
 }
 
+/**
+ * Puts the diver before a small animal that sits on a host, looking at it from a side the host leaves open: the
+ * first such side, or the one after `skip` of them. Returns its place in the list of animals.
+ */
+function faceMounted(page: Page, name: string, skip = 0): Promise<number> {
+  return page.evaluate(
+    ([name, skip]) => {
+      const smp = window.__t.smp;
+      let left = skip as number;
+      for (const a of window.__macro.animals) {
+        if (a.n !== name || !a.perch.mount) continue;
+        const u = a.up,
+          ways = [
+            [u[0], u[1] + 0.2, u[2]],
+            [u[0], u[1] + 0.9, u[2]],
+          ];
+        for (let k = 0; k < 16; k++) {
+          const turn = (k / 16) * Math.PI * 2;
+          ways.push([Math.cos(turn), 0.4, Math.sin(turn)]);
+        }
+        for (const way of ways) {
+          const d = way.map((x) => (x / Math.hypot(...way)) * 0.95),
+            eye = a.p.map((x, i) => x + d[i]);
+          let clear = smp(eye) > 0.8;
+          for (let t = 0.1; clear && t < 0.9; t += 0.1)
+            clear = smp(a.p.map((x, i) => x + d[i] * t)) > 0.02;
+          if (!clear || left-- > 0) continue;
+          const v = a.p.map((x, i) => x - eye[i]);
+          window.__cam.p = eye;
+          window.__cam.v = [0, 0, 0];
+          window.__s.v = [0, 0, 0];
+          window.__cam.yaw = window.__s.yaw = Math.atan2(v[0], -v[2]);
+          window.__cam.pit = Math.asin(v[1] / Math.hypot(...v));
+          return window.__macro.animals.indexOf(a);
+        }
+      }
+      return -1;
+    },
+    [name, skip] as const,
+  );
+}
+
+/** Turns the diver to face the animal at place `i` in the list, from wherever they are now. */
+function turnTo(page: Page, i: number): Promise<void> {
+  return page.evaluate((i) => {
+    const a = window.__macro.animals[i],
+      v = a.p.map((x, k) => x - window.__cam.p[k]);
+    window.__cam.yaw = window.__s.yaw = Math.atan2(v[0], -v[2]);
+    window.__cam.pit = Math.asin(v[1] / Math.hypot(...v));
+  }, i);
+}
+
 const state = (page: Page) =>
   page.evaluate(() => ({
     magnified: window.__demo!.dive!.magnified,
@@ -279,6 +331,45 @@ test("month, time and quality change under it, and closing leaves nothing held",
   expect(g.problems).toEqual([]);
 });
 
+// Whips stand all round a seahorse: what is between it and the eye must not be what is seen.
+for (const [name, side] of [
+  ["Seahorse", 0],
+  ["Seahorse", 1],
+  ["Seahorse", 2],
+  ["Seahorse", 3],
+  ["Tiger Egg Cowry", 0],
+  ["Tiger Egg Cowry", 1],
+] as const)
+  test(`in third person the ${name} is what is drawn where it is, from side ${side}`, async ({
+    page,
+  }) => {
+    const g = guard(page);
+    await openDive(page, `${target}?view=third&schedule=off&dive=0`);
+    const found = await faceMounted(page, name, side);
+    // the diver is pushed clear of the rock at these places, and then turns back to the animal
+    await busy(page, 1200);
+    await turnTo(page, found);
+    await busy(page, 300);
+    await page.keyboard.press("KeyE");
+    await busy(page, 3000);
+    expect(await magnified(page)).toBe(true);
+    const seen = await page.evaluate((i) => {
+      const a = window.__macro.animals[i],
+        // its middle: a seahorse stands on its tail
+        up = a.z * (a.n === "Seahorse" ? 0.5 : 0.22),
+        middle = a.p.map((x, k) => x + (a.lift?.[k] ?? 0) + a.up[k] * up);
+      return window.__stream.depthAt!(middle).then((d) => ({ ...d, z: a.z }));
+    }, found);
+    expect(seen.along, "the eye is at arm's length or nearer").toBeLessThan(
+      0.6,
+    );
+    expect(Math.abs(seen.drawn - seen.along)).toBeLessThan(
+      Math.max(seen.z * 0.35, 0.02),
+    );
+    await expect(page.locator("#label b")).toHaveText(name);
+    expect(g.problems).toEqual([]);
+  });
+
 // The rule that hides growth nearer than arm's length would take the fan or whip from under its rider.
 for (const [name, host] of [
   ["Tiger Egg Cowry", "fan"],
@@ -289,30 +380,7 @@ for (const [name, host] of [
   }) => {
     const g = guard(page);
     await openDive(page, `${url}&dive=0`);
-    // look at one from arm's length, on the side its host leaves open
-    const found = await page.evaluate((name) => {
-      const smp = window.__t.smp;
-      for (const a of window.__macro.animals) {
-        if (a.n !== name || !a.perch.mount) continue;
-        for (let k = 0; k < 16; k++) {
-          const turn = (k / 16) * Math.PI * 2,
-            d = [Math.cos(turn) * 0.9, 0.35, Math.sin(turn) * 0.9],
-            eye = a.p.map((x, i) => x + d[i]);
-          let clear = smp(eye) > 0.8;
-          for (let t = 0.1; clear && t < 0.9; t += 0.1)
-            clear = smp(a.p.map((x, i) => x + d[i] * t)) > 0.02;
-          if (!clear) continue;
-          const v = a.p.map((x, i) => x - eye[i]);
-          window.__cam.p = eye;
-          window.__cam.v = [0, 0, 0];
-          window.__s.v = [0, 0, 0];
-          window.__cam.yaw = window.__s.yaw = Math.atan2(v[0], -v[2]);
-          window.__cam.pit = Math.asin(v[1] / Math.hypot(...v));
-          return window.__macro.animals.indexOf(a);
-        }
-      }
-      return -1;
-    }, name);
+    const found = await faceMounted(page, name);
     expect(found, `a ${name} with open water before it`).toBeGreaterThanOrEqual(
       0,
     );

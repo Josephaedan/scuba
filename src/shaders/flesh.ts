@@ -1,5 +1,14 @@
 // The light on living tissue, shared by the soft coral and reef growth shaders.
 export const FLESH = /*wgsl*/ `
+// Looking closely, growth that stands between the eye and what it looks at is not drawn, nor any the eye would be
+// inside. The place looked at is in the w's of rt, up and mouth; vel.w is how far the view is open, 0 to 1, less
+// than 0 when no animal is looked at.
+fn inTheWay(p:vec3f)->bool{let open=abs(g.vel.w);if(open<=0.){return false;}
+ let to=vec3f(g.rt.w,g.up.w,g.mouth.w)-g.cam.xyz;let L=length(to);let v=p-g.cam.xyz;let along=dot(v,to)/L;
+ if(along<L*.65*open){return true;}
+ // a narrow way through to an animal, half as wide as the view there
+ let wide=L*length(g.up.xyz);
+ return g.vel.w>0.&&along<L-max(wide*.25,.01)&&length(v-to*(along/L))<wide*.65*open*along/L;}
 // Where rock stands between the torch and a corner of the growth, 0 to 1. Marched at the corners, not at every
 // pixel of the many layers, and only where the torch's cone reaches.
 fn torchReach(p:vec3f,n:vec3f)->f32{let v=g.lamp.xyz-p;let d=length(v);
