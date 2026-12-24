@@ -31,14 +31,14 @@ fn closeSand(start:Surf,p:vec3f,px:f32,w:f32)->Surf{var s=start;let k=w*(1.-smoo
  return s;}
 /* what has grown over hard ground, seen close: crusts in patches of their own colours with a thin pale edge, pitted */
 fn closeCrust(start:Surf,p:vec3f,px:f32,w:f32)->Surf{var s=start;let k=w*(1.-smoothstep(.25,.7,px/.004));if(k<=0.){return s;}
- let q=p+closeNoise(p*90.)*.012+closeNoise(p*260.)*.004;
+ let q=p+closeNoise(p*120.)*.012;
  let a=vn(TILT*q*46.+3.);let b=vn(q.zxy*29.+17.);
  let rose=smoothstep(.60,.64,a);let ochre=smoothstep(.64,.68,b)*(1.-rose);
  s.c=mix(s.c,s.c*.4+vec3f(.15,.055,.085),rose*.8*k);
  s.c=mix(s.c,s.c*.4+vec3f(.17,.08,.015),ochre*.8*k);
  s.c=mix(s.c,s.c*1.3+vec3f(.09),(smoothstep(.57,.6,a)*(1.-rose)+smoothstep(.61,.64,b)*(1.-ochre))*.45*k);
- let pore=closeCell(TILT*q/.004);let in_=(1.-smoothstep(.12,.26,length(pore.xyz)))*step(.55,pore.w)*max(rose,ochre);
- s.c*=1.-.55*in_*k;
+ if(max(rose,ochre)>0.){let pore=closeCell(TILT*q/.004);
+  s.c*=1.-.55*(1.-smoothstep(.12,.26,length(pore.xyz)))*step(.55,pore.w)*max(rose,ochre)*k;}
  return s;}
 fn closeGrain(start:Surf,p:vec3f,px:f32,w:f32)->Surf{var s=start;if(w<=0.){return s;}
  let f=vec3f(1.)-smoothstep(vec3f(.25),vec3f(.8),px*vec3f(170.,420.,1050.));
