@@ -65,7 +65,8 @@ export interface Magnifier {
       camera: Camera3;
       asp: number;
       diver: number[];
-      subjects: readonly Subject[];
+      /** The small animals being drawn. Asked for only when there is a patch to find. */
+      subjects: () => readonly Subject[];
       distance: (p: number[]) => number;
       now: number;
     },
@@ -224,7 +225,8 @@ export function createMagnifier(dev: GPUDevice): Magnifier {
       /** Pixels to read, as x and y from -1 to 1, the ones most wanted first. */
       const picks: { x: number; y: number; subject?: Subject }[] = [];
       // a small animal near the crosshair is what is meant
-      const near = o.subjects
+      const near = o
+        .subjects()
         .flatMap((subject) => {
           const v = sub(subject.p, eye),
             ahead = dot(v, F);

@@ -533,7 +533,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       camera: { eye: [...e], F, tn },
       asp,
       diver: cam.p,
-      subjects: sc.macro.animals.filter((a) => a.fade && !a.show),
+      subjects: () => sc.macro.animals.filter((a) => a.fade && !a.show),
       distance: smp,
       now: t,
     });

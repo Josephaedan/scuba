@@ -185,7 +185,7 @@ A mark may have `fluorescence`, a colour given back in proportion to the blue li
 
 `E` looks closely at what is in the crosshair, as a diver's macro lens does, on the reef, a wreck or the sand, in first or third person. The eye moves up its own line of sight and the view narrows, so it never enters rock; what is nearer or farther goes soft, and the torch comes up beside the lens. A small animal at the crosshair is picked out and fills more of the view. The diver holds still, with no surge or current, and the mouse looks round the patch and no farther. `E` again, a kick, a turn or two fingers go back. With nothing within 2.3 m of the diver it does nothing. A hint says so the first time the reef is near.
 
-The patch is found from the depth that was drawn (`app/magnify.ts`, `shaders/lens.ts`). Rock, sand, growth and wrecks get a finer grain, seen only where a pixel covers less than half a millimetre (`shaders/closeup.ts`, `shaders/reef.ts`). The grain is made up in code and no photograph is used as a texture.
+The patch is found from the depth that was drawn (`app/magnify.ts`, `shaders/lens.ts`). Rock, sand, growth and wrecks get a finer grain, seen only where a pixel covers less than a millimetre (`shaders/closeup.ts`, `shaders/reef.ts`). The grain is made up in code and no photograph is used as a texture.
 
 ## Putting a dive on a page
 
