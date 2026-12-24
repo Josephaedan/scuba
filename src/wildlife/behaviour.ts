@@ -42,7 +42,7 @@ export function swimFish(
       // an animal that stands on the rock is tipped towards the camera, to be seen from above
       if (f.F.motion === 2 || f.F.motion === 3)
         f.up = f.F.sit ? [0, 1, 0] : norm([-D[0], 0.9, -D[2]]);
-      if (f.F.motion > 4) {
+      if (f.F.motion >= 5 && f.F.motion <= 8) {
         const tip = show.tip ?? 0;
         f.up = [-D[0] * Math.sin(tip), Math.cos(tip), -D[2] * Math.sin(tip)];
       }
@@ -174,7 +174,9 @@ export function swimFish(
         L = len(v),
         // Only shapes with arms or that sit on rock are drawn by their way up; the others bend instead.
         up =
-          f.F.motion === 2 || f.F.motion === 3 || f.F.motion > 4
+          f.F.motion === 2 ||
+          f.F.motion === 3 ||
+          (f.F.motion >= 5 && f.F.motion <= 8)
             ? f.up || [0, 1, 0]
             : null;
       q.d.set(

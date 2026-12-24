@@ -787,8 +787,10 @@ export class Moray extends Fish<"moray"> {
     super.apply(t);
     // the original white-eyed moray keeps the body and mouth it was drawn with
     if (t.pattern.name !== "marks") return;
-    this.gape = 0.03;
+    this.gape = 0.42;
     this.jaws = true;
+    // drawn by the animal shader, which swings the lower jaw and darkens the mouth
+    this.motion = 9;
     // only the head and neck stand out of the hole
     this.sink = 0.24;
     // one high fin from behind the head to the tail, and another below

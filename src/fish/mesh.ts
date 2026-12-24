@@ -72,22 +72,47 @@ export function anatomy(F: Fish) {
       c = Math.cos(a),
       n = Math.sin(a),
       p = 2 / F.e,
-      // a gaping mouth drops everything below the mouth line, most at the tip
-      open =
-        F.gape && s < F.mouth.len && c < F.mouth.y
-          ? F.gape * (1 - s / F.mouth.len)
-          : 0,
       out = F.ridge ? 1 + F.ridge(s, a) : 1;
     return [
       0.5 - F.body * s,
-      (t + b) / 2 +
-        ((t - b) / 2) * Math.sign(c) * Math.abs(c) ** p * out -
-        open,
+      (t + b) / 2 + ((t - b) / 2) * Math.sign(c) * Math.abs(c) ** p * out,
       w * Math.sign(n) * Math.abs(n) ** p * out,
     ];
   };
   return { sec, pt };
 }
+type Vertex = [p: Vec3, n: Vec3, u: number, v: number];
+/** A point of the hide at s along the body and the angle a about it, with its normal and texture position. */
+function hide(A: ReturnType<typeof anatomy>, s: number, a: number): Vertex {
+  const e = 0.004,
+    s0 = Math.max(s, 0.002),
+    x = sub(A.pt(Math.min(1, s0 + e), a), A.pt(Math.max(0.0005, s0 - e), a)),
+    y = sub(A.pt(s0, a + 0.03), A.pt(s0, a - 0.03));
+  let n = norm(cross(x, y));
+  const c = A.sec(s0),
+    o = [
+      0,
+      Math.cos(a) * (c[2] + 0.001),
+      Math.sin(a) * ((c[0] - c[1]) / 2 + 0.001),
+    ];
+  if (dot(n, o) < 0) n = [-n[0], -n[1], -n[2]];
+  if (s === 0) n = [1, 0, 0];
+  return [A.pt(s, a), n, s, around(a)];
+}
+/** 0 up to 0, 1 from 1 on, and an S between. */
+const ease = (x: number) => {
+  const k = clamp(x, 0, 1);
+  return k * k * (3 - 2 * k);
+};
+/** The two triangles of one square of a grid. */
+const quad = (i: number, j: number) => [
+  [i, j],
+  [i + 1, j],
+  [i + 1, j + 1],
+  [i, j],
+  [i + 1, j + 1],
+  [i, j + 1],
+];
 export function buildFish(F: Fish, hi: boolean) {
   const V: number[] = [],
     A = anatomy(F),
@@ -96,65 +121,31 @@ export function buildFish(F: Fish, hi: boolean) {
     // later species are many, so their near mesh is a little coarser
     later = F.tier > 0,
     RN = hi ? (F.body > 0.95 ? 90 : later ? 40 : 52) : F.body > 0.95 ? 24 : 14,
-    SG = hi ? (later ? 24 : 30) : 8;
+    // jaws need the columns about the body to fall on the lips, a quarter and three quarters round
+    SG = hi ? (later || F.jaws ? 24 : 30) : 8;
   {
-    const open = (j: number) => Math.cos((j / SG) * Math.PI * 2) < F.mouth.y,
-      S = (i: number) => Math.pow(i / RN, 1.45),
-      G: [Vec3, Vec3, number, number][][] = [];
+    // a fish with jaws has its head built apart, so its body starts at the corner of the mouth
+    const from = F.jaws ? F.mouth.len : 0,
+      S = (i: number) => from + (1 - from) * Math.pow(i / RN, 1.45),
+      G: Vertex[][] = [];
     for (let i = 0; i <= RN; i++) {
       G.push([]);
       for (let j = 0; j <= SG; j++) {
-        const s = S(i),
-          a = (j / SG) * Math.PI * 2,
-          e = 0.004,
-          s0 = Math.max(s, 0.002),
-          x = sub(
-            A.pt(Math.min(1, s0 + e), a),
-            A.pt(Math.max(0.0005, s0 - e), a),
-          ),
-          y = sub(A.pt(s0, a + 0.03), A.pt(s0, a - 0.03));
-        let n = norm(cross(x, y));
-        const c = A.sec(s0),
-          o = [
-            0,
-            Math.cos(a) * (c[2] + 0.001),
-            Math.sin(a) * ((c[0] - c[1]) / 2 + 0.001),
-          ];
-        if (dot(n, o) < 0) n = [-n[0], -n[1], -n[2]];
-        if (i === 0) n = [1, 0, 0];
-        G[i].push([A.pt(s, a), n, s, 1 - Math.abs(1 - (j / SG) * 2)]);
-      }
-      // the lips meet at the corner of a gaping mouth, so that it opens as a wedge
-      const s = S(i);
-      if (!F.jaws || s > F.mouth.len) continue;
-      const shut = (s / F.mouth.len) ** 2;
-      for (let j = 0; j < SG; j++) {
-        if (open(j) === open(j + 1)) continue;
-        const [low, high] = open(j) ? [j, j + 1] : [j + 1, j],
-          [from, to] = [G[i][low][0], G[i][high][0]];
-        G[i][low][0] = [
-          from[0],
-          from[1] + (to[1] - from[1]) * shut,
-          from[2] + (to[2] - from[2]) * shut,
-        ];
+        const g = hide(
+          A,
+          S(i),
+          F.jaws ? jawAngle(F, F.mouth.len, j, SG) : (j / SG) * Math.PI * 2,
+        );
+        // exact, where around() is not quite: other fish keep the mesh they have always had
+        if (!F.jaws) g[3] = 1 - Math.abs(1 - (j / SG) * 2);
+        G[i].push(g);
       }
     }
     for (let i = 0; i < RN; i++)
       for (let j = 0; j < SG; j++)
-        for (const [a, b] of [
-          [i, j],
-          [i + 1, j],
-          [i + 1, j + 1],
-          [i, j],
-          [i + 1, j + 1],
-          [i, j + 1],
-        ]) {
+        for (const [a, b] of quad(i, j)) {
           const g = G[a][b];
-          // What is stretched between the lips of a gaping mouth is its dark inside, drawn in the colour
-          // the pelvic fins would have.
-          if (F.jaws && S(i + 1) <= F.mouth.len && open(j) !== open(j + 1))
-            put(g[0], g[1], 0.3, (4 + 0.5) / 6, 3, 0);
-          else put(g[0], g[1], g[2], g[3], 0, 0);
+          put(g[0], g[1], g[2], g[3], 0, 0);
         }
   }
   const quadgrid = (
@@ -346,7 +337,7 @@ export function buildFish(F: Fish, hi: boolean) {
       );
     }
   }
-  // eyes: domes set into the head
+  // eyes: domes set into the head (above the mouth line, so on the upper jaw)
   const E = F.eye;
   for (const side of [1, -1]) {
     const a = Math.acos(clamp(E.y, -1, 1)) * side,
@@ -374,7 +365,7 @@ export function buildFish(F: Fish, hi: boolean) {
       cone(put, p, add(p, out, l), length * 0.16, [s, s], a, 0);
     }
   }
-  if (F.jaws) jaws(F, A, put, hi);
+  if (F.jaws) jaws(F, A, put, hi, SG);
   if (F.frills) frills(F, A, put, hi);
   if (F.lure) {
     // a thin rod leaning forward over the mouth, with a pale tuft in the colour of the belly
@@ -391,29 +382,183 @@ export function buildFish(F: Fish, hi: boolean) {
   return new Float32Array(V);
 }
 
-/** Two tube nostrils at the tip of the snout, and a row of teeth along each lip. */
-function jaws(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
-  const lip = Math.acos(clamp(F.mouth.y, -1, 1));
+/**
+ * The angle of the lips about the body so far along it: the upper jaw is above it on both sides, the lower jaw
+ * below. The lips ride high at the tip and low at the corner, so that from the front the upper lip is an arch.
+ */
+const lipAngle = (F: Fish, s = F.mouth.len) =>
+  Math.acos(
+    clamp(F.mouth.y + 0.25 - 0.5 * clamp(s / F.mouth.len, 0, 1), -1, 1),
+  );
+
+/** Column j of SG about a body with jaws. A quarter and three quarters of the way round lie on the lips. */
+function jawAngle(F: Fish, s: number, j: number, SG: number): number {
+  const lip = lipAngle(F, s),
+    q = SG / 4;
+  if (j <= q) return (lip * j) / q;
+  if (j >= SG - q) return Math.PI * 2 - (lip * (SG - j)) / q;
+  return lip + ((Math.PI - lip) * (j - q)) / q;
+}
+
+/**
+ * A head with two jaws: the hide of each, the lining of the mouth, which curves into both and ends in a throat,
+ * the skin of the cheeks, teeth along both lips and two tube nostrils. The lower jaw swings open about the
+ * corner of the mouth. Its vertices carry how far they are in front of the corner, so that the shader can
+ * swing it further to breathe.
+ */
+function jaws(
+  F: Fish,
+  A: ReturnType<typeof anatomy>,
+  put: Put,
+  hi: boolean,
+  SG: number,
+) {
+  const len = F.mouth.len,
+    hinge = A.pt(len, lipAngle(F)),
+    NS = hi ? 16 : 6,
+    NT = hi ? 12 : 4,
+    along = (i: number) => len * Math.pow(i / NS, 1.3);
+  /** How fully a section so far along swings with the lower jaw: not at all at the corner. */
+  const swing = (s: number) => ease((len - s) / (len * 0.45));
+  /** How much of the head's width the hide keeps: the lips are drawn in, inside the cheeks behind them. */
+  const drawn = (s: number, a: number) => {
+    const from = (Math.acos(Math.cos(a)) - lipAngle(F, s)) / 0.6;
+    return 1 - 0.4 * ease((len - s) / (len * 0.35)) * Math.exp(-from * from);
+  };
+  const skin = (s: number, a: number) => {
+    const g = hide(A, s, a);
+    g[0] = [g[0][0], g[0][1], g[0][2] * drawn(s, a)];
+    return g;
+  };
+  const turn = (v: Vec3, angle: number): Vec3 => [
+    v[0] * Math.cos(angle) + v[1] * Math.sin(angle),
+    v[1] * Math.cos(angle) - v[0] * Math.sin(angle),
+    v[2],
+  ];
+  /** Puts a vertex of the section at s on the upper or the lower jaw. */
+  const on =
+    (lower: boolean): ((s: number) => Put) =>
+    (s) =>
+    (p, n, u, v, r) => {
+      if (!lower) return put(p, n, u, v, r, 0);
+      const angle = F.gape * swing(s),
+        d = sub(p as Vec3, hinge);
+      put(
+        add(hinge, turn(d, angle)),
+        turn(n as Vec3, angle),
+        u,
+        v,
+        r,
+        swing(s) * Math.max(0, d[0]),
+      );
+    };
+  const upper = on(false),
+    lower = on(true);
+
+  // the hide of both jaws
+  for (let i = 0; i < NS; i++)
+    for (let j = 0; j < SG; j++) {
+      const jaw = j >= SG / 4 && j < SG - SG / 4 ? lower : upper;
+      for (const [a, b] of quad(i, j)) {
+        const g = skin(along(a), jawAngle(F, along(a), b, SG));
+        jaw(along(a))(g[0], g[1], g[2], g[3], 0, 0);
+      }
+    }
+
+  // the lining: an arch into the upper jaw and a trough into the lower, from one lip to the other
+  const lining = (s: number, t: number, top: boolean): Vec3 => {
+    const [x, y, z] = A.pt(s, lipAngle(F, s)),
+      [high, low] = A.sec(s),
+      deep = top ? (high - y) * 0.6 : (low - y) * 0.7;
+    return [x, y + deep * (1 - t * t), z * drawn(s, lipAngle(F, s)) * t];
+  };
+  // the lining is painted as the pelvic fins would be, darker the deeper it lies
+  const inside: Put = (p, n, u, v) => put(p, n, u, v, 4, 0),
+    depth = (s: number, t: number) =>
+      clamp((s / len) * 0.8 + 0.3 * (1 - t * t), 0, 1),
+    pelvic = (4 + 0.5) / 6;
+  for (const top of [true, false]) {
+    const jaw = top ? upper : lower;
+    for (let i = 0; i < NS; i++)
+      for (let j = 0; j < NT; j++)
+        for (const [a, b] of quad(i, j)) {
+          const s = along(a),
+            t = (b / NT) * 2 - 1;
+          jaw(s)(
+            lining(s, t, top),
+            norm([0, top ? -1 : 1, (top ? 0.9 : -0.9) * t]),
+            depth(s, t),
+            pelvic,
+            4,
+            0,
+          );
+        }
+  }
+  // the throat closes the lining behind the corner
+  const deepest: Vec3 = [hinge[0] - F.body * len * 0.3, hinge[1], 0],
+    rim = [true, false].flatMap((top) =>
+      Array.from({ length: NT + 1 }, (_, j) => {
+        const t = ((top ? j : NT - j) / NT) * 2 - 1;
+        return { p: lining(len, t, top), u: depth(len, t) };
+      }),
+    );
+  rim.forEach((a, i) => {
+    const b = rim[(i + 1) % rim.length];
+    for (const c of [a, b, { p: deepest, u: 1 }])
+      inside(c.p, [1, 0, 0], c.u, pelvic, 4, 0);
+  });
+
+  // cheeks: skin grows from both lips towards the corner, where it closes the side of the mouth
+  const shut = (s: number) => ease((s / len - 0.15) / 0.5);
+  for (const side of [1, -1])
+    for (const top of [true, false])
+      for (let i = 0; i < NS; i++)
+        for (const [a, b] of quad(i, 0)) {
+          const s = along(a),
+            [p, n, u, v] = skin(s, side * lipAngle(F, s));
+          if (!b) {
+            (top ? upper : lower)(s)(p, n, u, v, 0, 0);
+            continue;
+          }
+          // the free edge reaches half way to the other lip
+          const d = sub(p, hinge),
+            below = add(hinge, turn(d, F.gape * swing(s))),
+            k = shut(s) / 2,
+            free = add(top ? p : below, sub(below, p), top ? k : -k),
+            // painted as the hide a little further round: with one v along both edges the bumps have no slope
+            round = lipAngle(F, s) + (top ? 0.3 : -0.3),
+            lever = swing(s) * Math.max(0, d[0]);
+          put(free, n, u, around(side * round), 0, lever * (top ? k : 1 - k));
+        }
+
+  // nostrils: two short tubes at the tip of the snout
   for (const side of [1, -1]) {
     const p = A.pt(0.006, side * 0.55);
     cone(put, p, add(p, [0.011, 0.007, side * 0.004]), 0.0028, [0, 0], 0, 0);
-    if (!hi) continue;
-    // white, in the colour the pectoral fins would have
-    const tooth: Put = (q, n) => put(q, n, 0.5, (3 + 0.5) / 6, 3, 0);
-    for (let i = 0; i < 6; i++) {
-      const s = F.mouth.len * (0.1 + 0.12 * i),
-        long = F.gape * 0.55 * (1 - s / F.mouth.len) * (i % 2 ? 0.7 : 1);
-      // one row hangs from the upper lip and one stands on the lower
-      for (const [a, up] of [
-        [lip - 0.2, -1],
-        [lip + 0.22, 1],
-      ]) {
-        const base = A.pt(s, side * a);
-        base[2] *= 0.94;
-        cone(tooth, base, add(base, [0, up * long, 0]), 0.003, [0, 0], 0, 0);
-      }
-    }
   }
+  if (!hi) return;
+  // small teeth, white in the colour the pectoral fins would have, standing just inside both lips
+  for (const [jaw, down] of [
+    [upper, -1],
+    [lower, 1],
+  ] as const)
+    for (const side of [1, -1])
+      for (let i = 0; i < 7; i++) {
+        const s = len * (0.04 + 0.085 * i),
+          long =
+            len * F.body * 0.062 * (i % 2 ? 0.6 : 1) * (1 - (s / len) * 0.5),
+          base = A.pt(s, side * lipAngle(F, s));
+        base[2] *= drawn(s, lipAngle(F, s)) * 0.86;
+        cone(
+          (p, n) => jaw(s)(p, n, 0.5, (3 + 0.5) / 6, 3, 0),
+          base,
+          add(base, [-long * 0.25, down * long, -side * long * 0.15]),
+          long * 0.22,
+          [0, 0],
+          0,
+          0,
+        );
+      }
 }
 
 /** Ragged, forked flaps of skin all over the body, the same on every visit. */
