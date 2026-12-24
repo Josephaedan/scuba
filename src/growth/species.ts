@@ -11,6 +11,11 @@ export interface Habitat {
   normalY: [number, number];
   /** Drawn size in full sun and in full shade, as a factor of the placed size. */
   sunShade: [number, number];
+  /**
+   * The share of places it takes in full shade and in full sun, evening out in between: how it prefers one light
+   * to another. Without it, light does not matter. These shares are guesses.
+   */
+  light?: [number, number];
 }
 
 /** One colour form: the polyps and the trunk or main branches. */
@@ -86,7 +91,13 @@ export const DENDRONEPHTHYA: SoftCoralData = {
   scientificName: "Dendronephthya sp.",
   kind: "soft-coral",
   seed: "Dendronephthya sp.",
-  habitat: { minDepth: 7, normalY: [-0.6, 1.01], sunShade: [0.9, 1.1] },
+  // It feeds on what drifts by and needs no sun: it crowds under ledges and on shaded walls.
+  habitat: {
+    minDepth: 7,
+    normalY: [-0.6, 1.01],
+    sunShade: [0.9, 1.1],
+    light: [1, 0.35],
+  },
   size: [0.35, 1.2],
   sway: 0.17,
   variants: 4,
@@ -125,7 +136,12 @@ export const ANNELLA: SeaFanData = {
   scientificName: "Annella mollis",
   kind: "sea-fan",
   seed: "Annella mollis",
-  habitat: { minDepth: 13, normalY: [-0.5, 0.5], sunShade: [0.95, 1.08] },
+  habitat: {
+    minDepth: 13,
+    normalY: [-0.5, 0.5],
+    sunShade: [0.95, 1.08],
+    light: [1, 0.4],
+  },
   size: [1.1, 2.6],
   sway: 0.035,
   variants: 3,
@@ -163,7 +179,12 @@ export const ANTHOGORGIA: SeaFanData = {
   name: "Blue Sea Fan",
   scientificName: "Anthogorgia caerulea",
   seed: ANNELLA.seed,
-  habitat: { minDepth: 15, normalY: [-0.4, 0.75], sunShade: [1, 1] },
+  habitat: {
+    minDepth: 15,
+    normalY: [-0.4, 0.75],
+    sunShade: [1, 1],
+    light: [1, 0.35],
+  },
   size: [0.35, 0.75],
   sway: 0.07,
   variants: 2,

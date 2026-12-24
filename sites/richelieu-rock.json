@@ -3,6 +3,7 @@
   "schemaVersion": 1,
   "id": "richelieu-rock",
   "name": "Richelieu Rock",
+  "growthLight": false,
   "location": {
     "country": "Thailand",
     "latitude": 9.3634,

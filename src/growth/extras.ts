@@ -8,7 +8,7 @@ import type { Terrain } from "../terrain/mesh";
 import type { Growth } from "./place";
 import { rng } from "./rng";
 import { placeWreckGrowth } from "./wreck";
-import { amount, grows, speciesIndex, SPECIES } from "./zoo";
+import { amount, grows, speciesIndex, SPECIES, suits } from "./zoo";
 
 /** How many of each are wanted. */
 const WANT: [string, number][] = [
@@ -69,7 +69,8 @@ export function placeExtras(
         normal[1] <= h.normalY[0] ||
         normal[1] >= h.normalY[1] ||
         p[1] > -h.minDepth ||
-        p[1] - floorHeight(p[0], p[2]) < 0.4
+        p[1] - floorHeight(p[0], p[2]) < 0.4 ||
+        !suits(h, p, T.V[i + 7])
       )
         continue;
       const s = R.range(...data.size),
