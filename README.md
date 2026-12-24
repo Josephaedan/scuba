@@ -109,7 +109,7 @@ A site may choose what grows on its rock and its wrecks with `surfaces`. A site 
 
 `material` is `turf`, `coralline`, `sponge`, `barnacles` or `oysters`. `amount` runs from 0 to 2 and `colour` is linear red, green and blue.
 
-**Ship plating** is a WGSL function, `shipSurface(p, n, hull, edge)`: the position, the smooth normal, a coordinate along and round the hull in metres, and how close the point is to a plate edge or rail (0 to 1). It returns albedo, slope and crevice shading. Every wreck is drawn with it (`terrainLayered` in `src/shaders/terrain.ts`), which adds a dull old-paint tone, crust in lumps that is thicker and paler on edges and upward faces, turf, the seams between strakes with a row of rivet heads along each, and rust weeping from them. Rivets fade out between 5 and 11 m, before they are smaller than a pixel. `surfaces=plating` in the address shows the bare function on the ground of any site.
+**Ship plating** is a WGSL function, `shipSurface(p, n, hull, edge, on)`: the position, the smooth normal, a coordinate along and round the hull in metres, and how close the point is to a plate edge or rail (0 to 1), and `on`, 0 where there is no plating and the result is not used. It returns albedo, slope and crevice shading. Every wreck is drawn with it (`terrainLayered` in `src/shaders/terrain.ts`), which adds a dull old-paint tone, crust in lumps that is thicker and paler on edges and upward faces, turf, the seams between strakes with a row of rivet heads along each, and rust weeping from them. Rivets fade out between 5 and 11 m. `surfaces=plating` in the address shows the bare function on the ground of any site.
 
 ## Loading
 
