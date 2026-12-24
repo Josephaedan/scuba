@@ -87,6 +87,8 @@ export interface DiveEvents {
   /** Metres below the surface, to 0.1. Sent when it changes, at most twice a second. */
   depth: { depth: number };
   timeSlot: { timeSlot: TimeSlot };
+  /** Sent when the magnified view opens or closes. */
+  magnified: { magnified: boolean };
   /** Sent when the quality mode or active quality level changes. */
   quality: { mode: QualityMode; level: QualityLevel };
   /**
@@ -113,6 +115,12 @@ export interface Dive {
   setMonth(month: number): void;
   setTimeSlot(timeSlot: TimeSlot): void;
   setQuality(mode: QualityMode): void;
+  /**
+   * Opens or closes the magnified view, as E does. It opens a few frames later, and only when the dive is running
+   * and there is something near enough to look at: listen for "magnified".
+   */
+  setMagnified(on: boolean): void;
+  readonly magnified: boolean;
   readonly month: number;
   readonly timeSlot: TimeSlot;
   readonly quality: QualityMode;
@@ -217,6 +225,8 @@ class Session {
         else scene.settings.third = third;
       },
       toggleDisplay: () => scene.hud?.toggle(),
+      magnify: () => scene.magnify.toggle(scene.clock.t),
+      magnifiedLook: (x, y) => scene.magnify.open && scene.magnify.look(x, y),
     });
     const frame = createFrame(scene);
     const tick = (now: number): void => {
@@ -259,6 +269,8 @@ export function createDive(
   let qualityMode: QualityMode = checkQualityMode(options.quality ?? "auto");
   let qualityLevel: QualityLevel =
     qualityMode === "auto" ? "full" : qualityMode;
+  // the diver is told of the magnified view once, however many sites are loaded
+  const magnifyHint = { shown: false };
   let session: Session | null = null;
   let closed = false;
   let loads = 0;
@@ -269,6 +281,7 @@ export function createDive(
     landmark: new Set(),
     depth: new Set(),
     timeSlot: new Set(),
+    magnified: new Set(),
     quality: new Set(),
     notice: new Set(),
     ended: new Set(),
@@ -303,8 +316,10 @@ export function createDive(
     if (!old) return;
     session = null;
     const wasDiving = old.scene !== null;
+    const wasMagnified = old.scene?.magnify.open;
     old.release();
     old.stage.remove();
+    if (wasMagnified) emit("magnified", { magnified: false });
     if (wasDiving) emit("ended", { reason });
   }
 
@@ -316,7 +331,9 @@ export function createDive(
   ): void {
     s.stage.showMessage(error.message);
     console.error(error.message);
+    const wasMagnified = s.scene?.magnify.open;
     s.release();
+    if (wasMagnified) emit("magnified", { magnified: false });
     // "ended" first: a listener to "error" may load again or close.
     emit("ended", { reason });
     emit("error", { error });
@@ -351,7 +368,8 @@ export function createDive(
     let species = 0,
       landmarks = 0,
       depthAt = -Infinity,
-      depth = NaN;
+      depth = NaN,
+      magnified = false;
     return (scene) => {
       // Timed when it is sent: a frame's own time is older by however long the frame took.
       const now = performance.now();
@@ -367,8 +385,12 @@ export function createDive(
         depth = d;
         depthAt = now;
       }
+      const open = scene.magnify.open,
+        turned = open !== magnified;
+      magnified = open;
       // A listener may close the dive or load again, and then nothing more of this one is sent.
       const current = () => !s.released;
+      if (turned) emit("magnified", { magnified: open }, current);
       for (const [name, scientificName] of found)
         emit("species", { name, scientificName }, current);
       for (const lm of foundLandmarks) emit("landmark", lm, current);
@@ -433,6 +455,7 @@ export function createDive(
           unscheduled: options.unscheduled ?? false,
           time: options.time ?? 0,
           dive: options.dive ?? 0,
+          magnifyHint,
           onMonth: (m) => {
             month = m + 1;
             monthChosen = true;
@@ -551,6 +574,14 @@ export function createDive(
         qualityMode = next;
         qualityLevel = next === "auto" ? "full" : next;
       }
+    },
+    setMagnified(on) {
+      const scene = session?.scene;
+      // before start there is no frame to find the patch with
+      if (scene && scene.clock.last) scene.magnify.set(on, scene.clock.t);
+    },
+    get magnified() {
+      return session?.scene?.magnify.open ?? false;
     },
     get month() {
       return month;

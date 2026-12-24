@@ -66,6 +66,8 @@ export interface MacroAnimal {
   here?: boolean;
   /** On a fan: what the shader needs to stretch with it (hosts.ts), the way up it and the fan's tint. */
   ride?: number[];
+  /** On a fan: how far from `p` the shader draws it, as the fan is drawn taller or squatter than the next. */
+  lift?: Vec3;
 }
 
 interface Kind {
@@ -269,6 +271,11 @@ export function createMacro(o: MacroOptions) {
     const sp = speciesOf(host),
       [red, green] = tintOf(host, sp, morphOf(host, sp));
     a.ride = [...pose.stretch, 0, red, green, 0, 0];
+    // as the vertex shader works it out (shaders/macro.ts), in its precision
+    const f = Math.fround,
+      wave = f(Math.sin(f(f(red * 12.9898) + f(green * 78.233)))),
+      seed = f(wave * 43758.5) - Math.floor(f(wave * 43758.5));
+    a.lift = add([0, 0, 0], pose.stretch, 0.3 * seed - 0.14);
   }
 
   /** One animal's next step. */

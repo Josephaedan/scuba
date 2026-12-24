@@ -29,6 +29,7 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
   FLESH +
   /*wgsl*/ `
 @fragment fn fs(i:O,@builtin(front_facing)front:bool)->@location(0)vec4f{
+ if(inTheWay(i.p)){discard;}
  let part=i32(i.u.z+.5);let shade=i.u.w;
  // detail levels cross over by a screen-space dither
  let noise=fract(52.9829189*fract(dot(floor(i.c.xy),vec2f(.06711056,.00583715))));let fade=i.m.z;

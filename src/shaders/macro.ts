@@ -25,7 +25,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  if(kind>=5u){q.z+=sin(t*1.3)*max(p.y,0.)*.05*own.z;}
  let U=normalize(up.xyz);let X=normalize(head.xyz-U*dot(head.xyz,U)+vec3f(1e-5,0.,0.));let Z=normalize(cross(X,U));
  // a thread thinner than a pixel is widened to stay whole
- if(m.w>0.){let far=distance(at.xyz,g.cam.xyz);q+=n*max(0.,far*.00055/at.w-m.w);}
+ if(m.w>0.){let far=distance(at.xyz,g.cam.xyz);q+=n*max(0.,far*.00055*min(length(g.up.xyz)/.66,1.)/at.w-m.w);}
  // a fan is drawn a little taller or squatter than the next by its tint (softcoral.ts): its rider goes with it
  let seed=fract(sin(dot(tint.xy,vec2f(12.9898,78.233)))*43758.5);
  let wp=at.xyz+lift.xyz*(.3*seed-.14)+(X*q.x+U*q.y+Z*q.z)*at.w;

@@ -2,7 +2,7 @@
 // the rock. Fourteen floats per vertex: position, normal, texture coordinate, part, shade, retraction offset and
 // sway phase. A polyp closes by moving each vertex back by its offset, so a closed tentacle has no size at all.
 import type { Vec, Vec3 } from "../maths/types";
-import { add, cross, norm, sub } from "../maths/vec";
+import { add, cross, norm, sub, dot } from "../maths/vec";
 
 /** What a vertex belongs to. The shader switches on this; keep the numbers in step with shaders/reef. */
 export const SKIN = {
@@ -29,6 +29,52 @@ export interface Look {
   ph?: number;
   /** The point it closes back to. Left out for parts that never close. */
   base?: Vec;
+}
+
+/**
+ * A tentacle for close looking: a smooth curve through the same points, three rings to each step, ending in a
+ * round dome. `tip` is the ring the dome starts at.
+ */
+export function rounded(
+  points: Vec3[],
+  radius: number[],
+): { path: Vec3[]; radius: number[]; tip: number } {
+  const path: Vec3[] = [],
+    r: number[] = [],
+    last = points.length - 1,
+    at = (i: number) => points[Math.max(0, Math.min(last, i))];
+  for (let i = 0; i < last; i++)
+    for (let j = 0; j < 3; j++) {
+      const t = j / 3;
+      path.push(
+        [0, 1, 2].map((k) => {
+          const a = at(i - 1)[k],
+            b = at(i)[k],
+            c = at(i + 1)[k],
+            d = at(i + 2)[k];
+          return (
+            b +
+            0.5 *
+              t *
+              (c -
+                a +
+                t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)))
+          );
+        }) as Vec3,
+      );
+      r.push(radius[i] + (radius[i + 1] - radius[i]) * t);
+    }
+  // the last radius is that of the dome, a little swollen
+  const end = radius[last] * 1.12,
+    // on along the curve, or the dome would sit at a kink and its rings cross
+    way = norm(add(points[last], path[path.length - 1], -1)),
+    tip = path.length;
+  for (let j = 0; j <= 5; j++) {
+    const a = (j / 5) * (Math.PI / 2);
+    path.push(add(points[last], way, end * Math.sin(a)));
+    r.push(j === 5 ? 0 : end * Math.cos(a));
+  }
+  return { path, radius: r, tip };
 }
 
 export class ReefMesh {
@@ -140,12 +186,19 @@ export class ReefMesh {
     sides: number,
     look: Look,
     shade?: (i: number) => number,
+    /** Turns the normals with the tube's swelling and narrowing, as a rounded end needs. */
+    sloped = false,
+    /**
+     * Keeps each ring going round the same way where the path turns back on itself, as a lip folding in does.
+     * Without it the band there is wound through the middle.
+     */
+    folds = false,
   ): void {
     const base = this.v.length / REEF_STRIDE,
       r = typeof radius === "function" ? radius : (i: number) => radius[i],
       own: Look = { ...look };
     this.marks.push(path[0]);
-    let side: Vec3 | undefined;
+    let side: Vec3 | undefined, last: Vec3 | undefined;
     for (let i = 0; i < path.length; i++) {
       const d = norm(
         sub(path[Math.min(i + 1, path.length - 1)], path[Math.max(i - 1, 0)]),
@@ -157,14 +210,27 @@ export class ReefMesh {
           cross(side ?? (Math.abs(d[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1]), d),
         ),
       );
-      const up = cross(side, d);
+      let up = cross(side, d);
+      if (folds && last && dot(up, last) < 0) up = add([0, 0, 0], up, -1);
+      last = up;
       if (shade) own.shade = shade(i);
+      let flare = 0;
+      if (sloped) {
+        const from = Math.max(i - 1, 0),
+          to = Math.min(i + 1, path.length - 1);
+        flare = Math.atan2(
+          r(from) - r(to),
+          Math.hypot(...sub(path[to], path[from])),
+        );
+      }
       for (let k = 0; k <= sides; k++) {
         const a = (k / sides) * Math.PI * 2,
           n = add(add([0, 0, 0], side, Math.cos(a)), up, Math.sin(a));
         this.vertex(
           add(path[i], n, r(i)),
-          n,
+          sloped
+            ? add(add([0, 0, 0], n, Math.cos(flare)), d, Math.sin(flare))
+            : n,
           k / sides,
           i / (path.length - 1),
           own,

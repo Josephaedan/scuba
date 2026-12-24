@@ -1,4 +1,6 @@
 // Frame loop: steps the diver, the buddies, the fish and the schools, then draws one frame.
+import type { MacroAnimal } from "../macro/macro";
+import type { Subject } from "./magnify";
 import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
 import { schoolThreatPos, updateSchoolSchedule } from "../wildlife/schedule";
@@ -18,7 +20,40 @@ import { concat } from "../maths/util";
 import type { Scene } from "./scene";
 import type { Vec3 } from "../maths/types";
 
+/** The keys that move the diver. */
+const SWIM_KEYS = [
+  "KeyW",
+  "KeyS",
+  "KeyA",
+  "KeyD",
+  "KeyC",
+  "Space",
+  "ControlLeft",
+  "ControlRight",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+];
+
 /** Returns the per-frame function: one call steps the dive and draws it. The caller drives it with requestAnimationFrame. */
+/** A small animal as the magnified view picks it out. */
+function subjectOf(a: MacroAnimal): Subject {
+  // a seahorse stands on its tail, so its middle is half its height up
+  const horse = a.species.entry.family === "seahorse",
+    middle = () =>
+      add(add(a.p, a.lift ?? [0, 0, 0]), a.up, a.z * (horse ? 0.5 : 0.22));
+  if (!a.perch.mount) return { p: middle(), z: a.z };
+  const side = norm(cross(a.d, a.up)),
+    from = (across: number, ahead: number, up: number) =>
+      norm(add(add(add([0, 0, 0], side, across), a.d, ahead), a.up, up));
+  // a seahorse faces away from its stalk and is best seen side on; the others stand on their host
+  const open = horse
+    ? [from(1, 0.4, 0.2), from(-1, 0.4, 0.2), from(0, 1, 0.2)]
+    : [from(0, 0, 1), from(1, 0, 1), from(-1, 0, 1)];
+  return { p: middle(), z: a.z, host: { now: middle, open } };
+}
+
 export function createFrame(sc: Scene): (now: number) => void {
   const {
     dev,
@@ -42,6 +77,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     bind,
   } = sc;
   const { gu, gd, T, tv, ti, th, reef, seabed, identify, calm } = sc;
+  const mag = sc.magnify;
   const { groups, FB } = sc.pop;
   const {
     distance: smp,
@@ -66,6 +102,27 @@ export function createFrame(sc: Scene): (now: number) => void {
   let lightNow: LightingState = lightFrom;
   let lightFade = 1;
 
+  /** Tells the diver of the magnified view the first time the reef is near enough for it. */
+  let hintUntil = 0,
+    wasMagnified = false;
+  function hint(): void {
+    const { hud, magnifyHint } = sc;
+    if (!hud) return;
+    if (!magnifyHint.shown) {
+      if (clk.fr > 2 && smp(cam.p) < 1.3 && hud.hint(true)) {
+        magnifyHint.shown = true;
+        hintUntil = clk.t + 9;
+      }
+    } else if (hintUntil) {
+      // gone in time, on swimming away, or when the view it tells of is closed
+      if (clk.t > hintUntil || smp(cam.p) > 2 || (wasMagnified && !mag.open)) {
+        hud.hint(false);
+        hintUntil = 0;
+      }
+    }
+    wasMagnified = mag.open;
+  }
+
   function frame(now: number): void {
     const raw = Math.max(0, now - clk.last), // the first frame can be stamped before the build finished
       dt = Math.min(0.05, raw / 1000);
@@ -85,9 +142,14 @@ export function createFrame(sc: Scene): (now: number) => void {
       loading: clk.fr < 2,
       dt,
     });
-    clk.scale = qState.resScale;
+    // looking closely costs more a pixel, and most of that picture is soft, so fewer are drawn
+    clk.scale = qState.resScale * (mag.open ? 0.72 : 1);
     targets.resize(clk.scale);
     const t = clk.t;
+    // A kick, a turn or two fingers leave the magnified view; a key already held when it opened does not.
+    if (mag.open && (input.two || SWIM_KEYS.some((k) => tap[k] > mag.since)))
+      mag.set(false, t);
+    const held = mag.open;
     // A quick tap still earns a whole kick.
     const dn = (...c: string[]) => c.some((k) => K[k]),
       kk = (...c: string[]) =>
@@ -102,22 +164,27 @@ export function createFrame(sc: Scene): (now: number) => void {
         (dn("ControlLeft", "ControlRight", "KeyC") ? 1 : 0),
       look: [cam.yaw, cam.pit],
     };
-    cam.yaw += me.step(dt, I);
-    cam.v = me.v;
-    cam.p = add(cam.p, cam.v, dt);
-    cam.yaw = me.yaw + clamp(cam.yaw - me.yaw, -1.15, 1.15); // the neck only turns so far
-    const orb = K.KeyR && settings.third;
-    if (!orb) {
+    if (held) {
+      // the diver holds where they are: no glide, no lift and no turn
+      me.v = cam.v = [0, 0, 0];
+      me.w = me.b = 0;
+      me.kick = null;
+    } else {
+      cam.yaw += me.step(dt, I);
+      cam.v = me.v;
+      cam.p = add(cam.p, cam.v, dt);
+      cam.yaw = me.yaw + clamp(cam.yaw - me.yaw, -1.15, 1.15); // the neck only turns so far
+    }
+    const orb = K.KeyR && settings.third && !held;
+    if (!orb && !held) {
       const e = Math.exp(-dt * 5);
       ob[0] = wrap(ob[0]) * e;
       ob[1] *= e;
     }
     const SF = dirOf(cam.yaw, cam.pit),
       vy = cam.yaw + ob[0],
-      F = dirOf(vy, clamp(cam.pit + ob[1], -1.45, 1.45)),
-      Rt = [Math.cos(vy), 0, Math.sin(vy)],
-      U = cross(Rt, F);
-    for (let i = 0; i < 3; i++) {
+      own = dirOf(vy, clamp(cam.pit + ob[1], -1.45, 1.45));
+    for (let i = 0; i < 3 && !held; i++) {
       const s = smp(cam.p);
       // Let the diver come much closer to the macro rock without clipping than to other rock.
       const mr = sc.macroRock?.rock;
@@ -133,7 +200,7 @@ export function createFrame(sc: Scene): (now: number) => void {
         if (vn_ < 0) cam.v = add(cam.v, n, -vn_);
       }
     }
-    if (diver.feet && settings.third) {
+    if (diver.feet && settings.third && !held) {
       const s = smp(diver.feet);
       if (s < 0.4) cam.p = add(cam.p, grad(diver.feet), (0.4 - s) * 0.35); // keep the legs out of the rock
     }
@@ -142,13 +209,15 @@ export function createFrame(sc: Scene): (now: number) => void {
     const rad = Math.hypot(cam.p[0], cam.p[2]);
     if (rad > reach) outside = true;
     else if (rad < reach - 2) outside = false;
-    const body = calm
-      ? cam.p
-      : add(cam.p, [
-          0.05 * Math.sin(t * 0.5),
-          0.05 * Math.sin(t * 1.256),
-          0.04 * Math.cos(t * 0.43),
-        ]);
+    // no surge sways a diver who is looking closely
+    const body =
+      calm || held
+        ? cam.p
+        : add(cam.p, [
+            0.05 * Math.sin(t * 0.5),
+            0.05 * Math.sin(t * 1.256),
+            0.04 * Math.cos(t * 0.43),
+          ]);
     let e = body;
     view.fol =
       len(sub(view.fol, body)) > 4
@@ -156,18 +225,20 @@ export function createFrame(sc: Scene): (now: number) => void {
         : add(view.fol, sub(body, view.fol), 1 - Math.exp(-dt * 4.5));
     view.bv = add(view.bv, sub(cam.v, view.bv), 1 - Math.exp(-dt * 1.5));
     if (settings.third) {
-      const piv = add(add(view.fol, [0, 0.62, 0]), Rt, 0.55);
+      const piv = add(
+        add(view.fol, [0, 0.62, 0]),
+        [Math.cos(vy), 0, Math.sin(vy)],
+        0.55,
+      );
       let L = 0;
-      while (L < 3.1 && smp(add(piv, F, -L - 0.25)) > 0.32) L += 0.12;
+      while (L < 3.1 && smp(add(piv, own, -L - 0.25)) > 0.32) L += 0.12;
       L = Math.max(L, 0.9);
       view.dist +=
         (L - view.dist) * (1 - Math.exp(-dt * (L < view.dist ? 14 : 2)));
-      e = add(piv, F, -view.dist);
+      e = add(piv, own, -view.dist);
       e[1] = Math.min(e[1], -0.35);
     }
-    view.eye = e;
-    view.VF = F;
-    const aim = len(ob) > 0.05 ? add(body, SF, 12) : add(e, F, 13);
+    const aim = len(ob) > 0.05 ? add(body, SF, 12) : add(e, own, 13);
     diver.pose(body, me, SF, aim, dt, t);
     dev.queue.writeBuffer(dbn, 0, diver.out);
     updateBuddies(dev, buddies, T.field, {
@@ -178,16 +249,38 @@ export function createFrame(sc: Scene): (now: number) => void {
       t,
     });
 
-    const lp = settings.third ? diver.lamp : add(add(body, Rt, 0.35), U, -0.3),
-      ld = settings.third ? diver.ldir! : norm(sub(aim, lp)), // diver.pose sets ldir earlier in each frame
-      mo = settings.third
-        ? diver.mouth
-        : add(add(body, F, 0.35), [0, -0.45, 0]);
     const W = targets.W,
       H = targets.H;
     const asp = W / H,
-      tn = (asp < 1 ? 0.95 : 0.66) * (window.__zoom || 1),
-      n = 0.1,
+      tn0 = (asp < 1 ? 0.95 : 0.66) * (window.__zoom || 1),
+      // the eye as it would be, and as it is: the two are the same unless the view is magnified
+      from = e,
+      shown = mag.camera({ eye: from, F: own, tn: tn0 }, asp, dt),
+      zoomed = mag.amount,
+      F = shown.F,
+      tn = shown.tn,
+      // how many times larger things are drawn than from here without the lens
+      zoom = tn0 / tn,
+      yaw = zoomed ? Math.atan2(F[0], -F[2]) : vy,
+      Rt = [Math.cos(yaw), 0, Math.sin(yaw)],
+      U = cross(Rt, F);
+    e = shown.eye;
+    view.eye = e;
+    view.VF = F;
+    let lp = settings.third ? diver.lamp : add(add(body, Rt, 0.35), U, -0.3),
+      ld = settings.third ? diver.ldir! : norm(sub(aim, lp)); // diver.pose sets ldir earlier in each frame
+    const mo = settings.third
+      ? diver.mouth
+      : add(add(body, F, 0.35), [0, -0.45, 0]);
+    if (zoomed && mag.point) {
+      // the torch comes up beside the lens, as a strobe does, and lights the patch from a little above
+      const strobe = add(add(add(e, Rt, 0.2), U, 0.16), F, -0.2);
+      lp = add(lp, sub(strobe, lp), zoomed) as typeof lp;
+      ld = norm(add(ld, sub(norm(sub(mag.point, strobe)), ld), zoomed));
+    }
+    // where the growth shaders clear the way to
+    const [wx, wy, wz, open] = mag.clearing;
+    const n = 0.1,
       f = 200,
       X = 1 / (tn * asp),
       Y = 1 / tn,
@@ -224,29 +317,32 @@ export function createFrame(sc: Scene): (now: number) => void {
       Rt[0] * tn * asp,
       Rt[1] * tn * asp,
       Rt[2] * tn * asp,
-      0,
+      wx,
       U[0] * tn,
       U[1] * tn,
       U[2] * tn,
-      0,
+      wy,
       ...e,
       t,
       ...F,
       settings.visR,
       settings.torch,
-      1.62 * Math.exp(-cam.p[1] * 0.021),
+      // exposed for the subject, as a close photograph is, or its pale parts would bleach
+      1.62 *
+        Math.exp(-cam.p[1] * 0.021) *
+        (1 - (settings.torch ? 0.42 : 0) * zoomed),
       W,
       H,
       ...lightNow.sunDir,
       1,
       ...lp,
-      settings.third ? 1 : 0.3,
+      settings.third ? 1 - 0.7 * zoomed : 0.3,
       ...ld,
       1,
       ...mo,
-      0,
+      wz,
       ...view.bv,
-      0,
+      open,
       ...lightNow.sunCol,
       lightNow.shafts,
       ...lightNow.ambCol,
@@ -269,26 +365,51 @@ export function createFrame(sc: Scene): (now: number) => void {
       density: qState.growthDensity,
       lodBias: qState.growthLodBias,
     });
+    // While the view is magnified, or on its way in or out, what it looks at stays, however near the diver: the
+    // growth of the patch, and the host of any small animal in it.
+    const patch = zoomed || mag.open ? mag.point : null,
+      hosts = new Set(
+        patch &&
+          sc.macro.animals.flatMap((a) =>
+            a.perch.mount && len(sub(a.p, patch)) < 0.3
+              ? [a.perch.mount.host]
+              : [],
+          ),
+      );
     // The reef's growth, then that of the seabed tiles held now.
+    // Which pieces are drawn is settled from the eye without the lens, so that none goes as it moves up.
     for (const o of concat(pieces, seabed.growth())) {
-      const q = sub(o.p, e),
-        L = len(q);
+      const q = sub(o.p, from),
+        L = len(q),
+        // what the lens rests on takes its finest shape
+        looked = !!patch && len(sub(o.p, patch)) < 0.25 + o.s;
       if (
         L > far ||
-        L < 0.2 + o.s * 0.15 || // growth is meant to be seen at arm's length
-        (L > 3 && dot(q, F) / L < (asp > 2 ? 0.3 : 0.42))
+        // growth is meant to be seen at arm's length
+        (L < 0.2 + o.s * 0.15 && !looked && !hosts.has(o)) ||
+        (L > 3 && dot(q, own) / L < (asp > 2 ? 0.3 : 0.42))
       )
         continue;
       const within = o.within ?? (o.k === 5 ? 17 : Infinity),
         end = Math.min(far, within * qState.growthFar);
       if (L > end) continue;
-      corals.add(o, L, edgeFade(L, end, qState.growthFar));
+      const near = zoomed ? len(sub(o.p, e)) : L;
+      corals.add(
+        o,
+        near,
+        edgeFade(L, end, qState.growthFar),
+        near / zoom,
+        looked,
+      );
     }
     corals.end(e, F, t);
-    swimFish(sc, dt, t, { fishFar: qState.fishFar, fishHi: qState.fishHi });
+    swimFish(sc, dt, t, {
+      fishFar: qState.fishFar * zoom,
+      fishHi: qState.fishHi * zoom,
+    });
     sc.macro.update(dt, t, e as Vec3, F, cam.yaw, sc.pop.show, {
-      far: qState.fishFar,
-      hi: qState.fishHi,
+      far: qState.fishFar * zoom,
+      hi: qState.fishHi * zoom,
     });
 
     const en = dev.createCommandEncoder(),
@@ -366,7 +487,8 @@ export function createFrame(sc: Scene): (now: number) => void {
       },
     });
     corals.draw(p);
-    if (settings.third) {
+    // the diver is behind the lens, and must not stand in its way
+    if (settings.third && zoomed < 0.35) {
       p.setPipeline(pD);
       p.setBindGroup(0, bind.bD);
       p.setVertexBuffer(0, dvb);
@@ -375,7 +497,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     p.setPipeline(pD);
     p.setVertexBuffer(0, dvb);
     for (const [i, x] of bind.bX.entries()) {
-      if (len(sub(buddies[i].p as number[], e)) < 2.1) continue;
+      if (len(sub(buddies[i].p as number[], from)) < 2.1) continue;
       p.setBindGroup(0, x);
       p.draw(dm.torchAt);
     }
@@ -444,8 +566,28 @@ export function createFrame(sc: Scene): (now: number) => void {
     p.draw(3);
     p.setPipeline(pN);
     p.setBindGroup(0, bind.bN);
-    p.draw(4, 2645);
+    // no bubbles across the lens: the last 45 of them are the diver's breath
+    // and the marine snow goes with them: so near the lens it would break up into dots
+    p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2645);
     p.end();
+    mag.probe(en, {
+      depth: views.dep,
+      W,
+      H,
+      camera: { eye: [...e], F, tn },
+      asp,
+      diver: cam.p,
+      sight: SF,
+      third: settings.third,
+      subjects: () =>
+        // every one that is here: seen from behind the diver, the smallest are too far off to be drawn yet
+        sc.macro.animals
+          .filter((a) => a.here !== false && !a.show)
+          .map(subjectOf),
+      distance: smp,
+      now: t,
+    });
+    const soft = mag.lens(en, views.hdr, views.dep, W, H);
     sc.gpuTimer.resolve(en);
     const o = en.beginRenderPass({
       colorAttachments: [
@@ -457,10 +599,14 @@ export function createFrame(sc: Scene): (now: number) => void {
       ],
     });
     o.setPipeline(pP);
-    o.setBindGroup(0, targets.bP);
+    o.setBindGroup(
+      0,
+      soft === views.hdr ? targets.bP : sc.post(soft, views.dep),
+    );
     o.draw(3);
     o.end();
     dev.queue.submit([en.finish()]);
+    mag.submitted();
 
     if (sc.hud && sc.macroRock) {
       const hide =
@@ -471,7 +617,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       const mp = sc.macroRock.rock.marker;
       const dist = len(sub(mp, e));
       // Easy to notice from the start, fading smoothly as the diver arrives (3.2 m -> 1.3 m).
-      const fade = hide ? 0 : clamp((dist - 1.3) / 1.9, 0, 1);
+      const fade = hide ? 0 : clamp((dist - 1.3) / 1.9, 0, 1) * (1 - zoomed);
       // Clip-space projection using the same VP matrix uploaded to gd.
       const cx = gd[0] * mp[0] + gd[4] * mp[1] + gd[8] * mp[2] + gd[12];
       const cy = gd[1] * mp[0] + gd[5] * mp[1] + gd[9] * mp[2] + gd[13];
@@ -495,7 +641,9 @@ export function createFrame(sc: Scene): (now: number) => void {
     }
 
     if ((labT += dt) > 0.12) {
-      identify.update(F, labT, view.eye);
+      identify.update(F, labT, view.eye, zoom);
+      sc.hud?.magnified(mag.open);
+      hint();
       sc.hud?.turnBack(outside);
       labT = 0;
       sc.hud?.readouts(-cam.p[1], clk.start, cam.yaw);

@@ -189,11 +189,21 @@ They keep the hours of their family, or of the entry's own `activity` (with a `s
 
 The macro rock holds a limited number of species on each dive, taken family by family in turn, so that each dive starts further along the list.
 
-They are drawn only near the eye: within 90 body lengths (7 m at most), with a lighter mesh beyond 28 lengths, and named within 45 lengths (4 m at most). Their meshes are built when one first comes that near, one to a frame. The diver is kept 0.75 m off the rock, so that is about as close as one can be seen on the reef; `?fish=` shows one close, by name or ID (`?fish=cuspivolva-tigris`).
+They are drawn only near the eye: within 90 body lengths (7 m at most), with a lighter mesh beyond 28 lengths, and named within 45 lengths (4 m at most). Their meshes are built when one first comes that near, one to a frame. The diver is kept 0.75 m off the rock, so that is about as close as one can swim; the magnified view (below) shows one close, and counts its narrower angle as coming nearer, so these limits and the labels go by what it shows. `?fish=` also shows one close, by name or ID (`?fish=cuspivolva-tigris`).
 
 Within a metre or so of the eye they are lit as in a diver's photograph: a lamp just off the eye gives back the reds and oranges that the water has taken from the sunlight. It is weaker with the torch off, and gone by 3 m. The colours were set by looking at photographs; none is copied or used as a texture.
 
 A mark may have `fluorescence`, a colour given back in proportion to the blue light that reaches it, so it fades with depth and is nothing in the dark. It is on the cerata tips of the two aeolids only, and **both are guesses**. Betti, Bavestrello and Cattaneo-Vietti, "Preliminary evidence of fluorescence in Mediterranean heterobranchs", _Journal of Molluscan Studies_, 2021 ([doi:10.1093/mollus/eyaa040](https://doi.org/10.1093/mollus/eyaa040)) reports fluorescence mostly in aeolids and their relatives, often only in parts such as the cerata; it is about other species, and only a summary of it was read. No evidence was found for any of the species here, so the others, the shrimps among them, have none. (Fluorescence measured in _Pteraeolidia_ is that of the chlorophyll of the algae it keeps, not of its own skin.)
+
+## The magnified view
+
+`E` looks closely at what is in the crosshair, as a diver's macro lens does, on the reef, a wreck or the sand, in first or third person. The eye moves up its own line of sight and the view narrows, so it never enters rock; what is nearer or farther goes soft, and the torch comes up beside the lens. A small animal at the crosshair, or in third person near the diver's own line of sight, is picked out and fills more of the view; one that sits on a fan or a whip is seen from a side its host leaves open. The diver holds still, with no surge or current, and the mouse looks round the patch and no farther. `E` again, a kick, a turn or two fingers go back. With nothing within 2.3 m of the diver it does nothing. A hint says so the first time the reef is near.
+
+The patch is found from the depth that was drawn (`app/magnify.ts`, `shaders/lens.ts`). Rock, sand, growth and wrecks get a finer grain, seen only where a pixel covers less than a millimetre (`shaders/closeup.ts`, `shaders/reef.ts`). The grain is made up in code and no photograph is used as a texture.
+
+Growth the view rests on takes a second shape, built the first time it is looked at and before the eye moves: round tentacles on anemones and cup corals, smooth bulbs on the bubble-tip anemone, fine hairs for the turf's flat strips, and in the shader ridged septa on the corallites (`growth/`, `shaders/reef.ts`). The ordinary view draws none of it. While the view is magnified, or moving in or out, the growth looked at and the host an animal sits on stay drawn however near the diver.
+
+So that what the view opened on can be seen, growth is not drawn where it is nearer the eye than about two thirds of the way there, or, when that is an animal, where it stands between the eye and the animal. The host the animal sits on stays (`shaders/flesh.ts`).
 
 ## Putting a dive on a page
 
@@ -224,6 +234,7 @@ Call `dive.close()` when you take the dive off the page.
 | `start()`                       | Starts the dive. Throws if no site is loaded, as before `load` and after `close`.                                                                                                 |
 | `setMonth(1 to 12)`, `month`    | The month for sea temperature and sightings. Kept across loads. The setters do nothing after `close`, and throw a `RangeError` for a value that is not listed.                    |
 | `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. It changes the light and visibility, opens and closes polyps and changes which animals are out.                           |
+| `setMagnified(on)`, `magnified` | Opens or closes the magnified view, as `E` does. It opens a few frames later, only once `start` has been called and something is near enough: listen for `magnified`.             |
 | `on(type, listener)`            | Listens. Returns a function that stops listening.                                                                                                                                 |
 | `close()`                       | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again.          |
 
@@ -234,6 +245,7 @@ Options: `display` (`"shown"`, `"hidden"` until H is pressed, or `"off"`), `mont
 | `species` `{ name, scientificName }` | Once for each species or coral, when the diver first identifies it.                                                                                                                                                            |
 | `depth` `{ depth }`                  | When the depth changes by 0.1 m, at most twice a second.                                                                                                                                                                       |
 | `timeSlot` `{ timeSlot }`            | When the slot changes.                                                                                                                                                                                                         |
+| `magnified` `{ magnified }`          | When the magnified view opens or closes. It closes by itself when the diver swims off, and when the dive ends.                                                                                                                 |
 | `notice` `{ code, message }`         | During `load`, once for each thing in the bundle that could not be used as listed. `"invalid-species"` is an entry that failed its check; `"species"` is anything else about the species list. Sent even with the display off. |
 | `ended` `{ reason }`                 | A loaded dive is over: `"closed"`, `"replaced"`, `"device-lost"` or `"failed"`.                                                                                                                                                |
 | `error` `{ error }`                  | Why a loaded dive failed, sent after its `ended`: `"device-lost"` or `"failed"` (a frame could not be drawn).                                                                                                                  |
@@ -300,7 +312,7 @@ Every coral and anemone that iNaturalist records within 3 km of Richelieu Rock i
 ## Map of `src/`
 
 - `main.ts`: the demo page. It uses only the public interface.
-- `app/`: the public interface (`dive.ts`), the start-up (`run.ts`), the frame loop (`frame.ts`), the automatic quality controller (`quality.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
+- `app/`: the public interface (`dive.ts`), the start-up (`run.ts`), the frame loop (`frame.ts`), the automatic quality controller (`quality.ts`), the magnified view (`magnify.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
 - `config/`: the site format (`schema.ts`) and the checks and defaults (`parse.ts`).
 - `terrain/`: the terrain query (`field.ts`, with its GPU form in `wgsl.ts`), the surface mesh built from it (`mesh.ts`), that mesh in chunks (`reef-chunks.ts`), the streamed seabed (`seabed.ts`) and its outcrops (`mounds.ts`).
 - `fish/`: the `Fish` base class (`base.ts`), the families (`families.ts`, `reef-families.ts`, `creatures.ts`, listed in `registry.ts`) and their generic looks (`looks/`), and the types (`types.ts`). `zoo.ts` builds the roster from a bundle. `mesh.ts` builds each fish. `painter.ts` paints the skins.
@@ -339,4 +351,4 @@ Add these to the end of the address. Several can be combined.
 - `view=first`: start in first person. Default is third person.
 - `vis=metres`: how far the view reaches. Default `22`.
 
-Keys: `W` and `S` swim forward and back. `A` and `D` turn. `Space` rises. `Ctrl` or `C` sinks. The arrow keys work too. Hold `R` to look around the diver. `T` toggles the torch, `V` switches view, `H` hides the panel and `M` toggles the sea sound. Click the canvas to start. The page asks for pointer lock first, then full screen.
+Keys: `W` and `S` swim forward and back. `A` and `D` turn. `Space` rises. `Ctrl` or `C` sinks. The arrow keys work too. Hold `R` to look around the diver. `T` toggles the torch, `V` switches view, `E` looks closely, `H` hides the panel and `M` toggles the sea sound. Click the canvas to start. The page asks for pointer lock first, then full screen.

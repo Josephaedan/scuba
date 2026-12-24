@@ -35,6 +35,15 @@ function coralLabel(site: Site, o: Growth, alone = false): Label | undefined {
   return c && [c.name, c.scientificName, c.records, c.approximate];
 }
 
+/**
+ * The middle of a small animal as it is drawn, which is what the magnified view centres on: a seahorse stands on
+ * its tail, and a rider is carried up its fan from where it is anchored.
+ */
+function middle(a: MacroAnimal): number[] {
+  const up = a.z * (a.species.entry.family === "seahorse" ? 0.5 : 0.22);
+  return add(a.lift ? add(a.p, a.lift) : a.p, a.up, up);
+}
+
 /** True if nothing blocks the way from the eye to a point L metres away along d. */
 function clearLine(
   smp: (p: number[]) => number,
@@ -79,8 +88,11 @@ function clearLandmarkLine(
 }
 
 export interface Identifier {
-  /** Called each frame: `F` is the view direction, `dt` the time since the last update, `eye` the viewpoint. */
-  update(F: number[], dt: number, eye: number[]): void;
+  /**
+   * Called each frame: `F` is the view direction, `dt` the time since the last update, `eye` the viewpoint and
+   * `zoom` how many times the magnified view enlarges, 1 without it.
+   */
+  update(F: number[], dt: number, eye: number[], zoom?: number): void;
   /** The species found, in the order they were found, by name. */
   seen: Map<string, Label>;
   /** The landmarks seen, in the order they were first viewed, by id. */
@@ -99,7 +111,7 @@ export function createIdentifier(
     curT = 0,
     curLm: LandmarkLabel | undefined,
     curLmT = 0;
-  const update = (F: number[], dt: number, eye: number[]): void => {
+  const update = (F: number[], dt: number, eye: number[], zoom = 1): void => {
     const sc = getScene();
     let best = null as Target | null,
       bs = 0.06;
@@ -116,7 +128,8 @@ export function createIdentifier(
       if (L > far || L < near) return;
       const u = norm(d),
         a = Math.acos(clamp(dot(u, F), -1, 1)),
-        lim = Math.max(0.035, r / L);
+        // through the lens the crosshair covers less of the reef
+        lim = Math.max(0.035 / zoom, r / L);
       if (
         a < lim &&
         (a / lim) * w * 0.06 < bs &&
@@ -136,7 +149,10 @@ export function createIdentifier(
     // a small animal is named only from close by, and may be looked at from closer than a fish
     for (const a of sc.macro.animals)
       if (a.fade)
-        chk(a.p, a.z * 0.6, a, 0.9, [0.08, a.show ? 2 : nameRange(a.z)]);
+        chk(zoom > 1 ? middle(a) : a.p, a.z * 0.6, a, 0.9, [
+          0.08,
+          a.show ? 2 : nameRange(a.z) * zoom,
+        ]);
     const alone = sc.growth.corals.specimen?.o;
     if (alone) chk(add(alone.p, alone.u, alone.s * 0.36), alone.s * 0.5, alone);
     if (!best) {
@@ -185,7 +201,8 @@ export function createIdentifier(
 
     // Named landmarks: calm, distinct, and never shown at the same time as a species label.
     let bestLm: LandmarkLabel | undefined;
-    if (!cur && sc.site.landmarks?.length) {
+    // no landmark fills the lens
+    if (!cur && zoom === 1 && sc.site.landmarks?.length) {
       const far = Math.min(28, sc.settings.visR * 0.9);
       let bestScore = Infinity;
       for (const lm of sc.site.landmarks) {

@@ -101,6 +101,12 @@ declare global {
       floorHeight: (x: number, z: number) => number;
       distance: (p: number[]) => number;
       eye?: () => number[];
+      /** The way the picture is seen, a unit vector. */
+      looking?: () => number[];
+      /** Whether a piece of growth was drawn in the last frame. */
+      drawn?: (o: Growth) => boolean;
+      /** While magnified or not: how far a point is along the view, and what was drawn at its pixel, m. */
+      depthAt?: (p: number[]) => Promise<{ drawn: number; along: number }>;
     };
     /** The growth added since the prototype, and what each piece is. */
     __reef: ReefHook;
