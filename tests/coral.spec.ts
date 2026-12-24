@@ -161,7 +161,7 @@ test("?coral= shows every coral family alone, labelled and logged", async ({
 }) => {
   test.setTimeout(300_000);
   const g = guard(page);
-  expect(families).toHaveLength(18);
+  expect(families).toHaveLength(26);
   for (const { id, name } of families) {
     await openDive(page, `${base}?coral=${id}&torch=0`);
     // The site may spell the name with other capitals.

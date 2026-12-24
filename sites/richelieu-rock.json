@@ -2515,7 +2515,8 @@
       "kind": "hard-coral",
       "name": "Cauliflower Coral",
       "scientificName": "Pocillopora sp.",
-      "guess": true
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
     },
     {
       "id": "encrusting-coral",
@@ -2551,6 +2552,118 @@
       "name": "Stinging Hydroid",
       "scientificName": "Aglaophenia sp.",
       "guess": true
+    },
+    {
+      "id": "euplexaura",
+      "kind": "sea-fan",
+      "name": "Candelabra Sea Fan",
+      "scientificName": "Euplexaura sp.",
+      "records": 4,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "parasphaerasclera",
+      "kind": "soft-coral",
+      "name": "Finger Leather Coral",
+      "scientificName": "Parasphaerasclera sp.",
+      "records": 4,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "melithaea-ochracea",
+      "kind": "sea-fan",
+      "name": "Knotted Fan Coral",
+      "scientificName": "Melithaea ochracea",
+      "records": 3,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "pavona-varians",
+      "kind": "hard-coral",
+      "name": "Corrugated Coral",
+      "scientificName": "Pavona varians",
+      "records": 2,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "scleronephthya",
+      "kind": "soft-coral",
+      "name": "Orange Soft Coral",
+      "scientificName": "Scleronephthya sp.",
+      "records": 2,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "leptastrea",
+      "kind": "hard-coral",
+      "name": "Crust Star Coral",
+      "scientificName": "Leptastrea sp.",
+      "records": 2,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "hydnophora",
+      "kind": "hard-coral",
+      "name": "Horn Coral",
+      "scientificName": "Hydnophora sp.",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "gardineroseris-planulata",
+      "kind": "hard-coral",
+      "name": "Honeycomb Plate Coral",
+      "scientificName": "Gardineroseris planulata",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "pavona-maldivensis",
+      "kind": "hard-coral",
+      "name": "Knobbly Leaf Coral",
+      "scientificName": "Pavona maldivensis",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "entacmaea-quadricolor",
+      "kind": "anemone",
+      "name": "Bubble-tip Anemone",
+      "scientificName": "Entacmaea quadricolor",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "stichodactyla-mertensii",
+      "kind": "anemone",
+      "name": "Mertens' Carpet Anemone",
+      "scientificName": "Stichodactyla mertensii",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "acanthogorgia",
+      "kind": "sea-fan",
+      "name": "Bushy Sea Fan",
+      "scientificName": "Acanthogorgia sp.",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "ctenocella-pectinata",
+      "kind": "sea-fan",
+      "name": "Harp Gorgonian",
+      "scientificName": "Ctenocella pectinata",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
+    },
+    {
+      "id": "rhodactis-rhodostoma",
+      "kind": "anemone",
+      "name": "Mushroom Anemone",
+      "scientificName": "Rhodactis rhodostoma",
+      "records": 1,
+      "source": "iNaturalist records within 3 km, retrieved 2026-12-24"
     }
   ],
   "start": {

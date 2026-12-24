@@ -4,7 +4,7 @@ import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
 import { curve, ReefMesh, SKIN, sphere } from "./builder";
 import { crust, lumps, ragged, ReefFamily, type Level } from "./family";
-import type { Rng } from "./rng";
+import { rng, type Rng } from "./rng";
 
 /** A ring of small tentacles round a mouth on the surface. Closed, they have no size. */
 export function polyp(
@@ -69,7 +69,7 @@ export function dome(
 export class Massive extends ReefFamily {
   protected build(m: ReefMesh, R: Rng, level: Level): void {
     const f = this.data.form,
-      at = dome(R, f.height, f.lump, this.data.cell! < 0.01 ? 22 : 11, 12),
+      at = dome(R, f.height, f.lump, f.lobes, f.sharp),
       [nu, nv] = [
         [72, 30],
         [34, 14],
@@ -79,7 +79,16 @@ export class Massive extends ReefFamily {
       nu,
       nv,
       at,
-      (_, v) => ({ part: SKIN.stony, shade: 0.5 + 0.6 * Math.min(1, v * 1.6) }),
+      (_, v, p) => {
+        // how far a lobe stands out from the plain dome, 1 in the groove between two
+        const out = Math.hypot(p[0] / 0.47, p[1] / f.height, p[2] / 0.47);
+        return {
+          part: SKIN.stony,
+          shade:
+            (0.5 + 0.6 * Math.min(1, v * 1.6)) *
+            (1 - f.lump + f.lump * Math.min(1.3, Math.max(0, out - 0.75) * 2)),
+        };
+      },
       { wrap: true },
     );
     if (level) return;
@@ -97,8 +106,10 @@ export class Massive extends ReefFamily {
 }
 
 export class Table extends ReefFamily {
-  protected build(m: ReefMesh, R: Rng, level: Level): void {
-    const edge = ragged(R),
+  protected build(m: ReefMesh, R: Rng, level: Level, variant: number): void {
+    // Polyps are only on the near level, so they draw from their own stream.
+    const buds = rng(`${this.data.seed}/${variant}/polyps`),
+      edge = ragged(R),
       bump = lumps(R, 14),
       stalk = curve(
         [R.range(-0.06, 0.06), -0.12, R.range(-0.06, 0.06)],
@@ -168,6 +179,8 @@ export class Table extends ReefFamily {
         ]),
         shade = R.range(0.85, 1.2);
       if (!step || i % step) continue;
+      if (!level && i % 2)
+        polyp(m, buds, add(p, dir, length * 0.75), dir, 0.022, 6);
       const wide = level ? 1.8 : 1;
       m.tube(
         [p, add(p, dir, length * 0.7), add(p, dir, length)],
@@ -180,84 +193,95 @@ export class Table extends ReefFamily {
   }
 }
 
+/** The middle of a bushy coral, well inside its branches. */
+const core =
+  (at: (u: number, v: number) => Vec3) =>
+  (u: number, v: number): Vec3 => {
+    const [x, y, z] = at(u, v);
+    return [x * 0.45, y * 0.45, z * 0.45];
+  };
+
+/**
+ * A dense cushion of short, stubby branches that fork near their ends, rough all over with small warts.
+ */
 export class Branching extends ReefFamily {
-  protected build(m: ReefMesh, R: Rng, level: Level): void {
-    const n = 46;
+  protected build(m: ReefMesh, R: Rng, level: Level, variant: number): void {
+    const buds = rng(`${this.data.seed}/${variant}/polyps`),
+      jitter = () => R.range(-1, 1),
+      n = 34;
+    m.surface(
+      [24, 14, 8][level],
+      [8, 5, 3][level],
+      core(dome(R, 0.4, 0.2, 12, 4)),
+      { part: SKIN.branchlet, shade: 0.4 },
+      { wrap: true, uv: (u) => [u, 0.1] },
+    );
+    /** One blunt branch, from `shade0` at its foot to a pale tip, with its warts and polyps. */
+    const branch = (
+      from: Vec3,
+      d: Vec3,
+      length: number,
+      thick: number,
+      shade: number,
+    ): Vec3[] => {
+      const path = curve(from, d, length, 3, [0, 1, 0], 0.14, jitter, 0.18),
+        end = path[3],
+        way = norm(sub(end, path[2])),
+        side = norm(cross(way, Math.abs(way[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
+        up = cross(way, side);
+      m.tube(
+        [...path, add(end, way, thick * 0.6), add(end, way, thick * 0.85)],
+        [thick, thick * 0.9, thick * 0.88, thick * 0.9, thick * 0.58, 0],
+        [9, 6, 4][level],
+        { part: SKIN.branchlet, shade },
+        (i) => shade * (0.45 + 0.14 * i),
+      );
+      // warts, thickest towards the end
+      const warts = 26;
+      for (let i = 0; i < warts; i++) {
+        const x = 0.8 + 2.2 * Math.sqrt((i + 0.5) / warts),
+          j = Math.min(2, Math.floor(x)),
+          a = i * 2.39996,
+          out = norm(add(add([0, 0, 0], side, Math.cos(a)), up, Math.sin(a))),
+          p = add(add(path[j], sub(path[j + 1], path[j]), x - j), out, thick),
+          tip = add(p, norm(add(out, way, 0.5)), thick * R.range(0.35, 0.6));
+        if (level === 2 || (level === 1 && i % 3)) continue;
+        m.tube(
+          [add(p, out, -thick * 0.2), tip],
+          [thick * 0.3 * (level ? 1.3 : 1), 0],
+          level ? 3 : 5,
+          { part: SKIN.branchlet, shade: shade * 1.1 },
+        );
+        if (!level && i % 3 === 0) polyp(m, buds, tip, out, 0.016, 6);
+      }
+      return path;
+    };
     for (let i = 0; i < n; i++) {
       const s = sphere(i, n * 1.7),
         d = norm([
           s[0] + R.range(-0.2, 0.2),
-          s[1] + 0.15,
+          s[1] + 0.2,
           s[2] + R.range(-0.2, 0.2),
         ]),
-        path = curve(
-          [d[0] * 0.06, 0.01, d[2] * 0.06],
+        thick = R.range(0.036, 0.046),
+        shade = R.range(0.85, 1.12),
+        path = branch(
+          [d[0] * 0.14, 0.02 + d[1] * 0.1, d[2] * 0.14],
           d,
-          R.range(0.34, 0.47),
-          4,
-          [0, 1, 0],
-          0.16,
-          () => R.range(-1, 1),
-          0.2,
-        ),
-        thick = R.range(0.036, 0.052),
-        k = [R.range(0, 6.3), R.range(0, 6.3)],
-        shade = R.range(0.85, 1.12);
-      if (level === 2 && i % 2) continue;
-      const [nu, nv] = [
-        [18, 24],
-        [10, 10],
-        [6, 5],
-      ][level];
-      const side = norm(cross(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
-        up = cross(d, side);
-      m.surface(
-        nu,
-        nv,
-        (u, t) => {
-          // more rows towards the end, where it curves over
-          const v = 1 - (1 - t) ** 1.7,
-            x = v * 4,
-            j = Math.min(3, Math.floor(x)),
-            p = add(path[j], sub(path[j + 1], path[j]), x - j),
-            a = u * Math.PI * 2,
-            // warts over the whole branch, and a blunt rounded end
-            wart =
-              level === 2
-                ? 0
-                : Math.max(
-                    0,
-                    Math.sin(a * 4 + k[0]) * Math.sin(v * 19 + k[1]),
-                  ) +
-                  Math.max(0, Math.sin(a * 3 - v * 9) * Math.sin(v * 13)) * 0.7,
-            // the last part is a half dome, as long as the branch is thick there
-            cap = (Math.max(0, v - 0.84) / 0.16) * (Math.PI / 2),
-            end = v < 1 ? Math.cos(cap) : 0,
-            r =
-              thick *
-              (level === 2 ? 1.5 : 1) *
-              (0.8 + 0.45 * v) *
-              (1 + 0.17 * wart) *
-              end,
-            tip = Math.sin(cap) * thick * 0.75;
-          return add(
-            add(add(p, side, Math.cos(a) * r), up, Math.sin(a) * r),
-            d,
-            tip,
-          );
-        },
-        (_, t) => ({
-          part: SKIN.branchlet,
-          shade: shade * (0.35 + 0.68 * (1 - (1 - t) ** 1.7)),
-        }),
-        { wrap: true, uv: (u, t) => [u, 1 - (1 - t) ** 1.7] },
-      );
+          R.range(0.2, 0.3),
+          thick,
+          shade,
+        );
+      // a short fork off each
+      const fork = norm(add(d, [jitter(), jitter(), jitter()], 0.9));
+      branch(path[1], fork, R.range(0.1, 0.17), thick * 0.78, shade);
     }
   }
 }
 
 export class Plate extends ReefFamily {
-  protected build(m: ReefMesh, R: Rng, level: Level): void {
+  protected build(m: ReefMesh, R: Rng, level: Level, variant: number): void {
+    const buds = rng(`${this.data.seed}/${variant}/polyps`);
     m.tube(
       [
         [0, -0.12, 0],
@@ -308,6 +332,16 @@ export class Plate extends ReefFamily {
           }),
           // uv.y marks the pale growing edge
           { flip: under === 0, uv: (u, v) => [u, v > 0.93 ? v : v * 0.3] },
+        );
+      if (level) continue;
+      for (let j = 0; j < 40; j++)
+        polyp(
+          m,
+          buds,
+          at(buds.next(), 0.2 + 0.75 * buds.next(), 0),
+          [0, 1, 0],
+          0.014,
+          5,
         );
     }
   }

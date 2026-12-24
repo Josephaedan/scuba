@@ -20,6 +20,27 @@ const WANT: [string, number][] = [
   ["acanthella-cavernosa", 100],
 ];
 
+/**
+ * The rest of the corals and anemones a site may record, placed only where it lists them by id. They come after
+ * all of the above, so nothing already there moves.
+ */
+const RECORDED: [string, number][] = [
+  ["stichodactyla-mertensii", 8],
+  ["entacmaea-quadricolor", 14],
+  ["ctenocella-pectinata", 16],
+  ["melithaea-ochracea", 40],
+  ["acanthogorgia", 40],
+  ["euplexaura", 45],
+  ["scleronephthya", 90],
+  ["parasphaerasclera", 70],
+  ["rhodactis-rhodostoma", 35],
+  ["pavona-maldivensis", 40],
+  ["pavona-varians", 60],
+  ["leptastrea", 60],
+  ["hydnophora", 45],
+  ["gardineroseris-planulata", 35],
+];
+
 /** `avoid` are places where an animal rests. */
 export function placeExtras(
   T: Terrain,
@@ -52,7 +73,11 @@ export function placeExtras(
           }
     return avoid.every((a) => len(sub(a, p)) > r + 0.4);
   };
-  for (const [id, want] of WANT) {
+  const listed = new Set(site.corals?.map((c) => c.id));
+  for (const [id, want] of [
+    ...WANT,
+    ...RECORDED.filter(([id]) => listed.has(id)),
+  ]) {
     const sp = speciesIndex(id),
       { data } = SPECIES[sp];
     if (!grows(site, sp)) continue;
