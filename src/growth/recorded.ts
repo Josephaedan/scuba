@@ -3,7 +3,7 @@
 // corals told apart by their knobs, ridges and horns.
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
-import { curve, ReefMesh, SKIN, sphere } from "./builder";
+import { rounded, curve, ReefMesh, SKIN, sphere } from "./builder";
 import { crust, ragged, ReefFamily, type Crust, type Level } from "./family";
 import { rng, type Rng } from "./rng";
 import { polyp } from "./stony";
@@ -31,7 +31,13 @@ function stump(
 
 /** Fat tentacles that swell to a bulb below a small pale tip. */
 export class Bubble extends ReefFamily {
-  protected build(m: ReefMesh, R: Rng, level: Level): void {
+  protected build(
+    m: ReefMesh,
+    R: Rng,
+    level: Level,
+    _: number,
+    close: boolean,
+  ): void {
     const f = this.data.form;
     stump(m, level, f.disc * 0.8, 0.16);
     const n = f.tentacles,
@@ -65,6 +71,22 @@ export class Bubble extends ReefFamily {
       const t = f.thick * wide,
         b = bulb * wide,
         way = norm(sub(path[5], path[4]));
+      if (close) {
+        // the same bulb, on a curve and closed by a dome
+        const soft = rounded(
+          [...path.slice(0, 6), add(path[5], way, b * 0.35)],
+          [t, t * 0.9, t * 0.85, t * 0.9, t, b * 0.95, b * 0.75],
+        );
+        m.tube(
+          soft.path,
+          soft.radius,
+          28,
+          { part: SKIN.tentacle, ph, base: root, shade },
+          (k) => shade * (0.6 + 0.07 * Math.min(7, k / 3)),
+          true,
+        );
+        continue;
+      }
       m.tube(
         [
           ...(level === 2 ? [path[0], path[3]] : path.slice(0, 4)),

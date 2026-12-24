@@ -580,7 +580,10 @@ export function createFrame(sc: Scene): (now: number) => void {
       sight: SF,
       third: settings.third,
       subjects: () =>
-        sc.macro.animals.filter((a) => a.fade && !a.show).map(subjectOf),
+        // every one that is here: seen from behind the diver, the smallest are too far off to be drawn yet
+        sc.macro.animals
+          .filter((a) => a.here !== false && !a.show)
+          .map(subjectOf),
       distance: smp,
       now: t,
     });

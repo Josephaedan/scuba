@@ -197,11 +197,13 @@ A mark may have `fluorescence`, a colour given back in proportion to the blue li
 
 ## The magnified view
 
-`E` looks closely at what is in the crosshair, as a diver's macro lens does, on the reef, a wreck or the sand, in first or third person. The eye moves up its own line of sight and the view narrows, so it never enters rock; what is nearer or farther goes soft, and the torch comes up beside the lens. A small animal at the crosshair, or in third person before the diver, is picked out and fills more of the view. The diver holds still, with no surge or current, and the mouse looks round the patch and no farther. `E` again, a kick, a turn or two fingers go back. With nothing within 2.3 m of the diver it does nothing. A hint says so the first time the reef is near.
+`E` looks closely at what is in the crosshair, as a diver's macro lens does, on the reef, a wreck or the sand, in first or third person. The eye moves up its own line of sight and the view narrows, so it never enters rock; what is nearer or farther goes soft, and the torch comes up beside the lens. A small animal at the crosshair, or in third person near the diver's own line of sight, is picked out and fills more of the view; one that sits on a fan or a whip is seen from a side its host leaves open. The diver holds still, with no surge or current, and the mouse looks round the patch and no farther. `E` again, a kick, a turn or two fingers go back. With nothing within 2.3 m of the diver it does nothing. A hint says so the first time the reef is near.
 
 The patch is found from the depth that was drawn (`app/magnify.ts`, `shaders/lens.ts`). Rock, sand, growth and wrecks get a finer grain, seen only where a pixel covers less than a millimetre (`shaders/closeup.ts`, `shaders/reef.ts`). The grain is made up in code and no photograph is used as a texture.
 
-Growth the view rests on takes a second shape, built the first time it is looked at and before the eye moves: round tentacles on anemones and cup corals, fine hairs for the turf's flat strips, and in the shader ridged septa on the corallites (`growth/`, `shaders/reef.ts`). The ordinary view draws none of it. While the view is magnified, or moving in or out, the growth looked at and the host an animal sits on stay drawn however near the diver.
+Growth the view rests on takes a second shape, built the first time it is looked at and before the eye moves: round tentacles on anemones and cup corals, smooth bulbs on the bubble-tip anemone, fine hairs for the turf's flat strips, and in the shader ridged septa on the corallites (`growth/`, `shaders/reef.ts`). The ordinary view draws none of it. While the view is magnified, or moving in or out, the growth looked at and the host an animal sits on stay drawn however near the diver.
+
+So that what the view opened on can be seen, growth is not drawn where it is nearer the eye than about two thirds of the way there, or, when that is an animal, where it stands between the eye and the animal. The host the animal sits on stays (`shaders/flesh.ts`).
 
 ## Putting a dive on a page
 
