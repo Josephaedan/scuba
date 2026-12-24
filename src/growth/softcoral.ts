@@ -185,7 +185,7 @@ export class SoftCoral {
           2,
         );
         tip(t, 1);
-        on(t, 0.55, R.range(0.75, 0.95));
+        on(t, 0.55, R.range(0.75, 0.95), { fine: j % 2 === 0 });
         const s = shoot(t, R.range(0.3, 0.6), R.range(0.035, 0.065), 3);
         tip(s, 0.85, true);
       }
@@ -219,13 +219,11 @@ export class SoftCoral {
       if (level === 2 && l.order === 3) continue;
       // Far off a limb is a few straight pieces, close enough to its curve that its tufts still sit on it.
       const pick =
-          level === 2
-            ? [
-                [0, 3, 6],
-                [0, 2, 4, 6],
-                [0, 3, 6],
-              ][l.order]
-            : l.path.map((_, i) => i),
+          level < 2
+            ? l.path.map((_, i) => i)
+            : l.order === 2
+              ? [0, 4, 6]
+              : [0, 2, 4, 6],
         path = pick.map((i) => l.path[i]),
         // The last ring closes to a point, and the foot of the trunk flares onto the rock.
         radius = pick.map((i) =>
@@ -251,13 +249,13 @@ export class SoftCoral {
         cards = cardsOf(place, b);
       // Far off, the finest shoots and the small tufts on the trunk are too small to see.
       if (level === 2 && (b.fine || b.tuft)) return;
-      // Three cards, each at a right angle to the others: from any side one is seen broadly. Their middles are a
-      // little apart, so the tuft's outline is ragged and not round.
-      for (const card of cards)
+      // Three cards, each at a right angle to the others: from any side one is seen broadly. Far off, two do.
+      // Their middles are a little apart, so the tuft's outline is ragged and not round.
+      for (const card of cards.slice(0, level === 2 ? 2 : 3))
         m.card(
           add(b.c, card.off, b.r * 0.4),
           card.n,
-          b.r * [1.05, 1.15, 1.35][level],
+          b.r * [1.05, 1.15, 1.55][level],
           card.turn,
           PART.cluster,
           shade,

@@ -252,7 +252,7 @@ A frame step can no longer be negative. In the prototype, the first frame after 
 
 They follow the same approach as the fish: a family is a class (`SoftCoral`, `SeaFan`), a species is a data entry (`growth/species.ts`, no functions or shader code, so it can move to JSON), and meshes and textures are generated at load. Shapes come from their own seeded random generator, so the reef's ordered stream, and with it every position, is unchanged.
 
-- A soft coral is a bare lower trunk under slender branches that divide again and again, crowded with tufts of polyps. Every tuft sits on a limb, and the tufts stand in the same places at every detail level, so the branching outline holds from arm's length to 12 m. Each tuft is three crossed cards, so none reads as a flat disc.
+- A soft coral is a bare lower trunk under slender branches that divide again and again, crowded with tufts of polyps. Every tuft sits on a limb, and the tufts stand in the same places at every detail level, so the branching outline holds from arm's length to 12 m. Each tuft is crossed cards (three, or two far off), so none reads as a flat disc.
 - Each species has several shapes (four soft corals, three fans) and several colour forms. Which one a coral gets depends only on where it is.
 - There are three detail levels by distance. Where they change over, the new level dithers in over the old one and then the old one dithers out, so nothing pops and the coral never turns see-through.
 - One surge wave crosses the whole reef, so neighbours lean together. How far each bends is set per species (`sway`).
