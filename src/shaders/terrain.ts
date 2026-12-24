@@ -87,7 +87,7 @@ const PLATING = /*wgsl*/ `
  let flatUp=abs(N.y)>.7;
  let hull=vec2f(select(select(i.p.x,i.p.z,abs(N.x)>abs(N.z)),i.p.x,flatUp),select(i.p.y,i.p.z,flatUp));
  let edge=smoothstep(.90,.99,abs(cos(hull.y*1.3)));
- let s=shipSurface(i.p,N,hull,edge);
+ let s=shipSurface(i.p,N,hull,edge,1.);
  let n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035));
  let rocky=1.;let gloss=.03;
 `;
@@ -149,55 +149,63 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  // Which way this triangle faces on the ship, so that the strakes run along it: across it, up it or through it.
  let f=abs(normalize(cross(dpdx(i.h),dpdy(i.h))+vec3f(1e-7,2e-7,3e-7)));
  var hull=i.h.xz;if(f.x>f.y&&f.x>f.z){hull=i.h.yz;}else if(f.z>f.y){hull=i.h.xy;}
- var s=shipSurface(i.p,N,hull,edge);let hs=hullSlopes(i.p,N,hull);
+ let hs=hullSlopes(i.p,N,hull);var s=shipSurface(i.p,N,hull,edge,ship);
  // Old plating: dull olive grey and tan, only a little of its rust showing.
  let lum=dot(s.c,vec3f(.3,.55,.15));
- let tone=mix(vec3f(.86,.88,.66),vec3f(1.24,.96,.68),smoothstep(.35,.65,vn(i.p*.45+17.)));
+ // Two broad noises, each used twice to save working out more.
+ let broad=vn(i.p*.33+51.);let patchy=vn(i.p*.5+12.);
+ let tone=mix(vec3f(.86,.88,.66),vec3f(1.24,.96,.68),smoothstep(.35,.65,broad));
  s.c=mix(s.c,lum*tone,.62);
  s.g*=.6;
  // Every size of clump is read from a bent copy of the place: straight from the noise, their edges would run
  // along its grid and across a flat wall in straight lines.
- let bent=i.p+(vec3f(vn(i.p*3.3),vn(i.p*3.3+5.),vn(i.p*3.3+11.))-.5)*.34;
+ let bent=sfBend(i.p);
  // Crust stands in low broad lumps, paler on the edges and on what faces up.
- let lump=vn(bent*2.6)*.52+vn(bent*6.5+9.)*.30+vn(bent*17.+4.)*.18;
+ let lump=vn(bent*2.6)*.65+vn(bent*6.5+9.)*.35;
  let up=smoothstep(.45,.95,N.y);
  let pale=smoothstep(.50,.66,lump+.20*edge+.10*smoothstep(.3,.9,N.y))*(.22+.55*max(edge,up));
  s.c=mix(s.c,vec3f(.235,.20,.125),pale*.85);s.h+=.2*pale;
- s.c*=.8+.4*smoothstep(.2,.8,vn(bent*1.15+5.));
+ s.c*=.8+.4*smoothstep(.2,.8,patchy);
  // Where the crust is thin the plating shows through it: the seams between strakes, staggered butts, and here and
  // there the line of a frame behind.
  let strake=floor(hull.y/1.5);
  let across=abs(fract(hull.y/1.5)-.5)*1.5;let butt=abs(fract((hull.x+strake*2.3)/5.4)-.5)*5.4;
- let bare=smoothstep(.34,.60,vn(i.p*.33+51.));
+ let bare=smoothstep(.34,.60,broad);
  let thin=max(bare,.45)*ship*(1.-smoothstep(18.,30.,d));
  let seam=max(smoothstep(.712,.737,across),smoothstep(2.665,2.690,butt));
  let lip=max(smoothstep(.62,.68,across),smoothstep(2.57,2.64,butt))*(1.-seam);
- let frame=(1.-smoothstep(.07,.2,abs(fract(hull.x/2.2)-.5)*2.2))*smoothstep(.52,.7,vn(i.p*.5+12.));
+ let frame=(1.-smoothstep(.07,.2,abs(fract(hull.x/2.2)-.5)*2.2))*smoothstep(.52,.7,patchy);
  var n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035));
  // Turf and crust over most of the steel, in clumps of olive, tan, rust and cream with a fine grain close to.
  // Undersides and deep shade stay smooth.
  let cover=ship*smoothstep(-.55,.05,N.y)*smoothstep(.18,.55,i.l.x)*smoothstep(.40,.54,lump+.12*edge+.06*up);
- // the grain of the painted turf, which fades into its mipmaps with distance instead of sparkling
- let fine=sfTri(TURF_LAYER,i.p,N,TURF_PER,.7,dx,dy);
  // the growth lies thinner along the seams, where the heads stand proud of it
  let rows=(1.-smoothstep(.03,.09,min(abs(across-.685),abs(butt-2.64))))*smoothstep(.30,.55,bare+.25);
  let lies=cover*(1.-.75*rows);
  if(cover>0.){
   let hue=vn(bent*1.9+71.);
   var turf=mix(vec3f(.115,.105,.050),vec3f(.27,.19,.095),smoothstep(.30,.55,hue));
-  turf=mix(turf,vec3f(.17,.080,.050),smoothstep(.60,.70,hue));
+  turf=mix(turf,vec3f(.17,.080,.050),smoothstep(.60,.70,hue)*.7);
   turf=mix(turf,vec3f(.31,.26,.165),smoothstep(.58,.70,lump+.1*edge+.06*up));
-  turf*=clamp(.35+dot(fine.c,vec3f(.3,.55,.15))*5.5,.5,1.7)*(.78+.3*smoothstep(.40,.70,lump));
-  let near=1.-smoothstep(6.,20.,d);
-  n=normalize(n-(fine.g-N*dot(fine.g,N))*.7*lies*near);
+  // The grain of the painted turf up close. Further off it is too fine to see, and its mean colour stands in for
+  // it, which costs far less.
+  let mean=textureSampleLevel(sfC,sfS,vec2f(.5),TURF_LAYER,16.).rgb;
+  var grain=mean*mean;
+  let near=1.-smoothstep(5.,9.,d);
+  if(near>0.){
+   let fine=sfOne(TURF_LAYER,i.p,N,TURF_PER,.7,dx,dy);
+   grain=mix(grain,fine.c,near);
+   n=normalize(n-(fine.g-N*dot(fine.g,N))*.7*lies*near);
+  }
+  turf*=clamp(.35+dot(grain,vec3f(.3,.55,.15))*5.5,.5,1.7)*(.78+.3*smoothstep(.40,.70,lump));
   s.c=mix(s.c,turf,lies*.86);
  }
  // Seams and rivets last, so that they show through the thinner growth: a row of domed heads a hand's width
  // apart along each side of every seam, and rust weeping along it.
  let show=thin*(1.-.55*lies)*(1.-.5*pale);
  s.c*=1.-show*(.62*seam-.26*lip-.26*frame);
- let weep=smoothstep(.56,.72,vn(bent*4.1+37.))*max(smoothstep(.60,.73,across),smoothstep(2.55,2.68,butt));
- s.c=mix(s.c,vec3f(.20,.068,.022),weep*ship*.75*(1.-.4*cover));
+ let beside=max(smoothstep(.60,.73,across),smoothstep(2.55,2.68,butt))*ship;
+ if(beside>0.){s.c=mix(s.c,vec3f(.20,.068,.022),smoothstep(.52,.34,patchy+.9*(lump-.5))*beside*.5*(1.-.4*cover));}
  let inRow=abs(across-.655)<abs(butt-2.605);
  // metres from the nearest head, along the row and across it
  let along=(fract(select(hull.y,hull.x,inRow)/.12)-.5)*.12;
