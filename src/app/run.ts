@@ -481,7 +481,7 @@ export function buildScene(o: BuildOptions): {
       reach: (g) => corals.reach(speciesOf(g)),
       open: (id) =>
         openness(
-          SPECIES.find((x) => x.data.id === id)!.data.kind,
+          SPECIES.find((x) => x.data.id === id)!.data,
           settings.timeSlot,
         ),
       shadowStats: () => corals.shadowStats(),

@@ -3,6 +3,16 @@
 import type { Site } from "../config/parse";
 import { hex } from "../maths/colour";
 import { Anemone } from "./anemone";
+import {
+  Bubble,
+  Candelabra,
+  Fingers,
+  Harp,
+  Hillocks,
+  Knobs,
+  Mushroom,
+  Ridges,
+} from "./recorded";
 import { CupCluster, CupTree } from "./cup";
 import type { ReefFamily } from "./family";
 import { BlackCoral, Hydroid, Turf, Whip } from "./feathery";
@@ -13,8 +23,12 @@ import { SoftCoral } from "./softcoral";
 import { Barrel, LumpySponge, Sheet, Tube } from "./sponge";
 import {
   ANNELLA,
+  ACANTHOGORGIA,
   ANTHOGORGIA,
   DENDRONEPHTHYA,
+  MELITHAEA,
+  SCLERONEPHTHYA,
+  type CoralData,
   type Habitat,
   type Kind,
 } from "./species";
@@ -37,6 +51,14 @@ const FAMILIES: Record<Family, new (data: ReefData) => ReefFamily> = {
   whip: Whip,
   hydroid: Hydroid,
   turf: Turf,
+  bubble: Bubble,
+  mushroom: Mushroom,
+  harp: Harp,
+  candelabra: Candelabra,
+  fingers: Fingers,
+  knobs: Knobs,
+  ridges: Ridges,
+  hillocks: Hillocks,
 };
 
 /** Soft corals and sea fans, drawn with painted textures. */
@@ -44,6 +66,9 @@ export const SOFT = [
   new SoftCoral(DENDRONEPHTHYA),
   new SeaFan(ANNELLA),
   new SeaFan(ANTHOGORGIA),
+  new SoftCoral(SCLERONEPHTHYA),
+  new SeaFan(MELITHAEA),
+  new SeaFan(ACANTHOGORGIA),
 ] as const;
 
 export const SPECIES: readonly ((typeof SOFT)[number] | ReefFamily)[] = [
@@ -210,18 +235,36 @@ export const grows = (site: Site, sp: number): boolean =>
 
 export type TimeSlot = "earlyMorning" | "afternoon" | "night";
 
-/** How far each kind's polyps are out, 0 closed to 1 open. Most reef polyps feed at night. */
-const OPEN: Partial<Record<Kind, Record<TimeSlot, number>>> = {
-  "hard-coral": { earlyMorning: 0.35, afternoon: 0.06, night: 1 },
-  "sun-coral": { earlyMorning: 0.45, afternoon: 0.12, night: 1 },
+/**
+ * How far polyps are out, 0 closed to 1 open, by when a species feeds. A night feeder is not quite shut in the
+ * early morning; a black or whip coral or a hydroid draws in a little by day, an anemone a little at night.
+ */
+const NIGHT_FEEDER: Record<TimeSlot, number> = {
+  earlyMorning: 0.35,
+  afternoon: 0.06,
+  night: 1,
+};
+const DAY_FEEDER: Record<TimeSlot, number> = {
+  earlyMorning: 1,
+  afternoon: 1,
+  night: 0.25,
+};
+const ANY_HOUR: Partial<Record<Kind, Record<TimeSlot, number>>> = {
   "black-coral": { earlyMorning: 0.85, afternoon: 0.55, night: 1 },
   "whip-coral": { earlyMorning: 0.85, afternoon: 0.6, night: 1 },
   anemone: { earlyMorning: 1, afternoon: 1, night: 0.82 },
   hydroid: { earlyMorning: 0.9, afternoon: 0.8, night: 1 },
 };
 
-export const openness = (kind: Kind, slot: TimeSlot): number =>
-  OPEN[kind]?.[slot] ?? 1;
+export function openness({ kind, feeds }: CoralData, slot: TimeSlot): number {
+  if (feeds?.at === "night")
+    // a sun coral's arms are longer, and show sooner
+    return kind === "sun-coral" && slot !== "night"
+      ? NIGHT_FEEDER[slot] * 1.4
+      : NIGHT_FEEDER[slot];
+  if (feeds?.at === "day") return DAY_FEEDER[slot];
+  return ANY_HOUR[kind]?.[slot] ?? 1;
+}
 
 /**
  * The species matching ?coral=<name>: by its id, part of its common or scientific name, or its family, among those

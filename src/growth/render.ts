@@ -179,7 +179,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   const small = paintLayers(dev, softCoralTextures(), 512, [0.8, 0, 0, 0]),
     fan = SOFT[1],
     // the small fan is painted with the giant fan's nets
-    anyFan = used(1) || used(2),
+    anyFan = SOFT.some((s, i) => s.family === "seaFan" && used(i)),
     nets = paintLayers(
       dev,
       anyFan
@@ -459,7 +459,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     },
     begin(slot, dir, opts) {
       for (const b of byLevel) b.n = 0;
-      open = SPECIES.map((s) => openness(s.data.kind, slot));
+      open = SPECIES.map((s) => openness(s.data, slot));
       pending.length = 0;
       settlingCount = 0;
       immediateSun = !!opts?.immediate;
