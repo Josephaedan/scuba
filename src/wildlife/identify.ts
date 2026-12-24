@@ -35,6 +35,15 @@ function coralLabel(site: Site, o: Growth, alone = false): Label | undefined {
   return c && [c.name, c.scientificName, c.records, c.approximate];
 }
 
+/**
+ * The middle of a small animal as it is drawn, which is what the magnified view centres on: a seahorse stands on
+ * its tail, and a rider is carried up its fan from where it is anchored.
+ */
+function middle(a: MacroAnimal): number[] {
+  const up = a.z * (a.species.entry.family === "seahorse" ? 0.5 : 0.22);
+  return add(a.lift ? add(a.p, a.lift) : a.p, a.up, up);
+}
+
 /** True if nothing blocks the way from the eye to a point L metres away along d. */
 function clearLine(
   smp: (p: number[]) => number,
@@ -140,7 +149,10 @@ export function createIdentifier(
     // a small animal is named only from close by, and may be looked at from closer than a fish
     for (const a of sc.macro.animals)
       if (a.fade)
-        chk(a.p, a.z * 0.6, a, 0.9, [0.08, a.show ? 2 : nameRange(a.z) * zoom]);
+        chk(zoom > 1 ? middle(a) : a.p, a.z * 0.6, a, 0.9, [
+          0.08,
+          a.show ? 2 : nameRange(a.z) * zoom,
+        ]);
     const alone = sc.growth.corals.specimen?.o;
     if (alone) chk(add(alone.p, alone.u, alone.s * 0.36), alone.s * 0.5, alone);
     if (!best) {

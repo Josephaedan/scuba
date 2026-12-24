@@ -385,6 +385,23 @@ for (const [name, side] of [
     expect(g.problems).toEqual([]);
   });
 
+// a cowry is drawn a little up its fan from where it is anchored, and it is still the cowry that is named
+test("magnified in first person the Tiger Egg Cowry it opened on is named", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await openDive(page, `${url}&dive=0`);
+  const found = await faceMounted(page, "Tiger Egg Cowry");
+  await busy(page, 1200);
+  await turnTo(page, found);
+  await busy(page, 300);
+  await page.keyboard.press("KeyE");
+  await busy(page, 3000);
+  expect(await magnified(page)).toBe(true);
+  await expect(page.locator("#label b")).toHaveText("Tiger Egg Cowry");
+  expect(g.problems).toEqual([]);
+});
+
 // The rule that hides growth nearer than arm's length would take the fan or whip from under its rider.
 for (const [name, host] of [
   ["Tiger Egg Cowry", "fan"],

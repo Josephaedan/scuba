@@ -143,7 +143,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       dt,
     });
     // looking closely costs more a pixel, and most of that picture is soft, so fewer are drawn
-    clk.scale = qState.resScale * (mag.open ? 0.75 : 1);
+    clk.scale = qState.resScale * (mag.open ? 0.72 : 1);
     targets.resize(clk.scale);
     const t = clk.t;
     // A kick, a turn or two fingers leave the magnified view; a key already held when it opened does not.
