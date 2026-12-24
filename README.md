@@ -166,10 +166,20 @@ The module is given one bundle (`DiveBundle`, in `src/species/bundle.ts`): the s
 
 - A listed species with no entry, but with `family`, `name` and `scientificName` in the list, gets its family's generic look (`src/fish/looks/`) and the label "approximate appearance".
 - A species with no known family, or an invalid entry, is named in a message on the screen and in a `notice` event. The dive still runs.
-- A species only recorded nearby is not listed: a site file has no way to say so yet.
+- A species recorded near a site but never at it is listed with `"nearbyOnly": true` and no `records`, and is labelled "Seen nearby, never recorded at this site". Only the big ocean animals are listed this way so far.
 - A species with no records is labelled "Not in the records for this site".
 
 The demo page makes the bundle from `sites/` and `species/`, in `src/demo/sites.ts`. On the demo page only, a script can set `window.__bundle` before the dive starts to give another. The tests use this. A host of the module passes its bundle to `load`.
+
+## Big ocean animals
+
+Whale sharks, scalloped hammerheads, bottlenose dolphins, oceanic and reef mantas, green and hawksbill turtles and marine iguanas are species like the others, with families of their own (`src/fish/giants.ts`: `whale-shark`, `hammerhead`, `dolphin`, `manta`, `turtle`, `iguana`). Each builds its own mesh, and one named hide pattern (`src/species/hides.ts`) paints it, so an entry has `colours.iris` and `pattern` but no `proportions` or `fins`. `size` is the total length in metres, or a manta's width across the wings; the entry's `source` says where it comes from.
+
+Hammerheads school, with a flocking pass that keeps room by their size (`src/shaders/big-boids.ts`). The others are moved by `src/wildlife/giants.ts`: round their station's `loop`, clear of rock, floor, surface and diver by their whole bodies. Dolphins, turtles and iguanas come up to breathe; turtles rest on level ground; iguanas start on shallow rock and graze it. How often they breathe is a guess, shortened so that a visit sees it.
+
+A site item may give `"visit": { "everyMinutes": 8, "staysMinutes": 3 }`: the animal is then away most of the time, swims in from beyond what the diver can see, and swims off again. It never appears or vanishes in view. The months of its `monthlyRecords`, where given, make it rarer.
+
+Darwin's Arch (`sites/darwin-arch.json`, `?site=darwin-arch`) is the foot of the two towers left by the arch, its "theatre" plateau, ledges, boulders and drop-off. Depths come from dive guides where its `source` says so; the layout is a guess.
 
 ## Small animals
 
@@ -297,7 +307,7 @@ Every coral and anemone that iNaturalist records within 3 km of Richelieu Rock i
 - `species/`: what a species entry holds (`schema.ts`), the patterns (`patterns.ts`, `fins.ts`) and the bundle (`bundle.ts`). The entries themselves are in `species/` at the top level.
 - `demo/`: the sites and species built into the demo page. The module does not import it.
 - `macro/`: the small animals: their meshes (`nudibranch.ts`, `shrimp.ts`, `mantis.ts`, `crab.ts`, `snail.ts`, `seahorse.ts`, built with `mesh.ts` and `parts.ts` and coloured by `paint.ts`), where they are put (`place.ts`, and `hosts.ts` for those on growth), the surface they stand on (`surface.ts`) and their movement and drawing (`macro.ts`).
-- `wildlife/`: where fish are placed (`population.ts`), schools (`schools.ts`), fish behaviour (`behaviour.ts`), resting and crawling animals (`animals.ts`, `spots.ts`) and the species label (`identify.ts`).
+- `wildlife/`: where fish are placed (`population.ts`), schools (`schools.ts`), fish behaviour (`behaviour.ts`), resting and crawling animals (`animals.ts`, `spots.ts`), the big ocean animals (`giants.ts`) and the species label (`identify.ts`).
 - `diver/`: the diver's skeleton, mesh, pose and the two buddy divers.
 - `swim/`: the swimming physics.
 - `growth/`: the growth placed on the reef (`place.ts`). Soft corals and sea fans: their species data (`species.ts`), families (`softcoral.ts`, `seafan.ts`), texture painting (`painter.ts`) and drawing (`render.ts`). Every other family is described above: `zoo.ts` is the roster, `builder.ts` the mesh builder, `anemone.ts`, `stony.ts`, `cup.ts`, `sponge.ts`, `feathery.ts` and `recorded.ts` the families, `feeding.ts` when each feeds, `extras.ts` the placement of added pieces, and `shapes.ts` keeps the prototype's random draws.

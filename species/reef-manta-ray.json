@@ -1,0 +1,26 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "reef-manta-ray",
+  "family": "manta",
+  "name": "Reef Manta Ray",
+  "scientificName": "Mobula alfredi",
+  "size": 3.3,
+  "source": "https://en.wikipedia.org/wiki/Reef_manta_ray",
+  "colours": {
+    "iris": "#201c18"
+  },
+  "pattern": {
+    "name": "reef-manta",
+    "colours": {
+      "back": [0.022, 0.024, 0.028],
+      "shoulder": [0.2, 0.21, 0.21],
+      "belly": [0.66, 0.67, 0.65]
+    }
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "cruise",
+    "count": 1,
+    "speed": 0.85
+  }
+}

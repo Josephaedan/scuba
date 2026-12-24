@@ -341,6 +341,8 @@ export function initSchedule(
   const perSpecies = new Map<string, number>();
   const ranks = speciesRanks(pop.indiv);
   for (const f of pop.indiv) {
+    // The big ocean animals keep their own (giants.ts).
+    if (f.F.giant) continue;
     const key = f.F.key || f.n;
     const index = perSpecies.get(key) ?? 0;
     perSpecies.set(key, index + 1);

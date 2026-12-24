@@ -76,11 +76,14 @@ export function anatomy(F: Fish) {
       open =
         F.gape && s < F.mouth.len && c < F.mouth.y
           ? F.gape * (1 - s / F.mouth.len)
-          : 0;
+          : 0,
+      out = F.ridge ? 1 + F.ridge(s, a) : 1;
     return [
       0.5 - F.body * s,
-      (t + b) / 2 + ((t - b) / 2) * Math.sign(c) * Math.abs(c) ** p - open,
-      w * Math.sign(n) * Math.abs(n) ** p,
+      (t + b) / 2 +
+        ((t - b) / 2) * Math.sign(c) * Math.abs(c) ** p * out -
+        open,
+      w * Math.sign(n) * Math.abs(n) ** p * out,
     ];
   };
   return { sec, pt };
