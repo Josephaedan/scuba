@@ -129,14 +129,16 @@ export function buildFish(F: Fish, hi: boolean) {
       G: Vertex[][] = [];
     for (let i = 0; i <= RN; i++) {
       G.push([]);
-      for (let j = 0; j <= SG; j++)
-        G[i].push(
-          hide(
-            A,
-            S(i),
-            F.jaws ? jawAngle(F, F.mouth.len, j, SG) : (j / SG) * Math.PI * 2,
-          ),
+      for (let j = 0; j <= SG; j++) {
+        const g = hide(
+          A,
+          S(i),
+          F.jaws ? jawAngle(F, F.mouth.len, j, SG) : (j / SG) * Math.PI * 2,
         );
+        // exact, where around() is not quite: other fish keep the mesh they have always had
+        if (!F.jaws) g[3] = 1 - Math.abs(1 - (j / SG) * 2);
+        G[i].push(g);
+      }
     }
     for (let i = 0; i < RN; i++)
       for (let j = 0; j < SG; j++)
