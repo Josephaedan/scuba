@@ -648,6 +648,40 @@ function placeRockGrowth(
       placed++;
     }
   }
+  // Hosts for the animals that ride on growth, from a stream of their own, so nothing above moves.
+  const H = namedStream(`macro-rock:hosts:${site.id}`);
+  for (const [id, s] of [
+    ["anthogorgia-caerulea", 0.36],
+    ["tubastraea-micranthus", 0.2],
+    ["junceella", 0.3],
+  ] as const) {
+    const sp = speciesIndex(id);
+    if (!grows(site, sp)) continue;
+    const { data } = SPECIES[sp];
+    for (let t = 0; t < 400; t++) {
+      const w = surface.point(H()),
+        n = kind === "wreck" ? norm(w.n) : w.n;
+      if (n[1] < (t < 200 ? 0.6 : 0.25) || buried(w.p)) continue;
+      if (out.some((o) => o.k !== 5 && len(sub(o.p, w.p)) < s * 0.4)) continue;
+      const morph = Math.floor(H() * data.morphs.length);
+      out.push({
+        k: 6,
+        sp,
+        morph,
+        p: add(w.p, n, -0.01),
+        r: s * 0.3,
+        s,
+        u: norm(add(n, [0, 0.5, 0])),
+        y: H() * 6.283,
+        c: hex(data.morphs[morph].polyp),
+        l: [w.light, w.light],
+        f: data.sway,
+        seated: true,
+        within: 24,
+      });
+      break;
+    }
+  }
   return out;
 }
 

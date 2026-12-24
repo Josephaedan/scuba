@@ -2,7 +2,7 @@
 // only; src/macro turns them into coloured meshes. Lengths are fractions of the body's length (`size`, from the
 // head to the end of the tail or foot). Colours are linear red, green and blue.
 import { z } from "zod";
-import { num, rgb } from "./values";
+import { activity, num, rgb } from "./values";
 
 const kebab = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const name = z.string().regex(/^[^<>&]+$/);
@@ -155,6 +155,10 @@ export const nudibranchBody = z.strictObject({
       paint,
     })
     .optional(),
+  /** Two trailing lobes at the rear, of a headshield slug. */
+  tails: z
+    .strictObject({ length: num, radius: num, apart: num, paint })
+    .optional(),
   /** A pair of long feelers at the mouth, of an aeolid. */
   tentacles: organ.optional(),
   /** Finger-like outgrowths in tufts down both sides of an aeolid's back. */
@@ -223,6 +227,111 @@ export const shrimpBody = z.strictObject({
   flags: z.strictObject({ length: num, width: num, paint }).optional(),
 });
 
+/** A mantis shrimp: a long flat segmented body, a shield, folded clubs, stalked eyes and leaf-like scales. */
+export const mantisBody = z.strictObject({
+  carapace: z.strictObject({ length: num, width: num, height: num }),
+  abdomen: z.strictObject({
+    width: num,
+    height: num,
+    /** The seam between its rings. */
+    seam: rgb,
+  }),
+  body: paint,
+  shield: paint,
+  /** The telson and the blades beside it, with the colour of their rims. */
+  tail: z.strictObject({ paint, rim: rgb, length: num, width: num }),
+  eyes: z.strictObject({ radius: num, stalk: num, colour: rgb, band: rgb }),
+  /** The broad leaf on each feeler, with a coloured rim. */
+  scales: z.strictObject({ length: num, width: num, paint, rim: rgb }),
+  antennae: z.strictObject({ length: num, radius: num, paint }),
+  clubs: z.strictObject({ size: num, paint }),
+  legs: z.strictObject({ radius: num, reach: num, paint }),
+  swimmers: paint,
+});
+
+/**
+ * A crab: a broad shield, two claws, four pairs of jointed legs and stalked eyes. A porcelain crab waves feeding
+ * fans, a spider crab has a long horn, and a hermit carries a shell.
+ */
+export const crabBody = z.strictObject({
+  carapace: z.strictObject({
+    length: num,
+    width: num,
+    height: num,
+    /** How far the widest point is toward the back, 0 (front) to 1. */
+    widest: unit,
+    /** Small teeth along the front edge, how many to a side. */
+    teeth: z.int().min(0).max(12),
+    paint,
+  }),
+  /** A long horn between the eyes, in body lengths. */
+  rostrum: num.min(0),
+  claws: z.strictObject({
+    length: num,
+    size: num,
+    paint,
+    /** The colour of the fingers, if not the claw's. */
+    fingers: rgb.optional(),
+  }),
+  legs: z.strictObject({
+    reach: num,
+    radius: num,
+    /** How long the legs are, from the body. */
+    paint,
+  }),
+  eyes: z.strictObject({ radius: num, stalk: num, colour: rgb, cap: rgb }),
+  antennae: z.strictObject({ length: num, radius: num, colour: rgb }),
+  /** A porcelain crab's two fans of fine hairs, at the mouth. */
+  fans: z.strictObject({ length: num, colour: rgb }).optional(),
+  /** A hermit's borrowed shell, behind the legs. */
+  shell: z
+    .strictObject({ size: num, height: num, paint, spire: num })
+    .optional(),
+});
+
+/** A shelled snail: the shell, and the foot and tentacles that show beneath it. */
+export const snailBody = z.strictObject({
+  /** A smooth egg (cowries), a long spindle with beaks, or a coiled shell with frond-like spines. */
+  form: z.enum(["egg", "spindle", "murex"]),
+  /** Half width and height of the shell, in body lengths. */
+  width: num.positive(),
+  height: num.positive(),
+  /** The shell: `s` along it from the head, `t` round it from the top. */
+  shell: paint,
+  /** How an egg's ends draw in: 0.6 blunt and round, 1 drawn out to points. */
+  taper: num.positive(),
+  /** Sheen of the shell, 0 to 1. */
+  gloss: unit,
+  /** Frond-like spines of a murex, and ridges. */
+  spines: z.strictObject({
+    count: z.int().min(0).max(120),
+    length: num,
+    colour: rgb,
+  }),
+  /** The lip of the opening, seen at the side. */
+  lip: rgb,
+  foot: paint,
+  /** Small knobs on the foot, a colour. */
+  tentacles: z.strictObject({ length: num, radius: num, colour: rgb }),
+});
+
+/** A seahorse: an armoured neck and trunk, a tail that curls round a stalk, a snout, a crown and eyes. */
+export const seahorseBody = z.strictObject({
+  /** Half thickness of the trunk, in body heights. */
+  girth: num.positive(),
+  snout: num.positive(),
+  /** Knobs along its ridges: how many to a side and how long. */
+  knobs: z.strictObject({
+    count: z.int().min(0).max(40),
+    length: num,
+    colour: rgb,
+  }),
+  coronet: num.min(0),
+  body: paint,
+  eye: z.strictObject({ radius: num, colour: rgb }),
+  fin: rgb,
+});
+
 const behaviour = z.strictObject({
   /** Creeps over the surface, or stands on it, shifting now and then. */
   movement: z.enum(["creep", "perch"]),
@@ -233,8 +342,21 @@ const behaviour = z.strictObject({
   speed: num.min(0),
 });
 
-/** Where it is put: on the open rock, on shaded rock, on an anemone or by a hydroid. */
-const habitat = z.enum(["rock", "shade", "anemone", "hydroid"]);
+/**
+ * Where it is put: on the open rock, on shaded rock, in a crack, on the rubble at the foot of the rock, on an
+ * anemone, by a hydroid, on a sea fan, in a sun coral or holding a whip coral.
+ */
+const habitat = z.enum([
+  "rock",
+  "shade",
+  "crevice",
+  "rubble",
+  "anemone",
+  "hydroid",
+  "fan",
+  "suncoral",
+  "whip",
+]);
 
 // The two are written out rather than made by one generic function: TypeScript then tells their
 // shapes apart by the family.
@@ -246,6 +368,7 @@ const common = {
   size: num.positive().max(1).describe("Total length, m."),
   habitat,
   behaviour,
+  activity: activity.optional(),
 };
 
 export const nudibranch = z.strictObject({
@@ -257,4 +380,24 @@ export const shrimp = z.strictObject({
   ...common,
   family: z.literal("shrimp"),
   shape: shrimpBody,
+});
+export const mantisShrimp = z.strictObject({
+  ...common,
+  family: z.literal("mantis-shrimp"),
+  shape: mantisBody,
+});
+export const crab = z.strictObject({
+  ...common,
+  family: z.literal("crab"),
+  shape: crabBody,
+});
+export const snail = z.strictObject({
+  ...common,
+  family: z.literal("snail"),
+  shape: snailBody,
+});
+export const seahorse = z.strictObject({
+  ...common,
+  family: z.literal("seahorse"),
+  shape: seahorseBody,
 });

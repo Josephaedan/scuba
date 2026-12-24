@@ -1,19 +1,19 @@
 // The small animals: their meshes, where they are put, when they are drawn, and what they are called.
 import { expect, test, type Page } from "@playwright/test";
-import { buildNudibranch } from "../src/macro/nudibranch";
-import { pickMacro } from "../src/macro/macro";
+import { buildMacroMesh, pickMacro, ROW } from "../src/macro/macro";
 import {
   MACRO_DIVER,
   placeMacro,
   selectRockSpecies,
   type Ground,
 } from "../src/macro/place";
-import { buildShrimp } from "../src/macro/shrimp";
+import { isHosted } from "../src/macro/hosts";
 import { STRIDE, type MacroMesh } from "../src/macro/mesh";
 import { mark, namedStream, R } from "../src/maths/random";
 import { isMacroFamily, speciesEntry } from "../src/species/schema";
 import type { Fish } from "../src/fish/base";
 import type { MacroSpecies } from "../src/fish/zoo";
+import { resolveActivity } from "../src/wildlife/activity";
 import { entryJson } from "./entries";
 import { busy, guard, openDive, target } from "./helpers";
 
@@ -29,6 +29,21 @@ const IDS = [
   "rhynchocinetes-durbanensis",
   "stenopus-hispidus",
   "thor-amboinensis",
+  "odontodactylus-scyllarus",
+  "goniosupradens-acutifrons",
+  "neopetrolisthes-maculatus",
+  "quadrella-boopsis",
+  "xenocarcinus-depressus",
+  "calcinus-gaimardii",
+  "phyllidia-exquisita",
+  "diversidoris-flava",
+  "phyllidiopsis-phiphiensis",
+  "chelidonura-punctata",
+  "cuspivolva-tigris",
+  "phenacovolva-rosea",
+  "mauritia-arabica",
+  "chicoreus-ramosus",
+  "hippocampus",
 ];
 
 function species(id: string): MacroSpecies {
@@ -44,15 +59,14 @@ function species(id: string): MacroSpecies {
     entry: e,
     size: e.size,
     abundance: 1,
+    activity: resolveActivity(e.family, e.activity),
   };
 }
 
 function mesh(id: string, change: object = {}, hi = true): MacroMesh {
   const { entry } = species(id);
   const shape = { ...entry.shape, ...change };
-  return entry.family === "shrimp"
-    ? buildShrimp(shape as never, hi)
-    : buildNudibranch(shape as never, hi);
+  return buildMacroMesh({ ...entry, shape } as never, hi);
 }
 
 /** The mesh's vertex positions, in body lengths: x to the head, y up. */
@@ -185,8 +199,9 @@ test("each species is put by its own stream, shade lovers on the sides, and noth
 
   for (const [i, s] of all.entries()) {
     const { habitat, behaviour } = s.entry;
-    // no anemones here, so no anemone shrimps
-    const count = habitat === "anemone" ? 0 : behaviour.count;
+    // no growth here, so nothing that lives on an anemone, a fan, a sun coral or a whip
+    const count =
+      habitat === "anemone" || isHosted(habitat) ? 0 : behaviour.count;
     expect(perches[i], s.key).toHaveLength(count);
     if (habitat === "shade") expect(perches[i][0].up, s.key).toEqual([1, 0, 0]);
     if (habitat === "rock") expect(perches[i][0].up, s.key).toEqual([0, 1, 0]);
@@ -243,13 +258,15 @@ test("alone, a small animal is shown close, named and logged", async ({
 
 /** For each small animal drawn, whether it shades what is under it. */
 const shades = (page: Page) =>
-  page.evaluate(() =>
-    window.__macro.kinds.flatMap((k) =>
-      Array.from(
-        { length: k.counts[0] + k.counts[1] },
-        (_, i) => k.rows[i * 16 + 15],
+  page.evaluate(
+    (row) =>
+      window.__macro.kinds.flatMap((k) =>
+        Array.from(
+          { length: k.counts[0] + k.counts[1] },
+          (_, i) => k.rows[i * row + 15],
+        ),
       ),
-    ),
+    ROW,
   );
 
 test("on the reef they sit on the rock, cost nothing from afar, and are named up close", async ({
@@ -265,6 +282,7 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
         name: a.n,
         rim: !!a.perch.rim,
         onRock: !!a.perch.onRock,
+        mounted: !!a.perch.mount,
         off: Math.abs(window.__t.smp(a.p)),
         far: Math.hypot(...a.p.map((x, i) => x - window.__cam.p[i])),
         horiz: Math.hypot(
@@ -278,7 +296,8 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
   });
   expect(new Set(reef.at.map((a) => a.name)).size).toBe(IDS.length);
   for (const a of reef.at)
-    if (!a.rim) expect(a.off, a.name).toBeLessThan(a.onRock ? 0.25 : 0.15);
+    if (!a.rim && !a.mounted)
+      expect(a.off, a.name).toBeLessThan(a.onRock ? 0.25 : 0.15);
   // the reef animals are away from the start; the macro rock animals sit within reach of it
   const reefAnimals = reef.at.filter((a) => !a.onRock);
   const rockAnimals = reef.at.filter((a) => a.onRock);
@@ -311,6 +330,16 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
   expect(drawn).toBeGreaterThan(0);
   expect(new Set(await shades(page))).toEqual(new Set([1]));
   expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("over enough dives the macro rock shows every small animal the site has", () => {
+  const all = IDS.map(species);
+  const seen = new Set(
+    Array.from({ length: all.length }, (_, dive) =>
+      selectRockSpecies(all, dive).map((s) => s.key),
+    ).flat(),
+  );
+  expect([...seen].sort()).toEqual([...IDS].sort());
 });
 
 test("macro rock species rotate between dives, never inventing species for an empty site", () => {
@@ -442,5 +471,83 @@ test("minimal site gets a macro rock within 6 m in 3D, invents no species, and h
   expect(info.animals).toBe(0);
   expect(info.guess).toBe(true);
   expect(info.markerOpacity).toBe(0);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+/** Where every animal that lives on growth is, with how far it is from the growth's foot and that growth's kind. */
+const mounted = (page: Page) =>
+  page.evaluate(() =>
+    window.__macro.animals
+      .filter((a) => a.perch.mount)
+      .map((a) => {
+        const o = a.perch.mount!.host;
+        return {
+          name: a.n,
+          p: a.home.map((x) => x.toFixed(4)).join(),
+          host: window.__reef.species(o),
+          from: Math.hypot(...a.home.map((x, i) => x - o.p[i])),
+          size: o.s,
+        };
+      }),
+  );
+
+test("what hides on growth is on its own kind of host, in the same place on every visit, with no marker", async ({
+  page,
+}) => {
+  const g = guard(page);
+  // the same dive both times: the macro rock's animals change from one dive to the next
+  await openDive(page, `${target}?dive=0`);
+  const first = await mounted(page);
+  const on = (name: string) =>
+    new Set(first.filter((a) => a.name === name).map((a) => a.host));
+  expect(on("Tiger Egg Cowry").size).toBeGreaterThan(0);
+  for (const h of on("Seahorse"))
+    expect(h).toMatch(/junceella|whip|ellisella/i);
+  for (const h of on("Sun Coral Guard Crab")) expect(h).toMatch(/tubastraea/);
+  // within the host's own reach
+  for (const a of first) expect(a.from, a.name).toBeLessThan(a.size * 0.8);
+  await openDive(page, `${target}?dive=0`);
+  expect(await mounted(page)).toEqual(first);
+  // the only marker on the page is the macro rock's
+  expect(
+    await page.evaluate(
+      () =>
+        (
+          document.querySelector("scuba-dive")?.shadowRoot ?? document
+        ).querySelectorAll('[id$="marker"]').length,
+    ),
+  ).toBeLessThanOrEqual(1);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("the night's animals are out in greater number at night than by day", async ({
+  page,
+}) => {
+  const nocturnal = IDS.map(species)
+    .filter((s) => s.activity.pattern === "nocturnal")
+    .map((s) => s.name);
+  expect(nocturnal).toContain("Ramose Murex");
+  const out = async (slot: string) => {
+    await openDive(page, `${target}?slot=${slot}`);
+    await busy(page, 300);
+    return page.evaluate(
+      (names) =>
+        window.__macro.animals.filter(
+          (a) => names.includes(a.n) && a.here !== false,
+        ).length,
+      nocturnal,
+    );
+  };
+  expect(await out("night")).toBeGreaterThan(await out("afternoon"));
+});
+
+test("each new small animal can be shown alone by its ID", async ({ page }) => {
+  test.setTimeout(400_000);
+  const g = guard(page);
+  for (const id of IDS.slice(11)) {
+    await openDive(page, `${target}?fish=${id}`);
+    await busy(page, 600);
+    await expect(page.locator("#label b"), id).toHaveText(species(id).name);
+  }
   expect(g.problems, "page or GPU errors").toEqual([]);
 });

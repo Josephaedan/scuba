@@ -415,5 +415,40 @@ export function buildNudibranch(f: Body, hi: boolean): MacroMesh {
         }
     }
   }
+  // the two trailing lobes of a headshield slug
+  const tails = f.tails;
+  if (tails)
+    for (const side of [1, -1]) {
+      const from: Vec3 = [-0.36, f.height * 0.45, side * tails.apart * 0.5],
+        to: Vec3 = [
+          -0.36 - tails.length,
+          f.height * 0.3,
+          side * (tails.apart * 0.5 + tails.length * 0.28),
+        ];
+      b.tube(
+        (t) => [
+          from[0] + (to[0] - from[0]) * t,
+          from[1] + (to[1] - from[1]) * t + Math.sin(t * Math.PI) * 0.03,
+          from[2] + (to[2] - from[2]) * t,
+        ],
+        (t) => tails.radius * (1 - 0.8 * t),
+        hi ? 20 : 8,
+        hi ? 10 : 5,
+        (t, a, p) => ({
+          c: colourAt(tails.paint, {
+            s: t,
+            t: a,
+            ds: tails.length,
+            dt: tails.radius * 3.14,
+            p,
+          }),
+          gloss: 0.6,
+          move: Move.sway,
+          weight: t * 0.6,
+          phase: side,
+        }),
+        0.6,
+      );
+    }
   return b.build();
 }

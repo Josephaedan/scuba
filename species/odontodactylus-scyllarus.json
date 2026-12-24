@@ -1,0 +1,192 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "odontodactylus-scyllarus",
+  "family": "mantis-shrimp",
+  "name": "Peacock Mantis Shrimp",
+  "scientificName": "Odontodactylus scyllarus",
+  "size": 0.14,
+  "shape": {
+    "carapace": {
+      "length": 0.27,
+      "width": 0.11,
+      "height": 0.085
+    },
+    "abdomen": {
+      "width": 0.095,
+      "height": 0.075,
+      "seam": [0.392, 0.0369, 0.0116]
+    },
+    "body": {
+      "base": [0.0137, 0.195, 0.0953],
+      "marks": [
+        {
+          "type": "spots",
+          "colour": [0.00304, 0.0075, 0.00605],
+          "spacing": 0.13,
+          "radius": [0.012, 0.02],
+          "within": [0.45, 0.7]
+        },
+        {
+          "type": "mottle",
+          "colour": [0.0497, 0.323, 0.122],
+          "scale": 9,
+          "cover": 0.4
+        }
+      ]
+    },
+    "shield": {
+      "base": [0.105, 0.205, 0.0423],
+      "marks": [
+        {
+          "type": "patches",
+          "colour": [0.694, 0.651, 0.509],
+          "at": [
+            [0.2, 0.3],
+            [0.34, 0.62],
+            [0.42, 0.2],
+            [0.55, 0.55],
+            [0.62, 0.12],
+            [0.72, 0.36],
+            [0.82, 0.62],
+            [0.2, 0.8],
+            [0.45, 0.88],
+            [0.7, 0.84],
+            [0.9, 0.3]
+          ],
+          "radius": 0.016,
+          "rim": [0.0423, 0.00802, 0.00243],
+          "rimWidth": 0.012,
+          "ragged": 0.3
+        },
+        {
+          "type": "mottle",
+          "colour": [0.323, 0.0685, 0.0116],
+          "scale": 7,
+          "cover": 0.35
+        }
+      ]
+    },
+    "tail": {
+      "paint": {
+        "base": [0.0123, 0.254, 0.162],
+        "marks": [
+          {
+            "type": "mottle",
+            "colour": [0.011, 0.114, 0.434],
+            "scale": 8,
+            "cover": 0.5
+          },
+          {
+            "type": "patches",
+            "colour": [0.00518, 0.0103, 0.107],
+            "at": [[0.7, 0.0]],
+            "radius": 0.03,
+            "rim": [0.0232, 0.212, 0.631]
+          }
+        ]
+      },
+      "rim": [0.631, 0.0194, 0.0103],
+      "length": 0.14,
+      "width": 0.13
+    },
+    "eyes": {
+      "radius": 0.045,
+      "stalk": 0.06,
+      "colour": [0.584, 0.371, 0.552],
+      "band": [0.0685, 0.0284, 0.125]
+    },
+    "scales": {
+      "length": 0.22,
+      "width": 0.13,
+      "paint": {
+        "base": [0.159, 0.275, 0.013],
+        "marks": [
+          {
+            "type": "mottle",
+            "colour": [0.0252, 0.147, 0.0168],
+            "scale": 10,
+            "cover": 0.4
+          }
+        ]
+      },
+      "rim": [0.745, 0.0561, 0.0116]
+    },
+    "antennae": {
+      "length": 0.32,
+      "radius": 0.007,
+      "paint": {
+        "base": [0.0137, 0.275, 0.392],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.694, 0.352, 0.0232],
+            "at": [
+              [0.3, 0.012],
+              [0.55, 0.012]
+            ]
+          },
+          {
+            "type": "bands",
+            "colour": [0.451, 0.0222, 0.0103],
+            "at": [[0.85, 0.05]]
+          }
+        ]
+      }
+    },
+    "clubs": {
+      "size": 0.04,
+      "paint": {
+        "base": [0.578, 0.0648, 0.0116],
+        "marks": [
+          {
+            "type": "spots",
+            "colour": [0.88, 0.799, 0.687],
+            "spacing": 0.045,
+            "radius": [0.008, 0.015],
+            "rim": [0.102, 0.0116, 0.00368]
+          }
+        ]
+      }
+    },
+    "legs": {
+      "radius": 0.014,
+      "reach": 0.14,
+      "paint": {
+        "base": [0.434, 0.0137, 0.00802],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.745, 0.127, 0.0232],
+            "at": [[0.45, 0.05]]
+          }
+        ]
+      }
+    },
+    "swimmers": {
+      "base": [0.195, 0.0103, 0.007],
+      "marks": [
+        {
+          "type": "edge",
+          "colour": [0.0176, 0.0931, 0.479],
+          "width": 0.008
+        },
+        {
+          "type": "patches",
+          "colour": [0.00651, 0.0123, 0.0844],
+          "at": [[0.6, 0.0]],
+          "radius": 0.02
+        }
+      ]
+    }
+  },
+  "habitat": "rubble",
+  "behaviour": {
+    "movement": "perch",
+    "count": 2,
+    "speed": 0.02
+  },
+  "activity": {
+    "pattern": "diurnal",
+    "guess": true
+  }
+}

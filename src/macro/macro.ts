@@ -9,6 +9,20 @@ import { add, cross, dot, len, norm, sub } from "../maths/vec";
 import { buf, VB } from "../render/gpu";
 import { buildNudibranch } from "./nudibranch";
 import { buildShrimp } from "./shrimp";
+import { buildMantis } from "./mantis";
+import { buildCrab } from "./crab";
+import { buildSnail } from "./snail";
+import { buildSeahorse } from "./seahorse";
+import { mountPose } from "./hosts";
+import { drawnAt, tintOf } from "../growth/render";
+import { morphOf, speciesOf } from "../growth/zoo";
+import type { Site } from "../config/parse";
+import type { TimeSlot } from "../species/schema";
+import {
+  individualRank,
+  siteSpeciesItem,
+  targetFraction,
+} from "../wildlife/activity";
 import type { MacroMesh } from "./mesh";
 import {
   onRim,
@@ -46,6 +60,12 @@ export interface MacroAnimal {
   target?: Vec3;
   /** How visible: 1 near, 0 beyond its range. */
   fade: number;
+  /** Where in its species' order it is, 0 to 1: the schedule keeps the first ones out. */
+  rank: number;
+  /** Out in this month and time slot. Unset until the first frame. */
+  here?: boolean;
+  /** On a fan: what the shader needs to stretch with it (hosts.ts), the way up it and the fan's tint. */
+  ride?: number[];
 }
 
 interface Kind {
@@ -64,12 +84,31 @@ export const nearRange = (size: number) => size * 28;
 /** How far away one can be named: close enough that it is more than a speck. */
 export const nameRange = (size: number) => Math.min(4, size * 45);
 
-const build = (s: MacroSpecies, hi: boolean): MacroMesh =>
-  s.entry.family === "nudibranch"
-    ? buildNudibranch(s.entry.shape, hi)
-    : buildShrimp(s.entry.shape, hi);
+export function buildMacroMesh(
+  e: MacroSpecies["entry"],
+  hi: boolean,
+): MacroMesh {
+  switch (e.family) {
+    case "nudibranch":
+      return buildNudibranch(e.shape, hi);
+    case "shrimp":
+      return buildShrimp(e.shape, hi);
+    case "mantis-shrimp":
+      return buildMantis(e.shape, hi);
+    case "crab":
+      return buildCrab(e.shape, hi);
+    case "snail":
+      return buildSnail(e.shape, hi);
+    case "seahorse":
+      return buildSeahorse(e.shape, hi);
+  }
+}
 
 /** Letters only, as ?fish= is compared. */
+/** Floats of one animal's instance row: four vec4 of its own, and two for riding on a fan. */
+export const ROW = 24;
+const NO_RIDE = [0, 0, 0, 0, 0, 0, 0, 0];
+
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
 
 /**
@@ -112,6 +151,11 @@ export interface MacroOptions {
   all: boolean;
   /** The first number ?fish=all gives to a small animal: the number of fish. */
   firstId: number;
+  /** The month and time of day, which decide who is out. Left out, all are. */
+  schedule?: {
+    site: Site;
+    settings: { month: number; timeSlot: TimeSlot };
+  };
 }
 
 export function createMacro(o: MacroOptions) {
@@ -173,6 +217,7 @@ export function createMacro(o: MacroOptions) {
       turn: 0,
       fade: show ? 1 : 0,
       show,
+      rank: individualRank(species.key, k),
     };
   };
   const kinds: Kind[] = o.species.map((species, index) => {
@@ -190,7 +235,10 @@ export function createMacro(o: MacroOptions) {
         ),
       );
     animals.push(...own);
-    const rows = new Float32Array(own.length * 16);
+    const rows = new Float32Array(own.length * ROW);
+    // one is always out where the species is found at all
+    const first = own.filter((a) => !a.show).sort((a, b) => a.rank - b.rank)[0];
+    if (first) first.rank = 0;
     return {
       species,
       animals: own,
@@ -203,6 +251,25 @@ export function createMacro(o: MacroOptions) {
       counts: [0, 0],
     };
   });
+
+  /** One on a host goes where the host does. */
+  function ride(a: MacroAnimal, t: number, eye: Vec3): void {
+    const mount = a.perch.mount!,
+      standing = a.species.entry.family !== "seahorse",
+      pose = mountPose(mount, t, standing),
+      host = mount.host,
+      // the host is drawn moved with the shaped rock under it
+      drawn = drawnAt(host, len(sub(host.p as Vec3, eye)), [0, 0, 0]),
+      moved = sub(drawn as Vec3, host.p as Vec3);
+    a.p = add(pose.p, moved);
+    // a seahorse's tail is a little up its body
+    if (!standing) a.p = add(a.p, pose.up, -0.11 * a.z);
+    a.up = pose.up;
+    a.d = pose.d;
+    const sp = speciesOf(host),
+      [red, green] = tintOf(host, sp, morphOf(host, sp));
+    a.ride = [...pose.stretch, 0, red, green, 0, 0];
+  }
 
   /** One animal's next step. */
   function step(a: MacroAnimal, dt: number, eye: Vec3): void {
@@ -281,6 +348,7 @@ export function createMacro(o: MacroOptions) {
     show: { id: number; ang: number | null },
     quality?: { far: number; hi: number },
   ): void {
+    const when = o.schedule;
     const farScale = quality?.far ?? 1;
     const hiScale = quality?.hi ?? 1;
     // one mesh to a frame, so that building them is never felt
@@ -289,6 +357,14 @@ export function createMacro(o: MacroOptions) {
       const size = kind.species.size,
         range = drawRange(size) * farScale,
         lists: MacroAnimal[][] = [[], []];
+      const fraction = when
+        ? targetFraction(
+            kind.species.activity,
+            siteSpeciesItem(when.site, kind.species.key),
+            when.settings.month,
+            when.settings.timeSlot,
+          )
+        : 1;
       for (const a of kind.animals) {
         if (a.show) {
           if (o.all && show.id !== a.id) {
@@ -298,7 +374,9 @@ export function createMacro(o: MacroOptions) {
           const D: Vec3 = [Math.sin(yaw), 0, -Math.cos(yaw)],
             turn = show.ang ?? t * 0.35;
           // where the eye looks, so that it is in the crosshair and gets its label
-          a.p = add(add(eye, F as Vec3, a.z * 1.9 + 0.1), [0, -a.z * 0.22, 0]);
+          // a seahorse stands on its tail, so its middle is half its height up
+          const half = kind.species.entry.family === "seahorse" ? 0.5 : 0.22;
+          a.p = add(add(eye, F as Vec3, a.z * 1.9 + 0.1), [0, -a.z * half, 0]);
           a.up = norm([-D[0] * 0.85, 1, -D[2] * 0.85]);
           const d: Vec3 = [Math.cos(yaw + turn), 0, Math.sin(yaw + turn)];
           a.d = norm(add(d, a.up, -dot(d, a.up)));
@@ -306,11 +384,24 @@ export function createMacro(o: MacroOptions) {
           lists[0].push(a);
           continue;
         }
+        const wanted = a.rank < fraction;
+        // it comes and goes only where the diver cannot see it
+        if (
+          a.here === undefined ||
+          !a.fade ||
+          dot(sub(a.p, eye), F as Vec3) < 0
+        )
+          a.here = wanted;
+        if (!a.here) {
+          a.fade = 0;
+          continue;
+        }
+        if (a.perch.mount && len(sub(a.p, eye)) < range + 1) ride(a, t, eye);
         const v = sub(a.p, eye),
           L = len(v);
         a.fade = L < range ? Math.min(1, (range - L) / (range * 0.15)) : 0;
         if (!a.fade) continue;
-        step(a, dt, eye);
+        if (!a.perch.mount) step(a, dt, eye);
         if (L > a.z * 3 && dot(v, F as Vec3) / L < 0.3) continue;
         lists[L < nearRange(a.z) * hiScale ? 0 : 1].push(a);
       }
@@ -318,7 +409,7 @@ export function createMacro(o: MacroOptions) {
         let list = lists[level];
         if (list.length && !kind.meshes[level] && budget) {
           budget--;
-          const m = build(kind.species, level === 0);
+          const m = buildMacroMesh(kind.species.entry, level === 0);
           kind.meshes[level] = {
             v: buf(dev, new Float32Array(m.vertices), VB),
             i: buf(dev, m.indices, GPUBufferUsage.INDEX),
@@ -347,16 +438,17 @@ export function createMacro(o: MacroOptions) {
               (a.id * 0.37 + a.home[0] * 3.1) % 1,
               a.fade,
               kind.species.entry.family === "shrimp" ? bob(kind.species) : 0,
-              // one shown in open water has no rock below it to shade
-              a.show ? 0 : 1,
+              // one shown in open water, or riding on growth, has no rock below it to shade
+              a.show || a.perch.mount ? 0 : 1,
+              ...(a.ride ?? NO_RIDE),
             ],
-            at * 16,
+            at * ROW,
           );
           at++;
         }
         kind.counts[level] = list.length;
       }
-      if (at) dev.queue.writeBuffer(kind.buffer, 0, kind.rows, 0, at * 16);
+      if (at) dev.queue.writeBuffer(kind.buffer, 0, kind.rows, 0, at * ROW);
     }
   }
 

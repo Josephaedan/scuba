@@ -114,6 +114,21 @@ export function speciesOf(o: Growth): number {
   }
 }
 
+/** The further shapes a species has for wrecks alone. */
+export const wreckShapes = (sp: number): number => {
+  const { data } = SPECIES[sp];
+  return "family" in data ? (data.wreckVariants ?? 0) : 0;
+};
+
+/** Which of its species' shapes a piece has: only where it is decides. */
+export const variantOf = (p: Growth, sp: number): number => {
+  const { variants } = SPECIES[sp].data,
+    own = p.mute === undefined ? 0 : wreckShapes(sp);
+  return own
+    ? variants + Math.floor(hash(p.p, 1) * own)
+    : Math.floor(hash(p.p, 1) * variants);
+};
+
 /** The colour form of a piece: soft corals and fans carry it as their colour. */
 export function morphOf(o: Growth, sp: number): number {
   if (o.morph !== undefined) return o.morph;
