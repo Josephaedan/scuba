@@ -30,6 +30,8 @@ import {
  */
 const ROW = 20;
 const LEVELS = [0, 1, 2] as const;
+/** Added to a vertex's part number on the shapes made for the magnified view; shaders/reef takes it off. */
+const CLOSE = 16;
 
 /** A share of the fine or coarse part of the rock's shape, as the reef's vertex shader fades it. */
 const share = ([from, to]: readonly number[], d: number): number => {
@@ -117,7 +119,16 @@ export interface Corals {
   /** Lets go of what was kept for a piece that has been removed. */
   forget(o: Growth): void;
   /** Adds one placed piece, `distance` metres from the eye. `share` below 1 thins it out. */
-  add(o: Growth, distance: number, share?: number, seenAt?: number): void;
+  /**
+   * `seenAt` picks the detail level as if it were that far; `close` draws the shape made for the magnified view.
+   */
+  add(
+    o: Growth,
+    distance: number,
+    share?: number,
+    seenAt?: number,
+    close?: boolean,
+  ): void;
   /** Adds the ?coral= specimen in front of the eye, then uploads the frame's instances. */
   end(eye: Vec, F: Vec, t: number): void;
   draw(p: GPURenderPassEncoder): void;
@@ -189,7 +200,12 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         most = Math.max(most, Math.hypot(data[i], data[i + 2]));
     bases[sp] = most;
   };
-  const build = (sp: number, v: number, level: 0 | 1 | 2): Mesh => {
+  const build = (
+    sp: number,
+    v: number,
+    level: 0 | 1 | 2,
+    close = false,
+  ): Mesh => {
     const s = SPECIES[sp];
     if (sp < SOFT.length) {
       const data = new Float32Array(SOFT[sp].mesh(v, level).v);
@@ -201,9 +217,16 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         triangles: data.length / STRIDE / 3,
       };
     }
-    const m = (s as Exclude<typeof s, (typeof SOFT)[number]>).mesh(v, level),
+    const m = (s as Exclude<typeof s, (typeof SOFT)[number]>).mesh(
+        v,
+        level,
+        close,
+      ),
       data = new Float32Array(m.v);
-    if (level === 0) {
+    // the shader knows the shapes of the magnified view by their part numbers
+    if (close)
+      for (let i = 8; i < data.length; i += REEF_STRIDE) data[i] += CLOSE;
+    if (level === 0 && !close) {
       spread(sp, data, REEF_STRIDE);
       const r = (reaches[sp] ||= { top: 0, radius: 0 });
       for (let i = 0; i < data.length; i += REEF_STRIDE) {
@@ -263,6 +286,34 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   const byLevel = LEVELS.flatMap((l) =>
     buckets.flatMap((k) => k.flatMap((v) => (v.length ? [v[l]] : []))),
   ).sort((a, b) => Number(a.soft) - Number(b.soft));
+
+  /**
+   * The shapes the magnified view draws, by species and variant. Each is built when the view first looks at a
+   * piece of it, so that a dive that never looks closely pays nothing for them.
+   */
+  const closeUps = new Map<string, Bucket>();
+  const closeUp = (sp: number, v: number): Bucket => {
+    const k = `${sp}/${v}`;
+    let b = closeUps.get(k);
+    if (!b) {
+      closeUps.set(
+        k,
+        (b = {
+          soft: false,
+          mesh: build(sp, v, 0, true),
+          d: new Float32Array(4 * ROW),
+          b: dev.createBuffer({
+            size: 4 * ROW * 4,
+            usage: VB | GPUBufferUsage.COPY_DST,
+          }),
+          n: 0,
+        }),
+      );
+      // before the soft corals, with the rest of the reef's pieces
+      byLevel.unshift(b);
+    }
+    return b;
+  };
 
   const rows = new Map<
     Growth,
@@ -339,8 +390,8 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     level: number,
     row: Float32Array,
     fade: number,
+    b = buckets[sp][variant][level],
   ) => {
-    const b = buckets[sp][variant][level];
     // The seabed's growth comes on top of the reef's, which the buffers were sized for: they grow as needed.
     if (b.n * ROW >= b.d.length) {
       const room = 2 * b.n + 32,
@@ -500,7 +551,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     forget(o) {
       rows.delete(o);
     },
-    add(p, distance, share = 1, seenAt = distance) {
+    add(p, distance, share = 1, seenAt = distance, close = false) {
       const fadeMul =
         share * (curDensity >= 1 ? 1 : growthFade(growthKeep(p.p), curDensity));
       if (fadeMul <= 0) return;
@@ -554,7 +605,10 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         r.row[13] = r.sh;
       }
       if (p.seat) drawnAt(p, distance, r.row);
-      select(r.sp, r.variant, r.row, seenAt * curLodBias, undefined, fadeMul);
+      if (close && r.sp >= SOFT.length)
+        push(r.sp, r.variant, 0, r.row, fadeMul, closeUp(r.sp, r.variant));
+      else
+        select(r.sp, r.variant, r.row, seenAt * curLodBias, undefined, fadeMul);
     },
     end(eye, F, t) {
       // Update nearest visible pieces first on a mid-dive switch so close corals never lag.

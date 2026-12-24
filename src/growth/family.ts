@@ -17,9 +17,13 @@ export abstract class ReefFamily {
     return this.data.family;
   }
 
-  mesh(variant: number, level: Level): ReefMesh {
+  /**
+   * `close` asks for the shape the magnified view draws in place of level 0: the same layout, drawn finer. Only
+   * families whose level 0 does not hold up that near build anything else for it.
+   */
+  mesh(variant: number, level: Level, close = false): ReefMesh {
     const m = new ReefMesh();
-    this.build(m, rng(`${this.data.seed}/${variant}`), level, variant);
+    this.build(m, rng(`${this.data.seed}/${variant}`), level, variant, close);
     // A species drawn larger than its piece's size is built larger, so the size on each piece stays as placed.
     const { scale } = this.data;
     for (let i = 0; scale !== 1 && i < m.v.length; i += REEF_STRIDE)
@@ -34,6 +38,7 @@ export abstract class ReefFamily {
     R: Rng,
     level: Level,
     variant: number,
+    close: boolean,
   ): void;
 }
 

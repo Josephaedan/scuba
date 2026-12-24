@@ -2,7 +2,7 @@
 // tentacles that comes out when it is open.
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
-import { curve, ReefMesh, SKIN, sphere } from "./builder";
+import { curve, ReefMesh, rounded, SKIN, sphere } from "./builder";
 import { crust, ReefFamily, type Level } from "./family";
 import type { Rng } from "./rng";
 
@@ -16,6 +16,7 @@ function cup(
   height: number,
   r: number,
   arm: number,
+  close: boolean,
 ): void {
   const mouth = add(foot, dir, height),
     s = norm(cross(dir, Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
@@ -23,7 +24,7 @@ function cup(
     ring = (a: number, k: number): Vec3 =>
       add(add([0, 0, 0], s, Math.cos(a) * k), t, Math.sin(a) * k),
     shade = R.range(0.82, 1.12);
-  const sides = [12, 6, 4][level];
+  const sides = close ? 16 : [9, 6, 4][level];
   m.tube(
     [
       foot,
@@ -36,6 +37,8 @@ function cup(
     sides,
     { part: SKIN.cupWall, shade },
     (i) => shade * [0.6, 0.85, 1.05, 1.15, 0.8][i],
+    false,
+    close,
   );
   m.surface(
     sides,
@@ -73,17 +76,32 @@ function cup(
     );
     // two of every four, so that both lengths are kept
     if (level === 2 || (level === 1 && k % 4 > 1)) continue;
-    m.ribbon(
-      path,
-      cross(way, out),
-      (x) => r * (level ? 0.2 : 0.12) * (1 - 0.75 * x),
-      { part: SKIN.tentacle, base, ph: ph + k * 0.4, shade },
-    );
+    const look = { part: SKIN.tentacle, base, ph: ph + k * 0.4, shade };
+    if (close) {
+      // close to, a tentacle is round: the flat strip would show as a flap
+      const soft = rounded(
+        path,
+        path.map((_, i) => r * 0.11 * (1 - (0.6 * i) / (path.length - 1))),
+      );
+      m.tube(soft.path, soft.radius, 5, look, undefined, true);
+    } else
+      m.ribbon(
+        path,
+        cross(way, out),
+        (x) => r * (level ? 0.2 : 0.12) * (1 - 0.75 * x),
+        look,
+      );
   }
 }
 
 export class CupCluster extends ReefFamily {
-  protected build(m: ReefMesh, R: Rng, level: Level): void {
+  protected build(
+    m: ReefMesh,
+    R: Rng,
+    level: Level,
+    _: number,
+    close: boolean,
+  ): void {
     const f = this.data.form;
     crust(m, R, level, SKIN.cupWall, 0.3, 0.07, 0.025);
     for (let i = 0; i < f.cups; i++) {
@@ -107,13 +125,20 @@ export class CupCluster extends ReefFamily {
         f.tube * R.range(0.55, 1.35),
         f.radius * R.range(0.8, 1.15),
         f.radius * 1.9,
+        close,
       );
     }
   }
 }
 
 export class CupTree extends ReefFamily {
-  protected build(m: ReefMesh, R: Rng, level: Level): void {
+  protected build(
+    m: ReefMesh,
+    R: Rng,
+    level: Level,
+    _: number,
+    close: boolean,
+  ): void {
     const jitter = () => R.range(-1, 1);
     const grow = (p: Vec3, d: Vec3, length: number, r: number, k: number) => {
       const path = curve(p, d, length, 4, [0, 1, 0], 0.22, jitter, 0.14);
@@ -131,11 +156,21 @@ export class CupTree extends ReefFamily {
           side = norm(cross(along, [jitter(), jitter(), jitter()])),
           dir = norm(add(add(side, norm(along), 0.7), [0, 1, 0], 0.25)),
           foot = add(path[j - 1], along, R.range(0.2, 0.9));
-        cup(m, R, level, foot, dir, r * R.range(1.3, 2.2), r * 0.82, 0.05);
+        cup(
+          m,
+          R,
+          level,
+          foot,
+          dir,
+          r * R.range(1.3, 2.2),
+          r * 0.82,
+          0.05,
+          close,
+        );
       }
       const end = path[4],
         last = norm(sub(end, path[3]));
-      cup(m, R, level, end, last, r * 1.4, r * 0.86, 0.055);
+      cup(m, R, level, end, last, r * 1.4, r * 0.86, 0.055, close);
       if (k)
         for (let i = 0; i < (k > 1 ? 3 : 2); i++)
           grow(

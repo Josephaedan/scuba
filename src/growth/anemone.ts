@@ -1,12 +1,18 @@
 // The anemone family: a fleshy column, a wavy oral disc and many soft tapering tentacles, each swaying on its own.
 import type { Vec3 } from "../maths/types";
 import { add, norm } from "../maths/vec";
-import { curve, ReefMesh, SKIN } from "./builder";
+import { curve, ReefMesh, rounded, SKIN } from "./builder";
 import { ragged, ReefFamily, type Level } from "./family";
 import type { Rng } from "./rng";
 
 export class Anemone extends ReefFamily {
-  protected build(m: ReefMesh, R: Rng, level: Level): void {
+  protected build(
+    m: ReefMesh,
+    R: Rng,
+    level: Level,
+    _: number,
+    close: boolean,
+  ): void {
     const f = this.data.form,
       H = f.column,
       disc = f.disc,
@@ -19,11 +25,7 @@ export class Anemone extends ReefFamily {
       0.035 * Math.sin(a * 5 + wave) * t * t +
       0.02 * edge(a * 2) * t -
       0.02 * t * t;
-    const [nu, nv] = [
-      [48, 8],
-      [24, 4],
-      [12, 2],
-    ][level];
+    const [nu, nv] = [close ? [96, 16] : [48, 8], [24, 4], [12, 2]][level];
     m.surface(
       nu,
       nv,
@@ -53,8 +55,7 @@ export class Anemone extends ReefFamily {
 
     const n = f.tentacles,
       step = [1, 2, 5][level],
-      // round enough near by to be looked at through the magnified view
-      sides = [7, 4, 3][level],
+      sides = close ? 10 : [5, 4, 3][level],
       segments = f.beads ? [9, 4, 2][level] : [6, 3, 2][level],
       wide = [1, 1.4, 2.4][level];
     for (let i = 0; i < n; i++) {
@@ -94,18 +95,22 @@ export class Anemone extends ReefFamily {
         norm(add(points[segments], points[segments - 1], -1)),
         thick * 0.75,
       );
-      // near by, the end is rounded off rather than drawn to a point
-      const cap =
-        level === 0
-          ? [add(points[segments], add(tip, points[segments], -1), 0.7)]
-          : [];
-      m.tube(
-        [...points, ...cap, tip],
-        [...radius, ...cap.map(() => radius[segments] * 0.75), 0],
-        sides,
-        { part: SKIN.tentacle, ph, base: root, shade },
-        (k) => shade * (0.72 + 0.34 * Math.min(1, k / segments)),
-      );
+      const look = { part: SKIN.tentacle, ph, base: root, shade },
+        lit = (t: number) => shade * (0.72 + 0.34 * Math.min(1, t));
+      if (close) {
+        const soft = rounded(points, radius);
+        m.tube(
+          soft.path,
+          soft.radius,
+          sides,
+          look,
+          (k) => lit(k / soft.tip),
+          true,
+        );
+      } else
+        m.tube([...points, tip], [...radius, 0], sides, look, (k) =>
+          lit(k / segments),
+        );
     }
   }
 }

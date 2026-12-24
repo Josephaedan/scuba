@@ -293,7 +293,9 @@ export function createMagnifier(dev: GPUDevice): Magnifier {
     },
     camera(own, asp, dt) {
       const goal = wanted && target ? 1 : 0;
-      at = clamp(at + (goal ? dt : -dt) / MOVE_S, 0, 1);
+      // no step is longer than a thirtieth of a second, so that the eye does not jump after a slow frame, such as the
+      // one that first builds the close shapes
+      at = clamp(at + ((goal ? 1 : -1) * Math.min(dt, 1 / 30)) / MOVE_S, 0, 1);
       if (!at && !wanted) target = null;
       if (!target || !at) return own;
       const k = 1 - Math.exp(-dt * 6),

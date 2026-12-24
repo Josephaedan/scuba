@@ -78,6 +78,7 @@ const REEF = /*wgsl*/ `
   s.c=mix(s.c,sc,sandy);s.g=mix(s.g,vec3f(sl.x,0.,sl.y),sandy);s.ao=mix(s.ao,mix(a.ao,b.ao,m),sandy);
  }
  s=closeGrain(s,i.p,px,cu);
+ if(cu>0.){s=closeSand(closeCrust(s,i.p,px,cu*(1.-sandy)),i.p,px,cu*sandy);}
  let rip=cos(i.p.z*9.+4.*vn(i.p*.8)+i.p.x*2.)*.10;
  var n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035)+vec3f(.2,0.,1.)*rip*sandy*exp(-d*.12));
  let rocky=1.-sandy;let gloss=.05*rocky;
@@ -209,7 +210,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   cav=mix(mix(rock.ao,mix(a.ao,b.ao,mixed),sandy),cav,ship);
   n=normalize(mix(under,n,ship));
  }
- if(cu>0.){let fine=closeGrain(Surf(alb,0.,vec3f(0.),cav,1.),i.p,px,cu);alb=fine.c;cav=fine.ao;n=normalize(n-(fine.g-n*dot(fine.g,n)));}
+ if(cu>0.){var fine=closeGrain(Surf(alb,0.,vec3f(0.),cav,1.),i.p,px,cu);fine=closeSand(closeCrust(fine,i.p,px,cu*(1.-sandy)),i.p,px,cu*sandy);alb=fine.c;cav=fine.ao;n=normalize(n-(fine.g-n*dot(fine.g,n)));}
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(.10,.55,i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Plating that does not face the sky still gets the light the sand throws back up.

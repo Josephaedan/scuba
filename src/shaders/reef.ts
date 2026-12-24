@@ -11,7 +11,7 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)uv:vec2f,@location(3)ps_:vec2f,@location(8)off:vec3f,@location(9)ph_:f32,@location(4)ps:vec4f,@location(5)uy:vec4f,@location(6)cs:vec4f,@location(7)l:vec4f,@location(10)o:vec4f)->O{
  let U=uy.xyz;let a=normalize(cross(U,select(vec3f(0,1,0),vec3f(1,0,0),abs(U.y)>.9)));let b=cross(U,a);let s=sin(uy.w);let c=cos(uy.w);
  let X=a*c+b*s;let Z=cross(X,U);
- let open=o.x;let part=i32(ps_.x+.5);
+ let open=o.x;let part=i32(ps_.x+.5)%16;
  // a closing polyp draws each corner back to where it came from, until nothing of it is left
  let q=p-off*(1.-open);
  var w=ps.xyz+(X*q.x+U*q.y+Z*q.z)*ps.w;
@@ -42,15 +42,16 @@ fn cells(q:vec3f)->V{
   if(l<r.a){r.b=r.a;r.a=l;r.to=d;r.id=h;}else if(l<r.b){r.b=l;}}}}
  return r;}
 @fragment fn fs(i:O)->@location(0)vec4f{
- let part=i32(i.u.z+.5);let shade=i.u.w;
+ // 16 more than its part marks a shape made for the magnified view
+ let code=i32(i.u.z+.5);let part=code%16;let close=code>=16;let shade=i.u.w;
  let noise=fract(52.9829189*fract(dot(floor(i.c.xy),vec2f(.06711056,.00583715))));let fade=i.m.z;
  if((fade>0.&&noise>=fade)||(fade<0.&&noise<-fade)){discard;}
  let V_=normalize(g.cam.xyz-i.p);var n=normalize(i.n);
  // derivatives must be taken on every pixel, so before any branch
  let foot=length(fwidth(i.q));let du=fwidth(i.u.x);let dv=fwidth(i.u.y);
  let open=i.k.z;
- // the magnified view's share: 0 wherever a pixel covers more than the grain it brings
- let cu=1.-smoothstep(.0003,.0008,foot);
+ // the magnified view's share: 0 in the ordinary view, and wherever a pixel covers more than the detail it brings
+ let cu=select(0.,1.-smoothstep(.0003,.0008,foot),close);
  var alb=i.trunk;var glow=.2;var wet=.02;var alpha=1.;var ao=1.;
  if(part==1||part==3){
   if(dot(n,V_)<0.){n=-n;}
@@ -79,6 +80,13 @@ fn cells(q:vec3f)->V{
     // the walls stand up, the middle sinks
     let slope=smoothstep(.55,.2,edge)*.9-smoothstep(.45,.1,v.a)*.8;
     n=normalize(n+tg*slope*near*.85);
+    // close to, the wall is ridged across: the plates of its skeleton under the flesh
+    if(cu>0.){
+     let t1=normalize(cross(n,select(vec3f(0,1,0),vec3f(1,0,0),abs(n.y)>.9)));let turn=atan2(dot(v.to,cross(n,t1)),dot(v.to,t1));
+     let on=smoothstep(.55,.3,edge)*smoothstep(.16,.28,v.a)*cu*near;
+     let rib=sin(turn*26.+v.id*40.+vn(i.q*150.)*2.5);
+     alb*=1.+.28*rib*on+.2*(vn(i.q*230.)-.5)*on;
+     n=normalize(n+normalize(cross(n,tg)+vec3f(1e-5))*cos(turn*26.+v.id*40.)*.4*on);}
    }else{
     let hole=1.-smoothstep(.14,.36,v.a+(1.-i.k.y)*.16+v.id*.32);
     let vein=1.-smoothstep(.04,.2,edge);
@@ -101,6 +109,22 @@ fn cells(q:vec3f)->V{
   if(part==1){alb=mix(alb,i.col*1.1,smoothstep(.9,.98,i.u.y)*.8*step(i.k.y,.5));}
   alb*=.82+.36*vn(i.q*71.);
   glow=select(.15,.35,part==3);wet=.025;
+ }else if(part==2&&close&&i.u.y>.001){
+  // close to, a tentacle is soft, clear flesh: smooth all round, paler and lit through towards its end, the tip
+  // itself coloured
+  let t=i.u.y;
+  // a smooth normal leans away at the outline, and is not to be turned over there
+  n=normalize(n-V_*min(dot(n,V_),0.)*1.05);
+  let edge=1.-max(dot(n,V_),0.);
+  alb=mix(mix(i.trunk,i.col,.3)*.45,i.col*.72,smoothstep(.05,.8,t));
+  if(i.k.y>.5){alb*=mix(.7,1.25,smoothstep(.3,.7,.5+.5*sin(t*37.)));}
+  // the muscle runs along it, seen faintly through the skin, and it is freckled with pale dots
+  alb*=1.+.13*sin(i.u.x*75.4+vn(i.q*60.)*2.)*(1.-edge)+.16*(vn(i.q*140.)-.5);
+  alb=mix(alb,alb*1.3+vec3f(.06),smoothstep(.7,.86,vn(i.q*520.))*.5*cu);
+  alb=mix(alb,mix(i.col,vec3f(.68,.42,.5),.75),smoothstep(.82,.93,t));
+  alb+=mix(i.col,vec3f(.8,.7,.55),.25)*edge*edge*.22;
+  ao=.45+.55*smoothstep(0.,.55,t);
+  glow=.35+.55*edge;wet=.02;
  }else if(part==2){
   let t=i.u.y;
   if(dot(n,V_)<0.){n=-n;}
@@ -123,14 +147,14 @@ fn cells(q:vec3f)->V{
   if(dot(n,V_)<0.){n=-n;}
   alb=mix(i.trunk,i.col,smoothstep(.2,1.,i.u.y))*(.6+.6*vn(i.q*46.));glow=.25;wet=.008;
   ao=.55+.45*i.u.y;
-  // close to, each flat strip is cut to a ragged hair that comes to a point, and shaded as if round
-  if(cu>0.){let x=abs(i.u.x);
-   if(x>mix(1.,(1.-.75*i.u.y*i.u.y)*(.22+.4*vn(i.q*260.)),cu)){discard;}
-   alb*=1.-.4*x*x*cu;}
+  // a hair seen close is shaded as if it were round, and is paler at its end
+  if(close){let x=abs(i.u.x);alb*=(1.-.35*x*x)*(.85+.35*i.u.y)*(.8+.4*vn(i.q*330.));wet=0.;}
   // a wreck's tufts are lit as the face they stand on, or every other hair shows as a black fleck
   if(i.m.x>1.5){n=normalize(n*.3+vec3f(0.,1.,0.));ao=.75+.25*i.u.y;alb=mix(alb,i.col*(.7+.5*vn(i.q*90.)),.4);}
  }else if(part==9){
   if(dot(n,V_)<0.){n=-n;}
+  // close to, the mat is no sheet: its threads stand on the rock itself
+  if(close){discard;}
   // the mat under the turf: patches of its colours, thinning to nothing at a ragged edge
   let a=vn(i.q*31.);let b=vn(i.q*11.+7.);
   if(vn(i.q*38.+3.)*.6+vn(i.q*97.)*.4>.2+i.u.y*.55){discard;}
@@ -175,7 +199,7 @@ fn cells(q:vec3f)->V{
   alb*=.8+.4*vn(i.q*90.);glow=.5;wet=.01;
  }
  // through the magnified view: skin and skeleton have a grain
- if(cu>0.&&part!=8){
+ if(cu>0.&&part!=8&&part!=2&&part!=4){
   let a=vn(i.q*330.)-.5;let b=vn(i.q.zxy*870.+5.)-.5;
   alb*=1.+(a*.5+b*.4)*cu;
   alb=mix(alb,alb*1.25+vec3f(.02),smoothstep(.74,.88,vn(i.q.yzx*760.+3.))*cu*.35);

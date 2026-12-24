@@ -1,7 +1,7 @@
 // The fine growth: black coral bushes, whip corals, feather hydroids and low turf.
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
-import { curve, ReefMesh, SKIN } from "./builder";
+import { curve, ReefMesh, SKIN, type Look } from "./builder";
 import { crust, ReefFamily, type Level } from "./family";
 import { rng, type Rng } from "./rng";
 import { polyp } from "./stony";
@@ -155,7 +155,7 @@ export class Hydroid extends ReefFamily {
 }
 
 /** Turf on a wreck: short fine hairs, close set in small clumps with bare mat between. */
-function clumps(m: ReefMesh, R: Rng, level: Level): void {
+function clumps(m: ReefMesh, R: Rng, level: Level, fine: Rng | null): void {
   crust(m, R, level, SKIN.mat, 0.44, 0.022, 0.02);
   const jitter = () => R.range(-1, 1),
     step = [1, 4, 16][level];
@@ -176,18 +176,60 @@ function clumps(m: ReefMesh, R: Rng, level: Level): void {
       shade = R.range(0.8, 1.4);
     if (i % step) continue;
     foot[1] = 0.03 * (1 - (Math.hypot(foot[0], foot[2]) / 0.56) ** 2) - 0.012;
-    const w = 0.0042 * [1, 2.8, 5][level];
-    m.ribbon([foot, add(foot, lean, h)], across, (t) => w * (1 - 0.6 * t), {
-      part: SKIN.turf,
-      ph: i,
-      shade,
+    const w = 0.0042 * [1, 2.8, 5][level],
+      tip = add(foot, lean, h),
+      look = { part: SKIN.turf, ph: i, shade };
+    if (fine) filaments(m, fine, [foot, tip], w, look);
+    else m.ribbon([foot, tip], across, (t) => w * (1 - 0.6 * t), look);
+  }
+}
+
+/**
+ * Close to, a strip of turf is a little bunch of fine curling hairs about the same line. They draw from a stream
+ * of their own, so that the strips stay where they are.
+ */
+function filaments(
+  m: ReefMesh,
+  R: Rng,
+  path: Vec3[],
+  wide: number,
+  look: Look,
+): void {
+  const from = path[0],
+    to = path[path.length - 1],
+    line = sub(to, from),
+    length = Math.hypot(...line),
+    jitter = () => R.range(-1, 1),
+    side = (by: number): Vec3 => [jitter() * by, jitter() * by, jitter() * by];
+  for (let k = 0; k < 5; k++) {
+    const hair = curve(
+        add(from, side(wide)),
+        add(norm(line), side(0.55)),
+        length * R.range(0.6, 1.25),
+        6,
+        side(1),
+        0.12,
+        jitter,
+        0.28,
+      ),
+      w = wide * R.range(0.14, 0.22);
+    m.ribbon(hair, side(1), (t) => w * (1 - 0.7 * t), {
+      ...look,
+      shade: (look.shade ?? 1) * R.range(0.8, 1.3),
     });
   }
 }
 
 export class Turf extends ReefFamily {
-  protected build(m: ReefMesh, R: Rng, level: Level, variant: number): void {
-    if (variant >= this.data.variants) return clumps(m, R, level);
+  protected build(
+    m: ReefMesh,
+    R: Rng,
+    level: Level,
+    variant: number,
+    close: boolean,
+  ): void {
+    const fine = close ? rng(`${this.data.seed}/${variant}/filaments`) : null;
+    if (variant >= this.data.variants) return clumps(m, R, level, fine);
     // hairy, short fuzz, knobby and tufted
     const [count, high, wide, spread] = [
       [460, 0.06, 0.005, 0.45],
@@ -224,13 +266,17 @@ export class Turf extends ReefFamily {
         shade = R.range(0.65, 1.35);
       if (!step || i % step) continue;
       const w = wide * [1, 2.8, 4.6][level];
-      m.ribbon(
-        level ? [path[0], path[3]] : path,
-        across,
-        // a knob keeps its width to a round end; a hair tapers
-        (t) => w * (variant === 2 ? 1 - t * t * 0.7 : 1 - 0.8 * t),
-        { part: SKIN.turf, ph: a, shade },
-      );
+      // the knobs are bodies of their own, and stay
+      if (fine && variant !== 2)
+        filaments(m, fine, path, w, { part: SKIN.turf, ph: a, shade });
+      else
+        m.ribbon(
+          level ? [path[0], path[3]] : path,
+          across,
+          // a knob keeps its width to a round end; a hair tapers
+          (t) => w * (variant === 2 ? 1 - t * t * 0.7 : 1 - 0.8 * t),
+          { part: SKIN.turf, ph: a, shade },
+        );
     }
   }
 }

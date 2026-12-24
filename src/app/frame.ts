@@ -359,7 +359,18 @@ export function createFrame(sc: Scene): (now: number) => void {
         end = Math.min(far, within * qState.growthFar);
       if (L > end) continue;
       const near = zoomed ? len(sub(o.p, e)) : L;
-      corals.add(o, near, edgeFade(L, end, qState.growthFar), near / zoom);
+      // what the lens rests on takes its finest shape
+      const looked =
+        (mag.open || zoomed > 0.3) &&
+        !!mag.point &&
+        len(sub(o.p, mag.point)) < 0.25 + o.s;
+      corals.add(
+        o,
+        near,
+        edgeFade(L, end, qState.growthFar),
+        near / zoom,
+        looked,
+      );
     }
     corals.end(e, F, t);
     swimFish(sc, dt, t, {
@@ -525,7 +536,8 @@ export function createFrame(sc: Scene): (now: number) => void {
     p.setPipeline(pN);
     p.setBindGroup(0, bind.bN);
     // no bubbles across the lens: the last 45 of them are the diver's breath
-    p.draw(4, zoomed ? 2600 : 2645);
+    // and the marine snow goes with them: so near the lens it would break up into dots
+    p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2645);
     p.end();
     mag.probe(en, {
       depth: views.dep,

@@ -27,6 +27,11 @@ fn blur(p:vec2i,z:f32,focus:f32,size:vec2f)->f32{
  // a margin around the focus stays sharp
  let off=max(abs(z-focus)/z-.035,0.);
  return min(off*.075+rim*.005,.019)*size.y*u.x*u.y;}
+/* A glint a pixel wide would come out of the blur as a ring of dots, so bright light is averaged pressed down, and
+ * let up again. A pixel on its own is as it was. */
+fn press(c:vec3f)->vec3f{return c/(1.+max(c.r,max(c.g,c.b)));}
+fn let_up(c:vec3f)->vec3f{return c/max(1.-max(c.r,max(c.g,c.b)),1e-3);}
+fn at(p:vec2i)->vec3f{return press(textureLoad(hdr,p,0).rgb);}
 @fragment fn fs(@builtin(position)c:vec4f)->@location(0)vec4f{
  let px=vec2i(c.xy);let size=vec2f(textureDimensions(hdr));let top=vec2i(size)-1;
  let mid=vec2i(size*.5);let step=i32(size.y*.018);
@@ -36,10 +41,10 @@ fn blur(p:vec2i,z:f32,focus:f32,size:vec2f)->f32{
   let d=dist(mid+vec2i(round(o)));var j=k;while(j>0&&near[max(j-1,0)]>d){near[j]=near[j-1];j--;}near[j]=d;}
  let focus=select(near[2],u.z,u.z>0.);
  let z=dist(px);let own=blur(px,z,focus,size);
- var sum=textureLoad(hdr,px,0).rgb;var weight=1.;
+ var sum=at(px);var weight=1.;
  // wide enough to reach a nearer thing whose blur spreads over this pixel
  let reach=.019*size.y*u.x*u.y;
- if(reach<.5){return vec4f(sum,1.);}
+ if(reach<.5){return textureLoad(hdr,px,0);}
  let turn=fract(52.9829189*fract(dot(c.xy,vec2f(.06711056,.00583715))))*6.28318;
  const TAPS=40;
  for(var k=0;k<TAPS;k++){
@@ -50,7 +55,7 @@ fn blur(p:vec2i,z:f32,focus:f32,size:vec2f)->f32{
   if(zs>z){cs=min(cs,own*1.5);}
   let w=smoothstep(r-1.,r+1.,cs);
   // beyond this pixel's own blur, only what really reaches it counts
-  let keep=mix(sum/weight,textureLoad(hdr,p,0).rgb,w);
+  let keep=mix(sum/weight,at(p),w);
   sum+=keep;weight+=1.;}
- return vec4f(sum/weight,1.);}
+ return vec4f(let_up(sum/weight),1.);}
 `;
