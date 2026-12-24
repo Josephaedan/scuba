@@ -22,7 +22,7 @@ export const ANIMAL =
  if(mode==1u||mode==4u){
   let fin=u32(u.y*6.);
   if(w!=0.&&u.z>.5&&u.z<1.5&&fin==3u){let fl=sin(ph*.62+f.c1.w)*P.mov.x;q.z+=w*fl*.9;q.x-=abs(w)*(.25+.25*cos(ph*.62+f.c1.w))*P.mov.x;}
-  if(mode==4u&&u.z>.5&&u.z<1.5){let a=sin(q.x*34.-time*1.6);q.y+=abs(w)*a*.035;nn=normalize(nn+vec3f(-abs(w)*cos(q.x*34.-time*1.6)*1.2,0.,0.));}
+  if(mode==4u&&u.z>.5&&u.z<1.5){let a=sin(q.x*34.-time*1.6);q.y+=abs(w)*a*.016;nn=normalize(nn+vec3f(-abs(w)*cos(q.x*34.-time*1.6)*.55,0.,0.));}
   if(mode==1u&&u.z>.5&&u.z<1.5&&fin<2u){let h=max(abs(q.y)-.13,0.);q.z+=h*sin(q.x*24.-time*1.8)*.55;nn=normalize(nn+vec3f(-h*cos(q.x*24.-time*1.8)*8.,0.,0.));}
   q.z+=wave(q.x,ph,P.swim,bend);
  }
