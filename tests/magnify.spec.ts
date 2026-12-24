@@ -278,3 +278,64 @@ test("month, time and quality change under it, and closing leaves nothing held",
   expect(await held(page)).toEqual(NOTHING);
   expect(g.problems).toEqual([]);
 });
+
+// The rule that hides growth nearer than arm's length would take the fan or whip from under its rider.
+for (const [name, host] of [
+  ["Tiger Egg Cowry", "fan"],
+  ["Seahorse", "whip"],
+] as const)
+  test(`magnified, the ${host} a ${name} sits on is drawn however near its foot is`, async ({
+    page,
+  }) => {
+    const g = guard(page);
+    await openDive(page, `${url}&dive=0`);
+    // look at one from arm's length, on the side its host leaves open
+    const found = await page.evaluate((name) => {
+      const smp = window.__t.smp;
+      for (const a of window.__macro.animals) {
+        if (a.n !== name || !a.perch.mount) continue;
+        for (let k = 0; k < 16; k++) {
+          const turn = (k / 16) * Math.PI * 2,
+            d = [Math.cos(turn) * 0.9, 0.35, Math.sin(turn) * 0.9],
+            eye = a.p.map((x, i) => x + d[i]);
+          let clear = smp(eye) > 0.8;
+          for (let t = 0.1; clear && t < 0.9; t += 0.1)
+            clear = smp(a.p.map((x, i) => x + d[i] * t)) > 0.02;
+          if (!clear) continue;
+          const v = a.p.map((x, i) => x - eye[i]);
+          window.__cam.p = eye;
+          window.__cam.v = [0, 0, 0];
+          window.__s.v = [0, 0, 0];
+          window.__cam.yaw = window.__s.yaw = Math.atan2(v[0], -v[2]);
+          window.__cam.pit = Math.asin(v[1] / Math.hypot(...v));
+          return window.__macro.animals.indexOf(a);
+        }
+      }
+      return -1;
+    }, name);
+    expect(found, `a ${name} with open water before it`).toBeGreaterThanOrEqual(
+      0,
+    );
+    await busy(page, 1500);
+    await page.keyboard.press("KeyE");
+    await busy(page, 2000);
+    expect((await state(page)).magnified).toBe(true);
+    // the diver, who holds still, is put at the host's foot: the eye stays where the view has it
+    const near = await page.evaluate((i) => {
+      const o = window.__macro.animals[i].perch.mount!.host;
+      window.__cam.p = [o.p[0], o.p[1] + 0.05, o.p[2]];
+      return 0.2 + o.s * 0.15;
+    }, found);
+    expect(near).toBeGreaterThan(0.05);
+    await busy(page, 600);
+    expect((await state(page)).magnified).toBe(true);
+    expect(
+      await page.evaluate(
+        (i) =>
+          window.__stream.drawn!(window.__macro.animals[i].perch.mount!.host),
+        found,
+      ),
+      "the host is drawn",
+    ).toBe(true);
+    expect(g.problems).toEqual([]);
+  });

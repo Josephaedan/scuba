@@ -5,7 +5,7 @@ import { rr } from "../maths/util";
 import { add, norm } from "../maths/vec";
 import { vn } from "../maths/noise";
 import type { Terrain } from "../terrain/mesh";
-import { grows, siteCoral, SOFT, speciesIndex } from "./zoo";
+import { grows, siteCoral, SOFT, speciesIndex, suits } from "./zoo";
 import { fits } from "./wreck";
 import type { Site } from "../config/parse";
 import type { Habitat } from "./species";
@@ -91,9 +91,14 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
   const [soft, seaFan] = SOFT,
     purple = soft.data.morphs.map((m) => hex(m.polyp)),
     fans = seaFan.data.morphs.map((m) => hex(m.polyp));
-  // A species' depth and slope limits, from its data.
-  const habitat = (h: Habitat, v: { p: number[]; n: number[] }): boolean =>
-    v.n[1] > h.normalY[0] && v.n[1] < h.normalY[1] && v.p[1] < -h.minDepth;
+  // Light chooses among the places too, unless the site keeps the prototype's. A wreck grows its own way.
+  const byLight = site.growthLight !== false && !ships.length;
+  // A species' depth, slope and light limits, from its data.
+  const habitat = (h: Habitat, v: SurfacePoint): boolean =>
+    v.n[1] > h.normalY[0] &&
+    v.n[1] < h.normalY[1] &&
+    v.p[1] < -h.minDepth &&
+    (!byLight || suits(h, v.p, v.l[1]));
   const inst: Growth[] = [],
     hash = new Map<number, Growth[]>();
   // One number for each cubic metre. A wreck site makes millions of these lookups, too many to build text for.
@@ -154,7 +159,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     k: number,
     want: number,
     size: number[],
-    ok: (v: { p: number[]; n: number[] }) => boolean,
+    ok: (v: SurfacePoint) => boolean,
     up: (n: number[]) => number[],
     col: (p: number[]) => number[],
     flex: number,

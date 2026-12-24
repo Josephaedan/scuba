@@ -1,0 +1,131 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "calcinus-gaimardii",
+  "family": "crab",
+  "name": "Gaimard's Hermit Crab",
+  "scientificName": "Calcinus gaimardii",
+  "size": 0.045,
+  "shape": {
+    "carapace": {
+      "length": 0.28,
+      "width": 0.2,
+      "height": 0.09,
+      "widest": 0.5,
+      "teeth": 0,
+      "paint": {
+        "base": [0.0423, 0.0116, 0.00605],
+        "marks": [
+          {
+            "type": "mottle",
+            "colour": [0.195, 0.0343, 0.007],
+            "scale": 8,
+            "cover": 0.4
+          }
+        ]
+      }
+    },
+    "rostrum": 0,
+    "claws": {
+      "length": 0.36,
+      "size": 0.08,
+      "paint": {
+        "base": [0.0452, 0.0103, 0.00518],
+        "marks": [
+          {
+            "type": "mottle",
+            "colour": [0.254, 0.0395, 0.00605],
+            "scale": 9,
+            "cover": 0.4
+          },
+          {
+            "type": "patches",
+            "colour": [0.888, 0.823, 0.687],
+            "at": [[0.97, 0.0]],
+            "radius": 0.05
+          }
+        ]
+      },
+      "fingers": [0.863, 0.791, 0.631]
+    },
+    "legs": {
+      "reach": 0.34,
+      "radius": 0.026,
+      "paint": {
+        "base": [0.745, 0.144, 0.00518],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.0685, 0.0116, 0.00368],
+            "at": [[0.3, 0.07]]
+          },
+          {
+            "type": "bands",
+            "colour": [0.905, 0.863, 0.776],
+            "at": [[0.98, 0.02]]
+          }
+        ]
+      }
+    },
+    "eyes": {
+      "radius": 0.038,
+      "stalk": 0.11,
+      "colour": [0.0423, 0.238, 0.687],
+      "cap": [0.00304, 0.007, 0.0296]
+    },
+    "antennae": {
+      "length": 0.6,
+      "radius": 0.005,
+      "colour": [0.807, 0.168, 0.0103]
+    },
+    "shell": {
+      "size": 0.25,
+      "height": 0.15,
+      "spire": 1.5,
+      "paint": {
+        "base": [0.392, 0.279, 0.188],
+        "marks": [
+          {
+            "type": "mottle",
+            "colour": [0.445, 0.102, 0.223],
+            "scale": 9,
+            "cover": 0.62
+          },
+          {
+            "type": "mottle",
+            "colour": [0.254, 0.0685, 0.195],
+            "scale": 21,
+            "cover": 0.45
+          },
+          {
+            "type": "mottle",
+            "colour": [0.112, 0.162, 0.0296],
+            "scale": 15,
+            "cover": 0.5
+          },
+          {
+            "type": "mottle",
+            "colour": [0.687, 0.604, 0.434],
+            "scale": 27,
+            "cover": 0.3
+          },
+          {
+            "type": "speckle",
+            "colour": [0.0685, 0.0296, 0.0144],
+            "density": 50,
+            "cover": 0.2
+          }
+        ]
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "perch",
+    "count": 2,
+    "speed": 0.006
+  },
+  "activity": {
+    "pattern": "nocturnal",
+    "guess": true
+  }
+}

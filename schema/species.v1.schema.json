@@ -4449,6 +4449,9 @@
         "behaviour": {
           "$ref": "#/$defs/__schema48"
         },
+        "activity": {
+          "$ref": "#/$defs/__schema49"
+        },
         "family": {
           "type": "string",
           "const": "nudibranch"
@@ -4480,13 +4483,13 @@
               "$ref": "#/$defs/__schema2"
             },
             "overhang": {
-              "$ref": "#/$defs/__schema49"
+              "$ref": "#/$defs/__schema50"
             },
             "foot": {
-              "$ref": "#/$defs/__schema50"
+              "$ref": "#/$defs/__schema51"
             },
             "mantle": {
-              "$ref": "#/$defs/__schema50"
+              "$ref": "#/$defs/__schema51"
             },
             "warts": {
               "type": "object",
@@ -4495,7 +4498,7 @@
                   "maxItems": 8,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema55"
+                    "$ref": "#/$defs/__schema56"
                   }
                 },
                 "scatter": {
@@ -4507,10 +4510,10 @@
                       "maximum": 400
                     },
                     "radius": {
-                      "$ref": "#/$defs/__schema52"
+                      "$ref": "#/$defs/__schema53"
                     },
                     "height": {
-                      "$ref": "#/$defs/__schema52"
+                      "$ref": "#/$defs/__schema53"
                     }
                   },
                   "required": [
@@ -4527,7 +4530,7 @@
                   "$ref": "#/$defs/__schema13"
                 },
                 "capSize": {
-                  "$ref": "#/$defs/__schema49"
+                  "$ref": "#/$defs/__schema50"
                 }
               },
               "required": [
@@ -4547,10 +4550,10 @@
                   "$ref": "#/$defs/__schema2"
                 },
                 "paint": {
-                  "$ref": "#/$defs/__schema50"
+                  "$ref": "#/$defs/__schema51"
                 },
                 "at": {
-                  "$ref": "#/$defs/__schema49"
+                  "$ref": "#/$defs/__schema50"
                 },
                 "apart": {
                   "$ref": "#/$defs/__schema2"
@@ -4575,7 +4578,7 @@
               "type": "object",
               "properties": {
                 "at": {
-                  "$ref": "#/$defs/__schema49"
+                  "$ref": "#/$defs/__schema50"
                 },
                 "count": {
                   "type": "integer",
@@ -4589,7 +4592,7 @@
                   "$ref": "#/$defs/__schema2"
                 },
                 "paint": {
-                  "$ref": "#/$defs/__schema50"
+                  "$ref": "#/$defs/__schema51"
                 }
               },
               "required": [
@@ -4597,6 +4600,30 @@
                 "count",
                 "length",
                 "radius",
+                "paint"
+              ],
+              "additionalProperties": false
+            },
+            "tails": {
+              "type": "object",
+              "properties": {
+                "length": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "radius": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "apart": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "paint": {
+                  "$ref": "#/$defs/__schema51"
+                }
+              },
+              "required": [
+                "length",
+                "radius",
+                "apart",
                 "paint"
               ],
               "additionalProperties": false
@@ -4611,10 +4638,10 @@
                   "$ref": "#/$defs/__schema2"
                 },
                 "paint": {
-                  "$ref": "#/$defs/__schema50"
+                  "$ref": "#/$defs/__schema51"
                 },
                 "at": {
-                  "$ref": "#/$defs/__schema49"
+                  "$ref": "#/$defs/__schema50"
                 },
                 "apart": {
                   "$ref": "#/$defs/__schema2"
@@ -4649,13 +4676,13 @@
                   "$ref": "#/$defs/__schema2"
                 },
                 "from": {
-                  "$ref": "#/$defs/__schema49"
+                  "$ref": "#/$defs/__schema50"
                 },
                 "to": {
-                  "$ref": "#/$defs/__schema49"
+                  "$ref": "#/$defs/__schema50"
                 },
                 "paint": {
-                  "$ref": "#/$defs/__schema50"
+                  "$ref": "#/$defs/__schema51"
                 }
               },
               "required": [
@@ -4720,6 +4747,9 @@
         },
         "behaviour": {
           "$ref": "#/$defs/__schema48"
+        },
+        "activity": {
+          "$ref": "#/$defs/__schema49"
         },
         "family": {
           "type": "string",
@@ -4830,7 +4860,7 @@
               "$ref": "#/$defs/__schema2"
             },
             "body": {
-              "$ref": "#/$defs/__schema50"
+              "$ref": "#/$defs/__schema51"
             },
             "legs": {
               "type": "object",
@@ -4842,7 +4872,7 @@
                   "$ref": "#/$defs/__schema2"
                 },
                 "paint": {
-                  "$ref": "#/$defs/__schema50"
+                  "$ref": "#/$defs/__schema51"
                 }
               },
               "required": [
@@ -4870,7 +4900,7 @@
                   "$ref": "#/$defs/__schema2"
                 },
                 "paint": {
-                  "$ref": "#/$defs/__schema50"
+                  "$ref": "#/$defs/__schema51"
                 }
               },
               "required": [
@@ -4886,7 +4916,7 @@
               "maxItems": 6,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema56"
+                "$ref": "#/$defs/__schema57"
               }
             },
             "flags": {
@@ -4899,7 +4929,7 @@
                   "$ref": "#/$defs/__schema2"
                 },
                 "paint": {
-                  "$ref": "#/$defs/__schema50"
+                  "$ref": "#/$defs/__schema51"
                 }
               },
               "required": [
@@ -4922,6 +4952,721 @@
             "legs",
             "claws",
             "antennae"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "scientificName",
+        "size",
+        "habitat",
+        "behaviour",
+        "family",
+        "shape"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "$ref": "#/$defs/__schema43"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema44"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema45"
+        },
+        "scientificName": {
+          "$ref": "#/$defs/__schema45"
+        },
+        "size": {
+          "$ref": "#/$defs/__schema46"
+        },
+        "habitat": {
+          "$ref": "#/$defs/__schema47"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/__schema48"
+        },
+        "activity": {
+          "$ref": "#/$defs/__schema49"
+        },
+        "family": {
+          "type": "string",
+          "const": "mantis-shrimp"
+        },
+        "shape": {
+          "type": "object",
+          "properties": {
+            "carapace": {
+              "type": "object",
+              "properties": {
+                "length": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "width": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "height": {
+                  "$ref": "#/$defs/__schema2"
+                }
+              },
+              "required": [
+                "length",
+                "width",
+                "height"
+              ],
+              "additionalProperties": false
+            },
+            "abdomen": {
+              "type": "object",
+              "properties": {
+                "width": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "height": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "seam": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "width",
+                "height",
+                "seam"
+              ],
+              "additionalProperties": false
+            },
+            "body": {
+              "$ref": "#/$defs/__schema51"
+            },
+            "shield": {
+              "$ref": "#/$defs/__schema51"
+            },
+            "tail": {
+              "type": "object",
+              "properties": {
+                "paint": {
+                  "$ref": "#/$defs/__schema51"
+                },
+                "rim": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "length": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "width": {
+                  "$ref": "#/$defs/__schema2"
+                }
+              },
+              "required": [
+                "paint",
+                "rim",
+                "length",
+                "width"
+              ],
+              "additionalProperties": false
+            },
+            "eyes": {
+              "type": "object",
+              "properties": {
+                "radius": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "stalk": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "colour": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "band": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "radius",
+                "stalk",
+                "colour",
+                "band"
+              ],
+              "additionalProperties": false
+            },
+            "scales": {
+              "type": "object",
+              "properties": {
+                "length": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "width": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "paint": {
+                  "$ref": "#/$defs/__schema51"
+                },
+                "rim": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "length",
+                "width",
+                "paint",
+                "rim"
+              ],
+              "additionalProperties": false
+            },
+            "antennae": {
+              "type": "object",
+              "properties": {
+                "length": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "radius": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "paint": {
+                  "$ref": "#/$defs/__schema51"
+                }
+              },
+              "required": [
+                "length",
+                "radius",
+                "paint"
+              ],
+              "additionalProperties": false
+            },
+            "clubs": {
+              "type": "object",
+              "properties": {
+                "size": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "paint": {
+                  "$ref": "#/$defs/__schema51"
+                }
+              },
+              "required": [
+                "size",
+                "paint"
+              ],
+              "additionalProperties": false
+            },
+            "legs": {
+              "type": "object",
+              "properties": {
+                "radius": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "reach": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "paint": {
+                  "$ref": "#/$defs/__schema51"
+                }
+              },
+              "required": [
+                "radius",
+                "reach",
+                "paint"
+              ],
+              "additionalProperties": false
+            },
+            "swimmers": {
+              "$ref": "#/$defs/__schema51"
+            }
+          },
+          "required": [
+            "carapace",
+            "abdomen",
+            "body",
+            "shield",
+            "tail",
+            "eyes",
+            "scales",
+            "antennae",
+            "clubs",
+            "legs",
+            "swimmers"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "scientificName",
+        "size",
+        "habitat",
+        "behaviour",
+        "family",
+        "shape"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "$ref": "#/$defs/__schema43"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema44"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema45"
+        },
+        "scientificName": {
+          "$ref": "#/$defs/__schema45"
+        },
+        "size": {
+          "$ref": "#/$defs/__schema46"
+        },
+        "habitat": {
+          "$ref": "#/$defs/__schema47"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/__schema48"
+        },
+        "activity": {
+          "$ref": "#/$defs/__schema49"
+        },
+        "family": {
+          "type": "string",
+          "const": "crab"
+        },
+        "shape": {
+          "type": "object",
+          "properties": {
+            "carapace": {
+              "type": "object",
+              "properties": {
+                "length": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "width": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "height": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "widest": {
+                  "$ref": "#/$defs/__schema50"
+                },
+                "teeth": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 12
+                },
+                "paint": {
+                  "$ref": "#/$defs/__schema51"
+                }
+              },
+              "required": [
+                "length",
+                "width",
+                "height",
+                "widest",
+                "teeth",
+                "paint"
+              ],
+              "additionalProperties": false
+            },
+            "rostrum": {
+              "minimum": 0,
+              "$ref": "#/$defs/__schema2"
+            },
+            "claws": {
+              "type": "object",
+              "properties": {
+                "length": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "size": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "paint": {
+                  "$ref": "#/$defs/__schema51"
+                },
+                "fingers": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "length",
+                "size",
+                "paint"
+              ],
+              "additionalProperties": false
+            },
+            "legs": {
+              "type": "object",
+              "properties": {
+                "reach": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "radius": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "paint": {
+                  "$ref": "#/$defs/__schema51"
+                }
+              },
+              "required": [
+                "reach",
+                "radius",
+                "paint"
+              ],
+              "additionalProperties": false
+            },
+            "eyes": {
+              "type": "object",
+              "properties": {
+                "radius": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "stalk": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "colour": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "cap": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "radius",
+                "stalk",
+                "colour",
+                "cap"
+              ],
+              "additionalProperties": false
+            },
+            "antennae": {
+              "type": "object",
+              "properties": {
+                "length": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "radius": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "colour": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "length",
+                "radius",
+                "colour"
+              ],
+              "additionalProperties": false
+            },
+            "fans": {
+              "type": "object",
+              "properties": {
+                "length": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "colour": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "length",
+                "colour"
+              ],
+              "additionalProperties": false
+            },
+            "shell": {
+              "type": "object",
+              "properties": {
+                "size": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "height": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "paint": {
+                  "$ref": "#/$defs/__schema51"
+                },
+                "spire": {
+                  "$ref": "#/$defs/__schema2"
+                }
+              },
+              "required": [
+                "size",
+                "height",
+                "paint",
+                "spire"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "carapace",
+            "rostrum",
+            "claws",
+            "legs",
+            "eyes",
+            "antennae"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "scientificName",
+        "size",
+        "habitat",
+        "behaviour",
+        "family",
+        "shape"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "$ref": "#/$defs/__schema43"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema44"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema45"
+        },
+        "scientificName": {
+          "$ref": "#/$defs/__schema45"
+        },
+        "size": {
+          "$ref": "#/$defs/__schema46"
+        },
+        "habitat": {
+          "$ref": "#/$defs/__schema47"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/__schema48"
+        },
+        "activity": {
+          "$ref": "#/$defs/__schema49"
+        },
+        "family": {
+          "type": "string",
+          "const": "snail"
+        },
+        "shape": {
+          "type": "object",
+          "properties": {
+            "form": {
+              "type": "string",
+              "enum": [
+                "egg",
+                "spindle",
+                "murex",
+                "turret"
+              ]
+            },
+            "width": {
+              "exclusiveMinimum": 0,
+              "$ref": "#/$defs/__schema2"
+            },
+            "height": {
+              "exclusiveMinimum": 0,
+              "$ref": "#/$defs/__schema2"
+            },
+            "shell": {
+              "$ref": "#/$defs/__schema51"
+            },
+            "taper": {
+              "exclusiveMinimum": 0,
+              "$ref": "#/$defs/__schema2"
+            },
+            "gloss": {
+              "$ref": "#/$defs/__schema50"
+            },
+            "spines": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 120
+                },
+                "length": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "colour": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "count",
+                "length",
+                "colour"
+              ],
+              "additionalProperties": false
+            },
+            "lip": {
+              "$ref": "#/$defs/__schema13"
+            },
+            "foot": {
+              "$ref": "#/$defs/__schema51"
+            },
+            "tentacles": {
+              "type": "object",
+              "properties": {
+                "length": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "radius": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "colour": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "length",
+                "radius",
+                "colour"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "form",
+            "width",
+            "height",
+            "shell",
+            "taper",
+            "gloss",
+            "spines",
+            "lip",
+            "foot",
+            "tentacles"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "scientificName",
+        "size",
+        "habitat",
+        "behaviour",
+        "family",
+        "shape"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "$ref": "#/$defs/__schema43"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema44"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema45"
+        },
+        "scientificName": {
+          "$ref": "#/$defs/__schema45"
+        },
+        "size": {
+          "$ref": "#/$defs/__schema46"
+        },
+        "habitat": {
+          "$ref": "#/$defs/__schema47"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/__schema48"
+        },
+        "activity": {
+          "$ref": "#/$defs/__schema49"
+        },
+        "family": {
+          "type": "string",
+          "const": "seahorse"
+        },
+        "shape": {
+          "type": "object",
+          "properties": {
+            "girth": {
+              "exclusiveMinimum": 0,
+              "$ref": "#/$defs/__schema2"
+            },
+            "snout": {
+              "exclusiveMinimum": 0,
+              "$ref": "#/$defs/__schema2"
+            },
+            "knobs": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 40
+                },
+                "length": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "colour": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "count",
+                "length",
+                "colour"
+              ],
+              "additionalProperties": false
+            },
+            "coronet": {
+              "minimum": 0,
+              "$ref": "#/$defs/__schema2"
+            },
+            "body": {
+              "$ref": "#/$defs/__schema51"
+            },
+            "eye": {
+              "type": "object",
+              "properties": {
+                "radius": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "colour": {
+                  "$ref": "#/$defs/__schema13"
+                }
+              },
+              "required": [
+                "radius",
+                "colour"
+              ],
+              "additionalProperties": false
+            },
+            "fin": {
+              "$ref": "#/$defs/__schema13"
+            }
+          },
+          "required": [
+            "girth",
+            "snout",
+            "knobs",
+            "coronet",
+            "body",
+            "eye",
+            "fin"
           ],
           "additionalProperties": false
         }
@@ -5333,6 +6078,9 @@
               "$ref": "#/$defs/__schema2"
             },
             "width": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "warp": {
               "$ref": "#/$defs/__schema2"
             },
             "from": {
@@ -5773,6 +6521,9 @@
         },
         "spiny": {
           "type": "boolean"
+        },
+        "forked": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
@@ -5944,8 +6695,13 @@
       "enum": [
         "rock",
         "shade",
+        "crevice",
+        "rubble",
         "anemone",
-        "hydroid"
+        "hydroid",
+        "fan",
+        "suncoral",
+        "whip"
       ]
     },
     "__schema48": {
@@ -5981,11 +6737,14 @@
       "additionalProperties": false
     },
     "__schema49": {
+      "$ref": "#/$defs/__schema24"
+    },
+    "__schema50": {
       "type": "number",
       "minimum": 0,
       "maximum": 1
     },
-    "__schema50": {
+    "__schema51": {
       "type": "object",
       "properties": {
         "base": {
@@ -5995,7 +6754,7 @@
           "maxItems": 24,
           "type": "array",
           "items": {
-            "$ref": "#/$defs/__schema51"
+            "$ref": "#/$defs/__schema52"
           }
         }
       },
@@ -6005,7 +6764,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema51": {
+    "__schema52": {
       "oneOf": [
         {
           "type": "object",
@@ -6026,13 +6785,13 @@
               "maximum": 1
             },
             "radius": {
-              "$ref": "#/$defs/__schema52"
+              "$ref": "#/$defs/__schema53"
             },
             "rim": {
               "$ref": "#/$defs/__schema13"
             },
             "within": {
-              "$ref": "#/$defs/__schema52"
+              "$ref": "#/$defs/__schema53"
             }
           },
           "required": [
@@ -6061,7 +6820,7 @@
               "maxItems": 60,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema53"
+                "$ref": "#/$defs/__schema54"
               }
             },
             "radius": {
@@ -6099,7 +6858,7 @@
               "$ref": "#/$defs/__schema2"
             },
             "ragged": {
-              "$ref": "#/$defs/__schema49"
+              "$ref": "#/$defs/__schema50"
             }
           },
           "required": [
@@ -6128,7 +6887,7 @@
               "maxItems": 30,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema54"
+                "$ref": "#/$defs/__schema55"
               }
             },
             "rim": {
@@ -6160,17 +6919,17 @@
               "maxItems": 8,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema49"
+                "$ref": "#/$defs/__schema50"
               }
             },
             "width": {
               "$ref": "#/$defs/__schema2"
             },
             "from": {
-              "$ref": "#/$defs/__schema49"
+              "$ref": "#/$defs/__schema50"
             },
             "to": {
-              "$ref": "#/$defs/__schema49"
+              "$ref": "#/$defs/__schema50"
             },
             "wobble": {
               "$ref": "#/$defs/__schema2"
@@ -6206,7 +6965,7 @@
               "$ref": "#/$defs/__schema2"
             },
             "from": {
-              "$ref": "#/$defs/__schema49"
+              "$ref": "#/$defs/__schema50"
             }
           },
           "required": [
@@ -6287,7 +7046,7 @@
               "$ref": "#/$defs/__schema2"
             },
             "cover": {
-              "$ref": "#/$defs/__schema49"
+              "$ref": "#/$defs/__schema50"
             }
           },
           "required": [
@@ -6315,7 +7074,7 @@
               "$ref": "#/$defs/__schema2"
             },
             "cover": {
-              "$ref": "#/$defs/__schema49"
+              "$ref": "#/$defs/__schema50"
             }
           },
           "required": [
@@ -6328,7 +7087,7 @@
         }
       ]
     },
-    "__schema52": {
+    "__schema53": {
       "type": "array",
       "prefixItems": [
         {
@@ -6342,11 +7101,11 @@
       "minItems": 2,
       "maxItems": 2
     },
-    "__schema53": {
+    "__schema54": {
       "type": "array",
       "prefixItems": [
         {
-          "$ref": "#/$defs/__schema49"
+          "$ref": "#/$defs/__schema50"
         },
         {
           "type": "number",
@@ -6358,11 +7117,11 @@
       "minItems": 2,
       "maxItems": 2
     },
-    "__schema54": {
+    "__schema55": {
       "type": "array",
       "prefixItems": [
         {
-          "$ref": "#/$defs/__schema49"
+          "$ref": "#/$defs/__schema50"
         },
         {
           "$ref": "#/$defs/__schema2"
@@ -6372,7 +7131,7 @@
       "minItems": 2,
       "maxItems": 2
     },
-    "__schema55": {
+    "__schema56": {
       "type": "object",
       "properties": {
         "t": {
@@ -6400,7 +7159,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema56": {
+    "__schema57": {
       "type": "object",
       "properties": {
         "length": {
@@ -6430,7 +7189,7 @@
           "$ref": "#/$defs/__schema2"
         },
         "paint": {
-          "$ref": "#/$defs/__schema50"
+          "$ref": "#/$defs/__schema51"
         }
       },
       "required": [

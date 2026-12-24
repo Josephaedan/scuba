@@ -51,9 +51,9 @@
   "pattern": {
     "name": "marks",
     "colours": {
-      "back": [0.66, 0.46, 0],
-      "flank": [0.7, 0.5, 0],
-      "belly": [0.7, 0.5, 0]
+      "back": [1, 0.56, 0],
+      "flank": [1, 0.62, 0],
+      "belly": [1, 0.62, 0]
     },
     "silver": 0,
     "gloss": 0.12,
@@ -87,7 +87,7 @@
   "fins": {
     "name": "painted",
     "colours": {
-      "base": [0.68, 0.48, 0],
+      "base": [1, 0.6, 0],
       "tail": [0.66, 0.7, 0.72],
       "pectoral": [0.7, 0.6, 0.42]
     },

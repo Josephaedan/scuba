@@ -1,10 +1,11 @@
-// Nudibranchs and shrimps: colours come with the mesh (src/macro), so there are no textures. The vertex shader
+// The small animals: colours come with the mesh (src/macro), so there are no textures. The vertex shader
 // moves the parts; which part a vertex is, and how freely it moves, is in its fourth attribute.
 import { COMMON } from "./common";
 
 /* per animal: where and how large; its heading and how far it has walked; its way up and whether it is walking;
-   a number of its own, how visible it is, how much it rocks, and whether it shades the rock */
-const INSTANCE = /*wgsl*/ `@location(4)at:vec4f,@location(5)head:vec4f,@location(6)up:vec4f,@location(7)own:vec4f`;
+   a number of its own, how visible it is, how much it rocks, and whether it shades the rock; for a rider on a
+   fan, the way up the fan to where it sits, and the fan's tint */
+const INSTANCE = /*wgsl*/ `@location(4)at:vec4f,@location(5)head:vec4f,@location(6)up:vec4f,@location(7)own:vec4f,@location(9)lift:vec4f,@location(10)tint:vec4f`;
 
 export const MACRO =
   COMMON +
@@ -25,7 +26,9 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let U=normalize(up.xyz);let X=normalize(head.xyz-U*dot(head.xyz,U)+vec3f(1e-5,0.,0.));let Z=normalize(cross(X,U));
  // a thread thinner than a pixel is widened to stay whole
  if(m.w>0.){let far=distance(at.xyz,g.cam.xyz);q+=n*max(0.,far*.00055*min(length(g.up.xyz)/.66,1.)/at.w-m.w);}
- let wp=at.xyz+(X*q.x+U*q.y+Z*q.z)*at.w;
+ // a fan is drawn a little taller or squatter than the next by its tint (softcoral.ts): its rider goes with it
+ let seed=fract(sin(dot(tint.xy,vec2f(12.9898,78.233)))*43758.5);
+ let wp=at.xyz+lift.xyz*(.3*seed-.14)+(X*q.x+U*q.y+Z*q.z)*at.w;
  return O(g.vp*vec4f(wp,1.),wp,X*n.x+U*n.y+Z*n.z,col,p,own.y,gl.rgb*gl.rgb);}
 @fragment fn fs(i:O)->@location(0)vec4f{
  let noise=fract(52.9829189*fract(dot(floor(i.c.xy),vec2f(.06711056,.00583715))));

@@ -344,14 +344,28 @@ export function createFrame(sc: Scene): (now: number) => void {
       density: qState.growthDensity,
       lodBias: qState.growthLodBias,
     });
+    // While the view is magnified, or on its way in or out, what it looks at stays, however near the diver: the
+    // growth of the patch, and the host of any small animal in it.
+    const patch = zoomed || mag.open ? mag.point : null,
+      hosts = new Set(
+        patch &&
+          sc.macro.animals.flatMap((a) =>
+            a.perch.mount && len(sub(a.p, patch)) < 0.3
+              ? [a.perch.mount.host]
+              : [],
+          ),
+      );
     // The reef's growth, then that of the seabed tiles held now.
     // Which pieces are drawn is settled from the eye without the lens, so that none goes as it moves up.
     for (const o of concat(pieces, seabed.growth())) {
       const q = sub(o.p, from),
-        L = len(q);
+        L = len(q),
+        // what the lens rests on takes its finest shape
+        looked = !!patch && len(sub(o.p, patch)) < 0.25 + o.s;
       if (
         L > far ||
-        L < 0.2 + o.s * 0.15 || // growth is meant to be seen at arm's length
+        // growth is meant to be seen at arm's length
+        (L < 0.2 + o.s * 0.15 && !looked && !hosts.has(o)) ||
         (L > 3 && dot(q, own) / L < (asp > 2 ? 0.3 : 0.42))
       )
         continue;
@@ -359,11 +373,6 @@ export function createFrame(sc: Scene): (now: number) => void {
         end = Math.min(far, within * qState.growthFar);
       if (L > end) continue;
       const near = zoomed ? len(sub(o.p, e)) : L;
-      // what the lens rests on takes its finest shape
-      const looked =
-        (mag.open || zoomed > 0.3) &&
-        !!mag.point &&
-        len(sub(o.p, mag.point)) < 0.25 + o.s;
       corals.add(
         o,
         near,

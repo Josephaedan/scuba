@@ -3,6 +3,7 @@
   "schemaVersion": 1,
   "id": "richelieu-rock",
   "name": "Richelieu Rock",
+  "growthLight": false,
   "location": {
     "country": "Thailand",
     "latitude": 9.3634,
@@ -2185,6 +2186,130 @@
         "shallow": 0,
         "deep": 60
       }
+    },
+    {
+      "id": "cuspivolva-tigris",
+      "records": 7,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-24 (https://api.inaturalist.org/v1/observations/species_counts?lat=9.363&lng=98.022&radius=0.7&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47114); not in the imported catalogue, which did not query shelled snails",
+      "stream": "own"
+    },
+    {
+      "id": "odontodactylus-scyllarus",
+      "records": 6,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22; depth from FishBase or SeaLifeBase v23.05 (CC BY-NC 4.0), retrieved 2026-12-22",
+      "stream": "own",
+      "depth": {
+        "shallow": 3,
+        "deep": 40
+      }
+    },
+    {
+      "id": "mauritia-arabica",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-24 (https://api.inaturalist.org/v1/observations/species_counts?lat=9.363&lng=98.022&radius=0.7&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47114); not in the imported catalogue, which did not query shelled snails",
+      "stream": "own"
+    },
+    {
+      "id": "chicoreus-ramosus",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-24 (https://api.inaturalist.org/v1/observations/species_counts?lat=9.363&lng=98.022&radius=0.7&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47114); not in the imported catalogue, which did not query shelled snails",
+      "stream": "own"
+    },
+    {
+      "id": "goniosupradens-acutifrons",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "phyllidia-exquisita",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "phenacovolva-rosea",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-24 (https://api.inaturalist.org/v1/observations/species_counts?lat=9.363&lng=98.022&radius=0.7&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47114); not in the imported catalogue, which did not query shelled snails",
+      "stream": "own"
+    },
+    {
+      "id": "neopetrolisthes-maculatus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "quadrella-boopsis",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "xenocarcinus-depressus",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "calcinus-gaimardii",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "diversidoris-flava",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "phyllidiopsis-phiphiensis",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-22",
+      "stream": "own"
+    },
+    {
+      "id": "chelidonura-punctata",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km, retrieved 2026-12-24 (https://api.inaturalist.org/v1/observations/species_counts?lat=9.363&lng=98.022&radius=0.7&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&taxon_id=47114); not in the imported catalogue, which did not query shelled snails",
+      "stream": "own"
+    },
+    {
+      "id": "hippocampus",
+      "records": 1,
+      "source": "iNaturalist observation within 0.7 km identified only to genus (https://www.inaturalist.org/observations/270956680, CC BY-NC 4.0), retrieved 2026-12-24",
+      "stream": "own"
+    },
+    {
+      "id": "urocaridella",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km identified only to genus (https://www.inaturalist.org/observations/232340363, CC BY-NC 4.0), retrieved 2026-12-24",
+      "stream": "own"
+    },
+    {
+      "id": "tenellia",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km identified only to genus (https://www.inaturalist.org/observations/232340417, CC BY-NC 4.0), retrieved 2026-12-24",
+      "stream": "own"
+    },
+    {
+      "id": "hantazuia",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km identified only to genus (https://www.inaturalist.org/observations/372845496, CC BY-NC 4.0), retrieved 2026-12-24",
+      "stream": "own"
+    },
+    {
+      "id": "favartia",
+      "records": 1,
+      "source": "iNaturalist records within 0.7 km identified only to genus (https://www.inaturalist.org/observations/261839510, CC BY-NC 4.0), retrieved 2026-12-24",
+      "stream": "own"
+    },
+    {
+      "id": "epidendrium",
+      "records": 2,
+      "source": "iNaturalist records within 0.7 km identified only to genus (https://www.inaturalist.org/observations/232340434, CC BY-NC 4.0), retrieved 2026-12-24",
+      "stream": "own"
     }
   ],
   "corals": [

@@ -6,7 +6,7 @@ import { FLESH } from "./flesh";
 export const REEF =
   COMMON +
   /*wgsl*/ `
-struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)u:vec4f,@location(3)@interpolate(flat)col:vec3f,@location(4)@interpolate(flat)trunk:vec3f,@location(5)@interpolate(flat)m:vec3f,@location(6)q:vec3f,@location(7)caus:f32,@location(8)@interpolate(flat)k:vec3f};
+struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)u:vec4f,@location(3)@interpolate(flat)col:vec3f,@location(4)@interpolate(flat)trunk:vec3f,@location(5)@interpolate(flat)m:vec3f,@location(6)q:vec3f,@location(7)caus:f32,@location(8)@interpolate(flat)k:vec3f,@location(9)torch:f32};
 fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&255u),f32(i&255u))/255.,vec3f(2.2));}
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)uv:vec2f,@location(3)ps_:vec2f,@location(8)off:vec3f,@location(9)ph_:f32,@location(4)ps:vec4f,@location(5)uy:vec4f,@location(6)cs:vec4f,@location(7)l:vec4f,@location(10)o:vec4f)->O{
  let U=uy.xyz;let a=normalize(cross(U,select(vec3f(0,1,0),vec3f(1,0,0),abs(U.y)>.9)));let b=cross(U,a);let s=sin(uy.w);let c=cos(uy.w);
@@ -27,7 +27,7 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
  w+=vec3f(sin(t*1.5+f+q.y*9.),.45*sin(t*1.1+f*2.),cos(t*1.2+f*1.3+q.x*11.))*(o.y*ps.w*tip);
  let N=normalize(X*n.x+U*n.y+Z*n.z);
  var caus=1.;let far=distance(ps.xyz,g.cam.xyz);if(far<9.){caus=mix(sunCaus(w),1.,smoothstep(6.5,9.,far));}
- return O(g.vp*vec4f(w,1.),w,N,vec4f(uv,ps_),cs.rgb,unpack(l.w),vec3f(l.xyz),p*ps.w,caus,vec3f(o.zw,open));}
+ return O(g.vp*vec4f(w,1.),w,N,vec4f(uv,ps_),cs.rgb,unpack(l.w),vec3f(l.xyz),p*ps.w,caus,vec3f(o.zw,open),torchReach(w,N));}
 ` +
   FLESH +
   /*wgsl*/ `
@@ -206,7 +206,7 @@ fn cells(q:vec3f)->V{
   n=normalize(n+(vec3f(vn(i.q*410.),vn(i.q*410.+7.),vn(i.q*410.+13.))-.5)*.55*cu);
  }
  let ship=step(1.5,i.m.x);
- let c=flesh(alb*clamp(shade,0.,1.3),i.p,n,V_,clamp((i.m.x-2.*ship)*ao*(.4+.6*min(shade,1.)),0.,1.),i.m.y,i.caus,glow,wet);
+ let c=flesh(alb*clamp(shade,0.,1.3),i.p,n,V_,clamp((i.m.x-2.*ship)*ao*(.4+.6*min(shade,1.)),0.,1.),i.m.y,i.caus,glow,wet,i.torch);
  var col=fog(c,i.p);
  // on a wreck, close to, it keeps its olive and tan as the plating round it does (see the layered terrain shader)
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);

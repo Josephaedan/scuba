@@ -231,6 +231,7 @@ export function buildScene(o: BuildOptions): {
     shown,
     all: pop.sq === "all",
     firstId: zoo.fish.length,
+    schedule: o.unscheduled ? undefined : { site, settings },
   });
   // Add the macro rock's small growth after createMacro so it never alters reef anemone hosts.
   added.push(...rock.growth);
@@ -288,7 +289,7 @@ export function buildScene(o: BuildOptions): {
   const still: number[] = [];
   for (const { show, home, z, perch } of macro.animals)
     if (perch.rim) still.push(...perch.rim.centre, perch.rim.radius);
-    else if (!show) still.push(...home, 0.3 + z);
+    else if (!show && !perch.mount) still.push(...home, 0.3 + z);
   // so do the fish of an anemone
   for (const { b, A } of pop.indiv)
     if (b === "anem" && A) still.push(...A.p, 0.5 * A.s);
@@ -502,6 +503,7 @@ export function buildScene(o: BuildOptions): {
       distance: T.field.distance,
       eye: () => [...view.eye],
       looking: () => [...view.VF],
+      drawn: (o) => corals.drew(o),
     };
     window.__dive = () => ({
       depth: -cam.p[1],
@@ -605,7 +607,10 @@ export function buildScene(o: BuildOptions): {
       scene.macroRock.pipe = pMR;
       scene.macroRock.bind = lg(pMR, B(gu), ...surfaces.bindings);
     }
-    corals.use(pSoft, pReef);
+    corals.use(pSoft, pReef, [
+      { binding: 8, resource: sdf.createView() },
+      { binding: 9, resource: smpl },
+    ]);
     for (const g of pop.groups) {
       g.gh = fb(g.b, g.hi, g.F);
       g.gl = fb(g.b, g.lo, g.F);

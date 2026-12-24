@@ -3,8 +3,15 @@
 import { z } from "zod";
 import * as P from "./patterns";
 import * as F from "./fins";
-import { num } from "./values";
-import { nudibranch, shrimp } from "./macro";
+import { activity, num } from "./values";
+import {
+  crab,
+  mantisShrimp,
+  nudibranch,
+  seahorse,
+  shrimp,
+  snail,
+} from "./macro";
 
 const kebab = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 /** Names are shown on the page, so they cannot hold markup. */
@@ -63,6 +70,8 @@ const shape = z.strictObject({
   headDown: z.number().min(0).max(0.95).optional(),
   /** A tall first dorsal fin of separate spines (gobies and hawkfish). */
   spiny: z.boolean().optional(),
+  /** A deeply forked tail (cardinalfish). */
+  forked: z.boolean().optional(),
 });
 const urchinShape = z.strictObject({
   ...outline,
@@ -117,19 +126,7 @@ const animalBehaviour = z.discriminatedUnion("movement", [
 export const TIME_SLOTS = ["earlyMorning", "afternoon", "night"] as const;
 export type TimeSlot = (typeof TIME_SLOTS)[number];
 
-/** When a species is active, with provenance. Without a source, mark as a guess. */
-export const activity = z.strictObject({
-  pattern: z.enum(["diurnal", "nocturnal", "crepuscular", "cathemeral"]),
-  slots: z
-    .strictObject({
-      earlyMorning: z.number().min(0).max(1).optional(),
-      afternoon: z.number().min(0).max(1).optional(),
-      night: z.number().min(0).max(1).optional(),
-    })
-    .optional(),
-  source: z.string().min(1).optional(),
-  guess: z.literal(true).optional(),
-});
+export { activity };
 
 /** A family painted with marks, whose shape the entry need not give. */
 function animal<Name extends string, Shape extends z.ZodType>(
@@ -264,6 +261,10 @@ export const families = {
   "feather-star": animal("feather-star", starShape),
   nudibranch,
   shrimp,
+  "mantis-shrimp": mantisShrimp,
+  crab,
+  snail,
+  seahorse,
 } as const;
 
 export type FamilyName = keyof typeof families;
@@ -306,6 +307,10 @@ export const speciesEntry = z.discriminatedUnion("family", [
   families["feather-star"],
   families.nudibranch,
   families.shrimp,
+  families["mantis-shrimp"],
+  families.crab,
+  families.snail,
+  families.seahorse,
 ]);
 
 export type SpeciesEntry = z.infer<typeof speciesEntry>;
@@ -317,7 +322,14 @@ export type Traits<F extends FishFamily> = Omit<
 > & { proportions?: Partial<z.infer<typeof proportions>> & Extras };
 
 /** The families of small animals, drawn by src/macro rather than as fish. */
-export const MACRO_FAMILIES = ["nudibranch", "shrimp"] as const;
+export const MACRO_FAMILIES = [
+  "nudibranch",
+  "shrimp",
+  "mantis-shrimp",
+  "crab",
+  "snail",
+  "seahorse",
+] as const;
 export type MacroFamily = (typeof MACRO_FAMILIES)[number];
 export type MacroEntry = Extract<SpeciesEntry, { family: MacroFamily }>;
 export const isMacroFamily = (name: string): name is MacroFamily =>

@@ -97,6 +97,8 @@ declare global {
       eye?: () => number[];
       /** The way the picture is seen, a unit vector. */
       looking?: () => number[];
+      /** Whether a piece of growth was drawn in the last frame. */
+      drawn?: (o: Growth) => boolean;
     };
     /** The growth added since the prototype, and what each piece is. */
     __reef: ReefHook;

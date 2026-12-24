@@ -17,6 +17,8 @@ import {
   findCoral,
   hash,
   morphOf,
+  variantOf,
+  wreckShapes,
   openness,
   SOFT,
   SPECIES,
@@ -54,6 +56,17 @@ export function drawnAt<T extends number[] | Float32Array>(
   for (let k = 0; k < 3; k++)
     out[k] = o.p[k] + (s ? s[k] * coarse + s[k + 4] * fine : 0);
   return out;
+}
+
+/** A piece's colour as its instance row holds it, three numbers. */
+export function tintOf(p: Growth, sp: number, morph: number): number[] {
+  const tint = 0.85 + 0.3 * hash(p.p, 2),
+    warm = 0.85 + 0.3 * hash(p.p, 3),
+    to = TONES[Math.floor(hash(p.p, 5) * TONES.length)],
+    mute = p.mute ?? 0,
+    c = hex(SPECIES[sp].data.morphs[morph].polyp),
+    [x, y, z] = c.map((v, i) => v + (to[i] - v) * mute);
+  return [x * tint, y * tint * warm, z * tint];
 }
 
 /**
@@ -118,6 +131,8 @@ export interface Corals {
   drawnStats(): { total: number; byLevel: [number, number, number] };
   /** Lets go of what was kept for a piece that has been removed. */
   forget(o: Growth): void;
+  /** Whether a piece was among those added in the frame last begun. For the tests. */
+  drew(o: Growth): boolean;
   /** Adds one placed piece, `distance` metres from the eye. `share` below 1 thins it out. */
   /**
    * `seenAt` picks the detail level as if it were that far; `close` draws the shape made for the magnified view.
@@ -132,8 +147,15 @@ export interface Corals {
   /** Adds the ?coral= specimen in front of the eye, then uploads the frame's instances. */
   end(eye: Vec, F: Vec, t: number): void;
   draw(p: GPURenderPassEncoder): void;
-  /** Gives it its two pipelines, which may compile after the corals are made. Called before any draw. */
-  use(soft: GPURenderPipeline, reef: GPURenderPipeline): void;
+  /**
+   * Gives it its two pipelines, which may compile after the corals are made. Called before any draw. `rock` is
+   * the distance field the torch's shadows are marched through, at bindings 8 and 9.
+   */
+  use(
+    soft: GPURenderPipeline,
+    reef: GPURenderPipeline,
+    rock: GPUBindGroupEntry[],
+  ): void;
   /** How far from its own point a piece rests on the rock, m; below zero for one that lies flat on it. */
   footing(o: Growth): number;
   /** How high a species' tentacles stand and how far they reach, in units of a piece's size. */
@@ -242,18 +264,6 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     };
   };
 
-  /** The further shapes a species has for wrecks alone. */
-  const wreckShapes = (sp: number): number => {
-    const { data } = SPECIES[sp];
-    return "family" in data ? (data.wreckVariants ?? 0) : 0;
-  };
-  const variantOf = (p: Growth, sp: number) => {
-    const { variants } = SPECIES[sp].data,
-      own = p.mute === undefined ? 0 : wreckShapes(sp);
-    return own
-      ? variants + Math.floor(hash(p.p, 1) * own)
-      : Math.floor(hash(p.p, 1) * variants);
-  };
   // How many pieces each shape of each species has: the room its instance buffers need.
   const count = new Map<string, number>();
   o.pieces.forEach((p, i) => {
@@ -315,6 +325,8 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     return b;
   };
 
+  /** The pieces added in this frame. */
+  const added = new Set<Growth>();
   const rows = new Map<
     Growth,
     {
@@ -332,13 +344,10 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       m = data.morphs[morph],
       reef = "family" in data ? data : undefined,
       size = sized(p, sp),
-      tint = 0.85 + 0.3 * hash(p.p, 2),
-      warm = 0.85 + 0.3 * hash(p.p, 3),
       to = TONES[Math.floor(hash(p.p, 5) * TONES.length)],
       mute = p.mute ?? 0,
       // on a wreck, turned toward the olive and tan of the crust it sits in
       dull = (x: number[]) => x.map((v, i) => v + (to[i] - v) * mute),
-      c = dull(hex(m.polyp)),
       trunk = dull(hex(m.trunk))
         // the shader takes this one as sRGB
         .map((x) => Math.round(x ** (1 / 2.2) * 255))
@@ -348,9 +357,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       size,
       ...(reef?.hug && !p.seated ? o.normal(p.p) : p.u),
       p.y,
-      c[0] * tint,
-      c[1] * tint * warm,
-      c[2] * tint,
+      ...tintOf(p, sp, morph),
       data.sway,
       // 2 more marks growth on a wreck, which keeps its own colour as the plating does
       p.l[0] + (p.mute !== undefined && sp >= SOFT.length ? 2 : 0),
@@ -475,14 +482,17 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
 
   return {
     specimen,
-    use(s, r) {
+    use(s, r, rock) {
       const group = (
         pipeline: GPURenderPipeline,
         entries: GPUBindingResource[],
       ) =>
         dev.createBindGroup({
           layout: pipeline.getBindGroupLayout(0),
-          entries: entries.map((resource, binding) => ({ binding, resource })),
+          entries: [
+            ...entries.map((resource, binding) => ({ binding, resource })),
+            ...rock,
+          ],
         });
       soft = s;
       reef = r;
@@ -504,6 +514,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     },
     begin(slot, dir, opts) {
       for (const b of byLevel) b.n = 0;
+      added.clear();
       open = SPECIES.map((s) => openness(s.data.kind, slot));
       pending.length = 0;
       settlingCount = 0;
@@ -551,6 +562,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     forget(o) {
       rows.delete(o);
     },
+    drew: (p) => added.has(p),
     add(p, distance, share = 1, seenAt = distance, close = false) {
       const fadeMul =
         share * (curDensity >= 1 ? 1 : growthFade(growthKeep(p.p), curDensity));
@@ -605,6 +617,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         r.row[13] = r.sh;
       }
       if (p.seat) drawnAt(p, distance, r.row);
+      added.add(p);
       if (close && r.sp >= SOFT.length)
         push(r.sp, r.variant, 0, r.row, fadeMul, closeUp(r.sp, r.variant));
       else

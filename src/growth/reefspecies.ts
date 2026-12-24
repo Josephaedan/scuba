@@ -258,7 +258,12 @@ export const REEF: ReefData[] = [
     family: "barrel",
     variants: 2,
     size: [0.45, 1.15],
-    habitat: { minDepth: 12, normalY: [0.55, 1.01], sunShade: [1, 1] },
+    habitat: {
+      minDepth: 12,
+      normalY: [0.55, 1.01],
+      sunShade: [1, 1],
+      light: [0.5, 1],
+    },
     morphs: morphs(
       ["#c08088", "#7c3830"],
       ["#ac8898", "#5c3e4a"],
@@ -274,7 +279,12 @@ export const REEF: ReefData[] = [
     family: "tube",
     size: [0.25, 0.7],
     sway: 0.012,
-    habitat: { minDepth: 9, normalY: [-0.2, 1.01], sunShade: [1, 1] },
+    habitat: {
+      minDepth: 9,
+      normalY: [-0.2, 1.01],
+      sunShade: [1, 1],
+      light: [1, 0.7],
+    },
     morphs: morphs(
       ["#9c8cd4", "#56448e"],
       ["#e0c850", "#9c7c14"],
@@ -288,7 +298,12 @@ export const REEF: ReefData[] = [
     kind: "sponge",
     family: "lumpySponge",
     size: [0.2, 0.5],
-    habitat: { minDepth: 10, normalY: [-0.4, 1.01], sunShade: [1, 1] },
+    habitat: {
+      minDepth: 10,
+      normalY: [-0.4, 1.01],
+      sunShade: [1, 1],
+      light: [1, 0.7],
+    },
     morphs: morphs(
       ["#f6a426", "#dc5a10"],
       ["#ecc22c", "#c4800c"],
@@ -320,7 +335,12 @@ export const REEF: ReefData[] = [
     size: [0.5, 1.25],
     sway: 0.045,
     wave: 0.01,
-    habitat: { minDepth: 16, normalY: [-0.7, 0.55], sunShade: [1, 1] },
+    habitat: {
+      minDepth: 16,
+      normalY: [-0.7, 0.55],
+      sunShade: [1, 1],
+      light: [1, 0.3],
+    },
     morphs: morphs(
       ["#a47838", "#24160a"],
       ["#6e7c34", "#161e0c"],
@@ -337,7 +357,12 @@ export const REEF: ReefData[] = [
     size: [0.6, 1.5],
     sway: 0.16,
     wave: 0.015,
-    habitat: { minDepth: 13, normalY: [-0.5, 0.75], sunShade: [1, 1] },
+    habitat: {
+      minDepth: 13,
+      normalY: [-0.5, 0.75],
+      sunShade: [1, 1],
+      light: [1, 0.5],
+    },
     morphs: morphs(
       ["#f4ecdc", "#c4b494"],
       ["#f0764e", "#a42c18"],
