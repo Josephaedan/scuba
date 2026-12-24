@@ -496,7 +496,7 @@ test("a second load gives the same reef as the first", async ({ page }) => {
   const second = await build();
   // the small animals are kept apart from the fish
   const small = new Set(second.small.map(([n]) => n));
-  expect(small.size).toBe(11);
+  expect(small.size).toBe(31);
   expect(second.species).toHaveLength(rockSite.species.length - small.size);
   expect(second.bytes).toBeGreaterThan(1e7);
   expect(second).toEqual(first);

@@ -37,10 +37,18 @@ interface Spot {
   along: Vec3;
 }
 
-const cache = new Map<string, Spot[]>();
+/** Worked out once to a dive: keyed by its list of hosts, so that nothing is kept when the dive goes. */
+const caches = new WeakMap<Growth[], Map<string, Spot[]>>();
 
 /** The places of one shape of a host that an animal can take: low enough to see, and barely moved by the surge. */
-function spots(habitat: Hosted, sp: number, variant: number): Spot[] {
+function spots(
+  growth: Growth[],
+  habitat: Hosted,
+  sp: number,
+  variant: number,
+): Spot[] {
+  let cache = caches.get(growth);
+  if (!cache) caches.set(growth, (cache = new Map()));
   const key = `${habitat}/${sp}/${variant}`;
   let got = cache.get(key);
   if (got) return got;
@@ -99,12 +107,13 @@ function spots(habitat: Hosted, sp: number, variant: number): Spot[] {
 
 /** Choose a place on a host by `r`, from 0 to 1. */
 export function mountOn(
+  growth: Growth[],
   habitat: Hosted,
   host: Growth,
   r: number,
 ): Mount | undefined {
   const sp = speciesOf(host),
-    list = spots(habitat, sp, variantOf(host, sp));
+    list = spots(growth, habitat, sp, variantOf(host, sp));
   if (!list.length) return undefined;
   const s = list[Math.floor(r * list.length)];
   return { host, local: s.p, out: s.n, along: s.along };

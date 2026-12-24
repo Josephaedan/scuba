@@ -134,7 +134,12 @@ function onHosts(
     let best: Perch | undefined,
       score = -1e9;
     for (let t = 0; t < HOSTS; t++) {
-      const mount = mountOn(habitat, pool[Math.floor(R() * pool.length)], R());
+      const mount = mountOn(
+        ground.growth,
+        habitat,
+        pool[Math.floor(R() * pool.length)],
+        R(),
+      );
       if (!mount) continue;
       const { p, up } = mountPose(mount, 0, habitat !== "whip"),
         // room for a diver's eye in front of it

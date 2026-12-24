@@ -44,15 +44,11 @@ const IDS = [
   "mauritia-arabica",
   "chicoreus-ramosus",
   "hippocampus",
-];
-
-/** Listed by genus alone, so drawn with their family's look. */
-const FAMILY_LOOKS = [
-  ["urocaridella", "Urocaridella Shrimp"],
-  ["tenellia", "Tenellia Sea Slug"],
-  ["hantazuia", "Hantazuia Sea Slug"],
-  ["favartia", "Favartia Murex"],
-  ["epidendrium", "Epidendrium Wentletrap"],
+  "urocaridella",
+  "tenellia",
+  "hantazuia",
+  "favartia",
+  "epidendrium",
 ];
 
 function species(id: string): MacroSpecies {
@@ -303,9 +299,7 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
       drawn: M.kinds.reduce((n, k) => n + k.counts[0] + k.counts[1], 0),
     };
   });
-  expect(new Set(reef.at.map((a) => a.name)).size).toBe(
-    IDS.length + FAMILY_LOOKS.length,
-  );
+  expect(new Set(reef.at.map((a) => a.name)).size).toBe(IDS.length);
   for (const a of reef.at)
     if (!a.rim && !a.mounted)
       expect(a.off, a.name).toBeLessThan(a.onRock ? 0.25 : 0.15);
@@ -559,22 +553,6 @@ test("each new small animal can be shown alone by its ID", async ({ page }) => {
     await openDive(page, `${target}?fish=${id}`);
     await busy(page, 600);
     await expect(page.locator("#label b"), id).toHaveText(species(id).name);
-  }
-  expect(g.problems, "page or GPU errors").toEqual([]);
-});
-
-test("one known only to genus is shown with its family's look, and says so", async ({
-  page,
-}) => {
-  test.setTimeout(200_000);
-  const g = guard(page);
-  for (const [id, name] of FAMILY_LOOKS) {
-    await openDive(page, `${target}?fish=${id}`);
-    await busy(page, 600);
-    await expect(page.locator("#label b"), id).toHaveText(name);
-    await expect(page.locator("#label"), id).toContainText(
-      "approximate appearance",
-    );
   }
   expect(g.problems, "page or GPU errors").toEqual([]);
 });

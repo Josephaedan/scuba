@@ -1049,7 +1049,8 @@ async function probeGaps() {
   // a little way from home: all the rock there must be drawn where the mesh has it.
   const small = { count: 0, worst: 0, anemones: 0, moved: 0 };
   for (const a of window.__macro.animals) {
-    if (a.show) continue;
+    // one that rides on growth is not on the rock at all
+    if (a.show || a.perch.mount) continue;
     const rim = a.perch.rim;
     if (rim) {
       // one on an anemone goes where its anemone goes, which must be nowhere

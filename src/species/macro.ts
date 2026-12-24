@@ -291,8 +291,8 @@ export const crabBody = z.strictObject({
 
 /** A shelled snail: the shell, and the foot and tentacles that show beneath it. */
 export const snailBody = z.strictObject({
-  /** A smooth egg (cowries), a long spindle with beaks, or a coiled shell with frond-like spines. */
-  form: z.enum(["egg", "spindle", "murex"]),
+  /** A smooth egg (cowries), a long spindle with beaks, a rough shell with fronds, or a plain coiled cone. */
+  form: z.enum(["egg", "spindle", "murex", "turret"]),
   /** Half width and height of the shell, in body lengths. */
   width: num.positive(),
   height: num.positive(),

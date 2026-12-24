@@ -2282,45 +2282,30 @@
     },
     {
       "id": "urocaridella",
-      "family": "shrimp",
-      "name": "Urocaridella Shrimp",
-      "scientificName": "Urocaridella sp.",
       "records": 1,
       "source": "iNaturalist records within 0.7 km identified only to genus (https://www.inaturalist.org/observations/232340363, CC BY-NC 4.0), retrieved 2026-12-24",
       "stream": "own"
     },
     {
       "id": "tenellia",
-      "family": "nudibranch",
-      "name": "Tenellia Sea Slug",
-      "scientificName": "Tenellia sp.",
       "records": 1,
       "source": "iNaturalist records within 0.7 km identified only to genus (https://www.inaturalist.org/observations/232340417, CC BY-NC 4.0), retrieved 2026-12-24",
       "stream": "own"
     },
     {
       "id": "hantazuia",
-      "family": "nudibranch",
-      "name": "Hantazuia Sea Slug",
-      "scientificName": "Hantazuia sp.",
       "records": 1,
       "source": "iNaturalist records within 0.7 km identified only to genus (https://www.inaturalist.org/observations/372845496, CC BY-NC 4.0), retrieved 2026-12-24",
       "stream": "own"
     },
     {
       "id": "favartia",
-      "family": "snail",
-      "name": "Favartia Murex",
-      "scientificName": "Favartia sp.",
       "records": 1,
       "source": "iNaturalist records within 0.7 km identified only to genus (https://www.inaturalist.org/observations/261839510, CC BY-NC 4.0), retrieved 2026-12-24",
       "stream": "own"
     },
     {
       "id": "epidendrium",
-      "family": "snail",
-      "name": "Epidendrium Wentletrap",
-      "scientificName": "Epidendrium sp.",
       "records": 2,
       "source": "iNaturalist records within 0.7 km identified only to genus (https://www.inaturalist.org/observations/232340434, CC BY-NC 4.0), retrieved 2026-12-24",
       "stream": "own"

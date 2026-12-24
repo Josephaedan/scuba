@@ -8,6 +8,16 @@ import type { Shape } from "./shapes";
 
 type Body = Shape<"snail">;
 
+/** The same along a turret, a plain coiled cone with no canal. */
+const TURRET: [number, number][] = [
+  [0, 0.03],
+  [0.35, 0.48],
+  [0.66, 0.84],
+  [0.8, 1],
+  [0.92, 0.8],
+  [1, 0.3],
+];
+
 /** Half width of a murex shell along it, from the tip of the spire (0) to the end of the canal (1). */
 const MUREX: [number, number][] = [
   [0, 0.02],
@@ -21,24 +31,28 @@ const MUREX: [number, number][] = [
 
 /**
  * A murex: a short stepped spire, a swollen last whorl and a long canal, rough all over, with three ridges
- * that carry branched fronds and a pink opening to one side.
+ * that carry branched fronds and a pink opening to one side. A turret (a wentletrap) is the same coil without
+ * canal or ridges: rounded whorls that step in sharply, crossed by fine ribs.
  */
 function murex(b: Builder, f: Body, lift: number, hi: boolean): void {
-  const R = f.height,
+  const turret = f.form === "turret",
+    shape = turret ? TURRET : MUREX,
+    R = f.height,
     wide = f.width / f.height,
     mouth = { s: 0.55, g: 2.05, ds: 0.15, dg: 0.8 };
   const profile = (s: number): number => {
     let i = 1;
-    while (i < MUREX.length - 1 && MUREX[i][0] < s) i++;
-    const [a, ra] = MUREX[i - 1],
-      [c, rc] = MUREX[i],
+    while (i < shape.length - 1 && shape[i][0] < s) i++;
+    const [a, ra] = shape[i - 1],
+      [c, rc] = shape[i],
       u = Math.min(1, Math.max(0, (s - a) / (c - a)));
     return ra + (rc - ra) * u;
   };
   const centre = (s: number): Vec3 => {
-    const from: Vec3 = [-0.46, lift + R * 1.3, 0],
-      by: Vec3 = [0.02, lift + R * 1.15, 0],
-      to: Vec3 = [0.52, lift + 0.05, 0];
+    // a turret's mouth is behind its head; a murex's canal reaches forward over it
+    const from: Vec3 = [-0.46, lift + R * (turret ? 1.7 : 1.3), 0],
+      by: Vec3 = [turret ? -0.1 : 0.02, lift + R * 1.15, 0],
+      to: Vec3 = turret ? [0.3, lift + R * 0.6, 0] : [0.52, lift + 0.05, 0];
     return lerp(lerp(from, by, s), lerp(by, to, s), s);
   };
   // how far a point of the surface is from the opening's middle, 1 at its rim
@@ -48,9 +62,15 @@ function murex(b: Builder, f: Body, lift: number, hi: boolean): void {
     const turn = s * 8 + g / 6.28318,
       step = turn - Math.floor(turn),
       // the whorls step in where they meet, and three ridges run down them
-      suture = 1 - (s < 0.42 ? 0.17 : 0.06) * (1 - smooth(0, 0.3, step)),
-      ridge = 1 + 0.17 * Math.max(0, Math.cos(3 * g)) ** 5,
-      rough = 1 + 0.05 * Math.sin(s * 71 + g * 5) * Math.sin(g * 13),
+      suture =
+        1 -
+        (turret ? 0.24 : s < 0.42 ? 0.17 : 0.06) * (1 - smooth(0, 0.3, step)),
+      ridge = turret
+        ? 1 + 0.04 * Math.sin(g * 26)
+        : 1 + 0.17 * Math.max(0, Math.cos(3 * g)) ** 5,
+      rough = turret
+        ? 1
+        : 1 + 0.05 * Math.sin(s * 71 + g * 5) * Math.sin(g * 13),
       r = R * profile(s) * suture * ridge * rough + out,
       c = centre(s);
     return [c[0], c[1] + Math.cos(g) * r, Math.sin(g) * r * wide];
@@ -134,9 +154,9 @@ export function buildSnail(f: Body, hi: boolean): MacroMesh {
     k = hi ? 1 : 0.45,
     n = (x: number) => Math.max(3, Math.round(x * k)),
     // the shell of a cowry sits down into its foot
-    lift = f.form === "murex" ? 0.05 : 0.025;
+    lift = f.form === "murex" || f.form === "turret" ? 0.05 : 0.025;
 
-  if (f.form === "murex") {
+  if (f.form === "murex" || f.form === "turret") {
     murex(b, f, lift, hi);
   } else {
     const spindle = f.form === "spindle",
@@ -194,8 +214,9 @@ export function buildSnail(f: Body, hi: boolean): MacroMesh {
   }
 
   // the foot, spread on whatever it is crawling over
-  const long = f.form === "spindle" ? 0.62 : f.form === "murex" ? 0.45 : 0.95,
-    wide = f.width * (f.form === "murex" ? 0.6 : 1.02);
+  const coiled = f.form === "murex" || f.form === "turret",
+    long = f.form === "spindle" ? 0.62 : coiled ? 0.45 : 0.95,
+    wide = f.width * (coiled ? 0.6 : 1.02);
   b.leaf(
     (t) => [0.52 - long * t, 0.02, 0],
     [0, 0, 1],
