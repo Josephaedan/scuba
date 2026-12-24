@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { SPECIES } from "../src/growth/zoo";
 import {
   busy,
   capturesDir,
@@ -151,6 +152,30 @@ for (const [alias, name, sci, seen] of [
     expect(g.problems, "page or GPU errors").toEqual([]);
   });
 }
+
+// One species of every family: each can be shown alone, by its id, and is named and logged.
+const families = [...new Map(SPECIES.map((s) => [s.family, s.data])).values()];
+
+test("?coral= shows every coral family alone, labelled and logged", async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  const g = guard(page);
+  expect(families).toHaveLength(18);
+  for (const { id, name } of families) {
+    await openDive(page, `${base}?coral=${id}&torch=0`);
+    // The site may spell the name with other capitals.
+    const said = new RegExp(name, "i");
+    await expect(page.locator("#label b"), id).toHaveText(said);
+    await expect(page.locator("#log"), id).toContainText(said);
+    expect(
+      await page.evaluate(() => window.__reef.species(window.__coral!.o)),
+      id,
+    ).toBe(id);
+    await page.screenshot({ path: join(capturesDir, `coral-alone-${id}.png`) });
+  }
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
 
 test("soft corals sway in the surge", async ({ page }) => {
   const g = guard(page);

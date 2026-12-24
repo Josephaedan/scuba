@@ -427,13 +427,14 @@ test("ten loads and closes leave memory steady", async ({ page }) => {
     expect(await held(page), `cycle ${i + 1}, closed`).toEqual(NOTHING);
     await forgetDevices();
     // A collection can come a moment late. A dive that is really kept never drops below this.
+    // What stays is the page itself, its code and species entries, which grow with what the sites list.
     let mb = 0;
     await expect
       .poll(async () => (mb = await heap()), {
         message: `cycle ${i + 1}: MB after closing`,
         timeout: 20_000,
       })
-      .toBeLessThan(15);
+      .toBeLessThan(16);
     heaps.push(mb);
     // The DOM nodes and listeners the browser still has, after the collection above.
     const { nodes, jsEventListeners } = await cdp.send("Memory.getDOMCounters");
@@ -496,7 +497,7 @@ test("a second load gives the same reef as the first", async ({ page }) => {
   const second = await build();
   // the small animals are kept apart from the fish
   const small = new Set(second.small.map(([n]) => n));
-  expect(small.size).toBe(11);
+  expect(small.size).toBe(31);
   expect(second.species).toHaveLength(rockSite.species.length - small.size);
   expect(second.bytes).toBeGreaterThan(1e7);
   expect(second).toEqual(first);

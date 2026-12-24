@@ -1,0 +1,60 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "epidendrium",
+  "family": "snail",
+  "name": "Epidendrium Wentletrap",
+  "scientificName": "Epidendrium sp.",
+  "size": 0.022,
+  "shape": {
+    "form": "turret",
+    "width": 0.25,
+    "height": 0.26,
+    "taper": 0.62,
+    "shell": {
+      "base": [0.9216, 0.5776, 0.008],
+      "marks": [
+        {
+          "type": "mottle",
+          "colour": [0.6724, 0.305, 0.003],
+          "scale": 10,
+          "cover": 0.35
+        },
+        {
+          "type": "speckle",
+          "colour": [1.0, 0.807, 0.1559],
+          "density": 45,
+          "cover": 0.2
+        }
+      ]
+    },
+    "gloss": 0.3,
+    "spines": {
+      "count": 0,
+      "length": 0,
+      "colour": [0.9216, 0.5776, 0.008]
+    },
+    "lip": [0.9216, 0.5776, 0.008],
+    "foot": {
+      "base": [0.9216, 0.5776, 0.008],
+      "marks": [
+        {
+          "type": "speckle",
+          "colour": [0.6724, 0.305, 0.003],
+          "density": 50,
+          "cover": 0.2
+        }
+      ]
+    },
+    "tentacles": {
+      "length": 0.34,
+      "radius": 0.018,
+      "colour": [0.9216, 0.5776, 0.008]
+    }
+  },
+  "habitat": "suncoral",
+  "behaviour": {
+    "movement": "creep",
+    "count": 2,
+    "speed": 0.0005
+  }
+}

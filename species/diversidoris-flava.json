@@ -1,0 +1,62 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "diversidoris-flava",
+  "family": "nudibranch",
+  "name": "Yellow Noumea",
+  "scientificName": "Diversidoris flava",
+  "size": 0.025,
+  "shape": {
+    "width": 0.24,
+    "height": 0.1,
+    "square": 2.3,
+    "wave": 0.045,
+    "waves": 4,
+    "tail": 0.2,
+    "overhang": 0.8,
+    "foot": {
+      "base": [0.871, 0.658, 0.0144],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.888, 0.687, 0.00913],
+      "marks": [
+        {
+          "type": "edge",
+          "colour": [0.434, 0.00913, 0.0144],
+          "width": 0.013
+        }
+      ]
+    },
+    "rhinophores": {
+      "length": 0.13,
+      "radius": 0.022,
+      "paint": {
+        "base": [0.807, 0.527, 0.00518],
+        "marks": []
+      },
+      "at": 0.16,
+      "apart": 0.08,
+      "rings": 14
+    },
+    "gills": {
+      "at": 0.76,
+      "count": 7,
+      "length": 0.14,
+      "radius": 0.015,
+      "paint": {
+        "base": [0.905, 0.745, 0.0513],
+        "marks": []
+      }
+    }
+  },
+  "habitat": "shade",
+  "behaviour": {
+    "movement": "creep",
+    "count": 1,
+    "speed": 0.002
+  },
+  "activity": {
+    "pattern": "nocturnal",
+    "guess": true
+  }
+}

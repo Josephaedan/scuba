@@ -4,8 +4,15 @@ import { z } from "zod";
 import * as P from "./patterns";
 import * as F from "./fins";
 import * as H from "./hides";
-import { num } from "./values";
-import { nudibranch, shrimp } from "./macro";
+import { activity, num } from "./values";
+import {
+  crab,
+  mantisShrimp,
+  nudibranch,
+  seahorse,
+  shrimp,
+  snail,
+} from "./macro";
 
 const kebab = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 /** Names are shown on the page, so they cannot hold markup. */
@@ -120,19 +127,7 @@ const animalBehaviour = z.discriminatedUnion("movement", [
 export const TIME_SLOTS = ["earlyMorning", "afternoon", "night"] as const;
 export type TimeSlot = (typeof TIME_SLOTS)[number];
 
-/** When a species is active, with provenance. Without a source, mark as a guess. */
-export const activity = z.strictObject({
-  pattern: z.enum(["diurnal", "nocturnal", "crepuscular", "cathemeral"]),
-  slots: z
-    .strictObject({
-      earlyMorning: z.number().min(0).max(1).optional(),
-      afternoon: z.number().min(0).max(1).optional(),
-      night: z.number().min(0).max(1).optional(),
-    })
-    .optional(),
-  source: z.string().min(1).optional(),
-  guess: z.literal(true).optional(),
-});
+export { activity };
 
 /** A big ocean animal: its family class holds the whole shape, and one hide pattern paints it. */
 function giant<Name extends string, Pattern extends z.ZodType>(
@@ -293,6 +288,10 @@ export const families = {
   "feather-star": animal("feather-star", starShape),
   nudibranch,
   shrimp,
+  "mantis-shrimp": mantisShrimp,
+  crab,
+  snail,
+  seahorse,
   "whale-shark": giant("whale-shark", H.whaleShark),
   hammerhead: giant("hammerhead", H.hammerhead),
   dolphin: giant("dolphin", H.dolphin),
@@ -347,6 +346,10 @@ export const speciesEntry = z.discriminatedUnion("family", [
   families["feather-star"],
   families.nudibranch,
   families.shrimp,
+  families["mantis-shrimp"],
+  families.crab,
+  families.snail,
+  families.seahorse,
   families["whale-shark"],
   families.hammerhead,
   families.dolphin,
@@ -364,7 +367,14 @@ export type Traits<F extends FishFamily> = Omit<
 > & { proportions?: Partial<z.infer<typeof proportions>> & Extras };
 
 /** The families of small animals, drawn by src/macro rather than as fish. */
-export const MACRO_FAMILIES = ["nudibranch", "shrimp"] as const;
+export const MACRO_FAMILIES = [
+  "nudibranch",
+  "shrimp",
+  "mantis-shrimp",
+  "crab",
+  "snail",
+  "seahorse",
+] as const;
 export type MacroFamily = (typeof MACRO_FAMILIES)[number];
 export type MacroEntry = Extract<SpeciesEntry, { family: MacroFamily }>;
 export const isMacroFamily = (name: string): name is MacroFamily =>

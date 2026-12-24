@@ -1,0 +1,95 @@
+{
+  "size": 0.06,
+  "shape": {
+    "form": "egg",
+    "width": 0.31,
+    "height": 0.26,
+    "taper": 0.55,
+    "shell": {
+      "base": [0.0685, 0.0176, 0.00518],
+      "marks": [
+        {
+          "type": "spots",
+          "colour": [0.694, 0.565, 0.381],
+          "spacing": 0.034,
+          "radius": [0.005, 0.01],
+          "within": [0, 0.62]
+        },
+        {
+          "type": "web",
+          "colour": [0.584, 0.392, 0.223],
+          "scale": 34,
+          "width": 0.035
+        },
+        {
+          "type": "web",
+          "colour": [0.0232, 0.00605, 0.00182],
+          "scale": 19,
+          "width": 0.04
+        },
+        {
+          "type": "mottle",
+          "colour": [0.144, 0.0343, 0.007],
+          "scale": 7,
+          "cover": 0.4
+        },
+        {
+          "type": "stripes",
+          "colour": [0.539, 0.413, 0.287],
+          "at": [0],
+          "width": 0.008,
+          "wobble": 0.02
+        },
+        {
+          "type": "stripes",
+          "colour": [0.61, 0.485, 0.423],
+          "at": [0.72],
+          "width": 0.085,
+          "wobble": 0.03
+        },
+        {
+          "type": "spots",
+          "colour": [0.0273, 0.00802, 0.00518],
+          "spacing": 0.095,
+          "radius": [0.02, 0.033],
+          "within": [0.62, 0.86]
+        }
+      ]
+    },
+    "gloss": 0.9,
+    "spines": {
+      "count": 0,
+      "length": 0,
+      "colour": [1.0, 1.0, 1.0]
+    },
+    "lip": [0.687, 0.552, 0.392],
+    "foot": {
+      "base": [0.254, 0.175, 0.246],
+      "marks": [
+        {
+          "type": "mottle",
+          "colour": [0.0685, 0.0343, 0.0648],
+          "scale": 12,
+          "cover": 0.45
+        },
+        {
+          "type": "speckle",
+          "colour": [0.807, 0.745, 0.687],
+          "density": 45,
+          "cover": 0.12
+        }
+      ]
+    },
+    "tentacles": {
+      "length": 0.18,
+      "radius": 0.014,
+      "colour": [0.195, 0.127, 0.188]
+    }
+  },
+  "habitat": "crevice",
+  "behaviour": {
+    "movement": "creep",
+    "count": 2,
+    "speed": 0.0006
+  }
+}

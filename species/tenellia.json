@@ -1,0 +1,93 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "tenellia",
+  "family": "nudibranch",
+  "name": "Tenellia Sea Slug",
+  "scientificName": "Tenellia sp.",
+  "size": 0.014,
+  "shape": {
+    "width": 0.08,
+    "height": 0.095,
+    "square": 1.9,
+    "wave": 0,
+    "waves": 0,
+    "tail": 0.18,
+    "overhang": 0,
+    "foot": {
+      "base": [0.7305, 0.6724, 0.6105],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.7305, 0.6724, 0.6105],
+      "marks": []
+    },
+    "rhinophores": {
+      "length": 0.2,
+      "radius": 0.017,
+      "paint": {
+        "base": [0.7305, 0.6724, 0.6105],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.7605, 0.1559, 0.013],
+            "at": [[0.65, 0.14]]
+          }
+        ]
+      },
+      "at": 0.1,
+      "apart": 0.035,
+      "rings": 0
+    },
+    "tentacles": {
+      "length": 0.22,
+      "radius": 0.016,
+      "paint": {
+        "base": [0.7305, 0.6724, 0.6105],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.7605, 0.1559, 0.013],
+            "at": [[0.55, 0.12]]
+          }
+        ]
+      },
+      "at": 0.03,
+      "apart": 0.04
+    },
+    "cerata": {
+      "tufts": 6,
+      "perTuft": 7,
+      "length": 0.19,
+      "radius": 0.022,
+      "from": 0.2,
+      "to": 0.92,
+      "paint": {
+        "base": [0.305, 0.107, 0.0343],
+        "marks": [
+          {
+            "type": "spots",
+            "colour": [0.7305, 0.6724, 0.6105],
+            "spacing": 0.03,
+            "radius": [0.005, 0.009]
+          },
+          {
+            "type": "bands",
+            "colour": [0.7605, 0.1559, 0.013],
+            "at": [[0.72, 0.032]]
+          },
+          {
+            "type": "bands",
+            "colour": [0.8714, 0.855, 0.807],
+            "at": [[0.95, 0.014]]
+          }
+        ]
+      }
+    }
+  },
+  "habitat": "hydroid",
+  "behaviour": {
+    "movement": "creep",
+    "count": 2,
+    "speed": 0.001
+  }
+}

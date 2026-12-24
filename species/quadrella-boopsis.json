@@ -1,0 +1,96 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "quadrella-boopsis",
+  "family": "crab",
+  "name": "Sun Coral Guard Crab",
+  "scientificName": "Quadrella boopsis",
+  "size": 0.028,
+  "shape": {
+    "carapace": {
+      "length": 0.4,
+      "width": 0.48,
+      "height": 0.095,
+      "widest": 0.3,
+      "teeth": 1,
+      "paint": {
+        "base": [0.392, 0.007, 0.0144],
+        "marks": [
+          {
+            "type": "mottle",
+            "colour": [0.644, 0.0452, 0.007],
+            "scale": 8,
+            "cover": 0.35
+          },
+          {
+            "type": "speckle",
+            "colour": [0.807, 0.254, 0.0144],
+            "density": 50,
+            "cover": 0.14
+          }
+        ]
+      }
+    },
+    "rostrum": 0,
+    "claws": {
+      "length": 0.52,
+      "size": 0.075,
+      "paint": {
+        "base": [0.497, 0.0103, 0.016],
+        "marks": [
+          {
+            "type": "mottle",
+            "colour": [0.745, 0.0802, 0.00913],
+            "scale": 9,
+            "cover": 0.3
+          },
+          {
+            "type": "patches",
+            "colour": [0.888, 0.823, 0.687],
+            "at": [[0.97, 0.0]],
+            "radius": 0.04
+          }
+        ]
+      },
+      "fingers": [0.871, 0.687, 0.527]
+    },
+    "legs": {
+      "reach": 0.34,
+      "radius": 0.02,
+      "paint": {
+        "base": [0.392, 0.007, 0.0144],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.807, 0.352, 0.0296],
+            "at": [
+              [0.5, 0.025],
+              [0.82, 0.02]
+            ]
+          }
+        ]
+      }
+    },
+    "eyes": {
+      "radius": 0.04,
+      "stalk": 0.03,
+      "colour": [0.888, 0.565, 0.0116],
+      "cap": [0.0685, 0.0232, 0.00121]
+    },
+    "antennae": {
+      "length": 0.2,
+      "radius": 0.004,
+      "colour": [0.687, 0.127, 0.0116]
+    }
+  },
+  "habitat": "suncoral",
+  "behaviour": {
+    "movement": "perch",
+    "count": 2,
+    "speed": 0.004,
+    "group": 2
+  },
+  "activity": {
+    "pattern": "nocturnal",
+    "guess": true
+  }
+}

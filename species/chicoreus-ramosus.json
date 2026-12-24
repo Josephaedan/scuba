@@ -1,0 +1,83 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "chicoreus-ramosus",
+  "family": "snail",
+  "name": "Ramose Murex",
+  "scientificName": "Chicoreus ramosus",
+  "size": 0.16,
+  "shape": {
+    "form": "murex",
+    "width": 0.24,
+    "height": 0.27,
+    "taper": 0.62,
+    "shell": {
+      "base": [0.687, 0.604, 0.456],
+      "marks": [
+        {
+          "type": "stripes",
+          "colour": [0.195, 0.102, 0.0423],
+          "at": [0.1, 0.24, 0.38, 0.52, 0.66, 0.8, 0.94],
+          "width": 0.008,
+          "wobble": 0.03
+        },
+        {
+          "type": "mottle",
+          "colour": [0.254, 0.195, 0.0844],
+          "scale": 11,
+          "cover": 0.42
+        },
+        {
+          "type": "mottle",
+          "colour": [0.392, 0.287, 0.175],
+          "scale": 27,
+          "cover": 0.45
+        },
+        {
+          "type": "mottle",
+          "colour": [0.863, 0.807, 0.701],
+          "scale": 19,
+          "cover": 0.3
+        },
+        {
+          "type": "speckle",
+          "colour": [0.102, 0.0685, 0.0319],
+          "density": 55,
+          "cover": 0.18
+        }
+      ]
+    },
+    "gloss": 0.25,
+    "spines": {
+      "count": 24,
+      "length": 0.17,
+      "colour": [0.905, 0.839, 0.716]
+    },
+    "lip": [0.807, 0.254, 0.168],
+    "foot": {
+      "base": [0.323, 0.195, 0.0976],
+      "marks": [
+        {
+          "type": "mottle",
+          "colour": [0.102, 0.0423, 0.0232],
+          "scale": 14,
+          "cover": 0.4
+        }
+      ]
+    },
+    "tentacles": {
+      "length": 0.14,
+      "radius": 0.012,
+      "colour": [0.392, 0.279, 0.202]
+    }
+  },
+  "habitat": "rubble",
+  "behaviour": {
+    "movement": "creep",
+    "count": 1,
+    "speed": 0.001
+  },
+  "activity": {
+    "pattern": "nocturnal",
+    "guess": true
+  }
+}

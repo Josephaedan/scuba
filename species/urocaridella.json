@@ -1,0 +1,146 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "urocaridella",
+  "family": "shrimp",
+  "name": "Urocaridella Shrimp",
+  "scientificName": "Urocaridella sp.",
+  "size": 0.03,
+  "shape": {
+    "carapace": {
+      "length": 0.34,
+      "width": 0.07,
+      "height": 0.09
+    },
+    "rostrum": {
+      "length": 0.34,
+      "rise": 0.55
+    },
+    "abdomen": {
+      "length": 0.46,
+      "bend": 0.9,
+      "width": 0.062
+    },
+    "fan": {
+      "length": 0.15,
+      "spread": 0.45
+    },
+    "eyes": {
+      "radius": 0.042,
+      "stalk": 0.06,
+      "colour": [0.305, 0.2623, 0.0612],
+      "cap": [0.5149, 0.0168, 0.0097]
+    },
+    "stance": 0.22,
+    "tilt": 0.08,
+    "body": {
+      "base": [0.4342, 0.3515, 0.305],
+      "marks": [
+        {
+          "type": "spots",
+          "colour": [0.5149, 0.0168, 0.0097],
+          "spacing": 0.055,
+          "radius": [0.01, 0.018]
+        },
+        {
+          "type": "spots",
+          "colour": [0.8714, 0.855, 0.807],
+          "spacing": 0.07,
+          "radius": [0.007, 0.013]
+        }
+      ]
+    },
+    "legs": {
+      "reach": 0.34,
+      "radius": 0.007,
+      "paint": {
+        "base": [0.4342, 0.3515, 0.305],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.5149, 0.0168, 0.0097],
+            "at": [
+              [0.3, 0.035],
+              [0.62, 0.035],
+              [0.9, 0.03]
+            ]
+          },
+          {
+            "type": "bands",
+            "colour": [0.8714, 0.855, 0.807],
+            "at": [
+              [0.46, 0.025],
+              [0.77, 0.025]
+            ]
+          }
+        ]
+      }
+    },
+    "claws": {
+      "kind": "long",
+      "length": 0.42,
+      "size": 0.016,
+      "paint": {
+        "base": [0.4342, 0.3515, 0.305],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.5149, 0.0168, 0.0097],
+            "at": [
+              [0.3, 0.035],
+              [0.62, 0.035],
+              [0.9, 0.03]
+            ]
+          },
+          {
+            "type": "bands",
+            "colour": [0.8714, 0.855, 0.807],
+            "at": [
+              [0.46, 0.025],
+              [0.77, 0.025]
+            ]
+          }
+        ]
+      }
+    },
+    "antennae": [
+      {
+        "length": 1.1,
+        "radius": 0.003,
+        "way": [0.7, 0.55, 0.45],
+        "droop": 0.3,
+        "paint": {
+          "base": [0.8714, 0.855, 0.807],
+          "marks": []
+        }
+      },
+      {
+        "length": 0.7,
+        "radius": 0.003,
+        "way": [0.85, 0.45, 0.2],
+        "droop": 0.3,
+        "paint": {
+          "base": [0.4342, 0.3515, 0.305],
+          "marks": [
+            {
+              "type": "bands",
+              "colour": [0.5149, 0.0168, 0.0097],
+              "at": [[0.4, 0.04]]
+            },
+            {
+              "type": "bands",
+              "colour": [0.8714, 0.855, 0.807],
+              "at": [[0.85, 0.1]]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "habitat": "crevice",
+  "behaviour": {
+    "movement": "perch",
+    "count": 4,
+    "speed": 0.03,
+    "group": 2
+  }
+}

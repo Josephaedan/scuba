@@ -28,7 +28,7 @@ type Unnamed<E> = E extends unknown
   ? Omit<E, "$schema" | "id" | "name" | "scientificName">
   : never;
 
-/** A small animal the site lists: a nudibranch or a shrimp. src/macro draws these, not the fish. */
+/** A small animal the site lists, such as a nudibranch or a crab. src/macro draws these, not the fish. */
 export interface MacroSpecies {
   key: string;
   name: string;
@@ -40,6 +40,8 @@ export interface MacroSpecies {
   size: number;
   abundance: number;
   depths?: { shallow: number; deep: number };
+  /** When it is out, from its entry or its family. */
+  activity: ReturnType<typeof resolveActivity>;
 }
 
 export interface Zoo {
@@ -241,6 +243,7 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
         size: item.size ?? entry.size,
         abundance: item.abundance ?? 1,
         depths: item.depth,
+        activity: resolveActivity(family, entry.activity),
       });
       continue;
     }
