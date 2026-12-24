@@ -6,7 +6,7 @@ export const SOFTCORAL =
   COMMON +
   /*wgsl*/ `
 @group(0)@binding(1) var ts:texture_2d_array<f32>;@group(0)@binding(2) var tn:texture_2d_array<f32>;@group(0)@binding(3) var sk:sampler;
-struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)u:vec4f,@location(3)@interpolate(flat)col:vec3f,@location(4)@interpolate(flat)trunk:vec3f,@location(5)@interpolate(flat)m:vec3f,@location(6)q:vec3f,@location(7)caus:f32};
+struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)u:vec4f,@location(3)@interpolate(flat)col:vec3f,@location(4)@interpolate(flat)trunk:vec3f,@location(5)@interpolate(flat)m:vec3f,@location(6)q:vec3f,@location(7)caus:f32,@location(8)torch:f32};
 fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&255u),f32(i&255u))/255.,vec3f(2.2));}
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)uv:vec2f,@location(3)ps_:vec2f,@location(4)ps:vec4f,@location(5)uy:vec4f,@location(6)cs:vec4f,@location(7)l:vec4f)->O{
  let U=uy.xyz;let a=normalize(cross(U,select(vec3f(0,1,0),vec3f(1,0,0),abs(U.y)>.9)));let b=cross(U,a);let s=sin(uy.w);let c=cos(uy.w);
@@ -24,7 +24,7 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
  // the sun's ripples, worked out per corner: far cheaper than per pixel over many layers of polyps, and only
  // near enough to see them, fading out before they stop
  var caus=1.;let far=distance(ps.xyz,g.cam.xyz);if(far<9.){caus=mix(sunCaus(w),1.,smoothstep(6.5,9.,far));}
- return O(g.vp*vec4f(w,1.),w,N,vec4f(uv,ps_),cs.rgb,unpack(l.w),vec3f(l.xyz),p*ps.w,caus);}
+ return O(g.vp*vec4f(w,1.),w,N,vec4f(uv,ps_),cs.rgb,unpack(l.w),vec3f(l.xyz),p*ps.w,caus,torchReach(w,N));}
 ` +
   FLESH +
   /*wgsl*/ `
@@ -78,6 +78,6 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
   alb=mix(i.col*(.3+.95*T.r*T.r)*tone,mix(pale,i.col,.3),smoothstep(.3,.9,white));
   if(part==3){alb=mix(i.col,alb,.5);n=normalize(n+V*.5);}
   glow=.75;wet=.015;}
- let c=flesh(alb*shade,i.p,n,V,clamp(i.m.x*(.45+.55*shade),0.,1.),i.m.y,i.caus,glow,wet);
+ let c=flesh(alb*shade,i.p,n,V,clamp(i.m.x*(.45+.55*shade),0.,1.),i.m.y,i.caus,glow,wet,i.torch);
  return vec4f(fog(c,i.p),alpha);}
 `;
