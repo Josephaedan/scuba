@@ -2,6 +2,7 @@
 // Lengths in `form` are fractions of a coral's size. Colours are sRGB hex.
 
 import type { CoralKind } from "../config/schema";
+import { BY_GUESS, type Feeds } from "./feeding";
 
 /** Where a species grows. Placement rejects points outside `minDepth` and `normalY`. */
 export interface Habitat {
@@ -36,6 +37,8 @@ export interface CoralData {
   kind: Kind;
   /** A family look: labelled "approximate appearance". */
   approximate?: true;
+  /** When it feeds: none for sponges and algae, which have no polyps. */
+  feeds?: Feeds;
   /** Seeds its random shapes. */
   seed: string;
   habitat: Habitat;
@@ -90,6 +93,7 @@ export const DENDRONEPHTHYA: SoftCoralData = {
   name: "Carnation Coral",
   scientificName: "Dendronephthya sp.",
   kind: "soft-coral",
+  feeds: BY_GUESS.any,
   seed: "Dendronephthya sp.",
   // It feeds on what drifts by and needs no sun: it crowds under ledges and on shaded walls.
   habitat: {
@@ -135,6 +139,7 @@ export const ANNELLA: SeaFanData = {
   name: "Giant Sea Fan",
   scientificName: "Annella mollis",
   kind: "sea-fan",
+  feeds: BY_GUESS.any,
   seed: "Annella mollis",
   habitat: {
     minDepth: 13,
@@ -195,3 +200,87 @@ export const ANTHOGORGIA: SeaFanData = {
   ],
   form: { ...ANNELLA.form, polyps: 2600 },
 };
+
+/** A smaller, denser soft coral with a fleshy stem, drawn with the carnation coral's polyps. */
+export const SCLERONEPHTHYA: SoftCoralData = {
+  ...DENDRONEPHTHYA,
+  id: "scleronephthya",
+  approximate: true,
+  name: "Orange Soft Coral",
+  scientificName: "Scleronephthya sp.",
+  seed: "Scleronephthya sp.",
+  habitat: {
+    minDepth: 9,
+    normalY: [-0.6, 0.8],
+    sunShade: [1, 1],
+    light: [1, 0.35],
+  },
+  size: [0.2, 0.45],
+  sway: 0.1,
+  variants: 2,
+  morphs: [
+    { polyp: "#e8b23c", trunk: "#e2641e" },
+    { polyp: "#f0986a", trunk: "#d8582c" },
+    { polyp: "#eac89a", trunk: "#cf8454" },
+  ],
+  form: {
+    trunkHeight: [0.14, 0.22],
+    trunkRadius: [0.075, 0.1],
+    branches: [4, 6],
+    twigs: [3, 4],
+    branchLength: [0.34, 0.5],
+    bundle: [0.045, 0.058],
+    polyps: 16,
+    tufts: 6,
+  },
+};
+
+/** The two other fans recorded at Richelieu Rock, drawn with the giant fan's painted nets. */
+const fan = (
+  d: Pick<SeaFanData, "id" | "name" | "scientificName" | "size" | "morphs"> & {
+    polyps: number;
+  },
+): SeaFanData => {
+  const { polyps, ...rest } = d;
+  return {
+    ...ANNELLA,
+    ...rest,
+    approximate: true,
+    seed: ANNELLA.seed,
+    habitat: {
+      minDepth: 12,
+      normalY: [-0.5, 0.7],
+      sunShade: [1, 1],
+      light: [1, 0.4],
+    },
+    sway: 0.06,
+    variants: 2,
+    form: { ...ANNELLA.form, polyps },
+  };
+};
+
+export const MELITHAEA = fan({
+  id: "melithaea-ochracea",
+  name: "Knotted Fan Coral",
+  scientificName: "Melithaea ochracea",
+  size: [0.45, 1.1],
+  morphs: [
+    { polyp: "#e0621c", trunk: "#c23a18" },
+    { polyp: "#c8261e", trunk: "#a81818" },
+    { polyp: "#d89438", trunk: "#a8602c" },
+  ],
+  polyps: 3600,
+});
+
+export const ACANTHOGORGIA = fan({
+  id: "acanthogorgia",
+  name: "Bushy Sea Fan",
+  scientificName: "Acanthogorgia sp.",
+  size: [0.25, 0.6],
+  morphs: [
+    { polyp: "#b0247c", trunk: "#8a1a64" },
+    { polyp: "#e0a41c", trunk: "#b07c18" },
+    { polyp: "#8a2a9c", trunk: "#66207a" },
+  ],
+  polyps: 5200,
+});

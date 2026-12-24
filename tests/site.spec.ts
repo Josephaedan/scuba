@@ -189,5 +189,5 @@ test("species labels and the log count use the site's own lists", async ({
   await expect(page.locator("#label small")).toHaveText(
     "12 iNaturalist records here",
   );
-  await expect(page.locator("#log b")).toHaveText("1 of 182 species found");
+  await expect(page.locator("#log b")).toHaveText("1 of 196 species found");
 });
