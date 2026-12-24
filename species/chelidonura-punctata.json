@@ -1,0 +1,77 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "chelidonura-punctata",
+  "family": "nudibranch",
+  "name": "Spotted Headshield Slug",
+  "scientificName": "Chelidonura punctata",
+  "size": 0.04,
+  "shape": {
+    "width": 0.14,
+    "height": 0.15,
+    "square": 2.6,
+    "wave": 0.02,
+    "waves": 1,
+    "tail": 0.0,
+    "overhang": 0.3,
+    "foot": {
+      "base": [0.007, 0.00304, 0.007],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.00518, 0.00304, 0.00913],
+      "marks": [
+        {
+          "type": "spots",
+          "colour": [0.871, 0.456, 0.007],
+          "spacing": 0.075,
+          "radius": [0.015, 0.024]
+        },
+        {
+          "type": "stripes",
+          "colour": [0.855, 0.871, 0.905],
+          "at": [0.0],
+          "width": 0.006,
+          "from": 0.2,
+          "to": 0.3
+        }
+      ]
+    },
+    "rhinophores": {
+      "length": 0.012,
+      "radius": 0.008,
+      "paint": {
+        "base": [0.00518, 0.00304, 0.00913],
+        "marks": []
+      },
+      "at": 0.16,
+      "apart": 0.08,
+      "rings": 0
+    },
+    "tails": {
+      "length": 0.3,
+      "radius": 0.04,
+      "apart": 0.09,
+      "paint": {
+        "base": [0.00518, 0.00304, 0.00913],
+        "marks": [
+          {
+            "type": "spots",
+            "colour": [0.871, 0.456, 0.007],
+            "spacing": 0.1,
+            "radius": [0.01, 0.016]
+          }
+        ]
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 1,
+    "speed": 0.003
+  },
+  "activity": {
+    "pattern": "diurnal",
+    "guess": true
+  }
+}

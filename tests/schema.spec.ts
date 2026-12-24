@@ -218,7 +218,7 @@ test("Richelieu Rock marks every fact as sourced or guessed", () => {
   ];
   for (const [name, f] of facts)
     expect(!!f.source !== !!f.guess, `${name}: a source or a guess`).toBe(true);
-  expect(r.species).toHaveLength(138);
+  expect(r.species).toHaveLength(158);
 });
 
 test("the published JSON schema matches the definition (npm run schema)", () => {

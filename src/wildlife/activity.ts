@@ -327,6 +327,34 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     slots: { earlyMorning: 0.75, afternoon: 1.0, night: 1.0 },
     guess: true,
   },
+  "mantis-shrimp": {
+    pattern: "diurnal",
+    role: "benthic",
+    nightStyle: "rest",
+    slots: { earlyMorning: 0.9, afternoon: 1.0, night: 0.5 },
+    guess: true,
+  },
+  crab: {
+    pattern: "nocturnal",
+    role: "benthic",
+    nightStyle: "active",
+    slots: { earlyMorning: 0.75, afternoon: 1.0, night: 1.0 },
+    guess: true,
+  },
+  snail: {
+    pattern: "nocturnal",
+    role: "benthic",
+    nightStyle: "active",
+    slots: { earlyMorning: 0.8, afternoon: 1.0, night: 1.0 },
+    guess: true,
+  },
+  seahorse: {
+    pattern: "diurnal",
+    role: "benthic",
+    nightStyle: "rest",
+    slots: { earlyMorning: 0.95, afternoon: 1.0, night: 0.9 },
+    guess: true,
+  },
 };
 
 /** Resolve effective activity for a species from its optional entry override and family default. */

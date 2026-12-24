@@ -1,0 +1,95 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "xenocarcinus-depressus",
+  "family": "crab",
+  "name": "Depressed Spider Crab",
+  "scientificName": "Xenocarcinus depressus",
+  "size": 0.024,
+  "shape": {
+    "carapace": {
+      "length": 0.44,
+      "width": 0.24,
+      "height": 0.075,
+      "widest": 0.68,
+      "teeth": 0,
+      "paint": {
+        "base": [0.451, 0.0123, 0.007],
+        "marks": [
+          {
+            "type": "stripes",
+            "colour": [0.905, 0.863, 0.776],
+            "at": [0.0],
+            "width": 0.045,
+            "from": 0.08,
+            "to": 0.92,
+            "wobble": 0.03
+          },
+          {
+            "type": "speckle",
+            "colour": [0.807, 0.371, 0.0423],
+            "density": 55,
+            "cover": 0.1
+          }
+        ]
+      }
+    },
+    "rostrum": 0.24,
+    "claws": {
+      "length": 0.36,
+      "size": 0.03,
+      "paint": {
+        "base": [0.451, 0.0123, 0.007],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.905, 0.863, 0.776],
+            "at": [
+              [0.35, 0.025],
+              [0.7, 0.025],
+              [0.96, 0.015]
+            ]
+          }
+        ]
+      }
+    },
+    "legs": {
+      "reach": 0.4,
+      "radius": 0.024,
+      "paint": {
+        "base": [0.451, 0.0123, 0.007],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.905, 0.863, 0.776],
+            "at": [
+              [0.3, 0.03],
+              [0.55, 0.03],
+              [0.82, 0.025]
+            ]
+          }
+        ]
+      }
+    },
+    "eyes": {
+      "radius": 0.022,
+      "stalk": 0.02,
+      "colour": [0.102, 0.00478, 0.00304],
+      "cap": [0.007, 0.00121, 0.000911]
+    },
+    "antennae": {
+      "length": 0.1,
+      "radius": 0.004,
+      "colour": [0.451, 0.0123, 0.007]
+    }
+  },
+  "habitat": "fan",
+  "behaviour": {
+    "movement": "perch",
+    "count": 2,
+    "speed": 0.002
+  },
+  "activity": {
+    "pattern": "nocturnal",
+    "guess": true
+  }
+}

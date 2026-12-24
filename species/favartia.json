@@ -1,0 +1,60 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "favartia",
+  "family": "snail",
+  "name": "Favartia Murex",
+  "scientificName": "Favartia sp.",
+  "size": 0.028,
+  "shape": {
+    "form": "murex",
+    "width": 0.29,
+    "height": 0.3,
+    "taper": 0.62,
+    "shell": {
+      "base": [0.1413, 0.2423, 0.0212],
+      "marks": [
+        {
+          "type": "stripes",
+          "colour": [0.0037, 0.0296, 0.0212],
+          "at": [0.06, 0.2, 0.34, 0.48, 0.62, 0.76, 0.9],
+          "width": 0.028,
+          "wobble": 0.015
+        },
+        {
+          "type": "mottle",
+          "colour": [0.3515, 0.3763, 0.0452],
+          "scale": 9,
+          "cover": 0.35
+        },
+        {
+          "type": "speckle",
+          "colour": [0.0037, 0.0296, 0.0212],
+          "density": 55,
+          "cover": 0.2
+        }
+      ]
+    },
+    "gloss": 0.2,
+    "spines": {
+      "count": 9,
+      "length": 0.06,
+      "colour": [0.3515, 0.3763, 0.0452]
+    },
+    "lip": [0.2051, 0.1714, 0.1144],
+    "foot": {
+      "base": [0.6445, 0.5776, 0.4564],
+      "marks": []
+    },
+    "tentacles": {
+      "length": 0.12,
+      "radius": 0.012,
+      "colour": [0.6445, 0.5776, 0.4564]
+    }
+  },
+  "habitat": "crevice",
+  "behaviour": {
+    "movement": "creep",
+    "count": 1,
+    "speed": 0.0008
+  }
+}
