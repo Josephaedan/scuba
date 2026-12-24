@@ -1,0 +1,86 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "neopetrolisthes-maculatus",
+  "family": "crab",
+  "name": "Anemone Porcelain Crab",
+  "scientificName": "Neopetrolisthes maculatus",
+  "size": 0.045,
+  "shape": {
+    "carapace": {
+      "length": 0.4,
+      "width": 0.44,
+      "height": 0.11,
+      "widest": 0.6,
+      "teeth": 0,
+      "paint": {
+        "base": [0.863, 0.807, 0.701],
+        "marks": [
+          {
+            "type": "spots",
+            "colour": [0.262, 0.0116, 0.0116],
+            "spacing": 0.062,
+            "radius": [0.017, 0.025]
+          }
+        ]
+      }
+    },
+    "rostrum": 0,
+    "claws": {
+      "length": 0.52,
+      "size": 0.14,
+      "paint": {
+        "base": [0.88, 0.831, 0.723],
+        "marks": [
+          {
+            "type": "spots",
+            "colour": [0.262, 0.0116, 0.0116],
+            "spacing": 0.046,
+            "radius": [0.015, 0.021]
+          }
+        ]
+      },
+      "fingers": [0.905, 0.871, 0.791]
+    },
+    "legs": {
+      "reach": 0.34,
+      "radius": 0.026,
+      "paint": {
+        "base": [0.863, 0.807, 0.701],
+        "marks": [
+          {
+            "type": "spots",
+            "colour": [0.262, 0.0116, 0.0116],
+            "spacing": 0.065,
+            "radius": [0.01, 0.016]
+          }
+        ]
+      }
+    },
+    "eyes": {
+      "radius": 0.028,
+      "stalk": 0.02,
+      "colour": [0.584, 0.485, 0.262],
+      "cap": [0.0513, 0.0296, 0.0116]
+    },
+    "antennae": {
+      "length": 0.55,
+      "radius": 0.004,
+      "colour": [0.807, 0.716, 0.552]
+    },
+    "fans": {
+      "length": 0.2,
+      "colour": [0.687, 0.597, 0.381]
+    }
+  },
+  "habitat": "anemone",
+  "behaviour": {
+    "movement": "perch",
+    "count": 2,
+    "speed": 0.006,
+    "group": 2
+  },
+  "activity": {
+    "pattern": "diurnal",
+    "guess": true
+  }
+}

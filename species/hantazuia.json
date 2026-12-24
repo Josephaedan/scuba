@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "hantazuia",
+  "family": "nudibranch",
+  "name": "Hantazuia Sea Slug",
+  "scientificName": "Hantazuia sp.",
+  "size": 0.018,
+  "shape": {
+    "width": 0.085,
+    "height": 0.1,
+    "square": 1.9,
+    "wave": 0,
+    "waves": 0,
+    "tail": 0.18,
+    "overhang": 0,
+    "foot": {
+      "base": [0.6724, 0.6584, 0.6308],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.6724, 0.6584, 0.6308],
+      "marks": []
+    },
+    "rhinophores": {
+      "length": 0.2,
+      "radius": 0.017,
+      "paint": {
+        "base": [0.956, 0.6105, 0.007],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.6724, 0.6584, 0.6308],
+            "at": [[0.06, 0.025]]
+          }
+        ]
+      },
+      "at": 0.1,
+      "apart": 0.035,
+      "rings": 0
+    },
+    "tentacles": {
+      "length": 0.22,
+      "radius": 0.016,
+      "paint": {
+        "base": [0.956, 0.6105, 0.007],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.6724, 0.6584, 0.6308],
+            "at": [[0.06, 0.025]]
+          }
+        ]
+      },
+      "at": 0.03,
+      "apart": 0.04
+    },
+    "cerata": {
+      "tufts": 6,
+      "perTuft": 8,
+      "length": 0.19,
+      "radius": 0.026,
+      "from": 0.2,
+      "to": 0.92,
+      "paint": {
+        "base": [0.956, 0.6105, 0.007],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.6724, 0.6584, 0.6308],
+            "at": [[0.08, 0.035]]
+          }
+        ]
+      }
+    }
+  },
+  "habitat": "hydroid",
+  "behaviour": {
+    "movement": "creep",
+    "count": 2,
+    "speed": 0.001
+  }
+}

@@ -268,11 +268,11 @@ export function diverPipeline(
   ]);
 }
 
-/** The instance rows of the small animals: four vec4 to an animal. */
+/** The instance rows of the small animals: six vec4 to an animal (macro/macro.ts). */
 const macroRows: GPUVertexBufferLayout = {
-  arrayStride: 64,
+  arrayStride: 96,
   stepMode: "instance",
-  attributes: fl([4, 4], [5, 4], [6, 4], [7, 4]),
+  attributes: fl([4, 4], [5, 4], [6, 4], [7, 4], [9, 4], [10, 4]),
 };
 
 /** High-detail macro rock pipeline reusing the site's terrain fragment shader. */
@@ -297,7 +297,7 @@ export function macroRockPipeline(
   );
 }
 
-/** Nudibranchs and shrimps, and the shade under them. Made only when a site has one. */
+/** The small animals, and the shade under them. Made only when a site has one. */
 export function macroPipelines(
   dev: GPUDevice,
   query: string,

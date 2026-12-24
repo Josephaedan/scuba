@@ -22,3 +22,17 @@ export const v2 = (a: readonly [number, number]): string =>
   `vec2f(${a.map(f).join(",")})`;
 export const v3 = (c: readonly [number, number, number]): string =>
   `vec3f(${c.map(f).join(",")})`;
+
+/** When a species is active, with provenance. Without a source, mark as a guess. */
+export const activity = z.strictObject({
+  pattern: z.enum(["diurnal", "nocturnal", "crepuscular", "cathemeral"]),
+  slots: z
+    .strictObject({
+      earlyMorning: z.number().min(0).max(1).optional(),
+      afternoon: z.number().min(0).max(1).optional(),
+      night: z.number().min(0).max(1).optional(),
+    })
+    .optional(),
+  source: z.string().min(1).optional(),
+  guess: z.literal(true).optional(),
+});

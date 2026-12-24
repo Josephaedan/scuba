@@ -31,8 +31,8 @@ const bundleOf = (species: Item[]) => ({
 
 /**
  * What the imported list holds that the site leaves out. Corals, anemones and sponges are not animals to swim
- * about. Crustaceans and sea slugs belong to the macro tickets, whatever their size. Every fish, and every other
- * animal of 5 cm or more, is listed.
+ * about. Every fish, every other animal of 5 cm or
+ * more, and every small animal recorded at the site is listed.
  */
 const LEFT_OUT = {
   fixed: [
@@ -46,17 +46,6 @@ const LEFT_OUT = {
     "xestospongia-testudinaria",
     "monanchora-clathrata",
     "acanthella-cavernosa",
-  ],
-  macro: [
-    "odontodactylus-scyllarus",
-    "phyllidia-exquisita",
-    "goniosupradens-acutifrons",
-    "neopetrolisthes-maculatus",
-    "quadrella-boopsis",
-    "diversidoris-flava",
-    "xenocarcinus-depressus",
-    "phyllidiopsis-phiphiensis",
-    "calcinus-gaimardii",
   ],
 };
 
@@ -72,7 +61,7 @@ function imported() {
 test("every recorded fish and larger animal is in the site list, with its count, source and date", () => {
   const resolved = imported();
   const recorded = toSiteParts(resolved).species as Item[];
-  const left = new Set([...LEFT_OUT.fixed, ...LEFT_OUT.macro]);
+  const left = new Set([...LEFT_OUT.fixed]);
   const listed = new Map(site.species.map((s) => [s.id, s]));
   const wanted = recorded.filter((s) => !left.has(s.id));
   expect(wanted.length).toBeGreaterThan(100);
