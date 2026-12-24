@@ -133,11 +133,16 @@ function onLoop(f: Individual, g: Giant, ahead: number) {
   ];
 }
 
+/** How far off the diver cannot make it out: further for a bigger animal. */
+const outOfSight = (f: Individual, sc: Scene) =>
+  sc.settings.visR * 1.7 + 2 + f.z;
+
 /** Open water, beyond what the diver can see, at the depth of its loop. */
 function farPoint(f: Individual, sc: Scene, g: Giant, from: number[]) {
   const { distance } = sc.T.field,
     eye = sc.view.eye,
-    out = sc.settings.visR * 1.7 + 8,
+    // past the margin isHiddenFromDiver allows, or the biggest would never count as unseen
+    out = outOfSight(f, sc) * 1.05 + 2,
     base = Math.atan2(from[2] - eye[2], from[0] - eye[0]);
   let best = [eye[0] + out, f.path!.c[1], eye[2]],
     room = -Infinity;
@@ -332,7 +337,7 @@ export function stepGiant(
     item = siteSpeciesItem(sc.site, f.F.key),
     { eye, VF } = sc.view;
   const unseen = (p: number[]) =>
-    isHiddenFromDiver(p, eye, VF, sc.settings.visR * 1.7 + 2 + f.z, sc.T.field);
+    isHiddenFromDiver(p, eye, VF, outOfSight(f, sc), sc.T.field);
   const go = (state: GiantState, left = 0) => {
     g.state = state;
     g.left = left;
@@ -368,7 +373,7 @@ export function stepGiant(
   }
   if (g.state === "leaving") {
     swim(f, sc, g, g.far!, f.v * 1.15, dt, 0.35);
-    if (len(sub(f.p, eye)) > sc.settings.visR * 1.7 + 3 || unseen(f.p)) {
+    if (unseen(f.p)) {
       const months = item?.monthlyRecords?.counts,
         weight = months
           ? Math.max(0.1, months[sc.settings.month] / Math.max(1, ...months))
@@ -524,5 +529,8 @@ export function directGiant(
     );
     g.state = "settling";
     g.left = 120;
+    // or one still due for air would leave again as soon as it lay down
+    const breath = HABITS[f.F.family].breath;
+    if (breath && g.breath <= 0) g.breath = breath.every[0];
   }
 }
