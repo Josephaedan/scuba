@@ -40,7 +40,7 @@ fn blur(p:vec2i,z:f32,focus:f32,size:vec2f)->f32{
  let reach=.019*size.y*u.x;
  if(reach<.5){return vec4f(sum,1.);}
  let turn=fract(52.9829189*fract(dot(c.xy,vec2f(.06711056,.00583715))))*6.28318;
- const TAPS=56;
+ const TAPS=40;
  for(var k=0;k<TAPS;k++){
   let r=sqrt((f32(k)+.5)/f32(TAPS))*reach;let a=f32(k)*2.39996+turn;
   let p=clamp(px+vec2i(round(vec2f(cos(a),sin(a))*r)),vec2i(0),top);
