@@ -136,11 +136,11 @@
       }
     ]
   },
-  "habitat": "shade",
+  "habitat": "crevice",
   "behaviour": {
     "movement": "perch",
     "count": 4,
     "speed": 0.03,
-    "group": 4
+    "group": 2
   }
 }

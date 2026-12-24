@@ -176,8 +176,8 @@ function placeOnSurface(
     w.p[1] - ground.floorY(w.p[0], w.p[2]) >
       (onRockSurface ? 0.14 : low ? 0.04 : 0.3) &&
     (relaxed || onRockSurface || inDepth(w.p[1])) &&
-    // loose rubble is rough: a place in it must still be close to the rock the diver sees
-    (!low || Math.abs(ground.distance(w.p)) < 0.1) &&
+    // loose rubble and cracks are rough: a place there must still be close to the rock the diver sees
+    ((!low && habitat !== "crevice") || Math.abs(ground.distance(w.p)) < 0.1) &&
     // open water in front, not the inside of a crack
     ground.distance(add(w.p, w.n, diverClear + 0.05)) > diverClear &&
     (habitat === "shade"
