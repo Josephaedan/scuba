@@ -95,6 +95,8 @@ declare global {
       floorHeight: (x: number, z: number) => number;
       distance: (p: number[]) => number;
       eye?: () => number[];
+      /** The way the picture is seen, a unit vector. */
+      looking?: () => number[];
     };
     /** The growth added since the prototype, and what each piece is. */
     __reef: ReefHook;

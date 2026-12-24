@@ -7,7 +7,9 @@ import { held, installProbes, NOTHING } from "./probes";
  * Puts the diver an arm's length off a small animal on the reef, looking straight at it.
  * Returns where it is and how long.
  */
-function faceAnimal(page: Page): Promise<{ p: number[]; z: number }> {
+function faceAnimal(
+  page: Page,
+): Promise<{ p: number[]; z: number; name: string }> {
   return page.evaluate(() => {
     const smp = window.__t.smp;
     for (const a of window.__macro.animals) {
@@ -32,7 +34,7 @@ function faceAnimal(page: Page): Promise<{ p: number[]; z: number }> {
         window.__s.v = [0, 0, 0];
         window.__cam.yaw = window.__s.yaw = yaw;
         window.__cam.pit = pit;
-        return { p: [...a.p], z: a.z };
+        return { p: [...a.p], z: a.z, name: a.species.name };
       }
     }
     throw new Error("no animal to look at");
@@ -179,18 +181,76 @@ test("the hint is shown the first time only", async ({ page }) => {
   await expect(hint).toBeHidden();
 });
 
-test("in third person it works too, and with the display hidden", async ({
+test("in third person it opens on the animal before the diver", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${target}?view=third&schedule=off&hud=0`);
-  await faceAnimal(page);
+  await openDive(page, `${target}?view=third&schedule=off`);
+  const animal = await faceAnimal(page);
   await busy(page, 1500);
   await page.keyboard.press("KeyE");
-  await busy(page, 1500);
-  expect(await magnified(page)).toBe(true);
-  await expect(page.locator("#hint")).toBeHidden();
+  await busy(page, 2500);
+  const open = await state(page);
+  expect(open.magnified).toBe(true);
+  expect(
+    apart(open.eye, animal.p),
+    "the eye ends within reach of the animal",
+  ).toBeLessThan(0.45);
+  await expect(page.locator("#label b")).toHaveText(animal.name);
+  await expect(page.locator("#log")).toContainText(animal.name);
   expect(g.problems).toEqual([]);
+});
+
+test("a hidden display shows no hint", async ({ page }) => {
+  await openDive(page, `${url}&hud=0`);
+  await faceAnimal(page);
+  await busy(page, 1500);
+  await expect(page.locator("#hint")).toBeHidden();
+});
+
+test("the mouse looks round the patch, no farther, and the diver stays", async ({
+  page,
+}) => {
+  await openDive(page, url);
+  await faceAnimal(page);
+  await busy(page, 800);
+  await page.keyboard.press("KeyE");
+  await busy(page, 2500);
+  const view = () =>
+    page.evaluate(() => ({
+      F: window.__stream.looking!(),
+      eye: window.__stream.eye!(),
+      diver: [...window.__cam.p],
+      turned: [window.__cam.yaw, window.__cam.pit],
+    }));
+  const angle = (a: number[], b: number[]) =>
+    Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+  /** Drags the picture, which is how the mouse looks without a locked pointer. */
+  const drag = async (dx: number) => {
+    await page.mouse.move(640, 300);
+    await page.mouse.down();
+    await page.mouse.move(640 + dx, 300, { steps: 4 });
+    await page.mouse.up();
+    await busy(page, 500);
+  };
+  const before = await view();
+
+  await drag(60);
+  const looked = await view();
+  expect(angle(looked.F, before.F), "the view turns").toBeGreaterThan(0.01);
+  expect(apart(looked.eye, before.eye), "the eye stays").toBeLessThan(0.002);
+  expect(looked.diver).toEqual(before.diver);
+  expect(looked.turned).toEqual(before.turned);
+
+  for (let i = 0; i < 6; i++) await drag(500);
+  const end = await view();
+  await drag(500);
+  expect(angle((await view()).F, end.F), "it stops at the edge").toBeLessThan(
+    0.001,
+  );
+  // the patch is a few centimetres across, seen from a third of a metre
+  expect(angle(end.F, before.F)).toBeLessThan(0.5);
+  expect(await magnified(page)).toBe(true);
 });
 
 test("month, time and quality change under it, and closing leaves nothing held", async ({

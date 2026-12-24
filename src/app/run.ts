@@ -501,6 +501,7 @@ export function buildScene(o: BuildOptions): {
       floorHeight: T.field.floorHeight,
       distance: T.field.distance,
       eye: () => [...view.eye],
+      looking: () => [...view.VF],
     };
     window.__dive = () => ({
       depth: -cam.p[1],

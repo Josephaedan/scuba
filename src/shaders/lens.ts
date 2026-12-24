@@ -12,7 +12,8 @@ export const PROBE = /*wgsl*/ `
 
 /**
  * The focus is on what is at the middle of the view. What is farther or nearer blurs with its share of
- * that distance, and so, a little, does the rim of the picture. u.x: how far the view is magnified, 0 to 1.
+ * that distance, and so, a little, does the rim of the picture. u.x: how far the view is magnified, 0 to 1;
+ * u.y: the share of that blur; u.z: how far away is sharp, or 0 to find it in the picture.
  */
 export const LENS = /*wgsl*/ `
 @group(0)@binding(0) var hdr:texture_2d<f32>;@group(0)@binding(1) var dep:texture_depth_multisampled_2d;
@@ -25,7 +26,7 @@ fn blur(p:vec2i,z:f32,focus:f32,size:vec2f)->f32{
  let q=(vec2f(p)+.5)/size*2.-1.;let rim=smoothstep(.55,1.25,length(q));
  // a margin around the focus stays sharp
  let off=max(abs(z-focus)/z-.035,0.);
- return min(off*.075+rim*.005,.019)*size.y*u.x;}
+ return min(off*.075+rim*.005,.019)*size.y*u.x*u.y;}
 @fragment fn fs(@builtin(position)c:vec4f)->@location(0)vec4f{
  let px=vec2i(c.xy);let size=vec2f(textureDimensions(hdr));let top=vec2i(size)-1;
  let mid=vec2i(size*.5);let step=i32(size.y*.018);
@@ -33,11 +34,11 @@ fn blur(p:vec2i,z:f32,focus:f32,size:vec2f)->f32{
  var near:array<f32,9>;
  for(var k=0;k<9;k++){let a=f32(k)*.785398;let o=select(vec2f(cos(a),sin(a))*f32(step),vec2f(0.),k==8);
   let d=dist(mid+vec2i(round(o)));var j=k;while(j>0&&near[max(j-1,0)]>d){near[j]=near[j-1];j--;}near[j]=d;}
- let focus=near[2];
+ let focus=select(near[2],u.z,u.z>0.);
  let z=dist(px);let own=blur(px,z,focus,size);
  var sum=textureLoad(hdr,px,0).rgb;var weight=1.;
  // wide enough to reach a nearer thing whose blur spreads over this pixel
- let reach=.019*size.y*u.x;
+ let reach=.019*size.y*u.x*u.y;
  if(reach<.5){return vec4f(sum,1.);}
  let turn=fract(52.9829189*fract(dot(c.xy,vec2f(.06711056,.00583715))))*6.28318;
  const TAPS=40;
