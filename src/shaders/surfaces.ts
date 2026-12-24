@@ -128,14 +128,19 @@ fn wreckGrowth(start:Surf,p:vec3f,N:vec3f,sun:f32,dx:vec3f,dy:vec3f)->Surf{var s
 ${grow(choice.wreck)}
  return s;}
 
+// How the two hull coordinates run across the surface, from the screen derivatives: the gradient of each in the
+// world. It takes screen derivatives, so call it in uniform control flow.
+fn hullSlopes(p:vec3f,N:vec3f,hull:vec2f)->mat2x3f{
+ let dx=dpdx(p);let dy=dpdy(p);let hx=dpdx(hull);let hy=dpdy(hull);
+ let a=cross(dy,N);let b=cross(N,dx);var det=dot(dx,a);det=select(1.,det,abs(det)>1e-12);
+ return mat2x3f((a*hx.x+b*hy.x)/det,(a*hx.y+b*hy.y)/det);}
+
 /* The plating of a wreck: riveted strakes, a little rust, and pale lumpy crust on the edges and upward faces.
    hull: metres along the hull and round it, any smooth coordinates of the surface. edge: 0 in the middle of a
    plate, 1 on an edge or a rail. It takes screen derivatives, so call it in uniform control flow. */
 fn shipSurface(p:vec3f,N:vec3f,hull:vec2f,edge:f32)->Surf{
  let dx=dpdx(p);let dy=dpdy(p);let hx=dpdx(hull);let hy=dpdy(hull);
- // the slopes of the two hull coordinates across the surface, from the screen derivatives
- let a=cross(dy,N);let b=cross(N,dx);var det=dot(dx,a);det=select(1.,det,abs(det)>1e-12);
- let gu=(a*hx.x+b*hy.x)/det;let gv=(a*hx.y+b*hy.y)/det;
+ let m2=hullSlopes(p,N,hull);let gu=m2[0];let gv=m2[1];
  let f=sfPlane(${id("plating")},hull*${per("plating")},0.,hx*${per("plating")},hy*${per("plating")});
  var s=Surf(f.c,f.h,gu*f.s.x+gv*f.s.y,f.ao,1.);
  let up=smoothstep(.35,.9,N.y);
@@ -146,7 +151,9 @@ fn shipSurface(p:vec3f,N:vec3f,hull:vec2f,edge:f32)->Surf{
  let cq=p*2.1+57.;let cc=clamp((1.05*edge+.42*up+.10)*smoothstep(.34-.22*edge,.66-.16*edge,vn(cq)*.65+vn(cq*3.1)*.35)+.35*edge,0.,1.);
  if(cc>.01){let m=sfTri(${id("coralline")},p,N,${num(1.6 / TILES.coralline.size)},1.1,dx,dy);let l=dot(m.c,vec3f(.3,.55,.15));
   sfOver(&s,m,vec3f(l)*mix(vec3f(.62,.50,.29),vec3f(.40,.37,.24),vn(p*1.7)),cc,false);s.g+=m.g*.6*cc;s.h+=.2*edge*cc;}
- return wreckGrowth(s,p,N,.7,dx,dy);}
+ // the growth lies on a bent copy of the place, so that no patch of it has a straight or a round edge
+ let bent=p+(vec3f(vn(p*1.9),vn(p*1.9+31.7),vn(p*1.9+73.1))-.5)*.22;
+ return wreckGrowth(s,bent,N,.7,dx,dy);}
 
 // lit() for these materials: light also has to reach into their crevices, and the torch close to a surface is
 // rolled off so that it brightens without bleaching
