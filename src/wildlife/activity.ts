@@ -312,6 +312,49 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     guess: true,
   },
 
+  // --- Big ocean animals ---
+  "whale-shark": {
+    pattern: "cathemeral",
+    role: "pelagic",
+    nightStyle: "active",
+    slots: { earlyMorning: 1.0, afternoon: 1.0, night: 1.0 },
+    guess: true,
+  },
+  hammerhead: {
+    pattern: "diurnal",
+    role: "pelagic",
+    nightStyle: "shelter",
+    slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0 },
+    source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3873083",
+  },
+  dolphin: {
+    pattern: "cathemeral",
+    role: "pelagic",
+    nightStyle: "active",
+    slots: { earlyMorning: 1.0, afternoon: 1.0, night: 1.0 },
+    guess: true,
+  },
+  manta: {
+    pattern: "cathemeral",
+    role: "pelagic",
+    nightStyle: "active",
+    slots: { earlyMorning: 1.0, afternoon: 1.0, night: 1.0 },
+    guess: true,
+  },
+  turtle: {
+    pattern: "diurnal",
+    role: "reef",
+    nightStyle: "rest",
+    slots: { earlyMorning: 1.0, afternoon: 1.0, night: 1.0 },
+    guess: true,
+  },
+  iguana: {
+    pattern: "diurnal",
+    role: "benthic",
+    nightStyle: "rest",
+    slots: { earlyMorning: 0.9, afternoon: 1.0, night: 0 },
+    guess: true,
+  },
   // --- Macro families ---
   nudibranch: {
     pattern: "cathemeral",

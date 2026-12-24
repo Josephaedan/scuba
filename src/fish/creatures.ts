@@ -16,7 +16,7 @@ const noise = (i: number) => {
 };
 
 /** A grid of quads over two parameters, with normals taken from its own slope. `out` points away from inside. */
-function sheet(
+export function sheet(
   put: Put,
   na: number,
   nb: number,
@@ -63,7 +63,7 @@ function sheet(
 }
 
 /** A round limb along a path, painted with the hide from u0 to u1. Its end is closed to a point. */
-function limb(
+export function limb(
   put: Put,
   path: Point,
   radius: (t: number) => number,
@@ -135,7 +135,7 @@ function blob(
   );
 }
 
-const mesh = (draw: (put: Put) => void): Float32Array => {
+export const mesh = (draw: (put: Put) => void): Float32Array => {
   const V: number[] = [];
   draw((p, n, u, v, r, w) => {
     V.push(p[0], p[1], p[2], n[0], n[1], n[2], u, v, r, w);

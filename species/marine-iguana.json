@@ -1,0 +1,35 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "marine-iguana",
+  "family": "iguana",
+  "name": "Marine Iguana",
+  "scientificName": "Amblyrhynchus cristatus",
+  "size": 0.48,
+  "source": "https://en.wikipedia.org/wiki/Marine_iguana",
+  "colours": {
+    "iris": "#2a1a10"
+  },
+  "pattern": {
+    "name": "marine-iguana",
+    "colours": {
+      "back": [0.085, 0.075, 0.062],
+      "belly": [0.27, 0.22, 0.15],
+      "crest": [0.48, 0.45, 0.35]
+    }
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "cruise",
+    "count": 7,
+    "speed": 0.35
+  },
+  "activity": {
+    "pattern": "diurnal",
+    "slots": {
+      "earlyMorning": 0.9,
+      "afternoon": 1,
+      "night": 0
+    },
+    "guess": true
+  }
+}

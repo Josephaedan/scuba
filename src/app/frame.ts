@@ -54,7 +54,7 @@ export function createFrame(sc: Scene): (now: number) => void {
   // the added pieces are drawn after the prototype's, which keeps their order
   const pieces = [...inst, ...added];
   const schools = sc.schools;
-  const { pT, pSea, pF, pS, pN, pP, pB, pK, pD, pA } = pipes;
+  const { pT, pSea, pF, pS, pN, pP, pB, pK, pD, pA, pBig } = pipes;
   const targets = sc.targets;
   let labT = 0,
     outside = false,
@@ -332,6 +332,7 @@ export function createFrame(sc: Scene): (now: number) => void {
           ...T.field.texelFrame,
         ]),
       );
+      cpz.setPipeline(s.fish.giant ? pBig! : pB);
       cpz.setBindGroup(0, s.cg[sc.flip]);
       cpz.dispatchWorkgroups(Math.ceil(s.k / 64));
     }

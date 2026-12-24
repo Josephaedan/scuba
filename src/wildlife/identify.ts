@@ -167,6 +167,8 @@ export function createIdentifier(
             best.s,
             best.o,
             ("F" in best ? best.F : best.fish).approximate,
+            !!(("F" in best ? best.F : best.fish) as { nearbyOnly?: boolean })
+              .nearbyOnly,
           ]
       : undefined;
     if (inf?.[0] !== cur?.[0]) {

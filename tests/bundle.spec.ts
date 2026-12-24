@@ -303,7 +303,7 @@ test("the demo's own bundle lists the prototype's 22 species first, with refresh
   const list = await page.evaluate(() =>
     window.__zoo.map((f) => `${f.name}:${f.seen}${f.approximate ? "~" : ""}`),
   );
-  expect(list).toHaveLength(127);
+  expect(list).toHaveLength(130);
   expect(list.slice(0, 22)).toEqual([
     "Giant Trevally:20",
     "Longnose Emperor:12",

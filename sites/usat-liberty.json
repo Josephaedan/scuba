@@ -3122,6 +3122,77 @@
       "records": 1,
       "source": "iNaturalist within 0.5 km, retrieved 2026-12-23 (CC BY-NC 4.0)",
       "stream": "own"
+    },
+    {
+      "id": "green-turtle",
+      "nearbyOnly": true,
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": 30,
+          "depth": 13,
+          "z": 6,
+          "radius": {
+            "x": 10,
+            "z": 20
+          },
+          "rise": 1
+        },
+        "guess": true
+      },
+      "source": "https://zubludiving.com/destination/indonesia/bali/tulamben (turtles are spotted around the wreck; it names no species, and that green turtles live there is a guess)",
+      "guess": true
+    },
+    {
+      "id": "hawksbill-turtle",
+      "nearbyOnly": true,
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": 31,
+          "depth": 16,
+          "z": -12,
+          "radius": {
+            "x": 9,
+            "z": 18
+          },
+          "rise": 1
+        },
+        "guess": true
+      },
+      "source": "https://xray-mag.com/content/balis-famous-liberty-wreck (a photograph of a hawksbill on the Liberty; that it lives there is a guess)",
+      "guess": true
+    },
+    {
+      "id": "reef-manta-ray",
+      "nearbyOnly": true,
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": 46,
+          "depth": 9,
+          "z": 2,
+          "radius": {
+            "x": 20,
+            "z": 34
+          },
+          "rise": 1.5
+        },
+        "guess": true
+      },
+      "visit": {
+        "everyMinutes": 9,
+        "staysMinutes": 3,
+        "guess": true
+      },
+      "monthlyRecords": {
+        "counts": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-24",
+        "note": "iNaturalist observations within 25 km, none of them known to be at this site",
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Mobula%20alfredi&lat=-8.274&lng=115.593&radius=25&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&date_field=observed&interval=month_of_year"
+      },
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=-8.274&lng=115.593&radius=25 (seen within 25 km, not recorded at this site)"
     }
   ],
   "start": {

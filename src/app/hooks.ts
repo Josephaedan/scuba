@@ -9,6 +9,7 @@ import type { Buddy } from "../diver/buddies";
 import type { Fish } from "../fish/base";
 import type { School } from "../fish/types";
 import type { Growth } from "../growth/place";
+import type { directGiant, giantState } from "../wildlife/giants";
 import type { Specimen } from "../growth/render";
 import type { ReefHook } from "./reefhook";
 import type { DiveBundle } from "../species/bundle";
@@ -73,6 +74,11 @@ declare global {
     __b: Buddy[];
     __show: Show;
     __zoo: Fish[];
+    /** What a big ocean animal is doing, and a way to send it on. */
+    __giants: {
+      state: typeof giantState;
+      direct: typeof directGiant;
+    };
     /** The small animals. */
     __macro: Macro;
     /** The site's macro rock, its position, kind and selected species keys. */
@@ -122,6 +128,7 @@ const HOOKS = [
   "__b",
   "__show",
   "__zoo",
+  "__giants",
   "__macro",
   "__macroRock",
   "__fps",
