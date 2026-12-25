@@ -1,0 +1,84 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "oxylebius-pictus",
+  "family": "goby",
+  "name": "Painted Greenling",
+  "scientificName": "Oxylebius pictus",
+  "size": 0.2,
+  "proportions": {
+    "deep": 1,
+    "thick": 0.9,
+    "spiny": true
+  },
+  "colours": {
+    "iris": "#b84422"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.68, 0.62, 0.5],
+      "flank": [0.78, 0.72, 0.6],
+      "belly": [0.84, 0.78, 0.68]
+    },
+    "silver": 0,
+    "gloss": 0.3,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.18, 0.07, 0.04],
+        "at": 0.22,
+        "width": 0.055,
+        "slant": 0.06
+      },
+      {
+        "type": "bar",
+        "colour": [0.18, 0.07, 0.04],
+        "at": 0.38,
+        "width": 0.058,
+        "slant": 0.05
+      },
+      {
+        "type": "bar",
+        "colour": [0.18, 0.07, 0.04],
+        "at": 0.54,
+        "width": 0.058,
+        "slant": 0.04
+      },
+      {
+        "type": "bar",
+        "colour": [0.18, 0.07, 0.04],
+        "at": 0.7,
+        "width": 0.055,
+        "slant": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.18, 0.07, 0.04],
+        "at": 0.86,
+        "width": 0.05
+      },
+      {
+        "type": "dots",
+        "colour": [0.78, 0.22, 0.08],
+        "density": 42,
+        "radius": 0.2,
+        "from": 0.05,
+        "to": 0.3
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.58, 0.44, 0.3],
+      "spots": [0.2, 0.08, 0.04]
+    },
+    "opacity": 0.82
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 5,
+    "speed": 0.08
+  }
+}

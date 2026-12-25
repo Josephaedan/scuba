@@ -1,0 +1,60 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "culcita-novaeguineae",
+  "family": "sea-star",
+  "name": "Pillow Cushion Star",
+  "scientificName": "Culcita novaeguineae",
+  "size": 0.24,
+  "proportions": {
+    "arms": 5,
+    "armWidth": 0.19,
+    "cushion": 0.72
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.36, 0.26, 0.1],
+      "flank": [0.46, 0.34, 0.12],
+      "belly": [0.7, 0.56, 0.28]
+    },
+    "silver": 0,
+    "gloss": 0.22,
+    "bumps": 1.6,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.68, 0.2, 0.08],
+        "scale": 14,
+        "cover": 0.32
+      },
+      {
+        "type": "mottle",
+        "colour": [0.16, 0.12, 0.05],
+        "scale": 22,
+        "cover": 0.26
+      },
+      {
+        "type": "dots",
+        "colour": [0.88, 0.68, 0.18],
+        "density": 65,
+        "radius": 0.18
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.42, 0.28, 0.1]
+    },
+    "opacity": 0.92
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 3,
+    "speed": 0
+  }
+}

@@ -63,6 +63,13 @@ const HABITS: Record<
     // a guess: foraging dives of a few minutes
     breath: { every: [90, 200], lasts: [8, 20], at: 0.22, rise: 0.6 },
   },
+  seal: {
+    wide: 0.14,
+    deep: 0.13,
+    turn: 1.5,
+    // a guess, shortened: harbor seals surface regularly to breathe while cruising kelp beds
+    breath: { every: [55, 110], lasts: [2, 3.5], at: 0.08, rise: 0.35 },
+  },
 };
 
 interface Giant {

@@ -26,6 +26,8 @@ export interface ReefData extends CoralData {
   scale: number;
   /** Lies along the rock under it, whatever way the piece is turned up. */
   hug?: boolean;
+  /** Only grows and is counted on sites that explicitly list it by `id` in `site.corals`. */
+  listedOnly?: boolean;
   /** Further shapes, numbered after the rest, that only a wreck's pieces take. */
   wreckVariants?: number;
   /** Corallite spacing on a stony coral, metres. */
@@ -690,5 +692,97 @@ export const REEF: ReefData[] = [
       ["#b0b470", "#4c5424"],
     ),
     form: { lump: 0.2, height: 0.36, sharp: 4, lobes: 9 },
+  }),
+  // ---- Whalers Cove (temperate kelp forest) ----
+  species({
+    id: "cribrinopsis-albopunctata",
+    listedOnly: true,
+    name: "White-spotted Rose Anemone",
+    scientificName: "Cribrinopsis albopunctata",
+    kind: "anemone",
+    family: "anemone",
+    feeds: ANEMONE,
+    sway: 0.035,
+    wave: 0.045,
+    size: [0.22, 0.38],
+    variants: 3,
+    habitat: { minDepth: 3, normalY: [-0.45, 0.92], sunShade: [1, 1] },
+    morphs: morphs(
+      ["#f0d8d8", "#b2222c"],
+      ["#e8a8a8", "#9e1c26"],
+      ["#f4e8e2", "#c84048"],
+    ),
+    form: {
+      tentacles: 160,
+      length: 0.26,
+      thick: 0.022,
+      disc: 0.34,
+      column: 0.3,
+      beads: 0,
+      curl: 0.95,
+    },
+  }),
+  species({
+    id: "urticina-piscivora",
+    listedOnly: true,
+    name: "Fish-eating Anemone",
+    scientificName: "Urticina piscivora",
+    kind: "anemone",
+    family: "anemone",
+    feeds: ANEMONE,
+    sway: 0.04,
+    wave: 0.05,
+    size: [0.28, 0.48],
+    variants: 3,
+    habitat: { minDepth: 4, normalY: [-0.5, 0.85], sunShade: [1, 1] },
+    morphs: morphs(
+      ["#f4eeea", "#b8241e"],
+      ["#f0d6dc", "#9e1b20"],
+      ["#faeae4", "#c83226"],
+    ),
+    form: {
+      tentacles: 210,
+      length: 0.3,
+      thick: 0.024,
+      disc: 0.38,
+      column: 0.32,
+      beads: 0,
+      curl: 1.05,
+    },
+  }),
+  species({
+    id: "balanophyllia-elegans",
+    listedOnly: true,
+    name: "Orange Cup Coral",
+    scientificName: "Balanophyllia elegans",
+    kind: "sun-coral",
+    family: "cupCluster",
+    feeds: SUN_CORAL,
+    size: [0.09, 0.17],
+    variants: 2,
+    habitat: { minDepth: 4, normalY: [-0.6, 0.82], sunShade: [1, 1] },
+    morphs: morphs(
+      ["#ff6b14", "#c43e08"],
+      ["#ff8820", "#d8500a"],
+      ["#ffa028", "#cc480c"],
+    ),
+    form: { cups: 7, radius: 0.11, height: 0.15, wide: 0.45 },
+  }),
+  species({
+    id: "tethya-californiana",
+    listedOnly: true,
+    name: "California Puffball Sponge",
+    scientificName: "Tethya californiana",
+    kind: "sponge",
+    family: "lumpySponge",
+    size: [0.16, 0.28],
+    variants: 3,
+    habitat: { minDepth: 4, normalY: [-0.25, 0.96], sunShade: [1, 1] },
+    morphs: morphs(
+      ["#e88a1e", "#c46212"],
+      ["#f0a428", "#cc7418"],
+      ["#dc7016", "#a8480e"],
+    ),
+    form: { height: 0.62, lobes: 11, width: 0.42 },
   }),
 ];
