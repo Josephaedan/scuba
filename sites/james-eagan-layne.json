@@ -4,7 +4,7 @@
   "id": "james-eagan-layne",
   "name": "SS James Eagan Layne",
   "disclaimer": "An approximate reconstruction from Liberty ship dimensions, published dive-site plans and written descriptions, not an exact replica. No crew died in the sinking (69 aboard); legal status unconfirmed.",
-  "waterColour": "green",
+  "waterColour": "channel",
   "location": {
     "country": "United Kingdom",
     "region": "Whitsand Bay, Cornwall",
@@ -15,42 +15,42 @@
   "surfaces": {
     "wreck": [
       {
-        "material": "coralline",
-        "colour": [0.24, 0.13, 0.08],
-        "amount": 0.9
+        "material": "turf",
+        "colour": [0.22, 0.21, 0.1],
+        "amount": 1.35
       },
       {
-        "material": "turf",
-        "colour": [0.2, 0.21, 0.11],
-        "amount": 1.15
+        "material": "coralline",
+        "colour": [0.23, 0.19, 0.11],
+        "amount": 0.65
       },
       {
         "material": "barnacles",
-        "amount": 1.1
+        "amount": 0.55
       },
       {
         "material": "oysters",
-        "amount": 0.85
+        "amount": 0.45
       },
       {
         "material": "sponge",
-        "colour": [0.42, 0.22, 0.08],
-        "amount": 0.22
+        "colour": [0.36, 0.25, 0.1],
+        "amount": 0.14
       }
     ]
   },
   "growth": {
-    "hard-coral": 0.65,
+    "hard-coral": 0.42,
     "sun-coral": 0,
     "black-coral": 0,
     "whip-coral": 0,
     "sea-fan": 0,
     "soft-coral": 0,
     "anemone": 1.4,
-    "sponge": 0.7,
+    "sponge": 0.32,
     "hydroid": 1.35,
-    "turf": 1.4,
-    "source": "Temperate English Channel wreck growth: no tropical corals; rust-brown encrusting lumps, turf and hydroids dominate, matching natural-light photos and Liberty 70 / Divernet descriptions",
+    "turf": 1.15,
+    "source": "Temperate English Channel wreck growth: no tropical corals or pink coralline spots; shaggy olive-tan turf, hydroids, silt and brown crust dominate, matching natural-light photos and Liberty 70 / Divernet descriptions",
     "guess": true
   },
   "conditions": {
@@ -195,9 +195,9 @@
             "at": {
               "aft": 21,
               "starboard": -7.8,
-              "above": 7.5
+              "above": 7
             },
-            "size": [5.5, 4.5, 5],
+            "size": [7.5, 5.5, 6.2],
             "source": "Divernet: ragged plating holes in port side of hold 1 (size guessed)"
           },
           {
@@ -205,9 +205,9 @@
             "at": {
               "aft": 24,
               "starboard": 7.8,
-              "above": 7.5
+              "above": 7
             },
-            "size": [6.5, 4.5, 5.5],
+            "size": [8, 5.5, 6.2],
             "source": "Liberty 70 tour: starboard ribs and plating fallen in on hold 1 (size guessed)"
           },
           {
@@ -217,7 +217,7 @@
               "starboard": 0,
               "above": 11.4
             },
-            "size": [18, 15, 8],
+            "size": [18, 17, 8],
             "rim": true,
             "source": "Liberty 70 tour & Divernet: upper deck gone, hold 2 open and washed out in 2014 storms (size guessed)"
           },
@@ -236,9 +236,9 @@
             "at": {
               "aft": 40,
               "starboard": -7.8,
-              "above": 7.5
+              "above": 7
             },
-            "size": [6.5, 4.5, 5.5],
+            "size": [10.5, 5.8, 6.8],
             "guess": true
           },
           {
@@ -529,12 +529,12 @@
             "kind": "girder",
             "at": {
               "aft": 76,
-              "starboard": -7,
+              "starboard": -8.6,
               "above": 10.6
             },
             "to": {
               "aft": 76,
-              "starboard": 7,
+              "starboard": 8.6,
               "above": 10.6
             },
             "radius": 0.24,
@@ -545,12 +545,12 @@
             "kind": "girder",
             "at": {
               "aft": 82,
-              "starboard": -7,
+              "starboard": -8.6,
               "above": 10.6
             },
             "to": {
               "aft": 82,
-              "starboard": 7,
+              "starboard": 8.6,
               "above": 10.6
             },
             "radius": 0.24,
@@ -561,12 +561,12 @@
             "kind": "girder",
             "at": {
               "aft": 88,
-              "starboard": -7,
+              "starboard": -8.6,
               "above": 10.6
             },
             "to": {
               "aft": 88,
-              "starboard": 7,
+              "starboard": 8.6,
               "above": 10.6
             },
             "radius": 0.24,
@@ -578,12 +578,12 @@
             "at": {
               "aft": 34,
               "starboard": -7.8,
-              "above": 2
+              "above": 0.5
             },
             "to": {
               "aft": 34,
               "starboard": -7.8,
-              "above": 11
+              "above": 11.4
             },
             "radius": 0.22,
             "guess": true
@@ -594,12 +594,12 @@
             "at": {
               "aft": 39,
               "starboard": -7.8,
-              "above": 2
+              "above": 0.5
             },
             "to": {
               "aft": 39,
               "starboard": -7.8,
-              "above": 11
+              "above": 11.4
             },
             "radius": 0.22,
             "guess": true
@@ -610,12 +610,12 @@
             "at": {
               "aft": 44,
               "starboard": -7.8,
-              "above": 2
+              "above": 0.5
             },
             "to": {
               "aft": 44,
               "starboard": -7.8,
-              "above": 11
+              "above": 11.4
             },
             "radius": 0.22,
             "guess": true
@@ -808,25 +808,16 @@
   "species": [
     {
       "id": "labrus-bergylta",
-      "name": "Ballan Wrasse",
-      "scientificName": "Labrus bergylta",
-      "family": "wrasse",
       "records": 9,
       "stream": "own"
     },
     {
       "id": "labrus-mixtus",
-      "name": "Cuckoo Wrasse",
-      "scientificName": "Labrus mixtus",
-      "family": "wrasse",
       "records": 12,
       "stream": "own"
     },
     {
       "id": "ctenolabrus-rupestris",
-      "name": "Goldsinny Wrasse",
-      "scientificName": "Ctenolabrus rupestris",
-      "family": "wrasse",
       "records": 7,
       "stream": "own"
     },
@@ -840,33 +831,43 @@
     },
     {
       "id": "trisopterus-luscus",
-      "name": "Pouting",
-      "scientificName": "Trisopterus luscus",
-      "family": "cardinalfish",
       "records": 10,
-      "stream": "own"
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": {
+            "middle": 19,
+            "swing": 2.5,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 15.8,
+            "swing": 1.1,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": -20,
+            "swing": 2.5,
+            "wave": "cos",
+            "rate": 0.07
+          }
+        }
+      }
     },
     {
       "id": "conger-conger",
-      "name": "European Conger",
-      "scientificName": "Conger conger",
-      "family": "moray",
       "records": 6,
       "stream": "own"
     },
     {
       "id": "cancer-pagurus",
-      "name": "Edible Crab",
-      "scientificName": "Cancer pagurus",
-      "family": "crab",
       "records": 8,
       "stream": "own"
     },
     {
       "id": "maja-brachydactyla",
-      "name": "Spiny Spider Crab",
-      "scientificName": "Maja brachydactyla",
-      "family": "crab",
       "records": 11,
       "stream": "own"
     },

@@ -333,17 +333,32 @@ export function placeWreckGrowth(
     return avoid.every((a) => len(sub(a, p)) > r + 0.4);
   };
   // Crust-matching colours for overgrown wreck mounds: mostly rusty red, maroon, pink-red, brown and dark olive.
-  const CRUST_COLOURS = [
-    "#5a241b",
-    "#742d26",
-    "#4a1f1b",
-    "#6b3b28",
-    "#3f2a1d",
-    "#843c32",
-    "#522224",
-    "#643422",
-  ];
-  const OLIVE_COLOURS = ["#5c5e3c", "#6e5c3e"];
+  const CRUST_COLOURS =
+    site.waterColour === "channel"
+      ? [
+          "#4f462c",
+          "#5e5335",
+          "#473923",
+          "#685c3c",
+          "#3e3321",
+          "#574229",
+          "#625638",
+          "#4c3c26",
+        ]
+      : [
+          "#5a241b",
+          "#742d26",
+          "#4a1f1b",
+          "#6b3b28",
+          "#3f2a1d",
+          "#843c32",
+          "#522224",
+          "#643422",
+        ];
+  const OLIVE_COLOURS =
+    site.waterColour === "channel"
+      ? ["#6d6543", "#776d49"]
+      : ["#5c5e3c", "#6e5c3e"];
   /** Makes a piece of species `sp` on a seat, if all of it fits there. */
   const stand = (kind: Kind, sp: number, seat: Seat, s: number): boolean => {
     const { data } = SPECIES[sp],
@@ -419,11 +434,12 @@ export function placeWreckGrowth(
 
   // Along the rims of the openings: sponges, mounds, and bushes that lean out into the water.
   const rimSeats = all.plate.filter((s) => s.rimLean);
+  const isChannel = site.waterColour === "channel";
   const rimKinds = [
     {
       kind: KINDS.find((k) => k.id === "hydroid")!,
-      chance: 0.6,
-      size: [0.22, 0.52] as [number, number],
+      chance: isChannel ? 0.92 : 0.6,
+      size: (isChannel ? [0.3, 0.72] : [0.22, 0.52]) as [number, number],
     },
     {
       kind: KINDS.find((k) => k.id === "antipathes")!,

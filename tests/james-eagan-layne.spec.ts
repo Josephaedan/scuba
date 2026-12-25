@@ -25,7 +25,7 @@ const along = (a: V, b: V, t: number): V => [
 
 test("SS James Eagan Layne schema has Channel water, upright forward hull, rolled stern and no tropical corals", () => {
   const site = parseSite(siteJson());
-  expect(site.waterColour).toBe("green");
+  expect(site.waterColour).toBe("channel");
   expect(site.growth?.["sun-coral"]).toBe(0);
   expect(site.growth?.["black-coral"]).toBe(0);
   expect(site.growth?.["whip-coral"]).toBe(0);
