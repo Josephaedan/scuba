@@ -58,6 +58,17 @@
     "records": {
       "counts": [0, 0, 0, 0, 8, 0, 31, 0, 9, 0, 9, 0],
       "source": "iNaturalist observations by month within 0.7 km (catalogue/james-eagan-layne/cc-by-nc.json, CC BY-NC 4.0)"
+    },
+    "current": {
+      "speed": 0.26,
+      "bearing": 132,
+      "swing": 18,
+      "vary": 0.35,
+      "surge": 0.2,
+      "surgeDepth": 8,
+      "depthFalloff": 0.25,
+      "source": "Liberty 70 tour (shipsproject.org): up to 0.5 kn (~0.26 m/s) on big spring tides. Bearing, swing, vary and surge values are guesses.",
+      "guess": true
     }
   },
   "start": {
