@@ -296,6 +296,22 @@ const Wreck = fact({
     .max(1)
     .optional()
     .describe("How far the deck and upper side have fallen in."),
+  overgrowth: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe(
+      "How thickly marine growth covers the hull and hides the steel, 0 (clean) to 1 (completely overgrown, no seams or rivets visible). Default 0.35.",
+    ),
+  rust: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe(
+      "How rusty red the exposed steel is, 0 (dull grey-olive steel) to 1 (deep rusty red-brown). Default 0.25.",
+    ),
   breaks: z
     .array(
       fact({

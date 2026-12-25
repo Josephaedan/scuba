@@ -140,7 +140,14 @@ export function buildScene(o: BuildOptions): {
   const compiled = tiers.map((list) => list && compileSkins(dev, list));
 
   // The ground's materials, compiling and painting while the reef is built.
-  const surfaces = createSurfaces(dev, site.surfaces, o.plating);
+  const wrecks = site.terrain.pieces.filter((p) => p.type === "wreck");
+  const wreckLook = wrecks.length
+    ? {
+        overgrowth: Math.max(...wrecks.map((w) => w.overgrowth ?? 0.35)),
+        rust: Math.max(...wrecks.map((w) => w.rust ?? 0.25)),
+      }
+    : undefined;
+  const surfaces = createSurfaces(dev, site.surfaces, o.plating, wreckLook);
 
   // Terrain.
   const t0 = performance.now();

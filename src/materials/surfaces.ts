@@ -11,7 +11,11 @@ import {
   SIZE,
   TILES,
 } from "../shaders/materials";
-import { terrainLayered, terrainShader } from "../shaders/terrain";
+import {
+  terrainLayered,
+  terrainShader,
+  type WreckLook,
+} from "../shaders/terrain";
 import { chosen } from "./presets";
 import type { Surfaces as Choice } from "./schema";
 
@@ -145,6 +149,7 @@ export function createSurfaces(
   dev: GPUDevice,
   choice?: z.infer<typeof Choice>,
   plating = false,
+  wreckLook?: WreckLook,
 ): Surfaces {
   const mips = Math.floor(Math.log2(SIZE)) + 1,
     make = () =>
@@ -174,7 +179,7 @@ export function createSurfaces(
     colour,
     detail,
     shader: terrainShader(chosen(choice), plating),
-    layered: terrainLayered(chosen(choice)),
+    layered: terrainLayered(chosen(choice), wreckLook),
     bindings: [arr(colour), arr(detail), sampler],
     bytes: texels * 4 * LAYERS.length * 2,
     painted,
