@@ -145,7 +145,7 @@ export function diverMesh() {
       m = Math.hypot(v[0] / r[0] ** 2, v[1] / r[1] ** 2, v[2] / r[2] ** 2);
     return (k * (k - 1)) / (m || 1);
   };
-  // Fuller, athletic, clean-silhouette torso inspired by ABZU's graceful swimmer proportions:
+  // Fuller, athletic, clean-silhouette torso with a swimmer's proportions:
   // broad rounded shoulders tapering to a trim waist and slim hips (hips ~62% of shoulder width).
   const TW = [
       0.108, 0.118, 0.116, 0.114, 0.116, 0.132, 0.154, 0.168, 0.158, 0.116,
