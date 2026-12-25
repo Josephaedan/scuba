@@ -2,9 +2,9 @@
 // Part numbers (kept in vertex slot 8) are read by shaders/vegetation.ts:
 //   0 = holdfast (rigid rock-hugging haptera, never stretches vertically)
 //   1 = stipe    (slender flexible stem; stretches 0..1 to surface height on canopy species)
-//   2 = blade    (ruffled kelp frond, strap, or seagrass ribbon; flutters around anchor stored in `off`)
+//   2 = blade    (smooth drooping kelp frond, strap, or seagrass ribbon; ruffled in shader)
 //   3 = bladder  (pneumatocyst gas bladder attached to blade base)
-//   4 = canopy   (surface-drifting kelp blades fanning out just under the waves)
+//   4 = canopy   (surface-trailing flat kelp fronds forming a broken floating mat)
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
 import { ReefMesh, type Skin } from "./builder";
@@ -44,31 +44,30 @@ function buildHoldfast(
   radius: number,
   height: number,
 ): void {
-  const arms = [14, 8, 4][level];
+  const arms = [18, 10, 5][level];
   const sides = [5, 4, 3][level];
-  const segs = [4, 3, 2][level];
-  const coreR = radius * 0.28;
-  // Dense central core mound so no gap shows at the base of the stipes.
+  const segs = [5, 3, 2][level];
+  const coreR = radius * 0.32;
   m.tube(
     [
-      [0, -0.06, 0],
-      [0, height * 0.45, 0],
-      [0, height * 0.95, 0],
+      [0, -0.08, 0],
+      [0, height * 0.48, 0],
+      [0, height * 0.96, 0],
     ],
-    [radius * 0.45, coreR * 0.9, coreR * 0.45],
-    [7, 5, 4][level],
-    { part: PLANT_PART.holdfast as Skin, shade: 0.72 },
+    [radius * 0.5, coreR * 0.95, coreR * 0.5],
+    [8, 6, 4][level],
+    { part: PLANT_PART.holdfast as Skin, shade: 0.68 },
   );
   for (let i = 0; i < arms; i++) {
     const a = (i / arms) * Math.PI * 2 + R.range(-0.22, 0.22);
-    const reach = radius * R.range(0.75, 1.15);
+    const reach = radius * R.range(0.75, 1.18);
     const topH = height * R.range(0.55, 1.0);
     const path: Vec3[] = [];
     for (let s = 0; s <= segs; s++) {
       const t = s / segs;
-      const r = reach * (0.12 + 0.88 * t ** 0.85);
+      const r = reach * (0.1 + 0.9 * t ** 0.85);
       const y = topH * (1 - t ** 1.35) - 0.05 * t;
-      const wob = Math.sin(t * Math.PI * 2 + i) * 0.04 * radius;
+      const wob = Math.sin(t * Math.PI * 2 + i) * 0.045 * radius;
       path.push([
         Math.cos(a) * r - Math.sin(a) * wob,
         y,
@@ -76,14 +75,18 @@ function buildHoldfast(
       ]);
     }
     const r0 = radius * 0.095;
-    m.tube(path, (k) => r0 * (1 - 0.62 * (k / segs)), sides, {
+    m.tube(path, (k) => r0 * (1 - 0.58 * (k / segs)), sides, {
       part: PLANT_PART.holdfast as Skin,
-      shade: R.range(0.68, 0.95),
+      shade: R.range(0.65, 0.92),
     });
   }
 }
 
-/** A ruffled kelp blade curving out from `anchor`, storing `anchor` in vertex `off` so it moves with the stipe. */
+/**
+ * A smooth, organically curved kelp blade without zig-zag polygon saw-teeth.
+ * Fine corrugation wrinkles and softly ruffled margins are added smoothly in shaders/vegetation.ts
+ * so silhouettes remain velvety smooth at every distance.
+ */
 function buildBlade(
   m: ReefMesh,
   anchor: Vec3,
@@ -91,51 +94,57 @@ function buildBlade(
   length: number,
   maxWidth: number,
   segs: number,
-  ruffleAmp: number,
-  ruffleFreq: number,
   droop: number,
+  curl: number,
   part: number,
   shade: number,
   phase: number,
   anchorAsBase = true,
+  roundedTip = false,
 ): void {
   const d = norm(dir);
   const upRef: Vec3 = Math.abs(d[1]) < 0.85 ? [0, 1, 0] : [1, 0, 0];
   const side = norm(cross(d, upRef));
   const faceN = norm(cross(side, d));
   const baseIdx = m.v.length / 14;
-  // Build the curved spine of the blade and add wavy ruffled edges along both margins.
+  // Low-frequency gentle S-curve camber (never high-frequency alternating spikes).
   for (let i = 0; i <= segs; i++) {
     const t = i / segs;
-    // Lanceolate profile: swells rapidly past the bladder, then tapers smoothly to a point.
-    const wProfile =
-      t < 0.001 || t > 0.999
+    const wProfile = roundedTip
+      ? Math.sin(Math.pow(t, 0.72) * Math.PI) ** 0.55
+      : t <= 0.001 || t >= 0.999
         ? 0.0
-        : Math.sin(Math.min(1, t * 1.12) * Math.PI * 0.9) ** 0.72 *
-          (1 - t * 0.35);
-    const halfW = maxWidth * 0.5 * wProfile;
+        : Math.sin(Math.pow(t, 0.65) * Math.PI * 0.98) ** 0.75 *
+          (1 - 0.25 * t * t);
+    const halfW = maxWidth * 0.5 * Math.max(0, wProfile);
+    // Smooth natural arch rising near the float then drooping gracefully downward.
     const arch =
-      Math.sin(t * Math.PI * 0.75) * length * 0.14 - t * t * droop * length;
-    const spine = add(add(anchor, d, t * length), faceN, arch);
-    const wave =
-      Math.sin(t * ruffleFreq + phase) *
-      ruffleAmp *
-      maxWidth *
-      (0.25 + 0.75 * wProfile);
-    // Tangent along the blade for smooth normals.
-    const nBase = norm(add(faceN, d, Math.cos(t * ruffleFreq + phase) * 0.25));
-    const nLeft = norm(add(nBase, side, -0.25));
-    const nRight = norm(add(nBase, side, 0.25));
-    const leftP = add(add(spine, side, -halfW), faceN, wave);
-    const rightP = add(add(spine, side, halfW), faceN, -wave);
+      Math.sin(t * Math.PI * 0.68) * length * 0.08 - droop * length * t ** 1.75;
+    const swaySide = Math.sin(t * Math.PI * 1.35 + phase) * curl * length;
+    const spine = add(
+      add(add(anchor, d, t * length), [0, 1, 0], arch),
+      side,
+      swaySide,
+    );
+    // Gentle dish/twist across the blade so light catches rippling folds smoothly.
+    const twist = Math.sin(t * Math.PI * 2.1 + phase) * 0.24;
+    const lVec = norm(add(side, faceN, twist));
+    const rVec = norm(add(side, faceN, -twist));
+    const nBase = norm(add(faceN, [0, 1, 0], 0.25 - 0.45 * t));
     const look = {
       part: part as Skin,
-      shade: shade * (0.78 + 0.26 * t),
+      shade: shade * (0.76 + 0.28 * t),
       ph: phase,
       base: anchorAsBase ? anchor : undefined,
     };
-    m.vertex(leftP, nLeft, -1, t, look);
-    m.vertex(rightP, nRight, 1, t, look);
+    m.vertex(
+      add(spine, lVec, -halfW),
+      norm(add(nBase, side, -0.18)),
+      -1,
+      t,
+      look,
+    );
+    m.vertex(add(spine, rVec, halfW), norm(add(nBase, side, 0.18)), 1, t, look);
   }
   for (let i = 0; i < segs; i++) {
     const a = baseIdx + i * 2;
@@ -143,7 +152,7 @@ function buildBlade(
   }
 }
 
-/** A pear-shaped pneumatocyst gas bladder at the base of a kelp blade. */
+/** A smooth pear-shaped pneumatocyst gas bladder at the base of a kelp blade. */
 function buildBladder(
   m: ReefMesh,
   anchor: Vec3,
@@ -154,19 +163,19 @@ function buildBladder(
 ): void {
   const d = norm(dir);
   const path: Vec3[] = [
-    add(anchor, d, -radius * 0.1),
+    add(anchor, d, -radius * 0.15),
     add(anchor, d, radius * 0.9),
-    add(anchor, d, radius * 1.9),
-    add(anchor, d, radius * 2.7),
+    add(anchor, d, radius * 1.95),
+    add(anchor, d, radius * 2.85),
   ];
-  const radii = [radius * 0.25, radius * 0.85, radius * 1.0, radius * 0.2];
+  const radii = [radius * 0.26, radius * 0.85, radius * 1.0, radius * 0.22];
   m.tube(
     path,
     radii,
     [7, 5, 4][level],
     {
       part: PLANT_PART.bladder as Skin,
-      shade: 1.08,
+      shade: 1.06,
       ph: phase,
       base: anchor,
     },
@@ -175,149 +184,201 @@ function buildBladder(
   );
 }
 
-/** Giant kelp (Macrocystis pyrifera): holdfast, bundled stipes (y normalized 0..1), bladders, ruffled blades, canopy. */
+/**
+ * Giant kelp (Macrocystis pyrifera):
+ * - Tightly twisted bundle of 7 stipes rising as a solid, lush column (0.6-1.4 m wide).
+ * - Closely packed long drooping overlapping blades hiding most of the stipe.
+ * - Upper fronds bend flat along a shared current direction to form a floating overlapping canopy mat.
+ */
 export class GiantKelp extends PlantFamily {
   protected build(m: ReefMesh, R: Rng, level: Level): void {
     const f = this.data.form;
     buildHoldfast(m, R, level, f.holdfastRadius, f.holdfastHeight);
 
     const stipeCount =
-      level === 2 ? Math.max(3, Math.round(f.stipes * 0.6)) : f.stipes;
+      level === 2 ? 4 : level === 1 ? Math.max(5, f.stipes - 1) : f.stipes;
     const stipeSegs = [12, 8, 5][level];
-    const bladeSegs = [6, 4, 2][level];
+    const bladeSegs = [7, 4, 3][level];
     const stipeSides = [5, 4, 3][level];
     const bladeStep = [1, 2, 3][level];
+    // Shared trailing canopy direction so adjacent plants knit together into a floating mat.
+    const matYaw = 0.55 + R.range(-0.42, 0.42);
+    const matDir: Vec3 = [Math.cos(matYaw), 0, Math.sin(matYaw)];
 
     for (let s = 0; s < stipeCount; s++) {
-      const a0 = (s / stipeCount) * Math.PI * 2 + R.range(-0.35, 0.35);
-      const spreadR = R.range(0.08, 0.34);
-      const twist = R.range(0.6, 1.4) * (s % 2 ? 1 : -1);
+      const a0 = (s / stipeCount) * Math.PI * 2 + R.range(-0.22, 0.22);
+      // Tightly twisted central bundle widening slightly up the column.
+      const bundleR = R.range(0.05, 0.2);
+      const twist = R.range(1.6, 2.8) * (s % 2 ? 1 : -1);
       const path: Vec3[] = [];
       for (let i = 0; i <= stipeSegs; i++) {
         const t = i / stipeSegs; // 0 = holdfast, 1 = surface
-        const r = 0.04 + spreadR * Math.sin(t * Math.PI * 0.72) + t * t * 0.55;
+        const r = 0.03 + bundleR * (0.35 + 0.85 * Math.sin(t * Math.PI * 0.65));
         const a = a0 + twist * t;
-        path.push([Math.cos(a) * r, t, Math.sin(a) * r]);
+        // Upper 14% curves smoothly toward the surface drift direction.
+        const bend = Math.max(0, (t - 0.84) / 0.16) ** 2;
+        path.push([
+          Math.cos(a) * r + matDir[0] * bend * 0.85,
+          t,
+          Math.sin(a) * r + matDir[2] * bend * 0.85,
+        ]);
       }
-      // Slender flexible stipe.
-      m.tube(path, (i) => 0.017 - 0.005 * (i / stipeSegs), stipeSides, {
+      m.tube(path, (i) => 0.019 - 0.005 * (i / stipeSegs), stipeSides, {
         part: PLANT_PART.stipe as Skin,
-        shade: R.range(0.85, 1.05),
-        ph: s * 1.13,
+        shade: R.range(0.75, 0.96),
+        ph: s * 0.9,
       });
 
-      // Alternating ruffled blades with pear-shaped gas bladders along the stipe.
+      // Closely set, long drooping blades hiding most of the stipe.
       const totalBlades = f.bladesPerStipe;
       for (let b = 0; b < totalBlades; b++) {
-        const t = 0.08 + (b / (totalBlades - 1)) * 0.88;
+        if (b % bladeStep !== 0) continue;
+        // Irregular organic clustering along the stipe (not evenly spaced bamboo rings).
+        const t = Math.min(
+          0.95,
+          Math.max(
+            0.05,
+            0.05 + (b / (totalBlades - 1)) * 0.9 + R.range(-0.025, 0.025),
+          ),
+        );
         const fi = t * stipeSegs;
         const idx = Math.min(stipeSegs - 1, Math.floor(fi));
         const frac = fi - idx;
         const p = add(path[idx], sub(path[idx + 1], path[idx]), frac);
-        const yaw = a0 + b * 2.39996 + R.range(-0.25, 0.25);
-        const len = f.bladeLen * R.range(0.75, 1.25) * (0.72 + 0.38 * t);
-        const w = f.bladeWidth * R.range(0.85, 1.15);
+        const yaw = a0 + b * 2.39996 + R.range(-0.35, 0.35);
+        const len =
+          f.bladeLen *
+          R.range(0.72, 1.32) *
+          (0.76 + 0.34 * t) *
+          (level === 2 ? 1.25 : 1);
+        const w = f.bladeWidth * R.range(0.82, 1.22) * (level === 2 ? 1.65 : 1);
         const phase = R.range(0, 6.28);
-        const dir: Vec3 = [
-          Math.cos(yaw),
-          R.range(0.18, 0.45) * 0.06,
-          Math.sin(yaw),
-        ];
-        if (b % bladeStep !== 0) continue;
-        // Skip tiny bladders at farthest LOD.
-        if (level < 2) buildBladder(m, p, dir, 0.026, level, phase);
-        const bladeStart = add(p, norm(dir), level < 2 ? 0.055 : 0.01);
+        // Gentle downward-leaning angle so blades drape like thick hanging curtains.
+        const dir: Vec3 = [Math.cos(yaw), -R.range(0.18, 0.48), Math.sin(yaw)];
+        if (level === 0 && b % 2 === 0)
+          buildBladder(
+            m,
+            p,
+            [Math.cos(yaw), 0.1, Math.sin(yaw)],
+            0.028,
+            level,
+            phase,
+          );
+        const bladeStart = add(
+          p,
+          norm([Math.cos(yaw), 0.08, Math.sin(yaw)]),
+          level === 0 && b % 2 === 0 ? 0.062 : 0.015,
+        );
         buildBlade(
           m,
           bladeStart,
           dir,
           len,
-          w * (level === 2 ? 1.55 : 1),
+          w,
           bladeSegs,
-          0.35,
-          14,
-          0.16,
+          R.range(0.32, 0.56),
+          R.range(-0.09, 0.09),
           PLANT_PART.blade,
-          R.range(0.82, 1.18),
+          R.range(0.72, 1.15),
           phase,
           true,
+          false,
         );
       }
 
-      // Canopy fronds spreading horizontally just beneath the surface (t ≈ 1).
+      // Floating horizontal canopy mat: long trailing fronds drifting FLAT along the surface.
       const top = path[stipeSegs];
-      const canopyN = level === 2 ? 4 : level === 1 ? 6 : f.canopyBlades;
-      for (let c = 0; c < canopyN; c++) {
-        const yaw = a0 + (c / canopyN) * Math.PI * 1.4 + R.range(-0.35, 0.35);
-        const reach = R.range(0.08, 0.65);
-        const start: Vec3 = [
-          top[0] + Math.cos(yaw) * reach,
-          0.985 + R.range(-0.02, 0.01),
-          top[2] + Math.sin(yaw) * reach,
-        ];
-        const len = f.bladeLen * R.range(1.25, 2.05);
-        const dir: Vec3 = [Math.cos(yaw), 0.0, Math.sin(yaw)];
-        buildBlade(
-          m,
-          start,
-          dir,
-          len,
-          f.bladeWidth * (level === 2 ? 1.6 : 1.18),
-          bladeSegs,
-          0.26,
-          12,
-          0.025,
-          PLANT_PART.canopy,
-          R.range(0.85, 1.22),
-          R.range(0, 6.28),
-          true,
-        );
+      const matSide: Vec3 = [-matDir[2], 0, matDir[0]];
+      // Only a few stipes trail a long flat surface ribbon per plant to keep draw cost super fast.
+      if (s < (level === 2 ? 2 : 4)) {
+        const trailLen = f.canopyLen * R.range(0.8, 1.2);
+        const trailSegs = level === 2 ? 3 : 6;
+        const trailPath: Vec3[] = [];
+        for (let i = 0; i <= trailSegs; i++) {
+          const u = i / trailSegs;
+          const off = Math.sin(u * 3.1 + s) * 0.25 + (s - 1.5) * 0.24 * u;
+          trailPath.push([
+            top[0] + matDir[0] * u * trailLen + matSide[0] * off,
+            0.992 - u * 0.015,
+            top[2] + matDir[2] * u * trailLen + matSide[2] * off,
+          ]);
+        }
+        const canopyN = level === 2 ? 4 : level === 1 ? 6 : 9;
+        for (let c = 0; c < canopyN; c++) {
+          const u = 0.05 + (c / canopyN) * 0.9;
+          const fi = u * trailSegs;
+          const idx = Math.min(trailSegs - 1, Math.floor(fi));
+          const bp = add(
+            trailPath[idx],
+            sub(trailPath[idx + 1], trailPath[idx]),
+            fi - idx,
+          );
+          const sideSign = c % 2 === 0 ? 1 : -1;
+          // Blades sweep nearly flat along the trailing stipe, overlapping into a broken ceiling mat.
+          const bDir = norm(
+            add(matDir, matSide, sideSign * R.range(0.32, 0.72)),
+          );
+          buildBlade(
+            m,
+            bp,
+            [bDir[0], -0.02, bDir[2]],
+            f.bladeLen * R.range(1.25, 1.75),
+            f.bladeWidth * (level === 2 ? 2.1 : 1.55),
+            level === 2 ? 2 : 5,
+            0.03,
+            R.range(-0.08, 0.08),
+            PLANT_PART.canopy,
+            R.range(0.75, 1.18),
+            R.range(0, 6.28),
+            true,
+            false,
+          );
+        }
       }
     }
   }
 }
 
-/** Bull kelp (Nereocystis luetkeana): single tapering whip stipe, bulbous floating pneumatocyst, crown of long straps. */
+/** Bull kelp (Nereocystis luetkeana): single tapering whip stipe, full round floating bulb, flat streaming straps. */
 export class BullKelp extends PlantFamily {
   protected build(m: ReefMesh, R: Rng, level: Level): void {
     const f = this.data.form;
-    buildHoldfast(m, R, level, f.holdfastRadius, 0.19);
+    buildHoldfast(m, R, level, f.holdfastRadius, 0.2);
     const segs = [12, 8, 5][level];
     const sides = [7, 5, 4][level];
     const path: Vec3[] = [];
-    const driftA = R.range(0, Math.PI * 2);
+    const driftA = 0.55 + R.range(-0.35, 0.35);
+    const driftDir: Vec3 = [Math.cos(driftA), 0, Math.sin(driftA)];
     for (let i = 0; i <= segs; i++) {
       const t = i / segs;
-      const r = t * t * 0.45;
-      path.push([Math.cos(driftA) * r, t, Math.sin(driftA) * r]);
+      const r = t * t * 0.6;
+      path.push([driftDir[0] * r, t, driftDir[2] * r]);
     }
-    // Stipe is slender near holdfast and swells smoothly toward the surface float.
     m.tube(
       path,
       (i) => {
         const t = i / segs;
-        return 0.01 + 0.028 * t ** 2.1;
+        return 0.011 + 0.03 * t ** 2.1;
       },
       sides,
-      { part: PLANT_PART.stipe as Skin, shade: 0.95, ph: 0.5 },
+      { part: PLANT_PART.stipe as Skin, shade: 0.9, ph: 0.5 },
     );
 
     const top = path[segs];
     const br = f.bulbRadius;
-    // Floating smooth ovoid gas bladder (pneumatocyst) anchored at `top` so it keeps real-world round proportions.
     m.tube(
       [
-        [top[0], top[1] - br * 1.1, top[2]],
-        [top[0], top[1] - br * 0.4, top[2]],
-        [top[0], top[1] + br * 0.25, top[2]],
+        [top[0], top[1] - br * 1.15, top[2]],
+        [top[0], top[1] - br * 0.42, top[2]],
+        [top[0], top[1] + br * 0.22, top[2]],
         [top[0], top[1] + br * 0.85, top[2]],
         [top[0], top[1] + br * 1.2, top[2]],
       ],
-      [br * 0.28, br * 0.82, br * 1.05, br * 0.72, br * 0.18],
+      [br * 0.3, br * 0.85, br * 1.05, br * 0.72, br * 0.18],
       [10, 7, 5][level],
       {
         part: PLANT_PART.bladder as Skin,
-        shade: 1.18,
+        shade: 1.12,
         ph: 0.5,
         base: top,
       },
@@ -325,39 +386,41 @@ export class BullKelp extends PlantFamily {
       true,
     );
 
-    // Crown of long glossy strap-like blades streaming out from the bulb.
-    const straps = level === 2 ? 6 : level === 1 ? 9 : f.straps;
+    const straps = level === 2 ? 7 : level === 1 ? 11 : f.straps;
     const strapSegs = [8, 5, 3][level];
     for (let i = 0; i < straps; i++) {
-      const yaw = driftA + R.range(-0.95, 0.95);
-      const dir: Vec3 = [Math.cos(yaw), 0.0, Math.sin(yaw)];
+      const yaw = driftA + R.range(-0.55, 0.55);
+      const dir: Vec3 = [Math.cos(yaw), -0.02, Math.sin(yaw)];
       const len = f.strapLen * R.range(0.75, 1.3);
       buildBlade(
         m,
-        [top[0], top[1] + 0.004, top[2]],
+        [top[0], top[1] + 0.005, top[2]],
         dir,
         len,
-        f.strapWidth * (level === 2 ? 1.5 : 1),
+        f.strapWidth * (level === 2 ? 1.55 : 1),
         strapSegs,
-        0.18,
-        10,
         0.04,
+        R.range(-0.07, 0.07),
         PLANT_PART.canopy,
-        R.range(0.85, 1.2),
+        R.range(0.78, 1.18),
         R.range(0, 6.28),
         true,
+        false,
       );
     }
   }
 }
 
-/** Stalked understory kelp (Pterygophora californica): rigid woody stem crowned by spreading leathery blades. */
+/**
+ * Stalked kelp (Pterygophora californica):
+ * Rigid dark woody stipe with two opposite rows (pinnate) of long drooping leathery blades along its upper stalk.
+ */
 export class StalkedKelp extends PlantFamily {
   protected build(m: ReefMesh, R: Rng, level: Level): void {
     const f = this.data.form;
-    buildHoldfast(m, R, level, 0.14, 0.1);
-    const stemSegs = [6, 4, 3][level];
-    const lean = R.range(0.08, 0.24);
+    buildHoldfast(m, R, level, 0.16, 0.12);
+    const stemSegs = [8, 5, 3][level];
+    const lean = R.range(0.1, 0.25);
     const leanA = R.range(0, Math.PI * 2);
     const path: Vec3[] = [];
     for (let i = 0; i <= stemSegs; i++) {
@@ -370,86 +433,87 @@ export class StalkedKelp extends PlantFamily {
     }
     m.tube(
       path,
-      (i) => f.stipeRadius * (1.15 - 0.35 * (i / stemSegs)),
-      [6, 5, 3][level],
-      { part: PLANT_PART.stipe as Skin, shade: 0.78, ph: leanA },
+      (i) => f.stipeRadius * (1.2 - 0.38 * (i / stemSegs)),
+      [7, 5, 3][level],
+      { part: PLANT_PART.stipe as Skin, shade: 0.72, ph: leanA },
     );
 
-    const top = path[stemSegs];
-    const bladeCount = level === 2 ? 5 : f.blades;
+    const sideA = leanA + Math.PI * 0.5;
+    const rowCount =
+      level === 2 ? 4 : level === 1 ? 6 : Math.floor(f.blades / 2);
     const bladeSegs = [8, 5, 3][level];
-    // Central upright terminal blade.
+    // Terminal central blade curving gently up and over.
+    const top = path[stemSegs];
     buildBlade(
       m,
       top,
-      [Math.cos(leanA) * 0.2, 1, Math.sin(leanA) * 0.2],
+      [Math.cos(leanA) * 0.45, 0.85, Math.sin(leanA) * 0.45],
       f.bladeLen * 1.15,
-      f.bladeWidth * 1.15,
+      f.bladeWidth * 1.18,
       bladeSegs,
-      0.16,
-      9,
-      0.12,
+      0.42,
+      R.range(-0.08, 0.08),
       PLANT_PART.blade,
-      1.08,
+      1.05,
       R.range(0, 6.28),
       true,
+      false,
     );
-    // Ring of stiff lateral sporophyll blades fanning out horizontally/upward.
-    for (let i = 0; i < bladeCount; i++) {
-      const a = (i / bladeCount) * Math.PI * 2 + R.range(-0.22, 0.22);
-      const lift = R.range(0.15, 0.55);
-      const root = add(
-        path[stemSegs - 1],
-        sub(top, path[stemSegs - 1]),
-        R.range(0.45, 0.98),
-      );
-      buildBlade(
-        m,
-        root,
-        [Math.cos(a), lift, Math.sin(a)],
-        f.bladeLen * R.range(0.75, 1.08),
-        f.bladeWidth * (level === 2 ? 1.4 : 1),
-        bladeSegs,
-        0.15,
-        8,
-        0.22,
-        PLANT_PART.blade,
-        R.range(0.8, 1.12),
-        R.range(0, 6.28),
-        true,
-      );
+    // Two opposite rows along the top ~40% of the stalk, drooping gracefully outward like real Pterygophora.
+    for (let r = 0; r < rowCount; r++) {
+      const u = 0.58 + (r / Math.max(1, rowCount - 1)) * 0.38;
+      const fi = u * stemSegs;
+      const idx = Math.min(stemSegs - 1, Math.floor(fi));
+      const root = add(path[idx], sub(path[idx + 1], path[idx]), fi - idx);
+      for (const side of [-1, 1]) {
+        const yaw = sideA + (side > 0 ? 0 : Math.PI) + R.range(-0.22, 0.22);
+        buildBlade(
+          m,
+          root,
+          [Math.cos(yaw), R.range(0.05, 0.26), Math.sin(yaw)],
+          f.bladeLen * R.range(0.78, 1.12) * (0.85 + 0.25 * (1 - r / rowCount)),
+          f.bladeWidth * (level === 2 ? 1.45 : 1),
+          bladeSegs,
+          R.range(0.36, 0.58),
+          R.range(-0.08, 0.08),
+          PLANT_PART.blade,
+          R.range(0.76, 1.1),
+          R.range(0, 6.28),
+          true,
+          false,
+        );
+      }
     }
   }
 }
 
-/** Feather boa kelp (Egregia menziesii): flat strap-like rachises fringed with dozens of ruffled bladelets. */
+/** Feather boa kelp (Egregia menziesii): sleek flat rachis fringed with smooth rounded overlapping paddle bladelets. */
 export class FeatherBoa extends PlantFamily {
   protected build(m: ReefMesh, R: Rng, level: Level): void {
     const f = this.data.form;
-    buildHoldfast(m, R, level, 0.16, 0.11);
+    buildHoldfast(m, R, level, 0.17, 0.12);
     const fronds = level === 2 ? 2 : f.fronds;
-    const segs = [10, 7, 4][level];
-    const bladelets = level === 2 ? 6 : level === 1 ? 10 : f.bladelets;
+    const segs = [12, 8, 5][level];
+    const bladelets = level === 2 ? 10 : level === 1 ? 18 : f.bladelets;
 
     for (let s = 0; s < fronds; s++) {
       const a = (s / fronds) * Math.PI * 2 + R.range(-0.4, 0.4);
       const path: Vec3[] = [];
       for (let i = 0; i <= segs; i++) {
         const t = i / segs;
-        const r = 0.04 + t * 0.34 + Math.sin(t * Math.PI) * 0.14;
+        const r = 0.04 + t * 0.36 + Math.sin(t * Math.PI) * 0.14;
         path.push([
-          Math.cos(a) * r + Math.sin(t * 5.2 + s * 1.7) * 0.07,
-          t * (0.98 - 0.1 * t * t),
-          Math.sin(a) * r + Math.cos(t * 4.4 + s) * 0.05,
+          Math.cos(a) * r + Math.sin(t * 5.0 + s * 1.7) * 0.08,
+          t * (0.98 - 0.12 * t * t),
+          Math.sin(a) * r + Math.cos(t * 4.2 + s) * 0.06,
         ]);
       }
-      // Flat central rachis strap.
-      m.ribbon(path, [Math.sin(a), 0, -Math.cos(a)], () => 0.02, {
+      m.ribbon(path, [Math.sin(a), 0, -Math.cos(a)], () => 0.019, {
         part: PLANT_PART.stipe as Skin,
-        shade: 0.78,
+        shade: 0.72,
         ph: a,
       });
-      // Lush fringing bladelets and occasional ovoid bladders along both sides.
+      // Smooth rounded spoon-shaped bladelets (roundedTip = true) so there are zero jagged points.
       for (let b = 1; b < bladelets; b++) {
         const t = b / bladelets;
         const fi = t * segs;
@@ -457,13 +521,13 @@ export class FeatherBoa extends PlantFamily {
         const p = add(path[idx], sub(path[idx + 1], path[idx]), fi - idx);
         const phase = R.range(0, 6.28);
         for (const side of [-1, 1]) {
-          const outA = a + side * 1.05 + R.range(-0.28, 0.28);
-          if (level < 2 && b % 6 === 0) {
+          const outA = a + side * 1.0 + R.range(-0.26, 0.26);
+          if (level === 0 && b % 7 === 0) {
             buildBladder(
               m,
               p,
-              [Math.cos(outA), 0.25, Math.sin(outA)],
-              0.015,
+              [Math.cos(outA), 0.18, Math.sin(outA)],
+              0.016,
               level,
               phase,
             );
@@ -471,16 +535,16 @@ export class FeatherBoa extends PlantFamily {
           buildBlade(
             m,
             p,
-            [Math.cos(outA), R.range(0.08, 0.42), Math.sin(outA)],
-            f.bladeletLen * R.range(0.75, 1.3),
-            0.048 * (level === 2 ? 1.6 : 1),
-            level === 2 ? 2 : 4,
-            0.42,
-            14,
-            0.14,
+            [Math.cos(outA), R.range(0.05, 0.3), Math.sin(outA)],
+            f.bladeletLen * R.range(0.75, 1.2),
+            0.055 * (level === 2 ? 1.5 : 1),
+            level === 2 ? 3 : 5,
+            0.18,
+            R.range(-0.08, 0.08),
             PLANT_PART.blade,
-            R.range(0.8, 1.2),
+            R.range(0.76, 1.12),
             phase,
+            true,
             true,
           );
         }
@@ -489,7 +553,7 @@ export class FeatherBoa extends PlantFamily {
   }
 }
 
-/** Surfgrass (Phyllospadix scouleri): dense bright-green meadow tuft of arching ribbon blades. */
+/** Surfgrass (Phyllospadix scouleri): dense shaggy tuft of slender dark-green arching ribbons. */
 export class Seagrass extends PlantFamily {
   protected build(m: ReefMesh, R: Rng, level: Level): void {
     const f = this.data.form;
@@ -497,34 +561,35 @@ export class Seagrass extends PlantFamily {
       level === 2
         ? Math.round(f.blades * 0.45)
         : level === 1
-          ? Math.round(f.blades * 0.7)
+          ? Math.round(f.blades * 0.72)
           : f.blades;
-    const segs = [5, 3, 2][level];
+    const segs = [5, 4, 2][level];
     for (let i = 0; i < count; i++) {
       const rr = Math.sqrt(R.next()) * f.spread;
       const a = R.range(0, Math.PI * 2);
       const base: Vec3 = [Math.cos(a) * rr, -0.02, Math.sin(a) * rr];
-      const leanA = a + R.range(-0.6, 0.6);
-      const lean = R.range(0.2, 0.58);
-      const h = R.range(0.62, 1.12);
+      // Shared gentle lean from coastal surge makes dense tufts read like real flowing surfgrass.
+      const leanA = 0.55 + R.range(-0.55, 0.55);
+      const lean = R.range(0.28, 0.65);
+      const h = R.range(0.58, 1.12);
       const phase = R.range(0, 6.28);
       const path: Vec3[] = [];
       for (let s = 0; s <= segs; s++) {
         const t = s / segs;
         path.push([
           base[0] + Math.cos(leanA) * lean * t * t * h,
-          base[1] + h * Math.sin(t * Math.PI * 0.55) * 0.96,
+          base[1] + h * Math.sin(t * Math.PI * 0.52) * 0.94,
           base[2] + Math.sin(leanA) * lean * t * t * h,
         ]);
       }
-      const hw = f.bladeWidth * (level === 2 ? 1.5 : 1);
+      const hw = f.bladeWidth * (level === 2 ? 1.4 : 1);
       m.ribbon(
         path,
         [-Math.sin(leanA), 0, Math.cos(leanA)],
-        (t) => hw * (1 - 0.85 * t * t),
+        (t) => hw * (1 - 0.82 * t * t),
         {
           part: PLANT_PART.blade as Skin,
-          shade: R.range(0.75, 1.18),
+          shade: R.range(0.7, 1.12),
           ph: phase,
           base,
         },

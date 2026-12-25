@@ -2,9 +2,10 @@
 // Features:
 //   - Holdfasts stay rigid on the rock in real metres; stipes stretch smoothly to the surface on canopy kelps.
 //   - Blades & gas bladders keep real-world proportions relative to their anchor point on the stipe (stored in `off`).
-//   - Coherent ocean swell bends plants together; blades flutter individually.
-//   - Diver, buddies, and nearby fish/dolphins (in `pushers`) smoothly push stipes and blades aside so nothing blocks.
-//   - Translucent golden-amber backlit glow when looking through blades toward the sun.
+//   - Upper stipes and canopy fronds bend flat along the surface current to form a real overlapping floating mat.
+//   - Coherent ocean swell bends plants together; blades flutter gently.
+//   - Diver, buddies, and nearby fish (in `pushers`) smoothly push stipes and blades aside so nothing blocks.
+//   - Smooth procedural blade corrugation, softly ruffled edges, and warm golden-amber backlit glow.
 import { COMMON } from "./common";
 
 export const VEGETATION =
@@ -59,20 +60,16 @@ fn rotY(v:vec3f,s:f32,c:f32)->vec3f{
   var rel:vec3f;
   var yNorm=0.;
   if(part==0){
-    // Holdfast stays rigidly rooted in real-world metres.
     rel=rotY(p*spread,s,c);
     yNorm=0.;
   }else if(canopy){
-    // On canopy kelps, the mesh y is normalized [0..1]; blades/bladders keep real-world offsets from their stipe anchor.
     let anchor=p-off;
     let ay=clamp(anchor.y,0.,1.02);
     let aWorld=vec3f(anchor.x*spread,ay*H,anchor.z*spread);
     let offWorld=off*spread;
-    // Slight smooth drape as the frond reaches the surface canopy.
     rel=rotY(aWorld+offWorld,s,c);
     yNorm=clamp(rel.y/max(H,1.),0.,1.);
   }else{
-    // Understory algae & seagrass scale uniformly by height H.
     let anchor=p-off;
     let aWorld=anchor*H;
     let offWorld=off*H;
@@ -86,32 +83,32 @@ fn rotY(v:vec3f,s:f32,c:f32)->vec3f{
   let sway=cs.w;
   if(sway>0. && part!=0){
     let ph=ps.x*.09+ps.z*.07;
-    let swellAmp=mix(.22,.92,f32(canopy))*sway*pow(yNorm,1.35);
-    let sx=sin(t*.68+ph)+.32*sin(t*1.45+ph*1.8);
-    let sz=.55*cos(t*.56+ph*.9)+.22*sin(t*1.15+ph*2.1);
+    let swellAmp=mix(.18,.78,f32(canopy))*sway*pow(yNorm,1.35);
+    let sx=sin(t*.62+ph)+.30*sin(t*1.38+ph*1.8);
+    let sz=.52*cos(t*.52+ph*.9)+.20*sin(t*1.12+ph*2.1);
     w.x+=sx*swellAmp;
     w.z+=sz*swellAmp;
-    w.y-=.06*abs(sx)*swellAmp;
+    w.y-=.05*abs(sx)*swellAmp;
   }
 
-  // Individual blade & strap flutter around its attachment point.
+  // Gentle blade flutter around attachment point.
   if((part==2 || part==4) && o.x>0.){
     let f=ph_+ps.x*.31+ps.z*.23;
     let fl=o.x*uv.y*uv.y;
-    w.x+=sin(t*1.75+f+uv.y*5.2)*fl;
-    w.y+=.35*sin(t*1.35+f*1.4+uv.y*4.1)*fl;
-    w.z+=cos(t*1.52+f*.8+uv.y*4.7)*fl;
+    w.x+=sin(t*1.65+f+uv.y*4.8)*fl;
+    w.y+=.30*sin(t*1.28+f*1.4+uv.y*3.8)*fl;
+    w.z+=cos(t*1.44+f*.8+uv.y*4.3)*fl;
   }
 
-  // Canopy blades & bull kelp straps smoothly float just beneath the sea surface (y <= -0.14 m).
+  // Canopy fronds and upper stipes bend flat along a shared current to form an overlapping floating mat.
   if(canopy && part!=0){
-    let waveY=-.16+.05*sin(t*1.1+w.x*.35+w.z*.25);
+    let waveY=-.15+.04*sin(t*1.05+w.x*.32+w.z*.24);
     if(w.y>waveY){
       let over=w.y-waveY;
-      let drift=vec2f(cos(t*.3+ps.z*.05),sin(t*.25+ps.x*.05));
-      w.x+=drift.x*over*.75+sin(uy.w)*over*.55;
-      w.z+=drift.y*over*.75+cos(uy.w)*over*.55;
-      w.y=waveY-.06*min(over,1.5);
+      let drift=normalize(vec2f(.85,.52)+vec2f(.12*sin(t*.3+ps.z*.04),.12*cos(t*.25+ps.x*.04)));
+      w.x+=drift.x*over*1.25;
+      w.z+=drift.y*over*1.25;
+      w.y=waveY-.045*min(over,2.0);
     }
   }
 
@@ -174,48 +171,51 @@ fn rotY(v:vec3f,s:f32,c:f32)->vec3f{
 
   if(part==0){
     // Holdfast: dark knotted woody haptera.
-    alb=i.stemCol*(.68+.38*vn(i.p*18.));
-    glow=.04;
+    alb=i.stemCol*(.62+.42*vn(i.p*18.));
+    glow=.03;
     wet=.02;
   }else if(part==1){
-    // Stipe: smooth tough olive-brown cord with subtle glossy rim.
-    alb=mix(i.stemCol,i.bladeCol,.32)*(.85+.25*vn(i.p*9.));
-    glow=.12;
-    wet=.12;
+    // Stipe: smooth tough dark olive-brown cord with subtle glossy sheen.
+    alb=mix(i.stemCol,i.bladeCol,.26)*(.84+.24*vn(i.p*9.));
+    glow=.10;
+    wet=.14;
   }else if(part==3){
-    // Pneumatocyst gas bladder: smooth, plump, slightly paler olive-amber float.
+    // Pneumatocyst gas bladder: smooth, plump, slightly paler honey-olive float.
     alb=i.bladderCol*(.92+.18*vn(i.p*14.));
     glow=.42;
-    wet=.24;
+    wet=.26;
   }else{
     // Kelp blade / canopy frond / seagrass ribbon.
     let edge=abs(i.uv.x);
-    // Longitudinal corrugated wrinkles characteristic of Macrocystis pyrifera.
-    let rib=sin(i.uv.y*42.+vn(i.p*6.)*3.5)*.08+sin(i.uv.x*16.)*.05;
-    let tipFade=smoothstep(0.,0.12,i.uv.y)*(.9+.18*(1.-i.uv.y));
-    alb=mix(i.stemCol*.85,i.bladeCol,tipFade)*(0.86+0.26*vn(i.p*5.5)+rib);
-    // Slightly thinner, brighter golden margin.
-    alb=mix(alb,alb*1.28,smoothstep(.55,.98,edge)*.55);
-    // Canopy blades receive strong overhead sunlight and glow warmly from below.
-    glow=select(.58,.86,part==4);
-    wet=.1;
-    // Slight normal ripple for shimmering underwater highlights.
-    n=normalize(n+vec3f(rib*.4,0.,rib*.35));
+    // Smooth organic ruffled silhouette cutout along the blade margins (no polygon saw-teeth).
+    let ruffleWave=sin(i.uv.y*28.+vn(i.p*4.2)*3.0)*.055+sin(i.uv.y*54.+vn(i.p*7.5)*2.0)*.025;
+    let margin=1.-smoothstep(.88+ruffleWave,.98+ruffleWave,edge);
+    if(margin<.06 && part!=4){discard;}
+
+    // Wrinkled/corrugated surface relief characteristic of Macrocystis pyrifera.
+    let corr=sin(i.uv.y*46.+vn(i.p*5.5)*3.2)*.14+sin(i.uv.x*14.+vn(i.p*8.)*1.5)*.08;
+    let tipFade=smoothstep(0.,.14,i.uv.y)*(.92+.14*(1.-i.uv.y));
+    alb=mix(i.stemCol*.82,i.bladeCol,tipFade)*(.80+.30*vn(i.p*6.0)+corr);
+    // Thinner, warmer amber edges catch backlit sunlight.
+    alb=mix(alb,alb*vec3f(1.38,1.12,.68),smoothstep(.52,.95,edge)*.62);
+    glow=select(.62,.90,part==4);
+    wet=.12;
+    n=normalize(n+vec3f(corr*.55,corr*.18,corr*.45));
   }
 
   let L=down(i.p.y);
   let sunD=g.sun.xyz;
   let nl=max((dot(n,sunD)+.45)/1.45,0.);
-  let back=pow(max(dot(-V,sunD),0.),2.2)*glow;
+  let back=pow(max(dot(-V,sunD),0.),2.1)*glow;
   let wrapBack=max(dot(-n,sunD),0.)*glow*.62;
-  let sssCol=alb*vec3f(1.42,1.24,.48);
+  // Warm amber-honey subsurface glow when backlit through olive-brown kelp.
+  let sssCol=alb*vec3f(1.75,1.08,.30);
 
-  // Ambient + direct sunlight + golden-amber backlit translucency.
   var col=alb*i.shade*L*(
-    (.34+.28*n.y)*g.ambCol.rgb*.78+
-    2.1*nl*i.caus*g.sunCol.rgb
+    (.30+.24*n.y)*g.ambCol.rgb*.75+
+    1.95*nl*i.caus*g.sunCol.rgb
   );
-  col+=sssCol*L*g.sunCol.rgb*(back*1.8+wrapBack*.92);
+  col+=sssCol*L*g.sunCol.rgb*(back*2.15+wrapBack*.95);
   col+=L*g.sunCol.rgb*wet*pow(max(dot(n,normalize(V+sunD)),0.),28.);
 
   // Torch contribution for close inspection and night dives.

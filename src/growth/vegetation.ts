@@ -147,18 +147,9 @@ export function placeVegetation(T: Terrain, site: Site): PlantInstance[] {
         n[1] > h.normalY[1]
       )
         continue;
-      // Keep the central Sand Channel swimming lane open for canopy kelps so divers get a clear cathedral alley.
-      if (
-        h.reachesSurface &&
-        site.id === "whalers-cove" &&
-        Math.abs(p[0]) < 3.4 &&
-        p[2] > -20 &&
-        p[2] < 24
-      )
-        continue;
       // Keep plants slightly clear of the exact start spot so the diver never spawns inside a stipe.
       if (
-        Math.hypot(p[0] - site.start.x, p[2] - site.start.z) < 2.2 &&
+        Math.hypot(p[0] - site.start.x, p[2] - site.start.z) < 2.1 &&
         h.reachesSurface
       )
         continue;
