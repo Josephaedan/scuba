@@ -45,7 +45,7 @@ test("SS Yongala loads cleanly in WebGPU with disclaimer and no errors", async (
 }) => {
   const g = guard(page);
   await openDive(page, url);
-  await expect(page.locator("#title h1")).toHaveText("SS Yongala");
+  await expect(page.locator("#title h1")).toHaveText("SS Yongala, Australia");
   await expect(page.locator("#title h1 + p")).toContainText(
     "Reconstruction. Not for navigation.",
   );
