@@ -225,7 +225,15 @@ export class WhaleShark extends Lofted<"whale-shark"> {
     [0.88, 0.017],
     [1, 0.011],
   ];
-  swim = { a0: 0.002, a1: 0.075, pow: 2.2, k: 4.4, flap: 0, rate: 0.55 };
+  swim = {
+    a0: 0.001,
+    a1: 0.052,
+    pow: 2.4,
+    k: 4.2,
+    flap: 0,
+    rate: 0.55,
+    stride: 0.85,
+  };
   // Three ridges along each side of the back.
   ridge = (s: number, a: number) => {
     const from = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))),
@@ -305,7 +313,15 @@ export class Hammerhead extends Lofted<"hammerhead"> {
     [0.95, 0.011],
     [1, 0.008],
   ];
-  swim = { a0: 0.008, a1: 0.11, pow: 1.6, k: 6, flap: 0, rate: 0.62 };
+  swim = {
+    a0: 0.004,
+    a1: 0.068,
+    pow: 1.9,
+    k: 5.5,
+    flap: 0,
+    rate: 0.62,
+    stride: 0.9,
+  };
   protected detail(put: Put, hi: boolean) {
     // The hammer: a flat wing across the head, its front edge notched in the middle and twice to each side.
     const HALF = 0.138,
@@ -409,7 +425,15 @@ export class Dolphin extends Lofted<"dolphin"> {
     [0.95, 0.007],
     [1, 0.012],
   ];
-  swim = { a0: 0.004, a1: 0.075, pow: 2.4, k: 4.2, flap: 0, rate: 1 };
+  swim = {
+    a0: 0.003,
+    a1: 0.06,
+    pow: 2.6,
+    k: 4.0,
+    flap: 0,
+    rate: 1,
+    stride: 0.72,
+  };
   protected detail(put: Put, hi: boolean) {
     median(this, put, hi, [0.42, 0.56], [0.11, 0.008], 0.095);
     flippers(this, put, hi, [0.24, 0.31], [0.085, 0.07, 0.085], 0.006);
@@ -484,7 +508,15 @@ export class Iguana extends Lofted<"iguana"> {
     [0.8, 0.007],
     [1, 0.001],
   ];
-  swim = { a0: 0.004, a1: 0.075, pow: 1.5, k: 9, flap: 0, rate: 1.1 };
+  swim = {
+    a0: 0.003,
+    a1: 0.065,
+    pow: 1.5,
+    k: 9,
+    flap: 0,
+    rate: 1.1,
+    stride: 0.55,
+  };
   protected detail(put: Put, hi: boolean) {
     const A = anatomy(this);
     // The crest: a row of pointed scales from the neck to well down the tail, tallest behind the head.
@@ -633,7 +665,7 @@ export class Manta extends Fish<"manta"> {
   ];
   eye = { s: 0.05, y: 0, r: 0.0002, iris: "#000000", pupil: 0.6 };
   mouth = { len: 0, y: -1 };
-  swim = { a0: 0, a1: 0, pow: 1, k: 1, flap: 0, rate: 0.5 };
+  swim = { a0: 0, a1: 0, pow: 1, k: 1, flap: 0, rate: 0.5, stride: 0.85 };
   apply(t: Traits<"manta">): void {
     wear(this, t);
   }
@@ -762,7 +794,7 @@ export class Turtle extends Fish<"turtle"> {
   ];
   eye = { s: 0.05, y: 0, r: 0.0002, iris: "#000000", pupil: 0.6 };
   mouth = { len: 0, y: -1 };
-  swim = { a0: 0, a1: 0, pow: 1, k: 1, flap: 0, rate: 0.55 };
+  swim = { a0: 0, a1: 0, pow: 1, k: 1, flap: 0, rate: 0.55, stride: 1.1 };
   apply(t: Traits<"turtle">): void {
     wear(this, t);
     this.hooked = t.pattern.name === "hawksbill";
@@ -967,7 +999,15 @@ export class Seal extends Lofted<"seal"> {
     [0.94, 0.036],
     [1, 0.024],
   ];
-  swim = { a0: 0.004, a1: 0.075, pow: 2.2, k: 3.6, flap: 0, rate: 0.9 };
+  swim = {
+    a0: 0.003,
+    a1: 0.058,
+    pow: 2.2,
+    k: 3.6,
+    flap: 0,
+    rate: 0.9,
+    stride: 0.7,
+  };
   protected detail(put: Put, hi: boolean) {
     // Short steering fore flippers tucked near the shoulders.
     flippers(this, put, hi, [0.28, 0.37], [0.095, 0.055, 0.065], 0.02, 0.15);

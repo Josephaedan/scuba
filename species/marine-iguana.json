@@ -21,8 +21,9 @@
   "behaviour": {
     "movement": "cruise",
     "count": 7,
-    "speed": 0.35
+    "speed": 0.45
   },
+  "shyness": 0.1,
   "activity": {
     "pattern": "diurnal",
     "slots": {

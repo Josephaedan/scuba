@@ -152,6 +152,7 @@ function giant<Name extends string, Pattern extends z.ZodType>(
     habitat,
     behaviour,
     activity: activity.optional(),
+    shyness: z.number().min(0).max(1).optional(),
   });
 }
 
@@ -174,6 +175,7 @@ function animal<Name extends string, Shape extends z.ZodType>(
     habitat,
     behaviour: animalBehaviour,
     activity: activity.optional(),
+    shyness: z.number().min(0).max(1).optional(),
   });
 }
 
@@ -197,6 +199,7 @@ function family<
     habitat,
     behaviour,
     activity: activity.optional(),
+    shyness: z.number().min(0).max(1).optional(),
   });
 }
 
