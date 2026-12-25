@@ -1,8 +1,8 @@
 # Richelieu Rock dive
 
-A WebGPU dive over a reef described by a JSON configuration, written in TypeScript. Richelieu Rock is the default site. The build makes one HTML file. You can double-click it to run the demo. No server is needed.
+A WebGPU dive over a reef described by a JSON configuration, written in TypeScript, paired with a Dive Atlas home page. Richelieu Rock is the default site. The build writes two pages in `dist/`: `index.html` (the Dive Atlas, no WebGPU required) and `dive.html` (the 3D WebGPU dive). Old links with `?site=` on `index.html` redirect to `dive.html` with all query options kept.
 
-**Not for dive planning.** Parts of the reef shapes are guessed, not surveyed. Fish positions are random. Do not use this to plan a dive.
+**Not for dive planning or real diving.** Parts of the reef shapes are guessed, not surveyed. Fish positions are random. The dive computer's no-stop time is simulated with Bühlmann ZH-L16C (1995, air). Do not use this to plan a dive.
 
 The original single-file version is kept as `richelieu-rock.html`. It is the comparison baseline.
 
@@ -17,7 +17,8 @@ The original single-file version is kept as `richelieu-rock.html`. It is the com
 ```sh
 npm install          # once
 npm run dev          # development server, with reload
-npm run build        # writes dist/index.html, one file
+npm run build        # writes dist/index.html (atlas) and dist/dive.html (dive)
+npm run atlas:data   # rebuilds compact public/atlas-data/*.json from sites/ and catalogue/
 npm run typecheck    # TypeScript check, no output files
 npm run schema       # rewrites schema/*.json after a change to the site or species definition
 npm test             # builds, then runs the browser tests in Chrome and Edge
@@ -308,6 +309,15 @@ Every coral and anemone that iNaturalist records within 3 km of Richelieu Rock i
 - A shape is the same at all three detail levels: every random number is drawn whether or not a level builds what it shapes, and `tests/levels.spec.ts` compares where the levels put things.
 - Turf has no label on the reef, or every other look at the rock would name it. `?coral=turf` shows and labels it.
 - Anemonefish sit at 0.45 of the anemone's size above its foot, and the tentacles reach past that.
+
+## Dive atlas
+
+`index.html` is the dive atlas (no WebGPU required) and `dive.html` is the 3D dive. Old links with `?site=` on `index.html` redirect to `dive.html` with all query options kept.
+
+- `src/atlas/` is the deep module (`openAtlas(source)`) with `createHttpAtlasSource` and `createMemoryAtlasSource`.
+- `npm run atlas:data` runs `scripts/build-atlas-data.mjs` to generate compact JSON files under `public/atlas-data/` from `sites/*.json`, `catalogue/` (preferring resolved CC0/CC BY/CC BY-NC records), and heavily smoothed GMRT ocean bathymetry (CC BY 4.0, not for navigation). Site depth maps are computed at 0.4 m resolution from the dive's own terrain code.
+- `scripts/record-cutouts.mjs` records 6 s animated WebP loops of our own 3D animals on a transparent background into `public/atlas-data/loops/` (`--ids=…`), and one still background picture per dive into `public/atlas-data/bg/` (`--bg`). A new dive needs its own background here and in `SITES_WITH_BG`. A still first frame is shown when `prefers-reduced-motion: reduce` is set.
+- `src/atlas/buhlmann.ts` computes simulated no-stop times (Bühlmann ZH-L16C, 1995, air, sea level, GF 100/100). Not for real diving.
 
 ## Map of `src/`
 

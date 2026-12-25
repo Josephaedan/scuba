@@ -1,17 +1,21 @@
 import { defineConfig } from "vite";
-import { viteSingleFile } from "vite-plugin-singlefile";
+import { resolve } from "node:path";
 
-// One self-contained HTML file in dist/. Minification stays off so class names survive:
-// the URL option ?fish= also matches families on their class name.
+// Two pages in dist/: index.html (the dive atlas) and dive.html (the WebGPU dive).
+// Minification stays off so class names survive: ?fish= also matches families on their class name.
 export default defineConfig({
-  plugins: [viteSingleFile()],
+  base: "./",
   build: {
     outDir: "dist",
     emptyOutDir: true,
     target: "es2022",
     minify: false,
-    cssCodeSplit: false,
     modulePreload: false,
-    assetsInlineLimit: Number.MAX_SAFE_INTEGER,
+    rollupOptions: {
+      input: {
+        index: resolve(import.meta.dirname, "index.html"),
+        dive: resolve(import.meta.dirname, "dive.html"),
+      },
+    },
   },
 });

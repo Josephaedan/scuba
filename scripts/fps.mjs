@@ -11,8 +11,10 @@
 import { chromium } from "@playwright/test";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { startDistServer } from "./serve-dist.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const distSrv = await startDistServer(resolve(root, "dist"));
 const url = (file) => pathToFileURL(resolve(root, file)).href;
 const option = (name) =>
   process.argv.includes(name)
@@ -23,7 +25,7 @@ const original = {
   name: "original",
   url: url(option("--original") ?? "richelieu-rock.html"),
 };
-const candidate = { name: "candidate", url: url("dist/index.html") };
+const candidate = { name: "candidate", url: `${distSrv.url}/dive.html` };
 
 const wreck = { name: "liberty", url: `${candidate.url}?site=usat-liberty` };
 
@@ -84,3 +86,4 @@ for (const t of [original, candidate, candidate, original, wreck, wreck]) {
   await context.close();
 }
 await browser.close();
+distSrv.close();

@@ -49,8 +49,10 @@ import {
 import { createTargets } from "../render/targets";
 import { createMagnifier } from "./magnify";
 import { createSurfaces } from "../materials/surfaces";
+import { CUTOUT_POST } from "../shaders/post";
 import type { Camera } from "../input/controls";
 import { createDisplay, type Settings } from "../ui/hud";
+import { buildMiniMap } from "../ui/minimap";
 import type { TimeSlot } from "../growth/zoo";
 import type { Stage } from "../ui/stage";
 import type { Site } from "../config/parse";
@@ -88,6 +90,10 @@ export interface BuildOptions {
   time: number;
   /** Which dive number rotates the macro rock's species selection. */
   dive: number;
+  /** Recording-only mode: draws only the ?fish= animal on a transparent background. */
+  cutout?: boolean;
+  /** Recording-only mode: draws the site background with no animals or divers. */
+  noWorld?: boolean;
   /** Whether the diver has been told of the magnified view. */
   magnifyHint: { shown: boolean };
   /** Told when the diver picks a month (0 to 11) on the display. */
@@ -417,6 +423,7 @@ export function buildScene(o: BuildOptions): {
           o.onMonth,
           o.onTimeSlot,
           (mode) => quality.setMode(mode, false),
+          buildMiniMap(site, T),
         );
 
   // Render targets and the post-processing bind group. The targets are first sized by the first frame, after
@@ -480,9 +487,30 @@ export function buildScene(o: BuildOptions): {
     // finish() makes the groups, once the pipeline is there
     post: (hdr, dep) => post(hdr, dep),
     flip: 0,
+    cutout: o.cutout ?? false,
+    noWorld: o.noWorld ?? false,
   };
   // finish() adds the pipelines and what is bound to them.
   const scene = built as Scene;
+  const cutoutReady = o.cutout
+    ? (() => {
+        const mod = dev.createShaderModule({
+          label: "cutout-post",
+          code: CUTOUT_POST,
+        });
+        return dev.createRenderPipelineAsync({
+          label: "cutout-post",
+          layout: "auto",
+          vertex: { module: mod, entryPoint: "vs" },
+          fragment: {
+            module: mod,
+            entryPoint: "fs",
+            targets: [{ format: fmt }],
+          },
+          primitive: { topology: "triangle-list" },
+        });
+      })()
+    : undefined;
 
   window.__surfaces = surfaces;
   // Hooks for the tests and for debugging, set once the skins are painted.
@@ -648,7 +676,10 @@ export function buildScene(o: BuildOptions): {
       bS: bg(dev, sp.pS, B(gu)),
       bN: bg(dev, sp.pN, B(gu)),
     };
-    post = (hdr, dep) => lg(sp.pP, B(gu), hdr, dep);
+    post = (hdr, dep) =>
+      o.cutout && scene.pCutout
+        ? bg(dev, scene.pCutout, B(gu), hdr, dep)
+        : lg(sp.pP, B(gu), hdr, dep);
     if (pM) macro.use(pM, lg(pM.body, B(gu)), gu);
     if (scene.macroRock) {
       scene.macroRock.pipe = pMR;
@@ -694,6 +725,8 @@ export function buildScene(o: BuildOptions): {
       surfaces.painted,
       paintSkins(),
     ]);
+    if (stopped()) return;
+    if (cutoutReady) scene.pCutout = await cutoutReady;
     if (stopped()) return;
     bind(pipelines);
     // closing while this waits rejects it, which is of no account then

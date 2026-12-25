@@ -1,10 +1,20 @@
-// Display: the readouts, the wildlife panel, the view and visibility controls, the species label and the species log.
-// It is built inside the dive's own shadow tree, so its ids never meet the host page's or another dive's.
+// Display: approved dive screen with species counter (top left), menu drawer (top right),
+// borderless mini-map with sliding compass tape and coords/bearing below (bottom left),
+// and translucent dive computer with Bühlmann ZH-L16C no-stop time (bottom right).
+// Built inside the dive's own shadow tree, so its ids never meet the host page's or another dive's.
 import type { Site } from "../config/parse";
 import type { Stage } from "./stage";
 import type { TimeSlot } from "../growth/zoo";
 import type { QualityMode } from "../app/quality";
 import { resolveVisibility } from "../lighting/slots";
+import {
+  createTissueState,
+  formatNoStop,
+  noStopMinutes,
+  stepTissues,
+} from "../atlas/buhlmann";
+import { formatLatLon, PALETTE, yawToMapAngleDeg } from "../atlas/topo";
+import { diverMapPosition, type MiniMapInfo } from "./minimap";
 
 const MONTHS = [
   "January",
@@ -21,18 +31,99 @@ const MONTHS = [
   "December",
 ];
 
+const MW = 380;
+const MH = 196;
+const H_TOTAL = MH + 56;
+const PX_PER_DEG = 3.6;
+const COMPASS_NAMES: Record<number, string> = {
+  0: "N",
+  45: "NE",
+  90: "E",
+  135: "SE",
+  180: "S",
+  225: "SW",
+  270: "W",
+  315: "NW",
+};
+
+function buildCompassTapeTicks(): string {
+  let tp = "";
+  for (let d = -90; d <= 450; d += 5) {
+    const n = ((d % 360) + 360) % 360;
+    const label = COMPASS_NAMES[n];
+    const x = d * PX_PER_DEG;
+    tp += `<path d="M${x.toFixed(1)} 2V${label ? 10 : n % 15 ? 6 : 8}" stroke="#fff" stroke-width="${label ? 2.5 : 1.5}"/>`;
+    if (label || n % 15 === 0) {
+      tp += `<text x="${x.toFixed(1)}" y="25" text-anchor="middle" font-size="${label ? 15 : 11}" font-weight="${label ? 800 : 600}" fill="#fff">${label ?? n}</text>`;
+    }
+  }
+  return tp;
+}
+
+const TAPE_TICKS = buildCompassTapeTicks();
+
 const MARKUP = `
-<div class="hud" id="title"><h1></h1><p>Reconstruction from written descriptions. Not for dive planning.</p>
-<p id="keys">Click to dive (full screen) · W kick · S back-kick to stop · A / D pivot · Space add air, rise · Ctrl vent, sink · Mouse look · T torch · V view · E look closely · hold R look around diver · M sound · H hide · Esc leaves</p></div>
-<div class="hud" id="computer"><div><span>Depth</span><b id="dep">–</b></div><div><span>Time</span><b id="tim">0:00</b></div><div><span>Water</span><b id="tmp">–</b></div><div><span>Heading</span><b id="hdg">–</b></div></div>
-<div class="hud" id="panel">
-<label><span>Wildlife sightings by month</span></label><div id="bars"></div><p id="note"></p>
-<label for="vis"><span>Visibility</span><output id="viso">22 m</output></label><input id="vis" type="range" min="6" max="40" value="22">
-<div id="slots"><span>Time</span><div class="seg"><button type="button" data-slot="earlyMorning">Morning</button><button type="button" data-slot="afternoon">Afternoon</button><button type="button" data-slot="night">Night</button></div></div>
-<div id="quality"><span>Quality</span><div class="seg"><button type="button" data-q="auto">Auto</button><button type="button" data-q="low">Low</button><button type="button" data-q="medium">Med</button><button type="button" data-q="high">High</button><button type="button" data-q="full">Full</button></div></div>
-<div id="sw"><span>View</span><button type="button" id="bv"></button></div>
-</div>
 <div class="hud" id="log"></div>
+<button type="button" class="hud" id="menu-btn" aria-label="Open dive menu" aria-expanded="false" aria-controls="panel">
+  <svg width="24" height="24" stroke="${PALETTE.shell}" stroke-width="3" aria-hidden="true"><path d="M2 5H22M2 12H22M2 19H22"/></svg>
+</button>
+<div class="hud off" id="panel" role="dialog" aria-label="Dive options">
+  <div id="title"><h1></h1><p>Reconstruction from written descriptions. Not for dive planning.</p>
+  <p id="keys">Click to dive (full screen) · W kick · S back-kick · A / D pivot · Space rise · Ctrl sink · Mouse look · T torch · V view · E look closely · hold R look around · M sound · H hide · Esc leaves</p></div>
+  <label><span>Wildlife sightings by month</span></label><div id="bars"></div><p id="note"></p>
+  <label for="vis"><span>Visibility</span><output id="viso">22 m</output></label><input id="vis" type="range" min="6" max="40" value="22">
+  <div id="slots"><span>Time</span><div class="seg"><button type="button" data-slot="earlyMorning">Morning</button><button type="button" data-slot="afternoon">Afternoon</button><button type="button" data-slot="night">Night</button></div></div>
+  <div id="quality"><span>Quality</span><div class="seg"><button type="button" data-q="auto">Auto</button><button type="button" data-q="low">Low</button><button type="button" data-q="medium">Med</button><button type="button" data-q="high">High</button><button type="button" data-q="full">Full</button></div></div>
+  <div id="sw"><span>View</span><button type="button" id="bv"></button></div>
+  <a id="atlas-link" href="./index.html">Back to dive atlas</a>
+  <p id="deco-credit">No-stop time: Bühlmann ZH-L16C (1995), air, sea level. Simulated — not for real diving.</p>
+</div>
+<div class="hud" id="minimap" aria-label="Compass and site map">
+  <svg width="${MW}" height="${H_TOTAL}" viewBox="0 0 ${MW} ${H_TOTAL}">
+    <defs>
+      <linearGradient id="tape-fade"><stop offset="0" stop-color="#000"/><stop offset=".05" stop-color="#fff"/><stop offset=".95" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+      <mask id="tape-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${MW}" height="30"><rect width="${MW}" height="30" fill="url(#tape-fade)"/></mask>
+      <clipPath id="map-clip"><rect width="${MW}" height="${MH}"/></clipPath>
+    </defs>
+    <path d="M0 1.5H${MW}" stroke="#fff" stroke-width="3"/>
+    <g mask="url(#tape-mask)"><g id="tape" transform="translate(${MW / 2} 0)">${TAPE_TICKS}</g></g>
+    <path id="compass-pointer" d="M${MW / 2 - 7} 0h14l-7 8z" fill="${PALETTE.amber}"/>
+    <svg y="34" width="${MW}" height="${MH}">
+      <g clip-path="url(#map-clip)" id="map-layer">
+        <rect width="${MW}" height="${MH}" fill="#1E5058"/>
+      </g>
+      <g id="me-pos" transform="translate(${MW / 2} ${MH / 2})">
+        <g id="me" transform="rotate(0)">
+          <path d="M0 0L-22 -46A52 52 0 0 1 22 -46Z" fill="${PALETTE.shell}" opacity=".4"/>
+          <path d="M0 -13L9.5 11L0 5.5L-9.5 11Z" fill="${PALETTE.coral}" stroke="${PALETTE.shell}" stroke-width="2.5" stroke-linejoin="round"/>
+        </g>
+      </g>
+    </svg>
+    <g fill="#fff" font-weight="700" font-size="14">
+      <text id="coords" x="0" y="${MH + 52}">–</text>
+      <text id="hdg" x="${MW}" y="${MH + 52}" text-anchor="end">–</text>
+    </g>
+  </svg>
+</div>
+<div class="hud" id="computer" aria-label="Dive computer">
+  <svg width="262" height="236" viewBox="0 0 262 236">
+    <rect class="glass" x="1.5" y="1.5" width="259" height="233" rx="30"/>
+    ${Array.from({ length: 7 }, (_, i) => `<rect class="ascent-bar" data-idx="${i}" x="18" y="${(98 - i * 12.5).toFixed(1)}" width="8" height="9" rx="2" fill="${PALETTE.shell}" opacity="0.3"/>`).join("")}
+    <g fill="${PALETTE.shell}">
+      <text x="40" y="34" class="q">Depth</text>
+      <text x="37" y="100" font-size="76" font-weight="800" letter-spacing="-3.5" fill="${PALETTE.amber}"><tspan id="dep">–</tspan><tspan font-size="26" dx="7" letter-spacing="0">m</tspan></text>
+      <path d="M18 118H244M131 128V222" stroke="${PALETTE.shell}" stroke-opacity=".4" stroke-width="1.5"/>
+      <text x="20" y="140" class="q">No-stop</text>
+      <text id="ndl" x="19" y="166" class="v">99+ min</text>
+      <text x="146" y="140" class="q">Dive time</text>
+      <text id="tim" x="145" y="166" class="v">0:00</text>
+      <text x="20" y="192" class="q">Water</text>
+      <text id="tmp" x="19" y="218" class="v">–</text>
+      <text x="146" y="192" class="q">Deepest</text>
+      <text id="maxd" x="145" y="218" class="v">–</text>
+    </g>
+  </svg>
+</div>
 <div class="hud off" id="hint" role="status">Press E to look closely · move the mouse to look around · E again or swim to go back</div>
 <div class="hud off" id="turn" role="status">Turn back: you are leaving the dive site</div>
 <div class="hud" id="macro-marker" aria-hidden="true"></div>
@@ -79,8 +170,14 @@ export interface Display {
   setView(third: boolean): void;
   /** Hides or shows the whole interface, on H. */
   toggle(): void;
-  /** The depth, time and heading readouts. */
-  readouts(depth: number, start: number, yaw: number): void;
+  /** The depth, time, heading, optional diver world position (x, z) for the mini-map. */
+  readouts(
+    depth: number,
+    start: number,
+    yaw: number,
+    posX?: number,
+    posZ?: number,
+  ): void;
   /** The label under the centre dot: the species in the crosshair, or nothing. */
   label(inf: Label | null | undefined): void;
   /** The quiet landmark caption, shown only when no species label is visible. */
@@ -116,16 +213,22 @@ export function createDisplay(
   onMonth: (month: number) => void,
   onTimeSlot?: (slot: TimeSlot) => void,
   onQuality?: (mode: QualityMode) => void,
+  miniMap?: MiniMapInfo,
 ): Display {
   const ui = document.createElement("div");
   ui.id = "ui";
   ui.innerHTML = MARKUP;
   stage.canvas.after(ui);
-  const $ = (id: string): HTMLElement => {
+  const $ = (id: string): Element => {
     const e = stage.root.getElementById(id);
     if (!e) throw new Error(`The display has no #${id}.`);
     return e;
   };
+
+  if (miniMap) {
+    $("map-layer").innerHTML = miniMap.svgContent;
+  }
+
   const country = site.location?.country;
   (ui.querySelector("#title h1") as HTMLElement).textContent = country
     ? `${site.name}, ${country}`
@@ -134,11 +237,18 @@ export function createDisplay(
     const note = element("p", site.disclaimer);
     note.id = "disclaimer";
     const title = ui.querySelector("#title h1") as HTMLElement;
-    // The site's own words replace the general ones about where the reconstruction comes from.
     (title.nextElementSibling as HTMLElement).textContent =
       "Not for dive planning.";
     title.after(note);
   }
+
+  // Menu button toggles the options drawer.
+  const menuBtn = $("menu-btn") as HTMLButtonElement;
+  const panel = $("panel") as HTMLElement;
+  menuBtn.onclick = () => {
+    const open = panel.classList.toggle("off");
+    menuBtn.setAttribute("aria-expanded", String(!open));
+  };
 
   const { temperature, records, season } = site.conditions ?? {};
   const most = Math.max(1, ...(records?.counts ?? []));
@@ -190,23 +300,23 @@ export function createDisplay(
     s.third = v;
     $("bv").textContent = v ? "Third person" : "First person";
   };
-  $("bv").onclick = () => setView(!s.third);
+  ($("bv") as HTMLElement).onclick = () => setView(!s.third);
   setView(s.third);
-  $("slots").onclick = (e) => {
+  ($("slots") as HTMLElement).onclick = (e) => {
     const b = (e.target as HTMLElement).closest("button");
     if (!b) return;
     const slot = b.dataset.slot as TimeSlot;
     setTimeSlot(slot);
     onTimeSlot?.(slot);
   };
-  $("quality").onclick = (e) => {
+  ($("quality") as HTMLElement).onclick = (e) => {
     const b = (e.target as HTMLElement).closest("button");
     if (!b) return;
     const mode = b.dataset.q as QualityMode;
     setQuality(mode);
     onQuality?.(mode);
   };
-  $("bars").onclick = (e) => {
+  ($("bars") as HTMLElement).onclick = (e) => {
     const b = (e.target as HTMLElement).closest("button");
     if (!b) return;
     const m = +(b.dataset.m as string);
@@ -222,6 +332,24 @@ export function createDisplay(
   };
   setV(s.visR);
   if (hidden) ui.classList.add("off");
+  const initialTotal = (site.species?.length ?? 0) + (site.corals?.length ?? 0);
+  $("log").replaceChildren(element("b", `0 of ${initialTotal} species found`));
+
+  // Dive computer state (Bühlmann ZH-L16C, air).
+  const tissues = createTissueState();
+  let lastTime = 0;
+  let lastDepth = site.start.depth;
+  let maxDepth = 0;
+  const ascentBars = Array.from(
+    ui.querySelectorAll<SVGRectElement>(".ascent-bar"),
+  );
+  const baseLat = site.location?.latitude;
+  const baseLon = site.location?.longitude;
+  const metresPerLat = 111_320;
+  const metresPerLon =
+    baseLat != null
+      ? Math.max(10_000, 111_320 * Math.cos((baseLat * Math.PI) / 180))
+      : 111_320;
 
   return {
     setMonth,
@@ -231,18 +359,63 @@ export function createDisplay(
     toggle: () => {
       ui.classList.toggle("off");
     },
-    readouts(depth, start, yaw) {
-      $("dep").textContent = depth.toFixed(1) + " m";
+    readouts(depth, start, yaw, posX = site.start.x, posZ = site.start.z) {
+      const d = Math.max(0, depth);
+      if (d > maxDepth) maxDepth = d;
+      const dtSec = start > lastTime ? Math.min(5, start - lastTime) : 0;
+      if (dtSec > 0) {
+        stepTissues(tissues, d, dtSec / 60);
+      }
+      const ascentMpm = dtSec > 0 ? ((lastDepth - d) / dtSec) * 60 : 0;
+      lastTime = start;
+      lastDepth = d;
+
+      $("dep").textContent = d.toFixed(1);
+      $("ndl").textContent = formatNoStop(noStopMinutes(tissues, d, 99));
+      $("maxd").textContent = `${maxDepth.toFixed(1)} m`;
       $("tim").textContent =
         `${(start / 60) | 0}:${String((start % 60) | 0).padStart(2, "0")}`;
+
+      // Ascent rate indicator (7 vertical bars, green/shell up to amber/coral if fast).
+      const lit = Math.min(7, Math.max(0, Math.round((ascentMpm / 18) * 7)));
+      for (const bar of ascentBars) {
+        const idx = Number(bar.dataset.idx);
+        bar.setAttribute("opacity", idx < lit ? "1" : "0.3");
+        bar.setAttribute(
+          "fill",
+          idx >= 5 && lit >= 6 ? PALETTE.coral : PALETTE.shell,
+        );
+      }
+
       const b = (((yaw * 57.2958) % 360) + 360) % 360;
-      $("hdg").textContent =
-        (Math.round(b) % 360) +
-        "° " +
-        ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(b / 45) % 8];
+      const deg = Math.round(b) % 360;
+      $("hdg").textContent = `${deg}°`;
+      $("tape").setAttribute(
+        "transform",
+        `translate(${(MW / 2 - b * PX_PER_DEG).toFixed(1)} 0)`,
+      );
+
+      if (baseLat != null && baseLon != null) {
+        const lat = baseLat - posZ / metresPerLat;
+        const lon = baseLon + posX / metresPerLon;
+        $("coords").textContent = formatLatLon(lat, lon);
+      } else {
+        $("coords").textContent =
+          `${posX.toFixed(0)} m E, ${(-posZ).toFixed(0)} m N`;
+      }
+
+      if (miniMap) {
+        const [mx, my] = diverMapPosition(miniMap, posX, posZ);
+        $("me-pos").setAttribute(
+          "transform",
+          `translate(${mx.toFixed(1)} ${my.toFixed(1)})`,
+        );
+        const angle = yawToMapAngleDeg(miniMap.topo, yaw);
+        $("me").setAttribute("transform", `rotate(${angle.toFixed(1)})`);
+      }
     },
     label(inf) {
-      $("label").style.opacity = inf ? "1" : "0";
+      ($("label") as HTMLElement).style.opacity = inf ? "1" : "0";
       if (inf)
         $("label").replaceChildren(
           element("b", inf[0]),
@@ -259,7 +432,7 @@ export function createDisplay(
         );
     },
     landmark(inf) {
-      const el = $("landmark");
+      const el = $("landmark") as HTMLElement;
       el.style.opacity = inf ? "1" : "0";
       if (inf)
         el.replaceChildren(
@@ -279,18 +452,16 @@ export function createDisplay(
       $("turn").classList.toggle("off", !on);
     },
     macroMarker(x, y, opacity) {
-      const m = $("macro-marker");
+      const m = $("macro-marker") as HTMLElement;
       m.style.opacity = opacity.toFixed(3);
       if (opacity > 0.005)
         m.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     },
     log(seen, total) {
-      $("log").replaceChildren(
-        element("b", `${seen.size} of ${total} species found`),
-        ...[...seen.keys()]
-          .reverse()
-          .flatMap((name) => [document.createElement("br"), name]),
-      );
+      const count = element("b", `${seen.size} of ${total} species found`);
+      const list = element("span", [...seen.keys()].reverse().join(", "));
+      list.className = "found-list";
+      $("log").replaceChildren(count, list);
     },
   };
 }

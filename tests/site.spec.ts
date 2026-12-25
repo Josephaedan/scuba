@@ -1,8 +1,7 @@
 // Loading a site: the configuration drives the page, the reef and the swim.
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { mkdirSync, readFileSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
 import {
   busy,
   capturesDir,
@@ -38,6 +37,7 @@ test("Richelieu Rock is the default and comes from its configuration", async ({
   const bar = page.locator('#bars button[data-m="1"]');
   await expect(bar).toHaveAttribute("aria-label", "February, 282 sightings");
   await expect(bar.locator("i")).toHaveAttribute("style", "height:26px");
+  await page.locator("#menu-btn").click();
   await page.locator('#bars button[data-m="5"]').click();
   await expect(page.locator("#note")).toHaveText(
     "June: 0 iNaturalist records. Monsoon season, when the park normally closes.",
@@ -110,25 +110,33 @@ test("an unknown ?site= says which sites exist", async ({ page }) => {
 });
 
 /**
- * A copy of the built page with configuration values changed, the way an edited site file would build.
- * The bundled sites are object literals in the inline script.
+ * The built page with configuration values changed, the way an edited site file would build.
+ * The bundled sites are object literals in its script.
  */
-function edited(name: string, ...changes: [RegExp, string][]): string {
-  let html = readFileSync(resolve("dist/index.html"), "utf8");
+async function edited(
+  page: Page,
+  ...changes: [RegExp, string][]
+): Promise<string> {
+  const html = readFileSync(resolve("dist/dive.html"), "utf8");
+  const src = html.match(/<script type="module"[^>]*src="([^"]+)"/)?.[1];
+  if (!src) throw new Error("No module script found in dist/dive.html");
+  let script = readFileSync(resolve("dist", src), "utf8");
   for (const [from, to] of changes) {
     expect(
-      html.match(new RegExp(from, "g")),
+      script.match(new RegExp(from, "g")),
       `${from} in the build`,
     ).toHaveLength(1);
-    html = html.replace(from, () => to);
+    script = script.replace(from, () => to);
   }
-  const file = resolve(capturesDir, "..", name);
-  writeFileSync(file, html);
-  return pathToFileURL(file).href;
+  // Served in place of the real one: a page opened from disk may not load module scripts.
+  await page.route(`**/${basename(src)}`, (r) =>
+    r.fulfill({ contentType: "application/javascript", body: script }),
+  );
+  return base;
 }
 
 test("an unsupported version is explained on the page", async ({ page }) => {
-  const url = edited("version.html", [
+  const url = await edited(page, [
     /schemaVersion: 1,(\s+)id: "minimal"/,
     'schemaVersion: 7, id: "minimal"',
   ]);
@@ -144,8 +152,8 @@ test("an edited configuration changes the reef", async ({ page }) => {
   const before = built(g.logs);
   g.logs.length = 0;
   // Crest at 30 m: too deep for any anemone.
-  const deep = edited(
-    "deep.html",
+  const deep = await edited(
+    page,
     [/"sand": \{ "depth": 18 \}/, '"sand": { "depth": 34 }'],
     [/"crest": \{ "depth": 7 \}/, '"crest": { "depth": 30 }'],
   );
@@ -162,7 +170,7 @@ test("soft corals and sea fans grow only where the site lists them", async ({
   await openDive(page, `${base}?site=minimal`);
   expect(built(g.logs)).toMatch(/corals \(0,0,[1-9]/);
   g.logs.length = 0;
-  const soft = edited("soft.html", [
+  const soft = await edited(page, [
     /name: "Minimal reef",/,
     'name: "Minimal reef", corals: [{ id: "dendronephthya", kind: "soft-coral", name: "Pink Broccoli", scientificName: "Dendronephthya sp.", records: 3, source: "test" }],',
   ]);

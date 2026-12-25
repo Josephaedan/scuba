@@ -13,6 +13,13 @@ export default defineConfig({
   workers: 2,
   retries: 0,
   reporter: [["list"]],
+  webServer: process.env.RR_URL
+    ? undefined
+    : {
+        command: "node scripts/serve-dist.mjs",
+        url: "http://127.0.0.1:4173/dive.html",
+        reuseExistingServer: true,
+      },
   projects: [
     {
       name: "chrome",
