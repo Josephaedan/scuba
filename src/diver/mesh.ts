@@ -7,6 +7,7 @@ import {
   FA,
   GREY,
   HIP,
+  INFLATOR_REST_Z,
   KNE,
   METAL,
   SD,
@@ -47,6 +48,8 @@ interface LoftOpts {
   mat?: keyof typeof MAT_IDS;
   flex?: (d: number) => number;
   fld?: (d: number, e: number) => Vec;
+  /** Bone weights to use in place of the one bone. */
+  w?: number[];
 }
 
 /** Material ids: each material's offset in the skin's material table. */
@@ -58,6 +61,11 @@ const MAT_IDS = {
   suit: 64,
   fin: 80,
   cell: 96,
+  lhand: 112,
+  grip: 128,
+  thumb: 144,
+  sleeve: 160,
+  vest: 176,
 };
 
 /** One vertex's material: colour, bone weights and material id. */
@@ -334,6 +342,8 @@ export function diverMesh() {
         vtx(M.pos[i], M.nor[i], A[i].col, A[i].w, A[i].m);
     }
   };
+  /** Bone weights of the skin nearest to a point, so that gear lying on the body moves with it. */
+  let skinAt: (q: Vec) => number[];
   {
     const M = poly(body, [-0.52, -0.98, -0.64], [130, 228, 124], 0.008),
       n = M.pos.length,
@@ -444,18 +454,82 @@ export function diverMesh() {
         h = Math.max(k - Math.abs(A - F), 0) / k;
       return Math.max(A, F) + h * h * k * 0.25;
     };
-    emit(M, (q: Vec, i: number) => {
+    const weights = (i: number) => {
       const r = [...Array(13).keys()]
           .sort((a, b) => W[i * 13 + b] - W[i * 13 + a])
           .slice(0, 3),
         v = r.map((b) => W[i * 13 + b]),
         t = v[0] + v[1] + v[2];
-      return {
-        col: [lane(q, i), 0, 0],
-        w: [r[0], r[1], v[0] / t, r[2], v[2] / t],
-        m: MAT.suit,
-      };
-    });
+      return [r[0], r[1], v[0] / t, r[2], v[2] / t];
+    };
+    skinAt = (q: Vec) => {
+      let best = 0,
+        near2 = Infinity;
+      for (let i = 0; i < n; i++) {
+        const v = sub(M.pos[i], q),
+          d = dot(v, v);
+        if (d < near2) {
+          near2 = d;
+          best = i;
+        }
+      }
+      return weights(best);
+    };
+    emit(M, (q: Vec, i: number) => ({
+      col: [lane(q, i), 0, 0],
+      w: weights(i),
+      m: MAT.suit,
+    }));
+    // The front of the BCD: panels, shoulder straps, chest strap and waist belt. They are the skin itself,
+    // raised into a padded shell with the skin's own bone weights, so they never hang off the body or sink in.
+    const vest = (q: Vec) => {
+      const x = Math.abs(q[0]),
+        y = q[1],
+        panel = Math.min(
+          x - 0.036,
+          y - 0.05,
+          0.35 - y - 1.5 * Math.max(0, x - 0.1),
+        ),
+        strapF = Math.min(0.026 - Math.abs(x - 0.09), y - 0.28),
+        chest = Math.min(0.011 - Math.abs(y - 0.315), 0.1 - x, -q[2]),
+        belt = Math.min(y - 0.052, 0.112 - y),
+        d = Math.max(-sm(-panel, -strapF, 0.02), chest, belt);
+      return Math.min(d, arm(arms[q[0] < 0 ? 0 : 1], q) - core(q));
+    };
+    const field = M.pos.map((q) => (q[1] > 0.02 && q[1] < 0.54 ? vest(q) : -1)),
+      pad = (F: number) => 0.0015 + 0.0115 * ss(-0.001, 0.016, F),
+      raised = M.pos.map((q, i) =>
+        field[i] > -0.03 ? add(q, M.nor[i], pad(field[i])) : q,
+      ),
+      // The padding rounds off toward its edges, so the normals lean outward there.
+      lean = M.pos.map((q, i) => {
+        if (field[i] <= -0.03) return M.nor[i];
+        const e = 0.003,
+          g = [0, 1, 2].map((a) => {
+            const u = [...q],
+              v = [...q];
+            u[a] += e;
+            v[a] -= e;
+            return (pad(vest(u)) - pad(vest(v))) / (2 * e);
+          });
+        return norm(add(M.nor[i], g, -0.8));
+      });
+    emit(
+      {
+        pos: raised,
+        nor: lean,
+        Q: M.Q.filter(
+          (c) =>
+            Math.max(...c.map((i) => field[i])) > -0.012 &&
+            Math.min(...c.map((i) => field[i])) > -0.5,
+        ),
+      },
+      (_: Vec, i: number) => ({
+        col: [field[i], 0, 0],
+        w: weights(i),
+        m: MAT.vest,
+      }),
+    );
   }
   // hands: palm, four resting fingers and a thumb in one skin
   arms.forEach((a, h) => {
@@ -515,7 +589,7 @@ export function diverMesh() {
     emit(poly(f, [c[0] - R, c[1] - R, c[2] - R], [n, n, n], g), () => ({
       col: GREY,
       w: on(10 + h * 2),
-      m: 0,
+      m: h === 0 ? MAT.lhand : 0,
     }));
   });
   // round, smooth lofts for equipment: stations are [distance, half width, half depth, offset along v]
@@ -527,7 +601,7 @@ export function diverMesh() {
     st: number[][],
     o: LoftOpts,
   ) => {
-    const { n = 32, sub: sb = 6, col, b, mat = "cloth", flex, fld } = o,
+    const { n = 32, sub: sb = 6, col, b, mat = "cloth", flex, fld, w } = o,
       L = st.length - 1,
       T = L * sb,
       g = (t: number, a: number) => {
@@ -537,10 +611,16 @@ export function diverMesh() {
             t,
           ),
         );
+        // True zero radius at explicit [d, 0, 0] pole caps so lofted shapes are strictly closed.
+        const zeroEnd =
+          (t === 0 && st[0][1] === 0 && st[0][2] === 0) ||
+          (t === 1 && st[L][1] === 0 && st[L][2] === 0);
+        const r1 = zeroEnd ? 0 : Math.max(s[1], 1e-4);
+        const r2 = zeroEnd ? 0 : Math.max(s[2], 1e-4);
         return add(
-          add(add(org, ax, s[0]), u, Math.cos(a) * Math.max(s[1], 1e-4)),
+          add(add(org, ax, s[0]), u, Math.cos(a) * r1),
           v,
-          Math.sin(a) * Math.max(s[2], 1e-4) + s[3],
+          Math.sin(a) * r2 + s[3],
         );
       };
     const N = (t: number, a: number) => {
@@ -602,7 +682,7 @@ export function diverMesh() {
             p,
             K[a][c],
             fld ? fld(d, dot(sub(p, org), u)) : (col ?? [0, 0, 0]),
-            on(b),
+            w ?? on(b),
             MAT[mat],
             flex ? Math.max(0, flex(d)) : 0,
           );
@@ -672,86 +752,164 @@ export function diverMesh() {
             vtx(add(P[a], n, r), n, col, w(t), MAT[mat], flex(t));
           }
     };
-  // Ribbon strap following a 3D spline with rectangular cross-section (flat against torso).
-  const strap = (
-    P: Vec3[],
-    halfW: number,
-    halfT: number,
-    col: Vec,
-    w: (t: number) => number[],
-    mat: keyof typeof MAT_IDS = "cloth",
-  ) => {
-    const sg = 10;
-    const F = P.map((p, i): [Vec3, Vec3] => {
-      const d = norm(
-        sub(P[Math.min(i + 1, P.length - 1)], P[Math.max(i - 1, 0)]),
-      );
-      // Outward vector roughly away from torso centerline (0, y, 0).
-      const out = norm([p[0] * 0.85, 0.15, p[2]]);
-      const N = norm(add(out, d, -dot(out, d)));
-      const S = norm(cross(d, N));
-      return [S, N];
-    });
-    for (let i = 0; i < P.length - 1; i++)
-      for (let j = 0; j < sg; j++)
-        for (const [a, c] of [
-          [i, j],
-          [i + 1, j],
-          [i + 1, j + 1],
-          [i, j],
-          [i + 1, j + 1],
-          [i, j + 1],
-        ]) {
-          const g = (c / sg) * 6.28318,
-            cg = Math.cos(g),
-            sg_ = Math.sin(g),
-            // Superellipse-like rounded rectangle for crisp flat webbing straps.
-            rc = Math.sign(cg) * Math.pow(Math.abs(cg), 0.55) * halfW,
-            rs = Math.sign(sg_) * Math.pow(Math.abs(sg_), 0.55) * halfT,
-            n = norm(add(F[a][0], F[a][1], (rs / halfT) * (halfW / halfT))),
-            q = add(add(P[a], F[a][0], rc), F[a][1], rs);
-          vtx(q, n, col, w(a / (P.length - 1)), MAT[mat], 0);
-        }
-  };
-  // foot and fin flow out of the ankle as a single shape;
-  // monotonic tip taper and slightly fuller thickness prevent spline overshoot / tearing slits when flexed.
+  // Foot pocket and fin blade built as ONE closed, watertight 2-manifold strip of quads.
+  // Strictly monotonic station distances with linear interpolation (no Catmull-Rom overshoot)
+  // and guaranteed minimum blade half-thickness >= 0.0042 m so front and back never cross or tear.
   for (const l of legs) {
     const s = l.s,
       b = s < 0 ? 5 : 8,
       A = BN[b];
-    loft(
-      [A[0], A[1], A[2]],
-      [0, -1, 0],
-      EX,
-      EZ,
-      [
-        [-0.04, 0, 0],
-        [-0.038, 0.012, 0.013],
-        [-0.03, 0.024, 0.026],
-        [-0.016, 0.034, 0.036],
-        [0.006, 0.04, 0.042, 0.001],
-        [0.045, 0.042, 0.036, 0.003],
-        [0.095, 0.046, 0.027, -0.003],
-        [0.15, 0.05, 0.016, -0.006],
-        [0.215, 0.057, 0.0105, -0.007],
-        [0.3, 0.068, 0.0078, -0.007],
-        [0.4, 0.077, 0.0062, -0.007],
-        [0.5, 0.084, 0.0052, -0.007],
-        [0.57, 0.086, 0.0046, -0.007],
-        [0.615, 0.074, 0.0038, -0.007],
-        [0.65, 0.048, 0.0026, -0.007],
-        [0.67, 0.02, 0.0014, -0.007],
-        [0.678, 0.0, 0.0, -0.007],
-      ],
-      {
-        n: 40,
-        sub: 2,
-        b,
-        mat: "fin",
-        flex: (d: number) => (d - 0.15) / 0.52,
-        fld: (d: number, u: number) => [d, u, 0],
-      },
-    );
+    // [d, halfWidth, halfThickness, zOffset] — strictly increasing d, minimum halfT = 0.0042 on blade.
+    const raw: [number, number, number, number][] = [
+      [-0.04, 0.012, 0.013, 0],
+      [-0.025, 0.028, 0.028, 0],
+      [0.005, 0.04, 0.042, 0.001],
+      [0.045, 0.042, 0.036, 0.003],
+      [0.095, 0.046, 0.027, -0.003],
+      [0.15, 0.05, 0.016, -0.006],
+      [0.2, 0.056, 0.0115, -0.007],
+      [0.26, 0.064, 0.0088, -0.007],
+      [0.34, 0.073, 0.0072, -0.007],
+      [0.42, 0.08, 0.0062, -0.007],
+      [0.5, 0.084, 0.0054, -0.007],
+      [0.57, 0.086, 0.0048, -0.007],
+      [0.62, 0.074, 0.0045, -0.007],
+      [0.652, 0.05, 0.0043, -0.007],
+      [0.672, 0.024, 0.0042, -0.007],
+    ];
+    // Subdivide linearly between stations (zero spline overshoot!).
+    const st: [number, number, number, number][] = [];
+    for (let i = 0; i < raw.length - 1; i++) {
+      const a = raw[i],
+        c = raw[i + 1];
+      const steps = a[0] >= 0.5 ? 2 : 1;
+      for (let k = 0; k < steps; k++) {
+        const t = k / steps;
+        st.push([
+          a[0] + (c[0] - a[0]) * t,
+          a[1] + (c[1] - a[1]) * t,
+          a[2] + (c[2] - a[2]) * t,
+          a[3] + (c[3] - a[3]) * t,
+        ]);
+      }
+    }
+    st.push(raw[raw.length - 1]);
+    const NR = 28;
+    const rings: Vec3[][] = [];
+    const rNors: Vec3[][] = [];
+    const centers: Vec3[] = [];
+    for (const [d, hw, ht, zo] of st) {
+      const cen: Vec3 = [A[0], A[1] - d, A[2] + zo];
+      centers.push(cen);
+      const pts: Vec3[] = [];
+      const nrs: Vec3[] = [];
+      for (let j = 0; j < NR; j++) {
+        const ang = (j / NR) * Math.PI * 2;
+        const ca = Math.cos(ang),
+          sa = Math.sin(ang);
+        const rx = Math.sign(ca) * Math.pow(Math.abs(ca), 0.85) * hw;
+        const rz = Math.sign(sa) * Math.pow(Math.abs(sa), 0.85) * ht;
+        pts.push([cen[0] + rx, cen[1], cen[2] + rz]);
+        nrs.push(norm([rx / (hw * hw), 0, rz / (ht * ht)]));
+      }
+      rings.push(pts);
+      rNors.push(nrs);
+    }
+    const pushFinTri = (
+      pa: Vec3,
+      na: Vec3,
+      pb: Vec3,
+      nb: Vec3,
+      pc: Vec3,
+      nc: Vec3,
+      refCen: Vec3,
+    ) => {
+      const mid = add(add(pa, pb), pc);
+      const outward = sub([mid[0] / 3, mid[1] / 3, mid[2] / 3], refCen);
+      const fn = cross(sub(pb, pa), sub(pc, pa));
+      const verts: [Vec3, Vec3][] =
+        dot(fn, outward) >= 0
+          ? [
+              [pa, na],
+              [pb, nb],
+              [pc, nc],
+            ]
+          : [
+              [pa, na],
+              [pc, nc],
+              [pb, nb],
+            ];
+      for (const [p, n] of verts) {
+        const d = A[1] - p[1];
+        const u = p[0] - A[0];
+        vtx(p, n, [d, u, 0], on(b), MAT.fin, Math.max(0, (d - 0.15) / 0.52));
+      }
+    };
+    // Watertight strip of quads between consecutive rings.
+    for (let i = 0; i < rings.length - 1; i++) {
+      const cMid: Vec3 = [
+        (centers[i][0] + centers[i + 1][0]) * 0.5,
+        (centers[i][1] + centers[i + 1][1]) * 0.5,
+        (centers[i][2] + centers[i + 1][2]) * 0.5,
+      ];
+      for (let j = 0; j < NR; j++) {
+        const j1 = (j + 1) % NR;
+        pushFinTri(
+          rings[i][j],
+          rNors[i][j],
+          rings[i + 1][j],
+          rNors[i + 1][j],
+          rings[i + 1][j1],
+          rNors[i + 1][j1],
+          cMid,
+        );
+        pushFinTri(
+          rings[i][j],
+          rNors[i][j],
+          rings[i + 1][j1],
+          rNors[i + 1][j1],
+          rings[i][j1],
+          rNors[i][j1],
+          cMid,
+        );
+      }
+    }
+    // Closed start cap (heel, d = -0.04) and closed end cap (blade tip, d = 0.672).
+    const startPole: Vec3 = [
+      centers[0][0],
+      centers[0][1] + 0.008,
+      centers[0][2],
+    ];
+    for (let j = 0; j < NR; j++) {
+      const j1 = (j + 1) % NR;
+      pushFinTri(
+        startPole,
+        [0, 1, 0],
+        rings[0][j1],
+        rNors[0][j1],
+        rings[0][j],
+        rNors[0][j],
+        centers[0],
+      );
+    }
+    const last = rings.length - 1;
+    const endPole: Vec3 = [
+      centers[last][0],
+      centers[last][1] - 0.008,
+      centers[last][2],
+    ];
+    for (let j = 0; j < NR; j++) {
+      const j1 = (j + 1) % NR;
+      pushFinTri(
+        endPole,
+        [0, -1, 0],
+        rings[last][j],
+        rNors[last][j],
+        rings[last][j1],
+        rNors[last][j1],
+        centers[last],
+      );
+    }
   }
   // Step 2: Jacket BCD fitted cleanly onto the fuller body-v2 torso.
   // Higher-contrast slate-charcoal so the jacket clearly separates from the dark navy wetsuit.
@@ -790,6 +948,12 @@ export function diverMesh() {
     ],
     { n: 24, sub: 3, col: BCD_SOFT, b: 1, mat: "cloth" },
   );
+  /** The point in front of the body at (x, y), `off` metres clear of the skin. */
+  const onFront = (x: number, y: number, off: number): Vec3 => {
+    let z = -0.3;
+    while (z < 0 && body([x, y, z]) > off) z += 0.001;
+    return [x, y, z];
+  };
   // Wrap-around inflatable air cell lobes (left & right).
   // Tagged MAT.cell so the vertex shader visibly inflates/deflates them from real buoyancy state.
   for (const s of [-1, 1]) {
@@ -810,194 +974,53 @@ export function diverMesh() {
       ],
       { n: 24, sub: 4, col: BCD_SOFT, b: 1, mat: "cell" },
     );
-    // One flat accent colour block on each side lobe (follows diver's own ACC colour).
-    loft(
-      [s * 0.15, 0.11, 0.03],
-      EY,
-      EX,
-      EZ,
-      [
-        [0, 0, 0],
-        [0.01, 0.017, 0.036],
-        [0.045, 0.022, 0.048],
-        [0.135, 0.022, 0.048],
-        [0.17, 0.017, 0.036],
-        [0.18, 0, 0],
-      ],
-      { n: 20, sub: 2, col: ACC, b: 1, mat: "cell" },
-    );
-    // Low-profile side cargo pocket / weight pouch integrated on each lobe.
-    loft(
-      [s * 0.146, 0.07, 0.01],
-      EY,
-      EX,
-      EZ,
-      [
-        [0, 0, 0],
-        [0.012, 0.02, 0.04],
-        [0.045, 0.025, 0.054],
-        [0.115, 0.025, 0.054],
-        [0.145, 0.018, 0.036],
-        [0.155, 0, 0],
-      ],
-      { n: 20, sub: 3, col: BCD, b: 1, mat: "cloth" },
-    );
-    // Crisp dark jacket welt / edge trim on pocket.
+    // Metal D-ring on each shoulder strap.
+    const ring = onFront(s * 0.09, 0.385, 0.019),
+      ringW = skinAt(ring);
     tube(
-      Array.from({ length: 12 }, (_, i) => {
-        const t = i / 11;
-        return [s * 0.171, 0.088 + t * 0.115, -0.02 + t * 0.01];
-      }),
-      0.0044,
-      DARK,
-      () => [1, 1, 1, 0, 0],
-      8,
-    );
-    // Sculpted jacket front panel seated FLUSH against the chest (cloth, so it never floats on inflate).
-    loft(
-      [s * 0.095, 0.13, -0.074],
-      EY,
-      EX,
-      EZ,
-      [
-        [0, 0, 0],
-        [0.014, 0.032, 0.012],
-        [0.055, 0.042, 0.018],
-        [0.135, 0.042, 0.02],
-        [0.2, 0.036, 0.017],
-        [0.24, 0.022, 0.011],
-        [0.255, 0, 0],
-      ],
-      { n: 20, sub: 3, col: BCD_SOFT, b: 1, mat: "cloth" },
-    );
-    // Crisp dark front edge welt along inner front panel border.
-    tube(
-      Array.from({ length: 12 }, (_, i) => {
-        const t = i / 11;
+      Array.from({ length: 17 }, (_, i) => {
+        const a = (i / 16) * Math.PI * 2;
         return [
-          s * 0.066,
-          0.145 + t * 0.22,
-          -0.094 - 0.006 * Math.sin(t * Math.PI),
+          ring[0] + Math.cos(a) * 0.017,
+          ring[1] + Math.sin(a) * 0.017,
+          ring[2] + Math.sin(a) * 0.008,
         ];
       }),
-      0.0044,
-      DARK,
-      () => [1, 1, 1, 0, 0],
-      8,
-    );
-    // Sculpted shoulder strap curving snugly over shoulder and flush down front chest panel to cummerbund.
-    const spPts = Array.from({ length: 24 }, (_, i) =>
-      cr(
-        [
-          [s * 0.086, 0.43, 0.106],
-          [s * 0.104, 0.498, 0.038],
-          [s * 0.11, 0.468, -0.064],
-          [s * 0.1, 0.365, -0.106],
-          [s * 0.098, 0.23, -0.102],
-          [s * 0.1, 0.105, -0.084],
-        ],
-        i / 23,
-      ),
-    );
-    strap(spPts, 0.036, 0.011, BCD, (t) => [
-      1,
-      0,
-      ss(0.1, 0.85, 1 - t * 0.2),
-      0,
-      0,
-    ]);
-    // Quick-release shoulder strap buckle at mid-chest (bright metal, seated cleanly on strap).
-    loft(
-      [s * 0.098, 0.245, -0.112],
-      EY,
-      EX,
-      EZ,
-      [
-        [0, 0, 0],
-        [0.005, 0.031, 0.01],
-        [0.042, 0.031, 0.01],
-        [0.046, 0, 0],
-      ],
-      { n: 12, sub: 2, col: [0.58, 0.62, 0.64], b: 1, mat: "gloss" },
-    );
-    // Prominent metal D-ring on upper chest shoulder strap (two total).
-    const dy = 0.358,
-      dz = -0.114,
-      dx = s * 0.1;
-    tube(
-      Array.from({ length: 13 }, (_, i) => {
-        const a = (i / 12) * Math.PI * 2;
-        return [dx + Math.cos(a) * 0.02, dy + Math.sin(a) * 0.02, dz - 0.005];
-      }),
-      0.005,
+      0.0036,
       [0.62, 0.66, 0.68],
-      () => [1, 1, 1, 0, 0],
+      () => ringW,
       8,
       "gloss",
     );
   }
-  // Broad wrap-around waist cummerbund + bright framed front buckle.
-  const beltPts = Array.from({ length: 33 }, (_, i) => {
-    const a = (i / 32) * Math.PI * 2;
-    const x = Math.sin(a) * 0.128;
-    const z = Math.cos(a) * 0.084 + 0.008;
-    return [x, 0.092, z] as Vec3;
-  });
-  strap(beltPts, 0.042, 0.011, BCD, () => [0, 1, 0.55, 0, 0]);
-  // Dark upper/lower cummerbund edge trim for clear jacket separation.
-  for (const dy of [-0.04, 0.04]) {
-    const trimPts = Array.from({ length: 33 }, (_, i) => {
-      const a = (i / 32) * Math.PI * 2;
-      return [
-        Math.sin(a) * 0.132,
-        0.092 + dy,
-        Math.cos(a) * 0.088 + 0.008,
-      ] as Vec3;
-    });
-    tube(trimPts, 0.0038, DARK, () => [0, 1, 0.55, 0, 0], 6);
-  }
-  // Front waist buckle with metal latch.
-  loft(
-    [-0.038, 0.092, -0.084],
-    EX,
-    EY,
-    EZ,
-    [
-      [0, 0, 0],
-      [0.006, 0.026, 0.011],
-      [0.038, 0.028, 0.012],
-      [0.07, 0.026, 0.011],
-      [0.076, 0, 0],
-    ],
-    { n: 16, sub: 2, col: METAL, b: 0, mat: "gloss" },
-  );
-  // Horizontal chest strap across sternum (seated snug across front panels).
-  const chestPts = Array.from({ length: 13 }, (_, i) =>
-    cr(
+  // Buckles of the chest strap and the waist belt.
+  for (const [y, hw, hh] of [
+    [0.315, 0.024, 0.016],
+    [0.082, 0.034, 0.024],
+  ]) {
+    const c = onFront(0, y, 0.013);
+    loft(
+      [c[0] - hw, c[1], c[2]],
+      EX,
+      EY,
+      EZ,
       [
-        [-0.1, 0.335, -0.108],
-        [-0.036, 0.335, -0.122],
-        [0.036, 0.335, -0.122],
-        [0.1, 0.335, -0.108],
+        [0, 0, 0],
+        [0.004, hh * 0.9, 0.008],
+        [hw, hh, 0.009],
+        [hw * 2 - 0.004, hh * 0.9, 0.008],
+        [hw * 2, 0, 0],
       ],
-      i / 12,
-    ),
-  );
-  strap(chestPts, 0.019, 0.007, BCD_SOFT, () => [1, 1, 1, 0, 0]);
-  // Sternum clip buckle.
-  loft(
-    [-0.026, 0.335, -0.128],
-    EX,
-    EY,
-    EZ,
-    [
-      [0, 0, 0],
-      [0.005, 0.02, 0.008],
-      [0.047, 0.02, 0.008],
-      [0.052, 0, 0],
-    ],
-    { n: 12, sub: 2, col: [0.62, 0.66, 0.68], b: 1, mat: "gloss" },
-  );
+      {
+        n: 20,
+        sub: 3,
+        col: [0.62, 0.66, 0.68],
+        b: 1,
+        w: skinAt(c),
+        mat: "gloss",
+      },
+    );
+  }
   // Step 3: Full-size 11 L (AL80) aluminium cylinder (~0.64 m long x 0.18 m diameter),
   // shifted ~7 cm toward the hips so the valve clears the back of the head completely
   // and seated flush against the BCD backpack with zero gap.
@@ -1147,7 +1170,7 @@ export function diverMesh() {
   );
   // Octopus (spare second-stage regulator) clipped cleanly on right chest D-ring.
   loft(
-    [0.108, 0.275, -0.118],
+    [0.108, 0.275, -0.086],
     [0, 0, -1],
     EX,
     EY,
@@ -1168,8 +1191,8 @@ export function diverMesh() {
           [0.022, firstStageY - 0.008, firstStageZ],
           [0.125, 0.45, 0.145],
           [0.198, 0.36, 0.02],
-          [0.18, 0.285, -0.09],
-          [0.118, 0.275, -0.126],
+          [0.176, 0.285, -0.066],
+          [0.118, 0.275, -0.094],
         ],
         i / 27,
       ),
@@ -1181,7 +1204,7 @@ export function diverMesh() {
   );
   // SPG / pressure gauge console clipped at lower left pocket.
   loft(
-    [-0.17, 0.155, -0.056],
+    [-0.168, 0.155, -0.022],
     [0, 1, 0],
     EX,
     EZ,
@@ -1196,7 +1219,7 @@ export function diverMesh() {
   );
   // Bright pale-cyan gauge dial face.
   loft(
-    [-0.17, 0.188, -0.068],
+    [-0.168, 0.188, -0.034],
     [0, 0, -1],
     EX,
     EY,
@@ -1215,8 +1238,8 @@ export function diverMesh() {
           [-0.02, firstStageY - 0.01, firstStageZ],
           [-0.125, 0.45, 0.145],
           [-0.205, 0.33, 0.05],
-          [-0.2, 0.21, -0.015],
-          [-0.174, 0.155, -0.056],
+          [-0.205, 0.22, 0.01],
+          [-0.172, 0.158, -0.022],
         ],
         i / 27,
       ),
@@ -1227,30 +1250,403 @@ export function diverMesh() {
     8,
   );
 
-  // Corrugated hose + power inflator + LP hose (bone 1 -> bone 13).
+  // Unified closed-fist-holding-power-inflator assembly.
+  // Built ONCE around origin `org` (bone `b`) and reused verbatim for 3rd-person (player & buddies)
+  // AND 1st-person (close to the camera, plus per-pixel navy sleeve & continuous ribbed corrugated hose).
+  const HOSE_COL: Vec = [0.068, 0.074, 0.09];
+  const GLOVE_COL: Vec = [0.026, 0.028, 0.068];
+
+  // Closed watertight tube with rounded hemispherical caps at both ends (zero open tubes/spikes).
+  const closedTube = (
+    P: Vec3[],
+    rad: number,
+    col: Vec,
+    b: number,
+    sg: number,
+    mat: keyof typeof MAT_IDS,
+    flexFn: (t: number) => number = () => 0,
+  ) => {
+    let U: Vec3 | null = null;
+    const F = P.map((_, i): [Vec3, Vec3, Vec3] => {
+      const d = norm(
+        sub(P[Math.min(i + 1, P.length - 1)], P[Math.max(i - 1, 0)]),
+      );
+      let S = U || norm(cross(d, Math.abs(d[1]) < 0.8 ? EY : EX));
+      S = norm(add(S, d, -dot(S, d)));
+      U = S;
+      return [S, cross(d, S), d];
+    });
+    const rings: Vec3[][] = [];
+    const rNors: Vec3[][] = [];
+    const rT: number[] = [];
+    for (let i = 0; i < P.length; i++) {
+      const t = i / (P.length - 1);
+      const pts: Vec3[] = [];
+      const nrs: Vec3[] = [];
+      for (let j = 0; j < sg; j++) {
+        const g = (j / sg) * Math.PI * 2;
+        const n = norm(
+          add(
+            [
+              F[i][0][0] * Math.cos(g),
+              F[i][0][1] * Math.cos(g),
+              F[i][0][2] * Math.cos(g),
+            ],
+            F[i][1],
+            Math.sin(g),
+          ),
+        );
+        pts.push(add(P[i], n, rad));
+        nrs.push(n);
+      }
+      rings.push(pts);
+      rNors.push(nrs);
+      rT.push(t);
+    }
+    // Helper to add a rounded dome ring + pole cap at either end.
+    const pushCap = (atStart: boolean) => {
+      const iEnd = atStart ? 0 : P.length - 1;
+      const dir: Vec3 = atStart
+        ? [-F[iEnd][2][0], -F[iEnd][2][1], -F[iEnd][2][2]]
+        : F[iEnd][2];
+      const baseP = P[iEnd];
+      const t = rT[iEnd];
+      const rMid = rad * 0.72;
+      const offMid = rad * 0.65;
+      const midRing: Vec3[] = [];
+      const midNor: Vec3[] = [];
+      for (let j = 0; j < sg; j++) {
+        const g = (j / sg) * Math.PI * 2;
+        const radDir = norm(
+          add(
+            [
+              F[iEnd][0][0] * Math.cos(g),
+              F[iEnd][0][1] * Math.cos(g),
+              F[iEnd][0][2] * Math.cos(g),
+            ],
+            F[iEnd][1],
+            Math.sin(g),
+          ),
+        );
+        const n = norm(add(radDir, dir, 0.9));
+        midRing.push(add(add(baseP, dir, offMid), radDir, rMid));
+        midNor.push(n);
+      }
+      const pole = add(baseP, dir, rad * 0.96);
+      const outer = rings[iEnd];
+      const outerN = rNors[iEnd];
+      for (let j = 0; j < sg; j++) {
+        const j1 = (j + 1) % sg;
+        const tris: [Vec3, Vec3][][] = atStart
+          ? [
+              [
+                [outer[j], outerN[j]],
+                [outer[j1], outerN[j1]],
+                [midRing[j1], midNor[j1]],
+              ],
+              [
+                [outer[j], outerN[j]],
+                [midRing[j1], midNor[j1]],
+                [midRing[j], midNor[j]],
+              ],
+              [
+                [midRing[j], midNor[j]],
+                [midRing[j1], midNor[j1]],
+                [pole, dir],
+              ],
+            ]
+          : [
+              [
+                [outer[j], outerN[j]],
+                [midRing[j1], midNor[j1]],
+                [outer[j1], outerN[j1]],
+              ],
+              [
+                [outer[j], outerN[j]],
+                [midRing[j], midNor[j]],
+                [midRing[j1], midNor[j1]],
+              ],
+              [
+                [midRing[j], midNor[j]],
+                [pole, dir],
+                [midRing[j1], midNor[j1]],
+              ],
+            ];
+        for (const tri of tris) {
+          for (const [p, n] of tri) {
+            vtx(p, n, col, on(b), MAT[mat], flexFn(t));
+          }
+        }
+      }
+    };
+    pushCap(true);
+    for (let i = 0; i < rings.length - 1; i++) {
+      for (let j = 0; j < sg; j++) {
+        const j1 = (j + 1) % sg;
+        const quad: [number, number][] = [
+          [i, j],
+          [i + 1, j],
+          [i + 1, j1],
+          [i, j],
+          [i + 1, j1],
+          [i, j1],
+        ];
+        for (const [a, c] of quad) {
+          vtx(rings[a][c], rNors[a][c], col, on(b), MAT[mat], flexFn(rT[a]));
+        }
+      }
+    }
+    pushCap(false);
+  };
+
+  // Smooth closed cylindrical button with flat outward-normal top cap (zero centre black dot).
+  const buttonCap = (
+    org: Vec,
+    axis: Vec,
+    r: number,
+    h: number,
+    col: Vec,
+    b: number,
+  ) => {
+    const ax = norm(axis);
+    const ref = Math.abs(ax[1]) < 0.85 ? EY : EX;
+    const u = norm(cross(ax, ref));
+    const v = norm(cross(ax, u));
+    const sg = 36;
+    const baseRing: Vec3[] = [];
+    const topEdge: Vec3[] = [];
+    const bevelIn: Vec3[] = [];
+    const sideN: Vec3[] = [];
+    const bevelN: Vec3[] = [];
+    for (let j = 0; j < sg; j++) {
+      const g = (j / sg) * Math.PI * 2;
+      const d = norm(
+        add(
+          [u[0] * Math.cos(g), u[1] * Math.cos(g), u[2] * Math.cos(g)],
+          v,
+          Math.sin(g),
+        ),
+      );
+      baseRing.push(add(org, d, r));
+      topEdge.push(add(add(org, ax, h * 0.82), d, r));
+      bevelIn.push(add(add(org, ax, h), d, r * 0.84));
+      sideN.push(d);
+      bevelN.push(norm(add(d, ax, 1.2)));
+    }
+    const botPole: Vec3 = [org[0], org[1], org[2]];
+    const topPole = add(org, ax, h);
+    const negAx: Vec3 = [-ax[0], -ax[1], -ax[2]];
+    for (let j = 0; j < sg; j++) {
+      const j1 = (j + 1) % sg;
+      const emitTri = (
+        pa: Vec3,
+        na: Vec3,
+        pb: Vec3,
+        nb: Vec3,
+        pc: Vec3,
+        nc: Vec3,
+      ) => {
+        vtx(pa, na, col, on(b), MAT.gloss, 0);
+        vtx(pb, nb, col, on(b), MAT.gloss, 0);
+        vtx(pc, nc, col, on(b), MAT.gloss, 0);
+      };
+      // Bottom flat cap
+      emitTri(botPole, negAx, baseRing[j1], negAx, baseRing[j], negAx);
+      // Side wall
+      emitTri(
+        baseRing[j],
+        sideN[j],
+        baseRing[j1],
+        sideN[j1],
+        topEdge[j1],
+        sideN[j1],
+      );
+      emitTri(
+        baseRing[j],
+        sideN[j],
+        topEdge[j1],
+        sideN[j1],
+        topEdge[j],
+        sideN[j],
+      );
+      // Smooth bevel
+      emitTri(
+        topEdge[j],
+        sideN[j],
+        topEdge[j1],
+        sideN[j1],
+        bevelIn[j1],
+        bevelN[j1],
+      );
+      emitTri(
+        topEdge[j],
+        sideN[j],
+        bevelIn[j1],
+        bevelN[j1],
+        bevelIn[j],
+        bevelN[j],
+      );
+      // Flat top cap with clean uniform +ax normal (ZERO black dot!)
+      emitTri(topPole, ax, bevelIn[j], ax, bevelIn[j1], ax);
+    }
+  };
+
+  const emitGripAssembly = (org: Vec, b: number, isFP: boolean) => {
+    const P = (x: number, y: number, z: number): Vec3 => [
+      org[0] + x,
+      org[1] + y,
+      org[2] + z,
+    ];
+    // 1. Power inflator body: smooth cylinder with flat rounded bevel cap (NO spike, NO centre dot!).
+    // Drawn in 1st-person here; 3rd-person body is drawn separately so it stays visible when clipped at chest.
+    if (isFP) {
+      buttonCap(P(0, -0.058, 0), EY, 0.0205, 0.125, [0.032, 0.036, 0.048], b);
+      buttonCap(P(0, -0.076, 0), EY, 0.019, 0.02, BCD_SOFT, b);
+    }
+    // 2. Smooth cylindrical bright metal deflate / oral exhaust button at upper end face (NO black dot!).
+    buttonCap(
+      P(0, 0.055, -0.012),
+      [0, 0.42, -0.91],
+      0.011,
+      0.011,
+      [0.68, 0.72, 0.74],
+      b,
+    );
+    // 3. Smooth cylindrical accent coral inflate button on the thumb/front side (NO black dot!).
+    buttonCap(P(0.006, 0.024, -0.018), [0.28, 0, -0.96], 0.01, 0.011, ACC, b);
+    // 4. Softly domed back-of-hand / palm (narrower at wrist, rounded knuckle arch, zero hard corners).
+    loft(
+      P(-0.025, -0.052, -0.001),
+      EY,
+      EX,
+      EZ,
+      [
+        [0, 0, 0],
+        [0.01, 0.011, 0.019],
+        [0.028, 0.014, 0.025],
+        [0.05, 0.015, 0.027],
+        [0.068, 0.012, 0.022],
+        [0.078, 0.007, 0.014],
+        [0.083, 0, 0],
+      ],
+      { n: 24, sub: 2, col: GLOVE_COL, b, mat: "grip" },
+    );
+    // 5. FOUR SEPARATE, CLOSED-TIP curled finger rolls resting ON the inflator (never hollow or cutting in).
+    const fYs = [0.022, 0.003, -0.016, -0.034];
+    const fRs = [0.0092, 0.0094, 0.0088, 0.008];
+    fYs.forEach((fy, fi) => {
+      const r = fRs[fi];
+      // Rounded knuckle joining each finger cleanly into the domed palm.
+      loft(
+        P(-0.026, fy - 0.006, 0.014),
+        EX,
+        EY,
+        EZ,
+        [
+          [0, 0, 0],
+          [0.004, r * 1.02, r * 1.02],
+          [0.012, r * 0.98, r * 0.98],
+          [0.017, 0, 0],
+        ],
+        { n: 16, sub: 1, col: GLOVE_COL, b, mat: "grip" },
+      );
+      // Closed curled finger wrapping cleanly OUTSIDE the 0.0205 m inflator barrel (rad = 0.0205 + r).
+      const wrapR = 0.0208 + r;
+      const fPts = Array.from({ length: 16 }, (_, i) => {
+        const t = i / 15;
+        const ang = 2.48 - t * 3.55;
+        return P(
+          Math.cos(ang) * wrapR,
+          fy + Math.sin(t * Math.PI) * 0.0015,
+          Math.sin(ang) * wrapR,
+        );
+      });
+      closedTube(fPts, r, GLOVE_COL, b, 14, "grip");
+    });
+    // 6. Articulated closed-tip sculpted thumb (m: thumbMat): rests on coral inflate button (def=0),
+    // pivots smoothly up onto the top white deflate button (def=1).
+    const thPts = Array.from({ length: 14 }, (_, i) =>
+      cr(
+        [
+          P(-0.028, -0.042, -0.014),
+          P(-0.02, -0.01, -0.027),
+          P(-0.004, 0.016, -0.03),
+          P(0.01, 0.024, -0.028),
+        ],
+        i / 13,
+      ),
+    );
+    closedTube(thPts, 0.0102, GLOVE_COL, b, 14, "thumb", (t: number) =>
+      clamp((t - 0.12) / 0.88, 0, 1),
+    );
+  };
+
+  // Corrugated hose + power inflator + closed fist + LP hose (bone 1 -> bone 13).
   const infAt = BN[13];
-  // Ribbed corrugated inflator hose (~3.5 cm diameter with ribs) from left shoulder elbow to inflator head (bone 13).
-  // Slightly lighter charcoal so corrugation ribs read clearly against the dark wetsuit.
+  // Ribbed corrugated inflator hose (~3.5 cm OD with 24 crisp ribs) from shoulder dump valve to bottom of inflator.
   tube(
-    Array.from({ length: 73 }, (_, i) =>
+    Array.from({ length: 169 }, (_, i) =>
       cr(
         [
           [-0.098, 0.468, 0.064],
           [-0.122, 0.508, 0.008],
           [-0.138, 0.468, -0.092],
           [-0.132, 0.405, -0.138],
-          [infAt[0], infAt[1] + 0.028, infAt[2]],
+          [infAt[0], infAt[1] - 0.068, infAt[2]],
         ],
-        i / 72,
+        i / 168,
       ),
     ),
     0.0175,
-    [0.062, 0.068, 0.082],
+    HOSE_COL,
     (t) => [1, 13, 1 - ss(0.28, 0.94, t), 0, 0],
     16,
-    "cloth",
+    "grip",
     () => 0,
-    24,
+    42,
+  );
+  // The same hose at rest: down over the shoulder strap into the inflator, which hangs with its buttons lowest.
+  // It is a shape of its own, as one hose turned end over end by the bones would collapse in the middle.
+  const hung: Vec3 = [infAt[0], infAt[1], infAt[2] + INFLATOR_REST_Z];
+  tube(
+    Array.from({ length: 121 }, (_, i) =>
+      cr(
+        [
+          [-0.098, 0.468, 0.064],
+          [-0.104, 0.528, 0.012],
+          [-0.112, 0.492, -0.078],
+          [hung[0], hung[1] + 0.064, hung[2]],
+        ],
+        i / 120,
+      ),
+    ),
+    0.0165,
+    HOSE_COL,
+    () => on(1),
+    16,
+    "lhand",
+    () => 0,
+    20,
+  );
+  // Low-pressure hose at rest, beside it.
+  tube(
+    Array.from({ length: 33 }, (_, i) =>
+      cr(
+        [
+          [-0.022, 0.486, 0.172],
+          [-0.075, 0.545, 0.115],
+          [-0.082, 0.548, -0.02],
+          [-0.092, 0.475, -0.138],
+          [hung[0] + 0.016, hung[1] + 0.046, hung[2] - 0.004],
+        ],
+        i / 32,
+      ),
+    ),
+    0.0056,
+    DARK,
+    () => on(1),
+    10,
+    "lhand",
   );
   // Shoulder dump valve collar where corrugated hose attaches to BCD left shoulder.
   loft(
@@ -1266,68 +1662,67 @@ export function diverMesh() {
     ],
     { n: 16, sub: 2, col: BCD_SOFT, b: 1, mat: "cloth" },
   );
-  // Power inflator head body (bone 13), clearly readable inside the closed left hand at swimming distance.
+  // Third-person power inflator body (always visible at chest rest or inside closed fist).
   loft(
-    [infAt[0], infAt[1] + 0.05, infAt[2]],
-    [0, -1, 0],
+    [infAt[0], infAt[1] - 0.058, infAt[2]],
+    EY,
     EX,
     EZ,
     [
       [0, 0, 0],
-      [0.01, 0.021, 0.021],
-      [0.028, 0.029, 0.03],
-      [0.072, 0.029, 0.03],
-      [0.09, 0.021, 0.021],
-      [0.098, 0, 0],
+      [0.004, 0.017, 0.017],
+      [0.012, 0.02, 0.021],
+      [0.106, 0.02, 0.021],
+      [0.118, 0.019, 0.02],
+      [0.123, 0.014, 0.015],
+      [0.126, 0.006, 0.006],
+      [0.127, 0, 0],
     ],
-    { n: 20, sub: 2, col: BCD_SOFT, b: 13, mat: "gloss" },
+    { n: 28, sub: 2, col: [0.032, 0.036, 0.048], b: 13, mat: "gloss" },
   );
-  // Inflate button (accent-coloured button on outer side of inflator head).
-  loft(
-    [infAt[0] - 0.022, infAt[1] - 0.004, infAt[2] - 0.004],
-    [-1, 0, 0],
-    EY,
-    EZ,
-    [
-      [0, 0, 0],
-      [0.004, 0.01, 0.01],
-      [0.011, 0.0095, 0.0095],
-      [0.014, 0, 0],
-    ],
-    { n: 12, sub: 1, col: ACC, b: 13, mat: "gloss" },
-  );
-  // Deflate / oral exhaust button (larger bright-metal button facing forward/up).
-  loft(
-    [infAt[0], infAt[1] - 0.012, infAt[2] - 0.025],
-    [0, 0, -1],
-    EX,
-    EY,
-    [
-      [0, 0, 0],
-      [0.004, 0.012, 0.012],
-      [0.011, 0.011, 0.011],
-      [0.014, 0, 0],
-    ],
-    { n: 12, sub: 1, col: [0.62, 0.66, 0.68], b: 13, mat: "gloss" },
-  );
-  // Low-pressure (LP) hose tucked neatly alongside the corrugated hose.
+  // Third-person closed fist + buttons + articulated thumb (shown automatically on inflate/deflate for player & buddies).
+  emitGripAssembly(infAt, 13, false);
+  // The heel of the gripping hand: closes the sleeve and leads into the fist, which hangs on another bone.
+  {
+    const a = arms[0],
+      D = sd(-1, FA),
+      u = norm(cross(D, EX));
+    loft(
+      off3(a.w, D, -0.03),
+      D,
+      u,
+      norm(cross(D, u)),
+      [
+        [0, 0, 0],
+        [0.002, 0.0305, 0.0305],
+        [0.02, 0.031, 0.031],
+        [0.04, 0.029, 0.029],
+        [0.062, 0.025, 0.025],
+        [0.082, 0.017, 0.017],
+        [0.092, 0, 0],
+      ],
+      { n: 24, sub: 3, col: GLOVE_COL, b: 10, mat: "grip" },
+    );
+  }
+  // Low-pressure (LP) hose from first stage left side directly into the inflator quick-disconnect port (bone 13).
   tube(
     Array.from({ length: 29 }, (_, i) =>
       cr(
         [
           [-0.022, firstStageY + 0.004, firstStageZ],
-          [-0.095, 0.54, 0.115],
-          [-0.145, 0.5, 0.01],
-          [-0.135, 0.425, -0.088],
-          [infAt[0] + 0.01, infAt[1] + 0.014, infAt[2] + 0.014],
+          [-0.085, 0.545, 0.115],
+          [-0.108, 0.545, 0.015],
+          [-0.13, 0.47, -0.105],
+          [infAt[0] + 0.014, infAt[1] - 0.046, infAt[2] + 0.01],
         ],
         i / 28,
       ),
     ),
-    0.0062,
+    0.0078,
     DARK,
-    (t) => [1, 13, 1 - ss(0.35, 0.95, t), 0, 0],
+    (t) => [1, 13, 1 - ss(0.4, 0.92, t), 0, 0],
     10,
+    "grip",
   );
   // Torch, resting along the right hand (excluded for buddies, as before).
   const torchAt = V.length / 15,
@@ -1365,148 +1760,102 @@ export function diverMesh() {
     ],
     { n: 24, sub: 2, col: [3, 3, 3], b: 12 },
   );
-  // Dedicated camera-local first-person forearm sleeve + ONE smooth connected SDF gloved hand
-  // (knuckles seamlessly blended into palm, 4 curled fingers wrapped around the slim inflator,
-  // thumb reaching the button), navy wetsuit with coral stripe, and 3 cm ribbed corrugated hose
-  // exiting cleanly off the bottom-left edge of the viewport.
+  // Unified first-person view: reuses the EXACT same closed-fist-holding-inflator model,
+  // plus a smooth per-pixel painted navy wetsuit forearm sleeve (coral cuff & stripe)
+  // and a ~3.5 cm ribbed corrugated hose exiting cleanly below the fist off the bottom-left edge.
   const fpViewAt = V.length / 15;
   {
-    const suitNavy = [0.036, 0.03, 0.105];
-    const gloveNavy = [0.026, 0.028, 0.068];
-    const infBot: Vec3 = [-0.265, -0.228, 0.448];
-    const infAxis = norm([0.12, 0.94, 0.32]);
-
-    // One smooth SDF combining forearm sleeve -> wrist -> palm -> 4 curled fingers -> thumb.
-    const fpArm = limb(
-      [-0.46, -0.56, 0.2],
-      [-0.315, -0.258, 0.4],
-      [0.044, 0.04, 0.035, 0.031],
+    emitGripAssembly([0, 0, 0], 1, true);
+    // Smooth navy wetsuit forearm sleeve narrowed snugly onto the wrist (no wide-pipe gap!).
+    const slPts = Array.from({ length: 18 }, (_, i) =>
+      cr(
+        [
+          [-0.026, -0.044, -0.006],
+          [-0.068, -0.135, -0.036],
+          [-0.118, -0.26, -0.088],
+        ],
+        i / 17,
+      ),
     );
-    const fpPalm = ell([-0.288, -0.214, 0.422], [0.034, 0.044, 0.022]);
-    const fpFingers = [-0.026, -0.009, 0.008, 0.025].map((dy, fi) => {
-      const r = 0.0098 - fi * 0.0005;
-      return limb(
-        [-0.278, -0.205 + dy, 0.425],
-        [-0.244, -0.202 + dy, 0.448],
-        [r, r * 0.92, r * 0.82],
+    const sg = 28;
+    const sF = slPts.map((p, i): [Vec3, Vec3] => {
+      const d = norm(
+        sub(
+          slPts[Math.min(i + 1, slPts.length - 1)],
+          slPts[Math.max(i - 1, 0)],
+        ),
       );
+      const u = norm(cross(d, [0, 0, 1]));
+      const v = norm(cross(d, u));
+      return [u, v];
     });
-    const fpTips = [-0.026, -0.009, 0.008, 0.025].map((dy, fi) => {
-      const r = 0.0082 - fi * 0.0004;
-      return limb(
-        [-0.244, -0.202 + dy, 0.448],
-        [-0.248, -0.202 + dy, 0.474],
-        [r, r * 0.88, r * 0.72],
-      );
-    });
-    const fpThumb = limb(
-      [-0.294, -0.214, 0.415],
-      [-0.258, -0.172, 0.438],
-      [0.012, 0.0105, 0.009],
-    );
-    const fpField = (q: Vec) => {
-      let d = sm(fpArm(q), fpPalm(q), 0.028);
-      for (let i = 0; i < 4; i++) {
-        const fg = sm(fpFingers[i](q), fpTips[i](q), 0.01);
-        d = sm(d, fg, 0.012);
+    for (let i = 0; i < slPts.length - 1; i++) {
+      for (let j = 0; j < sg; j++) {
+        for (const [a, c] of [
+          [i, j],
+          [i + 1, j],
+          [i + 1, j + 1],
+          [i, j],
+          [i + 1, j + 1],
+          [i, j + 1],
+        ]) {
+          const t = a / (slPts.length - 1);
+          const ang = (c / sg) * Math.PI * 2;
+          const r = 0.0215 + t * 0.012;
+          const n = norm(
+            add(
+              [
+                sF[a][0][0] * Math.cos(ang),
+                sF[a][0][1] * Math.cos(ang),
+                sF[a][0][2] * Math.cos(ang),
+              ],
+              sF[a][1],
+              Math.sin(ang),
+            ),
+          );
+          const q = add(slPts[a], n, r);
+          // Encode (t, ang, 0) in vertex colour so diver.ts paints cuff & coral stripe per-pixel!
+          vtx(q, n, [t, ang, 0], on(1), MAT.sleeve, 0);
+        }
       }
-      return sm(d, fpThumb(q), 0.016);
-    };
-    const fpSurf = poly(fpField, [-0.51, -0.58, 0.16], [56, 76, 62], 0.0065);
-    emit(fpSurf, (q: Vec) => {
-      const y = q[1];
-      // Wetsuit navy sleeve below wrist (-0.236), darker glove above; coral accent stripe along outer sleeve & cuff.
-      const sleeve = y < -0.234;
-      const cuff = Math.abs(y + 0.242) < 0.011;
-      const stripe = sleeve && q[0] < -0.33 - (y + 0.33) * 0.5 && q[2] > 0.22;
-      return {
-        col: cuff || stripe ? ACC : sleeve ? suitNavy : gloveNavy,
-        w: on(1),
-        m: 0,
-      };
-    });
-
-    // Slim cylindrical power inflator held snugly inside the connected gloved hand.
-    loft(
-      infBot,
-      infAxis,
-      EX,
-      EZ,
-      [
-        [0, 0, 0],
-        [0.006, 0.015, 0.015],
-        [0.018, 0.019, 0.02],
-        [0.072, 0.019, 0.02],
-        [0.088, 0.014, 0.014],
-        [0.094, 0, 0],
-      ],
-      { n: 20, sub: 2, col: DARK, b: 1, mat: "gloss" },
-    );
-    // Coral inflate button (thumb presses here on Space).
-    loft(
-      [-0.256, -0.172, 0.442],
-      [0, 0, -1],
-      EX,
-      EY,
-      [
-        [0, 0, 0],
-        [0.003, 0.0085, 0.0085],
-        [0.009, 0.008, 0.008],
-        [0.011, 0, 0],
-      ],
-      { n: 12, sub: 1, col: ACC, b: 1, mat: "gloss" },
-    );
-    // Bright metal deflate / exhaust button (upper tip, raised on Ctrl).
-    loft(
-      [-0.254, -0.148, 0.456],
-      [0, 0, -1],
-      EX,
-      EY,
-      [
-        [0, 0, 0],
-        [0.003, 0.0095, 0.0095],
-        [0.009, 0.009, 0.009],
-        [0.011, 0, 0],
-      ],
-      { n: 12, sub: 1, col: [0.64, 0.68, 0.7], b: 1, mat: "gloss" },
-    );
-    // ~3 cm ribbed corrugated hose visibly leaving the inflator bottom, angling left, and exiting bottom-left screen edge.
+    }
+    // ONE continuous ribbed corrugated hose leaving the inflator bottom cleanly clear of the sleeve.
     tube(
-      Array.from({ length: 57 }, (_, i) =>
+      Array.from({ length: 127 }, (_, i) =>
         cr(
           [
-            infBot,
-            [-0.298, -0.278, 0.425],
-            [-0.365, -0.345, 0.365],
-            [-0.445, -0.45, 0.27],
+            [0, -0.072, 0],
+            [0.008, -0.145, 0.008],
+            [0.004, -0.23, 0.004],
+            [-0.008, -0.34, -0.008],
           ],
-          i / 56,
+          i / 126,
         ),
       ),
       0.0165,
-      [0.062, 0.068, 0.082],
-      () => [1, 1, 1, 0, 0],
+      HOSE_COL,
+      () => on(1),
       16,
       "cloth",
       () => 0,
-      24,
+      18,
     );
-    // Thin LP hose running alongside corrugated hose off the bottom-left edge.
+    // Thin LP hose running neatly alongside the corrugated hose off the bottom edge.
     tube(
       Array.from({ length: 24 }, (_, i) =>
         cr(
           [
-            [-0.25, -0.222, 0.45],
-            [-0.284, -0.278, 0.415],
-            [-0.35, -0.345, 0.355],
-            [-0.43, -0.45, 0.262],
+            [0.015, -0.058, 0.008],
+            [0.022, -0.14, 0.012],
+            [0.018, -0.228, 0.008],
+            [0.006, -0.34, -0.004],
           ],
           i / 23,
         ),
       ),
-      0.0052,
+      0.005,
       DARK,
-      () => [1, 1, 1, 0, 0],
+      () => on(1),
       8,
     );
   }

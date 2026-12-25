@@ -1,6 +1,6 @@
 // Diver pose: frog kick, rotation helpers and the per-frame bone pose.
 import type { Mat3, Vec, Vec3 } from "../maths/types";
-import { BN, FA, off3, sd } from "./skeleton";
+import { BN, FA, INFLATOR_REST_Z, off3, sd } from "./skeleton";
 import { clamp } from "../maths/util";
 import { add, cross, dot, norm, sub } from "../maths/vec";
 import type { SwimState } from "../swim/swim";
@@ -271,14 +271,19 @@ export function makeDiver(
     set(9, rotTo(rest(9, 10), lh(uaRest, uaInf, uaDef)), 1);
     set(10, rotTo(sd(-1, FA), lh(faRest, faInf, faDef)), 9);
     // Bone 13: BCD power inflator head.
-    // Clipped at chest at rest; follows the EXACT left hand grip on inflate and deflate
-    // so hand and inflator always meet seamlessly in both third-person and first-person views.
-    const infChest = add(J[1], mv(R[1], sub(BN[13], BN[1])));
+    // Clipped at chest at rest; follows the EXACT left hand PALM center on inflate and deflate
+    // so the inflator lies inside the closed fist (never wrapped around the wrist).
+    const infChest = add(
+      J[1],
+      mv(R[1], add(sub(BN[13], BN[1]), [0, 0, INFLATOR_REST_Z])),
+    );
     const leftWristRest = off3(BN[10], sd(-1, FA), 0.265);
-    const leftGripLocal = off3(leftWristRest, sd(-1, FA), 0.015);
-    const leftGrip = add(J[10], mv(R[10], sub(leftGripLocal, BN[10])));
+    const leftPalmLocal = off3(leftWristRest, sd(-1, FA), 0.072);
+    const leftPalm = add(J[10], mv(R[10], sub(leftPalmLocal, BN[10])));
     const holdAmt = clamp(Math.max(zu, zd) * 2.6, 0, 1);
-    const infRot = rotTo(
+    out[14 * 16 + 6] = holdAmt;
+    out[14 * 16 + 7] = zd;
+    const tilt = rotTo(
       [0, 1, 0],
       mx(
         mx([0, 1, 0], norm([-0.06, 0.92, 0.38]), zu),
@@ -286,11 +291,15 @@ export function makeDiver(
         zd,
       ),
     );
-    R[13] = infRot;
+    // At rest it hangs from its hose, buttons lowest; the hand turns it upright.
+    const over = Math.PI * (1 - holdAmt),
+      co = Math.cos(over),
+      si = Math.sin(over);
+    R[13] = [mv(tilt, [co, si, 0]), mv(tilt, [-si, co, 0]), tilt[2]];
     J[13] = [
-      infChest[0] + (leftGrip[0] - infChest[0]) * holdAmt,
-      infChest[1] + (leftGrip[1] - infChest[1]) * holdAmt,
-      infChest[2] + (leftGrip[2] - infChest[2]) * holdAmt,
+      infChest[0] + (leftPalm[0] - infChest[0]) * holdAmt,
+      infChest[1] + (leftPalm[1] - infChest[1]) * holdAmt,
+      infChest[2] + (leftPalm[2] - infChest[2]) * holdAmt,
     ];
 
     const ra = norm([0.42, 0.42, -0.66]);

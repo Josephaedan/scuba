@@ -34,6 +34,8 @@ export const BN: Vec3[] = [
   // 13: BCD power inflator head (clipped on front-left chest at rest).
   [-0.12, 0.34, -0.136],
 ];
+/** How far toward the body the inflator lies at rest, from its place in BN. */
+export const INFLATOR_REST_Z = 0.035;
 // colours above 1 are slots filled per diver: 1.5 tank, 1.8 accent
 export const DARK = [0.018, 0.015, 0.045],
   GREY = [0.048, 0.042, 0.11],

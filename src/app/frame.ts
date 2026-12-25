@@ -492,19 +492,28 @@ export function createFrame(sc: Scene): (now: number) => void {
     let ventPos = diver.vent;
     const drawFP = !settings.third && zoomed < 0.35 && fpShow > 0.05;
     if (drawFP) {
-      // Camera-space basis (+x right, +y up, +z forward) sliding up into the lower-left corner.
-      // Inflate holds lower-left (thumb on coral inflate button); deflate visibly raises the arm
-      // higher and tilts the nozzle up so the metal deflate button is pressed as bubbles vent.
-      const lift = 0.12 + (1 - fpShow) * -0.4 + diver.def * 0.085;
-      const rightOff = diver.def * 0.035;
-      const fpOrigin = add(add(e, Rt, rightOff), U, lift);
+      // Unified first-person grip model: placed in lower-left corner in camera space (+x right, +y up, +z forward).
+      // Inflate holds lower-left (thumb on coral side button); deflate rises clearly higher and closer
+      // while the thumb pivots up onto the top white deflate button and bubbles vent from the nozzle.
+      const lift = -0.155 + (1 - fpShow) * -0.35 + diver.def * 0.085;
+      const rightOff = -0.215 + diver.def * 0.032;
+      const fwdOff = 0.365 - diver.def * 0.01;
+      const fpOrigin = add(add(add(e, Rt, rightOff), U, lift), F, fwdOff);
+      // Strictly orthonormal camera-relative basis (zero skew) showing thumb side, 4 curled fingers,
+      // both smooth buttons, cuff + per-pixel coral stripe, and ribbed hose exiting below the fist.
+      const tiltX = -0.18 - diver.def * 0.12;
+      const fY = norm(add(add(U, Rt, tiltX), F, 0.28 + diver.def * 0.1));
+      const fZ = norm(add(F, fY, -dot(F, fY)));
+      const fX = norm(cross(fY, fZ));
       const fpOut = new Float32Array(15 * 16);
-      fpOut.set([...Rt, 0, ...U, 0, ...F, 0, ...fpOrigin, 1], 16);
-      // Copy player's colour slots (slot 14) so accent cuff and inflate button match the player's suit.
+      fpOut.set([...fX, 0, ...fY, 0, ...fZ, 0, ...fpOrigin, 1], 16);
+      // Copy player's colour slots (slot 14), force closed-fist visible (z=1), pass deflate (w=diver.def).
       fpOut.set(diver.out.subarray(14 * 16, 15 * 16), 14 * 16);
+      fpOut[14 * 16 + 6] = 1;
+      fpOut[14 * 16 + 7] = diver.def;
       dev.queue.writeBuffer(fpbn, 0, fpOut);
-      // Emit deflate bubbles directly from the raised first-person inflator nozzle.
-      ventPos = add(add(add(fpOrigin, Rt, -0.254), U, -0.14), F, 0.456);
+      // Emit deflate bubbles directly from the raised top white exhaust nozzle.
+      ventPos = add(add(fpOrigin, fY, 0.078), fZ, 0.008);
     }
     dev.queue.writeBuffer(
       ventBuf,
