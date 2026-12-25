@@ -434,15 +434,10 @@ export function placeWreckGrowth(
 
   // Along the rims of the openings: sponges, mounds, and bushes that lean out into the water.
   const rimSeats = all.plate.filter((s) => s.rimLean);
+  // In the Channel the rims are left to the tufts of growth/shag.ts.
   const isChannel = site.waterColour === "channel";
   const rimKinds = isChannel
-    ? [
-        {
-          kind: KINDS.find((k) => k.id === "hydroid")!,
-          chance: 0.96,
-          size: [0.18, 0.38] as [number, number],
-        },
-      ]
+    ? []
     : [
         {
           kind: KINDS.find((k) => k.id === "hydroid")!,
