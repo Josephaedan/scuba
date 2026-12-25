@@ -32,6 +32,9 @@ const CELL = 0.45,
   // How rounded the joint between rock and floor is.
   BLEND = 0.8;
 
+/** The most grid points a piece may have and still count as a scrap: about 90 cubic metres. */
+const SCRAP = 1000;
+
 /**
  * Takes away what hangs in open water: the torn holes of a wreck cut scraps right out of its plating. Everything
  * that does not join the floor becomes water, in the block that is drawn, bumped into and grown on alike.
@@ -70,8 +73,14 @@ function dropLoose(D: Float32Array, N: number[]): void {
   flood(floor, 1);
   for (let i = 0; i < D.length; i++) {
     if (D[i] >= 0 || seen[i]) continue;
+    const scrap = flood([i], 2);
+    // A ship that stands clear of the floor is no scrap.
+    if (scrap.length > SCRAP) {
+      for (const c of scrap) seen[c] = 1;
+      continue;
+    }
     // The water round a scrap was close to it, and is not any more, unless it is close to the ship too.
-    const ring = new Set(flood([i], 2));
+    const ring = new Set(scrap);
     for (let grow = 0; grow < 2; grow++)
       for (const c of [...ring])
         around(c, (e) => {
