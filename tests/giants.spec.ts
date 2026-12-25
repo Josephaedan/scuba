@@ -87,9 +87,8 @@ test("Darwin's Arch loads in every time slot with its big animals", async ({
   expect(problems).toEqual([]);
 });
 
-test("a hundred hammerheads and more swim one way, clear of rock, surface and diver", async ({
-  page,
-}) => {
+/** Lets the page's storage buffers be read back. Call before opening the dive. */
+async function readableBuffers(page: Page) {
   await page.addInitScript(() => {
     const create = GPUDevice.prototype.createBuffer;
     GPUDevice.prototype.createBuffer = function (d) {
@@ -102,34 +101,44 @@ test("a hundred hammerheads and more swim one way, clear of rock, surface and di
       );
     };
   });
+}
+
+/** Where every hammerhead of the school is, its way, size and room. */
+const hammerheads = (page: Page) =>
+  page.evaluate(async () => {
+    const dev = (window as unknown as { __dev: GPUDevice }).__dev;
+    const school = window.__t.sch[0],
+      out: { p: number[]; d: number[]; room: number; size: number }[] = [];
+    const to = dev.createBuffer({
+        size: school.bufs[0].size,
+        usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+      }),
+      code = dev.createCommandEncoder();
+    code.copyBufferToBuffer(school.bufs[0], 0, to, 0, to.size);
+    dev.queue.submit([code.finish()]);
+    await to.mapAsync(GPUMapMode.READ);
+    const d = new Float32Array(to.getMappedRange());
+    for (let i = 0; i < d.length; i += 16) {
+      const p = [d[i], d[i + 1], d[i + 2]];
+      out.push({
+        p,
+        d: [d[i + 4], d[i + 5], d[i + 6]],
+        size: d[i + 3],
+        room: window.__t.smp(p),
+      });
+    }
+    to.destroy();
+    return out;
+  });
+
+test("a hundred hammerheads and more swim one way, clear of rock, surface and diver", async ({
+  page,
+}) => {
+  await readableBuffers(page);
   await openDive(page, at("&cam=0,-18,22,0,0.4"));
   for (let look = 0; look < 6; look++) {
     await busy(page, 3000);
-    const fish = await page.evaluate(async () => {
-      const dev = (window as unknown as { __dev: GPUDevice }).__dev;
-      const school = window.__t.sch[0],
-        out: { p: number[]; d: number[]; room: number; size: number }[] = [];
-      const to = dev.createBuffer({
-          size: school.bufs[0].size,
-          usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
-        }),
-        code = dev.createCommandEncoder();
-      code.copyBufferToBuffer(school.bufs[0], 0, to, 0, to.size);
-      dev.queue.submit([code.finish()]);
-      await to.mapAsync(GPUMapMode.READ);
-      const d = new Float32Array(to.getMappedRange());
-      for (let i = 0; i < d.length; i += 16) {
-        const p = [d[i], d[i + 1], d[i + 2]];
-        out.push({
-          p,
-          d: [d[i + 4], d[i + 5], d[i + 6]],
-          size: d[i + 3],
-          room: window.__t.smp(p),
-        });
-      }
-      to.destroy();
-      return out;
-    });
+    const fish = await hammerheads(page);
     expect(fish.length).toBeGreaterThanOrEqual(100);
     const sum = [0, 1, 2].map((k) => fish.reduce((a, f) => a + f.d[k], 0));
     expect(Math.hypot(...sum) / fish.length, "roughly one way").toBeGreaterThan(
@@ -142,6 +151,24 @@ test("a hundred hammerheads and more swim one way, clear of rock, surface and di
         Math.hypot(...f.p.map((x, i) => x - [0, -18, 22][i])),
       ).toBeGreaterThan(0.6);
     }
+  }
+});
+
+test("the hammerheads pass over the diver within sight of the start", async ({
+  page,
+}) => {
+  await readableBuffers(page);
+  await openDive(page, at());
+  for (let look = 0; look < 3; look++) {
+    await busy(page, 4000);
+    const fish = await hammerheads(page),
+      eye = await page.evaluate(() => [...window.__cam.p]),
+      near = fish.filter(
+        (f) => Math.hypot(...f.p.map((x, i) => x - eye[i])) < 20,
+      );
+    expect(near.length, "within the 20 m one can see").toBeGreaterThan(25);
+    const above = near.filter((f) => f.p[1] > eye[1]).length;
+    expect(above / near.length, "above the diver").toBeGreaterThan(0.8);
   }
 });
 
