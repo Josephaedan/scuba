@@ -116,9 +116,15 @@ export function swimFish(
       }
       const a = t * 0.05 + f.z * 90;
       const down = f.F.headDown;
-      f.d = down
-        ? [Math.cos(a) * (1 - down), -down, Math.sin(a) * (1 - down)]
-        : [Math.cos(a), 0.05, Math.sin(a)];
+      const cv = sc.openCurrentState.v;
+      const csp = sc.openCurrentState.speed;
+      // Face into the current while hovering, with gentle natural sway.
+      const fx = csp > 0.05 ? -cv[0] / csp + 0.25 * Math.cos(a) : Math.cos(a);
+      const fz = csp > 0.05 ? -cv[2] / csp + 0.25 * Math.sin(a) : Math.sin(a);
+      const fL = Math.hypot(fx, fz) || 1;
+      const hx = fx / fL;
+      const hz = fz / fL;
+      f.d = down ? [hx * (1 - down), -down, hz * (1 - down)] : [hx, 0.05, hz];
       f.p = f.q;
       return;
     }
@@ -188,6 +194,11 @@ export function swimFish(
       } else if (L < 1.8) {
         w = add(w, c, ((1.8 - L) * 1.5) / L);
       }
+    }
+    if (f.b === "near" && alarm <= 0.02 && sc.openCurrentState.speed > 0.08) {
+      const cv = sc.openCurrentState.v;
+      const csp = sc.openCurrentState.speed;
+      w = add(w, [-cv[0] / csp, 0, -cv[2] / csp], Math.min(0.65, csp * 0.55));
     }
     f.d = norm(
       add(

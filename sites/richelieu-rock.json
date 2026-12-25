@@ -294,6 +294,22 @@
         "Normal dive season."
       ],
       "guess": true
+    },
+    "visibility": {
+      "metres": [25, 28, 26, 22, 15, 12, 12, 12, 12, 16, 20, 24],
+      "source": "PADI, dive-the-world.com, fanecaexpeditions.com and techdivetravels.com seasonal ranges (20-35 m Feb-Mar, 15-30 m Apr, 20-30 m Dec-Jan, 15-25 m Nov, 10-20 m early May); closed mid-May to mid-Oct monsoon. Monthly values are rounded estimates.",
+      "guess": true
+    },
+    "current": {
+      "speed": 0.55,
+      "bearing": 135,
+      "swing": 25,
+      "vary": 0.25,
+      "surge": 0.18,
+      "surgeDepth": 6,
+      "depthFalloff": 0.15,
+      "source": "PADI and divezone.net (weak to moderate-to-strong, up to 2-3 kt depending on tides; shifts around the horseshoe pinnacle). Bearing, surge and variation values are guesses.",
+      "guess": true
     }
   },
   "species": [

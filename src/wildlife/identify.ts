@@ -98,6 +98,8 @@ export interface Identifier {
   seen: Map<string, Label>;
   /** The landmarks seen, in the order they were first viewed, by id. */
   seenLandmarks: Map<string, LandmarkLabel>;
+  /** True while a species is currently under the crosshair being identified. */
+  readonly identifying: boolean;
 }
 
 /** Creates the identifier. It reads the scene's individuals, schools, growth and landmarks, and the visibility setting. */
@@ -252,5 +254,12 @@ export function createIdentifier(
       seenLandmarks.set(curLm.id, curLm);
     }
   };
-  return { update, seen: seenLog, seenLandmarks };
+  return {
+    update,
+    seen: seenLog,
+    seenLandmarks,
+    get identifying() {
+      return Boolean(cur);
+    },
+  };
 }

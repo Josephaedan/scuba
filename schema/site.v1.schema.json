@@ -1967,6 +1967,65 @@
             "notes"
           ],
           "additionalProperties": false
+        },
+        "current": {
+          "type": "object",
+          "properties": {
+            "speed": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2.5,
+              "description": "Typical current strength at the site, m/s (1 knot ≈ 0.514 m/s)."
+            },
+            "bearing": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 360,
+              "description": "Compass direction the water flows toward, degrees. 0 is north, 90 is east."
+            },
+            "swing": {
+              "description": "Slow direction swing amplitude over time, degrees. Default 0.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 180
+            },
+            "vary": {
+              "description": "Slow current strength variation amplitude as a fraction of speed (0..1). Default 0.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "surge": {
+              "description": "Shallow-water wave surge speed amplitude near the surface, m/s. Default 0.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.5
+            },
+            "surgeDepth": {
+              "description": "Depth scale (m) over which surge decays exponentially. Default 6.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "depthFalloff": {
+              "description": "Fraction by which steady current weakens toward deeper water (0..1). Default 0.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guess": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "speed",
+            "bearing"
+          ],
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
