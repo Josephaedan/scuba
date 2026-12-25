@@ -46,5 +46,5 @@ export const boidShaderWithCurrent = boidShader
   )
   .replace(
     "v+=ac*dt;",
-    "if(cur.w>.01){let cd_=normalize(cur.xyz+vec3f(1e-5,0.,0.));ac+=-cd_*min(cur.w,1.)*.85;}\n v+=ac*dt;",
+    "if(cur.w>.01){let cd_=normalize(cur.xyz+vec3f(1e-5,0.,0.));ac+=-cd_*min(cur.w,1.)*.18;}\n v+=ac*dt;",
   );

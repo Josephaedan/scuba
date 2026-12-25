@@ -125,9 +125,16 @@ export interface Scene {
   ventBuf: GPUBuffer;
   /** Shared current uniform (vx, vy, vz, speed) read by snow, bubbles, soft corals, kelp and schools. */
   curBuf: GPUBuffer;
+  /** 12 floats: [open.xyzw, smoothedLocal.xyzw, snowDrift.xyz + enabled]. */
   curData: Float32Array;
-  /** Latest sampled current at the diver's position. */
+  /** Latest sampled local sheltered current at the diver's position. */
   currentState: CurrentSample;
+  /** Latest open-water current at the diver's depth (used by plants, corals, schools, fish and snow). */
+  openCurrentState: CurrentSample;
+  /** Accumulated marine snow displacement wrapped mod 16 m. */
+  snowDrift: [number, number, number];
+  /** Smoothed local current used for bubbles so released bubbles never jump sideways. */
+  bubbleCurrent: [number, number, number];
   buddies: Buddy[];
   bind: Binds;
   schools: School[];

@@ -21,6 +21,7 @@ import {
   diverCurrentVelocity,
   sampleCurrent,
   siteCurrent,
+  wrapSnow,
   ZERO_CURRENT,
 } from "../swim/current";
 import { concat } from "../maths/util";
@@ -102,7 +103,9 @@ export function createFrame(sc: Scene): (now: number) => void {
   const targets = sc.targets;
   let labT = 0,
     outside = false,
-    hasGpuTiming = false;
+    hasGpuTiming = false,
+    idEase = 1,
+    bubbleInit = false;
   // Smooth lighting blend when switching time slot mid-dive.
   let shownSlot = settings.timeSlot;
   let lightFrom: LightingState = slotLighting(sc.site, shownSlot);
@@ -183,28 +186,71 @@ export function createFrame(sc: Scene): (now: number) => void {
       cam.p = add(cam.p, cam.v, dt);
       cam.yaw = me.yaw + clamp(cam.yaw - me.yaw, -1.15, 1.15); // the neck only turns so far
     }
-    // Sample shared ocean current once per frame at the diver's position.
+    // Sample shared ocean current once per frame:
+    // - openCur (open-water at diver depth, no shelter): drives plants, corals, schools, fish and snow drift.
+    // - localCur (sheltered at diver position): drives diver drift, bubbles (smoothed) and the dive computer.
     const curCfg = settings.currents ? siteCurrent(sc.site) : undefined;
-    const cur = curCfg
+    const openCur = curCfg
+      ? sampleCurrent(curCfg, [0, cam.p[1], 0], t)
+      : ZERO_CURRENT;
+    const localCur = curCfg
       ? sampleCurrent(curCfg, cam.p, t, T.field)
       : ZERO_CURRENT;
-    sc.currentState = cur;
-    if (curCfg && !held && cur.speed > 0) {
-      const drift = diverCurrentVelocity(cur.v);
-      cam.p = add(cam.p, drift, dt);
+    sc.openCurrentState = openCur;
+    sc.currentState = localCur;
+    // Ease diver drift while a species is under the crosshair so visitors can hold steady to identify it.
+    const wantEase = identify.identifying ? 0.15 : 1;
+    idEase += (wantEase - idEase) * (1 - Math.exp(-dt * 4));
+    if (curCfg && !held && localCur.speed > 0) {
+      const drift = diverCurrentVelocity(localCur.v);
+      cam.p = add(cam.p, drift, dt * idEase);
     }
-    // Upload shared current uniform for snow, bubbles, soft corals, kelp and schools.
+    // Accumulate marine snow displacement wrapped mod SNOW_BOX (never multiply a varying current by t).
+    if (curCfg) {
+      sc.snowDrift[0] = wrapSnow(sc.snowDrift[0] + openCur.v[0] * dt);
+      sc.snowDrift[1] = wrapSnow(sc.snowDrift[1] + openCur.v[1] * dt);
+      sc.snowDrift[2] = wrapSnow(sc.snowDrift[2] + openCur.v[2] * dt);
+      const bk = bubbleInit ? 1 - Math.exp(-dt * 1.4) : 1;
+      bubbleInit = true;
+      sc.bubbleCurrent[0] += (localCur.v[0] - sc.bubbleCurrent[0]) * bk;
+      sc.bubbleCurrent[1] += (localCur.v[1] - sc.bubbleCurrent[1]) * bk;
+      sc.bubbleCurrent[2] += (localCur.v[2] - sc.bubbleCurrent[2]) * bk;
+    } else if (bubbleInit) {
+      const bk = 1 - Math.exp(-dt * 2);
+      sc.bubbleCurrent[0] *= 1 - bk;
+      sc.bubbleCurrent[1] *= 1 - bk;
+      sc.bubbleCurrent[2] *= 1 - bk;
+    }
+    const bSp = Math.hypot(sc.bubbleCurrent[0], sc.bubbleCurrent[2]);
+    const cd = sc.curData;
+    const nextEnabled = curCfg ? 1 : 0;
     if (
-      sc.curData[0] !== cur.v[0] ||
-      sc.curData[1] !== cur.v[1] ||
-      sc.curData[2] !== cur.v[2] ||
-      sc.curData[3] !== cur.speed
+      cd[0] !== openCur.v[0] ||
+      cd[1] !== openCur.v[1] ||
+      cd[2] !== openCur.v[2] ||
+      cd[3] !== openCur.speed ||
+      cd[4] !== sc.bubbleCurrent[0] ||
+      cd[5] !== sc.bubbleCurrent[1] ||
+      cd[6] !== sc.bubbleCurrent[2] ||
+      cd[7] !== bSp ||
+      cd[8] !== sc.snowDrift[0] ||
+      cd[9] !== sc.snowDrift[1] ||
+      cd[10] !== sc.snowDrift[2] ||
+      cd[11] !== nextEnabled
     ) {
-      sc.curData[0] = cur.v[0];
-      sc.curData[1] = cur.v[1];
-      sc.curData[2] = cur.v[2];
-      sc.curData[3] = cur.speed;
-      dev.queue.writeBuffer(sc.curBuf, 0, sc.curData);
+      cd[0] = openCur.v[0];
+      cd[1] = openCur.v[1];
+      cd[2] = openCur.v[2];
+      cd[3] = openCur.speed;
+      cd[4] = sc.bubbleCurrent[0];
+      cd[5] = sc.bubbleCurrent[1];
+      cd[6] = sc.bubbleCurrent[2];
+      cd[7] = bSp;
+      cd[8] = sc.snowDrift[0];
+      cd[9] = sc.snowDrift[1];
+      cd[10] = sc.snowDrift[2];
+      cd[11] = nextEnabled;
+      dev.queue.writeBuffer(sc.curBuf, 0, cd);
     }
     const orb = K.KeyR && settings.third && !held;
     if (!orb && !held) {

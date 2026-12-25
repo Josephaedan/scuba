@@ -112,13 +112,7 @@ test("builds the reef with the expected statistics, then swims with real key pre
   await page.keyboard.press("KeyV");
   await expect(page.locator("#bv")).toHaveText("First person");
 
-  // Turn current off so the diver holds steady on the fish during the identification wait.
-  await page.evaluate(() => {
-    const sr = document.querySelector("scuba-dive")?.shadowRoot;
-    (sr?.getElementById("bc") as HTMLButtonElement | null)?.click();
-  });
-
-  // Look at a fish: place the diver two metres from a reef fish, facing it.
+  // Look at a fish: place the diver two metres from a reef fish, facing it (with current still ON).
   const target2 = await lookAtFish(page);
   await busy(page, 2000);
   const seen = await readDive(page);

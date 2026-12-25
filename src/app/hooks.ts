@@ -57,8 +57,14 @@ export interface DiveReadout {
   qualityLevel: QualityLevel;
   /** Whether current & surge simulation is enabled. */
   currents: boolean;
-  /** Local current vector & shelter at the diver's position. */
+  /** Local sheltered current vector & shelter at the diver's position. */
   current: CurrentSample;
+  /** Open-water current vector at the diver's depth (drives plants, corals, schools, fish and snow). */
+  openCurrent: CurrentSample;
+  /** Accumulated marine snow displacement wrapped mod 16 m. */
+  snowDrift: [number, number, number];
+  /** Smoothed local current vector used by bubbles. */
+  bubbleCurrent: [number, number, number];
 }
 
 declare global {

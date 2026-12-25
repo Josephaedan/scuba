@@ -157,6 +157,13 @@ export function sampleCurrent(
   };
 }
 
+/** Box wrap size for marine snow particles (must match `S` in src/shaders/snow.ts). */
+export const SNOW_BOX = 16;
+
+/** Wraps a coordinate into [0, size) so accumulated snow displacement stays bounded and exact over long dives. */
+export const wrapSnow = (x: number, size = SNOW_BOX): number =>
+  ((x % size) + size) % size;
+
 /**
  * Caps a current vector for applying drift to the diver so a normal kick always makes headway back to start.
  */

@@ -309,7 +309,7 @@ export function buildScene(o: BuildOptions): {
   const gd = new Float32Array(72),
     gu = buf(dev, gd, GPUBufferUsage.UNIFORM);
   const ventBuf = buf(dev, new Float32Array(4), GPUBufferUsage.UNIFORM);
-  const curData = new Float32Array(4);
+  const curData = new Float32Array(12);
   const curBuf = buf(dev, curData, GPUBufferUsage.UNIFORM);
   const corals = createCorals(dev, {
     globals: gu,
@@ -492,6 +492,9 @@ export function buildScene(o: BuildOptions): {
     curBuf,
     curData,
     currentState: ZERO_CURRENT,
+    openCurrentState: ZERO_CURRENT,
+    snowDrift: [0, 0, 0],
+    bubbleCurrent: [0, 0, 0],
     buddies,
     schools,
     gu,
@@ -604,6 +607,9 @@ export function buildScene(o: BuildOptions): {
       qualityLevel: quality.level,
       currents: settings.currents,
       current: scene.currentState,
+      openCurrent: scene.openCurrentState,
+      snowDrift: [...scene.snowDrift],
+      bubbleCurrent: [...scene.bubbleCurrent],
     });
     window.__quality = () => {
       const st = seabed.stats();

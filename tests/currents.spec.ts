@@ -8,10 +8,12 @@ import { parseSite } from "../src/config/parse";
 import { createField } from "../src/terrain/field";
 import {
   DIVER_MAX_CURRENT,
+  SNOW_BOX,
   bearingToDir,
   dirToBearing,
   diverCurrentVelocity,
   sampleCurrent,
+  wrapSnow,
   type CurrentConfig,
 } from "../src/swim/current";
 import { makeSwim } from "../src/swim/swim";
@@ -120,6 +122,48 @@ test.describe("current unit model and site data", () => {
     }
     // Negative z is north (upstream). Must make substantial headway upstream.
     expect(z).toBeLessThan(-1.5);
+  });
+
+  test("accumulated snow drift never jumps after 10 simulated minutes, even entering shelter", () => {
+    const cfg: CurrentConfig = {
+      speed: 1.0,
+      bearing: 135,
+      swing: 25,
+      vary: 0.25,
+      surge: 0.4,
+      surgeDepth: 6,
+    };
+    const dt = 1 / 60;
+    let dx = 0,
+      dz = 0;
+    let maxStep = 0;
+    let maxBound = 0;
+    // Simulate 10 minutes (600 s), then step across a shelter transition.
+    for (let i = 0; i < 60 * 600; i++) {
+      const t = i * dt;
+      const open = sampleCurrent(cfg, [0, -10, 0], t);
+      const nx = wrapSnow(dx + open.v[0] * dt);
+      const nz = wrapSnow(dz + open.v[2] * dt);
+      // Shortest wrapped delta along each axis.
+      const sx = ((nx - dx + SNOW_BOX * 1.5) % SNOW_BOX) - SNOW_BOX * 0.5;
+      const sz = ((nz - dz + SNOW_BOX * 1.5) % SNOW_BOX) - SNOW_BOX * 0.5;
+      const step = Math.hypot(sx, sz);
+      // Allow current + small particle sway (snow.ts sway amplitude ~0.25 m/s).
+      const bound = (open.speed + 0.25) * dt + 1e-4;
+      if (i > 60 * 599) {
+        maxStep = Math.max(maxStep, step);
+        maxBound = Math.max(maxBound, bound);
+        expect(step).toBeLessThanOrEqual(bound);
+      }
+      dx = nx;
+      dz = nz;
+    }
+    expect(maxStep).toBeLessThanOrEqual(maxBound);
+    // Verify wrapping kept displacement strictly inside [0, SNOW_BOX).
+    expect(dx).toBeGreaterThanOrEqual(0);
+    expect(dx).toBeLessThan(SNOW_BOX);
+    expect(dz).toBeGreaterThanOrEqual(0);
+    expect(dz).toBeLessThan(SNOW_BOX);
   });
 });
 
@@ -241,6 +285,73 @@ test.describe("live WebGPU currents, HUD and captures", () => {
     await openDive(page, `${target}?site=darwin-arch&t=2&hud=1`);
     await busy(page, 900);
     await page.screenshot({ path: `${keptDir}/darwin-arch-current.png` });
+
+    expect(g.problems).toEqual([]);
+  });
+
+  test("open-water current for plants stays unchanged when diver enters shelter, and snow stays smooth at t=600s", async ({
+    page,
+  }) => {
+    const g = guard(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openDive(page, `${target}?site=richelieu-rock&t=600&hud=1`);
+    await busy(page, 400);
+
+    const openState = await page.evaluate(() => {
+      const d = window.__dive();
+      return {
+        open: d.openCurrent,
+        local: d.current,
+        drift: d.snowDrift,
+        bubble: d.bubbleCurrent,
+      };
+    });
+    expect(openState.open.speed).toBeGreaterThan(0.2);
+
+    // Move diver into a sheltered lee behind Richelieu's pinnacle at y = -18.
+    const movedToShelter = await page.evaluate(() => {
+      const smp = window.__t.smp;
+      for (let z = -20; z <= 20; z += 1.5) {
+        for (let x = -25; x <= 35; x += 1) {
+          const p = [x, -18, z];
+          // Check lee along SE (approx bearing 135 -> dir [0.707, 0, 0.707]).
+          const up = [x - 2.1, -18, z - 2.1];
+          if (smp(p) > 0.9 && smp(up) < 0.25) {
+            window.__cam.p = p;
+            window.__cam.v = [0, 0, 0];
+            window.__s.v = [0, 0, 0];
+            return p;
+          }
+        }
+      }
+      return null;
+    });
+    expect(movedToShelter, "found lee point behind pinnacle").not.toBeNull();
+    await busy(page, 250);
+
+    const shelteredState = await page.evaluate(() => {
+      const d = window.__dive();
+      return {
+        open: d.openCurrent,
+        local: d.current,
+        drift: d.snowDrift,
+        bubble: d.bubbleCurrent,
+      };
+    });
+    // Diver feels shelter, while openCurrent (driving plants/corals/schools/snow) stays full strength.
+    expect(shelteredState.local.shelter).toBeLessThan(0.75);
+    expect(shelteredState.open.shelter).toBeCloseTo(1, 2);
+    expect(shelteredState.open.speed).toBeGreaterThan(
+      shelteredState.local.speed,
+    );
+    // Snow drift stayed smooth across the shelter transition (wrapped delta well below 0.6 m in 250 ms).
+    const wrapDelta = (a: number, b: number) =>
+      Math.abs(((((b - a + 24) % 16) + 16) % 16) - 8);
+    const dStep = Math.hypot(
+      wrapDelta(openState.drift[0], shelteredState.drift[0]),
+      wrapDelta(openState.drift[2], shelteredState.drift[2]),
+    );
+    expect(dStep).toBeLessThan(0.6);
 
     expect(g.problems).toEqual([]);
   });
