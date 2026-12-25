@@ -118,10 +118,10 @@
   "fins": {
     "name": "painted",
     "colours": {
-      "base": [0.98, 0.76, 0.02],
+      "base": [0.98, 0.58, 0],
       "edge": [0.04, 0.02, 0.01]
     },
-    "opacity": 0.96
+    "opacity": 0.98
   },
   "habitat": "ledge",
   "behaviour": {

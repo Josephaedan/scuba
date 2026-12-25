@@ -59,9 +59,9 @@
     "marks": [
       {
         "type": "dots",
-        "colour": [0.58, 0.3, 0.1],
-        "density": 85,
-        "radius": 0.18
+        "colour": [0.34, 0.16, 0.04],
+        "density": 44,
+        "radius": 0.28
       },
       {
         "type": "area",
@@ -104,9 +104,9 @@
   "fins": {
     "name": "painted",
     "colours": {
-      "base": [0.94, 0.82, 0.24]
+      "base": [0.98, 0.62, 0.02]
     },
-    "opacity": 0.88
+    "opacity": 0.96
   },
   "habitat": "reef",
   "behaviour": {
