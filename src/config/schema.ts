@@ -133,6 +133,11 @@ export const PART_KINDS = [
   "ventilator",
   "davit",
   "boat",
+  "truck",
+  "motorcycle",
+  "locomotive",
+  "wagon",
+  "crate",
 ] as const;
 
 const Part = fact({
@@ -342,11 +347,11 @@ const Wreck = fact({
           .describe("How far it moved to starboard of the old heading, m."),
         lean: z
           .number()
-          .min(0)
+          .min(-140)
           .max(140)
           .optional()
           .describe(
-            "Degrees from upright of the hull forward of this break, if not the ship's.",
+            "Degrees from upright of the hull forward of this break (positive is starboard, negative is port), if not the ship's.",
           ),
         crust: z
           .number()
@@ -614,6 +619,12 @@ const Landmark = fact({
     .min(1)
     .optional()
     .describe("Name of the terrain piece this landmark marks, if any."),
+  labelOffset: z
+    .tuple([z.number(), z.number()])
+    .optional()
+    .describe(
+      "Optional [dx, dy] pixel offset for the landmark's chart label on the site page map.",
+    ),
 });
 
 /** One coordinate of a school's centre: fixed, or swinging slowly about a middle value. */

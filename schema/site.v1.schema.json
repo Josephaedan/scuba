@@ -733,9 +733,9 @@
                           "type": "number"
                         },
                         "lean": {
-                          "description": "Degrees from upright of the hull forward of this break, if not the ship's.",
+                          "description": "Degrees from upright of the hull forward of this break (positive is starboard, negative is port), if not the ship's.",
                           "type": "number",
-                          "minimum": 0,
+                          "minimum": -140,
                           "maximum": 140
                         },
                         "crust": {
@@ -866,7 +866,12 @@
                             "funnel",
                             "ventilator",
                             "davit",
-                            "boat"
+                            "boat",
+                            "truck",
+                            "motorcycle",
+                            "locomotive",
+                            "wagon",
+                            "crate"
                           ]
                         },
                         "at": {
@@ -2073,6 +2078,21 @@
             "description": "Name of the terrain piece this landmark marks, if any.",
             "type": "string",
             "minLength": 1
+          },
+          "labelOffset": {
+            "description": "Optional [dx, dy] pixel offset for the landmark's chart label on the site page map.",
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
           },
           "source": {
             "type": "string",

@@ -1,0 +1,1487 @@
+{
+  "$schema": "../schema/site.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ss-thistlegorm",
+  "name": "SS Thistlegorm",
+  "disclaimer": "An approximate reconstruction from published surveys, historical particulars and written descriptions, not an exact replica of the wreck. Nine crew and gunners died here in 1941; treat the site with respect (no legal war-grave designation found).",
+  "waterColour": "blue",
+  "location": {
+    "country": "Egypt",
+    "region": "Gulf of Suez, Sha'ab Ali",
+    "latitude": 27.81417,
+    "longitude": 33.92,
+    "source": "Wikipedia (27.81417 N, 33.92000 E); Heritage 2025 cites 1948 Admiralty chart"
+  },
+  "surfaces": {
+    "wreck": [
+      {
+        "material": "coralline",
+        "colour": [0.28, 0.12, 0.06],
+        "amount": 1.05
+      },
+      {
+        "material": "turf",
+        "colour": [0.22, 0.21, 0.12],
+        "amount": 0.85
+      },
+      {
+        "material": "barnacles",
+        "amount": 1.15
+      },
+      {
+        "material": "oysters",
+        "amount": 0.95
+      },
+      {
+        "material": "sponge",
+        "colour": [0.46, 0.25, 0.09],
+        "amount": 0.28
+      }
+    ]
+  },
+  "conditions": {
+    "visibility": {
+      "metres": [18, 18, 22, 24, 24, 20, 20, 20, 24, 24, 22, 18],
+      "source": "Estimated from dive-guide seasonal reports (15-25 m typical, 20-30 m spring/autumn); satellite Kd490 overestimates clarity near the wreck"
+    },
+    "temperature": {
+      "celsius": [
+        23.2, 22, 22.1, 22.8, 24.4, 25.8, 27.9, 28.8, 27.7, 26.8, 26.2, 24.6
+      ],
+      "source": "NOAA Coral Reef Watch 2021-2025 (catalogue/ss-thistlegorm/open.json, public domain)"
+    },
+    "records": {
+      "counts": [21, 8, 0, 37, 21, 5, 124, 17, 36, 87, 47, 24],
+      "source": "iNaturalist observations by month within 0.5 km (catalogue/ss-thistlegorm/cc-by-nc.json, CC BY-NC 4.0)"
+    }
+  },
+  "start": {
+    "x": 24,
+    "z": -48,
+    "depth": 17.5,
+    "yaw": 2.55,
+    "pitch": -0.18,
+    "guess": true
+  },
+  "boundary": {
+    "radius": 75,
+    "guess": true
+  },
+  "terrain": {
+    "source": "Heritage 2025 (doi:10.3390/heritage8120504), Wikipedia, The Thistlegorm Project, Dive The World, Scuba Diving, Alert Diver; see docs/accuracy/ss-thistlegorm.md",
+    "sand": {
+      "depth": 32,
+      "source": "Heritage 2025 (32 m seabed); UKHO wreck 43147 (31 m); Wikipedia (30 m)"
+    },
+    "pieces": [
+      {
+        "type": "wreck",
+        "name": "SS Thistlegorm",
+        "position": {
+          "x": 0,
+          "z": 10,
+          "guess": true
+        },
+        "heading": 0,
+        "lean": -82,
+        "trim": 0,
+        "length": 126.5,
+        "beam": 17.7,
+        "hullDepth": 12.2,
+        "bottom": 31.5,
+        "plate": 1,
+        "collapse": 0.35,
+        "overgrowth": 0.9,
+        "rust": 0.95,
+        "source": "Wikipedia (126.5 x 17.7 m, 24.8 ft moulded depth); Heritage 2025 (bow north, forward upright, stern on port side, blast destroyed hold 4, wheelhouse 11.5 m, seabed 32 m). hullDepth 12.2 m models keel-to-weather-deck height to match surveyed wheelhouse and bow depths.",
+        "form": {
+          "deck": [
+            [0, 0],
+            [8, 4.6],
+            [22, 8.1],
+            [34, 8.85],
+            [92, 8.85],
+            [110, 8.2],
+            [122, 5.6],
+            [126.5, 2.2]
+          ],
+          "bottom": [
+            [0, 0],
+            [12, 3.4],
+            [28, 7.2],
+            [40, 8.5],
+            [86, 8.5],
+            [104, 7.4],
+            [118, 3.6],
+            [126.5, 0]
+          ],
+          "sheer": [
+            [0, 13.6],
+            [24, 12.2],
+            [90, 12.2],
+            [126.5, 13]
+          ],
+          "islands": [
+            {
+              "from": 0,
+              "to": 14,
+              "rise": 2.3
+            },
+            {
+              "from": 50,
+              "to": 74,
+              "rise": 2
+            },
+            {
+              "from": 108,
+              "to": 126.5,
+              "rise": 2.2
+            }
+          ],
+          "stem": [
+            [0, 5.2],
+            [6, 1.2],
+            [13.6, 0]
+          ],
+          "stern": [
+            [0, 118.5],
+            [7.5, 120.2],
+            [13, 126.5]
+          ],
+          "bulwarks": [
+            [14, 50],
+            [74, 108]
+          ],
+          "source": "Approximate lines for a 1940 J.L. Thompson cargo steamer (original builder plans held in Tyne & Wear Archives, not publicly online)",
+          "guess": true
+        },
+        "breaks": [
+          {
+            "aft": 96,
+            "gap": 20,
+            "swing": 0,
+            "drop": 3.51,
+            "shift": 0,
+            "lean": 0,
+            "collapse": 0,
+            "crust": 0.08,
+            "source": "Heritage 2025 (hold 4 destroyed, forward hull upright, stern on port side); Dive The World (20 m separation). Exact break station and drop are derived to seat both hulls on the 31.5 m floor."
+          }
+        ],
+        "holes": [
+          {
+            "id": "hatch-1",
+            "at": {
+              "aft": 24,
+              "starboard": 0,
+              "above": 12.2
+            },
+            "size": [9, 6, 4.5],
+            "rim": true,
+            "source": "Dive The World: large square hatch into hold 1 near anchor chains (size guessed)"
+          },
+          {
+            "id": "hatch-2",
+            "at": {
+              "aft": 40,
+              "starboard": 0,
+              "above": 12.2
+            },
+            "size": [10, 6.5, 4.5],
+            "rim": true,
+            "source": "Alert Diver: central hatch openings of holds (size guessed)"
+          },
+          {
+            "id": "hatch-3",
+            "at": {
+              "aft": 69,
+              "starboard": 0,
+              "above": 12.2
+            },
+            "size": [7.5, 6, 4.5],
+            "rim": true,
+            "source": "Scuba Diving: entry at hold 3 and vertical skylight exits (size guessed)"
+          },
+          {
+            "id": "hold-1-collapse-port",
+            "at": {
+              "aft": 31,
+              "starboard": -6,
+              "above": 12.2
+            },
+            "size": [4.6, 3.4, 2.8],
+            "source": "Thistlegorm Project & Alert Diver: port side of hold 1 deck collapsed onto cargo (size guessed)"
+          },
+          {
+            "id": "hold-3-skylight",
+            "at": {
+              "aft": 76,
+              "starboard": 2,
+              "above": 12.2
+            },
+            "size": [4.5, 4.2, 3.8],
+            "source": "Scuba Diving: skylight-like holes in hold 3 roof (size guessed)"
+          },
+          {
+            "id": "blast-open-fwd",
+            "at": {
+              "aft": 88,
+              "starboard": 0,
+              "above": 9
+            },
+            "size": [10, 14, 9],
+            "source": "Heritage 2025: hold 4 completely destroyed, hull peeled back (size guessed)"
+          },
+          {
+            "id": "blast-open-aft",
+            "at": {
+              "aft": 100,
+              "starboard": 0,
+              "above": 8
+            },
+            "size": [8, 13, 8],
+            "source": "Heritage 2025: blast zone separating forward hull and stern (size guessed)"
+          },
+          {
+            "id": "stern-breach-top",
+            "at": {
+              "aft": 106,
+              "starboard": 0,
+              "above": 12.2
+            },
+            "size": [7, 8, 4.5],
+            "guess": true
+          }
+        ],
+        "routes": [
+          {
+            "id": "holds-1-to-3",
+            "name": "Holds 1 to 2 cargo deck",
+            "points": [
+              {
+                "aft": 24,
+                "starboard": 0,
+                "above": 16
+              },
+              {
+                "aft": 24,
+                "starboard": 0,
+                "above": 6.2
+              },
+              {
+                "aft": 40,
+                "starboard": 0,
+                "above": 6.2
+              },
+              {
+                "aft": 40,
+                "starboard": 0,
+                "above": 16
+              }
+            ],
+            "source": "Thistlegorm Project: 49 m continuous swim across holds"
+          },
+          {
+            "id": "hold-3-to-break",
+            "name": "Hold 3 out to blast gap",
+            "points": [
+              {
+                "aft": 69,
+                "starboard": 0,
+                "above": 16
+              },
+              {
+                "aft": 69,
+                "starboard": 0,
+                "above": 8
+              },
+              {
+                "aft": 84,
+                "starboard": 0,
+                "above": 8
+              },
+              {
+                "aft": 94,
+                "starboard": 0,
+                "above": 10
+              }
+            ],
+            "source": "Scuba Diving & Thistlegorm Project: swim-through from hold 3 to the break"
+          },
+          {
+            "id": "blast-to-stern",
+            "name": "Across the blast gap to the stern",
+            "points": [
+              {
+                "aft": 92,
+                "starboard": -10,
+                "above": 10
+              },
+              {
+                "aft": 100,
+                "starboard": 0,
+                "above": 8.5
+              },
+              {
+                "aft": 106,
+                "starboard": 0,
+                "above": 14.5
+              }
+            ],
+            "guess": true
+          }
+        ],
+        "parts": [
+          {
+            "id": "bridge-house",
+            "kind": "house",
+            "at": {
+              "aft": 57,
+              "starboard": 0,
+              "above": 14.2
+            },
+            "storeys": [
+              {
+                "length": 14,
+                "width": 12,
+                "height": 2.6,
+                "windows": "ports"
+              },
+              {
+                "length": 8.5,
+                "width": 8.5,
+                "height": 2.4,
+                "windows": "panes",
+                "forward": 1.2
+              }
+            ],
+            "wings": 8.6,
+            "broken": true,
+            "source": "Heritage 2025: top of wheelhouse at 11.5 m, bridge pushed over by passing ship; Scuba Diving: captain's cabin and wheelhouse penetration"
+          },
+          {
+            "id": "funnel-stub",
+            "kind": "funnel",
+            "at": {
+              "aft": 65,
+              "starboard": 0,
+              "above": 14.2
+            },
+            "size": [3.2, 3.2, 2.2],
+            "guess": true
+          },
+          {
+            "id": "fore-mast",
+            "kind": "boom",
+            "at": {
+              "aft": 16,
+              "starboard": 0,
+              "above": 13.5
+            },
+            "to": {
+              "aft": 16,
+              "starboard": 0,
+              "above": 24
+            },
+            "radius": 0.42,
+            "guess": true
+          },
+          {
+            "id": "fallen-mast",
+            "kind": "boom",
+            "at": {
+              "aft": 78,
+              "starboard": 4.8,
+              "above": 12.6
+            },
+            "to": {
+              "aft": 93,
+              "starboard": 4.2,
+              "above": 10.5
+            },
+            "radius": 0.38,
+            "source": "Heritage 2025: one mast lies pointing toward the blast area"
+          },
+          {
+            "id": "fore-winch",
+            "kind": "winch",
+            "at": {
+              "aft": 9,
+              "starboard": 0,
+              "above": 14.5
+            },
+            "to": {
+              "aft": 2,
+              "starboard": 0,
+              "above": 14.5
+            },
+            "size": [2.4, 3.8, 1.8],
+            "source": "Thistlegorm Project: anchor winches and hawser pipes on forecastle deck"
+          },
+          {
+            "id": "bow-anchor",
+            "kind": "anchor",
+            "at": {
+              "x": -7.5,
+              "z": -69
+            },
+            "size": [4.2, 3.2, 1],
+            "heading": 35,
+            "source": "Heritage 2025: port anchor chain failed 2019, 3.5 t anchor and chain on seabed"
+          },
+          {
+            "id": "bow-chain",
+            "kind": "chain",
+            "at": {
+              "aft": 3,
+              "starboard": -3.2,
+              "above": 14
+            },
+            "to": {
+              "x": -7.5,
+              "z": -69
+            },
+            "source": "Heritage 2025: port anchor chain down to the seabed"
+          },
+          {
+            "id": "stern-gun-la",
+            "kind": "gun",
+            "at": {
+              "aft": 118,
+              "starboard": 0,
+              "above": 14.4
+            },
+            "size": [5.5, 2.4, 2.8],
+            "source": "Heritage 2025 & Wikipedia: 4-inch low-angle DEMS stern gun"
+          },
+          {
+            "id": "stern-gun-ha",
+            "kind": "gun",
+            "at": {
+              "aft": 112,
+              "starboard": 2.8,
+              "above": 14.4
+            },
+            "size": [4.2, 2, 2.4],
+            "source": "Heritage 2025 & Wikipedia: high-angle anti-aircraft stern gun (shield fell 2011-2017)"
+          },
+          {
+            "id": "rudder",
+            "kind": "rudder",
+            "at": {
+              "aft": 124.2,
+              "starboard": 0,
+              "above": 4.5
+            },
+            "size": [2.4, 0.85, 6.2],
+            "source": "Dive The World: huge propeller and rudder at the stern (~32 m)"
+          },
+          {
+            "id": "stern-bollard-port",
+            "kind": "bollard",
+            "at": {
+              "aft": 120,
+              "starboard": -5.8,
+              "above": 14.5
+            },
+            "size": [1, 2.4, 1.3],
+            "source": "CDWS 2023 notice: port double mooring bollards nearly separated"
+          },
+          {
+            "id": "locomotive-port",
+            "kind": "locomotive",
+            "at": {
+              "x": -24,
+              "z": 16,
+              "above": -0.58
+            },
+            "size": [12.4, 2.8, 3.9],
+            "heading": 25,
+            "source": "Wikipedia & Heritage 2025: LMS Stanier Class 8F locomotive off port side level with the blast (exact distance guessed to fit box)"
+          },
+          {
+            "id": "locomotive-starboard",
+            "kind": "locomotive",
+            "at": {
+              "x": 24,
+              "z": -26,
+              "above": -0.58
+            },
+            "size": [12.4, 2.8, 3.9],
+            "heading": 345,
+            "source": "Wikipedia & Heritage 2025: LMS Stanier Class 8F locomotive off starboard side level with hold 2 (exact distance guessed to fit box)"
+          },
+          {
+            "id": "wagon-fore-port",
+            "kind": "wagon",
+            "at": {
+              "aft": 32,
+              "starboard": -5.8,
+              "above": 11.95
+            },
+            "size": [7.6, 2.55, 2.65],
+            "source": "Scuba Diving & Divernet: railway wagons and water tenders on upper deck forward"
+          },
+          {
+            "id": "wagon-fore-stbd",
+            "kind": "wagon",
+            "at": {
+              "aft": 32,
+              "starboard": 5.8,
+              "above": 11.95
+            },
+            "size": [7.6, 2.55, 2.65],
+            "source": "Scuba Diving & Divernet: railway wagons and water tenders on upper deck forward"
+          },
+          {
+            "id": "wagon-mid-stbd",
+            "kind": "wagon",
+            "at": {
+              "aft": 46,
+              "starboard": 5.8,
+              "above": 11.95
+            },
+            "size": [7.2, 2.45, 2.55],
+            "source": "Scuba Diving & Divernet: water tenders forward"
+          },
+          {
+            "id": "crate-h3-1",
+            "kind": "crate",
+            "at": {
+              "aft": 71,
+              "starboard": -4.5,
+              "above": 1
+            },
+            "size": [2.6, 1.6, 1.2],
+            "source": "Scuba Diving & Dive The World: munitions crates in hold 3"
+          },
+          {
+            "id": "crate-h3-2",
+            "kind": "crate",
+            "at": {
+              "aft": 74,
+              "starboard": 4.5,
+              "above": 1
+            },
+            "size": [2.6, 1.6, 1.2],
+            "source": "Scuba Diving & Dive The World: munitions crates in hold 3"
+          },
+          {
+            "id": "carrier-blast",
+            "kind": "crate",
+            "at": {
+              "x": -4.5,
+              "z": 22
+            },
+            "size": [3.7, 2.1, 1.5],
+            "heading": 125,
+            "source": "Heritage 2025: Universal/Bren carrier in hold 4 / blast area port side"
+          },
+          {
+            "id": "blast-debris-centre",
+            "kind": "debris",
+            "at": {
+              "x": 0,
+              "z": 23
+            },
+            "size": [16, 14, 2.2],
+            "source": "Heritage 2025 & Dive The World: blast debris field separating forward hull and stern"
+          },
+          {
+            "id": "blast-debris-port",
+            "kind": "debris",
+            "at": {
+              "x": -11,
+              "z": 20
+            },
+            "size": [10, 10, 1.8],
+            "guess": true
+          },
+          {
+            "id": "blast-debris-stbd",
+            "kind": "debris",
+            "at": {
+              "x": 11,
+              "z": 24
+            },
+            "size": [10, 10, 1.8],
+            "guess": true
+          },
+          {
+            "id": "bulkhead-h1-h2",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 31,
+              "starboard": 0,
+              "above": 6.2
+            },
+            "size": [1, 17.5, 12.6],
+            "door": {
+              "width": 4.4,
+              "height": 4.4
+            },
+            "guess": true
+          },
+          {
+            "id": "bulkhead-h2-aft",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 51,
+              "starboard": 0,
+              "above": 5
+            },
+            "size": [1, 17.7, 12.6],
+            "door": {
+              "width": 3.4,
+              "height": 3.4
+            },
+            "guess": true
+          },
+          {
+            "id": "bulkhead-h3-fwd",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 63,
+              "starboard": 0,
+              "above": 5
+            },
+            "size": [1, 17.7, 12.6],
+            "door": {
+              "width": 3.4,
+              "height": 3.4
+            },
+            "guess": true
+          },
+          {
+            "id": "truck-h1-port-1",
+            "kind": "truck",
+            "at": {
+              "aft": 19,
+              "starboard": -4.4,
+              "above": 1
+            },
+            "size": [5.4, 2.2, 2.4],
+            "source": "Wikipedia & Thistlegorm Project: lorries parked nose to tail in hold 1"
+          },
+          {
+            "id": "truck-h1-port-2",
+            "kind": "truck",
+            "at": {
+              "aft": 25.2,
+              "starboard": -4.4,
+              "above": 1
+            },
+            "size": [5.4, 2.2, 2.4],
+            "source": "Wikipedia & Thistlegorm Project: lorries parked nose to tail in hold 1"
+          },
+          {
+            "id": "truck-h1-stbd-1",
+            "kind": "truck",
+            "at": {
+              "aft": 19,
+              "starboard": 4.4,
+              "above": 1
+            },
+            "size": [5.4, 2.2, 2.4],
+            "source": "Wikipedia & Thistlegorm Project: lorries parked nose to tail in hold 1"
+          },
+          {
+            "id": "truck-h1-stbd-2",
+            "kind": "truck",
+            "at": {
+              "aft": 25.2,
+              "starboard": 4.4,
+              "above": 1
+            },
+            "size": [5.4, 2.2, 2.4],
+            "source": "Wikipedia & Thistlegorm Project: lorries parked nose to tail in hold 1"
+          },
+          {
+            "id": "truck-h2-port-1",
+            "kind": "truck",
+            "at": {
+              "aft": 35,
+              "starboard": -4.6,
+              "above": 1
+            },
+            "size": [5.4, 2.2, 2.4],
+            "source": "Thistlegorm Project: 24 lorries parked nose to tail in hold 2"
+          },
+          {
+            "id": "truck-h2-port-2",
+            "kind": "truck",
+            "at": {
+              "aft": 41.2,
+              "starboard": -4.6,
+              "above": 1
+            },
+            "size": [5.4, 2.2, 2.4],
+            "source": "Thistlegorm Project: 24 lorries parked nose to tail in hold 2"
+          },
+          {
+            "id": "truck-h2-port-3",
+            "kind": "truck",
+            "at": {
+              "aft": 47.4,
+              "starboard": -4.6,
+              "above": 1
+            },
+            "size": [5.4, 2.2, 2.4],
+            "source": "Thistlegorm Project: 24 lorries parked nose to tail in hold 2"
+          },
+          {
+            "id": "truck-h2-stbd-1",
+            "kind": "truck",
+            "at": {
+              "aft": 35,
+              "starboard": 4.6,
+              "above": 1
+            },
+            "size": [5.4, 2.2, 2.4],
+            "source": "Thistlegorm Project: 24 lorries parked nose to tail in hold 2"
+          },
+          {
+            "id": "truck-h2-stbd-2",
+            "kind": "truck",
+            "at": {
+              "aft": 41.2,
+              "starboard": 4.6,
+              "above": 1
+            },
+            "size": [5.4, 2.2, 2.4],
+            "source": "Thistlegorm Project: 24 lorries parked nose to tail in hold 2"
+          },
+          {
+            "id": "truck-h2-stbd-3",
+            "kind": "truck",
+            "at": {
+              "aft": 47.4,
+              "starboard": 4.6,
+              "above": 1
+            },
+            "size": [5.4, 2.2, 2.4],
+            "source": "Thistlegorm Project: 24 lorries parked nose to tail in hold 2"
+          },
+          {
+            "id": "bike-h1-port-1-bed-a",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 20.05,
+              "starboard": -4.85,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: motorcycles loaded in truck beds in hold 1"
+          },
+          {
+            "id": "bike-h1-port-1-bed-b",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 20.05,
+              "starboard": -3.95,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: motorcycles loaded in truck beds in hold 1"
+          },
+          {
+            "id": "bike-h1-port-2-bed-a",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 26.25,
+              "starboard": -4.85,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: motorcycles loaded in truck beds in hold 1"
+          },
+          {
+            "id": "bike-h1-port-2-bed-b",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 26.25,
+              "starboard": -3.95,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: motorcycles loaded in truck beds in hold 1"
+          },
+          {
+            "id": "bike-h1-stbd-1-bed-a",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 20.05,
+              "starboard": 3.95,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: motorcycles loaded in truck beds in hold 1"
+          },
+          {
+            "id": "bike-h1-stbd-1-bed-b",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 20.05,
+              "starboard": 4.85,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: motorcycles loaded in truck beds in hold 1"
+          },
+          {
+            "id": "bike-h1-stbd-2-bed-a",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 26.25,
+              "starboard": 3.95,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: motorcycles loaded in truck beds in hold 1"
+          },
+          {
+            "id": "bike-h1-stbd-2-bed-b",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 26.25,
+              "starboard": 4.85,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: motorcycles loaded in truck beds in hold 1"
+          },
+          {
+            "id": "bike-h2-port-1-bed-a",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 36.05,
+              "starboard": -5.05,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: Norton/BSA motorcycles loaded in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-port-1-bed-b",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 36.05,
+              "starboard": -4.15,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: Norton/BSA motorcycles loaded in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-port-2-bed-a",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 42.25,
+              "starboard": -5.05,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: Norton/BSA motorcycles loaded in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-port-2-bed-b",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 42.25,
+              "starboard": -4.15,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: Norton/BSA motorcycles loaded in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-port-3-bed-a",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 48.45,
+              "starboard": -5.05,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: Norton/BSA motorcycles loaded in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-port-3-bed-b",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 48.45,
+              "starboard": -4.15,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: Norton/BSA motorcycles loaded in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-stbd-1-bed-a",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 36.05,
+              "starboard": 4.15,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: Norton/BSA motorcycles loaded in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-stbd-1-bed-b",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 36.05,
+              "starboard": 5.05,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: Norton/BSA motorcycles loaded in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-stbd-2-bed-a",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 42.25,
+              "starboard": 4.15,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: Norton/BSA motorcycles loaded in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-stbd-2-bed-b",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 42.25,
+              "starboard": 5.05,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: Norton/BSA motorcycles loaded in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-stbd-3-bed-a",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 48.45,
+              "starboard": 4.15,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: Norton/BSA motorcycles loaded in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-stbd-3-bed-b",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 48.45,
+              "starboard": 5.05,
+              "above": 1.84
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: Norton/BSA motorcycles loaded in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h1-row-p1",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 18.2,
+              "starboard": -2.35,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: rows of motorcycles in hold 1"
+          },
+          {
+            "id": "bike-h1-row-s1",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 18.2,
+              "starboard": 2.35,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: rows of motorcycles in hold 1"
+          },
+          {
+            "id": "bike-h1-row-p2",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 20.8,
+              "starboard": -2.35,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: rows of motorcycles in hold 1"
+          },
+          {
+            "id": "bike-h1-row-s2",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 20.8,
+              "starboard": 2.35,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: rows of motorcycles in hold 1"
+          },
+          {
+            "id": "bike-h1-row-p3",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 23.4,
+              "starboard": -2.35,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: rows of motorcycles in hold 1"
+          },
+          {
+            "id": "bike-h1-row-s3",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 23.4,
+              "starboard": 2.35,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: rows of motorcycles in hold 1"
+          },
+          {
+            "id": "bike-h1-row-p4",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 26,
+              "starboard": -2.35,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: rows of motorcycles in hold 1"
+          },
+          {
+            "id": "bike-h1-row-s4",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 26,
+              "starboard": 2.35,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: rows of motorcycles in hold 1"
+          },
+          {
+            "id": "bike-h1-row-p5",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 28.6,
+              "starboard": -2.35,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: rows of motorcycles in hold 1"
+          },
+          {
+            "id": "bike-h1-row-s5",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 28.6,
+              "starboard": 2.35,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: rows of motorcycles in hold 1"
+          },
+          {
+            "id": "bike-h2-row-p1",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 34.2,
+              "starboard": -2.45,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton/BSA motorcycles in hold 2"
+          },
+          {
+            "id": "bike-h2-row-s1",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 34.2,
+              "starboard": 2.45,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton/BSA motorcycles in hold 2"
+          },
+          {
+            "id": "bike-h2-row-p2",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 36.8,
+              "starboard": -2.45,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton/BSA motorcycles in hold 2"
+          },
+          {
+            "id": "bike-h2-row-s2",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 36.8,
+              "starboard": 2.45,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton/BSA motorcycles in hold 2"
+          },
+          {
+            "id": "bike-h2-row-p3",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 39.4,
+              "starboard": -2.45,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton/BSA motorcycles in hold 2"
+          },
+          {
+            "id": "bike-h2-row-s3",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 39.4,
+              "starboard": 2.45,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton/BSA motorcycles in hold 2"
+          },
+          {
+            "id": "bike-h2-row-p4",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 42,
+              "starboard": -2.45,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton/BSA motorcycles in hold 2"
+          },
+          {
+            "id": "bike-h2-row-s4",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 42,
+              "starboard": 2.45,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton/BSA motorcycles in hold 2"
+          },
+          {
+            "id": "bike-h2-row-p5",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 44.6,
+              "starboard": -2.45,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton/BSA motorcycles in hold 2"
+          },
+          {
+            "id": "bike-h2-row-s5",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 44.6,
+              "starboard": 2.45,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton/BSA motorcycles in hold 2"
+          },
+          {
+            "id": "bike-h2-row-p6",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 47.2,
+              "starboard": -2.45,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton/BSA motorcycles in hold 2"
+          },
+          {
+            "id": "bike-h2-row-s6",
+            "kind": "motorcycle",
+            "at": {
+              "aft": 47.2,
+              "starboard": 2.45,
+              "above": 1.05
+            },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton/BSA motorcycles in hold 2"
+          }
+        ]
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "bow",
+      "name": "Bow",
+      "x": 0,
+      "z": -72,
+      "depth": 17,
+      "piece": "SS Thistlegorm",
+      "source": "Heritage 2025",
+      "labelOffset": [55, -80]
+    },
+    {
+      "id": "hold-1",
+      "name": "Hold 1",
+      "x": 0,
+      "z": -49,
+      "depth": 19,
+      "piece": "SS Thistlegorm",
+      "source": "Thistlegorm Project",
+      "labelOffset": [10, -110]
+    },
+    {
+      "id": "hold-2",
+      "name": "Hold 2",
+      "x": 0,
+      "z": -33,
+      "depth": 19,
+      "piece": "SS Thistlegorm",
+      "source": "Thistlegorm Project",
+      "labelOffset": [10, -110]
+    },
+    {
+      "id": "bridge",
+      "name": "Bridge",
+      "x": 0,
+      "z": -16,
+      "depth": 13,
+      "piece": "SS Thistlegorm",
+      "source": "Heritage 2025",
+      "labelOffset": [0, -145]
+    },
+    {
+      "id": "hold-3",
+      "name": "Hold 3",
+      "x": 0,
+      "z": -4,
+      "depth": 19,
+      "piece": "SS Thistlegorm",
+      "source": "Scuba Diving",
+      "labelOffset": [-10, -110]
+    },
+    {
+      "id": "blast-gap",
+      "name": "Blast gap",
+      "x": 0,
+      "z": 23,
+      "depth": 27,
+      "piece": "SS Thistlegorm",
+      "source": "Heritage 2025 & Dive The World",
+      "labelOffset": [0, 145]
+    },
+    {
+      "id": "stern-guns",
+      "name": "Stern guns",
+      "x": 2,
+      "z": 54,
+      "depth": 24,
+      "piece": "SS Thistlegorm",
+      "source": "Heritage 2025",
+      "labelOffset": [-30, -125]
+    },
+    {
+      "id": "locomotive-port",
+      "name": "Port locomotive",
+      "x": -24,
+      "z": 16,
+      "depth": 29,
+      "source": "Wikipedia & Heritage 2025",
+      "labelOffset": [125, -6]
+    },
+    {
+      "id": "locomotive-starboard",
+      "name": "Starboard locomotive",
+      "x": 24,
+      "z": -26,
+      "depth": 29,
+      "source": "Wikipedia & Heritage 2025",
+      "labelOffset": [-140, 22]
+    }
+  ],
+  "species": [
+    {
+      "id": "indian-lionfish",
+      "records": 19,
+      "stream": "own"
+    },
+    {
+      "id": "longfin-batfish",
+      "records": 14,
+      "stream": "own"
+    },
+    {
+      "id": "scorpaenopsis-oxycephala",
+      "records": 9,
+      "stream": "own"
+    },
+    {
+      "id": "yellow-boxfish",
+      "records": 6,
+      "stream": "own"
+    },
+    {
+      "id": "gymnothorax-javanicus",
+      "records": 6,
+      "stream": "own"
+    },
+    {
+      "id": "linckia-multifora",
+      "records": 5,
+      "stream": "own"
+    },
+    {
+      "id": "cirrhitichthys-oxycephalus",
+      "records": 4,
+      "stream": "own"
+    },
+    {
+      "id": "pterocaesio-chrysozona",
+      "records": 4,
+      "stream": "own"
+    },
+    {
+      "id": "abudefduf-vaigiensis",
+      "records": 3,
+      "stream": "own"
+    },
+    {
+      "id": "turrum-fulvoguttatum",
+      "records": 3,
+      "stream": "own"
+    },
+    {
+      "id": "fistularia-commersonii",
+      "records": 2,
+      "stream": "own"
+    },
+    {
+      "id": "caesio-caerulaurea",
+      "records": 2,
+      "stream": "own"
+    },
+    {
+      "id": "mulloidichthys-vanicolensis",
+      "records": 2,
+      "stream": "own"
+    },
+    {
+      "id": "ctenochaetus-striatus",
+      "records": 2,
+      "stream": "own"
+    },
+    {
+      "id": "dascyllus-trimaculatus",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "balistoides-viridescens",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "lethrinus-nebulosus",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "cheilodipterus-macrodon",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "parupeneus-macronemus",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "hawksbill-turtle",
+      "stream": "own"
+    },
+    {
+      "id": "green-turtle",
+      "stream": "own"
+    },
+    {
+      "id": "hymenocera-picta",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "crimson-soldierfish",
+      "name": "Crimson Soldierfish",
+      "scientificName": "Myripristis murdjan",
+      "family": "squirrelfish",
+      "records": 19,
+      "stream": "own"
+    },
+    {
+      "id": "broomtail-wrasse",
+      "name": "Broomtail Wrasse",
+      "scientificName": "Cheilinus lunulatus",
+      "family": "wrasse",
+      "records": 12,
+      "stream": "own"
+    },
+    {
+      "id": "halfmoon-angelfish",
+      "name": "Halfmoon Angelfish",
+      "scientificName": "Pomacanthus maculosus",
+      "family": "angelfish",
+      "records": 9,
+      "stream": "own"
+    },
+    {
+      "id": "scissortail-sergeant",
+      "name": "Scissortail Sergeant",
+      "scientificName": "Abudefduf sexfasciatus",
+      "family": "damselfish",
+      "records": 8,
+      "stream": "own"
+    },
+    {
+      "id": "striated-fusilier",
+      "name": "Striated Fusilier",
+      "scientificName": "Caesio striata",
+      "family": "fusilier",
+      "records": 6,
+      "stream": "own"
+    },
+    {
+      "id": "red-sea-bannerfish",
+      "name": "Red Sea Bannerfish",
+      "scientificName": "Heniochus intermedius",
+      "family": "butterflyfish",
+      "records": 5,
+      "stream": "own"
+    },
+    {
+      "id": "yellowmargin-moray",
+      "name": "Yellowmargin Moray",
+      "scientificName": "Gymnothorax flavimarginatus",
+      "family": "moray",
+      "records": 5,
+      "stream": "own"
+    }
+  ]
+}
