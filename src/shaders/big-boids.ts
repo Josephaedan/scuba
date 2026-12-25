@@ -1,5 +1,6 @@
 // Schools of big animals (hammerheads). The same flocking as the small fish's, with room kept by their size:
 // from the diver, the surface and the rock, and never inside either of the last two or the diver.
+// Panic turns are gentler for big aligned schools so they burst away together instead of scattering into rock.
 import { boidShader } from "./boids";
 
 const swap = (code: string, from: string, to: string) => {
@@ -8,13 +9,24 @@ const swap = (code: string, from: string, to: string) => {
 };
 
 export const bigBoidShader = [
+  // keep large schools swimming strongly in one direction even at higher speeds
+  ["(al/c-v)*s.b.y", "(al/c-v)*s.b.y*2.4"],
+  // firmer return pull past the school's core so faster sharks stay within sight of the drop-off
+  ["max(td-s.an.w*.55,0.)*.55;", "max(td-s.an.w*.4,0.)*1.6;"],
   // turn away from the diver sooner
   ["max(2.4-cl,0.)*5.", "max(2.2+f.p.w*1.2-cl,0.)*5."],
+  // keep large aligned schools more cohesive during a panic burst
+  [
+    "(away*1.4+side*bias*.95)*alarm*(10.+s.a.w*2.)",
+    "(away*.75+side*bias*.18)*alarm*(5.+s.a.w*1.2)",
+  ],
   ["if(p.y>-1.5){ac.y-=4.;}", "if(p.y>-2.-f.p.w){ac.y-=4.;}"],
-  // whatever the flock wants: out of the rock, clear of the diver along the whole body, and under the surface
+  // whatever the flock wants: step in small slices so burst speeds never tunnel into rock,
+  // stay clear of the diver along the whole body, and under the surface
   [
     "f.p=vec4f(p+nd*sp*dt,f.p.w);",
-    `var q=p+nd*sp*dt;let hq=terrainDistance(q);let keep=f.p.w*.45+.2;if(hq<keep){let e=.9;let gq=normalize(vec3f(terrainDistance(q+vec3f(e,0,0))-terrainDistance(q-vec3f(e,0,0)),terrainDistance(q+vec3f(0,e,0))-terrainDistance(q-vec3f(0,e,0)),terrainDistance(q+vec3f(0,0,e))-terrainDistance(q-vec3f(0,0,e)))+vec3f(0,1e-4,0));q+=gq*(keep-hq);}
+    `var q=p;let keep=f.p.w*.45+.2;let total=sp*dt;let ns=max(1,i32(ceil(total/.25)));let sd_=total/f32(ns);
+ for(var st=0;st<ns;st++){q+=nd*sd_;let hq=terrainDistance(q);if(hq<keep){let e=.9;let gq=normalize(vec3f(terrainDistance(q+vec3f(e,0,0))-terrainDistance(q-vec3f(e,0,0)),terrainDistance(q+vec3f(0,e,0))-terrainDistance(q-vec3f(0,e,0)),terrainDistance(q+vec3f(0,0,e))-terrainDistance(q-vec3f(0,0,e)))+vec3f(0,1e-4,0));q+=gq*(keep-hq);}}
  let along=q+nd*clamp(dot(s.cam.xyz-q,nd),-f.p.w*.5,f.p.w*.5);let off=along-s.cam.xyz;let gap=length(off);let least=f.p.w*.18+.55;if(gap<least){q+=off/max(gap,.05)*(least-gap);}
  q.y=min(q.y,-f.p.w*.25);f.p=vec4f(q,f.p.w);`,
   ],
