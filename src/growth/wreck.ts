@@ -93,15 +93,14 @@ const KINDS: Kind[] = [
     id: "hydroid",
     want: { hull: 1600, plate: 2200, rod: 1500 },
     size: [0.32, 0.72],
-    mute: 0.65,
+    mute: 0.35,
     sheet: true,
     within: 30,
   },
   {
     id: "xestospongia-testudinaria",
     want: { hull: 34 },
-    size: [0.38, 0.72],
-    sink: 0.22,
+    size: [0.5, 1.1],
     mute: 0.65,
   },
   {

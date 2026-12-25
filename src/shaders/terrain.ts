@@ -340,7 +340,9 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(.10,.55,i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks.
- let underDark=ship*ov*.25*smoothstep(.0,-.65,N.y)*(1.-inside);
+ // Fade off smoothly where wreck meets sand (m between 2.1 and 2.85) so seam triangles never form a black saw-tooth.
+ let seam=smoothstep(2.1,2.85,m);
+ let underDark=ship*seam*ov*.25*smoothstep(.0,-.65,N.y)*(1.-inside);
  // Sand in the bottom of a hold has only the little light baked for it taken away by the day it sees, not by the
  // plating overhead as the steel round it has: without this it shows through a hatch as a pale band.
  alb*=1.-.6*inside*(1.-ship);
@@ -359,10 +361,12 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let lean=1.+glim*2.2*(dot(n,fill)-dot(N,fill));
  let cargoFill=1.+cargo*0.75*(.55+.45*max(N.y,0.));
  let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95*cargoFill;let away=(i.p-g.cam.xyz)/max(d,.001);
- var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)));
+ let surf=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)+glow)*exp(-beam()*d);
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
- let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
- col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
+ // Tint only the lit surface before fog so bright water haze never washes shadowed hull plating pale pink.
+ let w=vec3f(.25,.6,.15);let own=dot(surf,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
+ let lit_=mix(surf,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
+ var col=lit_+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)));
  // where one could see as far as the ground is made, it goes into the water
  if(g.fwd.w*1.25+8.>${REACH}.){col=mix(col,water(away),smoothstep(${REACH - 16}.,${REACH - 2}.,distance(i.p.xz,g.cam.xz)));}
  return vec4f(col,1.);}
