@@ -198,20 +198,21 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  // barnacles, oysters, turf and small bright sponge clumps. Lean fetch count keeps 2560w well over 70 fps.
  if(plateKeep<.999){
   let near=1.-smoothstep(5.,11.,d);
-  let rs=sfOne(RUST_LAYER,i.p,triN,RUST_PER,.35,dx,dy);
+  // Sample rust finer and softer so thick beams show encrusted rust grain rather than dark Worley cracks.
+  let rs=sfOne(RUST_LAYER,i.p,triN,RUST_PER*2.15,.35,dx,dy);
   let rv=clamp(dot(rs.c,vec3f(.45,.38,.17)),0.,1.);
-  let rustSteel=mix(vec3f(.11,.024,.012),vec3f(.38,.092,.028),smoothstep(.04,.28,rv))*(.78+.44*patchy);
+  let rustSteel=mix(vec3f(.135,.032,.016),vec3f(.40,.105,.034),smoothstep(.01,.44,rv))*(.82+.36*patchy);
   let oliveSteel=mix(vec3f(.085,.078,.055),vec3f(.18,.15,.095),smoothstep(.04,.30,rv));
-  var ovs=Surf(mix(oliveSteel,rustSteel,ru),rs.h,rs.g*.85,mix(.46,1.,rs.ao),1.);
+  var ovs=Surf(mix(oliveSteel,rustSteel,ru),rs.h,rs.g*.65,mix(.58,1.,rs.ao),1.);
   // Triplanar coralline projected by geometric face normal so grains stay round on steep sides and diagonal rods.
-  let co=sfTri(CORALLINE_LAYER,i.p,triN,CORALLINE_PER*.72,.8,dx,dy);
+  let co=sfTri(CORALLINE_LAYER,i.p,triN,CORALLINE_PER*.85,.8,dx,dy);
   let coMix=co.h;
-  let pinkMask=smoothstep(.34,.62,lump*.68+patchy*.32+.20*edge+.12*up+(coMix-.5)*.45);
-  let pinkCol=mix(vec3f(.28,.065,.068),vec3f(.48,.145,.125),smoothstep(.25,.80,coMix))*(.62+.58*co.ao);
-  ovs.c=mix(ovs.c,pinkCol,pinkMask*.84);
-  ovs.g=ovs.g*(1.-.45*pinkMask)+co.g*.9*pinkMask;
+  let pinkMask=smoothstep(.26,.58,lump*.65+patchy*.35+.24*edge+.12*up+(coMix-.5)*.45);
+  let pinkCol=mix(vec3f(.30,.072,.072),vec3f(.50,.155,.130),smoothstep(.22,.78,coMix))*(.66+.54*co.ao);
+  ovs.c=mix(ovs.c,pinkCol,pinkMask*.90);
+  ovs.g=ovs.g*(1.-.45*pinkMask)+co.g*.95*pinkMask;
   ovs.h=mix(ovs.h,.3+.7*coMix,pinkMask);
-  ovs.ao=mix(ovs.ao,mix(.44,1.,co.ao),pinkMask);
+  ovs.ao=mix(ovs.ao,mix(.46,1.,co.ao),pinkMask);
   // Site-configured wreck growth layers only within 16 m; beyond that mipmaps blur them to flat hue.
   if(d<16.){ovs=wreckGrowth(ovs,bent,triN,.75,dx,dy);}
   // Up-close piled barnacles and rough oysters for crisp bumpy relief against light and torch.

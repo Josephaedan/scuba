@@ -7,7 +7,12 @@ import { vn } from "../maths/noise";
 import { add, cross, len, norm, sub } from "../maths/vec";
 import type { Vec3 } from "../maths/types";
 import type { Terrain } from "../terrain/mesh";
-import { slabCrustSwell, slabPoint } from "../terrain/slab";
+import {
+  slabCrustSwell,
+  slabMesh,
+  slabPoint,
+  type RimSeat,
+} from "../terrain/slab";
 import { rodBend, rodCrustBump } from "../terrain/wreck-detail";
 import type { WreckShape } from "../terrain/wreck";
 import { REEF_STRIDE } from "./builder";
@@ -181,6 +186,8 @@ interface Seat {
   l?: number[];
   /** The largest piece a narrow face or a rod can bear, m. */
   most?: number;
+  /** Inward vector when seated on an opening contour, so hanging growth leans into the blue water. */
+  rimLean?: Vec3;
 }
 
 /** True where (u, w) is inside the outline. */
@@ -249,7 +256,21 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
             out.plate.push({ on: "plate", ship, p, n, most });
         }
       }
-      // Also seat growth along the rims/edges of beams, frames and openings so bushy growth stands out against the water.
+      // Sample the exact marching-squares interior hole contour so bushy growth and sponges drape the opening rims.
+      if (ship.overgrowth > 0.5 && s.hole && !outline) {
+        const rims: RimSeat[] = [];
+        slabMesh(s, [], ship.overgrowth * 0.07, rims);
+        for (const rm of rims) {
+          out.plate.push({
+            on: "plate",
+            ship,
+            p: rm.p,
+            n: rm.into,
+            rimLean: rm.into,
+            most: 0.36,
+          });
+        }
+      }
       const ortho =
         Math.abs(s.ex[0] * s.ez[0] + s.ex[1] * s.ez[1] + s.ex[2] * s.ez[2]) <
         1e-3;
@@ -324,7 +345,7 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
             ship,
             p,
             n,
-            most: Math.max(0.16, 2.2 * t.radius),
+            most: Math.max(0.11, 1.35 * t.radius),
           });
       }
     }
@@ -488,7 +509,7 @@ export function placeWreckGrowth(
       col =
         isMound && seat.ship.overgrowth > 0.5
           ? hex(
-              R.next() < 0.85
+              R.next() < 0.96
                 ? CRUST_COLOURS[R.int(0, CRUST_COLOURS.length - 1)]
                 : OLIVE_COLOURS[R.int(0, OLIVE_COLOURS.length - 1)],
             )
@@ -505,8 +526,12 @@ export function placeWreckGrowth(
       ),
       r,
       s,
-      // what stands up turns to the light; a sheet lies as the face does
-      u: sheet ? seat.n : norm(add(n, [0, 0.55, 0])),
+      // what stands up turns to the light (or leans into the opening on rim seats); a sheet lies as the face does
+      u: sheet
+        ? seat.n
+        : seat.rimLean
+          ? norm(add(seat.rimLean, [0, -0.2, 0]))
+          : norm(add(n, [0, 0.55, 0])),
       y: R.range(0, 6.28),
       c: col,
       l: [1, 1],
@@ -547,6 +572,45 @@ export function placeWreckGrowth(
       { on: "hull", ship, p: [back[0], y, back[2]], n: [0, 1, 0] },
       0.9,
     );
+  }
+
+  // Dedicated rim-draping pass: seat bright sponges, crust mounds and hanging bushy growth directly along
+  // the marching-squares opening contours, per metre of rim, leaning inward into the blue water.
+  const rimSeats = all.plate.filter((s) => s.rimLean);
+  const rimKinds = [
+    {
+      kind: KINDS.find((k) => k.id === "hydroid")!,
+      chance: 0.55,
+      size: [0.22, 0.52] as [number, number],
+    },
+    {
+      kind: KINDS.find((k) => k.id === "antipathes")!,
+      chance: 0.25,
+      size: [0.28, 0.62] as [number, number],
+    },
+    {
+      kind: KINDS.find((k) => k.id === "anthogorgia-caerulea")!,
+      chance: 0.22,
+      size: [0.25, 0.55] as [number, number],
+    },
+    {
+      kind: KINDS.find((k) => k.id === "acanthella-cavernosa")!,
+      chance: 0.42,
+      size: [0.1, 0.22] as [number, number],
+    },
+    {
+      kind: KINDS.find((k) => k.id === "porites")!,
+      chance: 0.5,
+      size: [0.08, 0.17] as [number, number],
+    },
+  ];
+  for (const seat of rimSeats) {
+    for (const rk of rimKinds) {
+      if (R.next() > rk.chance) continue;
+      const sp = speciesIndex(rk.kind.id);
+      if (!grows(site, sp)) continue;
+      stand(rk.kind, sp, seat, R.range(...rk.size));
+    }
   }
 
   for (const kind of KINDS) {

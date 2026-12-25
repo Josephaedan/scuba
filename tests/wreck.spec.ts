@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { parseSite, type Site } from "../src/config/parse";
 import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
-import { slabDistance } from "../src/terrain/slab";
+import { slabDistance, slabMesh } from "../src/terrain/slab";
 import { placeExtras } from "../src/growth/extras";
 import { placeGrowth } from "../src/growth/place";
 import { REEF_STRIDE } from "../src/growth/builder";
@@ -1264,5 +1264,148 @@ test("no mound on the wreck floats away from the drawn surface", () => {
   expect(
     floating.slice(0, 8),
     `${floating.length} of ${mounds.length} mounds float off the drawn surface`,
+  ).toEqual([]);
+});
+
+test("overgrown slabs with holes have no tiny isolated shards and no 90-degree staircase hole corners", () => {
+  const site = parseSite(siteJson()),
+    ship = createField(site).ships[0],
+    crust = ship.overgrowth * 0.07;
+  // Minimum area for an isolated slab piece: 0.08 m² (~28 cm x 28 cm). Smaller pieces read as floating shards.
+  const MIN_ISLAND_AREA = 0.08;
+  // On a cell-grid staircase every hole corner turns 90°. Marching-squares contours keep turns under 75°.
+  const MAX_TURN_DEG = 75;
+  const tinyIslands: { id: string; area: number }[] = [];
+  const sharpCorners: { id: string; deg: number }[] = [];
+
+  for (const s of ship.slabs) {
+    if (!s.hole || s.poly) continue;
+    const verts: number[] = [];
+    slabMesh(s, verts, crust);
+    const triCount = verts.length / 21; // 3 vertices * 7 floats
+    if (triCount === 0) continue;
+
+    // Group triangles into connected components on the slab's top face (ey > 0.5).
+    const key = (i: number) =>
+      `${Math.round(verts[i * 7] * 500)},${Math.round(verts[i * 7 + 1] * 500)},${Math.round(verts[i * 7 + 2] * 500)}`;
+    const topTris: number[] = [];
+    const byVert = new Map<string, number[]>();
+    for (let t = 0; t < triCount; t++) {
+      const a = t * 3;
+      const nx = verts[a * 7 + 3],
+        ny = verts[a * 7 + 4],
+        nz = verts[a * 7 + 5];
+      if (nx * s.ey[0] + ny * s.ey[1] + nz * s.ey[2] < 0.72) continue;
+      topTris.push(t);
+      for (let k = 0; k < 3; k++) {
+        const vk = key(a + k);
+        let list = byVert.get(vk);
+        if (!list) byVert.set(vk, (list = []));
+        list.push(t);
+      }
+    }
+    const seen = new Set<number>();
+    const edgeCount = new Map<string, { a: number; b: number; n: number }>();
+    const ek = (ka: string, kb: string) =>
+      ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+    const triArea = (t: number) => {
+      const a = t * 21,
+        b = a + 7,
+        c = a + 14;
+      const abx = verts[b] - verts[a],
+        aby = verts[b + 1] - verts[a + 1],
+        abz = verts[b + 2] - verts[a + 2];
+      const acx = verts[c] - verts[a],
+        acy = verts[c + 1] - verts[a + 1],
+        acz = verts[c + 2] - verts[a + 2];
+      return (
+        0.5 *
+        Math.hypot(
+          aby * acz - abz * acy,
+          abz * acx - abx * acz,
+          abx * acy - aby * acx,
+        )
+      );
+    };
+    for (const start of topTris) {
+      if (seen.has(start)) continue;
+      let area = 0;
+      const stack = [start];
+      seen.add(start);
+      while (stack.length) {
+        const t = stack.pop()!;
+        area += triArea(t);
+        const a = t * 3;
+        for (let k = 0; k < 3; k++) {
+          const i0 = a + k,
+            i1 = a + ((k + 1) % 3);
+          const k0 = key(i0),
+            k1 = key(i1),
+            eKey = ek(k0, k1);
+          const e = edgeCount.get(eKey);
+          if (e) e.n++;
+          else edgeCount.set(eKey, { a: i0, b: i1, n: 1 });
+          for (const nb of byVert.get(k0) ?? [])
+            if (!seen.has(nb)) {
+              seen.add(nb);
+              stack.push(nb);
+            }
+        }
+      }
+      if (area < MIN_ISLAND_AREA) tinyIslands.push({ id: s.id, area });
+    }
+    // Check interior boundary edge turns (edges well inside the outer box [-hx, hx] x [-hz, hz]).
+    const adj = new Map<string, number[]>();
+    const pos = new Map<string, [number, number, number]>();
+    for (const { a, b, n } of edgeCount.values()) {
+      if (n !== 1) continue;
+      const ka = key(a),
+        kb = key(b);
+      pos.set(ka, [verts[a * 7], verts[a * 7 + 1], verts[a * 7 + 2]]);
+      pos.set(kb, [verts[b * 7], verts[b * 7 + 1], verts[b * 7 + 2]]);
+      const inBox = (i: number) => {
+        const dx = verts[i * 7] - s.o[0],
+          dy = verts[i * 7 + 1] - s.o[1],
+          dz = verts[i * 7 + 2] - s.o[2];
+        const u = Math.abs(dx * s.ex[0] + dy * s.ex[1] + dz * s.ex[2]);
+        const w = Math.abs(dx * s.ez[0] + dy * s.ez[1] + dz * s.ez[2]);
+        return u < s.hx - 0.15 && w < s.hz - 0.15;
+      };
+      if (!inBox(a) || !inBox(b)) continue;
+      let la = adj.get(ka);
+      if (!la) adj.set(ka, (la = []));
+      la.push(b);
+      let lb = adj.get(kb);
+      if (!lb) adj.set(kb, (lb = []));
+      lb.push(a);
+    }
+    for (const [vk, nbs] of adj) {
+      if (nbs.length !== 2) continue;
+      const p = pos.get(vk)!;
+      const v0 = [
+        verts[nbs[0] * 7] - p[0],
+        verts[nbs[0] * 7 + 1] - p[1],
+        verts[nbs[0] * 7 + 2] - p[2],
+      ];
+      const v1 = [
+        verts[nbs[1] * 7] - p[0],
+        verts[nbs[1] * 7 + 1] - p[1],
+        verts[nbs[1] * 7 + 2] - p[2],
+      ];
+      const l0 = Math.hypot(...v0),
+        l1 = Math.hypot(...v1);
+      if (l0 < 1e-4 || l1 < 1e-4) continue;
+      const cos = -(v0[0] * v1[0] + v0[1] * v1[1] + v0[2] * v1[2]) / (l0 * l1);
+      const deg = (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
+      if (deg > MAX_TURN_DEG) sharpCorners.push({ id: s.id, deg });
+    }
+  }
+  expect(
+    tinyIslands.slice(0, 5),
+    `${tinyIslands.length} tiny slab islands < ${MIN_ISLAND_AREA} m²`,
+  ).toEqual([]);
+  expect(
+    sharpCorners.slice(0, 5),
+    `${sharpCorners.length} sharp interior hole corners > ${MAX_TURN_DEG}°`,
   ).toEqual([]);
 });

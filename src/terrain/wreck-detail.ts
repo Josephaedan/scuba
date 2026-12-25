@@ -12,11 +12,26 @@ export function rodCrustBump(
   grown = false,
 ): number {
   if (crust <= 0) return 0;
-  const amp = Math.min(0.095, radius * 0.6 + 0.04) * (grown ? 1.2 : 1);
-  const n1 = vn(p[0] * 1.9 + 1.1, p[1] * 1.9 + 3.7, p[2] * 1.9 + 7.3);
-  const n2 = vn(p[0] * 5.2 + 4.3, p[1] * 5.2 + 1.9, p[2] * 5.2 + 6.1);
-  const n3 = vn(p[0] * 11.1 + 8.7, p[1] * 11.1 + 2.5, p[2] * 11.1 + 4.9);
-  return amp * (0.48 * n1 + 0.34 * n2 + 0.18 * n3);
+  // Aim for genuine 25–35% radius variation on thick beams: swellings 0.3–1 m long plus smaller knobs.
+  // Value noise averages near 0, so stretch it (`* 2.2`, clamped) to use the full relief range.
+  const amp =
+    Math.min(0.26, Math.max(0.055, radius * 0.38)) * (grown ? 1.15 : 1);
+  const n1 = Math.max(
+    -1,
+    Math.min(
+      1,
+      vn(p[0] * 1.35 + 1.1, p[1] * 1.35 + 3.7, p[2] * 1.35 + 7.3) * 2.2,
+    ),
+  );
+  const n2 = Math.max(
+    -1,
+    Math.min(1, vn(p[0] * 3.8 + 4.3, p[1] * 3.8 + 1.9, p[2] * 3.8 + 6.1) * 2.2),
+  );
+  const n3 = Math.max(
+    -1,
+    Math.min(1, vn(p[0] * 7.2 + 8.7, p[1] * 7.2 + 2.5, p[2] * 7.2 + 4.9) * 2.2),
+  );
+  return amp * (0.52 * n1 + 0.32 * n2 + 0.16 * n3);
 }
 
 /** Shared centreline bend for thick rods so growth seating follows the exact drawn axis. */
