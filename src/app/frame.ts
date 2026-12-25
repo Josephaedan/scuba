@@ -532,11 +532,11 @@ export function createFrame(sc: Scene): (now: number) => void {
     let ventPos = diver.vent;
     const drawFP = !settings.third && zoomed < 0.35 && fpShow > 0.05;
     if (drawFP) {
-      // Unified first-person grip model: placed in lower-left corner in camera space (+x right, +y up, +z forward).
-      // Inflate holds lower-left (thumb on coral side button); deflate rises clearly higher and closer
+      // Unified first-person grip model: placed low, left of the middle, in camera space (+x right, +y up, +z forward).
+      // Inflate holds low (thumb on coral side button); deflate rises clearly higher and closer
       // while the thumb pivots up onto the top white deflate button and bubbles vent from the nozzle.
       const lift = -0.155 + (1 - fpShow) * -0.35 + diver.def * 0.085;
-      const rightOff = -0.215 + diver.def * 0.032;
+      const rightOff = -0.1 + diver.def * 0.01; // just right of the map on the screen
       const fwdOff = 0.365 - diver.def * 0.01;
       const fpOrigin = add(add(add(e, Rt, rightOff), U, lift), F, fwdOff);
       // Strictly orthonormal camera-relative basis (zero skew) showing thumb side, 4 curled fingers,
