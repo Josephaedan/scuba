@@ -29,20 +29,39 @@ Every fact below lists its source; anything not confirmed by a primary source is
 ## Structure, Openings & Cargo
 
 - **Hull:** Boxy ro-ro hull with a pronounced bulbous bow (`Zenobia_2003_15.jpg`) and tall flat twin-skeg stern transom (`Zenobia_2003_5.jpg`). Original Kockums general-arrangement plans are not publicly downloadable online.
-- **Twin propellers & rudder:** Upper starboard screw at ~24–26 m, lower port screw at ~34–36 m ([GoToDive][GD]); four wide rounded blades on a long horizontal shaft (`Zenobia_2003_3.jpg`, `Zenobia_2003_4.jpg`). Exact diameter (4.8 m) and blade width (1.5 m) are **GUESS**.
+- **Twin propellers & rudder:** Upper starboard screw at ~24–26 m, lower port screw at ~34–36 m ([GoToDive][GD]); four wide rounded blades on a long horizontal shaft (`Zenobia_2003_3.jpg`, `Zenobia_2003_4.jpg`). Diameter (5 m), blade width (2.1 m), shaft length and placing are **GUESS**. The model has no rudder.
+- **Bilge keel, deck-edge posts, bent post, davits:** shapes read from photos 1, 2, 9 and 10; taking the ridge in photo 2 for a bilge keel, and all sizes and places, is a **GUESS**.
 - **Superstructure:** Tall forward accommodation and bridge block typical of *Challenger*-class ferries ([HHV Ferry][HHV]); bridge at 21–28 m, dining room 21–30 m, cabins 21–36 m ([GoToDive][GD]); square framed windows and balcony railing visible in `Zenobia_2003_14.jpg`. Exact storey dimensions are **GUESS**.
 - **Lifeboat & davits:** Open-compartment lifeboat resting in steel davits heavily coated in algae (`Zenobia_2003_9.jpg`).
 - **Stern doors:** Two huge semi-slewing MacGregor stern ramps/doors ([HHV Ferry][HHV], [Tanked Up][TU]), swim gap around 28 m. Door opening sizes (6.5 × 6.5 m) are **GUESS**.
 - **Car decks & daylight windows:** Three car-deck levels ([GoToDive][GD], [Divernet][DN]). Upper car deck open for swim-through. Three bright rectangular daylight windows in the starboard hull above the car deck (`Zenobia_2003_13.jpg`) and rounded arch opening (`Zenobia_2003_8.jpg`). Window and hatch dimensions are **GUESS**.
-- **Lorries:** ~104–108 articulated lorries aboard ([Wikipedia][W], [Divernet][DN]). Model uses a representative subset of 8 lorries: 4 spilled onto the seabed beside the ship (`Zenobia_2003_6.jpg`, `Zenobia_2003_7.jpg`), 2 hanging on chains along the upper deck edge, and 2 inside the upper car deck. Exact poses and counts are **GUESS**.
+- **Lorries:** ~104–108 articulated lorries aboard ([Wikipedia][W], [Divernet][DN]). The model has 7: 5 on the sand beside the deck and 2 hanging on chains. Which lorries, their poses and places are **GUESS**.
 
-## Surface, Growth & Water Colour
+## Photographs: what each shows
 
-From all 16 Wikimedia Commons photographs (`Zenobia_2003_1.jpg`–`15.jpg`, CC BY-SA 3.0):
-- Exterior steel is coated in **fuzzy olive-green to brown filamentous algae/turf** with shaggy tufts on rails, bollards, davits, lifeboat, and propellers — **not** tropical coral. Uses `growthKind: "algae"` adopted from `origin/t3/james-eagan-layne`.
-- Interiors are dark with **warm orange-brown rust** where torchlight hits exposed steel (`Zenobia_2003_12.jpg`).
-- Water is clear Levantine Mediterranean **cyan-blue** (`waterColour: "blue"`).
+Wikimedia Commons, `File:Zenobia 2003 1.jpg` to `15.jpg` and `File:Zenobia FloatingAlong.JPG` (16), CC BY-SA 3.0. Taken in 2003; not committed.
 
+| # | Shape | Growth and colour | Water and fish |
+|---|---|---|---|
+| 1 | Broad, nearly flat upper side; a line across it; a bent post with a hooked arm standing at the far edge | Thin, short green-olive turf with pale bare patches | Clear bright blue, far edge seen at some 15 m; a few dark damselfish |
+| 2 | Upper side with a tall overgrown ridge to the right and the hull falling away to the left | Green turf, clumps and thin upright hydroid-like stalks | Cyan-green, hazier; no fish close |
+| 3 | Propeller with broad rounded blades on a long bare shaft; the stern with openings behind | Shaggy olive growth on shaft and blade edges, a pale strip on top of the shaft | Blue to dark below |
+| 4 | The same propeller from nearer its boss, a second shaft to the left | Thicker pale-green fuzz on the undersides | Hazy green-blue, dark below, much suspended matter |
+| 5 | Flat end of the hull as a tall wall with a rounded upper corner and dark openings, a line down it | Dim; no surface detail | Cyan above, dark blue below; bubbles |
+| 6 | Lorries in a heap on the sand, wheels up and sideways; the overgrown hull edge overhanging on the right | Silted, pale; thick growth on the hull edge | Cyan, about 15 m; many very small fish |
+| 7 | The same lorries from above: a cab on its side with window and wheel arch, a slatted trailer frame, clusters of wheels, a flat trailer | Thin silt and film, shapes crisp | Many small fish |
+| 8 | A broad opening seen from inside, its lower edge ragged; a diver passing through | Near black against the water | Bright cyan outside; small fish |
+| 9 | A lifeboat with thwart compartments beside a deck structure with square frames; a davit arm; ladders and rails below | Thick shaggy green on every edge | Deep blue; many small dark fish |
+| 10 | The deck edge running away: a sunk gallery full of posts and rails, the hull side rising at right, a line to the surface | Even short green film on plating, heavy shag on the posts | Blue; scattered damselfish |
+| 11 | A diver entering a square hatch in plating; a door frame below | Green film, little texture | Cyan-green |
+| 12 | Interior: pipes and rails, rusty flanges, near dark | Orange-brown rust and pale film where lit | Dark; bubbles |
+| 13 | Interior corridor with a row of square windows overhead | Silhouette; dim green | Bright cyan through the windows |
+| 14 | A vertical face with window frames, a ledge with ribs, a ladder grid below | Green turf and fuzz along every ledge | Cyan; no fish |
+| 15 | The long curve of an end of the hull seen from above, very faint | Plain film and pale patches | Blue, hazy |
+| 16 | A diver over stair-like box frames at the deck edge, a forked post | Pale film, short fuzz | Bright blue |
+
+The model draws the growth as algae (`growthKind: "algae"`), not coral, and the water with its own `turquoise` colour.
+No tufts length setting exists; the Channel length is used, though growth here looks shorter in most photos.
 ## Conditions
 
 - **Sea surface temperature (°C)**, NOAA OISST v2 AVHRR 2020-03 to 2025-12, box 34.69–35.09 N, 33.45–33.85 E (cited in issue #30):
@@ -57,13 +76,13 @@ From all 16 Wikimedia Commons photographs (`Zenobia_2003_1.jpg`–`15.jpg`, CC B
   - `indian-lionfish` (*Pterois miles*) — invasive Lessepsian species established on MS Zenobia since ~2015 ([GoToDive][GD], [DP Diving][DP]).
   - `green-turtle` (*Chelonia mydas*) — recorded visiting the superstructure/bridge ([GoToDive][GD]).
 - **Family-look stand-ins (listed in PR):**
-  - `mediterranean-chromis` (*Chromis chromis*, family `damselfish`) — dominant schooling fish visible in photos 1, 6, 7, 8, 10.
+  - `chromis-chromis` (*Chromis chromis*, own entry, checked against Commons photos) — dominant schooling fish visible in photos 1, 6, 7, 8, 10.
   - `mediterranean-barracuda` (*Sphyraena sphyraena*, family `barracuda`).
   - `dusky-grouper` (*Epinephelus marginatus*, family `grouper`).
-  - `greater-amberjack` (*Seriola dumerili*, family `trevally`).
+  - `greater-amberjack` (*Seriola dumerili*, family `jack`).
   - `mediterranean-moray` (*Muraena helena*, family `moray`).
   - `common-octopus` (*Octopus vulgaris*, family `octopus`).
-  - `two-banded-bream` (*Diplodus vulgaris*, family `snapper`).
+  - `diplodus-vulgaris` (*Diplodus vulgaris*, own entry, checked against Commons photos).
 
 No tropical corals, reef butterflies, or Indo-Pacific reef fish are included.
 

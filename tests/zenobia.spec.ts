@@ -13,7 +13,7 @@ const zenobiaJson = () =>
   JSON.parse(readFileSync(resolve(root, "sites/ms-zenobia.json"), "utf8"));
 const url = `${target.split("?")[0]}?site=ms-zenobia&view=first`;
 
-test("zenobia schema accepts 42 m sand, algae growthKind, propellers, trucks and current", () => {
+test("zenobia schema accepts 42 m sand, algae growthKind, propellers, lorries and current", () => {
   const site = parseSite(zenobiaJson());
   const wreck = site.terrain.pieces.find((p) => p.type === "wreck")!;
   expect(site.terrain.sand.depth).toBe(42);
@@ -25,12 +25,11 @@ test("zenobia schema accepts 42 m sand, algae growthKind, propellers, trucks and
   const kinds = new Set(wreck.parts?.map((p) => p.kind));
   for (const k of [
     "propeller",
-    "rudder",
     "house",
     "funnel",
     "boat",
     "davit",
-    "truck",
+    "lorry",
     "railing",
   ])
     expect(kinds.has(k as never), `has part kind ${k}`).toBe(true);
