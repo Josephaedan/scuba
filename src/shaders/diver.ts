@@ -12,6 +12,8 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let hold=bn[14][1].z;let defl=bn[14][1].w;
  // Swap open left hand (7u) for closed fist (8u, 9u) while inflating or deflating.
  if((m==7u&&hold>.5)||((m==8u||m==9u)&&hold<=.5)){return O(vec4f(0.,0.,-2.,1.),vec3f(0.),vec3f(0.,1.,0.),col0,p,m);}
+ // The open right hand (12u) gives way to the one closed round the torch, for the diver who carries it.
+ if(m==12u&&bn[14][2].w>.5){return O(vec4f(0.,0.,-2.,1.),vec3f(0.),vec3f(0.,1.,0.),col0,p,m);}
  // Articulated thumb (9u): pivots smoothly from coral inflate button (def=0) up to white deflate button (def=1).
  if(m==9u&&b.w>0.){let t=defl*b.w;q+=vec3f(-.012,.038,.010)*t;}
  // Fin blade flex (5u): smooth arc shift identical on front and back faces so they never cross.

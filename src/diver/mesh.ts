@@ -5,6 +5,7 @@ import {
   BN,
   DARK,
   FA,
+  FOREARM,
   GREY,
   HIP,
   INFLATOR_REST_Z,
@@ -66,6 +67,7 @@ const MAT_IDS = {
   thumb: 144,
   sleeve: 160,
   vest: 176,
+  rhand: 192,
 };
 
 /** One vertex's material: colour, bone weights and material id. */
@@ -200,7 +202,7 @@ export function diverMesh() {
   const arms = [-1, 1].map((s) => {
     const h = sd(s, SHO),
       e = off3(h, sd(s, UA), 0.295),
-      w = off3(e, sd(s, FA), 0.265);
+      w = off3(e, sd(s, FA), FOREARM);
     return {
       s,
       h,
@@ -542,25 +544,25 @@ export function diverMesh() {
       fl = dot(N, [0, -0.7, -0.7]) > 0 ? 1 : -1;
     const wr = limb(at(-0.04, 0, 0), at(0.022, 0, 0), [0.0285, 0.027, 0.025]),
       pm = (q: Vec) => {
-        const v = sub(q, at(0.055, 0, 0)),
+        const v = sub(q, at(0.05, 0, 0)),
           x = dot(v, D),
           y = dot(v, U),
           z = dot(v, N);
-        return (Math.hypot(x / 0.044, y / 0.036, z / 0.0175) - 1) * 0.0175;
+        return (Math.hypot(x / 0.04, y / 0.036, z / 0.0175) - 1) * 0.0175;
       },
       th = s * Math.sign(U[0] || 1) * -1;
     const fg = [-1.5, -0.5, 0.5, 1.5].map((i) => {
         const u = i * 0.0142,
-          L = 0.05 - 0.005 * Math.abs(i + 0.3);
+          L = 0.041 - 0.004 * Math.abs(i + 0.3);
         return [
           limb(
-            at(0.07, u * 0.9, 0),
-            at(0.07 + L * 0.62, u * 1.12, fl * 0.006),
+            at(0.064, u * 0.9, 0),
+            at(0.064 + L * 0.62, u * 1.12, fl * 0.008),
             [0.0092, 0.0085, 0.0082],
           ),
           limb(
-            at(0.07 + L * 0.62, u * 1.12, fl * 0.006),
-            at(0.07 + L * 1.15, u * 1.16, fl * 0.022),
+            at(0.064 + L * 0.62, u * 1.12, fl * 0.008),
+            at(0.064 + L * 1.1, u * 1.16, fl * 0.026),
             [0.0082, 0.0076, 0.0064],
           ),
         ];
@@ -589,7 +591,7 @@ export function diverMesh() {
     emit(poly(f, [c[0] - R, c[1] - R, c[2] - R], [n, n, n], g), () => ({
       col: GREY,
       w: on(10 + h * 2),
-      m: h === 0 ? MAT.lhand : 0,
+      m: h === 0 ? MAT.lhand : MAT.rhand,
     }));
   });
   // round, smooth lofts for equipment: stations are [distance, half width, half depth, offset along v]
@@ -1225,7 +1227,7 @@ export function diverMesh() {
     EY,
     [
       [0, 0, 0],
-      [0.002, 0.016, 0.016],
+      [0.003, 0.011, 0.011],
       [0.004, 0, 0],
     ],
     { n: 16, sub: 2, col: [0.65, 0.88, 0.86], b: 1, mat: "cloth" },
@@ -1491,7 +1493,83 @@ export function diverMesh() {
     }
   };
 
+  // A right hand closed round a bar along y: palm on the -x side, fingers leaving it toward +z, thumb toward +y.
+  const emitFist = (
+    P: (x: number, y: number, z: number) => Vec3,
+    b: number,
+    col: Vec,
+    mat: keyof typeof MAT_IDS,
+    thumbMat: keyof typeof MAT_IDS,
+  ) => {
+    // Softly domed back-of-hand / palm (narrower at wrist, rounded knuckle arch, zero hard corners).
+    loft(
+      P(-0.025, -0.052, -0.001),
+      EY,
+      EX,
+      EZ,
+      [
+        [0, 0, 0],
+        [0.01, 0.011, 0.019],
+        [0.028, 0.014, 0.025],
+        [0.05, 0.015, 0.027],
+        [0.068, 0.012, 0.022],
+        [0.078, 0.007, 0.014],
+        [0.083, 0, 0],
+      ],
+      { n: 24, sub: 2, col, b, mat },
+    );
+    // FOUR SEPARATE, CLOSED-TIP curled finger rolls resting ON the inflator (never hollow or cutting in).
+    const fYs = [0.022, 0.003, -0.016, -0.034];
+    const fRs = [0.0101, 0.0102, 0.0097, 0.0088];
+    fYs.forEach((fy, fi) => {
+      const r = fRs[fi];
+      // Rounded knuckle joining each finger cleanly into the domed palm.
+      loft(
+        P(-0.026, fy - 0.006, 0.014),
+        EX,
+        EY,
+        EZ,
+        [
+          [0, 0, 0],
+          [0.004, r * 1.02, r * 1.02],
+          [0.012, r * 0.98, r * 0.98],
+          [0.017, 0, 0],
+        ],
+        { n: 16, sub: 1, col, b, mat },
+      );
+      // Closed curled finger wrapping cleanly OUTSIDE the 0.0205 m inflator barrel (rad = 0.0205 + r).
+      const wrapR = 0.0208 + r;
+      const fPts = Array.from({ length: 20 }, (_, i) => {
+        const t = i / 19;
+        const ang = 2.48 - t * 4.05;
+        return P(
+          Math.cos(ang) * wrapR,
+          fy + Math.sin(t * Math.PI) * 0.0015,
+          Math.sin(ang) * wrapR,
+        );
+      });
+      closedTube(fPts, r, col, b, 14, mat);
+    });
+    // Articulated closed-tip sculpted thumb (m: thumbMat): rests on coral inflate button (def=0),
+    // pivots smoothly up onto the top white deflate button (def=1).
+    const thPts = Array.from({ length: 14 }, (_, i) =>
+      cr(
+        [
+          P(-0.028, -0.042, -0.014),
+          P(-0.024, -0.008, -0.034),
+          P(-0.007, 0.018, -0.04),
+          P(0.007, 0.028, -0.038),
+        ],
+        i / 13,
+      ),
+    );
+    closedTube(thPts, 0.0102, col, b, 14, thumbMat, (t: number) =>
+      clamp((t - 0.12) / 0.88, 0, 1),
+    );
+  };
+
   const emitGripAssembly = (org: Vec, b: number, isFP: boolean) => {
+    const from = V.length;
     const P = (x: number, y: number, z: number): Vec3 => [
       org[0] + x,
       org[1] + y,
@@ -1514,71 +1592,13 @@ export function diverMesh() {
     );
     // 3. Smooth cylindrical accent coral inflate button on the thumb/front side (NO black dot!).
     buttonCap(P(0.006, 0.024, -0.018), [0.28, 0, -0.96], 0.01, 0.011, ACC, b);
-    // 4. Softly domed back-of-hand / palm (narrower at wrist, rounded knuckle arch, zero hard corners).
-    loft(
-      P(-0.025, -0.052, -0.001),
-      EY,
-      EX,
-      EZ,
-      [
-        [0, 0, 0],
-        [0.01, 0.011, 0.019],
-        [0.028, 0.014, 0.025],
-        [0.05, 0.015, 0.027],
-        [0.068, 0.012, 0.022],
-        [0.078, 0.007, 0.014],
-        [0.083, 0, 0],
-      ],
-      { n: 24, sub: 2, col: GLOVE_COL, b, mat: "grip" },
-    );
-    // 5. FOUR SEPARATE, CLOSED-TIP curled finger rolls resting ON the inflator (never hollow or cutting in).
-    const fYs = [0.022, 0.003, -0.016, -0.034];
-    const fRs = [0.0092, 0.0094, 0.0088, 0.008];
-    fYs.forEach((fy, fi) => {
-      const r = fRs[fi];
-      // Rounded knuckle joining each finger cleanly into the domed palm.
-      loft(
-        P(-0.026, fy - 0.006, 0.014),
-        EX,
-        EY,
-        EZ,
-        [
-          [0, 0, 0],
-          [0.004, r * 1.02, r * 1.02],
-          [0.012, r * 0.98, r * 0.98],
-          [0.017, 0, 0],
-        ],
-        { n: 16, sub: 1, col: GLOVE_COL, b, mat: "grip" },
-      );
-      // Closed curled finger wrapping cleanly OUTSIDE the 0.0205 m inflator barrel (rad = 0.0205 + r).
-      const wrapR = 0.0208 + r;
-      const fPts = Array.from({ length: 20 }, (_, i) => {
-        const t = i / 19;
-        const ang = 2.48 - t * 4.05;
-        return P(
-          Math.cos(ang) * wrapR,
-          fy + Math.sin(t * Math.PI) * 0.0015,
-          Math.sin(ang) * wrapR,
-        );
-      });
-      closedTube(fPts, r, GLOVE_COL, b, 14, "grip");
-    });
-    // 6. Articulated closed-tip sculpted thumb (m: thumbMat): rests on coral inflate button (def=0),
-    // pivots smoothly up onto the top white deflate button (def=1).
-    const thPts = Array.from({ length: 14 }, (_, i) =>
-      cr(
-        [
-          P(-0.028, -0.042, -0.014),
-          P(-0.024, -0.008, -0.034),
-          P(-0.007, 0.018, -0.04),
-          P(0.007, 0.028, -0.038),
-        ],
-        i / 13,
-      ),
-    );
-    closedTube(thPts, 0.0102, GLOVE_COL, b, 14, "thumb", (t: number) =>
-      clamp((t - 0.12) / 0.88, 0, 1),
-    );
+    // 4. The hand round it.
+    emitFist(P, b, GLOVE_COL, "grip", "thumb");
+    // It is the left hand that holds the inflator: the mirror image of the fist above.
+    for (let i = from; i < V.length; i += 15) {
+      V[i] = 2 * org[0] - V[i];
+      V[i + 3] = -V[i + 3];
+    }
   };
 
   // Corrugated hose + power inflator + closed fist + LP hose (bone 1 -> bone 13).
@@ -1682,10 +1702,10 @@ export function diverMesh() {
   );
   // Third-person closed fist + buttons + articulated thumb (shown automatically on inflate/deflate for player & buddies).
   emitGripAssembly(infAt, 13, false);
-  // The heel of the gripping hand: closes the sleeve and leads into the fist, which hangs on another bone.
-  {
-    const a = arms[0],
-      D = sd(-1, FA),
+  // The heel of a gripping hand: closes the sleeve and leads into the fist, which hangs on another bone.
+  const heel = (h: number, col: Vec, mat: keyof typeof MAT_IDS) => {
+    const a = arms[h],
+      D = sd(a.s, FA),
       u = norm(cross(D, EX));
     loft(
       off3(a.w, D, -0.03),
@@ -1701,9 +1721,10 @@ export function diverMesh() {
         [0.082, 0.017, 0.017],
         [0.092, 0, 0],
       ],
-      { n: 24, sub: 3, col: GLOVE_COL, b: 10, mat: "grip" },
+      { n: 24, sub: 3, col, b: 10 + h * 2, mat },
     );
-  }
+  };
+  heel(0, GLOVE_COL, "grip");
   // Low-pressure (LP) hose from first stage left side directly into the inflator quick-disconnect port (bone 13).
   tube(
     Array.from({ length: 29 }, (_, i) =>
@@ -1713,7 +1734,7 @@ export function diverMesh() {
           [-0.085, 0.545, 0.115],
           [-0.108, 0.545, 0.015],
           [-0.13, 0.47, -0.105],
-          [infAt[0] + 0.014, infAt[1] - 0.046, infAt[2] + 0.01],
+          [infAt[0] - 0.014, infAt[1] - 0.046, infAt[2] + 0.01],
         ],
         i / 28,
       ),
@@ -1724,41 +1745,44 @@ export function diverMesh() {
     10,
     "grip",
   );
-  // Torch, resting along the right hand (excluded for buddies, as before).
+  // The torch and the right hand closed round it (left out for buddies, who carry none and keep the open hand).
   const torchAt = V.length / 15,
-    D = FA,
-    a = arms[1],
-    h0 = add(add(a.w, D, 0.02), norm([0, -0.62, -0.72]), 0.024),
-    u = norm(cross(D, EX)),
-    v = norm(cross(D, u));
+    grip = BN[15];
+  emitFist(
+    (x, y, z) => [grip[0] + x, grip[1] + y, grip[2] + z],
+    15,
+    GREY,
+    "cloth",
+    "cloth",
+  );
+  heel(1, GREY, "cloth");
   loft(
-    h0,
-    D,
-    u,
-    v,
+    add(grip, EY, -0.075),
+    EY,
+    EX,
+    EZ,
     [
       [0, 0, 0],
-      [0.002, 0.009, 0.009],
-      [0.01, 0.0125, 0.0125],
-      [0.06, 0.0125, 0.0125],
-      [0.105, 0.013, 0.013],
-      [0.12, 0.02, 0.02],
-      [0.14, 0.0225, 0.0225],
-      [0.146, 0.0215, 0.0215],
+      [0.003, 0.011, 0.011],
+      [0.012, 0.0185, 0.0185],
+      [0.115, 0.0195, 0.0195],
+      [0.135, 0.028, 0.028],
+      [0.168, 0.0295, 0.0295],
+      [0.174, 0.028, 0.028],
     ],
-    { n: 24, col: GREY, b: 12, mat: "gloss" },
+    { n: 28, col: DARK, b: 15, mat: "gloss" },
   );
   loft(
-    h0,
-    D,
-    u,
-    v,
+    add(grip, EY, -0.075),
+    EY,
+    EX,
+    EZ,
     [
-      [0.1455, 0.0205, 0.0205],
-      [0.147, 0.012, 0.012],
-      [0.1475, 0, 0],
+      [0.1735, 0.0265, 0.0265],
+      [0.175, 0.016, 0.016],
+      [0.1755, 0, 0],
     ],
-    { n: 24, sub: 2, col: [3, 3, 3], b: 12 },
+    { n: 28, sub: 2, col: [3, 3, 3], b: 15 },
   );
   // Unified first-person view: reuses the EXACT same closed-fist-holding-inflator model,
   // plus a smooth per-pixel painted navy wetsuit forearm sleeve (coral cuff & stripe)
@@ -1766,6 +1790,7 @@ export function diverMesh() {
   const fpViewAt = V.length / 15;
   {
     emitGripAssembly([0, 0, 0], 1, true);
+    const from = V.length;
     // Smooth navy wetsuit forearm sleeve narrowed snugly onto the wrist (no wide-pipe gap!).
     const slPts = Array.from({ length: 18 }, (_, i) =>
       cr(
@@ -1858,12 +1883,17 @@ export function diverMesh() {
       () => on(1),
       8,
     );
+    // the sleeve and hoses follow the left hand
+    for (let i = from; i < V.length; i += 15) {
+      V[i] = -V[i];
+      V[i + 3] = -V[i + 3];
+    }
   }
   const fpViewEnd = V.length / 15;
 
   return {
     v: new Float32Array(V),
-    tip: add(h0, D, 0.16),
+    tip: add(grip, EY, 0.115),
     torchAt,
     fpViewAt,
     fpViewEnd,

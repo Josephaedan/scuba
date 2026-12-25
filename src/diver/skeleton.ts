@@ -33,7 +33,13 @@ export const BN: Vec3[] = [
   ...[-1, 1].flatMap((s) => [sd(s, SHO), off3(sd(s, SHO), sd(s, UA), 0.295)]),
   // 13: BCD power inflator head (clipped on front-left chest at rest).
   [-0.12, 0.34, -0.136],
+  // 14: not a bone. Its matrix carries the colours and the fin, air cell and hand states.
+  [0, 0, 0],
+  // 15: right hand, closed round the torch: y along the beam, z the way the fingers leave the palm.
+  [0.36, 0.72, -0.5],
 ];
+/** Elbow to wrist. */
+export const FOREARM = 0.25;
 /** How far toward the body the inflator lies at rest, from its place in BN. */
 export const INFLATOR_REST_Z = 0.035;
 // colours above 1 are slots filled per diver: 1.5 tank, 1.8 accent

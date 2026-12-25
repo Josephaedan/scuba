@@ -264,7 +264,7 @@ export function buildScene(o: BuildOptions): {
     );
   diver.tip = dm.tip;
   const dbn = buf(dev, diver.out, ST);
-  const fpbn = buf(dev, new Float32Array(15 * 16), ST);
+  const fpbn = buf(dev, new Float32Array(16 * 16), ST);
   const buddies = createBuddies(dev, dm.tip);
 
   // Fish skins, painted once per species.

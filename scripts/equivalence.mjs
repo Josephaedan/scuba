@@ -508,13 +508,13 @@ const within = (part, whole) => {
 const keptUploads = (uploads) =>
   notDiver(uploads.filter((_, i) => i < 2 || i > 8));
 // The diver model's own uploads, known by their size in bytes: the mesh (3 vertices of 15 floats a triangle), the
-// bone matrices (14 then, 15 now) and, in the build only, the place where the inflator vents (4 floats).
+// bone matrices (14 then, 16 now) and, in the build only, the place where the inflator vents (4 floats).
 const diverTris = (r) => +(/diver (\d+) tris/.exec(first(r).diver)?.[1] ?? 0);
 const diverSizes = new Set([
   diverTris(a) * 180,
   diverTris(c) * 180,
   14 * 64,
-  15 * 64,
+  16 * 64,
   16,
 ]);
 // In third person the torch and the bubbles start at the diver's hand and mouth, which the new body moved.

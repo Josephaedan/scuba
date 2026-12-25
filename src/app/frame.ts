@@ -505,7 +505,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       const fY = norm(add(add(U, Rt, tiltX), F, 0.28 + diver.def * 0.1));
       const fZ = norm(add(F, fY, -dot(F, fY)));
       const fX = norm(cross(fY, fZ));
-      const fpOut = new Float32Array(15 * 16);
+      const fpOut = new Float32Array(16 * 16);
       fpOut.set([...fX, 0, ...fY, 0, ...fZ, 0, ...fpOrigin, 1], 16);
       // Copy player's colour slots (slot 14), force closed-fist visible (z=1), pass deflate (w=diver.def).
       fpOut.set(diver.out.subarray(14 * 16, 15 * 16), 14 * 16);
