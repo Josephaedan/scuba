@@ -310,7 +310,9 @@ async function deterministicRun(target, query, screenshotPath) {
   const url =
     target.url +
     "?" +
-    ["quality=full&schedule=off", query].filter(Boolean).join("&");
+    ["quality=full&schedule=off&current=off&vis=22", query]
+      .filter(Boolean)
+      .join("&");
   const { context, page, errors, logs } = await openPage(url, {
     synthetic: true,
     bundle: target.bundle,
@@ -379,7 +381,7 @@ const SWIM_QUERY = "cam=-1,-21,3,-0.35,0.05&t=0";
 
 async function swimRun(target, screenshotPath) {
   const { context, page, errors } = await openPage(
-    target.url + "?quality=full&schedule=off&" + SWIM_QUERY,
+    target.url + "?quality=full&schedule=off&current=off&vis=22&" + SWIM_QUERY,
     { synthetic: true, bundle: target.bundle },
   );
   const path = [];

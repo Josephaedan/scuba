@@ -53,6 +53,17 @@
     "records": {
       "counts": [21, 8, 0, 37, 21, 5, 124, 17, 36, 87, 47, 24],
       "source": "iNaturalist observations by month within 0.5 km (catalogue/ss-thistlegorm/cc-by-nc.json, CC BY-NC 4.0)"
+    },
+    "current": {
+      "speed": 0.77,
+      "bearing": 180,
+      "swing": 20,
+      "vary": 0.3,
+      "surge": 0.18,
+      "surgeDepth": 5,
+      "depthFalloff": 0.1,
+      "source": "aquariusredsea.com, aqualized.com and thisisluxurytravel.com (moderate to strong, up to 2 kt, predominantly N-S and shifting/reversing with tides). Typical speed, swing and surge values are guesses.",
+      "guess": true
     }
   },
   "start": {

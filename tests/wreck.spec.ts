@@ -396,16 +396,29 @@ test("the doorway and the rudder gap are swum end to end with real key presses",
 
 /**
  * Swims to a place with real key presses, steering all the way there as a diver does with the mouse. Returns the
- * distance left and the nearest the diver came to anything solid.
+ * distance left and the nearest the diver came to anything solid. Rising or sinking in open water, the current
+ * carries the diver sideways: once it has, the diver kicks back to the mark.
  */
 async function swimTo(page: Page, from: V, to: V) {
   const flat = Math.hypot(to[0] - from[0], to[2] - from[2]),
     rise = to[1] - from[1];
   const key =
     Math.abs(rise) < flat ? "KeyW" : rise > 0 ? "Space" : "ControlLeft";
+  if (key === "KeyW") return steer(page, key, to, Infinity);
+  const first = await steer(page, key, to, flat + 0.6);
+  if (first.left < 0.7) return first;
+  const second = await steer(page, "KeyW", to, Infinity);
+  return {
+    left: second.left,
+    closest: Math.min(first.closest, second.closest),
+  };
+}
+
+/** Holds one key while looking at the mark, until there, out of time, or `stray` metres off to the side. */
+async function steer(page: Page, key: string, to: V, stray: number) {
   await page.keyboard.down(key);
   const result = await page.evaluate(
-    (b) =>
+    ([b, stray]) =>
       new Promise<{ left: number; closest: number }>((done) => {
         const start = performance.now();
         let closest = 1e3;
@@ -419,13 +432,17 @@ async function swimTo(page: Page, from: V, to: V) {
             window.__cam.yaw = window.__s.yaw = yaw;
             window.__cam.pit = window.__s.pit = Math.asin(d[1] / left);
           }
-          if (left < 0.7 || performance.now() - start > 40_000)
+          if (
+            left < 0.7 ||
+            Math.hypot(d[0], d[2]) > stray ||
+            performance.now() - start > 40_000
+          )
             done({ left, closest });
           else requestAnimationFrame(tick);
         };
         tick();
       }),
-    to,
+    [to, stray === Infinity ? 1e9 : stray] as const,
   );
   await page.keyboard.up(key);
   return result;

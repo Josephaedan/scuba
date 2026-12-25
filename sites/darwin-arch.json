@@ -473,5 +473,27 @@
   "boundary": {
     "radius": 70,
     "guess": true
+  },
+  "conditions": {
+    "temperature": {
+      "celsius": [24, 25, 25, 23.5, 22.5, 21, 20, 18.5, 18.5, 20, 21.5, 22.5],
+      "source": "divebooker.com, fanecaexpeditions.com and masterliveaboards.com seasonal ranges (warm season 22-27 C Jan-Mar, cool upwelling 16-21 C Aug-Sep). Monthly values are rounded estimates.",
+      "guess": true
+    },
+    "visibility": {
+      "metres": [20, 20, 20, 17, 16, 14, 14, 12, 12, 14, 15, 17],
+      "source": "fanecaexpeditions.com, galapagosdivetraining.com and masterliveaboards.com seasonal ranges (15-25 m warm season, 8-15 m Aug-Sep cool plankton blooms). Monthly values are rounded estimates.",
+      "guess": true
+    },
+    "current": {
+      "speed": 1.03,
+      "bearing": 315,
+      "swing": 18,
+      "vary": 0.25,
+      "surge": 0.35,
+      "surgeDepth": 8,
+      "depthFalloff": 0.1,
+      "source": "divenavigator.com and galapagosscubadiving.com (1-5 kt, prevailing SE to NW across the shelf)."
+    }
   }
 }
