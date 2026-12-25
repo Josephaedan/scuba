@@ -257,11 +257,12 @@ export function buildTerrain(site: Site, bare = false): Terrain {
             }
           }
           // The hull's own skin is not darkened by the hole beside it: that drew soft smudges round every one.
-          const skin =
-            G[1] > -0.3 &&
-            ships.some(
-              (s) => s.skin(P) && (s.overgrowth <= 0.6 || s.outward(P, G)),
-            );
+          const skin = ships.some(
+            (s) =>
+              (G[1] > -0.3 || s.solidShading) &&
+              s.skin(P) &&
+              (s.overgrowth <= 0.6 || s.outward(P, G)),
+          );
           const open = Math.max(
             Math.min(1, openness(P[0], P[1], P[2], G[0], G[1], G[2]) * 1.5) **
               1.3,
@@ -385,7 +386,7 @@ export function buildTerrain(site: Site, bare = false): Terrain {
     _n3: number[] = [0, 0, 0];
   const litOutside = (p: number[], n: number[]) => {
     const [sky, sun] = lightOn(p, n);
-    if (ships.some((s) => s.overgrowth > 0.6 && !s.outward(p, n)))
+    if (ships.some((s) => s.solidShading && !s.outward(p, n)))
       return [sky, sun];
     return [Math.max(sky, 0.42 * daylight(p)), sun];
   };

@@ -323,6 +323,12 @@ const Wreck = fact({
     .describe(
       "How rusty red the exposed steel is, 0 (dull grey-olive steel) to 1 (deep rusty red-brown). Default 0.25.",
     ),
+  solidShading: z
+    .boolean()
+    .optional()
+    .describe(
+      "Shade the hull as solid steel where faces of different kinds meet, so that no crease or sand line reads as sand, water or black teeth. Default false.",
+    ),
   breaks: z
     .array(
       fact({

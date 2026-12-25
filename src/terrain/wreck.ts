@@ -2486,7 +2486,8 @@ export function createWreck(
   function skin(p: number[]): boolean {
     const [a, s, h] = coords(p),
       o = outline(a, s, h);
-    return o > -0.45 && o < 0.7 && h > 0.8;
+    // A solid-shaded hull counts its bottom too: rolled over, it is in plain view.
+    return o > -0.45 && o < 0.7 && (!!w.solidShading || h > 0.8);
   }
 
   /** True when the surface normal at p faces outward from the hull (not inward into a hold). */
@@ -2510,6 +2511,7 @@ export function createWreck(
       nu = dot(n, best.u),
       nf = dot(n, best.f);
     if (h > deck(a) - 1.2 && nu > 0.25) return true;
+    if (w.solidShading && h < 2.5 && nu < -0.25) return true;
     if (Math.abs(s) > halfAt(a, h) - 1.2 && s * ns > 0.25) return true;
     if (a < 3 && nf > 0.25) return true;
     if (a > L - 3 && -nf > 0.25) return true;
@@ -2579,6 +2581,7 @@ export function createWreck(
     overgrowth: w.overgrowth ?? 0.35,
     /** How rusty red the exposed steel is (0..1). */
     rust: w.rust ?? 0.25,
+    solidShading: w.solidShading ?? false,
     /** Which part of the wreck is nearest to p, and how far it is. */
     nearest(p: number[]): [string, number] {
       let id = "hull",

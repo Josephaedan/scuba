@@ -160,6 +160,7 @@ export function buildScene(o: BuildOptions): {
     ? {
         overgrowth: Math.max(...wrecks.map((w) => w.overgrowth ?? 0.35)),
         rust: Math.max(...wrecks.map((w) => w.rust ?? 0.25)),
+        solid: wrecks.some((w) => w.solidShading),
       }
     : undefined;
   const surfaces = createSurfaces(dev, site.surfaces, o.plating, wreckLook);

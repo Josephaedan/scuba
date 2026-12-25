@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+﻿import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
@@ -26,35 +26,69 @@ test("SS Yongala site configuration is valid and stays exterior-only", () => {
   expect(parsed.disclaimer).toMatch(/outside/i);
 });
 
-test("SS Yongala drawn mesh rests firmly in the sand along her full length (gap <= 0.2 m)", () => {
-  const parsed = parseSite(yongala);
-  const { V, field } = buildTerrain(parsed);
+test("no sightline passes under the drawn hull of SS Yongala", () => {
+  const { V, I, field } = buildTerrain(parseSite(yongala));
   const rad = (347 * Math.PI) / 180;
-  const fx = Math.sin(rad),
-    fz = -Math.cos(rad);
-  const bins = new Map<number, number>();
-  for (let i = 0; i < V.length / 8; i++) {
-    const x = V[i * 8],
-      y = V[i * 8 + 1],
-      z = V[i * 8 + 2];
-    const m = Math.hypot(V[i * 8 + 3], V[i * 8 + 4], V[i * 8 + 5]);
-    if (m < 2.5) continue;
-    const s = -(x * fx + z * fz);
-    if (s < -50 || s > 50) continue;
-    const bin = Math.round(s / 8) * 8;
-    const gap = y - field.floorHeight(x, z);
-    const prev = bins.get(bin);
-    if (prev === undefined || gap < prev) bins.set(bin, gap);
-  }
-  expect(bins.size).toBeGreaterThanOrEqual(12);
-  for (const [bin, minGap] of bins) {
-    expect(
-      minGap,
-      `drawn mesh lowest vertex vs sand at station s=${bin}m`,
-    ).toBeLessThanOrEqual(0.2);
+  const fwd = [Math.sin(rad), -Math.cos(rad)],
+    stbd = [-fwd[1], fwd[0]];
+  // each corner as metres forward, height and metres to starboard
+  const corner = (i: number) => {
+    const [x, y, z] = V.subarray(i * 8, i * 8 + 3);
+    return [x * fwd[0] + z * fwd[1], y, x * stbd[0] + z * stbd[1]];
+  };
+  const triangles = [];
+  for (let i = 0; i < I.length; i += 3)
+    triangles.push([corner(I[i]), corner(I[i + 1]), corner(I[i + 2])]);
+  /** Does a level line across the ship, `s` m forward of midships at height y, meet the mesh? */
+  const blocked = (s: number, y: number) =>
+    triangles.some(([a, b, c]) => {
+      const d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+      if (Math.abs(d) < 1e-9) return false;
+      const u = ((s - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / d,
+        v = ((b[0] - a[0]) * (y - a[1]) - (s - a[0]) * (b[1] - a[1])) / d;
+      if (u < 0 || v < 0 || u + v > 1) return false;
+      const t = a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2]);
+      return t > -10 && t < 12;
+    });
+  for (let s = -50; s <= 50; s += 4) {
+    // the sand just off the keel side, where one looks under the hull from
+    const floor = field.floorHeight(
+      fwd[0] * s - stbd[0] * 3,
+      fwd[1] * s - stbd[1] * 3,
+    );
+    for (let above = 0; above < 2.5; above += 0.1)
+      expect(
+        blocked(s, floor + above),
+        `open ${above.toFixed(1)} m over the sand, ${s} m forward`,
+      ).toBe(true);
   }
 });
 
+test("the rolled bottom of SS Yongala is lit, not left to vanish into the water", () => {
+  /** The mean sky light of the plating that faces down and to port, over the middle of the ship. */
+  const light = (solidShading: boolean) => {
+    const site = structuredClone(yongala);
+    site.terrain.pieces[0].solidShading = solidShading;
+    const { V, field } = buildTerrain(parseSite(site));
+    let sum = 0,
+      all = 0;
+    for (let i = 0; i < V.length / 8; i++) {
+      const [x, y, z, nx, ny, nz, sky] = V.subarray(i * 8, i * 8 + 7);
+      const m = Math.hypot(nx, ny, nz);
+      // (the inner face of the deck side faces the same way: h picks the outer)
+      const h = field.ships[0].coords([x, y, z])[2];
+      if (m < 2.5 || Math.abs(z) > 30 || h > 1 || ny / m > -0.3) continue;
+      sum += sky;
+      all++;
+    }
+    expect(all).toBeGreaterThan(500);
+    return sum / all;
+  };
+  const solid = light(true),
+    plain = light(false);
+  console.log(`bottom light: ${solid.toFixed(3)} solid, ${plain.toFixed(3)}`);
+  expect(solid).toBeGreaterThan(plain + 0.05);
+});
 test("built SS Yongala matches researched length, heading, starboard lean and depths", () => {
   const parsed = parseSite(yongala);
   const m = measure(buildTerrain(parsed));

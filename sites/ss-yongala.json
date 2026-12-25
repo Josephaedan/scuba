@@ -87,9 +87,10 @@
         "hullDepth": 9.2,
         "bottom": 33.4,
         "plate": 1,
-        "collapse": 0.42,
+        "collapse": 0.12,
         "overgrowth": 1,
         "rust": 0.9,
+        "solidShading": true,
         "source": "Wikipedia (106.7 x 13.8 m, bow 347° NNW, starboard list ~65°, seabed 30-33 m, top 14-16 m); Qld Govt (upper decks collapsed, anchors in place, hull mostly intact).",
         "form": {
           "deck": [

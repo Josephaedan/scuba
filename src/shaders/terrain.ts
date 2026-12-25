@@ -130,6 +130,8 @@ export interface WreckLook {
   overgrowth: number;
   /** 0 (dull grey-olive steel) to 1 (deep rusty red-brown). */
   rust: number;
+  /** See `solidShading` in the site schema. */
+  solid?: boolean;
 }
 
 const DEFAULT_WRECK_LOOK: WreckLook = { overgrowth: 0.35, rust: 0.25 };
@@ -150,22 +152,22 @@ export const terrainLayered = (
   /*wgsl*/ `
 const WRECK_OVERGROWTH:f32=${wgslNum(look.overgrowth)};
 const WRECK_RUST:f32=${wgslNum(look.rust)};
-struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f,@location(4)m:f32};
+struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f${look.solid ? ",@location(4)m:f32" : ""}};
 // a point of a seabed tile, which is in the open: its normal's length already says sand or rock, and its light is
 // baked as the block's was, so that no edge shows between them. Its points are ten numbers, the last two that light.
 @vertex fn vsSea(@builtin(vertex_index)v:u32)->O{let o=v*10u;let q=seaShape(o);let nrm=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);
  let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
  let bakedSh=reefV[o+9u];
  let sh=select(mix(sunShadow(q+normalize(nrm)*.4,g.sun.xyz),bakedSh,baseW),bakedSh,baseW>.999);
- return O(g.vp*vec4f(q,1.),q,nrm,vec2f(reefV[o+8u],sh),vec3f(0.),length(nrm));}
+ return O(g.vp*vec4f(q,1.),q,nrm,vec2f(reefV[o+8u],sh),vec3f(0.)${look.solid ? ",length(nrm)" : ""});}
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f)->O{
  let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
  let m=length(n);let N=n/max(m,1e-4);
  let occl=select(1.,clamp(l.x*1.4,0.,1.),m>2.5);
  let sh=select(mix(sunShadow(p+N*.4,g.sun.xyz)*occl,l.y,baseW),l.y,baseW>.999);
- return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),h,m);}
+ return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),h${look.solid ? ",m" : ""});}
 @fragment fn fs(i:O)->@location(0)vec4f{
- let d=distance(i.p,g.cam.xyz);let m=i.m;let N=i.n/max(length(i.n),1e-4);
+ let d=distance(i.p,g.cam.xyz);${look.solid ? "let m=i.m;let N=i.n/max(length(i.n),1e-4);" : "let m=length(i.n);let N=i.n/m;"}
  let sandy=clamp(1.-abs(m-2.),0.,1.);let ship=clamp(m-2.,0.,1.);let edge=clamp(m-3.,0.,1.)*step(m,4.1);
  let cargo=smoothstep(4.2,4.8,m);let rubber=smoothstep(5.2,5.8,m);
  let dx=dpdx(i.p);let dy=dpdy(i.p);
@@ -340,9 +342,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(.10,.55,i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks.
- // Fade off smoothly where wreck meets sand (m between 2.1 and 2.85) so seam triangles never form a black saw-tooth.
- let seam=smoothstep(2.1,2.85,m);
- let underDark=ship*seam*ov*.25*smoothstep(.0,-.65,N.y)*(1.-inside);
+ let underDark=ship*ov*.25*smoothstep(.0,-.65,N.y)*(1.-inside)${look.solid ? "*0." : ""};
  // Sand in the bottom of a hold has only the little light baked for it taken away by the day it sees, not by the
  // plating overhead as the steel round it has: without this it shows through a hatch as a pale band.
  alb*=1.-.6*inside*(1.-ship);
@@ -361,13 +361,22 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let lean=1.+glim*2.2*(dot(n,fill)-dot(N,fill));
  let cargoFill=1.+cargo*0.75*(.55+.45*max(N.y,0.));
  let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95*cargoFill;let away=(i.p-g.cam.xyz)/max(d,.001);
- let surf=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)+glow)*exp(-beam()*d);
+${
+  look.solid
+    ? ` var surf=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)+glow)*exp(-beam()*d);
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
- // Tint only the lit surface before fog so bright water haze never washes shadowed hull plating pale pink.
+ // The sand throws light back up on to a rolled hull's bottom: without it the plating is lost in the water.
+ surf+=alb*down(i.p.y)*g.ambCol.rgb*ship*(1.-inside)*.3*clamp(.7-n.y,0.,1.)*exp(-beam()*d);
+ // Only the surface is tinted, not the water before it, which would turn a far hull pale pink.
  let w=vec3f(.25,.6,.15);let own=dot(surf,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
- let lit_=mix(surf,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
- var col=lit_+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)));
- // where one could see as far as the ground is made, it goes into the water
+ var col=mix(surf,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)))+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)));
+`
+    : ` var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)));
+ // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
+ let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
+ col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
+`
+} // where one could see as far as the ground is made, it goes into the water
  if(g.fwd.w*1.25+8.>${REACH}.){col=mix(col,water(away),smoothstep(${REACH - 16}.,${REACH - 2}.,distance(i.p.xz,g.cam.xz)));}
  return vec4f(col,1.);}
 `

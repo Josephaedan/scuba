@@ -696,6 +696,10 @@
                     "minimum": 0,
                     "maximum": 1
                   },
+                  "solidShading": {
+                    "description": "Shade the hull as solid steel where faces of different kinds meet, so that no crease or sand line reads as sand, water or black teeth. Default false.",
+                    "type": "boolean"
+                  },
                   "breaks": {
                     "maxItems": 4,
                     "type": "array",
