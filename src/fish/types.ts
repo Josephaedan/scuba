@@ -101,7 +101,7 @@ export interface Mouth {
   beak?: number;
 }
 
-/** Swimming parameters: a0 stiff sway, a1 tail beat, pow how far back the wave starts, k waves, flap pectorals, rate speed of the beat. */
+/** Swimming parameters: a0 stiff sway, a1 tail beat, pow how far back the wave starts, k waves, flap pectorals, rate speed of the beat, stride body lengths per full beat cycle. */
 export interface SwimParams {
   a0: number;
   a1: number;
@@ -109,6 +109,7 @@ export interface SwimParams {
   k: number;
   flap: number;
   rate: number;
+  stride?: number;
 }
 
 /** A path a cruising fish follows: a circle of radius r around centre c, rising by `rise` metres. */
