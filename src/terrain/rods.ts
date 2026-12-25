@@ -28,12 +28,19 @@ const FACES = [
 
 export function rods() {
   const v: number[] = [];
-  const point = (p: number[], n: number[]) =>
-    v.push(p[0], p[1], p[2], n[0], n[1], n[2], EDGE);
+  const point = (p: number[], n: number[], edge = EDGE) =>
+    v.push(p[0], p[1], p[2], n[0], n[1], n[2], edge);
   return {
     v,
     /** A tapered rod from a to b with `seg` sides, open at both ends. */
-    tube(a: number[], b: number[], ra: number, rb: number, seg: number): void {
+    tube(
+      a: number[],
+      b: number[],
+      ra: number,
+      rb: number,
+      seg: number,
+      edge = EDGE,
+    ): void {
       const d = norm(sub(b as Vec3, a as Vec3)),
         s = norm(cross(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
         u = cross(s, d);
@@ -51,19 +58,19 @@ export function rods() {
           [B, n] = q(a, ra, i + 1),
           [C, o] = q(b, rb, i + 1),
           [D, p] = q(b, rb, i);
-        point(A, m);
-        point(B, n);
-        point(C, o);
-        point(A, m);
-        point(C, o);
-        point(D, p);
+        point(A, m, edge);
+        point(B, n, edge);
+        point(C, o, edge);
+        point(A, m, edge);
+        point(C, o, edge);
+        point(D, p, edge);
       }
     },
     /** A rough ball at c, `flat` times as tall as it is wide. */
-    ball(c: number[], r: number, flat = 1): void {
+    ball(c: number[], r: number, flat = 1, edge = EDGE): void {
       for (const i of FACES) {
         const x = CORNERS[i];
-        point(add(c as Vec3, [x[0] * r, x[1] * r * flat, x[2] * r]), x);
+        point(add(c as Vec3, [x[0] * r, x[1] * r * flat, x[2] * r]), x, edge);
       }
     },
   };

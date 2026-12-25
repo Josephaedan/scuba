@@ -34,6 +34,8 @@ export interface Tube {
   fitting?: boolean;
   /** Fine machinery or vehicle part kept out of the coarse 0.17 m crust field so its silhouette stays crisp. */
   crisp?: boolean;
+  /** Distinct material tone for cargo vehicles and tyres so they read clearly against rusty hold walls and floor. */
+  surface?: "cargo" | "tyre";
   /** Growth builds up thickly along it. */
   grown?: boolean;
   id: string;
@@ -564,11 +566,14 @@ export function createWreck(
       [, standing, height] = p.size ?? [T, B, H],
       door = p.door ?? { width: 3.2, height: 3.2 },
       sec = sectionAt(at.aft);
-    const ports = [
-      [-1.4, -1],
-      [-1.4, 1.4],
-      [-3, 0.4],
-    ];
+    const ports =
+      p.portholes === false
+        ? []
+        : [
+            [-1.4, -1],
+            [-1.4, 1.4],
+            [-3, 0.4],
+          ];
     const sdf: Sdf = (x, y, z) => {
       const dx = x - sec.c[0],
         dy = y - sec.c[1],
@@ -1672,7 +1677,7 @@ export function createWreck(
             ),
           );
         });
-        // Crisp canvas hoop bows over the open cargo bed + front bumper + wheel rims
+        // Crisp canvas hoop bows over the open cargo bed + windscreen frame + front bumper + wheel tyres
         const topY = bedY + tall * 0.7;
         for (const frac of [-0.02, 0.18, 0.38]) {
           const lx = -long * frac;
@@ -1684,6 +1689,7 @@ export function createWreck(
               radius: 0.06,
               fitting: true,
               crisp: true,
+              surface: "cargo",
             },
             {
               id: p.id,
@@ -1692,6 +1698,7 @@ export function createWreck(
               radius: 0.06,
               fitting: true,
               crisp: true,
+              surface: "cargo",
             },
             {
               id: p.id,
@@ -1700,6 +1707,7 @@ export function createWreck(
               radius: 0.06,
               fitting: true,
               crisp: true,
+              surface: "cargo",
             },
             {
               id: p.id,
@@ -1708,22 +1716,67 @@ export function createWreck(
               radius: 0.06,
               fitting: true,
               crisp: true,
+              surface: "cargo",
             },
           );
         }
-        // Front bumper bar
-        tubes.push({
-          id: p.id,
-          a: point(fr, long * 0.5, bedY, -wide * 0.48),
-          b: point(fr, long * 0.5, bedY, wide * 0.48),
-          radius: 0.08,
-          fitting: true,
-          crisp: true,
-        });
+        // Distinct windscreen frame bars and front bumper
+        tubes.push(
+          {
+            id: p.id,
+            a: point(fr, long * 0.36, bedY + tall * 0.35, -wide * 0.42),
+            b: point(fr, long * 0.36, bedY + tall * 0.68, -wide * 0.4),
+            radius: 0.055,
+            fitting: true,
+            crisp: true,
+            surface: "cargo",
+          },
+          {
+            id: p.id,
+            a: point(fr, long * 0.36, bedY + tall * 0.35, wide * 0.42),
+            b: point(fr, long * 0.36, bedY + tall * 0.68, wide * 0.4),
+            radius: 0.055,
+            fitting: true,
+            crisp: true,
+            surface: "cargo",
+          },
+          {
+            id: p.id,
+            a: point(fr, long * 0.36, bedY + tall * 0.68, -wide * 0.4),
+            b: point(fr, long * 0.36, bedY + tall * 0.68, wide * 0.4),
+            radius: 0.055,
+            fitting: true,
+            crisp: true,
+            surface: "cargo",
+          },
+          {
+            id: p.id,
+            a: point(fr, long * 0.5, bedY, -wide * 0.48),
+            b: point(fr, long * 0.5, bedY, wide * 0.48),
+            radius: 0.08,
+            fitting: true,
+            crisp: true,
+            surface: "cargo",
+          },
+        );
+        // Tyre-black outer wheel rings for crisp contrast against floor
+        for (const side of [-1, 1]) {
+          for (const fx of [long * 0.32, -long * 0.28]) {
+            tubes.push({
+              id: p.id,
+              a: point(fr, fx, wR, side * wide * 0.38),
+              b: point(fr, fx, wR, side * wide * 0.51),
+              radius: wR * 1.02,
+              fitting: true,
+              crisp: true,
+              surface: "tyre",
+            });
+          }
+        }
         break;
       }
       case "motorcycle": {
-        // Wartime motorbike (Norton 16H / BSA M20) built entirely from crisp tubes so it reads clearly from 3-5 m.
+        // Wartime motorbike (Norton 16H / BSA M20) built entirely from crisp tubes with tyre-black wheels & dark metal frame.
         const [long, wide, tall] = p.size ?? [2.1, 0.78, 1.08];
         const wR = Math.max(0.32, tall * 0.31);
         const fWheelX = long * 0.34;
@@ -1737,9 +1790,10 @@ export function createWreck(
               id: p.id,
               a: point(fr, cx + Math.cos(a0) * wR, wR + Math.sin(a0) * wR, 0),
               b: point(fr, cx + Math.cos(a1) * wR, wR + Math.sin(a1) * wR, 0),
-              radius: 0.065,
+              radius: 0.072,
               fitting: true,
               crisp: true,
+              surface: "tyre",
             });
           }
           // Hub & axle
@@ -1750,6 +1804,7 @@ export function createWreck(
             radius: 0.08,
             fitting: true,
             crisp: true,
+            surface: "cargo",
           });
         };
         addWheel(fWheelX);
@@ -1770,6 +1825,7 @@ export function createWreck(
               radius: 0.055,
               fitting: true,
               crisp: true,
+              surface: "cargo",
             });
           }
         }
@@ -1779,44 +1835,49 @@ export function createWreck(
             id: p.id,
             a: point(fr, fWheelX, wR, -0.09),
             b: point(fr, fWheelX * 0.56, tall * 0.9, -0.08),
-            radius: 0.045,
+            radius: 0.048,
             fitting: true,
             crisp: true,
+            surface: "cargo",
           },
           {
             id: p.id,
             a: point(fr, fWheelX, wR, 0.09),
             b: point(fr, fWheelX * 0.56, tall * 0.9, 0.08),
-            radius: 0.045,
+            radius: 0.048,
             fitting: true,
             crisp: true,
+            surface: "cargo",
           },
           // Wide handlebars
           {
             id: p.id,
             a: point(fr, fWheelX * 0.54, tall * 0.94, -wide * 0.52),
             b: point(fr, fWheelX * 0.54, tall * 0.94, wide * 0.52),
-            radius: 0.045,
+            radius: 0.048,
             fitting: true,
             crisp: true,
+            surface: "cargo",
           },
           // Top frame tube & fuel tank
           {
             id: p.id,
             a: point(fr, fWheelX * 0.56, tall * 0.8, 0),
             b: point(fr, rWheelX * 0.25, tall * 0.72, 0),
-            radius: 0.12,
+            radius: 0.135,
             fitting: true,
             crisp: true,
+            surface: "cargo",
           },
           // Saddle
           {
             id: p.id,
             a: point(fr, rWheelX * 0.35, tall * 0.74, 0),
             b: point(fr, rWheelX * 0.82, tall * 0.7, 0),
-            radius: 0.11,
+            radius: 0.115,
             fitting: true,
             crisp: true,
+            surface: "tyre",
           },
           // Down tube & engine cradle
           {
@@ -1826,6 +1887,7 @@ export function createWreck(
             radius: 0.06,
             fitting: true,
             crisp: true,
+            surface: "cargo",
           },
           {
             id: p.id,
@@ -1834,6 +1896,7 @@ export function createWreck(
             radius: 0.18,
             fitting: true,
             crisp: true,
+            surface: "cargo",
           },
           // Rear stays & exhaust pipe
           {
@@ -1843,6 +1906,7 @@ export function createWreck(
             radius: 0.05,
             fitting: true,
             crisp: true,
+            surface: "cargo",
           },
           {
             id: p.id,
@@ -1851,6 +1915,7 @@ export function createWreck(
             radius: 0.045,
             fitting: true,
             crisp: true,
+            surface: "cargo",
           },
           {
             id: p.id,
@@ -1859,6 +1924,7 @@ export function createWreck(
             radius: 0.05,
             fitting: true,
             crisp: true,
+            surface: "cargo",
           },
           // Round headlight
           {
@@ -1868,6 +1934,7 @@ export function createWreck(
             radius: 0.1,
             fitting: true,
             crisp: true,
+            surface: "cargo",
           },
         );
         break;
@@ -2422,8 +2489,31 @@ export function createWreck(
     return o > -0.45 && o < 0.7 && h > 0.8;
   }
 
+  /** Returns 2 for truck body metal (cargo surface) at p, or 0 for ordinary hull/terrain. */
+  const truckParts = (w.parts ?? []).filter((p) => p.kind === "truck");
+  const truckSolids = truckParts.length
+    ? solids.filter((s) => truckParts.some((p) => p.id === s.id))
+    : [];
+  function cargoAt(x: number, y: number, z: number): number {
+    for (let i = 0; i < truckSolids.length; i++) {
+      const s = truckSolids[i];
+      if (
+        x < s.lo[0] ||
+        x > s.hi[0] ||
+        y < s.lo[1] ||
+        y > s.hi[1] ||
+        z < s.lo[2] ||
+        z > s.hi[2]
+      )
+        continue;
+      if (s.sdf(x, y, z) < 0.45) return 2;
+    }
+    return 0;
+  }
+
   return {
     holes: named,
+    cargoAt,
     skin,
     daylight,
     coords,
