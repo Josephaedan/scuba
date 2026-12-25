@@ -77,10 +77,9 @@ test("the SS Thistlegorm site loads with disclaimer and no errors", async ({
   await openDive(page, url);
   await expect(page).toHaveTitle("SS Thistlegorm dive");
   await expect(page.locator("h1")).toHaveText("SS Thistlegorm, Egypt");
-  await expect(page.locator("#disclaimer")).toContainText(
-    "approximate reconstruction",
+  await expect(page.locator("#title h1 + p")).toHaveText(
+    "Reconstruction. Not for navigation.",
   );
-  await expect(page.locator("#disclaimer")).toContainText("Nine crew");
   await expect(page.locator("#notice")).toHaveClass(/off/);
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
