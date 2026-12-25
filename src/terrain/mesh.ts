@@ -385,6 +385,8 @@ export function buildTerrain(site: Site, bare = false): Terrain {
     _n3: number[] = [0, 0, 0];
   const litOutside = (p: number[], n: number[]) => {
     const [sky, sun] = lightOn(p, n);
+    if (ships.some((s) => s.overgrowth > 0.6 && !s.outward(p, n)))
+      return [sky, sun];
     return [Math.max(sky, 0.42 * daylight(p)), sun];
   };
   for (const ship of ships) {
