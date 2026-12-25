@@ -8,6 +8,14 @@ const BLUE: [string, string][] = [
   ["vec3f(.12,.30,.25)", "vec3f(.20,.36,.42)"],
 ];
 
+/** Bright clear tropical turquoise water (Great Barrier Reef), lighter cyan overhead toward the surface. */
+const TURQUOISE: [string, string][] = [
+  ["vec3f(.0015,.020,.027)", "vec3f(.004,.055,.082)"],
+  ["vec3f(.005,.070,.086)", "vec3f(.016,.185,.245)"],
+  ["vec3f(.050,.310,.315)", "vec3f(.095,.545,.620)"],
+  ["vec3f(.12,.30,.25)", "vec3f(.24,.54,.56)"],
+];
+
 /** Bright coastal California teal kelp-forest water so dark olive-brown kelp columns silhouette crisply against it. */
 const KELP: [string, string][] = [
   ["vec3f(.0015,.020,.027)", "vec3f(.004,.045,.050)"],
@@ -62,12 +70,18 @@ const WRECK: [string, string][] = [
 ];
 
 export function siteEdits(
-  water: "green" | "blue" | "kelp" = "green",
+  water: "green" | "blue" | "kelp" | "turquoise" = "green",
   wreck = false,
   canopy = false,
 ): [string, string][] {
   return [
-    ...(water === "blue" ? BLUE : water === "kelp" ? KELP : []),
+    ...(water === "blue"
+      ? BLUE
+      : water === "kelp"
+        ? KELP
+        : water === "turquoise"
+          ? TURQUOISE
+          : []),
     ...(canopy ? CANOPY : []),
     ...(wreck ? WRECK : []),
   ];

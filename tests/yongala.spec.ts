@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
-import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
 import { root } from "./entries";
@@ -27,34 +26,31 @@ test("SS Yongala site configuration is valid and stays exterior-only", () => {
   expect(parsed.disclaimer).toMatch(/outside/i);
 });
 
-test("SS Yongala rests firmly in the sand along her full length (gap <= 0.2 m)", () => {
+test("SS Yongala drawn mesh rests firmly in the sand along her full length (gap <= 0.2 m)", () => {
   const parsed = parseSite(yongala);
-  const field = createField(parsed);
-  const ship = field.ships[0];
+  const { V, field } = buildTerrain(parsed);
   const rad = (347 * Math.PI) / 180;
   const fx = Math.sin(rad),
     fz = -Math.cos(rad);
-  const rx = -fz,
-    rz = fx;
-  for (let s = -48; s <= 48; s += 4) {
-    const cx = -fx * s,
-      cz = -fz * s;
-    let localMinY = Infinity;
-    let localFloor = -31;
-    for (let u = -8; u <= 8; u += 0.5) {
-      const x = cx + rx * u,
-        z = cz + rz * u;
-      for (let y = -36; y <= -10; y += 0.25) {
-        if (ship.distance(x, y, z) < 0.05 && y < localMinY) {
-          localMinY = y;
-          localFloor = field.floorHeight(x, z);
-        }
-      }
-    }
-    expect(localMinY, `hull present at station s=${s}m`).toBeLessThan(900);
+  const bins = new Map<number, number>();
+  for (let i = 0; i < V.length / 8; i++) {
+    const x = V[i * 8],
+      y = V[i * 8 + 1],
+      z = V[i * 8 + 2];
+    const m = Math.hypot(V[i * 8 + 3], V[i * 8 + 4], V[i * 8 + 5]);
+    if (m < 2.5) continue;
+    const s = -(x * fx + z * fz);
+    if (s < -50 || s > 50) continue;
+    const bin = Math.round(s / 8) * 8;
+    const gap = y - field.floorHeight(x, z);
+    const prev = bins.get(bin);
+    if (prev === undefined || gap < prev) bins.set(bin, gap);
+  }
+  expect(bins.size).toBeGreaterThanOrEqual(12);
+  for (const [bin, minGap] of bins) {
     expect(
-      localMinY - localFloor,
-      `gap between lowest hull point and sand at s=${s}m`,
+      minGap,
+      `drawn mesh lowest vertex vs sand at station s=${bin}m`,
     ).toBeLessThanOrEqual(0.2);
   }
 });
