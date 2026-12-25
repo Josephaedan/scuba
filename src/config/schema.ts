@@ -738,7 +738,9 @@ export const SiteSchema = z.strictObject({
     .min(1)
     .max(300)
     .optional()
-    .describe("How true to the real site this is. Kept with the site's data; the dive shows its own short notice."),
+    .describe(
+      "How true to the real site this is. Kept with the site's data; the dive shows its own short notice.",
+    ),
   waterColour: z
     .enum(["green", "blue", "kelp"])
     .optional()
