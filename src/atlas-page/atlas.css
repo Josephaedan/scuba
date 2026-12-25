@@ -1,0 +1,23 @@
+@import "@fontsource-variable/bricolage-grotesque";
+
+:root {
+  --ink: #15244a;
+  --shell: #f7e3da;
+  --coral: #ff6a4d;
+  --amber: #ffb81c;
+  --sea: #3a8e80;
+  --deep: #2a6d63;
+  --red: #e0341a;
+  --font: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  font: 500 16px/1.35 var(--font);
+  color: var(--ink);
+  background: var(--shell);
+}

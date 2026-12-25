@@ -14,6 +14,7 @@
     "accuracy": "node scripts/accuracy.mjs",
     "format": "prettier --write src species catalogue/schema.ts sites tests scripts vite.config.ts playwright.config.ts",
     "schema": "node scripts/schema.mjs",
+    "atlas:data": "node scripts/build-atlas-data.mjs",
     "catalogue:fetch": "node scripts/catalogue/fetch.mjs",
     "catalogue:build": "node scripts/catalogue/build.mjs"
   },
