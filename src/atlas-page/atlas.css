@@ -722,12 +722,6 @@ svg text {
   font-weight: 600;
 }
 
-.site-note {
-  font-size: 14px;
-  margin-top: 10px;
-  opacity: 0.9;
-}
-
 .cond-line {
   border-top: 1.5px solid var(--ink);
   padding: 10px 0 14px;
