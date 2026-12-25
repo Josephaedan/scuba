@@ -276,6 +276,13 @@ export function buildTerrain(site: Site, bare = false): Terrain {
             L[1] = Math.max(L[1], 0.4);
           }
         }
+        // Sand under the overhang of a solid-shaded hull is not left black: it showed as teeth along the hull.
+        else if (
+          ships.some((s) => s.solidShading && s.distance(P[0], P[1], P[2]) < 2)
+        ) {
+          L[0] = Math.max(L[0], 0.55);
+          L[1] = Math.max(L[1], 0.35);
+        }
         const day = daylight(P);
         L[0] *= day;
         L[1] *= day;
