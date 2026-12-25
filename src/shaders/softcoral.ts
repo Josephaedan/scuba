@@ -80,6 +80,15 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
   alb=mix(i.col*(.3+.95*T.r*T.r)*tone,mix(pale,i.col,.3),smoothstep(.3,.9,white));
   if(part==3){alb=mix(i.col,alb,.5);n=normalize(n+V*.5);}
   glow=.75;wet=.015;}
- let c=flesh(alb*shade,i.p,n,V,clamp(i.m.x*(.45+.55*shade),0.,1.),i.m.y,i.caus,glow,wet,i.torch);
- return vec4f(fog(c,i.p),alpha);}
+ // Two more than its light marks a coral on a wreck (see growth/render.ts).
+ let ship=step(1.5,i.m.x);
+ let c=flesh(alb*shade,i.p,n,V,clamp((i.m.x-2.*ship)*(.45+.55*shade),0.,1.),i.m.y,i.caus,glow,wet,i.torch);
+ var col=fog(c,i.p);
+ if(ship>.5){
+  // It keeps its own colour close to, and is dark in the dark of a hold, as the plating round it (see terrain.ts).
+  let far=distance(i.p,g.cam.xyz);let gone=1.-smoothstep(.10,.55,i.m.x-2.);let dark=gone*(1.-smoothstep(11.,17.,far));
+  col=mix(col,c*exp(-beam()*far)*.7+water(-V)*(1.-exp(-beam()*max(far-9.*gone,0.)))*.28,dark);
+  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
+  col=mix(col,own,.8*smoothstep(.04,.45,exp(-beam().y*far)));}
+ return vec4f(col,alpha);}
 `;

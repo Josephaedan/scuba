@@ -211,12 +211,15 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   let coMix=co.h;
   let pinkMask=smoothstep(.26,.58,lump*.65+patchy*.35+.24*edge+.12*up+(coMix-.5)*.45);
   let pinkCol=mix(vec3f(.30,.072,.072),vec3f(.50,.155,.130),smoothstep(.22,.78,coMix))*(.66+.54*co.ao);
-  ovs.c=mix(ovs.c,pinkCol,pinkMask*.90);
+  // Red-brown first, coral colours after: the crust is stained by the rust under it, and grows thin in the dark.
+  let sunny=smoothstep(.08,.5,i.l.x);
+  ovs.c=mix(ovs.c,mix(pinkCol,rustSteel*(.75+.6*coMix),.6*ru),pinkMask*mix(.35,.8,sunny));
   ovs.g=ovs.g*(1.-.45*pinkMask)+co.g*.95*pinkMask;
   ovs.h=mix(ovs.h,.3+.7*coMix,pinkMask);
   ovs.ao=mix(ovs.ao,mix(.46,1.,co.ao),pinkMask);
   // Site-configured wreck growth layers only within 16 m; beyond that mipmaps blur them to flat hue.
-  if(d<16.){ovs=wreckGrowth(ovs,bent,triN,.75,dx,dy);}
+  // Turf and barnacles need light too.
+  if(d<16.){let own=ovs.c;ovs=wreckGrowth(ovs,bent,triN,.75,dx,dy);ovs.c=mix(own,ovs.c,mix(.12,1.,sunny));}
   // Up-close piled barnacles and rough oysters for crisp bumpy relief against light and torch.
   if(near>.01){
    let ba=sfOne(BARNACLE_LAYER,i.p,triN,BARNACLE_PER*1.3,.5,dx,dy);
@@ -230,11 +233,11 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   }
   // Small bright pops of yellow and orange encrusting sponge, and sparse cream specks sitting on bumps.
   let spN=vn(bent*3.1+97.);
-  let yel=smoothstep(.68,.76,spN+(coMix-.5)*.22)*smoothstep(.15,.7,N.y+.45*edge);
-  let ora=smoothstep(.71,.79,(1.-spN)*.65+lump*.35+(coMix-.5)*.22)*(1.-yel);
-  let crm=smoothstep(.80,.88,coMix+.22*edge+.12*up+(lump-.5)*.24)*(1.-yel)*(1.-ora);
-  ovs.c=mix(ovs.c,vec3f(.74,.50,.04)*(.62+.65*coMix),yel*.9);
-  ovs.c=mix(ovs.c,vec3f(.78,.22,.03)*(.62+.65*coMix),ora*.9);
+  let yel=smoothstep(.76,.83,spN+(coMix-.5)*.22)*smoothstep(.15,.7,N.y+.45*edge)*sunny;
+  let ora=smoothstep(.71,.79,(1.-spN)*.65+lump*.35+(coMix-.5)*.22)*(1.-yel)*sunny;
+  let crm=smoothstep(.84,.92,coMix+.22*edge+.12*up+(lump-.5)*.24)*(1.-yel)*(1.-ora)*sunny;
+  ovs.c=mix(ovs.c,vec3f(.58,.36,.05)*(.62+.65*coMix),yel*.7);
+  ovs.c=mix(ovs.c,vec3f(.62,.17,.03)*(.62+.65*coMix),ora*.8);
   ovs.c=mix(ovs.c,vec3f(.56,.49,.40)*(.68+.48*coMix),crm*.62);
   let gm=length(ovs.g);if(gm>1.75){ovs.g*=1.75/gm;}
   ovs.g*=calm;
@@ -242,7 +245,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   s=Surf(mix(ovs.c,s.c,plateKeep),mix(ovs.h,s.h,plateKeep),mix(ovs.g,s.g,plateKeep),mix(ovs.ao,s.ao,plateKeep),1.);
  }
  // Pale crust on edges and upward faces (warm rusty-pink-brown when rusty and overgrown).
- let paleCol=mix(vec3f(.235,.20,.125),vec3f(.38,.18,.14),ru*.8);
+ let paleCol=mix(vec3f(.235,.20,.125),vec3f(.33,.125,.07),ru*.9);
  let pale=smoothstep(.54,.70,lump+.20*edge+.10*smoothstep(.3,.9,N.y))*(.20+.52*max(edge,up));
  s.c=mix(s.c,paleCol,pale*mix(.85,.35,1.-plateKeep));s.h+=.2*pale;
  s.c*=.88+.24*smoothstep(.2,.8,patchy);
@@ -265,7 +268,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   let hue=vn(bent*1.9+71.);
   var turf=mix(vec3f(.085,.072,.032),vec3f(.21,.12,.055),smoothstep(.30,.55,hue));
   turf=mix(turf,mix(vec3f(.17,.080,.050),vec3f(.28,.068,.038),ru),smoothstep(.52,.68,hue)*.8);
-  turf=mix(turf,mix(vec3f(.31,.26,.165),vec3f(.46,.28,.22),ru*.7),smoothstep(.58,.70,lump+.1*edge+.06*up));
+  turf=mix(turf,mix(vec3f(.31,.26,.165),vec3f(.36,.17,.10),ru*.85),smoothstep(.58,.70,lump+.1*edge+.06*up));
   // The grain of the painted turf up close. Further off it is too fine to see, and its mean colour stands in for
   // it, which costs far less.
   let mean=textureSampleLevel(sfC,sfS,vec2f(.5),TURF_LAYER,16.).rgb;
@@ -335,8 +338,13 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  // Close to, most of that way lies inside the hull, so a hold reads nearly black beside the open water. Farther
  // off that would cut hard black shapes into the murk, so it is gone by 17 m.
  let torch=g.misc.x*cone(normalize(i.p-g.lamp.xyz))*exp(-.2*distance(i.p,g.lamp.xyz));
- let dark=inside*(1.-torch);let away=(i.p-g.cam.xyz)/max(d,.001);
- var col=surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)));
+ let dark=inside*(1.-torch);
+ // The steel in there still gets the light that the water throws in from the openings, from one side and a little
+ // from above: enough to read its rust and lumps by, far less than outside.
+ let glim=ship*inside*ov;let fill=normalize(vec3f(.62,.45,.64));
+ let lean=1.+glim*2.2*(dot(n,fill)-dot(N,fill));
+ let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95;let away=(i.p-g.cam.xyz)/max(d,.001);
+ var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)));
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
  col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));

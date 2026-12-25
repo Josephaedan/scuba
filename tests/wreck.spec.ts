@@ -1252,7 +1252,8 @@ test("no mound on the wreck floats away from the drawn surface", () => {
 
 test("the thin parts of an overgrown wreck are one skin: closed, held up, and rounded at every edge", () => {
   const T = buildTerrain(parseSite(siteJson())),
-    ship = T.field.ships[0],
+    // the hull and the floor as drawn, without the thin parts themselves
+    bare = createField(parseSite(siteJson())),
     { first, count } = T.crust!;
   const at = (k: number) => [...T.V.subarray(k * 8, k * 8 + 3)];
   // every side of every triangle has another triangle on it, but for a few where two sheets touch
@@ -1300,13 +1301,39 @@ test("the thin parts of an overgrown wreck are one skin: closed, held up, and ro
   const loose = [...sides.values()].filter((n) => n % 2).length;
   expect(loose / sides.size, "open sides").toBeLessThan(0.001);
   expect(sharp / inner, "knife edges").toBeLessThan(0.005);
-  const held = new Set<number>(),
+  const held = new Map<number, number>(),
     all = new Set<number>();
   for (let k = 0; k < count; k++) {
     const [x, y, z] = at(first + k);
     all.add(find(k));
-    if (ship.distance(x, y, z) < 0.45 || y - T.field.floorHeight(x, z) < 0.35)
-      held.add(find(k));
+    if (bare.distance([x, y, z]) < 0)
+      held.set(find(k), (held.get(find(k)) ?? 0) + 1);
   }
-  expect(all.size - held.size, "pieces hanging in the water").toBe(0);
+  expect(
+    [...all].filter((r) => (held.get(r) ?? 0) < 8),
+    "pieces hanging in the water",
+  ).toEqual([]);
+});
+
+test("no scrap of the hull hangs in the water", () => {
+  const { values: D, size: N } = createField(parseSite(siteJson())).block,
+    steps = [1, N[0], N[0] * N[1]];
+  const seen = new Uint8Array(D.length),
+    queue: number[] = [];
+  const reach = (c: number) => {
+    if (D[c] < 0 && !seen[c]) {
+      seen[c] = 1;
+      queue.push(c);
+    }
+  };
+  for (let k = 0; k < N[2]; k++)
+    for (let a = 0; a < N[0]; a++) reach(a + k * steps[2]);
+  for (let h = 0; h < queue.length; h++)
+    steps.forEach((step, axis) => {
+      const at = Math.floor(queue[h] / step) % N[axis];
+      if (at > 0) reach(queue[h] - step);
+      if (at < N[axis] - 1) reach(queue[h] + step);
+    });
+  expect(queue.length, "solid cells joined to the floor").toBeGreaterThan(1e4);
+  expect(D.reduce((n, d, i) => n + +(d < 0 && !seen[i]), 0)).toBe(0);
 });
