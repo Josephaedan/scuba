@@ -1,11 +1,14 @@
 // Diver mesh, polygonised from one smooth distance function.
 import type { Vec3, Vec } from "../maths/types";
 import {
+  ACC,
   BN,
+  DARK,
   FA,
   GREY,
   HIP,
   KNE,
+  METAL,
   SD,
   SHO,
   UA,
@@ -45,7 +48,15 @@ interface LoftOpts {
 }
 
 /** Material ids: each material's offset in the skin's material table. */
-const MAT_IDS = { cloth: 0, skin: 16, tank: 32, gloss: 48, suit: 64, fin: 80 };
+const MAT_IDS = {
+  cloth: 0,
+  skin: 16,
+  tank: 32,
+  gloss: 48,
+  suit: 64,
+  fin: 80,
+  cell: 96,
+};
 
 /** One vertex's material: colour, bone weights and material id. */
 interface Cell {
@@ -585,7 +596,96 @@ export function diverMesh() {
         }
   };
   const EX = [1, 0, 0],
+    EY = [0, 1, 0],
     EZ = [0, 0, 1];
+  const cr = (p: readonly Vec[], t: number): Vec3 => {
+      const at3 = (a: number) =>
+        cub(
+          p.map((q) => q[a]),
+          t,
+        );
+      return [at3(0), at3(1), at3(2)];
+    },
+    tube = (
+      P: Vec3[],
+      rad: number,
+      col: Vec,
+      w: (t: number) => number[],
+      sg = 12,
+      mat: keyof typeof MAT_IDS = "cloth",
+      flex: (t: number) => number = () => 0,
+    ) => {
+      let U: Vec3 | null = null;
+      const F = P.map((p, i): [Vec3, Vec3] => {
+        const d = norm(
+          sub(P[Math.min(i + 1, P.length - 1)], P[Math.max(i - 1, 0)]),
+        );
+        let S = U || norm(cross(d, Math.abs(d[1]) < 0.8 ? EY : EX));
+        S = norm(add(S, d, -dot(S, d)));
+        U = S;
+        return [S, cross(d, S)];
+      });
+      for (let i = 0; i < P.length - 1; i++)
+        for (let j = 0; j < sg; j++)
+          for (const [a, c] of [
+            [i, j],
+            [i + 1, j],
+            [i + 1, j + 1],
+            [i, j],
+            [i + 1, j + 1],
+            [i, j + 1],
+          ]) {
+            const g = (c / sg) * 6.28318,
+              t = a / (P.length - 1),
+              n = add(
+                F[a][0].map((x) => x * Math.cos(g)),
+                F[a][1],
+                Math.sin(g),
+              );
+            vtx(add(P[a], n, rad), n, col, w(t), MAT[mat], flex(t));
+          }
+    };
+  // Ribbon strap following a 3D spline with rectangular cross-section (flat against torso).
+  const strap = (
+    P: Vec3[],
+    halfW: number,
+    halfT: number,
+    col: Vec,
+    w: (t: number) => number[],
+    mat: keyof typeof MAT_IDS = "cloth",
+  ) => {
+    const sg = 10;
+    const F = P.map((p, i): [Vec3, Vec3] => {
+      const d = norm(
+        sub(P[Math.min(i + 1, P.length - 1)], P[Math.max(i - 1, 0)]),
+      );
+      // Outward vector roughly away from torso centerline (0, y, 0).
+      const out = norm([p[0] * 0.85, 0.15, p[2]]);
+      const N = norm(add(out, d, -dot(out, d)));
+      const S = norm(cross(d, N));
+      return [S, N];
+    });
+    for (let i = 0; i < P.length - 1; i++)
+      for (let j = 0; j < sg; j++)
+        for (const [a, c] of [
+          [i, j],
+          [i + 1, j],
+          [i + 1, j + 1],
+          [i, j],
+          [i + 1, j + 1],
+          [i, j + 1],
+        ]) {
+          const g = (c / sg) * 6.28318,
+            cg = Math.cos(g),
+            sg_ = Math.sin(g),
+            // Superellipse-like rounded rectangle for crisp flat webbing straps.
+            rc = Math.sign(cg) * Math.pow(Math.abs(cg), 0.55) * halfW,
+            rs = Math.sign(sg_) * Math.pow(Math.abs(sg_), 0.55) * halfT,
+            n = norm(add(F[a][0], F[a][1], (rs / halfT) * (halfW / halfT))),
+            q = add(add(P[a], F[a][0], rc), F[a][1], rs);
+          vtx(q, n, col, w(a / (P.length - 1)), MAT[mat], 0);
+        }
+  };
   // foot and fin flow out of the ankle as a single shape
   for (const l of legs) {
     const s = l.s,
@@ -624,7 +724,177 @@ export function diverMesh() {
       },
     );
   }
-  // Step 1: body alone with mask and fins (no pack, tank, regulator, hose or torch yet).
+  // Step 2: Jacket BCD fitted directly onto the finished body.
+  const BCD = [0.022, 0.025, 0.036],
+    BCD_SOFT = [0.036, 0.04, 0.056];
+  // Contoured hard backpack cradle against upper/mid back (ready for full-size tank at TZ ~ 0.195).
+  loft(
+    [0, 0.045, 0.088],
+    EY,
+    EX,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.014, 0.055, 0.016],
+      [0.06, 0.092, 0.024],
+      [0.18, 0.105, 0.026],
+      [0.3, 0.102, 0.026],
+      [0.37, 0.086, 0.024],
+      [0.405, 0.052, 0.016],
+      [0.418, 0, 0],
+    ],
+    { n: 32, sub: 4, col: BCD, b: 1, mat: "cloth" },
+  );
+  // Soft neoprene neck roll at top of backpack.
+  loft(
+    [0, 0.448, 0.078],
+    EY,
+    EX,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.01, 0.062, 0.024],
+      [0.024, 0.072, 0.026],
+      [0.034, 0.058, 0.018],
+      [0.04, 0, 0],
+    ],
+    { n: 24, sub: 3, col: BCD_SOFT, b: 1, mat: "cloth" },
+  );
+  // Wrap-around inflatable air cell lobes (left & right + rear saddle).
+  // Tagged MAT.cell so the vertex shader visibly inflates/deflates them from real buoyancy state.
+  for (const s of [-1, 1]) {
+    loft(
+      [s * 0.096, 0.055, 0.048],
+      EY,
+      EX,
+      EZ,
+      [
+        [0, 0, 0],
+        [0.018, 0.032, 0.034, -0.008],
+        [0.075, 0.044, 0.056, -0.022],
+        [0.16, 0.048, 0.062, -0.03],
+        [0.24, 0.044, 0.056, -0.022],
+        [0.31, 0.034, 0.042, -0.008],
+        [0.35, 0.02, 0.022, 0.006],
+        [0.365, 0, 0],
+      ],
+      { n: 24, sub: 4, col: BCD_SOFT, b: 1, mat: "cell" },
+    );
+    // Low-profile side cargo pocket / weight pouch integrated on each lobe.
+    loft(
+      [s * 0.122, 0.085, 0.01],
+      EY,
+      EX,
+      EZ,
+      [
+        [0, 0, 0],
+        [0.012, 0.018, 0.038],
+        [0.045, 0.023, 0.05],
+        [0.115, 0.023, 0.05],
+        [0.145, 0.016, 0.034],
+        [0.155, 0, 0],
+      ],
+      { n: 20, sub: 3, col: BCD, b: 1, mat: "cloth" },
+    );
+    // Subtle accent piping tab on pocket edge.
+    tube(
+      Array.from({ length: 12 }, (_, i) => {
+        const t = i / 11;
+        return [s * 0.145, 0.105 + t * 0.11, -0.02 + t * 0.01];
+      }),
+      0.0035,
+      ACC,
+      () => [1, 1, 1, 0, 0],
+      8,
+    );
+    // Sculpted shoulder strap curving over shoulder down to the cummerbund.
+    const spPts = Array.from({ length: 24 }, (_, i) =>
+      cr(
+        [
+          [s * 0.072, 0.445, 0.088],
+          [s * 0.086, 0.495, 0.036],
+          [s * 0.096, 0.468, -0.048],
+          [s * 0.086, 0.365, -0.094],
+          [s * 0.088, 0.23, -0.084],
+          [s * 0.092, 0.115, -0.068],
+        ],
+        i / 23,
+      ),
+    );
+    strap(spPts, 0.026, 0.008, BCD, (t) => [
+      1,
+      0,
+      ss(0.1, 0.85, 1 - t * 0.2),
+      0,
+      0,
+    ]);
+    // Simple metal D-ring on upper chest shoulder strap.
+    const dy = 0.355,
+      dz = -0.098,
+      dx = s * 0.088;
+    tube(
+      Array.from({ length: 13 }, (_, i) => {
+        const a = (i / 12) * Math.PI * 2;
+        return [dx + Math.cos(a) * 0.012, dy + Math.sin(a) * 0.012, dz - 0.004];
+      }),
+      0.0028,
+      METAL,
+      () => [1, 1, 1, 0, 0],
+      8,
+      "gloss",
+    );
+  }
+  // Broad wrap-around waist cummerbund + front buckle.
+  const beltPts = Array.from({ length: 33 }, (_, i) => {
+    const a = (i / 32) * Math.PI * 2;
+    const x = Math.sin(a) * 0.106;
+    const z = Math.cos(a) * 0.072 + 0.008;
+    return [x, 0.098, z] as Vec3;
+  });
+  strap(beltPts, 0.036, 0.009, BCD, () => [0, 1, 0.55, 0, 0]);
+  // Front waist buckle.
+  loft(
+    [-0.032, 0.098, -0.072],
+    EX,
+    EY,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.006, 0.022, 0.009],
+      [0.032, 0.024, 0.01],
+      [0.058, 0.022, 0.009],
+      [0.064, 0, 0],
+    ],
+    { n: 16, sub: 2, col: DARK, b: 0, mat: "gloss" },
+  );
+  // Slim horizontal chest strap across sternum.
+  const chestPts = Array.from({ length: 13 }, (_, i) =>
+    cr(
+      [
+        [-0.088, 0.34, -0.096],
+        [-0.03, 0.34, -0.108],
+        [0.03, 0.34, -0.108],
+        [0.088, 0.34, -0.096],
+      ],
+      i / 12,
+    ),
+  );
+  strap(chestPts, 0.012, 0.005, BCD_SOFT, () => [1, 1, 1, 0, 0]);
+  // Sternum clip buckle.
+  loft(
+    [-0.016, 0.34, -0.112],
+    EX,
+    EY,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.004, 0.013, 0.006],
+      [0.028, 0.013, 0.006],
+      [0.032, 0, 0],
+    ],
+    { n: 12, sub: 2, col: METAL, b: 1, mat: "gloss" },
+  );
+  // Cam band holding cylinder slot (sits around the empty tank cradle for step 2, holds tank in step 3).
   const D = FA,
     a = arms[1],
     h0 = add(add(a.w, D, 0.02), norm([0, -0.62, -0.72]), 0.024);

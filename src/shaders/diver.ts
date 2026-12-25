@@ -9,7 +9,10 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)col0:vec3f,@location(3)b:vec4f,@location(4)e:vec2f)->O{let id=u32(b.x);
  let M=bn[id&15u]*b.z+bn[u32(b.y)]*(1.-b.z-e.y)+bn[u32(e.x)]*e.y;var q=p;var nn=n;
  if(b.w>0.){let f=bn[13][select(1,0,p.x<0.)].x;q.z+=f*b.w*b.w*.30;q.y+=abs(f)*b.w*b.w*.08;nn=normalize(n+vec3f(0.,f*b.w*1.1,0.)*n.z);} // fin blade flex
- var col=col0;let m=id>>4u;if(m<4u&&col0.r>1.1&&col0.r<2.){col=select(bn[13][0].yzw,bn[13][3].rgb,col0.r<1.65);}
+ var col=col0;let m=id>>4u;
+ // BCD air cell (m == 6u): visibly expands/contracts along its normal with the real buoyancy fill (bn[13][1].y in 0..1).
+ if(m==6u){let fill=bn[13][1].y;let puff=mix(-.006,.038,fill);q+=nn*puff;}
+ if((m<4u||m==0u)&&col0.r>1.1&&col0.r<2.){col=select(bn[13][0].yzw,bn[13][3].rgb,col0.r<1.65);}
  let w=(M*vec4f(q,1.)).xyz;return O(g.vp*vec4f(w,1.),w,(M*vec4f(nn,0.)).xyz,col,p,m);}
 // anti-aliased mask: 1 where the field is positive
 fn ins(f:f32)->f32{let w=max(fwidth(f),1e-5);return smoothstep(-w,w,f);}
