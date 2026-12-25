@@ -107,6 +107,30 @@ test("Whalers Cove loads with cold water, kelp vegetation, canopy, and swimmable
     path: join(capturesDir, "whalers-cove-shelf.png"),
   });
 
+  // Capture 5: close-up of giant kelp holdfast & stipes rising from rock.
+  await page.evaluate(() => {
+    window.__cam.p = [-4.0, -9.8, 7.6];
+    window.__cam.yaw = 1.02;
+    window.__s.yaw = 1.02;
+    window.__cam.pit = -0.18;
+  });
+  await busy(page, 900);
+  await page.screenshot({
+    path: join(capturesDir, "whalers-cove-holdfast.png"),
+  });
+
+  // Capture 6: backlit close-up of stipes, gas bladders and ruffled blades against the canopy light.
+  await page.evaluate(() => {
+    window.__cam.p = [-5.8, -6.2, 3.2];
+    window.__cam.yaw = 0.7;
+    window.__s.yaw = 0.7;
+    window.__cam.pit = 0.25;
+  });
+  await busy(page, 900);
+  await page.screenshot({
+    path: join(capturesDir, "whalers-cove-stipe-closeup.png"),
+  });
+
   expect(g.problems, "page or GPU errors").toEqual([]);
   expectNoExtraRequests(g.requests);
 });
