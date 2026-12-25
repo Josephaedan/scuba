@@ -300,27 +300,50 @@ export function createField(site: Site) {
         distance: (p: Vec) => number;
       }
     | undefined;
-  /** Metres from rock or floor at p, negative inside. Correct anywhere. */
-  function distance(p: Vec) {
-    const d = baseDistance(p);
+  /** Metres from rock or floor at (px, py, pz), negative inside. Zero-allocation hot path. */
+  function distanceXYZ(px: number, py: number, pz: number) {
+    const x = (px - O[0]) / CELL,
+      y = (py - O[1]) / CELL,
+      z = (pz - O[2]) / CELL;
+    const cx = clamp(x, 0, TOP[0]),
+      cy = clamp(y, 0, TOP[1]),
+      cz = clamp(z, 0, TOP[2]);
+    let d: number;
+    if (cx === x && cy === y && cz === z) d = sample(x, y, z);
+    else {
+      d = exact(px, py, pz);
+      const w = 1 - (Math.hypot(x - cx, y - cy, z - cz) * CELL) / FADE;
+      if (w > 0) {
+        const edge = exact(
+          O[0] + cx * CELL,
+          O[1] + cy * CELL,
+          O[2] + cz * CELL,
+        );
+        d += (sample(cx, cy, cz) - edge) * w;
+      }
+    }
     if (macroRock) {
       const b = macroRock.bounds;
       const inBox = b
-        ? p[0] >= b.lo[0] &&
-          p[0] <= b.hi[0] &&
-          p[1] >= b.lo[1] &&
-          p[1] <= b.hi[1] &&
-          p[2] >= b.lo[2] &&
-          p[2] <= b.hi[2]
+        ? px >= b.lo[0] &&
+          px <= b.hi[0] &&
+          py >= b.lo[1] &&
+          py <= b.hi[1] &&
+          pz >= b.lo[2] &&
+          pz <= b.hi[2]
         : Math.hypot(
-            p[0] - macroRock.centre[0],
-            p[1] - macroRock.centre[1],
-            p[2] - macroRock.centre[2],
+            px - macroRock.centre[0],
+            py - macroRock.centre[1],
+            pz - macroRock.centre[2],
           ) <
           macroRock.radius + 1;
-      if (inBox) return Math.min(d, macroRock.distance(p));
+      if (inBox) return Math.min(d, macroRock.distance([px, py, pz]));
     }
     return d;
+  }
+  /** Metres from rock or floor at p, negative inside. Correct anywhere. */
+  function distance(p: Vec) {
+    return distanceXYZ(p[0], p[1], p[2]);
   }
   /** Registers the site's macro rock into the terrain query and the sampled block. */
   function addMacroRock(rock: {
@@ -528,6 +551,7 @@ export function createField(site: Site) {
   return {
     sand,
     distance,
+    distanceXYZ,
     baseDistance,
     gradient,
     floorHeight,

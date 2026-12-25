@@ -82,11 +82,15 @@ function evened(
       for (let c = 0; c < 3; c++) {
         const a = I[t + c],
           b = I[t + ((c + 1) % 3)];
-        sum[a * 2] += L[b * 2];
-        sum[a * 2 + 1] += L[b * 2 + 1];
-        n[a]++;
-      }
-    L = sum.map((x, k) => x / n[k >> 1]);
+      sum[a * 2] += L[b * 2];
+      sum[a * 2 + 1] += L[b * 2 + 1];
+      n[a]++;
+    }
+    for (let k = 0; k < count; k++) {
+      const inv = 1 / n[k];
+      L[k * 2] = sum[k * 2] * inv;
+      L[k * 2 + 1] = sum[k * 2 + 1] * inv;
+    }
   }
   return L;
 }
@@ -146,31 +150,40 @@ export function buildTerrain(site: Site, bare = false): Terrain {
    * How much of the water above can be seen from a point of the wreck, 0 to 1. The holds are nearly black by
    * day: the plain ambient light in the shaders knows nothing of the plating overhead.
    */
-  const openness = (p: number[], n: number[]): number => {
+  const openness = (
+    px: number,
+    py: number,
+    pz: number,
+    nx: number,
+    ny: number,
+    nz: number,
+  ): number => {
     let seen = 0;
-    for (const [x, y, z] of SKY) {
+    const ox = px + nx * 0.6,
+      oy = py + ny * 0.6,
+      oz = pz + nz * 0.6;
+    const sx = px + nx * 0.3,
+      sy = py + ny * 0.3,
+      sz = pz + nz * 0.3;
+    for (let k = 0; k < SKY.length; k++) {
+      const [x, y, z] = SKY[k];
       // Start off the surface, so that a ray does not stop at the plate it leaves.
       let t = 1;
-      for (; t < 14;) {
-        const h = field.distance([
-          p[0] + n[0] * 0.6 + x * t,
-          p[1] + n[1] * 0.6 + y * t,
-          p[2] + n[2] * 0.6 + z * t,
-        ]);
+      for (; t < 14; ) {
+        const h = field.distanceXYZ(ox + x * t, oy + y * t, oz + z * t);
         if (h < 0.1) break;
         t += Math.max(0.6, h);
       }
-      if (
-        t >= 14 &&
-        !ships.some((s) =>
-          s.shaded(
-            [p[0] + n[0] * 0.3, p[1] + n[1] * 0.3, p[2] + n[2] * 0.3],
-            [x, y, z],
-            14,
-          ),
-        )
-      )
-        seen++;
+      if (t >= 14) {
+        let blocked = false;
+        for (let s = 0; s < ships.length; s++) {
+          if (ships[s].shadedXYZ(sx, sy, sz, x, y, z, 14)) {
+            blocked = true;
+            break;
+          }
+        }
+        if (!blocked) seen++;
+      }
     }
     return seen / SKY.length;
   };
@@ -227,7 +240,8 @@ export function buildTerrain(site: Site, bare = false): Terrain {
           // The hull's own skin is not darkened by the hole beside it: that drew soft smudges round every one.
           const skin = G[1] > -0.3 && ships.some((s) => s.skin(P));
           const open = Math.max(
-            Math.min(1, openness(P, G) * 1.5) ** 1.3,
+            Math.min(1, openness(P[0], P[1], P[2], G[0], G[1], G[2]) * 1.5) **
+              1.3,
             skin ? 0.7 : 0,
           );
           L[0] *= 0.16 + 0.84 * open;
@@ -310,7 +324,8 @@ export function buildTerrain(site: Site, bare = false): Terrain {
     let l = lights.get(key);
     if (!l) {
       l = bakeLight(p, n);
-      const open = Math.min(1, openness(p, n) * 1.5) ** 1.3;
+      const open =
+        Math.min(1, openness(p[0], p[1], p[2], n[0], n[1], n[2]) * 1.5) ** 1.3;
       const day = daylight(p);
       lights.set(
         key,
@@ -342,6 +357,8 @@ export function buildTerrain(site: Site, bare = false): Terrain {
   let crust: Terrain["crust"];
   const fell: Vec3[] = [];
   /** Light on the skin of the thin parts. Out in the open even the back of a beam has the light of the water round it. */
+  const _p3: number[] = [0, 0, 0],
+    _n3: number[] = [0, 0, 0];
   const litOutside = (p: number[], n: number[]) => {
     const [sky, sun] = lightOn(p, n);
     return [Math.max(sky, 0.42 * daylight(p)), sun];
@@ -421,32 +438,37 @@ export function buildTerrain(site: Site, bare = false): Terrain {
           ship.tubes.filter(crusted),
           (p) =>
             // The field as drawn, without the scraps that were taken out of it. It has none of the thin parts yet.
-            field.distance([p[0], p[1], p[2]]) < 0,
+            field.distanceXYZ(p[0], p[1], p[2]) < 0,
         ),
         light = evened(
           skin.i,
-          (k) =>
-            litOutside(
-              skin.v.slice(k * 7, k * 7 + 3),
-              skin.v.slice(k * 7 + 3, k * 7 + 6),
-            ),
+          (k) => {
+            const j = k * 7;
+            _p3[0] = skin.v[j];
+            _p3[1] = skin.v[j + 1];
+            _p3[2] = skin.v[j + 2];
+            _n3[0] = skin.v[j + 3];
+            _n3[1] = skin.v[j + 4];
+            _n3[2] = skin.v[j + 5];
+            return litOutside(_p3, _n3);
+          },
           skin.v.length / 7,
         );
       for (let k = 0; k < skin.v.length / 7; k++) {
-        const [x, y, z, nx, ny, nz, edge] = skin.v.slice(k * 7, k * 7 + 7),
-          made = MATERIAL.wreck + edge;
+        const j = k * 7,
+          made = MATERIAL.wreck + skin.v[j + 6];
         V.push(
-          x,
-          y,
-          z,
-          nx * made,
-          ny * made,
-          nz * made,
+          skin.v[j],
+          skin.v[j + 1],
+          skin.v[j + 2],
+          skin.v[j + 3] * made,
+          skin.v[j + 4] * made,
+          skin.v[j + 5] * made,
           light[k * 2],
           light[k * 2 + 1],
         );
       }
-      for (const k of skin.i) I.push(first + k);
+      for (let k = 0; k < skin.i.length; k++) I.push(first + skin.i[k]);
       crust = { first, count: skin.v.length / 7 };
       for (const p of skin.fell) fell.push(p);
       extra(
@@ -466,6 +488,7 @@ export function buildTerrain(site: Site, bare = false): Terrain {
   }
   field.addStandIns(fell);
   const vertices = new Float32Array(V);
+  const hull = layered ? hullCoords(vertices, field) : undefined;
   return {
     V: vertices,
     I: new Uint32Array(I),
@@ -473,6 +496,6 @@ export function buildTerrain(site: Site, bare = false): Terrain {
     sheet,
     crust,
     field,
-    hull: layered ? hullCoords(vertices, field) : undefined,
+    hull,
   };
 }

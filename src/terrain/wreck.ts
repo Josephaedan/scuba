@@ -10,7 +10,7 @@ import { vn } from "../maths/noise";
 import { clamp, ss } from "../maths/util";
 import { add, cross, dot, len, norm, sub } from "../maths/vec";
 import type { Vec3 } from "../maths/types";
-import { slabBlocks, slabDistance, type Slab } from "./slab";
+import { slabBlocksXYZ, slabDistance, type Slab } from "./slab";
 import { hullPlates } from "./wreck-plates";
 
 type Part = NonNullable<Wreck["parts"]>[number];
@@ -1549,7 +1549,163 @@ export function createWreck(
   }
 
   const stops = tubes.filter((t) => t.solid),
-    walls = slabs.filter((s) => s.solid);
+    walls = slabs.filter((s) => s.solid),
+    wallR2 = walls.map((s) => s.hx * s.hx + s.hz * s.hz);
+  // Flat BVH over solid walls so ray shading tests only nearby walls (exact same result as scanning all).
+  const wallBox = walls.map((s) => {
+    const sx =
+        Math.abs(s.ex[0]) * s.hx +
+        Math.abs(s.ey[0]) * s.hy +
+        Math.abs(s.ez[0]) * s.hz,
+      sy =
+        Math.abs(s.ex[1]) * s.hx +
+        Math.abs(s.ey[1]) * s.hy +
+        Math.abs(s.ez[1]) * s.hz,
+      sz =
+        Math.abs(s.ex[2]) * s.hx +
+        Math.abs(s.ey[2]) * s.hy +
+        Math.abs(s.ez[2]) * s.hz;
+    return [
+      s.o[0] - sx,
+      s.o[1] - sy,
+      s.o[2] - sz,
+      s.o[0] + sx,
+      s.o[1] + sy,
+      s.o[2] + sz,
+    ] as const;
+  });
+  const bvhLoX: number[] = [],
+    bvhLoY: number[] = [],
+    bvhLoZ: number[] = [],
+    bvhHiX: number[] = [],
+    bvhHiY: number[] = [],
+    bvhHiZ: number[] = [],
+    bvhA: number[] = [],
+    bvhB: number[] = [];
+  const wallOrder = walls.map((_, i) => i);
+  const buildWallBvh = (from: number, to: number): number => {
+    let lx = 1e9,
+      ly = 1e9,
+      lz = 1e9,
+      hx = -1e9,
+      hy = -1e9,
+      hz = -1e9;
+    for (let k = from; k < to; k++) {
+      const b = wallBox[wallOrder[k]];
+      if (b[0] < lx) lx = b[0];
+      if (b[1] < ly) ly = b[1];
+      if (b[2] < lz) lz = b[2];
+      if (b[3] > hx) hx = b[3];
+      if (b[4] > hy) hy = b[4];
+      if (b[5] > hz) hz = b[5];
+    }
+    const node = bvhLoX.length;
+    bvhLoX.push(lx);
+    bvhLoY.push(ly);
+    bvhLoZ.push(lz);
+    bvhHiX.push(hx);
+    bvhHiY.push(hy);
+    bvhHiZ.push(hz);
+    bvhA.push(0);
+    bvhB.push(0);
+    const n = to - from;
+    if (n <= 4) {
+      bvhA[node] = -from - 1;
+      bvhB[node] = n;
+      return node;
+    }
+    const sx = hx - lx,
+      sy = hy - ly,
+      sz = hz - lz,
+      axis = sx >= sy && sx >= sz ? 0 : sy >= sz ? 1 : 2;
+    const mid = (from + to) >> 1;
+    const slice = wallOrder
+      .slice(from, to)
+      .sort(
+        (i, j) =>
+          wallBox[i][axis] +
+          wallBox[i][axis + 3] -
+          (wallBox[j][axis] + wallBox[j][axis + 3]),
+      );
+    for (let k = 0; k < n; k++) wallOrder[from + k] = slice[k];
+    bvhA[node] = buildWallBvh(from, mid);
+    bvhB[node] = buildWallBvh(mid, to);
+    return node;
+  };
+  if (walls.length) buildWallBvh(0, walls.length);
+  const bvhStack = new Int32Array(64);
+  const shadedXYZ = (
+    px: number,
+    py: number,
+    pz: number,
+    vx: number,
+    vy: number,
+    vz: number,
+    far: number,
+  ): boolean => {
+    if (!walls.length) return false;
+    const ix = vx ? 1 / vx : 1e30,
+      iy = vy ? 1 / vy : 1e30,
+      iz = vz ? 1 / vz : 1e30;
+    let sp = 1;
+    bvhStack[0] = 0;
+    while (sp > 0) {
+      const node = bvhStack[--sp];
+      let t0 = 0,
+        t1 = far;
+      const ax0 = (bvhLoX[node] - px) * ix,
+        ax1 = (bvhHiX[node] - px) * ix;
+      if (ax0 < ax1) {
+        if (ax0 > t0) t0 = ax0;
+        if (ax1 < t1) t1 = ax1;
+      } else {
+        if (ax1 > t0) t0 = ax1;
+        if (ax0 < t1) t1 = ax0;
+      }
+      if (t0 > t1) continue;
+      const ay0 = (bvhLoY[node] - py) * iy,
+        ay1 = (bvhHiY[node] - py) * iy;
+      if (ay0 < ay1) {
+        if (ay0 > t0) t0 = ay0;
+        if (ay1 < t1) t1 = ay1;
+      } else {
+        if (ay1 > t0) t0 = ay1;
+        if (ay0 < t1) t1 = ay0;
+      }
+      if (t0 > t1) continue;
+      const az0 = (bvhLoZ[node] - pz) * iz,
+        az1 = (bvhHiZ[node] - pz) * iz;
+      if (az0 < az1) {
+        if (az0 > t0) t0 = az0;
+        if (az1 < t1) t1 = az1;
+      } else {
+        if (az1 > t0) t0 = az1;
+        if (az0 < t1) t1 = az0;
+      }
+      if (t0 > t1) continue;
+      const a = bvhA[node];
+      if (a < 0) {
+        const from = -a - 1,
+          end = from + bvhB[node];
+        for (let k = from; k < end; k++) {
+          const i = wallOrder[k],
+            s = walls[i],
+            x = s.o[0] - px,
+            y = s.o[1] - py,
+            z = s.o[2] - pz,
+            t = x * vx + y * vy + z * vz,
+            r2 = wallR2[i];
+          if (x * x + y * y + z * z - t * t > r2 + 0.01) continue;
+          if (t * t > r2 && (t < 0 || (t - far) * (t - far) > r2)) continue;
+          if (slabBlocksXYZ(s, px, py, pz, vx, vy, vz, far)) return true;
+        }
+      } else {
+        bvhStack[sp++] = bvhB[node];
+        bvhStack[sp++] = a;
+      }
+    }
+    return false;
+  };
   const all = around(
     [
       ...solids.flatMap((s) => [s.lo, s.hi]),
@@ -1733,22 +1889,11 @@ export function createWreck(
           1e3,
         ),
       ),
+    /** True where a ray from (px, py, pz) along (vx, vy, vz) meets a thin wall or deck within `far` metres. */
+    shadedXYZ,
     /** True where a ray from p along the unit vector v meets a thin wall or deck within `far` metres. */
-    shaded: (p: number[], v: number[], far: number) => {
-      // Asked for every ray of every vertex: most walls are ruled out by the sphere round them.
-      for (let i = 0; i < walls.length; i++) {
-        const s = walls[i],
-          x = s.o[0] - p[0],
-          y = s.o[1] - p[1],
-          z = s.o[2] - p[2],
-          t = x * v[0] + y * v[1] + z * v[2],
-          r2 = s.hx * s.hx + s.hz * s.hz;
-        if (x * x + y * y + z * z - t * t > r2 + 0.01) continue;
-        if (t * t > r2 && (t < 0 || (t - far) * (t - far) > r2)) continue;
-        if (slabBlocks(s, p, v, far)) return true;
-      }
-      return false;
-    },
+    shaded: (p: number[], v: number[], far: number) =>
+      shadedXYZ(p[0], p[1], p[2], v[0], v[1], v[2], far),
     /** The world position of a point given in ship or floor terms. */
     place,
     onShip,

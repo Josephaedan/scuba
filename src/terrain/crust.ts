@@ -2,7 +2,7 @@
 // together under one skin. Every part is added to a single distance field, swollen and roughened, and the skin of
 // that field is drawn. So parts that touch are welded, broken edges are round, and nothing is flat or sharp.
 import { vn } from "../maths/noise";
-import { add, dot, len, norm, sub } from "../maths/vec";
+import { len, norm, sub } from "../maths/vec";
 import type { Vec3 } from "../maths/types";
 import type { Slab } from "./slab";
 import type { Tube } from "./wreck";
@@ -221,47 +221,98 @@ export function crustMesh(
 
   for (const s of slabs) {
     const hole = holeField(s),
-      span = [0, 1, 2].map(
-        (k) =>
-          Math.abs(s.ex[k]) * s.hx +
-          Math.abs(s.ey[k]) * s.hy +
-          Math.abs(s.ez[k]) * s.hz,
-      ) as Vec3;
-    let rim = 0;
-    put(
-      sub(s.o, span),
-      add(s.o, span),
-      (x, y, z) => {
-        const px = x - s.o[0],
-          py = y - s.o[1],
-          pz = z - s.o[2],
-          t = Math.abs(px * s.ey[0] + py * s.ey[1] + pz * s.ey[2]) - s.hy;
-        if (t > REACH) return 1e3;
-        const u = px * s.ex[0] + py * s.ex[1] + pz * s.ex[2],
-          w = px * s.ez[0] + py * s.ez[1] + pz * s.ez[2];
-        let d: number;
-        if (s.poly) d = outlineDistance(s.poly, u, w);
-        else {
-          const qu = Math.abs(u) - s.hx,
-            qw = Math.abs(w) - s.hz;
-          d =
-            Math.hypot(Math.max(qu, 0), Math.max(qw, 0)) +
-            Math.min(Math.max(qu, qw), 0);
+      ox = s.o[0],
+      oy = s.o[1],
+      oz = s.o[2],
+      ex0 = s.ex[0],
+      ex1 = s.ex[1],
+      ex2 = s.ex[2],
+      ey0 = s.ey[0],
+      ey1 = s.ey[1],
+      ey2 = s.ey[2],
+      ez0 = s.ez[0],
+      ez1 = s.ez[1],
+      ez2 = s.ez[2],
+      hx = s.hx,
+      hy = s.hy,
+      hz = s.hz,
+      sx = Math.abs(ex0) * hx + Math.abs(ey0) * hy + Math.abs(ez0) * hz,
+      sy = Math.abs(ex1) * hx + Math.abs(ey1) * hy + Math.abs(ez1) * hz,
+      sz = Math.abs(ex2) * hx + Math.abs(ey2) * hy + Math.abs(ez2) * hz,
+      fx = Math.floor((ox - sx - REACH) / CELL),
+      fy = Math.floor((oy - sy - REACH) / CELL),
+      fz = Math.floor((oz - sz - REACH) / CELL),
+      tx = Math.ceil((ox + sx + REACH) / CELL),
+      ty = Math.ceil((oy + sy + REACH) / CELL),
+      tz = Math.ceil((oz + sz + REACH) / CELL),
+      poly = s.poly,
+      ragFn = typeof s.rag === "function" ? s.rag : undefined,
+      ragNum = typeof s.rag === "number" ? s.rag : 0;
+    for (let bz = fz >> 4; bz <= tz >> 4; bz++) {
+      const k0 = Math.max(fz, bz * B),
+        k1 = Math.min(tz, bz * B + B - 1);
+      for (let by = fy >> 4; by <= ty >> 4; by++) {
+        const j0 = Math.max(fy, by * B),
+          j1 = Math.min(ty, by * B + B - 1);
+        for (let bx = fx >> 4; bx <= tx >> 4; bx++) {
+          const i0 = Math.max(fx, bx * B),
+            i1 = Math.min(tx, bx * B + B - 1);
+          let b: Block | undefined;
+          for (let k = k0; k <= k1; k++) {
+            const z = k * CELL,
+              pz = z - oz;
+            for (let j = j0; j <= j1; j++) {
+              const y = j * CELL,
+                py = y - oy,
+                tBase = py * ey1 + pz * ey2,
+                uBase = py * ex1 + pz * ex2,
+                wBase = py * ez1 + pz * ez2,
+                jk = (j & 15) * B + (k & 15) * B * B;
+              for (let i = i0; i <= i1; i++) {
+                const x = i * CELL,
+                  px = x - ox,
+                  t = Math.abs(px * ey0 + tBase) - hy;
+                if (t > REACH) continue;
+                const u = px * ex0 + uBase,
+                  w = px * ez0 + wBase;
+                let d: number;
+                if (poly) d = outlineDistance(poly, u, w);
+                else {
+                  const qu = Math.abs(u) - hx,
+                    qw = Math.abs(w) - hz;
+                  d =
+                    Math.hypot(Math.max(qu, 0), Math.max(qw, 0)) +
+                    Math.min(Math.max(qu, qw), 0);
+                }
+                if (d > REACH) continue;
+                if (hole) {
+                  const hd = hole(u, w);
+                  if (hd > d) d = hd;
+                }
+                const rag = ragFn ? ragFn(u, w) : ragNum;
+                // Growth stands off a face by its full depth, but closes an opening by less than half of it.
+                d += THICK * 0.6 + (rag ? rag * vn(x * 1.9, y * 1.9, z * 1.9) : 0);
+                const val =
+                  Math.hypot(Math.max(t, 0), Math.max(d, 0)) +
+                  Math.min(Math.max(t, d), 0) -
+                  THICK;
+                if (val > REACH) continue;
+                b ??= blockAt(bx, by, bz);
+                const at = (i & 15) + jk,
+                  old = b.d[at],
+                  h = Math.max(0, WELD - Math.abs(old - val)) / WELD;
+                if (val < old)
+                  b.edge[at] = Math.min(
+                    1,
+                    Math.max(0, 1 + (d - THICK * 0.6) / 0.22),
+                  );
+                b.d[at] = Math.min(old, val) - h * h * WELD * 0.25;
+              }
+            }
+          }
         }
-        if (d > REACH) return 1e3;
-        if (hole) d = Math.max(d, hole(u, w));
-        const rag = typeof s.rag === "function" ? s.rag(u, w) : (s.rag ?? 0);
-        // Growth stands off a face by its full depth, but closes an opening by less than half of it.
-        d += THICK * 0.6 + rag * vn(x * 1.9, y * 1.9, z * 1.9);
-        rim = Math.min(1, Math.max(0, 1 + (d - THICK * 0.6) / 0.22));
-        return (
-          Math.hypot(Math.max(t, 0), Math.max(d, 0)) +
-          Math.min(Math.max(t, d), 0) -
-          THICK
-        );
-      },
-      () => rim,
-    );
+      }
+    }
   }
 
   for (const t of tubes) {
@@ -271,28 +322,40 @@ export function crustMesh(
       // a heavy beam sags and is thinner towards its end
       heavy = !t.fitting && t.radius > 0.2,
       sag = heavy ? 0.4 : 0,
-      most = t.radius * 1.3 + sag;
+      most = t.radius * 1.3 + sag,
+      tax = t.a[0],
+      tay = t.a[1],
+      taz = t.a[2],
+      ax = along[0],
+      ay = along[1],
+      az = along[2],
+      invLong = 1 / (long || 1),
+      noiseScale = t.fitting ? 0 : 0.35;
     const lo = t.a.map((v, k) => Math.min(v, t.b[k]) - most) as Vec3,
       hi = t.a.map((v, k) => Math.max(v, t.b[k]) + most) as Vec3;
     put(
       lo,
       hi,
       (x, y, z) => {
-        const p = sub([x, y, z], t.a),
-          h = Math.min(long, Math.max(0, dot(p, along))),
-          u = h / (long || 1),
-          c = add(t.a, along, h),
-          bend = sag * Math.sin(u * Math.PI);
+        const px = x - tax,
+          py = y - tay,
+          pz = z - taz,
+          h = Math.min(long, Math.max(0, px * ax + py * ay + pz * az)),
+          u = h * invLong;
+        let cx = tax + ax * h,
+          cy = tay + ay * h,
+          cz = taz + az * h;
+        const bend = sag ? sag * Math.sin(u * Math.PI) : 0;
         if (bend) {
-          c[0] += bend * vn(h * 0.3, t.a[0], 5);
-          c[1] += bend * vn(h * 0.3, t.a[1], 9);
-          c[2] += bend * vn(h * 0.3, t.a[2], 2);
+          cx += bend * vn(h * 0.3, tax, 5);
+          cy += bend * vn(h * 0.3, tay, 9);
+          cz += bend * vn(h * 0.3, taz, 2);
         }
         const r =
           t.radius *
           (heavy ? 1.2 - 0.45 * u : 1) *
-          (1 + (t.fitting ? 0 : 0.35) * vn(h * 1.3, t.a[0] * 3, t.a[2] * 3));
-        return Math.hypot(x - c[0], y - c[1], z - c[2]) - r - THICK * 0.7;
+          (noiseScale ? 1 + noiseScale * vn(h * 1.3, tax * 3, taz * 3) : 1);
+        return Math.hypot(x - cx, y - cy, z - cz) - r - THICK * 0.7;
       },
       () => 0.35,
     );
