@@ -296,7 +296,7 @@ export function buildScene(o: BuildOptions): {
   });
   const gd = new Float32Array(72),
     gu = buf(dev, gd, GPUBufferUsage.UNIFORM);
-  const ventBuf = buf(dev, new Float32Array(4), GPUBufferUsage.UNIFORM);
+  const ventBuf = buf(dev, new Float32Array(8), GPUBufferUsage.UNIFORM);
   const corals = createCorals(dev, {
     globals: gu,
     pieces: [...inst, ...added],

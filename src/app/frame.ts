@@ -570,14 +570,19 @@ export function createFrame(sc: Scene): (now: number) => void {
     const speed = Math.hypot(me.v[0], me.v[1], me.v[2]);
     const effort = held ? 0 : clamp((me.kick ? 0.85 : 0) + speed * 0.65, 0, 1);
     const breath = sc.sound.step(dt, effort, diver.inf, diver.def);
-    const defQ = Math.round(clamp(diver.def, 0, 1) * 63);
-    const a0Q = Math.round(clamp(breath.ages[0], 0, 5.11) * 100);
-    const a1Q = Math.round(clamp(breath.ages[1], 0, 5.11) * 100);
-    const packedVent = defQ + a0Q * 64 + a1Q * 32768;
     dev.queue.writeBuffer(
       ventBuf,
       0,
-      new Float32Array([ventPos[0], ventPos[1], ventPos[2], packedVent]),
+      new Float32Array([
+        ventPos[0],
+        ventPos[1],
+        ventPos[2],
+        clamp(diver.def, 0, 1),
+        breath.ages[0],
+        breath.ages[1],
+        0,
+        0,
+      ]),
     );
     if (!isCutout) {
       corals.draw(p);

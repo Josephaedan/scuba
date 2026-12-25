@@ -82,15 +82,6 @@ test("breath model has pauses, per-breath variation, and rises with effort", () 
           expect(after).toBeGreaterThan(before);
         }
       }
-      // Verify 24-bit float32 vent.w packing round-trips exactly.
-      const defQ = Math.round(0.65 * 63);
-      const a0Q = Math.round(Math.min(5.11, snap.ages[0]) * 100);
-      const a1Q = Math.round(Math.min(5.11, snap.ages[1]) * 100);
-      const packed = defQ + a0Q * 64 + a1Q * 32768;
-      expect(packed).toBeLessThan(16777216);
-      expect(packed & 63).toBe(defQ);
-      expect((packed >> 6) & 511).toBe(a0Q);
-      expect((packed >> 15) & 511).toBe(a1Q);
     }
     prevAges = snap.ages;
   }
