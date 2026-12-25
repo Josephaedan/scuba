@@ -204,8 +204,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     // Ease diver drift while a species is under the crosshair so visitors can hold steady to identify it.
     const wantEase = identify.identifying ? 0.15 : 1;
     idEase += (wantEase - idEase) * (1 - Math.exp(-dt * 4));
-    // The view stays put while ?fish= shows one species, or the drift would bring other fish in between.
-    if (curCfg && !held && !sc.pop.sq && localCur.speed > 0) {
+    if (curCfg && !held && localCur.speed > 0) {
       const drift = diverCurrentVelocity(localCur.v);
       cam.p = add(cam.p, drift, dt * idEase);
     }
