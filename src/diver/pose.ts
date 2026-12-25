@@ -33,6 +33,8 @@ export interface DiverRig {
   flutter: number;
   /** Hysteresis latch for tight-space kick selection. */
   tight: boolean;
+  /** Key world-space body check points (head, tank, shoulders, hips, knees, fin tips) for plate-clipping prevention. */
+  bodyPoints: Vec3[];
   tip: number[];
   out: Float32Array;
   pose(
@@ -87,11 +89,11 @@ export const HOVER: Vec3[] = [
   [0, 0.16, 1],
 ];
 
-/** Hysteresis thresholds (m from leg sweep sample points to nearest solid) for switching between frog and flutter kick. */
-export const TIGHT_ENTER = 0.75;
-export const TIGHT_EXIT = 1.05;
+/** Hysteresis thresholds (m past the real ±0.93 m frog-kick fin reach) for switching between frog and flutter kick. */
+export const TIGHT_ENTER = 0.85;
+export const TIGHT_EXIT = 1.15;
 
-/** Measures clearance around the diver's hips and side leg-sweep area from the terrain distance field. */
+/** Measures clearance around the diver's real frog-kick fin sweep (±0.93 m left/right at the legs). */
 export function tightRoom(
   smp: (p: number[]) => number,
   p: number[],
@@ -103,20 +105,20 @@ export function tightRoom(
     cp = Math.cos(pit),
     back: Vec3 = [-sy * cp, -Math.sin(pit), cy * cp],
     right: Vec3 = [cy, 0, sy],
-    hip = add(p, back, 0.9);
+    legs = add(p, back, 1.35);
   return Math.min(
-    smp(hip),
-    smp(add(hip, right, -0.55)),
-    smp(add(hip, right, 0.55)),
+    smp(legs),
+    smp(add(legs, right, -0.93)),
+    smp(add(legs, right, 0.93)),
   );
 }
 
 /** Narrow alternating flutter kick for one leg (mirrored by caller via `s`): small amplitude, nearly straight legs. */
 export function flutter(t: number, side: number): [Vec3, Vec3, Vec3, Vec3] {
   const phase = t * 5.2 + (side > 0 ? Math.PI : 0);
-  const hip = Math.sin(phase) * 0.2;
-  const knee = Math.max(0, Math.sin(phase - 0.55)) * 0.24;
-  const ankle = Math.sin(phase - 1.0) * 0.26;
+  const hip = Math.sin(phase) * 0.16;
+  const knee = Math.max(0, Math.sin(phase - 0.55)) * 0.18;
+  const ankle = Math.sin(phase - 1.0) * 0.2;
   return [
     norm([0.075, -Math.cos(hip), Math.sin(hip)]),
     norm([0.06, -Math.cos(hip + knee), Math.sin(hip + knee)]),
@@ -226,6 +228,7 @@ export function makeDiver(
     fill: 0.32,
     flutter: 0,
     tight: false,
+    bodyPoints: [],
     tip: [],
     out,
     pose: () => {},
@@ -439,6 +442,18 @@ export function makeDiver(
     st.vent = wp(13, [BN[13][0], BN[13][1] + 0.025, BN[13][2]]);
     st.ldir = mv(W, st.aim);
     st.feet = add(org, mv(W, [0, -1.02, 0.05]));
+    st.bodyPoints = [
+      wp(2, [0, 0.62, 0]), // head
+      wp(1, [0, 0.28, 0.26]), // tank top
+      wp(9, BN[9]), // left shoulder
+      wp(11, BN[11]), // right shoulder
+      wp(3, BN[3]), // left hip
+      wp(6, BN[6]), // right hip
+      wp(4, BN[4]), // left knee
+      wp(7, BN[7]), // right knee
+      wp(5, add(BN[5], [0, -0.5, 0.12])), // left fin tip
+      wp(8, add(BN[8], [0, -0.5, 0.12])), // right fin tip
+    ];
   };
   return st;
 }

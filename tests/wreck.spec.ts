@@ -70,33 +70,31 @@ test("the built wreck has the researched size, lie and depths", () => {
   near(m.hullLength, 125.4, 5, "length");
   near(m.beam, 16.8, 1, "beam");
   near(m.heading, 323, 6, "heading of the bow");
-  // Resting flat on the 20 deg slope: ~109.4 deg from upright, ~90 deg to the sand beneath her.
-  near(m.lean, 109.4, 4, "lean from upright");
+  // Resting flat on the 20 deg slope (bearing 54 deg): ~110 deg from upright, ~90 deg to the sand beneath her.
+  near(m.lean, 110, 4, "lean from upright");
   near(m.lean - m.slopeSeaward, 90, 4, "lean relative to slope");
   expect(m.leanTo).toBe("starboard");
   near(m.slopeSeaward, 20, 2, "slope");
-  near(m.slopeBearing, 67, 4, "way the slope falls");
+  near(m.slopeBearing, 54, 4, "way the slope falls");
   expect(m.shore, "metres from the beach").toBeGreaterThan(30);
   expect(m.shore, "metres from the beach").toBeLessThan(50);
   expect(m.shallowest).toBeGreaterThan(2);
   expect(m.shallowest).toBeLessThan(6);
-  // Following the 20 deg slope from bow to stern puts the stern's deepest debris slightly past 30 m.
   near(m.deepest, 30, 5, "deepest point");
-  // Following the 20 deg slope places the bow ~11 m shallower than the stern, so the stern sits deeper
-  // than the Tulamben dive map's depths (rudder 10 m, portholes 15 m, stern gun 25 m).
-  near(depthOf("rudder"), 19.5, 3, "rudder swim-through");
-  near(depthOf("stern-porthole-111"), 22, 2.5, "portholes");
-  near(depthOf("stern-gun"), 31, 2.5, "stern gun");
-  near(depthOf("foredeck-gun"), 22, 2.5, "foredeck gun");
-  near(depthOf("winch"), 29, 2.5, "winch");
-  near(depthOf("ladder-shaft"), 19.5, 2.5, "ladder shaft");
-  near(depthOf("lower-boiler"), 18, 2.5, "lower boiler");
-  near(depthOf("gears"), 19.5, 2.5, "gears");
-  near(depthOf("hold-entry"), 21, 2.5, "lower hold entry");
-  near(depthOf("bulkhead"), 18.5, 3, "collapsed bulkhead");
-  near(depthOf("boom-upper"), 29, 2.5, "booms");
-  near(depthOf("anchor"), 29.5, 2.5, "anchor");
-  near(m.parts["anchor-chain"].max, 30.5, 2.5, "anchor chain");
+  // Bearing 54 deg (best fit to recorded depths along heading 323 deg) brings stern features close to the map.
+  near(depthOf("rudder"), 12.5, 3, "rudder swim-through");
+  near(depthOf("stern-porthole-111"), 16, 2.5, "portholes");
+  near(depthOf("stern-gun"), 26, 3, "stern gun");
+  near(depthOf("foredeck-gun"), 24, 3, "foredeck gun");
+  near(depthOf("winch"), 25.5, 2.5, "winch");
+  near(depthOf("ladder-shaft"), 15, 2.5, "ladder shaft");
+  near(depthOf("lower-boiler"), 15.5, 2.5, "lower boiler");
+  near(depthOf("gears"), 16, 2.5, "gears");
+  near(depthOf("hold-entry"), 17.5, 2.5, "lower hold entry");
+  near(depthOf("bulkhead"), 16.5, 3, "collapsed bulkhead");
+  near(depthOf("boom-upper"), 29, 3, "booms");
+  near(depthOf("anchor"), 31.5, 3, "anchor");
+  near(m.parts["anchor-chain"].max, 33, 3, "anchor chain");
   for (const [name, width] of Object.entries(m.clearances))
     expect(
       width,

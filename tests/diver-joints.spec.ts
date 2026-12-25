@@ -94,13 +94,13 @@ test("kick switches smoothly from frog to flutter in tight spaces with hysteresi
   expect(d.tight).toBe(false);
   expect(d.flutter).toBe(0);
 
-  // Hysteresis band (0.75..1.05): does not enter flutter when coming from open water
+  // Hysteresis band (0.85..1.15): does not enter flutter when coming from open water
   for (let i = 30; i < 45; i++)
-    d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, i / 30, 0.9);
+    d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, i / 30, 1.0);
   expect(d.tight).toBe(false);
   expect(d.flutter).toBe(0);
 
-  // Tight space (< 0.75): smoothly blends into flutter kick
+  // Tight space (< 0.85): smoothly blends into flutter kick
   d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, 1.5, 0.6);
   expect(d.tight).toBe(true);
   expect(d.flutter).toBeGreaterThan(0);
@@ -109,13 +109,13 @@ test("kick switches smoothly from frog to flutter in tight spaces with hysteresi
     d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, i / 30, 0.6);
   expect(d.flutter).toBeGreaterThan(0.95);
 
-  // Hysteresis band (0.75..1.05): stays in flutter when coming from tight space
+  // Hysteresis band (0.85..1.15): stays in flutter when coming from tight space
   for (let i = 120; i < 150; i++)
-    d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, i / 30, 0.9);
+    d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, i / 30, 1.0);
   expect(d.tight).toBe(true);
   expect(d.flutter).toBeGreaterThan(0.95);
 
-  // Open water (> 1.05): smoothly blends back to frog kick
+  // Open water (> 1.15): smoothly blends back to frog kick
   d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, 5.0, 1.5);
   expect(d.tight).toBe(false);
   expect(d.flutter).toBeGreaterThan(0);
@@ -147,4 +147,32 @@ test("flutter kick stays narrow, alternating, and keeps knees within human range
   expect(maxKneeFlex, "flutter knee bend stays slight").toBeLessThan(40);
   expect(maxLeftWidth, "flutter kick stays narrow").toBeLessThan(0.25);
   expect(sawOpposite, "legs alternate in opposite directions").toBe(true);
+});
+
+test("at 0.42 m tight wreck clearance, head, tank, shoulders, hips, knees and flutter fins stay clear of a flat plate", () => {
+  const d = makeDiver([0, 0, 0], [1, 1, 1], [1, 1, 1], [1, 1, 1]);
+  d.tip = [...BN[15]];
+  const q = makeSwim(0);
+  q.go = 1;
+  // Diver centre is 0.42 m from a flat side wall (x = -0.42) and flat floor (y = -10.42)
+  const wallX = -0.42;
+  const floorY = -10.42;
+  let minWall = Infinity;
+  let minFloor = Infinity;
+  for (let i = 0; i < 180; i++) {
+    d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, i / 30, 0.42);
+    if (d.flutter < 0.99) continue;
+    for (const bp of d.bodyPoints) {
+      minWall = Math.min(minWall, bp[0] - wallX);
+      minFloor = Math.min(minFloor, bp[1] - floorY);
+    }
+  }
+  expect(
+    minWall,
+    "no body/tank/fin point crosses the side plate",
+  ).toBeGreaterThan(0.05);
+  expect(
+    minFloor,
+    "no body/tank/fin point crosses the floor plate",
+  ).toBeGreaterThan(0.05);
 });
