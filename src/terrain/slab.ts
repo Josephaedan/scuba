@@ -69,18 +69,27 @@ export function slabBlocks(
   return Math.abs(u) < s.hx && Math.abs(w) < s.hz && !s.hole?.(u, w);
 }
 
+/** Shared multi-scale crust swell for slab faces and edges, used by both `slabMesh` and growth seating. */
+export function slabCrustSwell(p: Vec3, edge: number, crust: number): number {
+  if (crust <= 0) return 0;
+  const b =
+    0.58 * vn(p[0] * 2.8 + 1.3, p[1] * 2.8 + 4.7, p[2] * 2.8 + 9.2) +
+    0.42 * vn(p[0] * 7.9 + 5.1, p[1] * 7.9 + 2.3, p[2] * 7.9 + 7.4);
+  return crust * (0.28 + 0.62 * edge) + b * crust * (0.48 + 0.72 * edge);
+}
+
 /**
  * Position, unit normal and edge (0 to 1) for every corner of every triangle, seven numbers each. A free edge
  * carries the pale growth that edges do. When `crust` > 0 (metres), corners and edges swell and wobble with
- * deterministic world-space noise so beams, rims and plate edges are uneven against the water.
+ * deterministic world-space noise and free edges become rounded swollen pillows instead of sharp 90° boxes.
  */
 export function slabMesh(s: Slab, out: number[], crust = 0): void {
   if (s.poly) return polyMesh(s, s.poly, out, crust);
   const rawCell = s.cell ?? 0.4,
-    // Keep large plates coarse so load time stays fast; only subdivide narrow beams/rims slightly.
+    // Keep huge plates coarse so load time stays fast; refine narrow beams/rims/posts slightly.
     cell =
-      crust > 0 && Math.min(s.hx, s.hz) <= 0.45
-        ? Math.min(rawCell, 0.32)
+      crust > 0 && Math.min(s.hx, s.hz) <= 0.6
+        ? Math.min(rawCell, 0.28)
         : rawCell,
     nx = Math.max(1, Math.ceil((2 * s.hx) / cell - 0.01)),
     nz = Math.max(1, Math.ceil((2 * s.hz) / cell - 0.01)),
@@ -95,18 +104,9 @@ export function slabMesh(s: Slab, out: number[], crust = 0): void {
       );
   const has = (i: number, j: number) =>
     i >= 0 && j >= 0 && i < nx && j < nz && kept[i + j * nx];
-  /** Multi-scale world-space crust displacement so adjacent slabs stay watertight. */
-  const bump = (p: Vec3, amp: number) =>
-    amp *
-    (0.62 * vn(p[0] * 3.1 + 1.3, p[1] * 3.1 + 4.7, p[2] * 3.1 + 9.2) +
-      0.38 * vn(p[0] * 8.7 + 5.1, p[1] * 8.7 + 2.3, p[2] * 8.7 + 7.4));
-  const lumpOut = (p: Vec3, n: Vec3, edge: number): Vec3 => {
-    if (crust <= 0) return p;
-    const swell =
-      crust * (0.28 + 0.65 * edge) + bump(p, crust * (0.55 + 0.85 * edge));
-    return add(p, n, swell);
-  };
-  /** A grid corner, moved about if it is on an edge of the plate. */
+  const lumpOut = (p: Vec3, n: Vec3, edge: number): Vec3 =>
+    crust <= 0 ? p : add(p, n, slabCrustSwell(p, edge, crust));
+  /** A grid corner, smoothed along free edges so broken borders and holes show no saw-tooth grid steps. */
   const corner = (i: number, j: number) => {
     let u = -s.hx + i * du,
       w = -s.hz + j * dw;
@@ -118,16 +118,28 @@ export function slabMesh(s: Slab, out: number[], crust = 0): void {
     );
     const rag = typeof s.rag === "function" ? s.rag(u, w) : s.rag;
     if (free && (rag || crust > 0)) {
+      // Gently pull lone jagged boundary corners inward so broken edges read as smooth ragged curves.
+      const fill =
+        (has(i - 1, j - 1) ? 1 : 0) +
+        (has(i, j - 1) ? 1 : 0) +
+        (has(i - 1, j) ? 1 : 0) +
+        (has(i, j) ? 1 : 0);
+      if (crust > 0 && fill === 1) {
+        const sx = (has(i, j - 1) || has(i, j) ? 1 : -1) * du * 0.28;
+        const sz = (has(i - 1, j) || has(i, j) ? 1 : -1) * dw * 0.28;
+        u += sx;
+        w += sz;
+      }
       const p = slabPoint(s, u, 0, w),
-        amp = (rag ?? 0) * 2 + crust * 1.45;
+        amp = (rag ?? 0) * 1.4 + crust * 1.1;
       u +=
         amp *
-        (0.65 * vn(p[0] * 2.3, p[1] * 2.3, p[2] * 2.3) +
-          0.35 * vn(p[0] * 7.5 + 3, p[1] * 7.5, p[2] * 7.5));
+        (0.68 * vn(p[0] * 1.9, p[1] * 1.9, p[2] * 1.9) +
+          0.32 * vn(p[0] * 5.3 + 3, p[1] * 5.3, p[2] * 5.3));
       w +=
         amp *
-        (0.65 * vn(p[2] * 2.3 + 5, p[0] * 2.3, p[1] * 2.3) +
-          0.35 * vn(p[2] * 7.5 + 8, p[0] * 7.5, p[1] * 7.5));
+        (0.68 * vn(p[2] * 1.9 + 5, p[0] * 1.9, p[1] * 1.9) +
+          0.32 * vn(p[2] * 5.3 + 8, p[0] * 5.3, p[1] * 5.3));
     }
     return { u, w, edge: free ? 0.85 : 0.15 };
   };
@@ -150,7 +162,7 @@ export function slabMesh(s: Slab, out: number[], crust = 0): void {
           push(lumpOut(p0, n, c[k].edge), n, c[k].edge);
         }
       }
-      // Its thickness, where the next piece is missing.
+      // Its thickness, where the next piece is missing: swollen, rounded pillow edge when overgrown.
       for (const [a, b, di, dj] of [
         [0, 1, 0, -1],
         [1, 2, 1, 0],
@@ -160,13 +172,35 @@ export function slabMesh(s: Slab, out: number[], crust = 0): void {
         if (has(i + di, j + dj)) continue;
         const n = norm(add(add([0, 0, 0], s.ex, di), s.ez, dj)),
           down = neg(s.ey),
-          q = [
-            lumpOut(slabPoint(s, c[a].u, s.hy, c[a].w), s.ey, 0.85),
-            lumpOut(slabPoint(s, c[b].u, s.hy, c[b].w), s.ey, 0.85),
-            lumpOut(slabPoint(s, c[b].u, -s.hy, c[b].w), down, 0.85),
-            lumpOut(slabPoint(s, c[a].u, -s.hy, c[a].w), down, 0.85),
-          ];
-        for (const k of [0, 1, 2, 0, 2, 3]) push(q[k], n, 0.85);
+          t0 = lumpOut(slabPoint(s, c[a].u, s.hy, c[a].w), s.ey, 0.85),
+          t1 = lumpOut(slabPoint(s, c[b].u, s.hy, c[b].w), s.ey, 0.85),
+          b1 = lumpOut(slabPoint(s, c[b].u, -s.hy, c[b].w), down, 0.85),
+          b0 = lumpOut(slabPoint(s, c[a].u, -s.hy, c[a].w), down, 0.85);
+        if (crust > 0) {
+          // Beveled/rounded swollen mid-edge seam eliminates sharp 90° box edges.
+          const m0 = lumpOut(slabPoint(s, c[a].u, 0, c[a].w), n, 0.95),
+            m1 = lumpOut(slabPoint(s, c[b].u, 0, c[b].w), n, 0.95),
+            nTop = norm(add(n, s.ey, 0.6)),
+            nBot = norm(add(n, down, 0.6));
+          for (const [p, nr] of [
+            [t0, nTop],
+            [t1, nTop],
+            [m1, n],
+            [t0, nTop],
+            [m1, n],
+            [m0, n],
+            [m0, n],
+            [m1, n],
+            [b1, nBot],
+            [m0, n],
+            [b1, nBot],
+            [b0, nBot],
+          ] as [Vec3, Vec3][])
+            push(p, nr, 0.9);
+        } else {
+          const q = [t0, t1, b1, b0];
+          for (const k of [0, 1, 2, 0, 2, 3]) push(q[k], n, 0.85);
+        }
       }
     }
 }

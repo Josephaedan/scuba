@@ -1046,7 +1046,7 @@ test("growth on the wreck stands on it, muted, and leaves every way through open
   ).toEqual([]);
 
   const onRod = (p: number[]) =>
-    ship.tubes.some(({ a, b, radius }) => {
+    ship.tubes.some(({ a, b, radius, grown }) => {
       const run = [0, 1, 2].map((k) => b[k] - a[k]),
         t = Math.min(
           1,
@@ -1056,9 +1056,17 @@ test("growth on the wreck stands on it, muted, and leaves every way through open
               run.reduce((sum, x) => sum + x * x, 0),
           ),
         );
-      return (
-        Math.hypot(...run.map((x, k) => p[k] - a[k] - x * t)) < radius + 0.1
-      );
+      // Allow for displaced crust and centreline bend on overgrown rods.
+      const crust = ship.overgrowth * 0.07;
+      const thick = radius > 0.2;
+      const bend = thick ? 0.45 * Math.sin(t * Math.PI) : 0;
+      const reach =
+        radius * (thick ? 1.25 : 1.18) +
+        crust * (grown ? 0.48 : 0.22) +
+        Math.min(0.095, radius * 0.6 + 0.04) * (grown ? 1.2 : 1) +
+        bend +
+        0.1;
+      return Math.hypot(...run.map((x, k) => p[k] - a[k] - x * t)) < reach;
     });
   // on a face of a plate as it is drawn, which the diver's stand-in for it is thicker than
   const onPlate = (p: number[]) =>
@@ -1066,7 +1074,11 @@ test("growth on the wreck stands on it, muted, and leaves every way through open
       const d = [0, 1, 2].map((k) => p[k] - s.o[k]),
         on = (e: number[]) =>
           Math.abs(e.reduce((sum, x, k) => sum + x * d[k], 0));
-      return on(s.ex) <= s.hx && on(s.ez) <= s.hz && on(s.ey) <= s.hy + 0.1;
+      return (
+        on(s.ex) <= s.hx &&
+        on(s.ez) <= s.hz &&
+        on(s.ey) <= s.hy + 0.1 + ship.overgrowth * 0.07
+      );
     });
   // or on a corner of the hull as it is drawn, where the field is a little off a thin wall
   const onHull = (p: number[]) => {
@@ -1123,4 +1135,134 @@ test("wreck overgrowth and rust settings are validated and drive the shader", ()
   expect(overgrown).toContain("const WRECK_OVERGROWTH:f32=1.;");
   expect(overgrown).toContain("const WRECK_RUST:f32=1.;");
   expect(clean).toContain("const WRECK_OVERGROWTH:f32=0.2;");
+});
+
+test("no mound on the wreck floats away from the drawn surface", () => {
+  const site = parseSite(siteJson()),
+    T = buildTerrain(site);
+  const { inst } = placeGrowth(T, site),
+    added = placeExtras(T, site, inst, []);
+  const mounds = added.filter((o) => {
+    const id = SPECIES[speciesOf(o)].data.id;
+    return (
+      id === "porites" || id === "dipsastraea" || id === "acanthella-cavernosa"
+    );
+  });
+  expect(mounds.length, "mounds placed on the wreck").toBeGreaterThan(500);
+
+  // Spatial grid over all wreck triangles (including displaced rods, slabs and hull lumps) for exact surface lookup.
+  const cell = 0.6;
+  const key = (cx: number, cy: number, cz: number) => `${cx},${cy},${cz}`;
+  const grid = new Map<string, number[]>();
+  const V = T.V,
+    I = T.I;
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t] * 8,
+      b = I[t + 1] * 8,
+      c = I[t + 2] * 8;
+    const m = Math.hypot(V[a + 3], V[a + 4], V[a + 5]);
+    if (m < 2.5) continue;
+    const x0 = Math.floor(Math.min(V[a], V[b], V[c]) / cell),
+      x1 = Math.floor(Math.max(V[a], V[b], V[c]) / cell),
+      y0 = Math.floor(Math.min(V[a + 1], V[b + 1], V[c + 1]) / cell),
+      y1 = Math.floor(Math.max(V[a + 1], V[b + 1], V[c + 1]) / cell),
+      z0 = Math.floor(Math.min(V[a + 2], V[b + 2], V[c + 2]) / cell),
+      z1 = Math.floor(Math.max(V[a + 2], V[b + 2], V[c + 2]) / cell);
+    for (let x = x0; x <= x1; x++)
+      for (let y = y0; y <= y1; y++)
+        for (let z = z0; z <= z1; z++) {
+          const k = key(x, y, z);
+          let list = grid.get(k);
+          if (!list) grid.set(k, (list = []));
+          list.push(t);
+        }
+  }
+  const triDist = (p: number[], t: number): number => {
+    const ai = I[t] * 8,
+      bi = I[t + 1] * 8,
+      ci = I[t + 2] * 8;
+    const ax = V[ai],
+      ay = V[ai + 1],
+      az = V[ai + 2];
+    const abx = V[bi] - ax,
+      aby = V[bi + 1] - ay,
+      abz = V[bi + 2] - az;
+    const acx = V[ci] - ax,
+      acy = V[ci + 1] - ay,
+      acz = V[ci + 2] - az;
+    const apx = p[0] - ax,
+      apy = p[1] - ay,
+      apz = p[2] - az;
+    const d1 = abx * apx + aby * apy + abz * apz,
+      d2 = acx * apx + acy * apy + acz * apz;
+    if (d1 <= 0 && d2 <= 0) return Math.hypot(apx, apy, apz);
+    const bpx = p[0] - V[bi],
+      bpy = p[1] - V[bi + 1],
+      bpz = p[2] - V[bi + 2];
+    const d3 = abx * bpx + aby * bpy + abz * bpz,
+      d4 = acx * bpx + acy * bpy + acz * bpz;
+    if (d3 >= 0 && d4 <= d3) return Math.hypot(bpx, bpy, bpz);
+    const vc = d1 * d4 - d3 * d2;
+    if (vc <= 0 && d1 >= 0 && d3 <= 0) {
+      const v = d1 / (d1 - d3);
+      return Math.hypot(apx - v * abx, apy - v * aby, apz - v * abz);
+    }
+    const cpx = p[0] - V[ci],
+      cpy = p[1] - V[ci + 1],
+      cpz = p[2] - V[ci + 2];
+    const d5 = abx * cpx + aby * cpy + abz * cpz,
+      d6 = acx * cpx + acy * cpy + acz * cpz;
+    if (d6 >= 0 && d5 <= d6) return Math.hypot(cpx, cpy, cpz);
+    const vb = d5 * d2 - d1 * d6;
+    if (vb <= 0 && d2 >= 0 && d6 <= 0) {
+      const w = d2 / (d2 - d6);
+      return Math.hypot(apx - w * acx, apy - w * acy, apz - w * acz);
+    }
+    const va = d3 * d6 - d5 * d4;
+    if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+      const w = (d4 - d3) / (d4 - d3 + (d5 - d6));
+      return Math.hypot(
+        bpx - w * (V[ci] - V[bi]),
+        bpy - w * (V[ci + 1] - V[bi + 1]),
+        bpz - w * (V[ci + 2] - V[bi + 2]),
+      );
+    }
+    const denom = 1 / (va + vb + vc);
+    const v = vb * denom,
+      w = vc * denom;
+    return Math.hypot(
+      apx - abx * v - acx * w,
+      apy - aby * v - acy * w,
+      apz - abz * v - acz * w,
+    );
+  };
+  const distToDrawnSurface = (p: number[]): number => {
+    const cx = Math.floor(p[0] / cell),
+      cy = Math.floor(p[1] / cell),
+      cz = Math.floor(p[2] / cell);
+    let best = Infinity;
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dz = -1; dz <= 1; dz++) {
+          const list = grid.get(key(cx + dx, cy + dy, cz + dz));
+          if (!list) continue;
+          for (const t of list) {
+            const d = triDist(p, t);
+            if (d < best) best = d;
+          }
+        }
+    return best;
+  };
+  // Each mound is sunk 0.05–0.06 m into the drawn surface; no mound's base may be farther than 0.065 m from it.
+  const floating = mounds
+    .map((o) => ({
+      id: SPECIES[speciesOf(o)].data.id,
+      p: o.p.map((x) => +x.toFixed(2)),
+      d: distToDrawnSurface(o.p),
+    }))
+    .filter((m) => m.d > 0.065);
+  expect(
+    floating.slice(0, 8),
+    `${floating.length} of ${mounds.length} mounds float off the drawn surface`,
+  ).toEqual([]);
 });
