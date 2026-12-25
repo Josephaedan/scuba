@@ -1,0 +1,156 @@
+{
+  "title": "SS Thistlegorm, Egypt (Gulf of Suez, Sha'ab Ali)",
+  "site": "ss-thistlegorm",
+  "basis": [
+    "**Survey and historical evidence:** the May 2022 repeat photogrammetry survey published in [*Heritage* 2025, 8(12), 504](https://www.mdpi.com/2571-9408/8/12/504) (DOI 10.3390/heritage8120504), [The Thistlegorm Project](https://thethistlegormproject.com/3d-photogrammetry-survey/), [Wikipedia](https://en.wikipedia.org/wiki/SS_Thistlegorm), [Dive The World](https://www.dive-the-world.com/diving-sites-egypt-thistlegorm.php), [Scuba Diving](https://www.scubadiving.com/travel/red-sea/full-penetration-wreck-thistlegorm), and [Alert Diver](https://alertdiver.eu/en_US/articles/cult-dive-the-thistlegorm/).",
+    "**Builder's plans not publicly available:** SS Thistlegorm was built by Joseph L. Thompson & Sons, Sunderland (Yard No. 599, launched April 1940). Original shipyard plans are held in Tyne & Wear Archives and are not freely downloadable online; the hull form is approximated from registered dimensions and typical 1940 British tramp cargo steamer proportions.",
+    "**War grave status:** No legal war-grave designation was found. Nine crew and gunners died when the ship sank on 6 October 1941 (*Heritage* 2025); the disclaimer notes that the site should be treated with respect."
+  ],
+  "rows": [
+    {
+      "label": "Registered hull length (broken hull parts measured)",
+      "researched": "126.5 m (415.1 ft registered; Heritage cites 125 m)",
+      "measure": "hullLength",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/SS_Thistlegorm); [Heritage 2025](https://www.mdpi.com/2571-9408/8/12/504)",
+      "value": 126.5
+    },
+    {
+      "label": "Length as it lies, including the blast gap",
+      "researched": "over 140 m reported",
+      "measure": "overallLength",
+      "unit": "m",
+      "sources": "[The Thistlegorm Project](https://thethistlegormproject.com/3d-photogrammetry-survey/)"
+    },
+    {
+      "label": "Beam",
+      "researched": "17.7 m (58.2 ft)",
+      "measure": "beam",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/SS_Thistlegorm)",
+      "value": 17.7
+    },
+    {
+      "label": "Hull depth (modelled keel to weather deck; registered moulded depth 7.6 m)",
+      "researched": "7.6 m moulded depth to second deck; ~12 m keel to weather deck (guess from surveyed wheelhouse/bow)",
+      "measure": "hullDepth",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/SS_Thistlegorm); [Heritage 2025](https://www.mdpi.com/2571-9408/8/12/504)"
+    },
+    {
+      "label": "Bow heading",
+      "researched": "0° (north)",
+      "measure": "heading",
+      "unit": "°",
+      "sources": "[Heritage 2025](https://www.mdpi.com/2571-9408/8/12/504)",
+      "value": 0
+    },
+    {
+      "label": "Forward hull lean from upright",
+      "researched": "about 0° (upright)",
+      "measure": "lean",
+      "unit": "°",
+      "sources": "[Heritage 2025](https://www.mdpi.com/2571-9408/8/12/504)",
+      "value": 0
+    },
+    {
+      "label": "Blast gap between forward hull and stern",
+      "researched": "about 20 m",
+      "measure": "gap",
+      "unit": "m",
+      "sources": "[Dive The World](https://www.dive-the-world.com/diving-sites-egypt-thistlegorm.php)",
+      "value": 20
+    },
+    {
+      "label": "Shallowest point (wheelhouse / mast)",
+      "researched": "11.5 m top of wheelhouse (mast reaches shallower)",
+      "measure": "shallowest",
+      "unit": "m",
+      "sources": "[Heritage 2025](https://www.mdpi.com/2571-9408/8/12/504)"
+    },
+    {
+      "label": "Deepest point (seabed / propeller)",
+      "researched": "30 to 33 m (32 m measured)",
+      "measure": "deepest",
+      "unit": "m",
+      "sources": "[Heritage 2025](https://www.mdpi.com/2571-9408/8/12/504); [Dive The World](https://www.dive-the-world.com/diving-sites-egypt-thistlegorm.php); [Wikipedia](https://en.wikipedia.org/wiki/SS_Thistlegorm)",
+      "value": [30, 33]
+    },
+    {
+      "label": "Bridge house / wheelhouse",
+      "researched": "11.5 m at top of wheelhouse",
+      "measure": "part:bridge-house",
+      "unit": "m",
+      "sources": "[Heritage 2025](https://www.mdpi.com/2571-9408/8/12/504)",
+      "value": 11.5,
+      "at": "min"
+    },
+    {
+      "label": "Stern 4-inch low-angle gun",
+      "researched": "on port-leaning stern (~22–28 m)",
+      "measure": "part:stern-gun-la",
+      "unit": "m",
+      "sources": "[Heritage 2025](https://www.mdpi.com/2571-9408/8/12/504); [Wikipedia](https://en.wikipedia.org/wiki/SS_Thistlegorm)",
+      "value": [20, 29]
+    },
+    {
+      "label": "Port locomotive on seabed",
+      "researched": "about 30–32 m seabed depth",
+      "measure": "part:locomotive-port",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/SS_Thistlegorm); [Heritage 2025](https://www.mdpi.com/2571-9408/8/12/504)",
+      "value": [26, 32]
+    },
+    {
+      "label": "Starboard locomotive on seabed",
+      "researched": "about 30–32 m seabed depth",
+      "measure": "part:locomotive-starboard",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/SS_Thistlegorm); [Heritage 2025](https://www.mdpi.com/2571-9408/8/12/504)",
+      "value": [26, 32]
+    },
+    {
+      "label": "Rudder",
+      "researched": "about 32 m near propeller",
+      "measure": "part:rudder",
+      "unit": "m",
+      "sources": "[Dive The World](https://www.dive-the-world.com/diving-sites-egypt-thistlegorm.php)",
+      "value": [25, 32]
+    }
+  ],
+  "disagreements": [
+    "**Length:** 126.5 m registered (Wikipedia), 125 m (Heritage 2025), 146 m (Alert Diver, likely wrong); site over 140 m with the blast gap (Thistlegorm Project).",
+    "**Seabed depth:** 30 m (Wikipedia), 31 m (UKHO 43147), 32 m (Heritage 2025), 33 m (Dive The World). Built with a 31.5 m wreck bottom and 32 m sand.",
+    "**Seabed type:** rocky (Heritage 2025) vs sandy (Dive The World).",
+    "**Hold 3 contents & access:** munitions (Scuba Diving, Dive The World) vs coal (Alert Diver); best access vs hard to access.",
+    "**Bombed hold:** hold 4 (Heritage 2025) vs port side of hold 5 first hit (Dive The World).",
+    "**Stern gun calibre:** 4-inch (Wikipedia, Admiralty Fleet Order) vs 4.7-inch in several dive guides."
+  ],
+  "open": [
+    "Original shipyard general arrangement plan from Tyne & Wear Archives (Yard No. 599) was not publicly available.",
+    "Exact coordinates of the two locomotives and detached locomotive boilers (60–80 m out in the 21.9 ha debris field) exceed the local site box.",
+    "Exact monthly visibility series: satellite Kd490 overestimates clarity near the wreck, so monthly values are estimated from dive-guide seasonal reports (15–25 m typical, 20–30 m spring/autumn)."
+  ],
+  "guesses": [
+    "Hull form curves, sheer, raised deck islands, and bulwarks (approximate 1940 British tramp cargo steamer).",
+    "Exact hatch dimensions, side breach openings, and hold 1 collapse geometry.",
+    "Funnel stub, fore mast height, and exact cargo counts/positions (representative trucks, motorcycles, railway wagons, and crates).",
+    "Exact lean of the stern (-82° to port) and derived vertical drop (3.51 m) for the upright forward section.",
+    "Distance of the two locomotives from the hull (±24 m) so they fit comfortably inside the terrain block.",
+    "Monthly visibility values (18–24 m) and starting camera position."
+  ],
+  "weak": [
+    "Locomotive boilers separated during the 1941 blast and lie 60–80 m away; they are not included in this terrain block.",
+    "Only a representative subset of the cargo (6 trucks, 4 motorcycles, 3 railway wagons, 3 crates/carriers) is modelled rather than all 32+ trucks and 27+ motorcycles.",
+    "The hull is a rusty, lumpy, encrusted surface with no clean plating or visible rivets; inside holds are dark but still show rusty iron and lumps rather than pure black.",
+    "Some recorded Red Sea species without individual JSON files use generic family appearances (labelled \"approximate appearance\").",
+    "The `measure.ts` slope check reports angles near 0° because the wreck lies on a nearly flat seabed."
+  ],
+  "credits": [
+    "Repeat photogrammetry survey data (facts only): *Heritage* 2025, 8(12), 504 (https://www.mdpi.com/2571-9408/8/12/504).",
+    "Diving & archaeological descriptions (facts only): The Thistlegorm Project (https://thethistlegormproject.com/3d-photogrammetry-survey/), Wikipedia (https://en.wikipedia.org/wiki/SS_Thistlegorm), Dive The World, Scuba Diving, Alert Diver, CDWS 2023 notice.",
+    "Marine species records: iNaturalist observations within 0.5 km (CC BY-NC 4.0, non-commercial use only; catalogue/ss-thistlegorm/cc-by-nc.json).",
+    "Sea surface temperature: NOAA Coral Reef Watch 2021–2025 (public domain; catalogue/ss-thistlegorm/open.json).",
+    "Charted position & depth cross-check: UKHO wreck 43147 via EMODnet (CC BY 4.0; catalogue/ss-thistlegorm/cc-by.json)."
+  ]
+}

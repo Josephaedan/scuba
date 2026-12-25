@@ -733,9 +733,9 @@
                           "type": "number"
                         },
                         "lean": {
-                          "description": "Degrees from upright of the hull forward of this break, if not the ship's.",
+                          "description": "Degrees from upright of the hull forward of this break (positive is starboard, negative is port), if not the ship's.",
                           "type": "number",
-                          "minimum": 0,
+                          "minimum": -140,
                           "maximum": 140
                         },
                         "crust": {
@@ -866,7 +866,12 @@
                             "funnel",
                             "ventilator",
                             "davit",
-                            "boat"
+                            "boat",
+                            "truck",
+                            "motorcycle",
+                            "locomotive",
+                            "wagon",
+                            "crate"
                           ]
                         },
                         "at": {

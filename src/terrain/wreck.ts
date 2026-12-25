@@ -1521,6 +1521,213 @@ export function createWreck(
         });
         break;
       }
+      case "truck": {
+        // A wartime cargo lorry: chassis, four wheels, bonnet, cab and flatbed/cargo body.
+        const [long, wide, tall] = p.size ?? [5.4, 2.2, 2.4];
+        const wR = Math.max(0.45, tall * 0.22);
+        local(p.id, fr, long + wide + tall, (l, up, v) =>
+          Math.min(
+            // Chassis rails & flatbed
+            box(l, up - wR * 1.15, v, long * 0.48, 0.28, wide * 0.44),
+            // Rear cargo box (open-topped feel with side boards)
+            box(
+              l + long * 0.14,
+              up - (wR * 1.2 + tall * 0.34),
+              v,
+              long * 0.31,
+              tall * 0.34,
+              wide * 0.46,
+            ),
+            // Cab
+            box(
+              l - long * 0.22,
+              up - (wR * 1.2 + tall * 0.36),
+              v,
+              long * 0.14,
+              tall * 0.36,
+              wide * 0.44,
+            ),
+            // Bonnet / engine hood
+            box(
+              l - long * 0.4,
+              up - (wR * 1.2 + tall * 0.22),
+              v,
+              long * 0.1,
+              tall * 0.22,
+              wide * 0.34,
+            ),
+            // Four wheels
+            cylinder(
+              Math.abs(v) - wide * 0.42,
+              Math.hypot(l - long * 0.3, up - wR),
+              0.24,
+              wR,
+            ),
+            cylinder(
+              Math.abs(v) - wide * 0.42,
+              Math.hypot(l + long * 0.26, up - wR),
+              0.24,
+              wR,
+            ),
+          ),
+        );
+        break;
+      }
+      case "motorcycle": {
+        // A wartime motorbike (BSA M20 / Norton 16H silhouette): two wheels, frame/tank, seat, handlebars.
+        const [long, wide, tall] = p.size ?? [2.1, 0.75, 1.05];
+        const wR = Math.max(0.32, tall * 0.34);
+        local(p.id, fr, long + wide + tall, (l, up, v) =>
+          Math.min(
+            // Front and rear wheels
+            cylinder(v, Math.hypot(l - long * 0.32, up - wR), 0.16, wR),
+            cylinder(v, Math.hypot(l + long * 0.32, up - wR), 0.16, wR),
+            // Engine, frame and fuel tank
+            box(l, up - tall * 0.56, v, long * 0.24, tall * 0.24, wide * 0.28),
+            // Seat
+            box(
+              l + long * 0.18,
+              up - tall * 0.72,
+              v,
+              long * 0.14,
+              0.12,
+              wide * 0.24,
+            ),
+          ),
+        );
+        // Handlebars & front forks as tubes for crisp silhouette
+        tubes.push(
+          {
+            id: p.id,
+            a: point(fr, long * 0.22, tall * 0.92, -wide * 0.52),
+            b: point(fr, long * 0.22, tall * 0.92, wide * 0.52),
+            radius: 0.08,
+            fitting: true,
+          },
+          {
+            id: p.id,
+            a: point(fr, long * 0.24, tall * 0.9, 0),
+            b: point(fr, long * 0.32, wR, 0),
+            radius: 0.09,
+            fitting: true,
+          },
+        );
+        break;
+      }
+      case "locomotive": {
+        // A steam locomotive (e.g. LMS Stanier 8F): long cylindrical boiler, firebox, cab, frame, driving wheels, stack.
+        const [long, wide, tall] = p.size ?? [12.0, 2.8, 3.85];
+        const bR = Math.max(0.85, wide * 0.36);
+        const wR = Math.max(0.55, tall * 0.18);
+        local(p.id, fr, long + wide + tall, (l, up, v) =>
+          Math.min(
+            // Heavy frame / running plate
+            box(l, up - wR * 1.45, v, long * 0.48, 0.35, wide * 0.46),
+            // Cylindrical boiler & smokebox
+            cylinder(
+              l - long * 0.08,
+              Math.hypot(up - (wR * 1.8 + bR * 0.95), v),
+              long * 0.34,
+              bR,
+            ),
+            // Smokestack at smokebox front
+            cylinder(
+              up - (wR * 1.8 + bR * 1.9 + 0.35),
+              Math.hypot(l - long * 0.32, v),
+              0.42,
+              0.3,
+            ),
+            // Steam dome mid-boiler
+            cylinder(
+              up - (wR * 1.8 + bR * 1.9 + 0.25),
+              Math.hypot(l - long * 0.02, v),
+              0.3,
+              0.42,
+            ),
+            // Cab at rear end
+            box(
+              l + long * 0.34,
+              up - (wR * 1.65 + tall * 0.34),
+              v,
+              long * 0.13,
+              tall * 0.34,
+              wide * 0.48,
+            ),
+            // Driving wheels (4 pairs along the frame)
+            cylinder(
+              Math.abs(v) - wide * 0.44,
+              Math.hypot(l - long * 0.28, up - wR),
+              0.24,
+              wR * 0.85,
+            ),
+            cylinder(
+              Math.abs(v) - wide * 0.44,
+              Math.hypot(l - long * 0.06, up - wR),
+              0.24,
+              wR,
+            ),
+            cylinder(
+              Math.abs(v) - wide * 0.44,
+              Math.hypot(l + long * 0.12, up - wR),
+              0.24,
+              wR,
+            ),
+            cylinder(
+              Math.abs(v) - wide * 0.44,
+              Math.hypot(l + long * 0.3, up - wR),
+              0.24,
+              wR,
+            ),
+          ),
+        );
+        break;
+      }
+      case "wagon": {
+        // A railway wagon or water/coal tender: chassis, wheels, and tank/open-box body.
+        const [long, wide, tall] = p.size ?? [7.6, 2.6, 2.8];
+        const wR = Math.max(0.45, tall * 0.18);
+        local(p.id, fr, long + wide + tall, (l, up, v) =>
+          Math.min(
+            // Chassis deck
+            box(l, up - wR * 1.4, v, long * 0.48, 0.3, wide * 0.46),
+            // Body
+            box(
+              l,
+              up - (wR * 1.5 + tall * 0.32),
+              v,
+              long * 0.44,
+              tall * 0.32,
+              wide * 0.45,
+            ),
+            // Two pairs of wheels / bogies
+            cylinder(
+              Math.abs(v) - wide * 0.44,
+              Math.hypot(l - long * 0.3, up - wR),
+              0.24,
+              wR,
+            ),
+            cylinder(
+              Math.abs(v) - wide * 0.44,
+              Math.hypot(l + long * 0.3, up - wR),
+              0.24,
+              wR,
+            ),
+          ),
+        );
+        break;
+      }
+      case "crate": {
+        // A heavy cargo crate, ammunition stack or armoured carrier hull.
+        const [long, wide, tall] = p.size ?? [2.2, 1.4, 1.1];
+        local(
+          p.id,
+          fr,
+          long + wide + tall,
+          (l, up, v) =>
+            box(l, up - tall / 2, v, long / 2, tall / 2, wide / 2) - 0.08,
+        );
+        break;
+      }
     }
   }
 
@@ -1905,8 +2112,19 @@ export function createWreck(
     nearest(p: number[]): [string, number] {
       let id = "hull",
         d = 1e3;
-      for (const s of solids) {
-        const q = s.sdf(p[0], p[1], p[2]);
+      const px = p[0],
+        py = p[1],
+        pz = p[2];
+      for (let i = 0; i < solids.length; i++) {
+        const s = solids[i];
+        // Non-hull solids have tight boxes: skip any that cannot beat d.
+        if (i >= sections.length && d > 0) {
+          const bx = Math.max(s.lo[0] - px, 0, px - s.hi[0]),
+            by = Math.max(s.lo[1] - py, 0, py - s.hi[1]),
+            bz = Math.max(s.lo[2] - pz, 0, pz - s.hi[2]);
+          if (bx * bx + by * by + bz * bz >= d * d) continue;
+        }
+        const q = s.sdf(px, py, pz);
         if (q < d) [id, d] = [s.id, q];
       }
       // A thin part whose whole sphere is farther off than the best so far cannot be it.
