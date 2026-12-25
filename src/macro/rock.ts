@@ -601,11 +601,10 @@ function placeRockGrowth(
   for (const [id, want, sizeRange] of wants) {
     const sp = speciesIndex(id);
     if (sp < 0 || !grows(site, sp)) continue;
+    const amt = amount(site, sp);
+    if (amt <= 0) continue;
     const { data } = SPECIES[sp];
-    const target = Math.max(
-      1,
-      Math.round(want * Math.min(amount(site, sp), 1.5)),
-    );
+    const target = Math.max(1, Math.round(want * Math.min(amt, 1.5)));
     const sheet =
       id === "turf" ||
       id === "encrusting-coral" ||

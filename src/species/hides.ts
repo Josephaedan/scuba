@@ -27,6 +27,7 @@ const shell = {
 export const greenTurtle = hide("green-turtle", shell);
 export const hawksbill = hide("hawksbill", shell);
 export const marineIguana = hide("marine-iguana", { ...counter, crest: rgb });
+export const seal = hide("seal", { ...counter, spots: rgb });
 
 type Hide =
   | typeof whaleShark
@@ -36,7 +37,8 @@ type Hide =
   | typeof oceanicManta
   | typeof greenTurtle
   | typeof hawksbill
-  | typeof marineIguana;
+  | typeof marineIguana
+  | typeof seal;
 export type HidePattern = z.infer<Hide>;
 
 /** Dark slits down the side of the neck, `count` of them from `from`. */
@@ -165,6 +167,31 @@ c=mix(c,${v3(crest)},ss_(.56,.72,vn(vec3f(q.s*90.,q.a*26.,6.)))*ss_(.15,.08,q.s)
 c=mix(c,${v3(crest)},ss_(.965,.975,q.s)*ss_(.995,.985,q.s));
 let lip=bar(q.a-.6,.012,.008)*ss_(.085,.07,q.s);c*=1.-.7*lip;h-=lip*.002;
 c=mix(c,vec3f(.004),ss_(.55,.3,distance(vec2f(q.s*90.,q.a*14.),vec2f(1.6,3.2))));`;
+    }
+    case "seal": {
+      const { back, belly, spots } = p.colours;
+      return `gl=.42;sil=.08*ss_(.2,.75,q.a);${countershade(v3(back), v3(belly), 0.56, 0.14)}
+let up=ss_(.86,.32,q.a);
+// short slick coat grain
+c*=.94+.12*vn(vec3f(q.s*65.,q.a*24.,2.));
+// mottled harbor seal spots and irregular blotches across back and flanks
+let su=q.s*24.+1.2*(vn(vec3f(q.s*10.,q.a*8.,3.))-.5);
+let sv=q.a*11.+1.1*(vn(vec3f(q.a*7.,q.s*9.,5.))-.5);
+let f=cell(vec2f(su,sv));
+let f2=cell(vec2f(su*2.1+3.7,sv*1.9-1.4));
+let blot=ss_(.38,.18,f.x)*step(.32,f.y);
+let speck=ss_(.29,.14,f2.x)*step(.42,f2.y)*.75;
+let spot=max(blot,speck)*ss_(.07,.16,q.s)*ss_(.98,.9,q.s);
+c=mix(c,${v3(spots)},spot*(.28+.62*up));
+// dark muzzle nose pad and subtle mouth line
+let nose=ss_(.034,.012,q.s)*ss_(.52,.22,q.a);
+c=mix(c,${v3(spots)}*.55,nose);
+let nostril=bar(q.a-.28-q.s*1.2,.016,.009)*ss_(.042,.018,q.s);
+c=mix(c,vec3f(.01),nostril);
+let mouth=bar(q.a-.58-.08*ss_(.02,.08,q.s),.012,.007)*ss_(.095,.07,q.s);
+c*=1.-.65*mouth;h-=mouth*.002;
+// dark hind flippers toward the trailing edge
+c=mix(c,${v3(spots)}*.85,ss_(.86,.97,q.s)*.35);`;
     }
   }
 }

@@ -46,6 +46,7 @@ export interface View {
 export interface Binds {
   bT: GPUBindGroup;
   bD: GPUBindGroup;
+  bFP: GPUBindGroup;
   bX: GPUBindGroup[];
   bS: GPUBindGroup;
   bN: GPUBindGroup;
@@ -112,8 +113,15 @@ export interface Scene {
   diver: DiverRig;
   dvb: GPUBuffer;
   dvn: number;
-  dm: { torchAt: number; tip: number[] };
+  dm: {
+    torchAt: number;
+    tip: number[];
+    fpViewAt: number;
+    fpViewEnd: number;
+  };
   dbn: GPUBuffer;
+  fpbn: GPUBuffer;
+  ventBuf: GPUBuffer;
   buddies: Buddy[];
   bind: Binds;
   schools: School[];

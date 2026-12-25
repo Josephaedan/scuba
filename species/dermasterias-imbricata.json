@@ -1,0 +1,54 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "dermasterias-imbricata",
+  "family": "sea-star",
+  "name": "Leather Star",
+  "scientificName": "Dermasterias imbricata",
+  "size": 0.24,
+  "proportions": {
+    "arms": 5,
+    "armWidth": 0.118,
+    "cushion": 0.48
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.48, 0.14, 0.06],
+      "flank": [0.34, 0.28, 0.22],
+      "belly": [0.64, 0.56, 0.44]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "bumps": 0.4,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.26, 0.34, 0.32],
+        "scale": 14,
+        "cover": 0.42
+      },
+      {
+        "type": "mottle",
+        "colour": [0.72, 0.28, 0.09],
+        "scale": 22,
+        "cover": 0.28
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.42, 0.22, 0.12]
+    },
+    "opacity": 0.92
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 5,
+    "speed": 0
+  }
+}

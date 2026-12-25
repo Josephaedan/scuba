@@ -49,6 +49,7 @@ import {
   Manta,
   Turtle,
   Iguana,
+  Seal,
 } from "./giants";
 
 export const FAMILY_CLASSES: Record<FishFamily, new () => Fish> = {
@@ -93,4 +94,5 @@ export const FAMILY_CLASSES: Record<FishFamily, new () => Fish> = {
   manta: Manta,
   turtle: Turtle,
   iguana: Iguana,
+  seal: Seal,
 };

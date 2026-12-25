@@ -1,0 +1,60 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "taenianotus-triacanthus",
+  "family": "scorpionfish",
+  "name": "Leaf Scorpionfish",
+  "scientificName": "Taenianotus triacanthus",
+  "size": 0.1,
+  "proportions": {
+    "deep": 1.25,
+    "thick": 0.52,
+    "eye": {
+      "s": 0.18,
+      "y": 0.65,
+      "r": 0.024,
+      "pupil": 0.48
+    }
+  },
+  "colours": {
+    "iris": "#d8a040"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.68, 0.42, 0.14],
+      "flank": [0.78, 0.54, 0.2],
+      "belly": [0.84, 0.66, 0.3]
+    },
+    "silver": 0,
+    "gloss": 0.2,
+    "bumps": 1.2,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.42, 0.22, 0.08],
+        "scale": 22,
+        "cover": 0.32
+      },
+      {
+        "type": "dots",
+        "colour": [0.92, 0.88, 0.74],
+        "density": 48,
+        "radius": 0.18
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.74, 0.5, 0.18],
+      "edge": [0.44, 0.24, 0.08]
+    },
+    "opacity": 0.92
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 3,
+    "speed": 0
+  }
+}

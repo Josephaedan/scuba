@@ -1,0 +1,70 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "parapercis-tetracantha",
+  "family": "goby",
+  "name": "Reticulated Sandperch",
+  "scientificName": "Parapercis tetracantha",
+  "size": 0.24,
+  "proportions": {
+    "deep": 0.88,
+    "thick": 0.9
+  },
+  "colours": {
+    "iris": "#a89864"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.56, 0.48, 0.38],
+      "flank": [0.76, 0.72, 0.62],
+      "belly": [0.86, 0.84, 0.78]
+    },
+    "silver": 0,
+    "gloss": 0.3,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.24, 0.14, 0.08],
+        "at": 0.24,
+        "width": 0.036
+      },
+      {
+        "type": "bar",
+        "colour": [0.24, 0.14, 0.08],
+        "at": 0.4,
+        "width": 0.038
+      },
+      {
+        "type": "bar",
+        "colour": [0.24, 0.14, 0.08],
+        "at": 0.56,
+        "width": 0.038
+      },
+      {
+        "type": "bar",
+        "colour": [0.24, 0.14, 0.08],
+        "at": 0.72,
+        "width": 0.036
+      },
+      {
+        "type": "bar",
+        "colour": [0.24, 0.14, 0.08],
+        "at": 0.88,
+        "width": 0.03
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.7, 0.66, 0.56]
+    },
+    "opacity": 0.7
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 4,
+    "speed": 0.08
+  }
+}
