@@ -272,6 +272,15 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
   // Soft corals and sea fans are the first species, in the same order as their kinds.
   const listed = [grows(site, 0), grows(site, 1)];
   const shown = inst.filter((o) => o.k > 1 || listed[o.k]);
+  // Cold-water kelp reefs keep k=5 patches as turf rather than remapping them to tropical red sponge or lilac coral,
+  // and mute them toward earthy brown, olive and dull red turf.
+  if (site.waterColour === "kelp") {
+    for (const o of shown)
+      if (o.k === 5) {
+        o.sp = speciesIndex("turf");
+        o.mute = 0.65;
+      }
+  }
   if (!ships.length) return { inst: shown, vtx };
   const kept = shown.filter(sparse);
   for (const o of kept) {

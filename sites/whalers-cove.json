@@ -1,0 +1,377 @@
+{
+  "$schema": "../schema/site.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "whalers-cove",
+  "name": "Whalers Cove",
+  "disclaimer": "Central California giant kelp forest reconstruction. Depths and features are from dive guides or guessed, not surveyed.",
+  "waterColour": "kelp",
+  "location": {
+    "country": "United States",
+    "region": "Point Lobos, California",
+    "latitude": 36.528,
+    "longitude": -121.956,
+    "source": "https://www.parks.ca.gov/?page_id=571 (Point Lobos State Natural Reserve, Whalers Cove boat ramp area)"
+  },
+  "terrain": {
+    "source": "https://www.baue.org/projects/maps/whalers_cove/ (Sand Channel running north-south flanked by rocky reefs and kelp forests); https://www.shorediving.com/Earth/USA_West/CalN/Whalers_Cove/index.htm (30-50 ft inner/channel depths). Layout and rock dimensions are guesses.",
+    "sand": {
+      "depth": 16.5,
+      "guess": true
+    },
+    "pieces": [
+      {
+        "type": "wall",
+        "name": "West kelp wall",
+        "position": {
+          "x": -15,
+          "z": -4,
+          "guess": true
+        },
+        "length": 44,
+        "thickness": 14,
+        "crest": {
+          "depth": 4.8,
+          "guess": true
+        },
+        "bearing": 90,
+        "batter": 18
+      },
+      {
+        "type": "wall",
+        "name": "East kelp wall",
+        "position": {
+          "x": 15,
+          "z": -4,
+          "guess": true
+        },
+        "length": 44,
+        "thickness": 14,
+        "crest": {
+          "depth": 5.2,
+          "guess": true
+        },
+        "bearing": 270,
+        "batter": 18
+      },
+      {
+        "type": "flat",
+        "name": "Inner cove shelf",
+        "position": {
+          "x": 0,
+          "z": -24,
+          "guess": true
+        },
+        "width": 32,
+        "length": 14,
+        "depth": 6.2,
+        "edgeSlope": 3.0
+      },
+      {
+        "type": "pinnacle",
+        "name": "West channel boulder",
+        "position": {
+          "x": -6.5,
+          "z": 6,
+          "guess": true
+        },
+        "crest": {
+          "depth": 10.5,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.2,
+          "base": 5.5,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "name": "East channel boulder",
+        "position": {
+          "x": 7.0,
+          "z": 3,
+          "guess": true
+        },
+        "crest": {
+          "depth": 10.0,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.4,
+          "base": 5.8,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": -8.2,
+          "z": -6,
+          "guess": true
+        },
+        "crest": {
+          "depth": 8.6,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.6,
+          "base": 6.2,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 8.4,
+          "z": -8,
+          "guess": true
+        },
+        "crest": {
+          "depth": 9.2,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.3,
+          "base": 6.0,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": -5.8,
+          "z": -16,
+          "guess": true
+        },
+        "crest": {
+          "depth": 7.8,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.5,
+          "base": 5.6,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 6.2,
+          "z": -17,
+          "guess": true
+        },
+        "crest": {
+          "depth": 8.2,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.1,
+          "base": 5.4,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": -9.5,
+          "z": 16,
+          "guess": true
+        },
+        "crest": {
+          "depth": 11.2,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.0,
+          "base": 5.2,
+          "guess": true
+        }
+      },
+      {
+        "type": "pinnacle",
+        "position": {
+          "x": 9.5,
+          "z": 15,
+          "guess": true
+        },
+        "crest": {
+          "depth": 11.6,
+          "guess": true
+        },
+        "radius": {
+          "top": 2.0,
+          "base": 5.2,
+          "guess": true
+        }
+      }
+    ]
+  },
+  "conditions": {
+    "temperature": {
+      "celsius": [
+        10.5, 10.5, 10.5, 10.0, 10.5, 11.5, 12.0, 12.5, 13.0, 13.0, 12.0, 11.0
+      ],
+      "source": "Central California / Monterey dive guides (typical 48-56 F / 9-13 C range across upwelling and fall calm seasons); monthly values are rounded estimates",
+      "guess": true
+    },
+    "visibility": {
+      "metres": [11, 10, 8, 8, 9, 10, 11, 12, 16, 17, 15, 12],
+      "source": "Point Lobos dive guides (typical 15-30 ft / 5-9 m in spring plankton blooms, 30-55 ft / 9-17 m in calm fall)",
+      "guess": true
+    },
+    "season": {
+      "notes": [
+        "Winter swells thin the canopy; calm windows can be clear.",
+        "Winter storms reset the canopy and stir up sand.",
+        "Spring upwelling begins; plankton blooms reduce visibility.",
+        "Cold nutrient-rich upwelling; kelp regrows rapidly.",
+        "Late spring blooms; new fronds push toward the surface.",
+        "Canopy fills in over the reefs and channel edges.",
+        "Summer fog and wind chop; dense midwater kelp.",
+        "Thick late-summer canopy filtering golden shafts of light.",
+        "Fall calm begins; visibility improves steadily.",
+        "Peak fall clarity ('Monterey Indian summer') and full canopy.",
+        "Late fall: usually calm with clear water and mature kelp.",
+        "Early winter swells begin thinning the surface canopy."
+      ],
+      "guess": true
+    }
+  },
+  "surfaces": {
+    "rock": [
+      {
+        "material": "coralline",
+        "colour": [0.36, 0.25, 0.27],
+        "amount": 0.9
+      },
+      {
+        "material": "turf",
+        "colour": [0.22, 0.14, 0.08],
+        "amount": 1.05
+      },
+      {
+        "material": "turf",
+        "colour": [0.24, 0.09, 0.09],
+        "amount": 0.65
+      },
+      {
+        "material": "barnacles",
+        "amount": 0.35
+      }
+    ]
+  },
+  "growth": {
+    "soft-coral": 0,
+    "sea-fan": 0,
+    "anemone": 0,
+    "hard-coral": 0,
+    "sun-coral": 0,
+    "black-coral": 0,
+    "whip-coral": 0,
+    "sponge": 0,
+    "hydroid": 0.12,
+    "turf": 0.5
+  },
+  "landmarks": [
+    {
+      "id": "sand-channel",
+      "name": "Sand Channel",
+      "x": 0,
+      "z": 0,
+      "depth": 15,
+      "source": "https://www.baue.org/projects/maps/whalers_cove/"
+    },
+    {
+      "id": "inner-shelf",
+      "name": "Inner cove shelf",
+      "x": 0,
+      "z": -22,
+      "depth": 6.2,
+      "guess": true
+    }
+  ],
+  "vegetation": [
+    {
+      "id": "macrocystis-pyrifera",
+      "name": "Giant Kelp",
+      "scientificName": "Macrocystis pyrifera",
+      "kind": "kelp",
+      "abundance": 1.0,
+      "records": 22,
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=36.528&lng=-121.956&radius=1.5&taxon_id=48220 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "nereocystis-luetkeana",
+      "name": "Bull Kelp",
+      "scientificName": "Nereocystis luetkeana",
+      "kind": "kelp",
+      "abundance": 1.0,
+      "records": 33,
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=36.528&lng=-121.956&radius=1.5&taxon_id=48220 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "pterygophora-californica",
+      "name": "Stalked Kelp",
+      "scientificName": "Pterygophora californica",
+      "kind": "algae",
+      "abundance": 1.0,
+      "records": 1,
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=36.528&lng=-121.956&radius=1.5&taxon_id=48220 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "egregia-menziesii",
+      "name": "Feather Boa Kelp",
+      "scientificName": "Egregia menziesii",
+      "kind": "algae",
+      "abundance": 1.0,
+      "records": 7,
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=36.528&lng=-121.956&radius=1.5&taxon_id=48220 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "phyllospadix-scouleri",
+      "name": "Scouler's Surfgrass",
+      "scientificName": "Phyllospadix scouleri",
+      "kind": "seagrass",
+      "abundance": 1.0,
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=36.528&lng=-121.956&radius=10&taxon_name=Phyllospadix (122 records within 10 km; regional presence, CC BY-NC 4.0)",
+      "guess": true
+    }
+  ],
+  "species": [
+    {
+      "id": "common-bottlenose-dolphin",
+      "nearbyOnly": true,
+      "station": {
+        "loop": {
+          "x": 0,
+          "depth": 6.5,
+          "z": -4,
+          "radius": {
+            "x": 22,
+            "z": 24
+          },
+          "rise": 1.2
+        },
+        "guess": true
+      },
+      "visit": {
+        "everyMinutes": 4,
+        "staysMinutes": 3,
+        "guess": true
+      },
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=36.528&lng=-121.956&radius=5&taxon_name=Tursiops%20truncatus (59 records within 5 km; CC BY-NC 4.0)"
+    }
+  ],
+  "start": {
+    "x": -2.2,
+    "z": 9.5,
+    "depth": 9.2,
+    "yaw": 0.28,
+    "pitch": 0.2,
+    "guess": true
+  },
+  "boundary": {
+    "radius": 66,
+    "guess": true
+  }
+}
