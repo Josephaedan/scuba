@@ -7,8 +7,9 @@
   "size": 0.2,
   "proportions": {
     "arms": 5,
-    "armWidth": 0.185,
-    "cushion": 0.28
+    "armWidth": 0.18,
+    "cushion": 0.18,
+    "web": 0.72
   },
   "colours": {
     "iris": "#101010"
@@ -16,9 +17,9 @@
   "pattern": {
     "name": "marks",
     "colours": {
-      "back": [0.64, 0.14, 0.02],
-      "flank": [0.72, 0.19, 0.03],
-      "belly": [0.8, 0.58, 0.34]
+      "back": [0.68, 0.14, 0.02],
+      "flank": [0.62, 0.12, 0.018],
+      "belly": [0.54, 0.1, 0.015]
     },
     "silver": 0,
     "gloss": 0.18,

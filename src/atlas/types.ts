@@ -36,6 +36,8 @@ export interface SiteLandmark {
   depth: number | null;
   /** Projected onto the map's rotated u,v plane (metres). */
   p: [number, number];
+  /** Optional [dx, dy] pixel offset for the landmark's chart label. */
+  labelOffset?: [number, number];
 }
 
 export interface FloorGrid {
@@ -63,6 +65,8 @@ export interface SiteTopo {
   floor?: FloorGrid;
   /** True for non-wreck sites. */
   wreckless: boolean;
+  /** True when the site has a sloping shore (controls the "Shore" label on the depth profile). */
+  hasSlope?: boolean;
   /** Rotation u-coordinate of the cross-section cut. */
   uc: number;
   /** Side view of the wreck at the cross-section, as an SVG path in metres: across the map, then depth. */
