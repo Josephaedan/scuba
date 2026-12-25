@@ -1,8 +1,10 @@
 // Site page with two tabs: "Map and conditions" and "Animals".
 import {
+  CLEAR,
   depthTint,
   edgeDepth,
   PALETTE,
+  prepareReef,
   prepareTopo,
   renderChartFrame,
   renderCompass,
@@ -80,6 +82,9 @@ function defaultViewForSite(detail: AtlasSiteDetail): {
 function isDeepChart(detail: AtlasSiteDetail): boolean {
   return detail.topo.wreckless && edgeDepth(detail.topo) > 22;
 }
+
+/** Behind dark names that lie on the golden rock. */
+const ROCK_HALO = "#FFE6B0";
 
 type Box = [x0: number, y0: number, x1: number, y1: number];
 
@@ -203,8 +208,10 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
       Math.min(topo.h - 1, Math.round((ey / s + v0 - topo.z0) / topo.step)),
     );
     const under = -G[vx + vy * topo.w];
-    const ha = depthTint(under);
-    const dk = preset ? ey > 420 : under > 20;
+    const onRock =
+      !!topo.floor && prepareReef(topo).rise[vx + vy * topo.w] > CLEAR;
+    const ha = onRock ? ROCK_HALO : depthTint(under);
+    const dk = preset ? ey > 420 : under > 20 && !onRock;
     out += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${dk ? PALETTE.shell : PALETTE.ink}" stroke-width="1.6"/>`;
     out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${PALETTE.shell}" stroke="${PALETTE.ink}" stroke-width="2"/>`;
     out += `<g class="lm" stroke="${ha}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${dk ? PALETTE.shell : PALETTE.ink}">`;
@@ -218,7 +225,11 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
   // Start point beacon
   const [sx, sy] = X(topo.start.p[0], topo.start.p[1]);
   out += renderReadyMarker(sx, sy, 8);
-  out += `<g class="lm" stroke="${depthTint(31)}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${PALETTE.shell}"><text x="${(sx - 24).toFixed(1)}" y="${(sy + 2).toFixed(1)}" text-anchor="end">You start here</text><text class="s" x="${(sx - 24).toFixed(1)}" y="${(sy + 20).toFixed(1)}" text-anchor="end">${topo.start.depth} m</text></g>`;
+  const startCell =
+    Math.round((topo.start.p[0] - 8 - topo.x0) / topo.step) +
+    Math.round((topo.start.p[1] - topo.z0) / topo.step) * topo.w;
+  const startOnRock = !!topo.floor && prepareReef(topo).rise[startCell] > CLEAR;
+  out += `<g class="lm" stroke="${startOnRock ? ROCK_HALO : depthTint(31)}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${startOnRock ? PALETTE.ink : PALETTE.shell}"><text x="${(sx - 24).toFixed(1)}" y="${(sy + 2).toFixed(1)}" text-anchor="end">You start here</text><text class="s" x="${(sx - 24).toFixed(1)}" y="${(sy + 20).toFixed(1)}" text-anchor="end">${topo.start.depth} m</text></g>`;
 
   // Scale bar (0, 20, 40 m)
   const sbX = 882 - 40 * s; // ends before the Start button
@@ -344,7 +355,7 @@ export function renderSitePage(
           <div><b>${visM != null ? `${Math.round(visM)} m` : "–"}</b>visibility in ${MONTHS[month]}</div>
           <div><b>${fmtCount(detail.speciesCount, detail.speciesMore)}</b>species</div>
         </div>
-        <div class="site-stamp">${detail.surveyed ? "Surveyed by echo sounder" : "Reconstruction, not a survey"}</div>
+        <div class="site-stamp">Not For Navigation</div>
       `;
       page.appendChild(hero);
 
@@ -403,20 +414,10 @@ export function renderSitePage(
       // Cross section + conditions by month
       const low = document.createElement("section");
       low.className = "site-low";
-      const sectionTitle = detail.isWreck
-        ? "Cut through the wreck, shore to deep"
-        : "Cut through the site";
-      const note =
-        detail.id === "darwin-arch"
-          ? "Drawn from the 3D dive model. Galapagos Research 68 (2016) does not carry an open reuse licence, so no figure from it is traced here. Not for dive planning."
-          : detail.isWreck
-            ? "No survey of this wreck has been published. Drawn from the 3D dive, which is built from the ship’s plans and divers’ depths."
-            : "Drawn from the 3D dive model. Not surveyed and not for dive planning.";
       low.innerHTML = `
         <div>
-          <h2>${sectionTitle}</h2>
-          <svg class="site-section-svg" viewBox="0 0 960 352" role="img" aria-label="${sectionTitle}">${renderCrossSectionSvg(detail.topo, 960, 352, { labels: true, maxDepth: 36 })}</svg>
-          <p class="site-note">${esc(note)}</p>
+          <h2>Depth profile</h2>
+          <svg class="site-section-svg" viewBox="0 0 960 352" role="img" aria-label="Depth profile">${renderCrossSectionSvg(detail.topo, 960, 352, { labels: true, maxDepth: 36 })}</svg>
         </div>
         <div>
           <h2>Conditions by month</h2>

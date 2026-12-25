@@ -3,6 +3,11 @@ import { expect, test } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import {
+  CLEAR,
+  floorAt,
+  prepareReef,
+  renderTopoSvg,
+  sampleFloor,
   createMemoryAtlasSource,
   formatNoStop,
   openAtlas,
@@ -317,4 +322,39 @@ test("Animals page background picker chooses only recorded sites with pictures a
     formatSiteWatermark({ name: "Richelieu Rock", country: "Thailand" }),
   ).toBe("Richelieu Rock, Thailand");
   expect(formatSiteWatermark(undefined)).toBeUndefined();
+});
+
+test("a rock site's map shows golden rock on a floor that reaches past the mapped square", () => {
+  const n = 41;
+  const all: number[] = [];
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++)
+      all.push(-30 + Math.max(0, 20 - Math.hypot(i - 20, j - 20) * 2));
+  const topo = {
+    x0: -20,
+    z0: -20,
+    step: 1,
+    w: n,
+    h: n,
+    all,
+    ground: all,
+    mat: all.map(() => 1),
+    wreckless: true,
+    uc: 0,
+    cut: [],
+    north: [0, -1] as [number, number],
+    rotationDeg: 180,
+    landmarks: [],
+    start: { x: 0, z: 0, depth: 5, yaw: 0, p: [0, 0] as [number, number] },
+    bounds: [-20, -20, 20, 20] as [number, number, number, number],
+    floor: sampleFloor((x) => -30 + x / 100, 180, [-50, -50, 50, 50]),
+  };
+  expect(floorAt(topo.floor, 40, 3)).toBeCloseTo(-29.6, 2);
+  const { rise, top } = prepareReef(topo);
+  expect(top).toBeGreaterThan(-13);
+  expect(rise[20 + 20 * n]).toBeGreaterThan(17);
+  expect(rise[2 + 2 * n]).toBeLessThan(CLEAR);
+  const svg = renderTopoSvg(topo, 400, 400, 5, -40, -40);
+  expect(svg).toContain('fill="#B06A0E"');
+  expect(svg).not.toContain("NaN");
 });

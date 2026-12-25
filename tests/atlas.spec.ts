@@ -76,9 +76,7 @@ test("atlas opens without WebGPU, supports search, site tabs, and animals page",
     await page.goto(`${srv.base}/index.html#/site/usat-liberty`, {
       waitUntil: "networkidle",
     });
-    await expect(page.locator(".site-stamp")).toHaveText(
-      "Reconstruction, not a survey",
-    );
+    await expect(page.locator(".site-stamp")).toHaveText("Not For Navigation");
     const startHref = await page.locator(".go-dive").getAttribute("href");
     expect(startHref).toContain("dive.html?site=usat-liberty");
 
@@ -114,9 +112,7 @@ test("atlas opens without WebGPU, supports search, site tabs, and animals page",
     await page.goto(`${srv.base}/index.html#/site/darwin-arch`, {
       waitUntil: "networkidle",
     });
-    await expect(page.locator(".site-stamp")).toHaveText(
-      "Reconstruction, not a survey",
-    );
+    await expect(page.locator(".site-stamp")).toHaveText("Not For Navigation");
 
     // Global Animals page
     await page.goto(`${srv.base}/index.html#/animals`, {
