@@ -59,8 +59,8 @@ export interface PlantData {
 }
 
 const LONG_LODS: PlantData["lods"] = [
-  [11, 15],
-  [24, 30],
+  [4.5, 6.2],
+  [18, 24],
 ];
 
 const SHORT_LODS: PlantData["lods"] = [
@@ -100,11 +100,12 @@ export const PLANTS: readonly PlantData[] = [
     ],
     form: {
       stipes: 11,
-      bladesPerStipe: 32,
-      bladeLen: 0.9,
-      bladeWidth: 0.29,
-      canopyLen: 5.8,
-      canopyBlades: 20,
+      bladesPerStipe: 40,
+      // Real Macrocystis pyrifera blades: 30-80 cm long, 5-15 cm wide.
+      bladeLen: 0.62,
+      bladeWidth: 0.125,
+      canopyLen: 6.0,
+      canopyBlades: 22,
       holdfastRadius: 0.48,
       holdfastHeight: 0.36,
     },

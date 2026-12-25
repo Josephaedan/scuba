@@ -112,7 +112,9 @@ function buildBlade(
   const side = norm(cross(d, upRef));
   const faceN = norm(cross(side, d));
   const baseIdx = m.v.length / 14;
-  // Low-frequency gentle S-curve camber (never high-frequency alternating spikes).
+  // Use 2 quads across (left, midrib, right) on high-detail near blades for smooth arched camber.
+  const twoAcross = segs >= 8;
+  const cols = twoAcross ? 3 : 2;
   for (let i = 0; i <= segs; i++) {
     const t = i / segs;
     const wProfile = roundedTip
@@ -142,18 +144,35 @@ function buildBlade(
       ph: phase,
       base: anchorAsBase ? anchor : undefined,
     };
+    const ruffleEdge = twoAcross
+      ? Math.sin(t * Math.PI * 5.2 + phase) * halfW * 0.22
+      : 0;
     m.vertex(
-      add(spine, lVec, -halfW),
-      norm(add(nBase, side, -0.18)),
+      add(add(spine, lVec, -halfW), faceN, ruffleEdge),
+      norm(add(nBase, side, -0.22)),
       -1,
       t,
       look,
     );
-    m.vertex(add(spine, rVec, halfW), norm(add(nBase, side, 0.18)), 1, t, look);
+    if (twoAcross) {
+      m.vertex(add(spine, faceN, -halfW * 0.08), nBase, 0, t, look);
+    }
+    m.vertex(
+      add(add(spine, rVec, halfW), faceN, -ruffleEdge),
+      norm(add(nBase, side, 0.22)),
+      1,
+      t,
+      look,
+    );
   }
   for (let i = 0; i < segs; i++) {
-    const a = baseIdx + i * 2;
-    m.quad(a, a + 1, a + 3, a + 2);
+    const a = baseIdx + i * cols;
+    if (twoAcross) {
+      m.quad(a, a + 1, a + 4, a + 3);
+      m.quad(a + 1, a + 2, a + 5, a + 4);
+    } else {
+      m.quad(a, a + 1, a + 3, a + 2);
+    }
   }
 }
 
@@ -209,7 +228,7 @@ export class GiantKelp extends PlantFamily {
           ? Math.max(4, Math.round(baseStipes * 0.7))
           : baseStipes;
     const stipeSegs = [12, 8, 5][level];
-    const bladeSegs = [5, 3, 2][level];
+    const bladeSegs = [8, 4, 2][level];
     const stipeSides = [4, 4, 3][level];
     const bladeStep = [1, 1, 2][level];
     // Shared trailing canopy direction so adjacent plants knit together into a floating mat.
@@ -252,8 +271,8 @@ export class GiantKelp extends PlantFamily {
         ph: s * 0.9,
       });
 
-      // Irregularly clustered, widely varying drooping blades hiding the stipe so the column reads solid.
-      const totalBlades = variant === 0 ? 34 : variant === 1 ? 28 : 20;
+      // More blades (real 30-80 cm long x 5-15 cm wide size) keep the curtain dense and solid.
+      const totalBlades = variant === 0 ? 44 : variant === 1 ? 36 : 24;
       for (let b = 0; b < totalBlades; b++) {
         if (b % bladeStep !== 0) continue;
         const t = Math.min(0.96, Math.max(0.04, R.range(0.04, 0.96)));
@@ -262,15 +281,11 @@ export class GiantKelp extends PlantFamily {
         const frac = fi - idx;
         const p = add(path[idx], sub(path[idx + 1], path[idx]), frac);
         const yaw = a0 + b * 2.39996 + R.range(-0.95, 0.95);
-        const len =
-          f.bladeLen *
-          R.range(0.55, 1.48) *
-          (0.76 + 0.34 * t) *
-          (level === 2 ? 1.35 : 1);
+        const len = f.bladeLen * R.range(0.52, 1.25) * (level === 2 ? 1.35 : 1);
         const w =
           f.bladeWidth *
-          R.range(0.82, 1.38) *
-          (level === 2 ? 1.85 : level === 1 ? 1.3 : 1);
+          R.range(0.75, 1.18) *
+          (level === 2 ? 2.2 : level === 1 ? 1.65 : 1);
         const phase = R.range(0, 6.28);
         const dir: Vec3 = [Math.cos(yaw), -R.range(0.18, 0.78), Math.sin(yaw)];
         if (level === 0 && s < 6 && b % 3 === 0)
@@ -321,7 +336,7 @@ export class GiantKelp extends PlantFamily {
             top[2] + matDir[2] * u * trailLen + matSide[2] * off,
           ]);
         }
-        const canopyN = level === 2 ? 5 : level === 1 ? 8 : 11;
+        const canopyN = level === 2 ? 6 : level === 1 ? 9 : 13;
         for (let c = 0; c < canopyN; c++) {
           const u = Math.min(0.95, Math.max(0.02, R.range(0.02, 0.95)));
           const fi = u * trailSegs;
@@ -339,13 +354,13 @@ export class GiantKelp extends PlantFamily {
             m,
             bp,
             [bDir[0], -0.015, bDir[2]],
-            f.bladeLen * R.range(1.45, 2.35),
-            f.bladeWidth * (level === 2 ? 2.4 : 1.95),
+            f.bladeLen * R.range(1.6, 2.5),
+            0.22 * (level === 2 ? 2.2 : 1.75),
             level === 2 ? 2 : 5,
             0.02,
             R.range(-0.1, 0.1),
             PLANT_PART.canopy,
-            R.range(0.68, 1.12),
+            R.range(0.65, 1.08),
             R.range(0, 6.28),
             true,
             true,

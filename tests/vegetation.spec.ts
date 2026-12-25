@@ -59,24 +59,24 @@ test("Whalers Cove loads with cold water, kelp vegetation, canopy, and swimmable
     path: join(capturesDir, "whalers-cove-start.png"),
   });
 
-  // Capture 2: looking up toward the surface canopy & light shafts.
+  // Capture 2: looking up toward the overlapping floating canopy mat & bright teal gaps.
   await page.evaluate(() => {
-    window.__cam.p = [-1.5, -10.5, 4];
-    window.__cam.yaw = -0.35;
-    window.__s.yaw = -0.35;
-    window.__cam.pit = 0.68;
+    window.__cam.p = [0.0, -7.8, 6.0];
+    window.__cam.yaw = 0.2;
+    window.__s.yaw = 0.2;
+    window.__cam.pit = 0.85;
   });
   await busy(page, 1200);
   await page.screenshot({
     path: join(capturesDir, "whalers-cove-canopy.png"),
   });
 
-  // Capture 3: deeper inside the west kelp forest wall looking back toward sunlight.
+  // Capture 3: open lane view looking diagonally into the dense west kelp forest wall.
   await page.evaluate(() => {
-    window.__cam.p = [-6.2, -9.5, 1.0];
-    window.__cam.yaw = 0.85;
-    window.__s.yaw = 0.85;
-    window.__cam.pit = 0.22;
+    window.__cam.p = [0.6, -8.8, 3.0];
+    window.__cam.yaw = -0.45;
+    window.__s.yaw = -0.45;
+    window.__cam.pit = 0.16;
   });
   await busy(page, 1200);
   await page.screenshot({
@@ -106,24 +106,24 @@ test("Whalers Cove loads with cold water, kelp vegetation, canopy, and swimmable
     path: join(capturesDir, "whalers-cove-shelf.png"),
   });
 
-  // Capture 5: close-up of giant kelp holdfast & stipes rising from rock.
+  // Capture 5: open-lane view of giant kelp holdfasts & twisted stipes rising from rock.
   await page.evaluate(() => {
-    window.__cam.p = [-4.0, -9.8, 7.6];
-    window.__cam.yaw = 1.02;
-    window.__s.yaw = 1.02;
-    window.__cam.pit = -0.18;
+    window.__cam.p = [0.4, -10.8, 7.5];
+    window.__cam.yaw = -0.9;
+    window.__s.yaw = -0.9;
+    window.__cam.pit = -0.12;
   });
   await busy(page, 900);
   await page.screenshot({
     path: join(capturesDir, "whalers-cove-holdfast.png"),
   });
 
-  // Capture 6: backlit close-up of stipes, gas bladders and ruffled blades against the canopy light.
+  // Capture 6: open-lane backlit view of stipes, gas bladders and ruffled blades against canopy light.
   await page.evaluate(() => {
-    window.__cam.p = [-5.8, -6.2, 3.2];
-    window.__cam.yaw = 0.7;
-    window.__s.yaw = 0.7;
-    window.__cam.pit = 0.25;
+    window.__cam.p = [-0.8, -6.5, 5.2];
+    window.__cam.yaw = 0.85;
+    window.__s.yaw = 0.85;
+    window.__cam.pit = 0.22;
   });
   await busy(page, 900);
   await page.screenshot({

@@ -24,7 +24,7 @@ const KELP: [string, string][] = [
 const CANOPY: [string, string][] = [
   [
     "fn sunCaus(p:vec3f)->f32{let q=p.xz-g.sun.xz/max(g.sun.y,.12)*p.y;return mix(1.,.45+1.7*caustic(q,g.cam.w*.6),exp(p.y*.055)*g.ambCol.w);}",
-    "fn canopyOpen(xz:vec2f)->f32{let s=xz+vec2f(sin(g.cam.w*.38+xz.y*.05),cos(g.cam.w*.34+xz.x*.05))*1.1;let p=vn(vec3f(s*.085,g.cam.w*.04))*.58+vn(vec3f(s*.21+11.,g.cam.w*.07))*.42;return mix(.12,1.0,smoothstep(.46,.74,p));}\nfn sunCaus(p:vec3f)->f32{let q=p.xz-g.sun.xz/max(g.sun.y,.12)*p.y;let gap=canopyOpen(q);return mix(1.,(.42+1.85*caustic(q,g.cam.w*.6))*gap,exp(p.y*.05)*g.ambCol.w);}",
+    "fn canopyOpen(xz:vec2f)->f32{let s=xz+vec2f(sin(g.cam.w*.38+xz.y*.05),cos(g.cam.w*.34+xz.x*.05))*1.1;let p=vn(vec3f(s*.085,g.cam.w*.04))*.58+vn(vec3f(s*.21+11.,g.cam.w*.07))*.42;return mix(.12,1.0,smoothstep(.52,.78,p));}\nfn sunCaus(p:vec3f)->f32{let q=p.xz-g.sun.xz/max(g.sun.y,.12)*p.y;let gap=canopyOpen(q);return mix(1.,(.42+1.85*caustic(q,g.cam.w*.6))*gap,exp(p.y*.05)*g.ambCol.w);}",
   ],
   [
     "let m=vn(vec3f(q*.42,g.cam.w*.16))*vn(vec3f(q*1.05+5.,g.cam.w*.24));s+=smoothstep(.27,.55,m)*exp(-t*2.2/g.fwd.w)*exp(p.y*.045)*st;",

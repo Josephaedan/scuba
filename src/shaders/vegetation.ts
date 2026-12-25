@@ -159,6 +159,10 @@ fn rotY(v:vec3f,s:f32,c:f32)->vec3f{
   // Dithered LOD crossfade & distance fade.
   let noise=fract(52.9829189*fract(dot(floor(i.c.xy),vec2f(.06711056,.00583715))));
   if((i.fade>0. && noise>=i.fade) || (i.fade<0. && noise<-i.fade)){discard;}
+  // Dither blades out between 0.8 m and 0.4 m from the camera so none ever crosses the view like a plank.
+  let camDist=distance(i.p,g.cam.xyz);
+  let nearFade=smoothstep(0.4,0.8,camDist);
+  if(nearFade<=noise){discard;}
 
   let part=i32(i.part+.5);
   let V=normalize(g.cam.xyz-i.p);
