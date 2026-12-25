@@ -136,6 +136,7 @@
         "overgrowth": 0.88,
         "rust": 0.1,
         "growthKind": "algae",
+        "tuftLength": 0.6,
         "source": "Smith's Dock Yard No. 1297 (1969, originally Seafalcon): 109.5-110 m x 15.5 m, upright on keel at 36 m, main deck ~25-26 m, bridge ~18 m, funnel ~15 m. Heading 225 deg estimated from West Reef parallel alignment and 240 deg swim-out bearing.",
         "form": {
           "deck": [

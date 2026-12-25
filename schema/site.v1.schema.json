@@ -705,6 +705,12 @@
                       "algae"
                     ]
                   },
+                  "tuftLength": {
+                    "description": "Multiplies the length of the tufts on an algae wreck. Default 1.",
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 2
+                  },
                   "breaks": {
                     "maxItems": 4,
                     "type": "array",

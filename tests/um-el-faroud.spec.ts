@@ -41,6 +41,11 @@ test("the built MV Um El Faroud has expected dimensions, break, parts and clear 
     "fore-winch",
     "anchor-port",
     "anchor-starboard",
+    "propeller",
+    "capstan-aft",
+    "bridge-stairs-port",
+    "bridge-stairs-stbd",
+    "hold-ladder-1",
   ]) {
     expect(m.parts[partId], `part ${partId}`).toBeDefined();
   }
