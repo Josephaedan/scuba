@@ -324,6 +324,12 @@ const Wreck = fact({
     .describe(
       "How rusty red the exposed steel is, 0 (dull grey-olive steel) to 1 (deep rusty red-brown). Default 0.25.",
     ),
+  growthKind: z
+    .enum(["coral", "algae"])
+    .optional()
+    .describe(
+      "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
+    ),
   breaks: z
     .array(
       fact({

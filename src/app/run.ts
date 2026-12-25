@@ -156,6 +156,9 @@ export function buildScene(o: BuildOptions): {
     ? {
         overgrowth: Math.max(...wrecks.map((w) => w.overgrowth ?? 0.35)),
         rust: Math.max(...wrecks.map((w) => w.rust ?? 0.25)),
+        ...(wrecks.some((w) => w.growthKind === "algae")
+          ? { growthKind: "algae" as const }
+          : {}),
       }
     : undefined;
   const surfaces = createSurfaces(dev, site.surfaces, o.plating, wreckLook);
