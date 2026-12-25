@@ -1,0 +1,47 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "strongylocentrotus-purpuratus",
+  "family": "urchin",
+  "name": "Pacific Purple Sea Urchin",
+  "scientificName": "Strongylocentrotus purpuratus",
+  "size": 0.12,
+  "proportions": {
+    "spines": 260,
+    "spine": 0.25,
+    "spineWidth": 0.011
+  },
+  "colours": {
+    "iris": "#180a28"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.22, 0.045, 0.42],
+      "flank": [0.28, 0.06, 0.5],
+      "belly": [0.18, 0.04, 0.32]
+    },
+    "silver": 0,
+    "gloss": 0.35,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.36, 0.1, 0.62],
+        "scale": 22,
+        "cover": 0.3
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.28, 0.06, 0.48]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 14,
+    "speed": 0
+  }
+}

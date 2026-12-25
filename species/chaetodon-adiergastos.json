@@ -1,0 +1,72 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "chaetodon-adiergastos",
+  "family": "butterflyfish",
+  "name": "Panda Butterflyfish",
+  "scientificName": "Chaetodon adiergastos",
+  "size": 0.18,
+  "proportions": {
+    "deep": 1.05,
+    "thick": 0.9
+  },
+  "colours": {
+    "iris": "#1a1816"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.88, 0.88, 0.84],
+      "flank": [0.92, 0.92, 0.9],
+      "belly": [0.92, 0.92, 0.88]
+    },
+    "silver": 0.2,
+    "gloss": 0.42,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.02, 0.02, 0.025],
+        "at": 0.16,
+        "width": 0.068,
+        "slant": 0.12
+      },
+      {
+        "type": "stripe",
+        "colour": [0.22, 0.2, 0.18],
+        "width": 0.014,
+        "from": 0.24,
+        "to": 0.82,
+        "y": 0.28
+      },
+      {
+        "type": "stripe",
+        "colour": [0.22, 0.2, 0.18],
+        "width": 0.014,
+        "from": 0.24,
+        "to": 0.82,
+        "y": 0.04
+      },
+      {
+        "type": "stripe",
+        "colour": [0.22, 0.2, 0.18],
+        "width": 0.014,
+        "from": 0.26,
+        "to": 0.8,
+        "y": -0.2
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.92, 0.72, 0.06],
+      "edge": [0.02, 0.02, 0.025]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 4,
+    "speed": 0.24
+  }
+}

@@ -39,6 +39,11 @@ const RECORDED: [string, number][] = [
   ["leptastrea", 60],
   ["hydnophora", 45],
   ["gardineroseris-planulata", 35],
+  // Temperate kelp forest species (grown only when listed by id in site.corals).
+  ["cribrinopsis-albopunctata", 48],
+  ["urticina-piscivora", 40],
+  ["balanophyllia-elegans", 55],
+  ["tethya-californiana", 36],
 ];
 
 /** `avoid` are places where an animal rests. */
@@ -82,7 +87,9 @@ export function placeExtras(
       { data } = SPECIES[sp];
     if (!grows(site, sp)) continue;
     const h = data.habitat,
-      many = Math.round(want * amount(site, sp));
+      // Explicitly listed RECORDED species grow even when site.growth.<kind> suppresses tropical defaults.
+      rawAmount = amount(site, sp),
+      many = Math.round(want * (listed.has(id) ? rawAmount || 1 : rawAmount));
     let n = 0;
     for (let t = 0; t < many * 300 && n < many; t++) {
       const i = Math.floor(R.next() * T.reefN) * 8,

@@ -64,7 +64,7 @@
         "width": 32,
         "length": 14,
         "depth": 6.2,
-        "edgeSlope": 3.0
+        "edgeSlope": 3
       },
       {
         "type": "pinnacle",
@@ -88,12 +88,12 @@
         "type": "pinnacle",
         "name": "East channel boulder",
         "position": {
-          "x": 7.0,
+          "x": 7,
           "z": 3,
           "guess": true
         },
         "crest": {
-          "depth": 10.0,
+          "depth": 10,
           "guess": true
         },
         "radius": {
@@ -132,7 +132,7 @@
         },
         "radius": {
           "top": 2.3,
-          "base": 6.0,
+          "base": 6,
           "guess": true
         }
       },
@@ -182,7 +182,7 @@
           "guess": true
         },
         "radius": {
-          "top": 2.0,
+          "top": 2,
           "base": 5.2,
           "guess": true
         }
@@ -199,7 +199,7 @@
           "guess": true
         },
         "radius": {
-          "top": 2.0,
+          "top": 2,
           "base": 5.2,
           "guess": true
         }
@@ -208,9 +208,7 @@
   },
   "conditions": {
     "temperature": {
-      "celsius": [
-        10.5, 10.5, 10.5, 10.0, 10.5, 11.5, 12.0, 12.5, 13.0, 13.0, 12.0, 11.0
-      ],
+      "celsius": [10.5, 10.5, 10.5, 10, 10.5, 11.5, 12, 12.5, 13, 13, 12, 11],
       "source": "Central California / Monterey dive guides (typical 48-56 F / 9-13 C range across upwelling and fall calm seasons); monthly values are rounded estimates",
       "guess": true
     },
@@ -296,7 +294,7 @@
       "name": "Giant Kelp",
       "scientificName": "Macrocystis pyrifera",
       "kind": "kelp",
-      "abundance": 1.0,
+      "abundance": 1,
       "records": 22,
       "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=36.528&lng=-121.956&radius=1.5&taxon_id=48220 (CC BY-NC 4.0)"
     },
@@ -305,7 +303,7 @@
       "name": "Bull Kelp",
       "scientificName": "Nereocystis luetkeana",
       "kind": "kelp",
-      "abundance": 1.0,
+      "abundance": 1,
       "records": 33,
       "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=36.528&lng=-121.956&radius=1.5&taxon_id=48220 (CC BY-NC 4.0)"
     },
@@ -314,7 +312,7 @@
       "name": "Stalked Kelp",
       "scientificName": "Pterygophora californica",
       "kind": "algae",
-      "abundance": 1.0,
+      "abundance": 1,
       "records": 1,
       "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=36.528&lng=-121.956&radius=1.5&taxon_id=48220 (CC BY-NC 4.0)"
     },
@@ -323,7 +321,7 @@
       "name": "Feather Boa Kelp",
       "scientificName": "Egregia menziesii",
       "kind": "algae",
-      "abundance": 1.0,
+      "abundance": 1,
       "records": 7,
       "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=36.528&lng=-121.956&radius=1.5&taxon_id=48220 (CC BY-NC 4.0)"
     },
@@ -332,12 +330,151 @@
       "name": "Scouler's Surfgrass",
       "scientificName": "Phyllospadix scouleri",
       "kind": "seagrass",
-      "abundance": 1.0,
+      "abundance": 1,
       "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=36.528&lng=-121.956&radius=10&taxon_name=Phyllospadix (122 records within 10 km; regional presence, CC BY-NC 4.0)",
       "guess": true
     }
   ],
   "species": [
+    {
+      "id": "phoca-vitulina",
+      "records": 205,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": 0,
+          "depth": 7.5,
+          "z": -2,
+          "radius": {
+            "x": 10,
+            "z": 18
+          },
+          "rise": 1.5
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "patiria-miniata",
+      "records": 85,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-mystinus",
+      "records": 81,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": {
+            "middle": -2,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": 8.5,
+          "z": {
+            "middle": -4,
+            "swing": 5,
+            "wave": "cos",
+            "rate": 0.035
+          }
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "sebastes-atrovirens",
+      "records": 69,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "peltodoris-nobilis",
+      "records": 53,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-caurinus",
+      "records": 50,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "diaulula-sandiegensis",
+      "records": 47,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "doriopsilla-fulva",
+      "records": 46,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-miniatus",
+      "records": 42,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-carnatus",
+      "records": 41,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "strongylocentrotus-purpuratus",
+      "records": 36,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "pisaster-giganteus",
+      "records": 36,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "dermasterias-imbricata",
+      "records": 35,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "embiotoca-lateralis",
+      "records": 32,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "oxylebius-pictus",
+      "records": 31,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "ophiodon-elongatus",
+      "records": 26,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "ceratodoris-rosacea",
+      "records": 26,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "cadlina-luteomarginata",
+      "records": 25,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
     {
       "id": "common-bottlenose-dolphin",
       "nearbyOnly": true,
@@ -359,7 +496,1068 @@
         "staysMinutes": 3,
         "guess": true
       },
-      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=36.528&lng=-121.956&radius=5&taxon_name=Tursiops%20truncatus (59 records within 5 km; CC BY-NC 4.0)"
+      "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=36.528&lng=-121.956&radius=5&taxon_name=Tursiops%20truncatus (59 records within 5 km; CC BY-NC 4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "phanerodon-vacca",
+      "records": 25,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Pile Surfperch",
+      "scientificName": "Phanerodon vacca",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-chrysomelas",
+      "records": 24,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Black-and-yellow Rockfish",
+      "scientificName": "Sebastes chrysomelas",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "scorpaenichthys-marmoratus",
+      "records": 23,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Cabezon",
+      "scientificName": "Scorpaenichthys marmoratus",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "rhinogobiops-nicholsii",
+      "records": 23,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Blackeye Goby",
+      "scientificName": "Rhinogobiops nicholsii",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "hermissenda-opalescens",
+      "records": 23,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Opalescent Nudibranch",
+      "scientificName": "Hermissenda opalescens",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "hexagrammos-decagrammus",
+      "records": 18,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Kelp Greenling",
+      "scientificName": "Hexagrammos decagrammus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "pagurus-hemphilli",
+      "records": 18,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Maroon Hermit Crab",
+      "scientificName": "Pagurus hemphilli",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "triopha-catalinae",
+      "records": 17,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Clown Dorid",
+      "scientificName": "Triopha catalinae",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-serranoides",
+      "records": 17,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Olive Rockfish",
+      "scientificName": "Sebastes serranoides",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "phidiana-hiltoni",
+      "records": 16,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Hilton's Aeolid",
+      "scientificName": "Phidiana hiltoni",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "pugettia-producta",
+      "records": 16,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Northern Kelp Crab",
+      "scientificName": "Pugettia producta",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "cucumaria-miniata",
+      "records": 16,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-cucumber",
+      "name": "Orange Sea Cucumber",
+      "scientificName": "Cucumaria miniata",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "henricia-leviuscula",
+      "records": 15,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-star",
+      "name": "Pacific Blood Star",
+      "scientificName": "Henricia leviuscula",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "embiotoca-jacksoni",
+      "records": 15,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Black Surfperch",
+      "scientificName": "Embiotoca jacksoni",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "doris-montereyensis",
+      "records": 14,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Monterey Dorid",
+      "scientificName": "Doris montereyensis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "mesocentrotus-franciscanus",
+      "records": 14,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "urchin",
+      "name": "Red Sea Urchin",
+      "scientificName": "Mesocentrotus franciscanus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "artedius-corallinus",
+      "records": 13,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Coralline Sculpin",
+      "scientificName": "Artedius corallinus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "pagurus-samuelis",
+      "records": 12,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Blueband Hermit Crab",
+      "scientificName": "Pagurus samuelis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "loxorhynchus-crispatus",
+      "records": 12,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Moss Crab",
+      "scientificName": "Loxorhynchus crispatus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-melanops",
+      "records": 11,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Black Rockfish",
+      "scientificName": "Sebastes melanops",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "tritonia-festiva",
+      "records": 11,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Festive Tritonid",
+      "scientificName": "Tritonia festiva",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "aldisa-sanguinea",
+      "records": 11,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Red Aldisa",
+      "scientificName": "Aldisa sanguinea",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "halichoeres-californicus",
+      "records": 11,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Señorita Wrasse",
+      "scientificName": "Halichoeres californicus",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "cadlina-flavomaculata",
+      "records": 10,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Yellow-spotted Cadlina",
+      "scientificName": "Cadlina flavomaculata",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "gibbonsia-montereyensis",
+      "records": 10,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Crevice Kelpfish",
+      "scientificName": "Gibbonsia montereyensis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "doris-odhneri",
+      "records": 10,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Odhner's Dorid",
+      "scientificName": "Doris odhneri",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "doriopsilla-albopunctata",
+      "records": 10,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "White-spotted Sea Goddess",
+      "scientificName": "Doriopsilla albopunctata",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "pisaster-ochraceus",
+      "records": 9,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-star",
+      "name": "Ochre Sea Star",
+      "scientificName": "Pisaster ochraceus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "henricia-pumila",
+      "records": 9,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-star",
+      "name": "Dwarf Mottled Henricia",
+      "scientificName": "Henricia pumila",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "orthonopias-triacis",
+      "records": 9,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Snubnose Sculpin",
+      "scientificName": "Orthonopias triacis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "zalophus-californianus",
+      "records": 8,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "seal",
+      "name": "California Sea Lion",
+      "scientificName": "Zalophus californianus",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "rostanga-pulchra",
+      "records": 8,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Red Sponge Dorid",
+      "scientificName": "Rostanga pulchra",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "eupentacta-quinquesemita",
+      "records": 8,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-cucumber",
+      "name": "Stiff-footed sea cucumber",
+      "scientificName": "Eupentacta quinquesemita",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "aulorhynchus-flavidus",
+      "records": 8,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Tubesnout",
+      "scientificName": "Aulorhynchus flavidus",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "psolus-chitonoides",
+      "records": 8,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-cucumber",
+      "name": "armored sea cucumber",
+      "scientificName": "Psolus chitonoides",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "anarrhichthys-ocellatus",
+      "records": 7,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "moray",
+      "name": "Wolf Eel",
+      "scientificName": "Anarrhichthys ocellatus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-rastrelliger",
+      "records": 7,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Grass Rockfish",
+      "scientificName": "Sebastes rastrelliger",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "apostichopus-californicus",
+      "records": 7,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-cucumber",
+      "name": "giant California sea cucumber",
+      "scientificName": "Apostichopus californicus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "orthasterias-koehleri",
+      "records": 6,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-star",
+      "name": "Rainbow Star",
+      "scientificName": "Orthasterias koehleri",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "dendronotus-albus",
+      "records": 6,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "White Dendronotus",
+      "scientificName": "Dendronotus albus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "citharichthys-stigmaeus",
+      "records": 6,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Speckled Sanddab",
+      "scientificName": "Citharichthys stigmaeus",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-serriceps",
+      "records": 6,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Treefish",
+      "scientificName": "Sebastes serriceps",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "scyra-acutifrons",
+      "records": 5,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Sharpnose Crab",
+      "scientificName": "Scyra acutifrons",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "cebidichthys-violaceus",
+      "records": 5,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Monkey-faced Prickleback",
+      "scientificName": "Cebidichthys violaceus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-pinniger",
+      "records": 5,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Canary Rockfish",
+      "scientificName": "Sebastes pinniger",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-nebulosus",
+      "records": 5,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "China Rockfish",
+      "scientificName": "Sebastes nebulosus",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "rhacochilus-toxotes",
+      "records": 5,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Rubberlip Surfperch",
+      "scientificName": "Rhacochilus toxotes",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "pagurus-granosimanus",
+      "records": 5,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Grainy Hermit Crab",
+      "scientificName": "Pagurus granosimanus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "romaleon-antennarium",
+      "records": 5,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Pacific Rock Crab",
+      "scientificName": "Romaleon antennarium",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "limacia-cockerelli",
+      "records": 5,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Cockerell's Dorid",
+      "scientificName": "Limacia cockerelli",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "paralabrax-clathratus",
+      "records": 4,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Kelp Bass",
+      "scientificName": "Paralabrax clathratus",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "brachyistius-frenatus",
+      "records": 4,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Kelp Surfperch",
+      "scientificName": "Brachyistius frenatus",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "flabellinopsis-iodinea",
+      "records": 4,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Spanish Shawl",
+      "scientificName": "Flabellinopsis iodinea",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "synchirus-gilli",
+      "records": 4,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Manacled Sculpin",
+      "scientificName": "Synchirus gilli",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "mediaster-aequalis",
+      "records": 4,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-star",
+      "name": "Vermilion Star",
+      "scientificName": "Mediaster aequalis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-rosaceus",
+      "records": 4,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Rosy Rockfish",
+      "scientificName": "Sebastes rosaceus",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "cucumaria-piperata",
+      "records": 4,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-cucumber",
+      "name": "peppered sea cucumber",
+      "scientificName": "Cucumaria piperata",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "pandalus-gurneyi",
+      "records": 4,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shrimp",
+      "name": "Pandalus gurneyi",
+      "scientificName": "Pandalus gurneyi",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "triopha-maculata",
+      "records": 3,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Spotted Dorid",
+      "scientificName": "Triopha maculata",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "dirona-albolineata",
+      "records": 3,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "White-lined Dirona",
+      "scientificName": "Dirona albolineata",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "aldisa-albomarginata",
+      "records": 3,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "White-lined Aldisa",
+      "scientificName": "Aldisa albomarginata",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "anoplarchus-purpurescens",
+      "records": 3,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "High Cockscomb",
+      "scientificName": "Anoplarchus purpurescens",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "xiphister-atropurpureus",
+      "records": 3,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Black Prickleback",
+      "scientificName": "Xiphister atropurpureus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "loxorhynchus-grandis",
+      "records": 3,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Sheep Crab",
+      "scientificName": "Loxorhynchus grandis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "centrostephanus-coronatus",
+      "records": 3,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "urchin",
+      "name": "Crowned sea urchin",
+      "scientificName": "Centrostephanus coronatus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "cucumaria-pallida",
+      "records": 3,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-cucumber",
+      "name": "Pallid Sea Cucumber",
+      "scientificName": "Cucumaria pallida",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "mirounga-angustirostris",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "seal",
+      "name": "Northern Elephant Seal",
+      "scientificName": "Mirounga angustirostris",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "cuthona-divae",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Rose-pink Cuthona",
+      "scientificName": "Cuthona divae",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "cadlina-modesta",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Modest Cadlina",
+      "scientificName": "Cadlina modesta",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "emerita-analoga",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Pacific Sand Crab",
+      "scientificName": "Emerita analoga",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "geitodoris-heathi",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Heath's Dorid",
+      "scientificName": "Geitodoris heathi",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "cancer-productus",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Red Rock Crab",
+      "scientificName": "Cancer productus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "acanthodoris-hudsoni",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Hudson's Horned Dorid",
+      "scientificName": "Acanthodoris hudsoni",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "enteroctopus-dofleini",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "octopus",
+      "name": "Giant Pacific Octopus",
+      "scientificName": "Enteroctopus dofleini",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "pugettia-richii",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Cryptic Kelp Crab",
+      "scientificName": "Pugettia richii",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "thordisa-bimaculata",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Two-spotted Dorid",
+      "scientificName": "Thordisa bimaculata",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "triakis-semifasciata",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shark",
+      "name": "Leopard Shark",
+      "scientificName": "Triakis semifasciata",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "petrolisthes-cinctipes",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Flat Porcelain Crab",
+      "scientificName": "Petrolisthes cinctipes",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "heptacarpus-brevirostris",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shrimp",
+      "name": "Stout Coastal Shrimp",
+      "scientificName": "Heptacarpus brevirostris",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "engraulis-mordax",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "jack",
+      "name": "Northern Anchovy",
+      "scientificName": "Engraulis mordax",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-flavidus",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Yellowtail Rockfish",
+      "scientificName": "Sebastes flavidus",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "sebastes-paucispinis",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Bocaccio",
+      "scientificName": "Sebastes paucispinis",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "heterostichus-rostratus",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Giant Kelpfish",
+      "scientificName": "Heterostichus rostratus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "pteraster-tesselatus",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-star",
+      "name": "Slime Star",
+      "scientificName": "Pteraster tesselatus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "jordania-zonope",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Longfin Sculpin",
+      "scientificName": "Jordania zonope",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "lytechinus-pictus",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "urchin",
+      "name": "white sea urchin",
+      "scientificName": "Lytechinus pictus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "pugettia-foliata",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Foliate Kelp Crab",
+      "scientificName": "Pugettia foliata",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "felimida-macfarlandi",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "MacFarland's Chromodorid",
+      "scientificName": "Felimida macfarlandi",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "hermissenda-crassicornis",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Horned Nudibranch",
+      "scientificName": "Hermissenda crassicornis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "pagurus-venturensis",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Ventura Hermit Crab",
+      "scientificName": "Pagurus venturensis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "embiotoca-caryi",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Rainbow Seaperch",
+      "scientificName": "Embiotoca caryi",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "cryptolithodes-sitchensis",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Umbrella Crab",
+      "scientificName": "Cryptolithodes sitchensis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "pycnopodia-helianthoides",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-star",
+      "name": "Sunflower Sea Star",
+      "scientificName": "Pycnopodia helianthoides",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "aegires-albopunctatus",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Salt-and-pepper Doris",
+      "scientificName": "Aegires albopunctatus",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "mola-mola",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "jack",
+      "name": "Common Mola",
+      "scientificName": "Mola mola",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "petrolisthes-manimaculis",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Chocolate Porcelain Crab",
+      "scientificName": "Petrolisthes manimaculis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "cephaloscyllium-ventriosum",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shark",
+      "name": "Swellshark",
+      "scientificName": "Cephaloscyllium ventriosum",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "girella-nigricans",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Opaleye",
+      "scientificName": "Girella nigricans",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "chilara-taylori",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "moray",
+      "name": "Spotted Cusk-eel",
+      "scientificName": "Chilara taylori",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "chromis-punctipinnis",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Blacksmith Chromis",
+      "scientificName": "Chromis punctipinnis",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "artedius-harringtoni",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Scalyhead Sculpin",
+      "scientificName": "Artedius harringtoni",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "artedius-lateralis",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Smoothhead Sculpin",
+      "scientificName": "Artedius lateralis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "gibbonsia-elegans",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Spotted Kelpfish",
+      "scientificName": "Gibbonsia elegans",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "gibbonsia-metzi",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Striped Kelpfish",
+      "scientificName": "Gibbonsia metzi",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "micrometrus-aurora",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Reef surfperch",
+      "scientificName": "Micrometrus aurora",
+      "abundance": 0.25,
+      "stream": "own"
+    },
+    {
+      "id": "micrometrus-minimus",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Dwarf Surfperch",
+      "scientificName": "Micrometrus minimus",
+      "abundance": 0.25,
+      "stream": "own"
     }
   ],
   "start": {
@@ -373,5 +1571,39 @@
   "boundary": {
     "radius": 66,
     "guess": true
-  }
+  },
+  "corals": [
+    {
+      "id": "cribrinopsis-albopunctata",
+      "kind": "anemone",
+      "name": "White-spotted Rose Anemone",
+      "scientificName": "Cribrinopsis albopunctata",
+      "records": 69,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "urticina-piscivora",
+      "kind": "anemone",
+      "name": "Fish-eating Anemone",
+      "scientificName": "Urticina piscivora",
+      "records": 60,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "balanophyllia-elegans",
+      "kind": "sun-coral",
+      "name": "Orange Cup Coral",
+      "scientificName": "Balanophyllia elegans",
+      "records": 28,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "tethya-californiana",
+      "kind": "sponge",
+      "name": "California Puffball Sponge",
+      "scientificName": "Tethya californiana",
+      "records": 28,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    }
+  ]
 }

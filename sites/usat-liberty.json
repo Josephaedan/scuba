@@ -3001,52 +3001,40 @@
       "abundance": 0.25
     },
     {
-      "id": "midnight-snapper",
+      "id": "macolor-macularis",
       "records": 69,
       "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
-      "family": "snapper",
-      "name": "Midnight Snapper",
-      "scientificName": "Macolor macularis"
+      "stream": "own"
     },
     {
-      "id": "clarks-anemonefish",
+      "id": "amphiprion-clarkii",
       "records": 53,
       "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
-      "family": "clownfish",
-      "name": "Clark's Anemonefish",
-      "scientificName": "Amphiprion clarkii"
+      "stream": "own"
     },
     {
-      "id": "blacktip-grouper",
+      "id": "epinephelus-fasciatus",
       "records": 45,
       "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
-      "family": "grouper",
-      "name": "Blacktip Grouper",
-      "scientificName": "Epinephelus fasciatus"
+      "stream": "own"
     },
     {
-      "id": "golden-damselfish",
+      "id": "amblyglyphidodon-aureus",
       "records": 44,
       "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
-      "family": "damselfish",
-      "name": "Golden Damselfish",
-      "scientificName": "Amblyglyphidodon aureus"
+      "stream": "own"
     },
     {
-      "id": "spotfin-lionfish",
+      "id": "pteropterus-antennatus",
       "records": 43,
       "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
-      "family": "lionfish",
-      "name": "Spotfin Lionfish",
-      "scientificName": "Pteropterus antennatus"
+      "stream": "own"
     },
     {
-      "id": "threespot-dascyllus",
+      "id": "dascyllus-trimaculatus",
       "records": 42,
       "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)",
-      "family": "damselfish",
-      "name": "Three-spot Dascyllus",
-      "scientificName": "Dascyllus trimaculatus"
+      "stream": "own"
     },
     {
       "id": "yellowmargin-moray",
@@ -3195,6 +3183,1404 @@
         "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Mobula%20alfredi&lat=-8.274&lng=115.593&radius=25&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&date_field=observed&interval=month_of_year"
       },
       "source": "https://api.inaturalist.org/v1/observations/species_counts?lat=-8.274&lng=115.593&radius=25 (seen within 25 km, not recorded at this site)"
+    },
+    {
+      "id": "taenianotus-triacanthus",
+      "records": 66,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "hypselodoris-tryoni",
+      "records": 61,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "doriprismatica-atromarginata",
+      "records": 59,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "plectorhinchus-vittatus",
+      "records": 56,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "rhinomuraena-quaesita",
+      "records": 53,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "phyllidia-ocellata",
+      "records": 50,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "aulostomus-chinensis",
+      "records": 44,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "odontodactylus-scyllarus",
+      "records": 44,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "goniobranchus-hintuanensis",
+      "records": 43,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "hypselodoris-zephyra",
+      "records": 41,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "samla-bicolor",
+      "records": 39,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "plectorhinchus-polytaenia",
+      "records": 36,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "parapercis-tetracantha",
+      "records": 35,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "balistapus-undulatus",
+      "records": 33,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "scolopsis-affinis",
+      "records": 33,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "naso-vlamingii",
+      "records": 32,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "solenostomus-paradoxus",
+      "records": 30,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "chaetodon-adiergastos",
+      "records": 29,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "canthigaster-valentini",
+      "records": 29,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "plectorhinchus-lineatus",
+      "records": 29,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "amblyeleotris-yanoi",
+      "records": 29,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "phyllidiella-pustulosa",
+      "records": 28,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "scarus-rubroviolaceus",
+      "records": 28,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "nardoa-galatheae",
+      "records": 28,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "culcita-novaeguineae",
+      "records": 27,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "thalassoma-lunare",
+      "records": 26,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "ostracion-meleagris",
+      "records": 25,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "lutjanus-monostigma",
+      "records": 25,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "scorpaenopsis-oxycephala",
+      "records": 25,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "acanthurus-xanthopterus",
+      "records": 23,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "abudefduf-vaigiensis",
+      "records": 20,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "fistularia-commersonii",
+      "records": 18,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "linckia-laevigata",
+      "records": 17,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "echinothrix-calamaris",
+      "records": 16,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "acanthurus-lineatus",
+      "records": 16,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "neopetrolisthes-maculatus",
+      "records": 15,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "ctenochaetus-striatus",
+      "records": 15,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "octopus-cyanea",
+      "records": 14,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "sufflamen-chrysopterum",
+      "records": 14,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "cirrhitichthys-oxycephalus",
+      "records": 14,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "kyphosus-cinerascens",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "halichoeres-hortulanus",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "balistoides-viridescens",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "siganus-virgatus",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "parupeneus-barberinus",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "chaetodon-decussatus",
+      "records": 11,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "gymnothorax-javanicus",
+      "records": 11,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "parupeneus-macronemus",
+      "records": 11,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "caesio-caerulaurea",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "xenocarcinus-depressus",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "diodon-hystrix",
+      "records": 9,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "dendrochirus-zebra",
+      "records": 9,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "lutjanus-fulvus",
+      "records": 9,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "unidentia-sandramillenae",
+      "records": 29,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Unidentia sandramillenae",
+      "scientificName": "Unidentia sandramillenae",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "goniobranchus-geometricus",
+      "records": 27,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Geometric Goniobranchus",
+      "scientificName": "Goniobranchus geometricus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "lysiosquilla-lisa",
+      "records": 27,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shrimp",
+      "name": "Lisa's Mantis Shrimp",
+      "scientificName": "Lysiosquilla lisa",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "mexichromis-multituberculata",
+      "records": 26,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Bumpy Mexichromis",
+      "scientificName": "Mexichromis multituberculata",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "bodianus-dictynna",
+      "records": 24,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "wrasse",
+      "name": "Redfin Hogfish",
+      "scientificName": "Bodianus dictynna",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "chaetodon-kleinii",
+      "records": 24,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "butterflyfish",
+      "name": "Blacklip Butterflyfish",
+      "scientificName": "Chaetodon kleinii",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "dascyllus-reticulatus",
+      "records": 24,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Reticulated Damselfish",
+      "scientificName": "Dascyllus reticulatus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "jorunna-funebris",
+      "records": 23,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Mourning Dorid",
+      "scientificName": "Jorunna funebris",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "helcogramma-striata",
+      "records": 23,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Striped Triplefin",
+      "scientificName": "Helcogramma striata",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "pygoplites-diacanthus",
+      "records": 23,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "angelfish",
+      "name": "Regal Angelfish",
+      "scientificName": "Pygoplites diacanthus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "acanthurus-nigricauda",
+      "records": 23,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "surgeonfish",
+      "name": "Eyeline Surgeonfish",
+      "scientificName": "Acanthurus nigricauda",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "scolopsis-xenochrous",
+      "records": 23,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "snapper",
+      "name": "Oblique-bar Monocle Bream",
+      "scientificName": "Scolopsis xenochrous",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "cephalopholis-argus",
+      "records": 22,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Peacock Grouper",
+      "scientificName": "Cephalopholis argus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "paracirrhites-forsteri",
+      "records": 22,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Freckled Hawkfish",
+      "scientificName": "Paracirrhites forsteri",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "nembrotha-kubaryana",
+      "records": 22,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Dusky Nembrotha",
+      "scientificName": "Nembrotha kubaryana",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "amphiprion-perideraion",
+      "records": 22,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "clownfish",
+      "name": "Pink Skunk Anemonefish",
+      "scientificName": "Amphiprion perideraion",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "phyllidia-picta",
+      "records": 22,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Painted Phyllidia",
+      "scientificName": "Phyllidia picta",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "favorinus-tsuruganus",
+      "records": 21,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Favorinus tsuruganus",
+      "scientificName": "Favorinus tsuruganus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "pseudanthias-cheirospilos",
+      "records": 21,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Pacific Lyretail Anthias",
+      "scientificName": "Pseudanthias cheirospilos",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "pterois-volitans",
+      "records": 20,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "lionfish",
+      "name": "Common Lionfish",
+      "scientificName": "Pterois volitans",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "acanthurus-pyroferus",
+      "records": 20,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "surgeonfish",
+      "name": "Pacific Mimic Surgeonfish",
+      "scientificName": "Acanthurus pyroferus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "hoplophrys-oatesii",
+      "records": 20,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Soft Coral Crab",
+      "scientificName": "Hoplophrys oatesii",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "apolemichthys-trimaculatus",
+      "records": 19,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "angelfish",
+      "name": "Threespot Angelfish",
+      "scientificName": "Apolemichthys trimaculatus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "pempheris-vanicolensis",
+      "records": 19,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Vanikoro Sweeper",
+      "scientificName": "Pempheris vanicolensis",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "bothus-pantherinus",
+      "records": 19,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Panther Flounder",
+      "scientificName": "Bothus pantherinus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "lutjanus-gibbus",
+      "records": 19,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "snapper",
+      "name": "Humpback Snapper",
+      "scientificName": "Lutjanus gibbus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "antennarius-pictus",
+      "records": 19,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "anglerfish",
+      "name": "Painted Frogfish",
+      "scientificName": "Antennarius pictus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "heteroconger-hassi",
+      "records": 19,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "moray",
+      "name": "Spotted Garden Eel",
+      "scientificName": "Heteroconger hassi",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "nembrotha-cristata",
+      "records": 18,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Crested Nembrotha",
+      "scientificName": "Nembrotha cristata",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "hypselodoris-whitei",
+      "records": 18,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "White's Hypselodoris",
+      "scientificName": "Hypselodoris whitei",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "scarus-tricolor",
+      "records": 17,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "parrotfish",
+      "name": "Tricolour Parrotfish",
+      "scientificName": "Scarus tricolor",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "goniobranchus-coi",
+      "records": 17,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Coi's Goniobranchus",
+      "scientificName": "Goniobranchus coi",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "hypselodoris-paradisa",
+      "records": 17,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Hypselodoris paradisa",
+      "scientificName": "Hypselodoris paradisa",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "antennarius-maculatus",
+      "records": 16,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "anglerfish",
+      "name": "Warty Anglerfish",
+      "scientificName": "Antennarius maculatus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "lysmata-amboinensis",
+      "records": 16,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shrimp",
+      "name": "Ambon Cleaner Shrimp",
+      "scientificName": "Lysmata amboinensis",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "pomacentrus-coelestis",
+      "records": 16,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Neon Damselfish",
+      "scientificName": "Pomacentrus coelestis",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "phyllognathia-ceratophthalma",
+      "records": 16,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shrimp",
+      "name": "Spiny Tiger Shrimp",
+      "scientificName": "Phyllognathia ceratophthalma",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "mexichromis-trilineata",
+      "records": 16,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Three-lines Purple Doris",
+      "scientificName": "Mexichromis trilineata",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "goniobranchus-leopardus",
+      "records": 16,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Leopard Nudibranch",
+      "scientificName": "Goniobranchus leopardus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "ancylocaris-brevicarpalis",
+      "records": 16,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shrimp",
+      "name": "Peacock-tail Anemone Shrimp",
+      "scientificName": "Ancylocaris brevicarpalis",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "amphiprion-biaculeatus",
+      "records": 16,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "clownfish",
+      "name": "Spine-cheek Clownfish",
+      "scientificName": "Amphiprion biaculeatus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "upeneus-tragula",
+      "records": 15,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goatfish",
+      "name": "Freckled Goatfish",
+      "scientificName": "Upeneus tragula",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "arothron-mappa",
+      "records": 15,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "pufferfish",
+      "name": "Map Puffer",
+      "scientificName": "Arothron mappa",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "acanthurus-bariene",
+      "records": 15,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "surgeonfish",
+      "name": "Eyespot Surgeonfish",
+      "scientificName": "Acanthurus bariene",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "hexabranchus-lacer",
+      "records": 15,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Decumbent Spanish Dancer",
+      "scientificName": "Hexabranchus lacer",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "discodoris-boholiensis",
+      "records": 14,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Flatworm Discodoris",
+      "scientificName": "Discodoris boholiensis",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "coris-gaimard",
+      "records": 14,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "wrasse",
+      "name": "Yellowtail Coris",
+      "scientificName": "Coris gaimard",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "echinaster-luzonicus",
+      "records": 14,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-star",
+      "name": "Luzon Sea Star",
+      "scientificName": "Echinaster luzonicus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "ostorhinchus-aureus",
+      "records": 14,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "cardinalfish",
+      "name": "Ringtail Cardinalfish",
+      "scientificName": "Ostorhinchus aureus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "parapercis-schauinslandii",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Redspotted Sandperch",
+      "scientificName": "Parapercis schauinslandii",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "naso-lituratus",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "surgeonfish",
+      "name": "Pacific Orange-spine Unicornfish",
+      "scientificName": "Naso lituratus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "cephalopholis-urodeta",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Flagtail Grouper",
+      "scientificName": "Cephalopholis urodeta",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "monotaxis-grandoculis",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "snapper",
+      "name": "Humpnose Bigeye Bream",
+      "scientificName": "Monotaxis grandoculis",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "valenciennea-puellaris",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Orange-dashed Goby",
+      "scientificName": "Valenciennea puellaris",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "chromis-analis",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Yellow Chromis",
+      "scientificName": "Chromis analis",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "ceratosoma-trilobatum",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Three-lobed T-bar Nudibranch",
+      "scientificName": "Ceratosoma trilobatum",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "aegires-villosus",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Sunset Knobbed Dorid",
+      "scientificName": "Aegires villosus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "scolopsis-bilineata",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "snapper",
+      "name": "Bridled Monocle Bream",
+      "scientificName": "Scolopsis bilineata",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "porcellanella-haigae",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Haig's Porcelain Crab",
+      "scientificName": "Porcellanella haigae",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "hypselodoris-roo",
+      "records": 13,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Hypselodoris roo",
+      "scientificName": "Hypselodoris roo",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "chaetodon-vagabundus",
+      "records": 12,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "butterflyfish",
+      "name": "Vagabond Butterflyfish",
+      "scientificName": "Chaetodon vagabundus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "melichthys-vidua",
+      "records": 12,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "triggerfish",
+      "name": "Pinktail Triggerfish",
+      "scientificName": "Melichthys vidua",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "chaetodon-rafflesii",
+      "records": 12,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "butterflyfish",
+      "name": "Lattice Butterflyfish",
+      "scientificName": "Chaetodon rafflesii",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "halichoeres-chrysus",
+      "records": 12,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "wrasse",
+      "name": "Canary Wrasse",
+      "scientificName": "Halichoeres chrysus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "thorunna-halourga",
+      "records": 12,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Thorunna halourga",
+      "scientificName": "Thorunna halourga",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "urocaridella-antonbruunii",
+      "records": 12,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shrimp",
+      "name": "Clear cleaner shrimp",
+      "scientificName": "Urocaridella antonbruunii",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "pleurosicya-mossambica",
+      "records": 12,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Many-host Ghostgoby",
+      "scientificName": "Pleurosicya mossambica",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "cuapetes-tenuipes",
+      "records": 12,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shrimp",
+      "name": "Glass shrimp",
+      "scientificName": "Cuapetes tenuipes",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "achaeus-japonicus",
+      "records": 12,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Orangutan Crab",
+      "scientificName": "Achaeus japonicus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "cuapetes-kororensis",
+      "records": 12,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shrimp",
+      "name": "Mushroom Coral Shrimp",
+      "scientificName": "Cuapetes kororensis",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "anneissia-bennetti",
+      "records": 12,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "feather-star",
+      "name": "Bennett's Bushy Feather Star",
+      "scientificName": "Anneissia bennetti",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "odonus-niger",
+      "records": 11,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "triggerfish",
+      "name": "Redtooth Triggerfish",
+      "scientificName": "Odonus niger",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "bodianus-mesothorax",
+      "records": 11,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "wrasse",
+      "name": "Blackbelt Hogfish",
+      "scientificName": "Bodianus mesothorax",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "cephalopholis-sonnerati",
+      "records": 11,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "grouper",
+      "name": "Tomato Grouper",
+      "scientificName": "Cephalopholis sonnerati",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "halichoeres-hartzfeldii",
+      "records": 11,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "wrasse",
+      "name": "Orangeline Wrasse",
+      "scientificName": "Halichoeres hartzfeldii",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "valenciennea-strigata",
+      "records": 11,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Bluestreak Goby",
+      "scientificName": "Valenciennea strigata",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "siganus-punctatus",
+      "records": 11,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Spotted Rabbitfish",
+      "scientificName": "Siganus punctatus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "ascarosepion-latimanus",
+      "records": 11,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "cuttlefish",
+      "name": "Broadclub Cuttlefish",
+      "scientificName": "Ascarosepion latimanus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "hypselodoris-infucata",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Painted Hypselodoris",
+      "scientificName": "Hypselodoris infucata",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "centropyge-tibicen",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "angelfish",
+      "name": "Keyhole Angelfish",
+      "scientificName": "Centropyge tibicen",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "cirrhitichthys-falco",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Dwarf Hawkfish",
+      "scientificName": "Cirrhitichthys falco",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "pontonides-ankeri",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shrimp",
+      "name": "Anker's Whip Coral Shrimp",
+      "scientificName": "Pontonides ankeri",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "parupeneus-multifasciatus",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goatfish",
+      "name": "Manybar Goatfish",
+      "scientificName": "Parupeneus multifasciatus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "acanthurus-mata",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "surgeonfish",
+      "name": "Yellowmask Surgeonfish",
+      "scientificName": "Acanthurus mata",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "pomacentrus-auriventris",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Goldbelly Damsel",
+      "scientificName": "Pomacentrus auriventris",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "favorinus-mirabilis",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Favorinus mirabilis",
+      "scientificName": "Favorinus mirabilis",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "siganus-guttatus",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Golden Rabbitfish",
+      "scientificName": "Siganus guttatus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "cyclichthys-orbicularis",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "porcupinefish",
+      "name": "Shortspine Porcupinefish",
+      "scientificName": "Cyclichthys orbicularis",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "canthigaster-papua",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "pufferfish",
+      "name": "Papuan Toby",
+      "scientificName": "Canthigaster papua",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "chromis-scotochiloptera",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Philippine Chromis",
+      "scientificName": "Chromis scotochiloptera",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "goniobranchus-verrieri",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Goniobranchus verrieri",
+      "scientificName": "Goniobranchus verrieri",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "phycocaris-simulans",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shrimp",
+      "name": "Algae Shrimp",
+      "scientificName": "Phycocaris simulans",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "dunckerocampus-dactyliophorus",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "pipefish",
+      "name": "Banded Pipefish",
+      "scientificName": "Dunckerocampus dactyliophorus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "doto-greenamyeri",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Doughnut Doto",
+      "scientificName": "Doto greenamyeri",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "hypselodoris-decorata",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Hypselodoris decorata",
+      "scientificName": "Hypselodoris decorata",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "glossodoris-acosti",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Glossodoris acosti",
+      "scientificName": "Glossodoris acosti",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "zenopontonia-soror",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "shrimp",
+      "name": "Seastar Shrimp",
+      "scientificName": "Zenopontonia soror",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "chaetodon-speculum",
+      "records": 9,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "butterflyfish",
+      "name": "Mirror Butterflyfish",
+      "scientificName": "Chaetodon speculum",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "nemateleotris-magnifica",
+      "records": 9,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Fire Dartfish",
+      "scientificName": "Nemateleotris magnifica",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "fromia-monilis",
+      "records": 9,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-star",
+      "name": "Tiled Sea Star",
+      "scientificName": "Fromia monilis",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "choriaster-granulatus",
+      "records": 9,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-star",
+      "name": "Granulated Sea Star",
+      "scientificName": "Choriaster granulatus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "synodus-variegatus",
+      "records": 9,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "damselfish",
+      "name": "Variegated Lizardfish",
+      "scientificName": "Synodus variegatus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "caranx-melampygus",
+      "records": 9,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "jack",
+      "name": "Bluefin Trevally",
+      "scientificName": "Caranx melampygus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "platax-pinnatus",
+      "records": 9,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "batfish",
+      "name": "Dusky Batfish",
+      "scientificName": "Platax pinnatus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "arothron-hispidus",
+      "records": 9,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "pufferfish",
+      "name": "White-spotted Puffer",
+      "scientificName": "Arothron hispidus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "ctenochaetus-binotatus",
+      "records": 9,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "surgeonfish",
+      "name": "Twospot Bristletooth",
+      "scientificName": "Ctenochaetus binotatus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "plagiotremus-rhinorhynchos",
+      "records": 9,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "goby",
+      "name": "Bluestriped Fangblenny",
+      "scientificName": "Plagiotremus rhinorhynchos",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "bolbometopon-muricatum",
+      "records": 1,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "parrotfish",
+      "name": "Bumphead Parrotfish",
+      "scientificName": "Bolbometopon muricatum",
+      "abundance": 0.35,
+      "stream": "own"
     }
   ],
   "start": {

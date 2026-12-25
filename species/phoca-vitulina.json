@@ -1,0 +1,35 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "phoca-vitulina",
+  "family": "seal",
+  "name": "Harbor Seal",
+  "scientificName": "Phoca vitulina",
+  "size": 1.6,
+  "source": "https://en.wikipedia.org/wiki/Harbor_seal (1.4-1.9 m adult length, fusiform spotted coat, earless head, hind flippers sculling side-to-side)",
+  "colours": {
+    "iris": "#161210"
+  },
+  "pattern": {
+    "name": "seal",
+    "colours": {
+      "back": [0.24, 0.23, 0.2],
+      "belly": [0.5, 0.48, 0.43],
+      "spots": [0.05, 0.045, 0.04]
+    }
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "cruise",
+    "count": 2,
+    "speed": 1.4
+  },
+  "activity": {
+    "pattern": "cathemeral",
+    "slots": {
+      "earlyMorning": 1,
+      "afternoon": 1,
+      "night": 0.6
+    },
+    "guess": true
+  }
+}

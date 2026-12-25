@@ -1,0 +1,99 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "canthigaster-valentini",
+  "family": "pufferfish",
+  "name": "Blacksaddle Toby",
+  "scientificName": "Canthigaster valentini",
+  "size": 0.1,
+  "proportions": {
+    "body": 0.78,
+    "top": [
+      [0, 0.015],
+      [0.14, 0.072],
+      [0.34, 0.118],
+      [0.56, 0.116],
+      [0.78, 0.068],
+      [0.94, 0.036],
+      [1, 0.036]
+    ],
+    "bot": [
+      [0, -0.025],
+      [0.14, -0.068],
+      [0.34, -0.11],
+      [0.56, -0.106],
+      [0.78, -0.06],
+      [0.94, -0.032],
+      [1, -0.032]
+    ],
+    "wid": [
+      [0, 0.02],
+      [0.18, 0.048],
+      [0.42, 0.068],
+      [0.68, 0.05],
+      [0.9, 0.02],
+      [1, 0.008]
+    ],
+    "eye": {
+      "s": 0.2,
+      "y": 0.42,
+      "r": 0.026,
+      "pupil": 0.52
+    },
+    "mouth": {
+      "len": 0.06,
+      "y": -0.12
+    }
+  },
+  "colours": {
+    "iris": "#c8b058"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.88, 0.86, 0.78],
+      "flank": [0.9, 0.88, 0.82],
+      "belly": [0.92, 0.9, 0.86]
+    },
+    "silver": 0.1,
+    "gloss": 0.35,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.025, 0.022, 0.02],
+        "at": 0.22,
+        "width": 0.055
+      },
+      {
+        "type": "bar",
+        "colour": [0.025, 0.022, 0.02],
+        "at": 0.44,
+        "width": 0.068
+      },
+      {
+        "type": "bar",
+        "colour": [0.025, 0.022, 0.02],
+        "at": 0.66,
+        "width": 0.065
+      },
+      {
+        "type": "dots",
+        "colour": [0.68, 0.32, 0.08],
+        "density": 90,
+        "radius": 0.16
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.9, 0.8, 0.3]
+    },
+    "opacity": 0.55
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 4,
+    "speed": 0.18
+  }
+}

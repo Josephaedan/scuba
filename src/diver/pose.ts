@@ -1,7 +1,7 @@
 // Diver pose: frog kick, rotation helpers and the per-frame bone pose.
 import type { Mat3, Vec, Vec3 } from "../maths/types";
-import { BN, FA, sd } from "./skeleton";
-import { clamp } from "../maths/util";
+import { BN, FA, FOREARM, INFLATOR_REST_Z, sd } from "./skeleton";
+import { clamp, ss } from "../maths/util";
 import { add, cross, dot, norm, sub } from "../maths/vec";
 import type { SwimState } from "../swim/swim";
 
@@ -20,7 +20,11 @@ export interface DiverRig {
   go: number;
   lamp: number[];
   mouth: number[];
+  vent: number[];
   back: number[];
+  inf: number;
+  def: number;
+  fill: number;
   aim?: number[];
   feet?: number[];
   ldir?: number[];
@@ -123,6 +127,36 @@ export const mv = (M: Mat3, v: Vec): Vec3 => [
   M[0][1] * v[0] + M[1][1] * v[1] + M[2][1] * v[2],
   M[0][2] * v[0] + M[1][2] * v[1] + M[2][2] * v[2],
 ];
+const scale = (v: Vec, k: number): Vec3 => [v[0] * k, v[1] * k, v[2] * k];
+const FORWARD: Vec3 = [0, 1, 0];
+/* How far the torch hand turns from straight ahead: right, left, up and down, in radians. Past these the shoulder
+   or wrist of a real diver stops, and the body has to turn instead. */
+const REACH = { right: 0.75, left: 0.85, up: 0.55, down: 1.1 };
+/** The nearest direction to `d` the torch hand can hold. A target behind the diver is let go of, not reached for. */
+export const reachable = (d: Vec): Vec3 => {
+  const behind = Math.acos(clamp(d[1], -1, 1)),
+    k = 1 - ss(1.75, 2.6, behind),
+    az = clamp(
+      Math.atan2(d[0], Math.max(d[1], 0.05)),
+      -REACH.left,
+      REACH.right,
+    ),
+    el = clamp(Math.atan2(d[2], Math.hypot(d[0], d[1])), -REACH.down, REACH.up),
+    a = az * k,
+    e = el * k;
+  return [Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e)];
+};
+/** Between a forearm and the bar its fist holds. A relaxed wrist makes about 55 degrees; it ends near 40 and 80. */
+const GRIP_MIN = 0.78,
+  GRIP_MAX = 1.25;
+/** The axes of a fist round a bar along `bar`, on a forearm along `f`: y along the bar, z the way the fingers leave the palm. */
+const fist = (bar: Vec3, f: Vec): Mat3 => {
+  const z = norm(add(f, bar, -dot(f, bar)));
+  return [cross(bar, z), bar, z];
+};
+/** From wrist to the middle of the bar: along the forearm, then from the palm out to the bar. */
+const PALM = 0.06,
+  PALM_TO_BAR = 0.022;
 export function makeDiver(
   p: number[],
   tank: number[],
@@ -130,7 +164,7 @@ export function makeDiver(
   suit: number[],
   lead = true,
 ): DiverRig {
-  const out = new Float32Array(14 * 16);
+  const out = new Float32Array(16 * 16);
   const st: DiverRig = {
     flex: [0, 0],
     lk: [],
@@ -142,7 +176,11 @@ export function makeDiver(
     go: 0,
     lamp: [...p],
     mouth: [...p],
+    vent: [...p],
     back: [0, 0, 1],
+    inf: 0,
+    def: 0,
+    fill: 0.32,
     tip: [],
     out,
     pose: () => {},
@@ -152,8 +190,10 @@ export function makeDiver(
     [0, 1, 0],
     [0, 0, 1],
   ];
-  out.set([0, ...suit], 13 * 16);
-  out.set([...fin, 0, ...tank, 0], 13 * 16 + 8);
+  out.set([0, ...suit], 14 * 16);
+  out.set([0, 0.32, 0, 0], 14 * 16 + 4);
+  // the slot after the fin colour tells the shader that this diver's right hand is closed round a torch
+  out.set([...fin, lead ? 1 : 0, ...tank, 0], 14 * 16 + 8);
   st.pose = (p, q, F, aim, dt, t) => {
     st.go = q.go;
     st.yaw = q.yaw;
@@ -178,8 +218,8 @@ export function makeDiver(
       loc = (d: Vec): Vec3 => [dot(d, X), dot(d, Y), dot(d, Z)],
       org = sub(p, mv(W, [0, 0.3, 0]));
     st.back = Y;
-    const R: Mat3[] = new Array<Mat3>(13),
-      J: Vec3[] = new Array<Vec3>(13),
+    const R: Mat3[] = new Array<Mat3>(16),
+      J: Vec3[] = new Array<Vec3>(16),
       set = (b: number, rot: Mat3, par?: number) => {
         R[b] = rot;
         J[b] =
@@ -190,7 +230,7 @@ export function makeDiver(
     const g = st.go,
       br = Math.sin(t * 1.256) * 0.02;
     set(0, I3);
-    set(1, rotTo([0, 1, 0], norm([0, 1, 0.1 + br])), 0);
+    set(1, rotTo([0, 1, 0], norm([0, 1, 0.06 + br])), 0);
     let l = norm(loc(F));
     l = norm([
       clamp(l[0], -0.75, 0.75),
@@ -227,64 +267,121 @@ export function makeDiver(
       st.ft[h] = tp;
       st.flex[h] +=
         (clamp(-v * 0.42, -0.75, 0.75) - st.flex[h]) * (1 - Math.exp(-dt * 11));
-      out[13 * 16 + h * 4] = st.flex[h];
+      out[14 * 16 + h * 4] = st.flex[h];
     }
+
+    // Real buoyancy state from swim.ts drives the BCD air cell fill (0 = empty, 1 = full).
+    st.fill = clamp(0.32 + (q.b / 0.42) * 0.68, 0, 1);
+    out[14 * 16 + 5] = st.fill;
+
+    // Smooth inflate (Space: z > 0) and deflate (Ctrl: z < 0) reach transitions.
+    // Fast release decay ensures nothing lingers at rest in first person.
+    const wantInf = clamp(q.z, 0, 1);
+    const wantDef = clamp(-q.z, 0, 1);
+    const infK = 1 - Math.exp(-dt * (wantInf > st.inf ? 9 : 14));
+    const defK = 1 - Math.exp(-dt * (wantDef > st.def ? 9 : 14));
+    st.inf += (wantInf - st.inf) * infK;
+    st.def += (wantDef - st.def) * defK;
+    if (wantInf === 0 && st.inf < 0.015) st.inf = 0;
+    if (wantDef === 0 && st.def < 0.015) st.def = 0;
 
     const mx = (a: Vec, b: Vec, t: number): Vec3 =>
         norm(a.map((v, i) => v + (b[i] - v) * t)),
-      zu = Math.max(q.z, 0),
-      zd = Math.max(-q.z, 0),
+      zu = st.inf,
+      zd = st.def,
       lh = (a: Vec, u: Vec, d: Vec): Vec3 => mx(mx(a, u, zu), d, zd);
-    set(
-      9,
-      rotTo(
-        rest(9, 10),
-        lh(
-          norm([-0.34, 0.3, -0.8 + 0.05 * surge]),
-          [-0.62, -0.3, -0.7],
-          [-0.55, 0.62, 0.5],
-        ),
-      ),
-      1,
+    // Left arm reaches in toward the front-left chest/strap on Space (inflate),
+    // and raises the inflator cleanly beside/above the left shoulder on Ctrl (deflate).
+    // Keeps the corrugated & LP hoses short and natural — never stretched across the face.
+    const uaRest = norm([-0.34, 0.3, -0.8 + 0.05 * surge]);
+    const faRest = norm([0.3, 0.9, -0.1 + 0.1 * surge]);
+    const uaInf = norm([-0.55, 0.05, -0.83]);
+    const faInf = norm([0.5, 0.7, 0.35]);
+    const uaDef = norm([-0.58, 0.28, -0.58]);
+    const faDef = norm([0.38, 0.52, 0.76]);
+    set(9, rotTo(rest(9, 10), lh(uaRest, uaInf, uaDef)), 1);
+    set(10, rotTo(sd(-1, FA), lh(faRest, faInf, faDef)), 9);
+    // Bone 13: BCD power inflator head.
+    // Clipped at chest at rest; follows the EXACT left hand PALM center on inflate and deflate
+    // so the inflator lies inside the closed fist (never wrapped around the wrist).
+    const infChest = add(
+      J[1],
+      mv(R[1], add(sub(BN[13], BN[1]), [0, 0, INFLATOR_REST_Z])),
     );
-    set(
-      10,
-      rotTo(
-        sd(-1, FA),
-        lh(
-          norm([0.3, 0.9, -0.1 + 0.1 * surge]),
-          [0.72, 0.62, -0.25],
-          [0.1, 0.72, 0.68],
-        ),
+    const holdAmt = clamp(Math.max(zu, zd) * 2.6, 0, 1);
+    out[14 * 16 + 6] = holdAmt;
+    out[14 * 16 + 7] = zd;
+    const bar = mx(
+        mx([0, 1, 0], norm([-0.35, 0.75, 0.55]), zu),
+        norm([-0.4, 0.78, 0.48]),
+        zd,
       ),
-      9,
-    );
-    const ra = norm([0.42, 0.42, -0.66]);
-    set(11, rotTo(rest(11, 12), ra), 1);
-    const hand = add(add(J[1], mv(R[1], sub(BN[11], BN[1]))), ra, 0.265),
-      wHand = add(org, mv(W, hand));
-    if (!lead) {
+      fore = mv(R[10], sd(-1, FA)),
+      held = fist(bar, fore),
+      // the left palm is on the other side of the bar from a right one
+      leftPalm = add(
+        add(add(J[10], fore, FOREARM), fore, PALM),
+        held[0],
+        -PALM_TO_BAR,
+      ),
+      up = rotTo([0, 1, 0], bar),
+      // the turn about the bar that brings the inflator into the fist, taken up as the hand closes
+      twist = Math.atan2(dot(held[2], up[0]), dot(held[2], up[2])) * holdAmt,
+      tilt: Mat3 = [
+        add(scale(up[0], Math.cos(twist)), up[2], -Math.sin(twist)),
+        up[1],
+        add(scale(up[2], Math.cos(twist)), up[0], Math.sin(twist)),
+      ];
+    // At rest it hangs from its hose, buttons lowest; the hand turns it upright.
+    const over = Math.PI * (1 - holdAmt),
+      co = Math.cos(over),
+      si = Math.sin(over);
+    R[13] = [mv(tilt, [co, si, 0]), mv(tilt, [-si, co, 0]), tilt[2]];
+    J[13] = [
+      infChest[0] + (leftPalm[0] - infChest[0]) * holdAmt,
+      infChest[1] + (leftPalm[1] - infChest[1]) * holdAmt,
+      infChest[2] + (leftPalm[2] - infChest[2]) * holdAmt,
+    ];
+
+    if (lead) {
+      // The torch arm: forearm forward, down and a little inward, the fist closed round the torch, the beam ahead.
+      // Shoulder, forearm and wrist each take a part of every turn, so that none of them is bent past its range.
+      const ra = norm([0.42, 0.42, -0.66]),
+        elbow = add(add(J[1], mv(R[1], sub(BN[11], BN[1]))), ra, 0.295),
+        ad = reachable(norm(loc(sub(aim, add(org, mv(W, elbow))))));
+      st.aim = st.aim
+        ? norm(add(st.aim, sub(ad, st.aim), 1 - Math.exp(-dt * 9)))
+        : ad;
+      const h = st.aim as Vec3,
+        turn = rotTo(FORWARD, mx(FORWARD, h, 0.6)),
+        f0 = mv(turn, norm([-0.42, 0.57, -0.7])),
+        across = norm(add(f0, h, -dot(f0, h))),
+        g = clamp(Math.acos(clamp(dot(f0, h), -1, 1)), GRIP_MIN, GRIP_MAX),
+        f = add(scale(h, Math.cos(g)), across, Math.sin(g));
+      set(11, rotTo(rest(11, 12), norm(add(ra, sub(h, FORWARD), 0.25))), 1);
+      set(12, rotTo(FA, f), 11);
+      R[15] = fist(h, f);
+      J[15] = add(add(J[12], f, FOREARM + PALM), R[15][0], PALM_TO_BAR);
+    } else {
       set(11, rotTo(rest(11, 12), norm([0.34, 0.3, -0.8 + 0.05 * surge])), 1);
+      st.aim = norm([-0.3, 0.9, -0.1 + 0.1 * surge]);
+      set(12, rotTo(FA, st.aim), 11);
+      R[15] = R[12];
+      J[15] = J[12];
     }
-    let ad = lead
-      ? norm(loc(sub(aim, wHand)))
-      : norm([-0.3, 0.9, -0.1 + 0.1 * surge]);
-    if (lead) ad = norm([ad[0], Math.max(ad[1], -0.15), ad[2]]);
-    st.aim = st.aim
-      ? norm(add(st.aim, sub(ad, st.aim), 1 - Math.exp(-dt * 9)))
-      : ad;
-    set(12, rotTo(FA, st.aim), 11);
-    for (let b = 0; b < 13; b++) {
+    for (let b = 0; b < 16; b++) {
+      if (b === 14) continue;
       const M = R[b].map((c: Vec) => mv(W, c)),
         T = add(org, mv(W, sub(J[b], mv(R[b], BN[b]))));
       out.set([...M[0], 0, ...M[1], 0, ...M[2], 0, ...T, 1], b * 16);
     }
     const wp = (b: number, q: Vec) =>
       add(org, mv(W, add(J[b], mv(R[b], sub(q, BN[b])))));
-    st.lamp = wp(12, st.tip);
-    st.mouth = wp(2, [0, 0.572, -0.12]);
+    st.lamp = wp(15, st.tip);
+    st.mouth = wp(2, [0, 0.624, -0.12]);
+    st.vent = wp(13, [BN[13][0], BN[13][1] + 0.025, BN[13][2]]);
     st.ldir = mv(W, st.aim);
-    st.feet = add(org, mv(W, [0, -0.95, 0.05]));
+    st.feet = add(org, mv(W, [0, -1.02, 0.05]));
   };
   return st;
 }

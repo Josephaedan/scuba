@@ -67,8 +67,8 @@ export interface SiteTopo {
   hasSlope?: boolean;
   /** Rotation u-coordinate of the cross-section cut. */
   uc: number;
-  /** Cross-section line segments: [v0, y0, v1, y1, material]. */
-  cut: [number, number, number, number, number][];
+  /** Side view of the wreck at the cross-section, as an SVG path in metres: across the map, then depth. */
+  hull?: string;
   /** North direction vector in rotated (u, v) map space. */
   north: [number, number];
   /** Map rotation angle in degrees (matching slope bearing or 180 for north-up). */

@@ -355,6 +355,13 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     slots: { earlyMorning: 0.9, afternoon: 1.0, night: 0 },
     guess: true,
   },
+  seal: {
+    pattern: "cathemeral",
+    role: "pelagic",
+    nightStyle: "active",
+    slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0.6 },
+    guess: true,
+  },
   // --- Macro families ---
   nudibranch: {
     pattern: "cathemeral",

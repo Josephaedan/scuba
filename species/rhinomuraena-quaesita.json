@@ -1,0 +1,92 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "rhinomuraena-quaesita",
+  "family": "moray",
+  "name": "Ribbon Eel",
+  "scientificName": "Rhinomuraena quaesita",
+  "size": 0.95,
+  "proportions": {
+    "body": 0.96,
+    "top": [
+      [0, 0.014],
+      [0.08, 0.028],
+      [0.2, 0.032],
+      [0.5, 0.028],
+      [0.8, 0.02],
+      [0.95, 0.012],
+      [1, 0.005]
+    ],
+    "bot": [
+      [0, -0.012],
+      [0.08, -0.022],
+      [0.2, -0.024],
+      [0.5, -0.022],
+      [0.8, -0.015],
+      [0.95, -0.009],
+      [1, -0.005]
+    ],
+    "wid": [
+      [0, 0.01],
+      [0.08, 0.018],
+      [0.25, 0.02],
+      [0.6, 0.016],
+      [0.9, 0.009],
+      [1, 0.003]
+    ],
+    "eye": {
+      "s": 0.055,
+      "y": 0.4,
+      "r": 0.01,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.06,
+      "y": -0.15
+    }
+  },
+  "colours": {
+    "iris": "#f2cc14"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.03, 0.28, 0.84],
+      "flank": [0.04, 0.34, 0.9],
+      "belly": [0.08, 0.4, 0.92]
+    },
+    "silver": 0.15,
+    "gloss": 0.5,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.95, 0.78, 0.04],
+        "width": 0.075,
+        "from": 0.02,
+        "to": 0.98,
+        "y": 0.84
+      },
+      {
+        "type": "stripe",
+        "colour": [0.95, 0.78, 0.04],
+        "width": 0.055,
+        "from": 0.02,
+        "to": 0.24,
+        "y": -0.84
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.95, 0.78, 0.04],
+      "edge": [0.95, 0.82, 0.1]
+    },
+    "opacity": 0.92
+  },
+  "habitat": "crevice",
+  "behaviour": {
+    "movement": "stay",
+    "count": 2,
+    "speed": 0.18
+  }
+}

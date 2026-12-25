@@ -1,0 +1,64 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "hypselodoris-tryoni",
+  "family": "nudibranch",
+  "name": "Tryon's Hypselodoris",
+  "scientificName": "Hypselodoris tryoni",
+  "size": 0.065,
+  "shape": {
+    "width": 0.16,
+    "height": 0.14,
+    "square": 2.3,
+    "wave": 0.028,
+    "waves": 3,
+    "tail": 0.14,
+    "overhang": 0.8,
+    "foot": {
+      "base": [0.64, 0.5, 0.36],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.64, 0.5, 0.36],
+      "marks": [
+        {
+          "type": "spots",
+          "colour": [0.16, 0.05, 0.24],
+          "spacing": 0.075,
+          "radius": [0.016, 0.028]
+        },
+        {
+          "type": "edge",
+          "colour": [0.56, 0.24, 0.78],
+          "width": 0.012
+        }
+      ]
+    },
+    "rhinophores": {
+      "length": 0.13,
+      "radius": 0.02,
+      "paint": {
+        "base": [0.62, 0.2, 0.28],
+        "marks": []
+      },
+      "at": 0.19,
+      "apart": 0.058,
+      "rings": 13
+    },
+    "gills": {
+      "at": 0.77,
+      "count": 9,
+      "length": 0.16,
+      "radius": 0.014,
+      "paint": {
+        "base": [0.86, 0.78, 0.82],
+        "marks": []
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 2,
+    "speed": 0.002
+  }
+}

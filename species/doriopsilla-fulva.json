@@ -1,0 +1,59 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "doriopsilla-fulva",
+  "family": "nudibranch",
+  "name": "White-speckled Dorid",
+  "scientificName": "Doriopsilla fulva",
+  "size": 0.06,
+  "shape": {
+    "width": 0.21,
+    "height": 0.13,
+    "square": 2.35,
+    "wave": 0.024,
+    "waves": 3,
+    "tail": 0.09,
+    "overhang": 0.85,
+    "foot": {
+      "base": [0.88, 0.66, 0.04],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.88, 0.66, 0.04],
+      "marks": [
+        {
+          "type": "spots",
+          "colour": [0.95, 0.94, 0.88],
+          "spacing": 0.05,
+          "radius": [0.009, 0.014]
+        }
+      ]
+    },
+    "rhinophores": {
+      "length": 0.12,
+      "radius": 0.02,
+      "paint": {
+        "base": [0.92, 0.52, 0.04],
+        "marks": []
+      },
+      "at": 0.2,
+      "apart": 0.06,
+      "rings": 12
+    },
+    "gills": {
+      "at": 0.76,
+      "count": 9,
+      "length": 0.16,
+      "radius": 0.014,
+      "paint": {
+        "base": [0.92, 0.88, 0.74],
+        "marks": []
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 3,
+    "speed": 0.002
+  }
+}

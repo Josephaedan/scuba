@@ -1,0 +1,77 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "phyllidia-ocellata",
+  "family": "nudibranch",
+  "name": "Ocellate Phyllidia",
+  "scientificName": "Phyllidia ocellata",
+  "size": 0.055,
+  "shape": {
+    "width": 0.21,
+    "height": 0.13,
+    "square": 2.3,
+    "wave": 0.028,
+    "waves": 3,
+    "tail": 0.14,
+    "overhang": 0.8,
+    "foot": {
+      "base": [0.92, 0.64, 0.04],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.92, 0.64, 0.04],
+      "marks": [
+        {
+          "type": "patches",
+          "colour": [0.02, 0.02, 0.025],
+          "at": [
+            [0.3, 0.25],
+            [0.3, -0.25],
+            [0.55, 0.28],
+            [0.55, -0.28],
+            [0.74, 0]
+          ],
+          "radius": 0.055
+        },
+        {
+          "type": "patches",
+          "colour": [0.92, 0.92, 0.9],
+          "at": [
+            [0.3, 0.25],
+            [0.3, -0.25],
+            [0.55, 0.28],
+            [0.55, -0.28],
+            [0.74, 0]
+          ],
+          "radius": 0.022
+        }
+      ]
+    },
+    "rhinophores": {
+      "length": 0.13,
+      "radius": 0.02,
+      "paint": {
+        "base": [0.94, 0.68, 0.05],
+        "marks": []
+      },
+      "at": 0.19,
+      "apart": 0.058,
+      "rings": 13
+    },
+    "gills": {
+      "at": 0.77,
+      "count": 9,
+      "length": 0.16,
+      "radius": 0.014,
+      "paint": {
+        "base": [0.12, 0.12, 0.12],
+        "marks": []
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 2,
+    "speed": 0.002
+  }
+}
