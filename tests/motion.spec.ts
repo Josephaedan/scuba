@@ -26,14 +26,25 @@ test("stride-matched beat keeps travel per beat constant across sizes and speeds
     expect(stride, `${family} stride`).toBeLessThanOrEqual(1.2);
     for (const size of [0.1, 0.5, 2.5, 9]) {
       for (const speed of [0.3, 1.0, 2.4]) {
+        const hz = beatHz(speed, size, stride);
+        expect(hz, `${family} calm cap`).toBeLessThanOrEqual(3.2);
         const omega = beatOmega(speed, size, stride);
-        expect(travelPerBeat(speed, size, omega)).toBeCloseTo(stride, 5);
-        expect(beatHz(speed, size, stride)).toBeCloseTo(
-          speed / (stride * size),
-          5,
+        expect(omega).toBeCloseTo(2 * Math.PI * hz, 5);
+        // Below the soft cap, travel per beat matches stride; above it, stride lengthens.
+        const tpb = travelPerBeat(speed, size, omega);
+        expect(tpb, `${family} min stride`).toBeGreaterThanOrEqual(
+          stride * 0.99,
         );
+        if (speed / (stride * size) < 0.8) {
+          expect(tpb).toBeCloseTo(stride, 1);
+        }
       }
     }
+    // Small fish burst cap is higher than calm cap, still bounded at 5 Hz.
+    expect(beatHz(2.0, 0.15, stride, 1)).toBeLessThanOrEqual(5.0);
+    expect(beatHz(2.0, 0.15, stride, 1)).toBeGreaterThan(
+      beatHz(2.0, 0.15, stride, 0),
+    );
   }
 });
 
@@ -60,10 +71,11 @@ test("every swimming species has a sensible stride and big animals beat calmly",
     if (speed <= 0) continue;
     const stride = strideFor(entry.family);
     const omega = beatOmega(speed, entry.size, stride);
-    expect(travelPerBeat(speed, entry.size, omega), entry.id).toBeCloseTo(
-      stride,
-      5,
-    );
+    const tpb = travelPerBeat(speed, entry.size, omega);
+    expect(tpb, entry.id).toBeGreaterThanOrEqual(stride * 0.99);
+    if (speed / (stride * entry.size) < 1.2) {
+      expect(tpb, entry.id).toBeCloseTo(stride, 1);
+    }
     if (entry.size >= 2.5) {
       expect(
         beatHz(speed, entry.size, stride),
@@ -94,6 +106,24 @@ test("bold and slow animals never panic", () => {
       updatePanicState(st, 0.05, 0.8, 3.0, shynessFor(family), 4, rng),
     ).toBe(0);
   }
+});
+
+test("hovering 3 m from a shy reef fish gives no alarm; rushing triggers panic and calms within 10 s", () => {
+  const st = createPanicState();
+  const rng = namedStream("fusilier:hover-test");
+  const shy = shynessFor("fusilier");
+  // Hovering 3 m away for 20 seconds (closingSpeed = 0)
+  for (let i = 0; i < 400; i++) {
+    expect(updatePanicState(st, 0.05, 3.0, 0, shy, 0.25, rng)).toBe(0);
+  }
+  // Rushing at 1.8 m/s from 3 m triggers panic immediately
+  const peak = updatePanicState(st, 0.05, 3.0, 1.8, shy, 0.25, rng);
+  expect(peak).toBeGreaterThan(0.5);
+  // Stop moving (closingSpeed = 0) and stay 3 m away: calm within ~10 s (200 * 0.05 s)
+  for (let i = 0; i < 200; i++) {
+    updatePanicState(st, 0.05, 3.0, 0, shy, 0.25, rng);
+  }
+  expect(st.alarm).toBeLessThan(0.05);
 });
 
 test("shy animals panic, hit burst speed, turn deterministically and calm down", () => {

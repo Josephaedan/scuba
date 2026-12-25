@@ -221,7 +221,7 @@ export function swimFish(
       } else {
         f.p = add(f.p, f.d, dist);
       }
-      f.ph += dt * beatOmega(go, f.z, stride);
+      f.ph += dt * beatOmega(go, f.z, stride, alarm);
       f.bend +=
         (clamp(tn * 0.16, -0.24, 0.24) - f.bend) * (1 - Math.exp(-dt * 4));
       f.sp = go;

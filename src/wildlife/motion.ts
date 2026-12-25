@@ -148,15 +148,28 @@ export function shynessFor(
 /**
  * Angular frequency (rad/s) for a swimmer moving at `speed` m/s with body length `size` m
  * and stride `stride` body lengths per full beat cycle.
- * One full cycle (2*PI rad) carries the animal `stride * size` metres.
+ * Smoothly limits visible beat frequency via tanh so small fish glide naturally instead of wriggling frantically
+ * (calm cap ~3.2 Hz, burst cap ~5.0 Hz). Big animals stay well below the cap and keep their exact stride.
  */
-export function beatOmega(speed: number, size: number, stride: number): number {
-  return (2 * Math.PI * Math.max(0, speed)) / Math.max(stride * size, 0.02);
+export function beatOmega(
+  speed: number,
+  size: number,
+  stride: number,
+  alarm = 0,
+): number {
+  return 2 * Math.PI * beatHz(speed, size, stride, alarm);
 }
 
-/** Beat frequency in Hz (cycles per second) matching `beatOmega`. */
-export function beatHz(speed: number, size: number, stride: number): number {
-  return Math.max(0, speed) / Math.max(stride * size, 0.02);
+/** Beat frequency in Hz (cycles per second) with a smooth calm/burst cap. */
+export function beatHz(
+  speed: number,
+  size: number,
+  stride: number,
+  alarm = 0,
+): number {
+  const rawHz = Math.max(0, speed) / Math.max(stride * size, 0.02);
+  const maxHz = 3.2 + (5.0 - 3.2) * clamp(alarm, 0, 1);
+  return maxHz * Math.tanh(rawHz / maxHz);
 }
 
 /** Travel per full tail/wing/flipper beat cycle, as a fraction of body length. */
@@ -169,7 +182,13 @@ export function travelPerBeat(
   return (speed * 2 * Math.PI) / (omega * size);
 }
 
-/** Burst speed multiplier and diver reaction radius derived from shyness and body length. */
+/** Closing speed (m/s) above which a diver is treated as rushing and triggers panic from farther away. */
+export const RUSH_CLOSING_SPEED = 0.7;
+
+/**
+ * Burst speed multiplier, short flight radius (for a calm/hovering diver), and longer rush radius
+ * (when the diver closes faster than RUSH_CLOSING_SPEED).
+ */
 export function panicParams(shyness: number, size: number) {
   const s = clamp(shyness, 0, 1);
   const canPanic = s > PANIC_THRESHOLD;
@@ -177,6 +196,9 @@ export function panicParams(shyness: number, size: number) {
     shyness: s,
     canPanic,
     burstMul: canPanic ? 1 + 1.4 * s : 1,
+    /** Short flight distance: a hovering/slow diver only bolts fish right next to them (~1–1.5 m for small reef fish). */
+    flightRadius: 0.7 + 0.8 * s + size * 0.5,
+    /** Longer reaction distance when the diver rushes at them. */
     panicRadius: 2.0 + 3.5 * s + size * 1.1,
   };
 }
@@ -214,11 +236,16 @@ export function updatePanicState(
     st.turnTimer = 0;
     return 0;
   }
-  const near = Math.max(0, (p.panicRadius - diverDist) / p.panicRadius);
-  const approachWindow = p.panicRadius * 1.9;
+  const near =
+    diverDist < p.flightRadius
+      ? (p.flightRadius - diverDist) / p.flightRadius
+      : 0;
+  const approachWindow = p.panicRadius * 1.6;
+  const rushing = closingSpeed > RUSH_CLOSING_SPEED;
   const approach =
-    diverDist < approachWindow
-      ? Math.max(0, closingSpeed) * 0.45 * (1 - diverDist / approachWindow)
+    rushing && diverDist < approachWindow
+      ? Math.min(1, (closingSpeed - RUSH_CLOSING_SPEED) * 0.65 + 0.35) *
+        (1 - diverDist / approachWindow)
       : 0;
   const trig = near + approach;
   if (trig > 0.04) {

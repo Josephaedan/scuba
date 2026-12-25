@@ -22,7 +22,7 @@ fn h1(x:f32)->f32{return fract(sin(x*12.9898+78.233)*43758.5453);}
  let h=terrainDistance(p);let m=.55+f.p.w;if(h<m*2.2){let e=.9;let gr=normalize(vec3f(terrainDistance(p+vec3f(e,0,0))-terrainDistance(p-vec3f(e,0,0)),terrainDistance(p+vec3f(0,e,0))-terrainDistance(p-vec3f(0,e,0)),terrainDistance(p+vec3f(0,0,e))-terrainDistance(p-vec3f(0,0,e)))+vec3f(0,1e-4,0));ac+=gr*(m*2.2-h)*5.;}
  let cd=p-s.cam.xyz;let cl=length(cd);let away=cd/max(cl,.1);ac+=away*max(2.4-cl,0.)*5.;
  let shy=s.sw.y;let react=s.sw.w;
- if(shy>.2){let closing=max(0.,dot(s.cv.xyz,away));let trig=clamp((react-cl)/max(react,.1),0.,1.)+closing*.35*smoothstep(react*1.9,0.,cl);
+ if(shy>.2){let closing=dot(s.cv.xyz,away);let flight=.7+.8*shy+f.p.w*.5;let near=clamp((flight-cl)/max(flight,.1),0.,1.);let rushing=closing>.7;let approach=select(0.,clamp((closing-.7)*.65+.35,0.,1.)*smoothstep(react*1.6,0.,cl),rushing);let trig=near+approach;
   let was=alarm;if(trig>.05){alarm=max(alarm,clamp(trig*1.2+.25,0.,1.));}
   alarm=max(alarm,neighAlarm*.90);
   if(alarm>.12&&(was<.12||h1(f.c1.w+floor(s.cam.w*2.6)+f32(i)*.017)<dt*1.8)){bias=h1(f.c1.w*3.1+floor(s.cam.w*3.7)+f32(i)*.73+s.cv.w)*2.-1.;}
@@ -33,7 +33,7 @@ fn h1(x:f32)->f32{return fract(sin(x*12.9898+78.233)*43758.5453);}
  if(p.y>-1.5){ac.y-=4.;}
  v+=ac*dt;let topSp=s.a.w*mix(1.,s.sw.z,alarm);let sp=clamp(length(v),s.a.z,topSp);let nd=normalize(v+vec3f(1e-5));
  f.p=vec4f(p+nd*sp*dt,f.p.w);let od=f.d.xyz;
- let omega=6.2831853*sp/max(s.sw.x*f.p.w,.02);
+ let rawHz=sp/max(s.sw.x*f.p.w,.02);let maxHz=mix(3.2,5.,alarm);let omega=6.2831853*maxHz*tanh(rawHz/maxHz);
  f.d=vec4f(normalize(mix(f.d.xyz,nd,min(1.,dt*mix(7.,12.,alarm)))),f.d.w+dt*omega);
  f.c2=vec4f(f.c2.x,alarm,bias,sp);let tn=-(od.z*f.d.x-od.x*f.d.z)/max(dt,.004);f.c1.z=mix(f.c1.z,clamp(tn*.10,-.22,.22),min(1.,dt*5.));B[i]=f;}
 `;
