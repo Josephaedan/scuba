@@ -19,11 +19,15 @@ const WELD = 0.14;
 const REACH = THICK + 0.16 + 2 * CELL;
 /** Pieces of skin with fewer corners than this are crumbs left between two holes. */
 const CRUMB = 80;
+/** A piece belongs to the ship when this many of its corners lie inside the hull or the floor. */
+const JOINED = 8;
 
 export interface Crust {
   /** Position, unit normal and edge (0 on a face, 1 on a rim) of every corner, seven numbers each. */
   v: number[];
   i: number[];
+  /** Where pieces were left out because nothing held them up. */
+  fell: Vec3[];
 }
 
 /** True where a rod is thick enough to be grown into the skin. Wires and open mouths are drawn as they are. */
@@ -148,11 +152,11 @@ interface Block {
   id: Int32Array;
 }
 
-/** The skin over the plates and rods of a ship. `held` is true where a piece of it rests on the hull or the floor. */
+/** The skin over the plates and rods of a ship. `joined` is true inside the hull or the floor. */
 export function crustMesh(
   slabs: Slab[],
   tubes: Tube[],
-  held: (p: Vec3) => boolean,
+  joined: (p: Vec3) => boolean,
 ): Crust {
   const blocks = new Map<number, Block>();
   const keyOf = (x: number, y: number, z: number) =>
@@ -431,21 +435,28 @@ export function crustMesh(
   }
   const size = new Int32Array(root.length);
   for (let k = 0; k < root.length; k++) size[find(k)]++;
-  // A piece that nothing holds up would hang in the water.
-  const rests = new Uint8Array(root.length);
+  // A piece that nothing holds up would hang in the water, and one that only grazes the hull seems to.
+  const rests = new Int32Array(root.length);
   for (let k = 0; k < root.length; k++) {
     const r = find(k);
-    if (!rests[r] && held([v[k * 7], v[k * 7 + 1], v[k * 7 + 2]])) rests[r] = 1;
+    if (rests[r] < JOINED && joined([v[k * 7], v[k * 7 + 1], v[k * 7 + 2]]))
+      rests[r]++;
   }
   const place = new Int32Array(root.length).fill(-1),
-    kept: number[] = [];
+    kept: number[] = [],
+    fell: Vec3[] = [];
   for (let k = 0; k < root.length; k++) {
-    if (size[find(k)] < CRUMB || !rests[find(k)]) continue;
+    if (rests[find(k)] < JOINED) {
+      fell.push([v[k * 7], v[k * 7 + 1], v[k * 7 + 2]]);
+      continue;
+    }
+    if (size[find(k)] < CRUMB) continue;
     place[k] = kept.length / 7;
     for (let c = 0; c < 7; c++) kept.push(v[k * 7 + c]);
   }
   return {
     v: kept,
+    fell,
     i: index.filter((k) => place[k] >= 0).map((k) => place[k]),
   };
 }
