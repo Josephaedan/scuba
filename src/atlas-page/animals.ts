@@ -1,5 +1,11 @@
 // Global Animals page: all species across the catalogue, list on the left, large panel on the right.
-import { PALETTE, type Atlas, type AtlasAnimal } from "../atlas/index";
+import {
+  formatSiteWatermark,
+  PALETTE,
+  pickAnimalBgSite,
+  type Atlas,
+  type AtlasAnimal,
+} from "../atlas/index";
 import {
   buildAnimalLoop,
   dotIcon,
@@ -9,13 +15,21 @@ import {
   MAG_ICON,
 } from "./shared";
 
+export interface AnimalsPageOptions {
+  /** Replaceable background site picker for tests; receives recorded site IDs only. */
+  pickBgSite?: (recordedAt: readonly string[]) => string | undefined;
+}
+
 export function renderAnimalsPage(
   atlas: Atlas,
   container: HTMLElement,
   initialId: string | null,
   onNavigate: (hash: string) => void,
+  options: AnimalsPageOptions = {},
 ): void {
   const siteById = new Map(atlas.sites.map((s) => [s.id, s]));
+  const pickBg =
+    options.pickBgSite ?? ((recordedAt) => pickAnimalBgSite(recordedAt));
   let query = "";
   let selectedId =
     initialId ??
@@ -26,6 +40,8 @@ export function renderAnimalsPage(
     )?.id ??
     atlas.animals[0]?.id ??
     "";
+  let currentBgAnimalId = "";
+  let currentBgSiteId: string | undefined;
 
   const page = document.createElement("main");
   page.className = "animals-page";
@@ -66,8 +82,21 @@ export function renderAnimalsPage(
       <p class="kind">${esc(GROUP_LABELS[animal.group])}, ${animal.sightings != null ? `${fmtCount(animal.sightings)} sightings` : "– sightings"}</p>
     `;
 
-    const media = buildAnimalLoop(animal.loopUrl, animal.name);
-    if (media) media.className = "animals-panel-media";
+    if (animal.id !== currentBgAnimalId) {
+      currentBgAnimalId = animal.id;
+      currentBgSiteId = pickBg(animal.recordedAt);
+    }
+    const watermark = currentBgSiteId
+      ? formatSiteWatermark(siteById.get(currentBgSiteId))
+      : undefined;
+    const media = buildAnimalLoop(
+      animal.loopUrl,
+      animal.stillUrl,
+      animal.name,
+      currentBgSiteId,
+      watermark,
+    );
+    if (media) media.classList.add("animals-panel-media");
 
     const lists = document.createElement("div");
     lists.className = "animals-panel-lists";
@@ -152,6 +181,7 @@ export function renderAnimalsPage(
     const row = (e.target as HTMLElement).closest<HTMLTableRowElement>("tr");
     if (!row?.dataset.id) return;
     selectedId = row.dataset.id;
+    currentBgAnimalId = ""; // fresh selection may pick another recorded site picture
     renderList();
   });
   tbody.addEventListener("keydown", (e) => {
@@ -160,15 +190,20 @@ export function renderAnimalsPage(
     if (!row?.dataset.id) return;
     e.preventDefault();
     selectedId = row.dataset.id;
+    currentBgAnimalId = "";
     renderList();
   });
 
   renderList();
   page.append(left, right);
   container.replaceChildren(page);
+  const tableWrap = left.querySelector(".animals-table-wrap") as HTMLElement;
   requestAnimationFrame(() => {
-    tbody
-      .querySelector<HTMLTableRowElement>("tr.on")
-      ?.scrollIntoView({ block: "center" });
+    const row = tbody.querySelector<HTMLTableRowElement>("tr.on");
+    if (row && tableWrap) {
+      const top =
+        row.offsetTop - tableWrap.clientHeight / 2 + row.clientHeight / 2;
+      tableWrap.scrollTop = Math.max(0, top);
+    }
   });
 }

@@ -11,6 +11,9 @@ import {
   createTissueState,
   noStopMinutes,
   formatLatLon,
+  formatSiteWatermark,
+  pickAnimalBgSite,
+  SITES_WITH_BG,
   type AtlasSiteDetail,
   type AtlasSiteSummary,
   type AtlasWorld,
@@ -285,4 +288,27 @@ test("each catalogue record counts once and matches resolved licence-clean total
   expect(ea?.monthly?.[2]).toBe(0); // March has 0 sightings
   // 0.4 m grid keeps wreck hatches, booms and mast sharp
   expect(lib.topo.step).toBe(0.4);
+});
+
+test("Animals page background picker chooses only recorded sites with pictures and formats watermark", () => {
+  // Only recorded sites in SITES_WITH_BG are eligible; nearbyOnly sites are never passed in.
+  const recordedOnly = ["silfra", "usat-liberty", "richelieu-rock"];
+  expect(pickAnimalBgSite(recordedOnly, () => 0, SITES_WITH_BG)).toBe(
+    "usat-liberty",
+  );
+  expect(pickAnimalBgSite(recordedOnly, () => 0.99, SITES_WITH_BG)).toBe(
+    "richelieu-rock",
+  );
+  // Plain blue water when no recorded site has a picture
+  expect(pickAnimalBgSite(["silfra", "poor-knights"], () => 0.5, SITES_WITH_BG)).toBeUndefined();
+  expect(pickAnimalBgSite([], () => 0.5, SITES_WITH_BG)).toBeUndefined();
+
+  // Watermark matches the chosen site
+  expect(
+    formatSiteWatermark({ name: "USAT Liberty", region: "Bali", country: "Indonesia" }),
+  ).toBe("USAT Liberty, Bali");
+  expect(
+    formatSiteWatermark({ name: "Richelieu Rock", country: "Thailand" }),
+  ).toBe("Richelieu Rock, Thailand");
+  expect(formatSiteWatermark(undefined)).toBeUndefined();
 });

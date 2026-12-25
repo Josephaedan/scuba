@@ -30,3 +30,27 @@ struct O{@builtin(position)c:vec4f,@location(0)q:vec2f};
  c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),vec3f(0),vec3f(1));c=pow(c,vec3f(1./2.2));
  c+=(hash(vec3f(i.c.xy,fract(g.cam.w*7.)*91.))-.5)*.016;return vec4f(c+(j-.5)/255.,1.);}
 `;
+
+// Recording-only cut-out post pass: tone-maps the isolated animal with transparent alpha and zero haze/rays/vignette.
+export const CUTOUT_POST = /*wgsl*/ `
+struct G{vp:mat4x4f,rt:vec4f,up:vec4f,cam:vec4f,fwd:vec4f,misc:vec4f,sun:vec4f,lamp:vec4f,ldir:vec4f,mouth:vec4f,vel:vec4f,sunCol:vec4f,ambCol:vec4f,watCol:vec4f,rayCol:vec4f};
+@group(0)@binding(0) var<uniform> g:G;
+@group(0)@binding(1) var hdr:texture_2d<f32>;
+@group(0)@binding(2) var dep:texture_depth_multisampled_2d;
+struct O{@builtin(position)c:vec4f,@location(0)q:vec2f};
+@vertex fn vs(@builtin(vertex_index)i:u32)->O{let p=vec2f(f32(i&1u)*4.-1.,f32(i>>1u)*4.-1.);return O(vec4f(p,0.,1.),p);}
+@fragment fn fs(i:O)->@location(0)vec4f{
+ let px=vec2i(i.c.xy);
+ if(textureLoad(dep,px,0)<-1.){return vec4f(0.);}
+ let h=textureLoad(hdr,px,0);
+ let a=clamp(h.a,0.,1.);
+ if(a<0.002){return vec4f(0.,0.,0.,0.);}
+ var c=h.rgb/a;
+ c*=g.misc.y;
+ c=max(mix(vec3f(dot(c,vec3f(.25,.60,.15))),c,.86),vec3f(0.));
+ c=mix(c,c*smoothstep(vec3f(-.10),vec3f(.30),c),.55);
+ c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),vec3f(0.),vec3f(1.));
+ c=pow(c,vec3f(1./2.2));
+ return vec4f(c*a,a);
+}
+`;

@@ -135,13 +135,46 @@ try {
     );
   }
 
-  // Available pre-recorded loops (public/atlas-data/loops/<id>.webm)
+  // Available pre-recorded transparent animated WebP loops (public/atlas-data/loops/<id>.webp)
   const loopSet = new Set();
+  const stillSet = new Set();
   if (fs.existsSync(loopsDir)) {
     for (const f of fs.readdirSync(loopsDir)) {
-      if (f.endsWith(".webm")) loopSet.add(f.replace(/\.webm$/, ""));
+      if (f.endsWith(".still.webp")) {
+        stillSet.add(f.replace(/\.still\.webp$/, ""));
+      } else if (f.endsWith(".webp")) {
+        loopSet.add(f.replace(/\.webp$/, ""));
+      }
     }
   }
+  // Map scientificName (lowercased) -> species/*.json id so loops match even when catalogue uses Latin slugs (e.g. rhincodon-typus vs whale-shark)
+  const sciToLoopId = new Map();
+  const speciesDirPath = path.join(root, "species");
+  if (fs.existsSync(speciesDirPath)) {
+    for (const f of fs.readdirSync(speciesDirPath)) {
+      if (!f.endsWith(".json")) continue;
+      const sid = f.replace(/\.json$/, "");
+      if (!loopSet.has(sid)) continue;
+      try {
+        const sp = JSON.parse(
+          fs.readFileSync(path.join(speciesDirPath, f), "utf8"),
+        );
+        if (sp.scientificName) {
+          sciToLoopId.set(sp.scientificName.trim().toLowerCase(), sid);
+        }
+      } catch {
+        // ignore unreadable species file
+      }
+    }
+  }
+  const resolveLoopId = (id, sci) => {
+    if (loopSet.has(id)) return id;
+    if (sci) {
+      const m = sciToLoopId.get(sci.trim().toLowerCase());
+      if (m) return m;
+    }
+    return null;
+  };
 
   // Helper: read catalogue files for one site
   const catBase = path.join(root, "catalogue");
@@ -443,8 +476,12 @@ try {
           depthDeepM: typeof tr?.depthDeepM === "number" ? tr.depthDeepM : null,
           hasModel: modelIds.has(s.id),
         };
-        if (loopSet.has(s.id))
-          entry.loopUrl = `./atlas-data/loops/${s.id}.webm`;
+        const lid = resolveLoopId(s.id, s.scientificName);
+        if (lid) {
+          entry.loopUrl = `./atlas-data/loops/${lid}.webp`;
+          if (stillSet.has(lid))
+            entry.stillUrl = `./atlas-data/loops/${lid}.still.webp`;
+        }
         return entry;
       });
       // Sort most-seen first inside the site species table
@@ -587,7 +624,12 @@ try {
         recordedAt: [...a.recordedAt].sort(),
         nearbyAt: [...a.nearbyAt].sort(),
       };
-      if (loopSet.has(a.id)) item.loopUrl = `./atlas-data/loops/${a.id}.webm`;
+      const lid = resolveLoopId(a.id, a.scientificName);
+      if (lid) {
+        item.loopUrl = `./atlas-data/loops/${lid}.webp`;
+        if (stillSet.has(lid))
+          item.stillUrl = `./atlas-data/loops/${lid}.still.webp`;
+      }
       return item;
     })
     .sort(

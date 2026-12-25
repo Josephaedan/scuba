@@ -111,6 +111,22 @@ test("atlas opens without WebGPU, supports search, site tabs, and animals page",
     await expect(page.locator(".animals-panel-top h1")).toHaveText(
       "Whale Shark",
     );
+    // Plain-water case (Whale Shark is not directly recorded at any 3D site): no bg image and no watermark
+    await expect(page.locator(".animals-panel-media .animal-stage-bg")).toHaveCount(0);
+    await expect(page.locator(".animals-panel-media .animal-stage-wm")).toHaveCount(0);
+
+    // Selecting Emperor Angelfish (if loop present) shows a recorded site bg matching its watermark
+    await page.goto(`${srv.base}/index.html#/animals?id=emperor-angelfish`, {
+      waitUntil: "networkidle",
+    });
+    const bgCount = await page.locator(".animals-panel-media .animal-stage-bg").count();
+    if (bgCount > 0) {
+      const wmText = await page.locator(".animals-panel-media .animal-stage-wm").textContent();
+      const bgId = await page.locator(".animals-panel-media").getAttribute("data-bg");
+      expect(bgId).toMatch(/^(usat-liberty|richelieu-rock)$/);
+      expect(wmText).toBeTruthy();
+      expect(wmText).toContain(bgId === "usat-liberty" ? "USAT Liberty" : "Richelieu Rock");
+    }
   } finally {
     srv.close();
   }

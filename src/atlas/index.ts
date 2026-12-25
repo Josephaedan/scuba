@@ -103,6 +103,36 @@ export function createHttpAtlasSource(baseUrl = "./atlas-data"): AtlasSource {
   };
 }
 
+export const SITES_WITH_BG: ReadonlySet<string> = new Set([
+  "usat-liberty",
+  "richelieu-rock",
+  "darwin-arch",
+]);
+
+/**
+ * Picks a background dive site at random from sites where the animal is directly recorded
+ * (never nearbyOnly) and that have a background picture. Returns undefined for plain blue water.
+ */
+export function pickAnimalBgSite(
+  recordedAt: readonly string[],
+  rng: () => number = Math.random,
+  withBg: ReadonlySet<string> = SITES_WITH_BG,
+): string | undefined {
+  const candidates = recordedAt.filter((id) => withBg.has(id));
+  if (candidates.length === 0) return undefined;
+  const idx = Math.floor(rng() * candidates.length);
+  return candidates[((idx % candidates.length) + candidates.length) % candidates.length];
+}
+
+/** Formats the small bottom watermark label for a background site picture (e.g. "USAT Liberty, Bali"). */
+export function formatSiteWatermark(
+  site: { name: string; region?: string; country?: string } | undefined,
+): string | undefined {
+  if (!site) return undefined;
+  const place = site.region || site.country;
+  return place && place !== site.name ? `${site.name}, ${place}` : site.name;
+}
+
 /**
  * Opens the atlas from an AtlasSource. Sites are ordered alphabetically by name (never ranked by species count).
  * Site details are loaded on demand and cached for the lifetime of the returned Atlas instance.

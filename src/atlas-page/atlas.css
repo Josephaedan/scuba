@@ -892,20 +892,97 @@ svg text {
   min-height: 100%;
 }
 
-.species-media {
-  height: 300px;
-  background: #143d48;
+.animal-stage {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(180deg, #1b6b84 0%, #11455c 58%, #0b2d3f 100%);
+  overflow: hidden;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  border-bottom: 1px solid rgba(247, 227, 218, 0.2);
 }
 
-.species-media video {
+.animal-stage-bg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: blur(0.6px) saturate(1.02);
+  transform: scale(1.02);
+  pointer-events: none;
+}
+
+.animal-stage-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(16, 78, 102, 0.08);
+}
+
+.animal-stage[data-bg="usat-liberty"] .animal-stage-tint {
+  background: linear-gradient(
+    180deg,
+    rgba(20, 82, 86, 0.08) 0%,
+    rgba(12, 54, 62, 0.12) 100%
+  );
+}
+
+.animal-stage[data-bg="richelieu-rock"] .animal-stage-tint {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 86, 104, 0.06) 0%,
+    rgba(12, 58, 76, 0.12) 100%
+  );
+}
+
+.animal-stage[data-bg="darwin-arch"] .animal-stage-tint {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 62, 108, 0.08) 0%,
+    rgba(10, 40, 80, 0.12) 100%
+  );
+}
+
+.animal-stage-fg {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
+}
+
+.animal-stage[data-bg="usat-liberty"] .animal-stage-fg {
+  filter: saturate(0.96) hue-rotate(2deg);
+}
+
+.animal-stage[data-bg="richelieu-rock"] .animal-stage-fg {
+  filter: saturate(0.98);
+}
+
+.animal-stage[data-bg="darwin-arch"] .animal-stage-fg {
+  filter: saturate(0.94) brightness(0.96);
+}
+
+.animal-stage-wm {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  z-index: 3;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow:
+    0 1px 3px rgba(6, 18, 42, 0.85),
+    0 0 8px rgba(6, 18, 42, 0.6);
+  pointer-events: none;
+  user-select: none;
+}
+
+.species-media {
+  height: 300px;
+  border-bottom: 1px solid rgba(247, 227, 218, 0.2);
 }
 
 .species-no-model {
@@ -1111,17 +1188,6 @@ svg text {
 .animals-panel-media {
   width: 100%;
   height: 314px;
-  background: #143d48;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-
-.animals-panel-media video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 
 .animals-panel-lists {

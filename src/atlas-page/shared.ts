@@ -1,5 +1,10 @@
 // Shared header, icons, search dropdown and formatting helpers for the dive atlas pages.
-import { PALETTE, type Atlas, type AnimalGroup } from "../atlas/index";
+import {
+  PALETTE,
+  SITES_WITH_BG,
+  type Atlas,
+  type AnimalGroup,
+} from "../atlas/index";
 
 export const MONTHS = [
   "January",
@@ -184,23 +189,44 @@ export function buildHeader(
   return header;
 }
 
-/** Creates an inline WebM loop video element only when a recorded loop exists, respecting prefers-reduced-motion. */
+/** Creates a layered animal cut-out stage (animated WebP with alpha over the site's background still + light water tint). */
 export function buildAnimalLoop(
   loopUrl: string | undefined,
+  stillUrl: string | undefined,
   alt: string,
+  bgSiteId?: string,
+  watermarkText?: string,
 ): HTMLElement | null {
   if (!loopUrl) return null;
   const wrap = document.createElement("div");
-  const video = document.createElement("video");
-  video.src = loopUrl;
-  video.muted = true;
-  video.loop = true;
-  video.playsInline = true;
-  video.preload = "metadata";
-  video.setAttribute("aria-label", alt);
-  if (!prefersReducedMotion()) {
-    video.autoplay = true;
+  wrap.className = "animal-stage";
+  const hasBg = Boolean(bgSiteId && SITES_WITH_BG.has(bgSiteId));
+  if (hasBg && bgSiteId) {
+    wrap.dataset.bg = bgSiteId;
+    const bg = document.createElement("img");
+    bg.className = "animal-stage-bg";
+    bg.src = `./atlas-data/bg/${encodeURIComponent(bgSiteId)}.jpg`;
+    bg.alt = "";
+    bg.setAttribute("aria-hidden", "true");
+    wrap.appendChild(bg);
   }
-  wrap.appendChild(video);
+  const tint = document.createElement("div");
+  tint.className = "animal-stage-tint";
+  tint.setAttribute("aria-hidden", "true");
+  wrap.appendChild(tint);
+
+  const img = document.createElement("img");
+  img.className = "animal-stage-fg";
+  img.src = prefersReducedMotion() && stillUrl ? stillUrl : loopUrl;
+  img.alt = alt;
+  img.decoding = "async";
+  wrap.appendChild(img);
+
+  if (hasBg && watermarkText) {
+    const wm = document.createElement("span");
+    wm.className = "animal-stage-wm";
+    wm.textContent = watermarkText;
+    wrap.appendChild(wm);
+  }
   return wrap;
 }

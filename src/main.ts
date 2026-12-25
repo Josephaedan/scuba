@@ -43,6 +43,8 @@ function options(): DiveOptions {
     coral: q.get("coral") || "",
     plating: q.get("surfaces") === "plating",
     unscheduled: q.get("schedule") === "off",
+    cutout: q.get("cutout") === "1",
+    noWorld: q.get("bg") === "1",
     time: +(q.get("t") || 0),
     dive: (() => {
       const d = q.get("dive");

@@ -93,8 +93,10 @@ export interface SiteSpeciesEntry {
   nearbyOnly?: boolean;
   /** True when this species has a 3D model in the dive. */
   hasModel?: boolean;
-  /** Relative URL to a pre-recorded WebM loop of the 3D model, if present. */
+  /** Relative URL to a pre-recorded animated WebP cut-out loop of the 3D model, if present. */
   loopUrl?: string;
+  /** Relative URL to a still first-frame WebP for prefers-reduced-motion, if present. */
+  stillUrl?: string;
 }
 
 export interface AtlasSiteConditions {
@@ -137,8 +139,10 @@ export interface AtlasAnimal {
   recordedAt: string[];
   /** Site IDs where this animal was seen only within ~25 km. */
   nearbyAt: string[];
-  /** Relative URL to a pre-recorded WebM loop of the 3D model, if present. */
+  /** Relative URL to a pre-recorded animated WebP cut-out loop of the 3D model, if present. */
   loopUrl?: string;
+  /** Relative URL to a still first-frame WebP for prefers-reduced-motion, if present. */
+  stillUrl?: string;
 }
 
 export interface AtlasWorld {

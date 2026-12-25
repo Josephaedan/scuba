@@ -457,9 +457,14 @@ export function renderSitePage(
       const detCol = document.createElement("aside");
       detCol.className = "species-detail";
       if (selected) {
-        const media = buildAnimalLoop(selected.loopUrl, selected.name);
+        const media = buildAnimalLoop(
+          selected.loopUrl,
+          selected.stillUrl,
+          selected.name,
+          detail.id,
+        );
         if (media) {
-          media.className = "species-media";
+          media.classList.add("species-media");
           detCol.appendChild(media);
         }
 
