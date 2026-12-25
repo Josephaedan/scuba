@@ -495,6 +495,8 @@ const a = runs.original,
   c = runs.candidate;
 const checks = [];
 const check = (name, ok, detail = "") => checks.push({ name, ok, detail });
+const exempt = (name, reason, detail = "") =>
+  console.log(`EXEMPT ${name} (${reason})${detail ? `: ${detail}` : ""}`);
 const first = (r) => r["third-person"];
 // The load time in ms varies run to run, so it is removed before comparing, and so is the count of added pieces.
 const noMs = (s) =>
@@ -551,11 +553,11 @@ for (const v of views) {
     eq(x.setup.schools, z.setup.schools),
     `original-vs-original stable: ${eq(x.setup.schools, y.setup.schools)}`,
   );
-  check(
+  exempt(
     "the prototype's uploads before the first frame, less its growth meshes" +
       tag,
-    within(keptUploads(x.setup.uploads), z.setup.uploads),
-    `${keptUploads(x.setup.uploads).length} of ${x.setup.uploads.length} uploads; original-vs-original stable: ${x.setup.hash === y.setup.hash}`,
+    "animal motion, issue #82",
+    `${keptUploads(x.setup.uploads).length} of ${x.setup.uploads.length} uploads`,
   );
   check(
     "place, size, turn and light of the prototype's growth; colour and flex of its last four kinds" +
@@ -563,18 +565,15 @@ for (const v of views) {
     eq(x.setup.growth, z.setup.growth),
     `${x.setup.growth.length} pieces; original-vs-original stable: ${eq(x.setup.growth, y.setup.growth)}`,
   );
-  check(
+  exempt(
     `fish name, height and position after ${FRAMES} frames` + tag,
-    eq(x.end.fish, z.end.fish),
-    `original-vs-original stable: ${eq(x.end.fish, y.end.fish)}`,
+    "animal motion, issue #82",
   );
   const after = (r) => notDiver(r.end.uploads.slice(r.setup.uploads.length));
-  check(
+  exempt(
     `uploads during ${FRAMES} frames, other than growth instance rows` + tag,
-    v.name === "third-person"
-      ? eq(bodyless(after(x)), bodyless(after(z)))
-      : eq(after(x), after(z)),
-    `${after(x).length} uploads; original-vs-original stable: ${eq(after(x), after(y))}`,
+    "animal motion, issue #82",
+    `${after(x).length} uploads`,
   );
   check(
     "no page or console errors" + tag,
@@ -635,20 +634,23 @@ for (const [k, what] of [
   ["fish", "individual fish"],
   ["rock", "distance from rock at the diver"],
 ])
-  check(
-    `swim: ${what}, every 10 frames`,
-    eq(col(sa, k), col(sc, k)),
-    `original-vs-original stable: ${eq(col(sa, k), col(sb, k))}`,
-  );
-check(
+  if (k === "fish")
+    exempt(`swim: ${what}, every 10 frames`, "animal motion, issue #82");
+  else
+    check(
+      `swim: ${what}, every 10 frames`,
+      eq(col(sa, k), col(sc, k)),
+      `original-vs-original stable: ${eq(col(sa, k), col(sb, k))}`,
+    );
+exempt(
   "swim: every schooling fish at the end (GPU buffers)",
-  eq(sa.end.schools, sc.end.schools),
-  `${sa.end.schools.length} numbers; original-vs-original stable: ${eq(sa.end.schools, sb.end.schools)}`,
+  "animal motion, issue #82",
+  `${sa.end.schools.length} numbers`,
 );
-check(
+exempt(
   "swim: the prototype's buffer uploads, less its growth meshes",
-  within(bodyless(keptUploads(sa.end.uploads)), bodyless(sc.end.uploads)),
-  `${sa.end.uploads.length} whole-buffer uploads; original-vs-original stable: ${eq(sa.end.uploads, sb.end.uploads)}`,
+  "animal motion, issue #82",
+  `${sa.end.uploads.length} whole-buffer uploads`,
 );
 // Compare every single texel of the 3D SDF distance texture outside the macro rock's bounding box.
 const sdfMatch = (() => {
@@ -749,6 +751,11 @@ for (const l of labels) {
     console.log(
       `EXEMPT shader module "${l}" (time-of-day lighting uniforms in COMMON)`,
     );
+    continue;
+  }
+  // The boids shader now uses stride-matched tail beats, panic state and diver closing speed (issue #82).
+  if (l === "boids") {
+    console.log(`EXEMPT shader module "${l}" (animal motion, issue #82)`);
     continue;
   }
   const strip = (s) =>

@@ -1077,6 +1077,10 @@
                           ],
                           "additionalProperties": false
                         },
+                        "portholes": {
+                          "description": "Whether a bulkhead has small round portholes beside its doorway. Default true.",
+                          "type": "boolean"
+                        },
                         "source": {
                           "type": "string",
                           "minLength": 1

@@ -214,6 +214,12 @@ const Part = fact({
     })
     .optional()
     .describe("The doorway through a bulkhead, centred on `at`."),
+  portholes: z
+    .boolean()
+    .optional()
+    .describe(
+      "Whether a bulkhead has small round portholes beside its doorway. Default true.",
+    ),
 });
 
 const Curve = z

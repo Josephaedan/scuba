@@ -82,10 +82,10 @@ function evened(
       for (let c = 0; c < 3; c++) {
         const a = I[t + c],
           b = I[t + ((c + 1) % 3)];
-      sum[a * 2] += L[b * 2];
-      sum[a * 2 + 1] += L[b * 2 + 1];
-      n[a]++;
-    }
+        sum[a * 2] += L[b * 2];
+        sum[a * 2 + 1] += L[b * 2 + 1];
+        n[a]++;
+      }
     for (let k = 0; k < count; k++) {
       const inv = 1 / n[k];
       L[k * 2] = sum[k * 2] * inv;
@@ -139,11 +139,22 @@ export function buildTerrain(site: Site, bare = false): Terrain {
   /** The floor's unit normal, made as long as the number for sand. */
   const sandNormal = (x: number, z: number) =>
     (field.floorNormal?.(x, z) ?? [0, 1, 0]).map((n) => n * MATERIAL.sand);
+  const hasRock = site.terrain.pieces.some(
+    (p) => p.type !== "wreck" && p.type !== "slope" && p.type !== "sand",
+  );
+  const noBogusRock = !hasRock && ships.some((s) => s.overgrowth > 0.6);
   const material = (p: number[]): number => {
     const above = p[1] - floorHeight(p[0], p[2]);
     for (const s of ships)
       if (s.distance(p[0], p[1], p[2]) < Math.min(0.3, above))
         return MATERIAL.wreck + s.edge([p[0], p[1], p[2]]);
+    // On concave hull/bulkhead seams of overgrown wrecks, marching-cubes interpolation can land
+    // just past 0.3 m from the SDF; classify above-floor points as wreck so no rock fan appears.
+    if (noBogusRock && above >= 0.7) {
+      for (const s of ships)
+        if (s.distance(p[0], p[1], p[2]) < 1.2)
+          return MATERIAL.wreck + s.edge([p[0], p[1], p[2]]);
+    }
     return above < 0.7 ? MATERIAL.sand : MATERIAL.rock;
   };
   /**
@@ -169,7 +180,7 @@ export function buildTerrain(site: Site, bare = false): Terrain {
       const [x, y, z] = SKY[k];
       // Start off the surface, so that a ray does not stop at the plate it leaves.
       let t = 1;
-      for (; t < 14; ) {
+      for (; t < 14;) {
         const h = field.distanceXYZ(ox + x * t, oy + y * t, oz + z * t);
         if (h < 0.1) break;
         t += Math.max(0.6, h);
@@ -236,9 +247,21 @@ export function buildTerrain(site: Site, bare = false): Terrain {
           ],
           { normal: G, light: L } = shade(P),
           made = layered ? material(P) : MATERIAL.rock;
+        let cargo = 0;
         if (made >= MATERIAL.wreck) {
+          for (let s = 0; s < ships.length; s++) {
+            const c = ships[s].cargoAt(P[0], P[1], P[2]);
+            if (c) {
+              cargo = c;
+              break;
+            }
+          }
           // The hull's own skin is not darkened by the hole beside it: that drew soft smudges round every one.
-          const skin = G[1] > -0.3 && ships.some((s) => s.skin(P));
+          const skin =
+            G[1] > -0.3 &&
+            ships.some(
+              (s) => s.skin(P) && (s.overgrowth <= 0.6 || s.outward(P, G)),
+            );
           const open = Math.max(
             Math.min(1, openness(P[0], P[1], P[2], G[0], G[1], G[2]) * 1.5) **
               1.3,
@@ -256,7 +279,8 @@ export function buildTerrain(site: Site, bare = false): Terrain {
         L[0] *= day;
         L[1] *= day;
         id[i] = V.length / 8;
-        V.push(...P, G[0] * made, G[1] * made, G[2] * made, ...L);
+        const outMade = cargo ? MATERIAL.wreck + cargo : made;
+        V.push(...P, G[0] * outMade, G[1] * outMade, G[2] * outMade, ...L);
         if (a && j && k) {
           const s = D[i] < 0;
           const q4 = (

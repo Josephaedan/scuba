@@ -305,10 +305,10 @@
       "station": {
         "school": {
           "x": {
-            "middle": 0,
-            "swing": 9,
+            "middle": 3,
+            "swing": 4,
             "wave": "sin",
-            "rate": 0.05
+            "rate": 0.25
           },
           "depth": {
             "middle": 17.5,
@@ -317,10 +317,10 @@
             "rate": 0.08
           },
           "z": {
-            "middle": 27,
-            "swing": 3,
+            "middle": 24.5,
+            "swing": 1.5,
             "wave": "cos",
-            "rate": 0.05
+            "rate": 0.25
           }
         },
         "guess": true

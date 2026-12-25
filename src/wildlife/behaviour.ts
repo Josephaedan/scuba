@@ -1,11 +1,27 @@
 // Wildlife behaviour: each solitary fish picks targets, steers away from rock and the diver, and swims.
 import { clamp, rr } from "../maths/util";
-import { drawingFrom } from "../maths/random";
+import { R, drawingFrom } from "../maths/random";
 import { moveAnimal } from "./animals";
 import { stepIndividualSchedule } from "./schedule";
 import { stepGiant } from "./giants";
-import { add, dot, len, norm, sub } from "../maths/vec";
+import { add, cross, dot, len, norm, sub } from "../maths/vec";
 import type { Scene } from "../app/scene";
+import type { Individual } from "./population";
+import {
+  beatOmega,
+  createPanicState,
+  panicParams,
+  safeStep,
+  shynessFor,
+  strideFor,
+  updatePanicState,
+  type PanicState,
+} from "./motion";
+
+const panicStates = new WeakMap<Individual, PanicState>();
+/** Current panic level (0..1) of a solitary animal, for tests and hooks. */
+export const panicLevel = (f: Individual): number =>
+  panicStates.get(f)?.alarm ?? 0;
 
 /** Advances every fish by dt seconds at time t, then writes each species' buffer for the GPU. */
 export function swimFish(
@@ -157,26 +173,66 @@ export function swimFish(
     if (s < m) w = add(w, grad(f.p), ((m - s) / m) * 3);
     const c = sub(f.p, cam.p),
       L = len(c);
-    if (L < 1.8 && f.b !== "anem") w = add(w, c, ((1.8 - L) * 1.5) / L);
-    if (f.b === "near" && sc.currentState.speed > 0.08) {
+    const away = L > 1e-4 ? norm(c) : [1, 0, 0];
+    const closing = dot(cam.v ?? [0, 0, 0], away);
+    const shy = shynessFor(f.F.family, f.F.shyness);
+    const stride = strideFor(f.F.family, f.F.swim.stride);
+    let alarm = 0;
+    let turnBias = 0;
+    if (f.b !== "anem") {
+      let ps = panicStates.get(f);
+      if (!ps) {
+        ps = createPanicState();
+        panicStates.set(f, ps);
+      }
+      alarm = updatePanicState(ps, dt, L, closing, shy, f.z, f.rng ?? R);
+      turnBias = ps.turnBias;
+      if (alarm > 0.02) {
+        const side = norm(add(cross([0, 1, 0], away), [1e-4, 0, 0]));
+        w = add(w, away, alarm * 3.2);
+        w = add(w, side, turnBias * alarm * 2.1);
+      } else if (L < 1.8) {
+        w = add(w, c, ((1.8 - L) * 1.5) / L);
+      }
+    }
+    if (f.b === "near" && alarm <= 0.02 && sc.currentState.speed > 0.08) {
       const cv = sc.currentState.v;
       const csp = sc.currentState.speed;
       w = add(w, [-cv[0] / csp, 0, -cv[2] / csp], Math.min(0.65, csp * 0.55));
     }
     f.d = norm(
-      add(f.d, w, dt * (f.b === "anem" ? 5 : f.b === "cruise" ? 0.9 : 1.6)),
+      add(
+        f.d,
+        w,
+        dt *
+          (f.b === "anem"
+            ? 5
+            : alarm > 0.05
+              ? 6
+              : f.b === "cruise"
+                ? 0.9
+                : 1.6),
+      ),
     );
     f.d[1] = clamp(f.d[1], -0.45, 0.45);
     {
       const speedMul = f.sched?.speedMul ?? 1;
-      const beatMul = f.sched?.beatMul ?? 1;
-      const go = f.v * speedMul * (0.78 + 0.38 * Math.sin(t * 0.7 + f.sd * 3)),
+      const pp = panicParams(shy, f.z);
+      const panicMul = 1 + (pp.burstMul - 1) * alarm;
+      const go =
+          f.v *
+          speedMul *
+          panicMul *
+          (0.78 + 0.38 * Math.sin(t * 0.7 + f.sd * 3)),
         tn = -(pd[2] * f.d[0] - pd[0] * f.d[2]) / Math.max(dt, 0.004);
-      // A wreck's plates are thinner than a turn: never step through one.
-      const next = add(f.p, f.d, go * dt);
-      if (!layered || smp(next) > 0.15 || smp(next) > s) f.p = next;
-      f.ph +=
-        dt * (2.2 + (go * 3.4) / Math.max(f.z, 0.3)) * f.F.swim.rate * beatMul;
+      // Substep fast bursts so nothing tunnels through rock or thin wreck plates.
+      const dist = go * dt;
+      if (layered || dist > 0.12) {
+        f.p = safeStep(f.p, f.d, dist, 0.15, smp, 0.12);
+      } else {
+        f.p = add(f.p, f.d, dist);
+      }
+      f.ph += dt * beatOmega(go, f.z, stride, alarm);
       f.bend +=
         (clamp(tn * 0.16, -0.24, 0.24) - f.bend) * (1 - Math.exp(-dt * 4));
       f.sp = go;

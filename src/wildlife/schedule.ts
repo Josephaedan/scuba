@@ -19,6 +19,7 @@ import {
 } from "./activity";
 import { namedStream } from "../maths/random";
 import { add, dot, len, norm, sub } from "../maths/vec";
+import { beatOmega, safeStep, strideFor } from "./motion";
 
 export type ScheduleState =
   "active" | "hunting" | "resting" | "leaving" | "arriving" | "hidden";
@@ -268,10 +269,10 @@ function advance(
   clear: number,
   field: Field,
 ): void {
-  const next = add(f.p, f.d, step);
   const here = field.distance(f.p);
-  if (field.distance(next) > Math.min(clear, here)) {
-    f.p = next;
+  const moved = safeStep(f.p, f.d, step, Math.min(clear, here), field.distance);
+  if (len(sub(moved, f.p)) > step * 0.5) {
+    f.p = moved;
     return;
   }
   const out = field.gradient(f.p);
@@ -577,7 +578,7 @@ export function stepIndividualSchedule(
     f.d[1] = Math.max(-0.45, Math.min(0.45, f.d[1]));
     const speed = Math.max(0.8, f.v * 1.25);
     advance(f, speed * dt, 0.15, field);
-    f.ph += dt * (2.4 + (speed * 3.2) / Math.max(f.z, 0.3)) * f.F.swim.rate;
+    f.ph += dt * beatOmega(speed, f.z, strideFor(f.F.family, f.F.swim.stride));
     f.q = f.p;
     f.sp = speed;
     if (len(sub(f.p, eye)) >= hideMargin * 1.04) {
@@ -604,7 +605,7 @@ export function stepIndividualSchedule(
     f.d[1] = Math.max(-0.45, Math.min(0.45, f.d[1]));
     const speed = Math.max(0.75, f.v * 1.15);
     advance(f, speed * dt, 0.15, field);
-    f.ph += dt * (2.2 + (speed * 3.0) / Math.max(f.z, 0.3)) * f.F.swim.rate;
+    f.ph += dt * beatOmega(speed, f.z, strideFor(f.F.family, f.F.swim.stride));
     f.q = f.p;
     f.sp = speed;
     if (dLen < 2.2) {
@@ -660,10 +661,7 @@ export function stepIndividualSchedule(
       const speed = f.v * speedMul;
       advance(f, speed * dt, 0.35, field);
       f.ph +=
-        dt *
-        (2.4 + (speed * 3.4) / Math.max(f.z, 0.3)) *
-        f.F.swim.rate *
-        beatMul;
+        dt * beatOmega(speed, f.z, strideFor(f.F.family, f.F.swim.stride));
       f.sp = speed;
       f.q = f.p;
       return true;

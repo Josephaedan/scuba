@@ -166,7 +166,8 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),h);}
 @fragment fn fs(i:O)->@location(0)vec4f{
  let d=distance(i.p,g.cam.xyz);let m=length(i.n);let N=i.n/m;
- let sandy=clamp(1.-abs(m-2.),0.,1.);let ship=clamp(m-2.,0.,1.);let edge=clamp(m-3.,0.,1.);
+ let sandy=clamp(1.-abs(m-2.),0.,1.);let ship=clamp(m-2.,0.,1.);let edge=clamp(m-3.,0.,1.)*step(m,4.1);
+ let cargo=smoothstep(4.2,4.8,m);let rubber=smoothstep(5.2,5.8,m);
  let dx=dpdx(i.p);let dy=dpdy(i.p);
  // Which way this triangle faces on the ship, so that the strakes run along it: across it, up it or through it.
  let f=abs(normalize(cross(dpdx(i.h),dpdy(i.h))+vec3f(1e-7,2e-7,3e-7)));
@@ -323,6 +324,19 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   n=normalize(mix(under,n,ship));
  }
  if(cu>0.){var fine=closeGrain(Surf(alb,0.,vec3f(0.),cav,1.),i.p,px,cu);fine=closeSand(closeCrust(fine,i.p,px,cu*(1.-sandy)),i.p,px,cu*sandy);alb=fine.c;cav=fine.ao;n=normalize(n-(fine.g-n*dot(fine.g,n)));}
+ // Distinct surface for cargo vehicles and motorcycles: dark bare gunmetal iron, tyre-black rubber wheels,
+ // thinned marine growth, and lighter pale silt settled on upward-facing surfaces so silhouettes pop from 2-5 m.
+ if(cargo>.001){
+  let grain=vn(i.p*9.5+3.)*.5+vn(i.p*24.+11.)*.5;
+  let iron=mix(vec3f(.052,.056,.064),vec3f(.125,.072,.042),smoothstep(.45,.88,patchy*.6+grain*.4));
+  let tyre=vec3f(.020,.022,.026)*(.82+.36*grain);
+  let baseC=mix(iron,tyre,rubber);
+  let silt=smoothstep(.32,.90,N.y)*(0.50+0.50*grain)*mix(1.,.45,rubber);
+  let cCol=mix(baseC,vec3f(.30,.26,.20),silt*.50);
+  alb=mix(alb,cCol,cargo);
+  cav=mix(cav,mix(.55,1.,grain),cargo);
+  gloss=mix(gloss,mix(.08,.01,rubber),cargo);
+ }
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(.10,.55,i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks.
@@ -343,7 +357,8 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  // from above: enough to read its rust and lumps by, far less than outside.
  let glim=ship*inside*ov;let fill=normalize(vec3f(.62,.45,.64));
  let lean=1.+glim*2.2*(dot(n,fill)-dot(N,fill));
- let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95;let away=(i.p-g.cam.xyz)/max(d,.001);
+ let cargoFill=1.+cargo*0.75*(.55+.45*max(N.y,0.));
+ let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95*cargoFill;let away=(i.p-g.cam.xyz)/max(d,.001);
  var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)));
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);

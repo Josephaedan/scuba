@@ -9,6 +9,7 @@ import { add, dot, len, norm, sub } from "../maths/vec";
 import { clamp } from "../maths/util";
 import { siteSpeciesItem, targetFraction } from "./activity";
 import { isHiddenFromDiver } from "./schedule";
+import { beatOmega, strideFor } from "./motion";
 
 export type GiantState =
   | "away"
@@ -328,7 +329,7 @@ function swim(
   next[1] = Math.min(next[1], -f.z * 0.04);
   f.p = f.q = next;
   f.up = norm(add(f.up!, [0, 1, 0], dt * 2));
-  f.ph += dt * (2.2 + (speed * 3.4) / Math.max(f.z, 0.3)) * f.F.swim.rate;
+  f.ph += dt * beatOmega(speed, f.z, strideFor(f.F.family, f.F.swim.stride));
   f.sp = speed;
 }
 

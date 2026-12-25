@@ -21,6 +21,7 @@
   "behaviour": {
     "movement": "cruise",
     "count": 1,
-    "speed": 0.8
-  }
+    "speed": 1.15
+  },
+  "shyness": 0
 }

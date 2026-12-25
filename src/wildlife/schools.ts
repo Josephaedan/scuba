@@ -68,7 +68,7 @@ export function setupSchools(
     // Built in locals, then attached to the entry. The creation order is the same as before.
     const bufs = [buf(dev, d, ST), buf(dev, d, ST)];
     const u = dev.createBuffer({
-      size: 80,
+      size: 112,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     const ib = () => dev.createBuffer({ size: s.k * 4, usage: ST });
