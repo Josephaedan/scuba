@@ -19,7 +19,7 @@ fn ins(f:f32)->f32{let w=max(fwidth(f),1e-5);return smoothstep(-w,w,f);}
 @fragment fn fs(i:O)->@location(0)vec4f{let V=normalize(g.cam.xyz-i.p);let N=normalize(i.n);let q=i.bp;let acc=bn[13][0].yzw;
  let hy=vec2f(q.x,q.y-.684);let vis=ins(1.-length(hy/vec2f(.054,.028)))*step(q.z,-.045);let rim=ins(1.-length(hy/vec2f(.0605,.0345)))*step(q.z,-.03);let face=ins(1.-length((hy+vec2f(0.,.036))/vec2f(.035,.046)))*step(q.z,-.03);
  let sx=abs(q.x);
- let band=ins(.0045-abs(q.y-.150))+ins(.0045-abs(q.y-.330));let ribs=ins(abs(abs(i.col.y)-.030-.02*smoothstep(.2,.6,i.col.x))-.0022);let foot=ins(.075-q.y);let line=ins(.006-abs(q.y-.345));let cuff=ins(.0035-abs(i.col.x-.078));let lane=ins(i.col.x);let edge=ins(i.col.x-.118-9.*i.col.y*i.col.y);
+ let band=ins(.0045-abs(q.y-.217))+ins(.0045-abs(q.y-.273));let ribs=ins(abs(abs(i.col.y)-.030-.02*smoothstep(.2,.6,i.col.x))-.0022);let foot=ins(.001-q.y);let line=ins(.009-abs(q.y-.405));let cuff=ins(.0035-abs(i.col.x-.078));let lane=ins(i.col.x);let edge=ins(i.col.x-.118-9.*i.col.y*i.col.y);
  if(i.m==0u&&i.col.r>2.){return vec4f(vec3f(2.6,2.8,2.7)*g.misc.x+.03,1.);}
  var a=i.col;var sp=.10;var glow=0.;
  if(i.m==4u){a=mix(vec3f(.030,.022,.085),vec3f(.060,.046,.150),smoothstep(-.35,.50,q.y));sp=.16;

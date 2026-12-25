@@ -11,6 +11,7 @@ import {
   METAL,
   SD,
   SHO,
+  TANK,
   UA,
   nrm,
   off3,
@@ -597,7 +598,19 @@ export function diverMesh() {
   };
   const EX = [1, 0, 0],
     EY = [0, 1, 0],
-    EZ = [0, 0, 1];
+    EZ = [0, 0, 1],
+    cap = (l: number, r: number, h = 0.5) => [
+      [0, 0.0, 0.0],
+      [r * h * 0.12, r * 0.45, r * 0.45],
+      [r * h * 0.45, r * 0.8, r * 0.8],
+      [r * h, r, r],
+      [l * 0.35, r, r],
+      [l * 0.65, r, r],
+      [l - r * h, r, r],
+      [l - r * h * 0.45, r * 0.8, r * 0.8],
+      [l - r * h * 0.12, r * 0.45, r * 0.45],
+      [l, 0, 0],
+    ];
   const cr = (p: readonly Vec[], t: number): Vec3 => {
       const at3 = (a: number) =>
         cub(
@@ -894,7 +907,114 @@ export function diverMesh() {
     ],
     { n: 12, sub: 2, col: METAL, b: 1, mat: "gloss" },
   );
-  // Cam band holding cylinder slot (sits around the empty tank cradle for step 2, holds tank in step 3).
+  // Step 3: Full-size 11 L (AL80) aluminium cylinder (~0.64 m long x 0.18 m diameter),
+  // seated flush against the BCD backpack with zero gap and full head clearance.
+  const TZ = 0.2,
+    TR = 0.09,
+    TY0 = -0.12,
+    TL = 0.64;
+  loft([0, TY0, TZ], EY, EX, EZ, cap(TL, TR, 0.82), {
+    n: 40,
+    sub: 5,
+    col: TANK,
+    b: 1,
+    mat: "tank",
+  });
+  // Dark rubber tank boot at the base of the cylinder.
+  loft(
+    [0, TY0 - 0.008, TZ],
+    EY,
+    EX,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.006, TR * 0.94, TR * 0.94],
+      [0.025, TR * 1.035, TR * 1.035],
+      [0.105, TR * 1.035, TR * 1.035],
+      [0.118, TR * 1.0, TR * 1.0],
+      [0.124, 0, 0],
+    ],
+    { n: 36, sub: 3, col: DARK, b: 1, mat: "cloth" },
+  );
+  // Wide BCD cam band wrapping the cylinder and anchoring to the backpack.
+  loft(
+    [0, 0.215, TZ],
+    EY,
+    EX,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.004, TR * 1.025, TR * 1.025],
+      [0.012, TR * 1.045, TR * 1.045],
+      [0.05, TR * 1.045, TR * 1.045],
+      [0.058, TR * 1.025, TR * 1.025],
+      [0.062, 0, 0],
+    ],
+    { n: 36, sub: 2, col: BCD, b: 1, mat: "cloth" },
+  );
+  // Cam band buckle on the back face of the cylinder.
+  loft(
+    [-0.028, 0.245, TZ + TR + 0.003],
+    EX,
+    EY,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.005, 0.026, 0.009],
+      [0.051, 0.026, 0.009],
+      [0.056, 0, 0],
+    ],
+    { n: 16, sub: 2, col: METAL, b: 1, mat: "gloss" },
+  );
+  // Tank valve pillar + handwheel knob (right side) + first-stage regulator body.
+  loft(
+    [0, TY0 + TL - 0.015, TZ],
+    EY,
+    EX,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.006, 0.026, 0.026],
+      [0.022, 0.021, 0.021],
+      [0.048, 0.023, 0.023],
+      [0.068, 0.019, 0.019],
+      [0.075, 0, 0],
+    ],
+    { n: 24, sub: 3, col: METAL, b: 1, mat: "gloss" },
+  );
+  // Handwheel knob on right side of valve.
+  loft(
+    [0.024, TY0 + TL + 0.032, TZ],
+    EX,
+    EY,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.006, 0.008, 0.008],
+      [0.02, 0.008, 0.008],
+      [0.026, 0.019, 0.019],
+      [0.044, 0.02, 0.02],
+      [0.048, 0.014, 0.014],
+      [0.05, 0, 0],
+    ],
+    { n: 16, sub: 2, col: DARK, b: 1, mat: "cloth" },
+  );
+  // First-stage regulator turret behind the valve.
+  loft(
+    [0, TY0 + TL + 0.032, TZ - 0.012],
+    [0, 0, -1],
+    EX,
+    EY,
+    [
+      [0, 0, 0],
+      [0.008, 0.022, 0.022],
+      [0.032, 0.024, 0.024],
+      [0.054, 0.021, 0.021],
+      [0.062, 0.014, 0.014],
+      [0.066, 0, 0],
+    ],
+    { n: 20, sub: 2, col: METAL, b: 1, mat: "gloss" },
+  );
   const D = FA,
     a = arms[1],
     h0 = add(add(a.w, D, 0.02), norm([0, -0.62, -0.72]), 0.024);
