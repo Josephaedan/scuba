@@ -1,0 +1,60 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "patiria-miniata",
+  "family": "sea-star",
+  "name": "Bat Star",
+  "scientificName": "Patiria miniata",
+  "size": 0.2,
+  "proportions": {
+    "arms": 5,
+    "armWidth": 0.145,
+    "cushion": 0.34
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.64, 0.14, 0.02],
+      "flank": [0.72, 0.19, 0.03],
+      "belly": [0.8, 0.58, 0.34]
+    },
+    "silver": 0,
+    "gloss": 0.18,
+    "bumps": 1.4,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.82, 0.36, 0.04],
+        "scale": 18,
+        "cover": 0.32
+      },
+      {
+        "type": "mottle",
+        "colour": [0.42, 0.07, 0.04],
+        "scale": 26,
+        "cover": 0.22
+      },
+      {
+        "type": "dots",
+        "colour": [0.9, 0.52, 0.1],
+        "density": 85,
+        "radius": 0.16
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.6, 0.18, 0.04]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 9,
+    "speed": 0
+  }
+}

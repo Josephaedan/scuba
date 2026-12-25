@@ -1,0 +1,54 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "nardoa-galatheae",
+  "family": "sea-star",
+  "name": "Brown Mesh Sea Star",
+  "scientificName": "Nardoa galatheae",
+  "size": 0.22,
+  "proportions": {
+    "arms": 5,
+    "armWidth": 0.054,
+    "cushion": 0.32
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.58, 0.34, 0.14],
+      "flank": [0.68, 0.42, 0.18],
+      "belly": [0.78, 0.66, 0.48]
+    },
+    "silver": 0,
+    "gloss": 0.18,
+    "bumps": 1.4,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.16, 0.07, 0.03],
+        "scale": 26,
+        "cover": 0.38
+      },
+      {
+        "type": "dots",
+        "colour": [0.84, 0.62, 0.3],
+        "density": 70,
+        "radius": 0.16
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.5, 0.3, 0.12]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 4,
+    "speed": 0
+  }
+}

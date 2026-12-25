@@ -1,0 +1,65 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "aulostomus-chinensis",
+  "family": "pipefish",
+  "name": "Pacific Trumpetfish",
+  "scientificName": "Aulostomus chinensis",
+  "size": 0.68,
+  "proportions": {
+    "deep": 1.1,
+    "thick": 1,
+    "headDown": 0.45
+  },
+  "colours": {
+    "iris": "#c8aa58"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.58, 0.48, 0.16],
+      "flank": [0.72, 0.62, 0.24],
+      "belly": [0.82, 0.74, 0.38]
+    },
+    "silver": 0.15,
+    "gloss": 0.4,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.32, 0.26, 0.1],
+        "at": 0.35,
+        "width": 0.025
+      },
+      {
+        "type": "bar",
+        "colour": [0.32, 0.26, 0.1],
+        "at": 0.55,
+        "width": 0.025
+      },
+      {
+        "type": "bar",
+        "colour": [0.32, 0.26, 0.1],
+        "at": 0.75,
+        "width": 0.025
+      },
+      {
+        "type": "spot",
+        "colour": [0.02, 0.02, 0.025],
+        "at": [0.9, 0.2],
+        "radius": 0.022
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.78, 0.68, 0.3]
+    },
+    "opacity": 0.6
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "drift",
+    "count": 3,
+    "speed": 0.16
+  }
+}

@@ -171,7 +171,7 @@ function wear<F extends FishFamily>(animal: Fish<F>, t: Traits<F>): void {
 
 /** A giant whose body is a fish's: one outline, with fins of its own added to it. */
 abstract class Lofted<
-  F extends "whale-shark" | "hammerhead" | "dolphin" | "iguana",
+  F extends "whale-shark" | "hammerhead" | "dolphin" | "iguana" | "seal",
 > extends Fish<F> {
   giant = true;
   scales = 0;
@@ -921,4 +921,83 @@ export class Turtle extends Fish<"turtle"> {
         0,
       );
     });
+}
+
+export class Seal extends Lofted<"seal"> {
+  readonly family = "seal";
+  body = 0.84;
+  blunt = 0.018;
+  e = 2.15;
+  motion = 10;
+  // Plump, fusiform true seal: rounded earless head with short muzzle, slight neck, broad torso, tapered rump.
+  top: Curve = [
+    [0, 0.012],
+    [0.03, 0.032],
+    [0.075, 0.058],
+    [0.13, 0.068],
+    [0.19, 0.062],
+    [0.28, 0.09],
+    [0.44, 0.116],
+    [0.6, 0.11],
+    [0.78, 0.076],
+    [0.92, 0.042],
+    [1, 0.024],
+  ];
+  bot: Curve = [
+    [0, -0.018],
+    [0.04, -0.032],
+    [0.1, -0.048],
+    [0.18, -0.056],
+    [0.3, -0.092],
+    [0.48, -0.112],
+    [0.66, -0.09],
+    [0.84, -0.052],
+    [0.95, -0.03],
+    [1, -0.02],
+  ];
+  wid: Curve = [
+    [0, 0.022],
+    [0.035, 0.042],
+    [0.09, 0.064],
+    [0.17, 0.066],
+    [0.29, 0.098],
+    [0.46, 0.118],
+    [0.64, 0.104],
+    [0.82, 0.066],
+    [0.94, 0.036],
+    [1, 0.024],
+  ];
+  swim = { a0: 0.004, a1: 0.075, pow: 2.2, k: 3.6, flap: 0, rate: 0.9 };
+  protected detail(put: Put, hi: boolean) {
+    // Short steering fore flippers tucked near the shoulders.
+    flippers(this, put, hi, [0.28, 0.37], [0.095, 0.055, 0.065], 0.02, 0.15);
+    // Broad vertical hind flippers splayed slightly outward for side-to-side phocid sculling.
+    const x = 0.5 - this.body;
+    for (const side of [1, -1]) {
+      blade(
+        put,
+        edge([
+          [0, x + 0.015, 0.018, side * 0.018],
+          [0.55, x - 0.085, 0.055, side * 0.034],
+          [1, x - 0.165, 0.072, side * 0.042],
+        ]),
+        edge([
+          [0, x + 0.015, -0.02, side * 0.018],
+          [0.55, x - 0.08, -0.058, side * 0.028],
+          [1, x - 0.155, -0.076, side * 0.038],
+        ]),
+        [0, 0, side],
+        (t) => 0.01 * (1 - t * 0.8),
+        [0.12, 0.45],
+        (a, t) => 0.86 + 0.12 * t + a * 0.01,
+        () => 0,
+        hi ? [9, 10] : [3, 4],
+        [0.12, 0.06],
+      );
+    }
+    // Small blunt tail stub between the hind flippers.
+    cone(put, [x + 0.02, 0, 0], [x - 0.05, -0.008, 0], 0.02, [0.9, 0.96], 0, 0);
+    // Large dark forward-angled eyes.
+    eyes(put, hi, [0.5 - this.body * 0.095, 0.02, 0.055], 0.013);
+  }
 }

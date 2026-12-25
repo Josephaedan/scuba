@@ -1,0 +1,56 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "pisaster-giganteus",
+  "family": "sea-star",
+  "name": "Giant Sea Star",
+  "scientificName": "Pisaster giganteus",
+  "size": 0.36,
+  "proportions": {
+    "arms": 5,
+    "armWidth": 0.072,
+    "cushion": 0.44,
+    "spines": 180,
+    "spine": 0.042
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.26, 0.14, 0.1],
+      "flank": [0.34, 0.19, 0.14],
+      "belly": [0.58, 0.48, 0.38]
+    },
+    "silver": 0,
+    "gloss": 0.2,
+    "bumps": 1.8,
+    "marks": [
+      {
+        "type": "dots",
+        "colour": [0.56, 0.68, 0.82],
+        "density": 85,
+        "radius": 0.22
+      },
+      {
+        "type": "mottle",
+        "colour": [0.18, 0.09, 0.14],
+        "scale": 20,
+        "cover": 0.28
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.32, 0.2, 0.16]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 5,
+    "speed": 0
+  }
+}

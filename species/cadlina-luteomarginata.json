@@ -1,0 +1,64 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "cadlina-luteomarginata",
+  "family": "nudibranch",
+  "name": "Yellow-edged Cadlina",
+  "scientificName": "Cadlina luteomarginata",
+  "size": 0.048,
+  "shape": {
+    "width": 0.21,
+    "height": 0.12,
+    "square": 2.35,
+    "wave": 0.024,
+    "waves": 3,
+    "tail": 0.09,
+    "overhang": 0.85,
+    "foot": {
+      "base": [0.92, 0.92, 0.9],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.92, 0.92, 0.9],
+      "marks": [
+        {
+          "type": "edge",
+          "colour": [0.96, 0.8, 0.04],
+          "width": 0.014
+        },
+        {
+          "type": "spots",
+          "colour": [0.96, 0.82, 0.08],
+          "spacing": 0.095,
+          "radius": [0.008, 0.013]
+        }
+      ]
+    },
+    "rhinophores": {
+      "length": 0.12,
+      "radius": 0.02,
+      "paint": {
+        "base": [0.95, 0.78, 0.06],
+        "marks": []
+      },
+      "at": 0.2,
+      "apart": 0.06,
+      "rings": 12
+    },
+    "gills": {
+      "at": 0.76,
+      "count": 9,
+      "length": 0.16,
+      "radius": 0.014,
+      "paint": {
+        "base": [0.94, 0.92, 0.86],
+        "marks": []
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 3,
+    "speed": 0.002
+  }
+}

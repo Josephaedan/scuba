@@ -1,0 +1,80 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "diaulula-sandiegensis",
+  "family": "nudibranch",
+  "name": "San Diego Dorid",
+  "scientificName": "Diaulula sandiegensis",
+  "size": 0.075,
+  "shape": {
+    "width": 0.22,
+    "height": 0.13,
+    "square": 2.35,
+    "wave": 0.024,
+    "waves": 3,
+    "tail": 0.09,
+    "overhang": 0.85,
+    "foot": {
+      "base": [0.82, 0.74, 0.56],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.82, 0.74, 0.56],
+      "marks": [
+        {
+          "type": "patches",
+          "colour": [0.14, 0.07, 0.03],
+          "at": [
+            [0.34, 0.18],
+            [0.44, -0.2],
+            [0.58, 0.15],
+            [0.66, -0.18]
+          ],
+          "radius": 0.055
+        },
+        {
+          "type": "patches",
+          "colour": [0.78, 0.7, 0.52],
+          "at": [
+            [0.34, 0.18],
+            [0.44, -0.2],
+            [0.58, 0.15],
+            [0.66, -0.18]
+          ],
+          "radius": 0.032
+        },
+        {
+          "type": "edge",
+          "colour": [0.88, 0.82, 0.68],
+          "width": 0.008
+        }
+      ]
+    },
+    "rhinophores": {
+      "length": 0.12,
+      "radius": 0.02,
+      "paint": {
+        "base": [0.72, 0.58, 0.36],
+        "marks": []
+      },
+      "at": 0.2,
+      "apart": 0.06,
+      "rings": 12
+    },
+    "gills": {
+      "at": 0.76,
+      "count": 9,
+      "length": 0.16,
+      "radius": 0.014,
+      "paint": {
+        "base": [0.85, 0.8, 0.72],
+        "marks": []
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 3,
+    "speed": 0.002
+  }
+}

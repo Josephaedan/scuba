@@ -1,0 +1,59 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "phyllidiella-pustulosa",
+  "family": "nudibranch",
+  "name": "Pustulose Wart Slug",
+  "scientificName": "Phyllidiella pustulosa",
+  "size": 0.055,
+  "shape": {
+    "width": 0.2,
+    "height": 0.13,
+    "square": 2.3,
+    "wave": 0.028,
+    "waves": 3,
+    "tail": 0.14,
+    "overhang": 0.8,
+    "foot": {
+      "base": [0.025, 0.025, 0.03],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.025, 0.025, 0.03],
+      "marks": [
+        {
+          "type": "spots",
+          "colour": [0.88, 0.62, 0.68],
+          "spacing": 0.062,
+          "radius": [0.015, 0.024]
+        }
+      ]
+    },
+    "rhinophores": {
+      "length": 0.13,
+      "radius": 0.02,
+      "paint": {
+        "base": [0.02, 0.02, 0.025],
+        "marks": []
+      },
+      "at": 0.19,
+      "apart": 0.058,
+      "rings": 13
+    },
+    "gills": {
+      "at": 0.77,
+      "count": 9,
+      "length": 0.16,
+      "radius": 0.014,
+      "paint": {
+        "base": [0.04, 0.04, 0.045],
+        "marks": []
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 2,
+    "speed": 0.002
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "epinephelus-fasciatus",
+  "family": "grouper",
+  "name": "Blacktip Grouper",
+  "scientificName": "Epinephelus fasciatus",
+  "size": 0.36,
+  "proportions": {
+    "body": 0.81,
+    "top": [
+      [0, 0.022],
+      [0.12, 0.065],
+      [0.3, 0.12],
+      [0.5, 0.122],
+      [0.75, 0.086],
+      [0.92, 0.056],
+      [1, 0.056]
+    ],
+    "bot": [
+      [0, -0.058],
+      [0.1, -0.07],
+      [0.3, -0.115],
+      [0.5, -0.115],
+      [0.75, -0.078],
+      [0.92, -0.054],
+      [1, -0.056]
+    ],
+    "wid": [
+      [0, 0.04],
+      [0.12, 0.056],
+      [0.3, 0.08],
+      [0.5, 0.072],
+      [0.8, 0.034],
+      [1, 0.013]
+    ],
+    "eye": {
+      "s": 0.16,
+      "y": 0.52,
+      "r": 0.0175,
+      "pupil": 0.5
+    },
+    "mouth": {
+      "len": 0.13,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#d04428"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.58, 0.08, 0.04],
+      "flank": [0.76, 0.16, 0.08],
+      "belly": [0.88, 0.72, 0.66]
+    },
+    "silver": 0,
+    "gloss": 0.32,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.42, 0.04, 0.02],
+        "at": 0.28,
+        "width": 0.06
+      },
+      {
+        "type": "bar",
+        "colour": [0.42, 0.04, 0.02],
+        "at": 0.46,
+        "width": 0.06
+      },
+      {
+        "type": "bar",
+        "colour": [0.42, 0.04, 0.02],
+        "at": 0.64,
+        "width": 0.06
+      },
+      {
+        "type": "bar",
+        "colour": [0.42, 0.04, 0.02],
+        "at": 0.82,
+        "width": 0.055
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.74, 0.14, 0.06],
+      "edge": [0.02, 0.02, 0.025]
+    },
+    "opacity": 0.92
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 5,
+    "speed": 0.22
+  }
+}

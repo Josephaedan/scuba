@@ -9,7 +9,8 @@
 //   7  turtle: the front flippers row
 //   8  marine iguana: swims with body and tail, legs held back; grazing (c2.x near 1) it stands on its legs
 //   9  moray: swims as a fish does, and breathes by swinging its lower jaw; its mouth darkens inwards
-// Those of 5 to 8 are turned to the way up they are given, pitch and all.
+//   10 seal: side-to-side phocid sculling of the hindquarters and hind flippers, head held steadier
+// Those of 5 to 8 and 10 are turned to the way up they are given, pitch and all.
 // Those of 2 and 3 stand on the rock, so they are turned to its slope: up is in c2.y, c1.z and c2.z.
 import { COMMON } from "./common";
 import { BINDINGS, FSTRUCT, SHADE, SPS } from "./fish";
@@ -32,7 +33,7 @@ export const ANIMAL =
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)u:vec4f,@builtin(instance_index)k:u32)->O{
  let f=fs_[idx[k]];let l=u32(f.c1.x);let P=sp[l];let mode=u32(P.ext.w+.5);let ph=f.d.w;let time=ph+f.c1.w;
  var X=normalize(f.d.xyz);var up=vec3f(0.,1.,0.);var bend=f.c1.z;
- if(mode==2u||mode==3u||(mode>4u&&mode<9u)){up=normalize(vec3f(f.c2.y,f.c1.z,f.c2.z));bend=0.;}
+ if(mode==2u||mode==3u||(mode>4u&&mode<9u)||mode==10u){up=normalize(vec3f(f.c2.y,f.c1.z,f.c2.z));bend=0.;}
  if(mode==2u||mode==3u){X=normalize(X-up*dot(X,up)+vec3f(1e-4,0.,0.));}
  let Z=normalize(cross(X,up));let Y=cross(Z,X);var q=p;var nn=n;let w=u.w;
  if(mode==1u||mode==4u||mode==9u){
@@ -64,6 +65,9 @@ export const ANIMAL =
    q+=vec3f(leg*.78*t,-.052*t,side*.05*t*sqrt(1.-t*.6))*g;}
   let reach=smoothstep(.3,.0,q.x);q.z+=wave(q.x,ph,P.swim,bend)*(1.-g)*(.25+.75*reach);
   let head=smoothstep(.22,.45,q.x);q.y-=g*head*(.055-.008*sin(time*7.));}
+ if(mode==10u){let e=.01;let r0=smoothstep(.35,-.08,q.x);let r1=smoothstep(.35,-.08,q.x+e);
+  let w0=wave(q.x,ph,P.swim,0.)*r0;let w1=wave(q.x+e,ph,P.swim,0.)*r1;
+  let dz=(w1-w0)/e;q.z+=w0;nn=normalize(vec3f(nn.x-dz*nn.z,nn.y,nn.z+dz*nn.x));}
  let at=f.p.xyz+(X*q.x+Y*q.y+Z*q.z)*f.p.w;return O(g.vp*vec4f(at,1.),at,X*nn.x+Y*nn.y+Z*nn.z,u,vec4f(f.c1.x,f.c1.y,f.p.w,f.c1.w),p);}
 ` +
   MOUTH;
