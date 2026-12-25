@@ -14,7 +14,10 @@ export interface Gpu {
 }
 
 /** Get an adapter and device, and configure the canvas. Returns null if the browser offers no adapter. */
-export async function openGpu(cv: HTMLCanvasElement): Promise<Gpu | null> {
+export async function openGpu(
+  cv: HTMLCanvasElement,
+  alphaMode: GPUCanvasAlphaMode = "opaque",
+): Promise<Gpu | null> {
   const ad = await navigator.gpu.requestAdapter({
     powerPreference: "high-performance",
   });
@@ -30,7 +33,7 @@ export async function openGpu(cv: HTMLCanvasElement): Promise<Gpu | null> {
     const ctx = cv.getContext("webgpu");
     if (!ctx) throw new Error("The canvas gave no WebGPU context.");
     const fmt = navigator.gpu.getPreferredCanvasFormat();
-    ctx.configure({ device: dev, format: fmt, alphaMode: "opaque" });
+    ctx.configure({ device: dev, format: fmt, alphaMode });
     return { dev, ctx, fmt, hasTimestamps };
   } catch (e) {
     dev.destroy(); // the caller never gets it, so no one else can

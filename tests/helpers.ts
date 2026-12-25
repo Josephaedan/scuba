@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { testPort } from "../scripts/test-port.mjs";
 
 declare global {
   interface Window {
@@ -11,9 +12,12 @@ declare global {
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The page under test. Default: the built single file in dist/. */
+/** The page under test. Default: the built dive page served from dist/. */
 export const target: string =
-  process.env.RR_URL ?? pathToFileURL(resolve(root, "dist/index.html")).href;
+  process.env.RR_URL ?? `http://127.0.0.1:${testPort}/dive.html`;
+
+/** The built atlas home page served from dist/. */
+export const atlasTarget: string = `http://127.0.0.1:${testPort}/index.html`;
 
 /** Git-ignored folder for screenshots. */
 export const capturesDir = resolve(root, "test-output/captures");
@@ -57,16 +61,17 @@ export async function busy(page: Page, ms: number): Promise<void> {
   }
 }
 
-/** Only the page itself may be fetched. The build is one inline script, so nothing else should be. */
+/** Only the page and its own built assets may be fetched (no external network requests). */
 export function expectNoExtraRequests(requests: string[]): void {
-  const page = target.split("?")[0];
-  const extra = requests.filter(
-    (u) =>
-      u.split("?")[0] !== page &&
-      !u.startsWith("data:") &&
-      !u.startsWith("blob:"),
-  );
-  expect(extra, "network requests other than the page itself").toEqual([]);
+  const distDir = pathToFileURL(resolve(root, "dist/")).href;
+  const pageOrigin = new URL(target).origin;
+  const extra = requests.filter((u) => {
+    if (u.startsWith("data:") || u.startsWith("blob:")) return false;
+    if (u.startsWith(distDir)) return false;
+    if (target.startsWith("http") && u.startsWith(pageOrigin)) return false;
+    return true;
+  });
+  expect(extra, "external network requests").toEqual([]);
 }
 
 export interface DiveState {

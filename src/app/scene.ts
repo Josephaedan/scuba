@@ -57,6 +57,12 @@ export interface Scene {
   magnifyHint: { shown: boolean };
   /** The post-processing bind group of a picture and the depth it was drawn with. */
   post: (hdr: GPUTextureView, depth: GPUTextureView) => GPUBindGroup;
+  /** Recording-only transparent cut-out mode: draws only the shown animal with alpha. */
+  cutout?: boolean;
+  /** Recording-only site background mode: draws terrain/corals/water with no animals or divers. */
+  noWorld?: boolean;
+  /** Post pipeline for cutout mode (only created when cutout is true). */
+  pCutout?: GPURenderPipeline;
   site: Site;
   stage: Stage;
   /** The built-in display, or null when the host turned it off. */

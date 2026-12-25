@@ -41,6 +41,7 @@ import { chromium } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { startDistServer } from "./serve-dist.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -52,7 +53,7 @@ const originalFile = resolve(
   opt("--original", resolve(root, "richelieu-rock.html")),
 );
 const candidateFile = resolve(
-  opt("--candidate", resolve(root, "dist/index.html")),
+  opt("--candidate", resolve(root, "dist/dive.html")),
 );
 const outDir = resolve(opt("--out", resolve(root, "test-output/equivalence")));
 const pairsDir = resolve(outDir, "pairs");
@@ -85,12 +86,13 @@ writeFileSync(
   instrumented,
   source.replace(marker, () => "window.__growth=inst;" + marker),
 );
+const distSrv = await startDistServer(dirname(candidateFile));
 const targets = [
   { name: "original", url: pathToFileURL(instrumented).href },
   { name: "original2", url: pathToFileURL(instrumented).href },
   {
     name: "candidate",
-    url: pathToFileURL(candidateFile).href,
+    url: `${distSrv.url}/${candidateFile.split(/[\\/]/).pop()}`,
     bundle: originals,
   },
 ];
@@ -756,6 +758,7 @@ for (const v of [...views, { name: "swim" }]) {
 await cmp.close();
 
 await browser.close();
+distSrv.close();
 
 const report = {
   checks: checks.map(({ name, ok, detail }) => ({ name, ok, detail })),

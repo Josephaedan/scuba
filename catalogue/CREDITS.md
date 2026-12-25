@@ -22,6 +22,9 @@ separate and must stay separate: ODbL records are not merged with CC BY-SA or CC
 | `open.json` | IBTrACS (www.ncei.noaa.gov) | Knapp, K. R., et al. (2010), The International Best Track Archive for Climate Stewardship (IBTrACS), Bull. Amer. Meteor. Soc., 91, 363-376; NOAA NCEI | No formal licence stated |
 | `species/`, `sites/` | Fishes of Australia (fishesofaustralia.net.au), for the colours and markings of the species whose site entry names it | Bray, D.J. and Gomon, M.F. (eds), Fishes of Australia, Museums Victoria and OzFishNet, https://fishesofaustralia.net.au | CC BY 4.0 |
 | `corrections.json` | Dive guides and reference pages, linked by each value | Facts read from the linked page; none of its text or drawings is copied | Not applicable |
+| `public/atlas-data/world.json` | Global Multi-Resolution Topography (GMRT) synthesis (gmrt.org) | Ryan, W. B. F. et al. (2009), Global Multi-Resolution Topography (GMRT) synthesis data set, Geochem. Geophys. Geosyst., 10, Q03014, doi:10.1029/2008GC002332. Data doi: 10.1594/IEDA.100001. Heavily smoothed into three soft bands; not for navigation. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `public/atlas-data/world.json` | Natural Earth coastline vector outline | Natural Earth (naturalearthdata.com) | Public domain |
+| `src/atlas/buhlmann.ts` | Bühlmann ZH-L16C decompression model parameters | Bühlmann, A. A. (1995), Tauchmedizin (4th ed., Springer). Air, sea level, GF 100/100; simulated only, not for real diving. | Published scientific parameters |
 
 Files under `regions/` are summed up from the site files above and keep their licence groups and these credits:
 `open.json`, `cc-by.json` and `cc-by-nc.json` are derived, and `corrections.json` is hand-made.

@@ -46,6 +46,14 @@ export function swimFish(
         const tip = show.tip ?? 0;
         f.up = [-D[0] * Math.sin(tip), Math.cos(tip), -D[2] * Math.sin(tip)];
       }
+      if (sc.cutout) {
+        const nm = (f.F.name ?? "").toLowerCase();
+        const amp =
+          nm.includes("moray") || nm.includes("eel") || nm.includes("shark")
+            ? 0.28
+            : 0.14;
+        f.bend = amp * Math.sin(f.ph);
+      }
       return;
     }
     // The big ocean animals keep their own hours and ways (giants.ts).
@@ -203,6 +211,7 @@ export function swimFish(
           ? Math.min(settings.visR * 1.7 + 2, Math.max(7, f.z * 70))
           : settings.visR * 1.7 + 2) * fishFar;
       if (
+        (!sc.cutout || f.b === "show") &&
         f.sched?.state !== "hidden" &&
         L < far &&
         (L < f.z * 1.5 || dot(v, VF) > -f.z)
