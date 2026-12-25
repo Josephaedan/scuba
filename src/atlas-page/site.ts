@@ -355,7 +355,7 @@ export function renderSitePage(
           <div><b>${visM != null ? `${Math.round(visM)} m` : "–"}</b>visibility in ${MONTHS[month]}</div>
           <div><b>${fmtCount(detail.speciesCount, detail.speciesMore)}</b>species</div>
         </div>
-        <div class="site-stamp">${detail.surveyed ? "Surveyed by echo sounder" : "Reconstruction, not a survey"}</div>
+        <div class="site-stamp">Not For Navigation</div>
       `;
       page.appendChild(hero);
 
@@ -416,6 +416,7 @@ export function renderSitePage(
       low.className = "site-low";
       low.innerHTML = `
         <div>
+          <h2>Depth profile</h2>
           <svg class="site-section-svg" viewBox="0 0 960 352" role="img" aria-label="Depth profile">${renderCrossSectionSvg(detail.topo, 960, 352, { labels: true, maxDepth: 36 })}</svg>
         </div>
         <div>

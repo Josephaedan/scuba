@@ -47,15 +47,8 @@ test("the site loads, named and marked as approximate", async ({ page }) => {
   await openDive(page, url);
   await expect(page).toHaveTitle("USAT Liberty dive");
   await expect(page.locator("h1")).toHaveText("USAT Liberty, Indonesia");
-  await expect(page.locator("#disclaimer")).toContainText(
-    "approximate reconstruction",
-  );
-  await expect(page.locator("#disclaimer")).toContainText(
-    "not an exact replica",
-  );
-  await expect(page.locator("#title")).toContainText("Not for dive planning.");
-  await expect(page.locator("#title")).not.toContainText(
-    "Reconstruction from written descriptions",
+  await expect(page.locator("#title h1 + p")).toHaveText(
+    "Reconstruction. Not for navigation.",
   );
   await expect(page.locator("#notice")).toHaveClass(/off/);
   expect(g.problems, "page or GPU errors").toEqual([]);

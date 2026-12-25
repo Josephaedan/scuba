@@ -18,7 +18,7 @@
       "minLength": 1
     },
     "disclaimer": {
-      "description": "Shown to the visitor beside the site's name.",
+      "description": "How true to the real site this is. Kept with the site's data; the dive shows its own short notice.",
       "type": "string",
       "minLength": 1,
       "maxLength": 300
