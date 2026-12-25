@@ -19,3 +19,14 @@ struct S{an:vec4f,a:vec4f,b:vec4f,cam:vec4f,o:vec4f};
  v+=ac*dt;let sp=clamp(length(v),s.a.z,s.a.w);let nd=normalize(v+vec3f(1e-5));f.p=vec4f(p+nd*sp*dt,f.p.w);let od=f.d.xyz;
  f.d=vec4f(normalize(mix(f.d.xyz,nd,min(1.,dt*7.))),f.d.w+dt*(4.+7.*sp/s.a.w));f.c2.w=sp;let tn=-(od.z*f.d.x-od.x*f.d.z)/max(dt,.004);f.c1.z=mix(f.c1.z,clamp(tn*.10,-.22,.22),min(1.,dt*5.));B[i]=f;}
 `;
+
+/** Adds shared current facing/station-holding when currents are enabled. `boidShader` itself stays untouched for equivalence. */
+export const boidShaderWithCurrent = boidShader
+  .replace(
+    "@group(0)@binding(2) var<storage,read_write> B:array<F>;",
+    "@group(0)@binding(2) var<storage,read_write> B:array<F>;@group(0)@binding(4) var<uniform> cur:vec4f;",
+  )
+  .replace(
+    "v+=ac*dt;",
+    "if(cur.w>.01){let cd_=normalize(cur.xyz+vec3f(1e-5,0.,0.));ac+=-cd_*min(cur.w,1.)*.85;}\n v+=ac*dt;",
+  );

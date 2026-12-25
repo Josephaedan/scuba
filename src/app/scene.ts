@@ -21,6 +21,7 @@ import type { Macro } from "../macro/macro";
 import type { GpuTimer, QualityController } from "../app/quality";
 import type { MacroRock } from "../macro/rock";
 import type { Magnifier } from "./magnify";
+import type { CurrentSample } from "../swim/current";
 
 /** Time for the frame loop: `t` is the simulation clock, `last` the previous frame's timestamp. */
 export interface Clock {
@@ -122,6 +123,11 @@ export interface Scene {
   dbn: GPUBuffer;
   fpbn: GPUBuffer;
   ventBuf: GPUBuffer;
+  /** Shared current uniform (vx, vy, vz, speed) read by snow, bubbles, soft corals, kelp and schools. */
+  curBuf: GPUBuffer;
+  curData: Float32Array;
+  /** Latest sampled current at the diver's position. */
+  currentState: CurrentSample;
   buddies: Buddy[];
   bind: Binds;
   schools: School[];

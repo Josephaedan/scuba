@@ -233,6 +233,17 @@
         "Early winter swells begin thinning the surface canopy."
       ],
       "guess": true
+    },
+    "current": {
+      "speed": 0.18,
+      "bearing": 30,
+      "swing": 15,
+      "vary": 0.2,
+      "surge": 0.42,
+      "surgeDepth": 7,
+      "depthFalloff": 0.25,
+      "source": "diveline.io, diverout.com and opendivesites.org (mild tidal currents inside the sheltered cove; stronger surge near the entrance and outer reefs when NW swells run). Numeric speed, bearing and surge amplitude are guesses.",
+      "guess": true
     }
   },
   "surfaces": {

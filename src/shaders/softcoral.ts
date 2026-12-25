@@ -5,7 +5,7 @@ import { FLESH } from "./flesh";
 export const SOFTCORAL =
   COMMON +
   /*wgsl*/ `
-@group(0)@binding(1) var ts:texture_2d_array<f32>;@group(0)@binding(2) var tn:texture_2d_array<f32>;@group(0)@binding(3) var sk:sampler;
+@group(0)@binding(1) var ts:texture_2d_array<f32>;@group(0)@binding(2) var tn:texture_2d_array<f32>;@group(0)@binding(3) var sk:sampler;@group(0)@binding(4) var<uniform> cur:vec4f;
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)u:vec4f,@location(3)@interpolate(flat)col:vec3f,@location(4)@interpolate(flat)trunk:vec3f,@location(5)@interpolate(flat)m:vec3f,@location(6)q:vec3f,@location(7)caus:f32,@location(8)torch:f32};
 fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&255u),f32(i&255u))/255.,vec3f(2.2));}
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)uv:vec2f,@location(3)ps_:vec2f,@location(4)ps:vec4f,@location(5)uy:vec4f,@location(6)cs:vec4f,@location(7)l:vec4f)->O{
@@ -17,7 +17,7 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
  // the surge is one wave over the whole reef, so neighbours lean together; how far each bends is its species' own
  let ph=ps.x*.5+ps.z*.4;let t=g.cam.w;let h=max(p.y,0.);
  let surge=vec3f(sin(t*.9+ph)+.35*sin(t*2.1+ph*1.7),.0,.7*cos(t*.8+ph)+.25*sin(t*1.7+ph*2.3));
- w+=surge*h*h*cs.w*ps.w;
+ w+=(surge+cur.xyz*1.35)*h*h*cs.w*ps.w;
  // small separate stirring, so polyps are never quite still
  w+=vec3f(sin(t*2.3+p.x*23.+p.y*31.+seed*6.),0.,cos(t*1.9+p.z*27.+p.y*19.))*cs.w*h*ps.w*.02;
  let N=normalize(X*n.x+U*n.y+Z*n.z);

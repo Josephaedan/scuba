@@ -2641,6 +2641,17 @@
       "metres": [10, 10, 12, 15, 18, 18, 18, 18, 20, 15, 19, 15],
       "source": "September to December: Reef Life Survey diver measurements (CC BY 4.0). January to August: guesses",
       "guess": true
+    },
+    "current": {
+      "speed": 0.15,
+      "bearing": 315,
+      "swing": 10,
+      "vary": 0.2,
+      "surge": 0.28,
+      "surgeDepth": 5,
+      "depthFalloff": 0.2,
+      "source": "maxdivebali.com, mybestplacestovisit.com and neptunescubadiving.com (zero to mild current on most days, running parallel to shore; surf surge near the pebble beach). Numeric speed, bearing and surge amplitude are guesses.",
+      "guess": true
     }
   },
   "landmarks": [

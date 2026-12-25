@@ -16,6 +16,12 @@ import {
 import { REACH } from "../shaders/detail";
 import { DIVER, MACRO_DIVER } from "../macro/place";
 import { wrap } from "../swim/swim";
+import {
+  diverCurrentVelocity,
+  sampleCurrent,
+  siteCurrent,
+  ZERO_CURRENT,
+} from "../swim/current";
 import { concat } from "../maths/util";
 import type { Scene } from "./scene";
 import type { Vec3 } from "../maths/types";
@@ -175,6 +181,29 @@ export function createFrame(sc: Scene): (now: number) => void {
       cam.v = me.v;
       cam.p = add(cam.p, cam.v, dt);
       cam.yaw = me.yaw + clamp(cam.yaw - me.yaw, -1.15, 1.15); // the neck only turns so far
+    }
+    // Sample shared ocean current once per frame at the diver's position.
+    const curCfg = settings.currents ? siteCurrent(sc.site) : undefined;
+    const cur = curCfg
+      ? sampleCurrent(curCfg, cam.p, t, T.field)
+      : ZERO_CURRENT;
+    sc.currentState = cur;
+    if (curCfg && !held && cur.speed > 0) {
+      const drift = diverCurrentVelocity(cur.v);
+      cam.p = add(cam.p, drift, dt);
+    }
+    // Upload shared current uniform for snow, bubbles, soft corals, kelp and schools.
+    if (
+      sc.curData[0] !== cur.v[0] ||
+      sc.curData[1] !== cur.v[1] ||
+      sc.curData[2] !== cur.v[2] ||
+      sc.curData[3] !== cur.speed
+    ) {
+      sc.curData[0] = cur.v[0];
+      sc.curData[1] = cur.v[1];
+      sc.curData[2] = cur.v[2];
+      sc.curData[3] = cur.speed;
+      dev.queue.writeBuffer(sc.curBuf, 0, sc.curData);
     }
     const orb = K.KeyR && settings.third && !held;
     if (!orb && !held) {
@@ -750,7 +779,14 @@ export function createFrame(sc: Scene): (now: number) => void {
       hint();
       sc.hud?.turnBack(outside);
       labT = 0;
-      sc.hud?.readouts(-cam.p[1], clk.start, cam.yaw, cam.p[0], cam.p[2]);
+      sc.hud?.readouts(
+        -cam.p[1],
+        clk.start,
+        cam.yaw,
+        cam.p[0],
+        cam.p[2],
+        sc.currentState,
+      );
     }
     if (clk.fr === 2) {
       sc.stage.hideMessage();

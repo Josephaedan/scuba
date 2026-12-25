@@ -26,6 +26,7 @@ import type {
   QualityLevel,
   QualityMode,
 } from "./quality";
+import type { CurrentSample } from "../swim/current";
 
 /** Diagnostics exposed on window.__quality for tests and measurement scripts. */
 export interface QualityReadout extends QualityControllerSnapshot {
@@ -54,6 +55,10 @@ export interface DiveReadout {
   quality: QualityMode;
   /** Currently active quality level. */
   qualityLevel: QualityLevel;
+  /** Whether current & surge simulation is enabled. */
+  currents: boolean;
+  /** Local current vector & shelter at the diver's position. */
+  current: CurrentSample;
 }
 
 declare global {

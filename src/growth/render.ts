@@ -155,6 +155,7 @@ export interface Corals {
     soft: GPURenderPipeline,
     reef: GPURenderPipeline,
     rock: GPUBindGroupEntry[],
+    current?: GPUBuffer,
   ): void;
   /** How far from its own point a piece rests on the rock, m; below zero for one that lies flat on it. */
   footing(o: Growth): number;
@@ -482,7 +483,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
 
   return {
     specimen,
-    use(s, r, rock) {
+    use(s, r, rock, current) {
       const group = (
         pipeline: GPURenderPipeline,
         entries: GPUBindingResource[],
@@ -496,12 +497,14 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         });
       soft = s;
       reef = r;
-      softGroup = group(s, [
+      const softEntries: GPUBindingResource[] = [
         { buffer: o.globals },
         small.createView({ dimension: "2d-array" }),
         nets.createView({ dimension: "2d-array" }),
         sampler,
-      ]);
+      ];
+      if (current) softEntries.push({ buffer: current });
+      softGroup = group(s, softEntries);
       reefGroup = group(r, [{ buffer: o.globals }]);
     },
     reach: (sp) => reaches[sp] ?? { top: 0, radius: 0 },
