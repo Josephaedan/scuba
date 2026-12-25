@@ -36,7 +36,7 @@ test("no sightline passes under the drawn hull of SS Yongala", () => {
     const [x, y, z] = V.subarray(i * 8, i * 8 + 3);
     return [x * fwd[0] + z * fwd[1], y, x * stbd[0] + z * stbd[1]];
   };
-  const triangles = [];
+  const triangles: number[][][] = [];
   for (let i = 0; i < I.length; i += 3)
     triangles.push([corner(I[i]), corner(I[i + 1]), corner(I[i + 2])]);
   /** Does a level line across the ship, `s` m forward of midships at height y, meet the mesh? */
