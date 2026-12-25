@@ -48,6 +48,7 @@ import { createMagnifier } from "./magnify";
 import { createSurfaces } from "../materials/surfaces";
 import type { Camera } from "../input/controls";
 import { createDisplay, type Settings } from "../ui/hud";
+import { buildMiniMap } from "../ui/minimap";
 import type { TimeSlot } from "../growth/zoo";
 import type { Stage } from "../ui/stage";
 import type { Site } from "../config/parse";
@@ -397,6 +398,7 @@ export function buildScene(o: BuildOptions): {
           o.onMonth,
           o.onTimeSlot,
           (mode) => quality.setMode(mode, false),
+          buildMiniMap(site, T),
         );
 
   // Render targets and the post-processing bind group. The targets are first sized by the first frame, after

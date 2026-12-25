@@ -17,9 +17,10 @@
   overflow: hidden;
   container-type: size;
   background: #04222f;
-  color: #e6f3f2;
+  color: #f7e3da;
   font:
-    14px/1.45 "Segoe UI",
+    500 14px/1.35 "Bricolage Grotesque Variable",
+    "Segoe UI",
     system-ui,
     sans-serif;
 }
@@ -35,65 +36,118 @@ canvas {
 .hud {
   position: absolute;
   pointer-events: none;
-  text-shadow: 0 1px 3px #00141dcc;
+  text-shadow:
+    0 1px 3px #06122acc,
+    0 0 10px #06122a88;
+}
+
+/* ---------- Top left: species found (plain white text, no panel) ---------- */
+#log {
+  left: 16px;
+  top: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #f7e3da;
+  line-height: 1.15;
+}
+#log b {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+#log .found-list {
+  display: none;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 6px;
+  color: #e6f3f2;
+  max-height: 30cqh;
+  overflow: hidden;
+}
+
+/* ---------- Top right: menu button & options drawer ---------- */
+#menu-btn {
+  right: 0;
+  top: 0;
+  width: 76px;
+  height: 76px;
+  background: #15244a;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+  text-shadow: none;
+  z-index: 20;
+}
+#menu-btn:hover {
+  background: #1d3162;
+}
+#menu-btn:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: -3px;
+}
+
+#panel {
+  right: 16px;
+  top: 84px;
+  width: 300px;
+  max-height: calc(100cqh - 350px);
+  overflow-y: auto;
+  pointer-events: auto;
+  background: rgba(21, 36, 74, 0.94);
+  border: 1.5px solid rgba(247, 227, 218, 0.45);
+  border-radius: 10px;
+  padding: 16px;
+  color: #f7e3da;
+  text-shadow: none;
+  z-index: 19;
 }
 #title {
-  left: 20px;
-  top: 16px;
-  max-width: 330px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(247, 227, 218, 0.25);
 }
-h1 {
-  font-size: 20px;
+#title h1 {
+  font-size: 18px;
   line-height: 1.2;
-  margin: 0 0 2px;
-  font-weight: 600;
+  margin: 0 0 4px;
+  font-weight: 800;
+  color: #fff;
 }
 #title p {
   margin: 0;
-  color: #b9d6d6;
-}
-#computer {
-  left: 20px;
-  bottom: 20px;
-  display: flex;
-  gap: 22px;
-  align-items: flex-end;
-  font-variant-numeric: tabular-nums;
-}
-#computer div span {
-  display: block;
-  color: #a9cccd;
   font-size: 12px;
+  color: #f7e3da;
+  opacity: 0.85;
 }
-#computer div b {
-  font-weight: 600;
-  font-size: 20px;
+#keys {
+  margin-top: 6px !important;
+  font-size: 11.5px;
+  opacity: 0.78;
 }
-#computer div:first-child b {
-  font-size: 42px;
-  line-height: 1;
-}
-#panel {
-  right: 20px;
-  bottom: 20px;
-  width: 270px;
-  pointer-events: auto;
-  background: #062b3ad9;
-  border-radius: 8px;
-  padding: 14px;
-  text-shadow: none;
+#deco-credit {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(247, 227, 218, 0.2);
+  font-size: 11px;
+  opacity: 0.78;
 }
 #panel label {
   display: flex;
   justify-content: space-between;
   margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
 }
-#panel label:first-child {
+#panel label:first-of-type {
   margin-top: 0;
 }
 input[type="range"] {
   width: 100%;
-  accent-color: #f2b441;
+  accent-color: #ffb81c;
   margin: 4px 0 0;
 }
 #bars {
@@ -113,30 +167,33 @@ input[type="range"] {
   flex-direction: column;
   justify-content: flex-end;
   cursor: pointer;
-  color: #a9cccd;
+  color: #f7e3da;
+  opacity: 0.75;
   font: 10px/1.3 inherit;
 }
 #bars i {
   display: block;
-  background: #5b97a0;
+  background: #3a8e80;
   min-height: 1px;
 }
 #bars button[aria-pressed="true"] i {
-  background: #f2b441;
+  background: #ffb81c;
 }
 #bars button[aria-pressed="true"] {
-  color: #fff;
+  color: #ffb81c;
+  opacity: 1;
 }
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid #f2b441;
+  outline: 2px solid #ffb81c;
   outline-offset: 2px;
 }
 #note {
   font-size: 12px;
-  color: #b9d6d6;
+  color: #f7e3da;
+  opacity: 0.85;
   margin: 6px 0 0;
-  min-height: 34px;
+  min-height: 28px;
 }
 #slots,
 #quality {
@@ -145,6 +202,8 @@ input:focus-visible {
   gap: 6px 12px;
   align-items: center;
   margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
 }
 #slots .seg,
 #quality .seg {
@@ -156,22 +215,19 @@ input:focus-visible {
   flex: 1;
   font: inherit;
   font-size: 12px;
-  color: #cfe5e4;
-  background: #12495a;
-  border: 0;
-  border-radius: 5px;
+  color: #f7e3da;
+  background: rgba(247, 227, 218, 0.14);
+  border: 1px solid rgba(247, 227, 218, 0.3);
+  border-radius: 4px;
   padding: 4px 5px;
   cursor: pointer;
 }
 #slots button[aria-pressed="true"],
 #quality button[aria-pressed="true"] {
-  background: #f2b441;
-  color: #06222c;
-  font-weight: 600;
-}
-#slots button:hover:not([aria-pressed="true"]),
-#quality button:hover:not([aria-pressed="true"]) {
-  background: #1a5d72;
+  background: #ffb81c;
+  border-color: #ffb81c;
+  color: #15244a;
+  font-weight: 700;
 }
 #sw {
   display: grid;
@@ -179,29 +235,109 @@ input:focus-visible {
   gap: 6px 12px;
   align-items: center;
   margin-top: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
 }
 #sw button {
   font: inherit;
-  color: #fff;
-  background: #12495a;
+  color: #15244a;
+  background: #f7e3da;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 5px 10px;
+  font-weight: 700;
   cursor: pointer;
 }
-#sw button:hover {
-  background: #1a5d72;
+#atlas-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: #ffb81c;
+  font-weight: 700;
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
+
+/* ---------- Bottom left: sliding compass tape + borderless square map + coords/bearing below ---------- */
+#minimap {
+  left: 16px;
+  bottom: 16px;
+  width: 380px;
+  line-height: 0;
+}
+#minimap svg {
+  display: block;
+  overflow: visible;
+}
+#minimap text {
+  font-family:
+    "Bricolage Grotesque Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  text-shadow:
+    0 1px 3px #06122acc,
+    0 0 10px #06122a99;
+}
+#tape,
+#compass-pointer {
+  filter: drop-shadow(0 1px 2px #06122a99);
+}
+
+/* ---------- Bottom right: dive computer ---------- */
+#computer {
+  right: 16px;
+  bottom: 16px;
+  width: 262px;
+  height: 236px;
+  border-radius: 31px;
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  font-variant-numeric: tabular-nums;
+}
+#computer svg {
+  display: block;
+  width: 262px;
+  height: 236px;
+}
+#computer .glass {
+  fill: #1b4f9c;
+  fill-opacity: 0.26;
+  stroke: #f7e3da;
+  stroke-opacity: 0.5;
+  stroke-width: 2;
+}
+#computer .q {
+  font-size: 14px;
+  font-weight: 600;
+}
+#computer .v {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+#computer text {
+  font-family:
+    "Bricolage Grotesque Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  text-shadow:
+    0 1px 3px #06122acc,
+    0 0 10px #06122a88;
+}
+
+/* ---------- Feedback overlays ---------- */
 #turn {
   left: 50%;
   top: 26%;
   transform: translateX(-50%);
   max-width: 90cqw;
   text-align: center;
-  background: #062b3ad9;
+  background: rgba(21, 36, 74, 0.88);
   border-radius: 8px;
   padding: 10px 16px;
-  color: #f6c96f;
+  color: #ffb81c;
   font-size: 16px;
 }
 #hint {
@@ -211,11 +347,10 @@ input:focus-visible {
   width: max-content;
   max-width: 90cqw;
   text-align: center;
-  background: #062b3ad9;
+  background: rgba(21, 36, 74, 0.88);
   border-radius: 8px;
   padding: 8px 14px;
 }
-/* The magnified patch is left clear: the species label moves to the foot of the picture. */
 .magnified #dot,
 .magnified #landmark {
   display: none;
@@ -243,7 +378,7 @@ input:focus-visible {
   transform: translate(-50%, 92px);
   text-align: center;
   white-space: nowrap;
-  background: #062b3ad9;
+  background: rgba(21, 36, 74, 0.88);
   border-radius: 6px;
   padding: 8px 12px;
   opacity: 0;
@@ -252,14 +387,15 @@ input:focus-visible {
 #label b {
   display: block;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
 }
 #label em {
-  color: #cfe5e4;
+  color: #f7e3da;
+  opacity: 0.9;
 }
 #label small {
   display: block;
-  color: #f6c96f;
+  color: #ffb81c;
   font-size: 12px;
 }
 #landmark {
@@ -268,8 +404,8 @@ input:focus-visible {
   transform: translateX(-50%);
   text-align: center;
   white-space: nowrap;
-  background: #062b3ab3;
-  border: 1px solid #8cb9bd40;
+  background: rgba(21, 36, 74, 0.78);
+  border: 1px solid rgba(247, 227, 218, 0.35);
   border-radius: 6px;
   padding: 5px 12px;
   opacity: 0;
@@ -278,26 +414,15 @@ input:focus-visible {
 #landmark b {
   display: block;
   font-size: 14px;
-  font-weight: 500;
-  color: #e6f3f2;
+  font-weight: 600;
+  color: #f7e3da;
   letter-spacing: 0.01em;
 }
 #landmark small {
   display: block;
   font-size: 11px;
-  color: #b9d6d6;
-}
-#log {
-  right: 20px;
-  top: 16px;
-  text-align: right;
-  font-size: 13px;
-  color: #cfe5e4;
-  max-height: 45cqh;
-  overflow: hidden;
-}
-#log b {
-  color: #fff;
+  color: #f7e3da;
+  opacity: 0.8;
 }
 #msg {
   inset: 0;
@@ -309,21 +434,16 @@ input:focus-visible {
   font-size: 16px;
   transition: opacity 0.6s;
 }
-#keys {
-  color: #b9d6d6;
-  margin-top: 8px !important;
-  font-size: 12px;
-}
 #notice {
   left: 50%;
   top: 16px;
   transform: translateX(-50%);
   max-width: min(560px, 90cqw);
   white-space: pre-line;
-  background: #062b3ae6;
+  background: rgba(21, 36, 74, 0.92);
   border-radius: 8px;
   padding: 10px 14px;
-  color: #f6c96f;
+  color: #ffb81c;
   font-size: 13px;
 }
 #macro-marker {
@@ -370,26 +490,31 @@ input:focus-visible {
   display: none !important;
 }
 @container (max-width:700px) {
-  #log {
-    display: none;
+  #minimap {
+    width: 220px;
+    left: 10px;
+    bottom: 10px;
   }
-  #panel {
-    width: auto;
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-  }
-  #hint,
-  .magnified #label {
-    bottom: 300px;
-  }
-  .magnified #hint {
-    bottom: 395px;
+  #minimap svg {
+    width: 220px;
+    height: auto;
   }
   #computer {
-    bottom: 225px;
-    left: 14px;
-    gap: 14px;
+    width: 150px;
+    height: 136px;
+    right: 10px;
+    bottom: 10px;
+    border-radius: 18px;
+  }
+  #computer svg {
+    width: 150px;
+    height: 136px;
+  }
+  #panel {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: 60cqh;
   }
   #keys {
     display: none;

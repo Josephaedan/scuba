@@ -646,7 +646,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       hint();
       sc.hud?.turnBack(outside);
       labT = 0;
-      sc.hud?.readouts(-cam.p[1], clk.start, cam.yaw);
+      sc.hud?.readouts(-cam.p[1], clk.start, cam.yaw, cam.p[0], cam.p[2]);
     }
     if (clk.fr === 2) {
       sc.stage.hideMessage();

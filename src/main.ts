@@ -1,5 +1,6 @@
 // The demo page: dives the bundle the host page set, or the bundled site chosen by ?site=, using only the
 // public interface.
+import "@fontsource-variable/bricolage-grotesque";
 import { createDive, DiveError, type DiveOptions } from "./app/dive";
 import { parseQualityMode } from "./app/quality";
 import { DEFAULT_SITE, demoBundle } from "./demo/sites";
