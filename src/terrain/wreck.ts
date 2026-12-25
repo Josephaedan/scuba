@@ -1619,8 +1619,35 @@ export function createWreck(
         const [long, wide, tall] = p.size ?? [12.0, 2.8, 3.85];
         const bR = Math.max(0.85, wide * 0.36);
         const wR = Math.max(0.55, tall * 0.18);
-        local(p.id, fr, long + wide + tall, (l, up, v) =>
-          Math.min(
+        local(p.id, fr, long + wide + tall, (l, up, v) => {
+          // Hollowed cab with side windows and open back so it does not read as a solid block.
+          const cabOuter = box(
+            l + long * 0.34,
+            up - (wR * 1.65 + tall * 0.34),
+            v,
+            long * 0.13,
+            tall * 0.34,
+            wide * 0.48,
+          );
+          const cabCut = Math.min(
+            box(
+              l + long * 0.34,
+              up - (wR * 1.65 + tall * 0.46),
+              v,
+              long * 0.08,
+              tall * 0.14,
+              wide * 0.6,
+            ),
+            box(
+              l + long * 0.4,
+              up - (wR * 1.65 + tall * 0.32),
+              v,
+              long * 0.12,
+              tall * 0.24,
+              wide * 0.32,
+            ),
+          );
+          return Math.min(
             // Heavy frame / running plate
             box(l, up - wR * 1.45, v, long * 0.48, 0.35, wide * 0.46),
             // Cylindrical boiler & smokebox
@@ -1645,14 +1672,7 @@ export function createWreck(
               0.42,
             ),
             // Cab at rear end
-            box(
-              l + long * 0.34,
-              up - (wR * 1.65 + tall * 0.34),
-              v,
-              long * 0.13,
-              tall * 0.34,
-              wide * 0.48,
-            ),
+            Math.max(cabOuter, -cabCut),
             // Driving wheels (4 pairs along the frame)
             cylinder(
               Math.abs(v) - wide * 0.44,
@@ -1678,8 +1698,8 @@ export function createWreck(
               0.24,
               wR,
             ),
-          ),
-        );
+          );
+        });
         break;
       }
       case "wagon": {

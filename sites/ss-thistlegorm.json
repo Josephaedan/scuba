@@ -390,84 +390,84 @@
           {
             "id": "truck-h1-port",
             "kind": "truck",
-            "at": { "aft": 22, "starboard": -4.2, "above": 6.2 },
+            "at": { "aft": 22, "starboard": -4.2, "above": 0.95 },
             "size": [5.4, 2.2, 2.4],
             "source": "Wikipedia & Thistlegorm Project: lorries in hold 1"
           },
           {
             "id": "truck-h1-stbd",
             "kind": "truck",
-            "at": { "aft": 22, "starboard": 4.2, "above": 6.2 },
+            "at": { "aft": 22, "starboard": 4.2, "above": 0.95 },
             "size": [5.4, 2.2, 2.4],
             "source": "Wikipedia & Thistlegorm Project: lorries in hold 1"
           },
           {
             "id": "truck-h2-port-1",
             "kind": "truck",
-            "at": { "aft": 36, "starboard": -4.4, "above": 6.2 },
+            "at": { "aft": 36, "starboard": -4.4, "above": 0.95 },
             "size": [5.4, 2.2, 2.4],
             "source": "Thistlegorm Project: 24 lorries in hold 2"
           },
           {
             "id": "truck-h2-stbd-1",
             "kind": "truck",
-            "at": { "aft": 36, "starboard": 4.4, "above": 6.2 },
+            "at": { "aft": 36, "starboard": 4.4, "above": 0.95 },
             "size": [5.4, 2.2, 2.4],
             "source": "Thistlegorm Project: 24 lorries in hold 2"
           },
           {
             "id": "truck-h2-port-2",
             "kind": "truck",
-            "at": { "aft": 44, "starboard": -4.4, "above": 6.2 },
+            "at": { "aft": 44, "starboard": -4.4, "above": 0.95 },
             "size": [5.4, 2.2, 2.4],
             "source": "Thistlegorm Project: 24 lorries in hold 2"
           },
           {
             "id": "truck-h2-stbd-2",
             "kind": "truck",
-            "at": { "aft": 44, "starboard": 4.4, "above": 6.2 },
+            "at": { "aft": 44, "starboard": 4.4, "above": 0.95 },
             "size": [5.4, 2.2, 2.4],
             "source": "Thistlegorm Project: 24 lorries in hold 2"
           },
           {
             "id": "bike-h1-1",
             "kind": "motorcycle",
-            "at": { "aft": 26, "starboard": -2.4, "above": 6.2 },
+            "at": { "aft": 26, "starboard": -2.4, "above": 0.95 },
             "size": [2.1, 0.75, 1.05],
             "source": "Wikipedia & Thistlegorm Project: motorcycles in hold 1"
           },
           {
             "id": "bike-h1-2",
             "kind": "motorcycle",
-            "at": { "aft": 26, "starboard": 2.4, "above": 6.2 },
+            "at": { "aft": 26, "starboard": 2.4, "above": 0.95 },
             "size": [2.1, 0.75, 1.05],
             "source": "Wikipedia & Thistlegorm Project: motorcycles in hold 1"
           },
           {
             "id": "bike-h2-1",
             "kind": "motorcycle",
-            "at": { "aft": 40, "starboard": -2.6, "above": 6.2 },
+            "at": { "aft": 40, "starboard": -2.6, "above": 0.95 },
             "size": [2.1, 0.75, 1.05],
             "source": "Thistlegorm Project: 27+ Norton motorcycles in hold 2"
           },
           {
             "id": "bike-h2-2",
             "kind": "motorcycle",
-            "at": { "aft": 40, "starboard": 2.6, "above": 6.2 },
+            "at": { "aft": 40, "starboard": 2.6, "above": 0.95 },
             "size": [2.1, 0.75, 1.05],
             "source": "Thistlegorm Project: 27+ Norton motorcycles in hold 2"
           },
           {
             "id": "crate-h3-1",
             "kind": "crate",
-            "at": { "aft": 71, "starboard": -4.5, "above": 6.2 },
+            "at": { "aft": 71, "starboard": -4.5, "above": 0.95 },
             "size": [2.6, 1.6, 1.2],
             "source": "Scuba Diving & Dive The World: munitions crates in hold 3"
           },
           {
             "id": "crate-h3-2",
             "kind": "crate",
-            "at": { "aft": 74, "starboard": 4.5, "above": 6.2 },
+            "at": { "aft": 74, "starboard": 4.5, "above": 0.95 },
             "size": [2.6, 1.6, 1.2],
             "source": "Scuba Diving & Dive The World: munitions crates in hold 3"
           },
