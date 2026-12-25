@@ -310,7 +310,8 @@ export function renderTopoSvg(
     d % 2 ? depthTint(d) : mixHex(depthTint(d), PALETTE.ink, 0.07);
   // Past the mapped square the sea floor goes on at the depth of its edge, so no hard sides show.
   const floor = edgeDepth(t);
-  const beyond = t.wreckless && floor <= maxDepth ? band(floor) : depthTint(36);
+  const extend = t.wreckless || !!t.floor;
+  const beyond = extend && floor <= maxDepth ? band(floor) : depthTint(36);
   let o = `<rect width="${MW}" height="${MH}" fill="${beyond}"/>`;
   for (let d = maxDepth; d >= minDepth; d -= depthStep) {
     const c = band(d);
@@ -318,7 +319,7 @@ export function renderTopoSvg(
     if (!path) continue;
     const stroke =
       // a line deeper than the edge would only trace the sides of the mapped square
-      lines && d % 5 === 0 && (!t.wreckless || d < floor)
+      lines && d % 5 === 0 && (!extend || d < floor)
         ? `stroke="${PALETTE.ink}" stroke-opacity=".5" stroke-width="1.3"`
         : "";
     o += `<path d="${path}" fill="${c}" ${stroke}/>`;
@@ -432,7 +433,7 @@ export function renderCrossSectionSvg(
     }
     const last = Math.floor((maxDepth - 1) / 5) * 5;
     out += `<text class="sc" fill="${PALETTE.ink}" x="${padL - 20}" y="${(cd(last) + 5).toFixed(1)}" text-anchor="end">${last} m</text>`;
-    if (!t.wreckless) {
+    if (!t.wreckless && (t.hasSlope ?? !t.floor)) {
       out += `<text class="lmk" fill="${PALETTE.ink}" x="${(padL + 40).toFixed(1)}" y="${(cd(0) + 140).toFixed(1)}">Shore</text>`;
     }
   }

@@ -52,6 +52,37 @@ export function slabDistance(s: Slab, x: number, y: number, z: number): number {
   return q;
 }
 
+/** True where a ray from (px, py, pz) along the unit vector (vx, vy, vz) passes through the slab within `far` metres. */
+export function slabBlocksXYZ(
+  s: Slab,
+  px: number,
+  py: number,
+  pz: number,
+  vx: number,
+  vy: number,
+  vz: number,
+  far: number,
+): boolean {
+  const dx = px - s.o[0],
+    dy = py - s.o[1],
+    dz = pz - s.o[2],
+    across = vx * s.ey[0] + vy * s.ey[1] + vz * s.ey[2];
+  if (Math.abs(across) < 1e-4) return false;
+  const t = -(dx * s.ey[0] + dy * s.ey[1] + dz * s.ey[2]) / across;
+  if (t < 0 || t > far) return false;
+  const u =
+      dx * s.ex[0] +
+      dy * s.ex[1] +
+      dz * s.ex[2] +
+      t * (vx * s.ex[0] + vy * s.ex[1] + vz * s.ex[2]),
+    w =
+      dx * s.ez[0] +
+      dy * s.ez[1] +
+      dz * s.ez[2] +
+      t * (vx * s.ez[0] + vy * s.ez[1] + vz * s.ez[2]);
+  return Math.abs(u) < s.hx && Math.abs(w) < s.hz && !s.hole?.(u, w);
+}
+
 /** True where a ray from p along the unit vector v passes through the slab within `far` metres. */
 export function slabBlocks(
   s: Slab,
@@ -59,14 +90,7 @@ export function slabBlocks(
   v: number[],
   far: number,
 ): boolean {
-  const d = sub(p, s.o),
-    across = dot(v as Vec3, s.ey);
-  if (Math.abs(across) < 1e-4) return false;
-  const t = -dot(d, s.ey) / across;
-  if (t < 0 || t > far) return false;
-  const u = dot(d, s.ex) + t * dot(v as Vec3, s.ex),
-    w = dot(d, s.ez) + t * dot(v as Vec3, s.ez);
-  return Math.abs(u) < s.hx && Math.abs(w) < s.hz && !s.hole?.(u, w);
+  return slabBlocksXYZ(s, p[0], p[1], p[2], v[0], v[1], v[2], far);
 }
 
 /**
