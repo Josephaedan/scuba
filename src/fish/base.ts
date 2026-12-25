@@ -74,6 +74,8 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   depths?: { shallow: number; deep: number };
   /** Effective diel activity pattern and provenance (from entry or family default). */
   activity?: ResolvedActivity;
+  /** How readily this species panics away from a diver (0 bold/never panics, 1 very shy). */
+  shyness?: number;
   own = false;
   declare id: number;
   /** Which size of skin texture it has (see TIERS in painter.ts), and its layer among those of that size. */

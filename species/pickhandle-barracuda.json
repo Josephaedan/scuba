@@ -72,8 +72,9 @@
   "behaviour": {
     "movement": "school",
     "count": 130,
-    "speed": [0.5, 1.2],
+    "speed": [0.6, 1.3],
     "spread": 7,
     "steering": [1.1, 2, 0.35, 0.9]
-  }
+  },
+  "shyness": 0.55
 }

@@ -4,6 +4,7 @@ import type { Subject } from "./magnify";
 import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
 import { schoolThreatPos, updateSchoolSchedule } from "../wildlife/schedule";
+import { panicParams, shynessFor, strideFor } from "../wildlife/motion";
 import { edgeFade } from "./quality";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
@@ -495,6 +496,9 @@ export function createFrame(sc: Scene): (now: number) => void {
         settings.timeSlot === "earlyMorning"
           ? schoolThreatPos(s.at, sc.pop.indiv, cam.p)
           : cam.p;
+      const stride = strideFor(s.fish.family, s.fish.swim.stride);
+      const shy = shynessFor(s.fish.family, s.fish.shyness);
+      const pp = panicParams(shy, s.z);
       dev.queue.writeBuffer(
         s.u,
         0,
@@ -509,6 +513,14 @@ export function createFrame(sc: Scene): (now: number) => void {
           ...threat,
           t,
           ...T.field.texelFrame,
+          stride,
+          pp.shyness,
+          pp.burstMul,
+          pp.panicRadius,
+          cam.v[0],
+          cam.v[1],
+          cam.v[2],
+          s.fish.id * 13.37,
         ]),
       );
       cpz.setPipeline(s.fish.giant ? pBig! : pB);

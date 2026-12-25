@@ -14,6 +14,7 @@ import type {
 import { pinnacles, wrecks } from "../config/parse";
 import type { Site, SiteSpecies, Station } from "../config/parse";
 import { resolveActivity } from "../wildlife/activity";
+import { shynessFor } from "../wildlife/motion";
 
 const looks = import.meta.glob("./looks/*.json", {
   eager: true,
@@ -264,6 +265,7 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
         (traits as { activity?: Parameters<typeof resolveActivity>[1] })
           .activity,
       ),
+      shyness: shynessFor(family, (traits as { shyness?: number }).shyness),
       life: life(traits as Traits<FishFamily>, item, anyStation(i, site)),
     });
     const { school } = F.life,

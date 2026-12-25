@@ -42,7 +42,15 @@ export class Jack extends Fish<"jack"> {
   ];
   eye = { s: 0.115, y: 0.18, r: 0.021, iris: "#c8c2a0", pupil: 0.55 };
   mouth = { len: 0.09, y: -0.35 };
-  swim = { a0: 0.002, a1: 0.1, pow: 3.2, k: 4.6, flap: 0.06, rate: 1.2 };
+  swim = {
+    a0: 0.002,
+    a1: 0.075,
+    pow: 3.2,
+    k: 4.6,
+    flap: 0.06,
+    rate: 1.2,
+    stride: 0.72,
+  };
   fins = [
     med(
       0,
@@ -101,7 +109,15 @@ export class Barracuda extends Fish<"barracuda"> {
   ];
   eye = { s: 0.155, y: 0.3, r: 0.0145, iris: "#c9c6a8", pupil: 0.55 };
   mouth = { len: 0.13, y: -0.1 };
-  swim = { a0: 0.003, a1: 0.075, pow: 2.8, k: 5.5, flap: 0.05, rate: 0.8 };
+  swim = {
+    a0: 0.002,
+    a1: 0.062,
+    pow: 2.8,
+    k: 5.5,
+    flap: 0.05,
+    rate: 0.8,
+    stride: 0.7,
+  };
   fins = [
     med(5, "top", [0.42, 0.52], [0.055, 0.05, 0.015], 0.8, 6),
     med(0, "top", [0.7, 0.8], [0.075, 0.05, 0.02], 0.8, 10),
@@ -155,7 +171,15 @@ export class Billfish extends Fish<"billfish"> {
   ];
   eye = { s: 0.262, y: 0.02, r: 0.0125, iris: "#4a5a66", pupil: 0.62 };
   mouth = { len: 0.135, y: -0.35, from: 0.17 };
-  swim = { a0: 0.001, a1: 0.085, pow: 4, k: 3.6, flap: 0.02, rate: 1.1 };
+  swim = {
+    a0: 0.001,
+    a1: 0.058,
+    pow: 4,
+    k: 3.6,
+    flap: 0.02,
+    rate: 1.1,
+    stride: 0.9,
+  };
   fins = [
     med(
       0,
@@ -232,7 +256,15 @@ export class Shark extends Fish<"shark"> {
   ];
   eye = { s: 0.085, y: 0.12, r: 0.0068, iris: "#55513c", pupil: 0.42, slit: 1 };
   mouth = { len: 0.0, y: -1 };
-  swim = { a0: 0.008, a1: 0.115, pow: 1.6, k: 6.2, flap: 0.03, rate: 0.62 };
+  swim = {
+    a0: 0.004,
+    a1: 0.072,
+    pow: 1.9,
+    k: 5.8,
+    flap: 0.03,
+    rate: 0.62,
+    stride: 0.85,
+  };
   fins = [
     foil(0, {
       on: "top",
@@ -335,7 +367,15 @@ export class Grouper extends Fish<"grouper"> {
   ];
   eye = { s: 0.16, y: 0.52, r: 0.0175, iris: "#d8742a", pupil: 0.5 };
   mouth = { len: 0.13, y: -0.22 };
-  swim = { a0: 0.003, a1: 0.06, pow: 2, k: 4.6, flap: 0.35, rate: 0.7 };
+  swim = {
+    a0: 0.003,
+    a1: 0.052,
+    pow: 2,
+    k: 4.6,
+    flap: 0.35,
+    rate: 0.7,
+    stride: 0.6,
+  };
   fins = [
     med(
       0,
