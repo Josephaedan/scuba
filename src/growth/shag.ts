@@ -42,7 +42,10 @@ const kept = (d: number, far: number) =>
   Math.min(1, Math.max(0, (far - d) / (far * 0.25)));
 
 /** The tufts, sorted by cube; within one they are in random order, so that any first part is an even thinning. */
-export function placeShag(T: Terrain): { rows: Float32Array; cells: Cell[] } {
+export function placeShag(
+  T: Terrain,
+  length = 1,
+): { rows: Float32Array; cells: Cell[] } {
   const R = rng("wreck shag"),
     { V, I } = T,
     { floorHeight } = T.field,
@@ -100,7 +103,7 @@ export function placeShag(T: Terrain): { rows: Float32Array; cells: Cell[] } {
         x,
         y,
         z,
-        size,
+        size * length,
         nx / long,
         ny / long,
         nz / long,
@@ -145,8 +148,9 @@ export function createShag(
   dev: GPUDevice,
   globals: GPUBuffer,
   T: Terrain,
+  length?: number,
 ): Shag {
-  const { rows, cells } = placeShag(T);
+  const { rows, cells } = placeShag(T, length);
   const buffer = dev.createBuffer({
     size: Math.max(rows.byteLength, ROW * 4),
     usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,

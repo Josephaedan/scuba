@@ -1,0 +1,142 @@
+{
+  "title": "MV Um El Faroud, Malta (Wied iż-Żurrieq)",
+  "site": "um-el-faroud",
+  "basis": [
+    "**Ship history and particulars:** Built in 1969 by Smith's Dock Company Ltd., Middlesbrough, England (Yard No. 1297, launched 31 May 1969, originally *Seafalcon*; IMO 6918613). Single-screw motor tanker of 3,148 GRT and 5,390 DWT ([Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud); [Wrecksite](https://www.wrecksite.eu/wreck.aspx?15129); [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en)).",
+    "**Accident and scuttling:** On 3 February 1995 a gas explosion in No. 3 centre tank during maintenance in Malta Drydocks killed nine shipyard workers. Written off, the ship was cleaned, doors and windows removed, diver entry/exit holes cut, and scuttled upright off Wied iż-Żurrieq on 2 September 1998 as an artificial reef and memorial. A winter storm in 2005–06 split her in two along the explosion crack ([MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud); [Alert Diver](https://alertdiver.eu/en_US/articles/diving-the-um-el-faroud/)).",
+    "**No formal photogrammetry survey found:** Hull lines are approximated from registered tanker dimensions and written descriptions of the split wreck. No shipyard general arrangement plan was found publicly online.",
+    "**Memorial status:** Not a war grave. The wreck is a memorial to the nine dockyard workers who died in the 1995 explosion (a brass commemorative plaque is mounted on the front of the bridge); no human remains are shown."
+  ],
+  "rows": [
+    {
+      "label": "Registered hull length (broken hull parts measured)",
+      "researched": "109.5–110 m (115 m LOA cited by Wikipedia)",
+      "measure": "hullLength",
+      "unit": "m",
+      "sources": "[MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud)",
+      "value": [109, 115]
+    },
+    {
+      "label": "Length as it lies, including the break gap",
+      "researched": "about 114–120 m with a few-metre gap",
+      "measure": "overallLength",
+      "unit": "m",
+      "sources": "[MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en)"
+    },
+    {
+      "label": "Beam",
+      "researched": "15.5 m (16 m rounded in some guides)",
+      "measure": "beam",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud); [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en)",
+      "value": [15, 16.5]
+    },
+    {
+      "label": "Hull depth (keel to main deck)",
+      "researched": "about 9–11 m (main deck 25 m, seabed 34–36 m; draught 5.8 m)",
+      "measure": "hullDepth",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud); [Wrecksite](https://www.wrecksite.eu/wreck.aspx?15129)"
+    },
+    {
+      "label": "Bow heading",
+      "researched": "parallel to West Reef, bow SW, stern NE toward valley (no published compass heading; 225° estimated from ~240° swim-out bearing)",
+      "measure": "heading",
+      "unit": "°",
+      "sources": "[MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Tyneside BSAC](https://www.tynesidebsac.co.uk/malta-2016/)"
+    },
+    {
+      "label": "Hull lean from upright",
+      "researched": "0° (upright on keel)",
+      "measure": "lean",
+      "unit": "°",
+      "sources": "[MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Alert Diver](https://alertdiver.eu/en_US/articles/diving-the-um-el-faroud/)",
+      "value": 0
+    },
+    {
+      "label": "Gap between bow and stern sections",
+      "researched": "a few metres (offset laterally by about one beam)",
+      "measure": "gap",
+      "unit": "m",
+      "sources": "[MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en)"
+    },
+    {
+      "label": "Shallowest point (funnel top)",
+      "researched": "15 m top of funnel (18 m bridge top)",
+      "measure": "shallowest",
+      "unit": "m",
+      "sources": "[MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud)",
+      "value": [14, 18]
+    },
+    {
+      "label": "Deepest point (seabed / propeller)",
+      "researched": "34–36 m (36 m Wikipedia & MaltaDives; 34 m Alert Diver; 33 m UKHO 38022)",
+      "measure": "deepest",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud); [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Alert Diver](https://alertdiver.eu/en_US/articles/diving-the-um-el-faroud/)",
+      "value": [33, 37]
+    },
+    {
+      "label": "Bridge / accommodation house",
+      "researched": "top around 18 m, aft superstructure",
+      "measure": "part:bridge-house",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud)",
+      "value": [15, 22],
+      "at": "min"
+    },
+    {
+      "label": "Funnel",
+      "researched": "top about 15 m",
+      "measure": "part:funnel",
+      "unit": "m",
+      "sources": "[MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en)",
+      "value": [13, 17],
+      "at": "min"
+    },
+    {
+      "label": "Rudder",
+      "researched": "32–36 m on white sand at stern",
+      "measure": "part:rudder",
+      "unit": "m",
+      "sources": "[Alert Diver](https://alertdiver.eu/en_US/articles/diving-the-um-el-faroud/); [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en)",
+      "value": [29, 36.5]
+    }
+  ],
+  "disagreements": [
+    "**Length:** 109.5 m / 110 m (MaltaDives, Wrecksite) vs 115 m (Wikipedia).",
+    "**Seabed depth:** 33 m charted (UKHO wreck 38022 via EMODnet), 34 m (Alert Diver, Malta Info Guide), 36 m (Wikipedia, MaltaDives). Built at 35 m sand, 34.5 m hull bottom (schema sand depth max is 35 m).",
+    "**Coordinates:** 35.82209 N, 14.44959 E (Wikipedia) vs 35.8188 N, 14.4492 E (MaltaDives) vs 35.818437 N, 14.4504 E (UKHO 38022) — differ by ~360 m.",
+    "**Shore distance:** 140 m (Malta Info Guide), 150 m (MaltaDives), 200 m (Alert Diver).",
+    "**Visibility:** regularly over 30 m (Alert Diver) vs ~18 m (Malta Info Guide) vs 10–30 m (Duikersgids) vs 27–45 m satellite Kd490.",
+    "**Break year:** winter 2005 vs winter 2005–06."
+  ],
+  "open": [
+    "No formal photogrammetry or multibeam survey of the split wreck was found.",
+    "Exact compass heading in degrees of the hull axis is not published; 225° is inferred from MaltaDives' description (parallel to West Reef, starboard to reef, stern nearest valley) and the ~240° swim-out bearing from Wied iż-Żurrieq.",
+    "Original Smith's Dock Yard No. 1297 general arrangement plan is not publicly downloadable.",
+    "Exact monthly underwater visibility and current speed statistics are not published; Wied iż-Żurrieq is exposed to southerly and westerly swell.",
+    "Exact positions and dimensions of pre-scuttling diver entry/exit cuts and tank hatches are not published."
+  ],
+  "guesses": [
+    "Compass heading 225° (estimated from reef alignment and swim-out bearing).",
+    "Exact break station (60 m aft of bow), gap width (4.5 m), lateral starboard shift (12.5 m), and bow drop (0.4 m).",
+    "Tanker hull form curves, forecastle/poop deck islands, sheer, and bulwark extents.",
+    "Superstructure storey dimensions, bridge wings, funnel height, deck pipe runs, winch, anchors, and rudder/propeller proportions.",
+    "All opening/hatch/cut-hole sizes and exact coordinates.",
+    "Monthly visibility values (20 m flat estimate from 10–30 m guide range) and starting camera position.",
+    "Limestone West Reef wall position and dimensions parallel to the starboard side."
+  ],
+  "weak": [
+    "The wreck sits on a flat sandy bottom in the model; local seabed slope and the rocky shore approach/diving-helmet statue halfway from shore are outside the terrain box.",
+    "The internal engine room is represented as a simplified open chamber with a swim-through route rather than full multi-tier diesel machinery, catwalks, and piping.",
+    "The brass memorial plaque on the bridge front is not rendered as legible text.",
+    "Because the vessel was scuttled in 1998, rust and marine growth are modelled lighter than on wartime wrecks (olive-brown algae, dull orange/ochre sponges, moderate barnacles and coralline)."
+  ],
+  "credits": [
+    "Ship particulars & dive descriptions (facts only): [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud), [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en), [Alert Diver](https://alertdiver.eu/en_US/articles/diving-the-um-el-faroud/), [Wrecksite](https://www.wrecksite.eu/wreck.aspx?15129), [Malta Info Guide](https://www.maltainfoguide.com/um-el-faroud.html), [Divernet](https://divernet.com/world-dives/malta-wreck-trek/), [Tyneside BSAC](https://www.tynesidebsac.co.uk/malta-2016/).",
+    "Marine species records: iNaturalist observations within 0.7 km (CC BY-NC 4.0, non-commercial use only; catalogue/um-el-faroud/cc-by-nc.json).",
+    "Sea surface temperature: NOAA Coral Reef Watch 2021–2025 (public domain; catalogue/um-el-faroud/open.json).",
+    "Charted position & depth cross-check: UKHO wreck 38022 via EMODnet (CC BY 4.0; catalogue/um-el-faroud/cc-by.json)."
+  ]
+}
