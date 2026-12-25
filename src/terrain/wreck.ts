@@ -880,11 +880,24 @@ export function createWreck(
     }
   }
 
-  /** A funnel standing on `at`: a thin round casing with a band round its open top. size is [across, _, tall]. */
+  /** A funnel standing on `at`: a thin round casing with a band round its open top. size is [across, topAcross, tall]. */
   function funnel(p: Part, fr: Frame) {
-    const [across, , tall] = p.size ?? [3.6, 3.6, 8],
+    const [across, topAcross, tall] = p.size ?? [3.6, 3.6, 8],
       radius = across / 2,
+      taper = topAcross > 0 && topAcross < across,
+      topRadius = taper ? topAcross / 2 : radius,
       sides = 16;
+    if (taper) {
+      // Smooth solid tapered funnel with a rounded top rim matching tankship funnels (e.g. Um El Faroud).
+      local(p.id, fr, tall + radius + 1, (l, up, v) => {
+        const t = Math.max(0, Math.min(1, up / tall));
+        const r = radius + (topRadius - radius) * t;
+        const rim = up > tall - 0.45 && up <= tall + 0.15 ? 0.08 : 0;
+        const outer = Math.hypot(l, v) - (r + rim);
+        return Math.max(outer, -0.2 - up, up - tall);
+      });
+      return;
+    }
     for (let i = 0; i < sides; i++) {
       const turn = ((i + 0.5) / sides) * 6.2832,
         c = Math.cos(turn),
@@ -1039,6 +1052,43 @@ export function createWreck(
         solid: false,
         cell: 0.4,
       });
+  }
+
+  /**
+   * A four-bladed marine propeller mounted on a tapered boss with a tailshaft extending forward into the hull.
+   * size is [diameter, hubRadius, bladeThickness].
+   */
+  function propeller(p: Part, fr: Frame) {
+    const [diam, hubR, thick] = p.size ?? [3.8, 0.5, 0.24],
+      R = diam / 2;
+    local(p.id, fr, R + 1.8, (l, up, v) => {
+      // Hub/boss along `l` (fore-aft) plus conical stern cap and tailshaft running forward into the hull
+      const hub = cylinder(l, Math.hypot(up, v), 0.75, hubR);
+      const shaft = cylinder(l - 1.4, Math.hypot(up, v), 1.4, hubR * 0.55);
+      // Four broad rounded blades angled slightly (pitch ~22 deg) around the hub
+      let blades = 9;
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI) / 2;
+        const c = Math.cos(ang),
+          s = Math.sin(ang);
+        const rad = up * c + v * s;
+        const tan = -up * s + v * c;
+        if (rad < -0.1 || rad > R + 0.2) continue;
+        // Blade width widens toward 62% radius, then rounds to the tip
+        const u = Math.max(0, Math.min(1, rad / R));
+        const halfW = R * (0.28 * Math.sin(u * Math.PI * 0.92) + 0.08);
+        // Pitch twist
+        const tLoc = tan * 0.93 + l * 0.37;
+        const lLoc = -tan * 0.37 + l * 0.93;
+        const dB = Math.max(
+          Math.abs(lLoc) - Math.max(thick, 0.36) / 2,
+          Math.abs(tLoc) - halfW,
+          Math.max(rad - R, hubR * 0.45 - rad),
+        );
+        blades = Math.min(blades, dB);
+      }
+      return Math.min(hub, shaft, blades);
+    });
   }
 
   /**
@@ -1423,6 +1473,9 @@ export function createWreck(
         break;
       case "rudder":
         rudder(p, fr);
+        break;
+      case "propeller":
+        propeller(p, fr);
         break;
       case "boom":
         thin(p, p.radius ?? 0.38, (p.radius ?? 0.38) + 0.12);

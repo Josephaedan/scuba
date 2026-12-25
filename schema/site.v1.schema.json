@@ -29,7 +29,8 @@
       "enum": [
         "green",
         "blue",
-        "kelp"
+        "kelp",
+        "malta"
       ]
     },
     "growth": {
@@ -857,6 +858,7 @@
                             "girder",
                             "gun",
                             "ladder",
+                            "propeller",
                             "railing",
                             "rudder",
                             "winch",

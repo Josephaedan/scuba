@@ -4,7 +4,7 @@
   "id": "um-el-faroud",
   "name": "MV Um El Faroud",
   "disclaimer": "An approximate reconstruction from historical particulars and written dive descriptions, not an exact replica of the wreck. Nine Maltese shipyard workers died in the 1995 dry-dock explosion before the ship was scuttled in 1998 as an artificial reef and memorial; treat the site with respect.",
-  "waterColour": "blue",
+  "waterColour": "malta",
   "location": {
     "country": "Malta",
     "region": "Wied iż-Żurrieq",
@@ -37,29 +37,29 @@
     "wreck": [
       {
         "material": "turf",
-        "colour": [0.23, 0.22, 0.13],
-        "amount": 0.8
+        "colour": [0.22, 0.23, 0.13],
+        "amount": 1.35
+      },
+      {
+        "material": "turf",
+        "colour": [0.3, 0.28, 0.17],
+        "amount": 0.9
       },
       {
         "material": "sponge",
-        "colour": [0.52, 0.27, 0.11],
-        "amount": 0.32
-      },
-      {
-        "material": "coralline",
-        "colour": [0.34, 0.18, 0.16],
-        "amount": 0.48
+        "colour": [0.34, 0.28, 0.16],
+        "amount": 0.22
       },
       {
         "material": "barnacles",
-        "amount": 0.65
+        "amount": 0.3
       }
     ]
   },
   "conditions": {
     "visibility": {
-      "metres": [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20],
-      "source": "20 m flat estimate from 10-30 m guide range (catalogue/um-el-faroud/corrections.json); Alert Diver reports regularly over 30 m",
+      "metres": [18, 18, 20, 22, 24, 26, 28, 28, 26, 24, 20, 18],
+      "source": "Estimated seasonal values (no published monthly table): Alert Diver reports regularly over 30 m, Duikersgids 10-30 m, Malta Info Guide ~18 m; winter swell reduces visibility vs calm summer months.",
       "guess": true
     },
     "temperature": {
@@ -106,11 +106,11 @@
         "length": 110,
         "beam": 15.5,
         "hullDepth": 9.5,
-        "bottom": 34.5,
+        "bottom": 35.15,
         "plate": 1,
         "collapse": 0.12,
-        "overgrowth": 0.55,
-        "rust": 0.65,
+        "overgrowth": 0.88,
+        "rust": 0.35,
         "source": "Smith's Dock Yard No. 1297 (1969, originally Seafalcon): 109.5-110 m x 15.5 m, upright on keel at 36 m, main deck ~25-26 m, bridge ~18 m, funnel ~15 m. Heading 225 deg estimated from West Reef parallel alignment and 240 deg swim-out bearing.",
         "form": {
           "deck": [
@@ -401,19 +401,30 @@
               "starboard": 0,
               "above": 15.2
             },
-            "size": [5.0, 2.8, 5.6],
-            "source": "MaltaDives: funnel aft of wheelhouse, top at 15 m"
+            "size": [3.8, 3.0, 8.2],
+            "source": "MaltaDives & Wikimedia photo 6.jpg: tall, smooth, slightly tapered funnel aft of wheelhouse"
+          },
+          {
+            "id": "propeller",
+            "kind": "propeller",
+            "at": {
+              "aft": 105.0,
+              "starboard": 0,
+              "above": 2.3
+            },
+            "size": [3.8, 0.52, 0.26],
+            "source": "Alert Diver, MaltaDives & Wikimedia photo 3.jpg: large four-bladed propeller inside stern aperture"
           },
           {
             "id": "rudder",
             "kind": "rudder",
             "at": {
-              "aft": 106.2,
+              "aft": 107.8,
               "starboard": 0,
-              "above": 0.4
+              "above": 0.5
             },
-            "size": [2.8, 0.55, 5.0],
-            "source": "Alert Diver & MaltaDives: rudder and propeller at 32-36 m on white sand"
+            "size": [2.8, 0.55, 5.2],
+            "source": "Alert Diver, MaltaDives & Wikimedia photo 3.jpg: rudder behind four-bladed propeller on white sand"
           },
           {
             "id": "fore-mast",
@@ -668,6 +679,129 @@
               "above": 13.4
             },
             "guess": true
+          },
+          {
+            "id": "bridge-stairs-stbd",
+            "kind": "ladder",
+            "at": {
+              "aft": 78.2,
+              "starboard": 6.4,
+              "above": 9.5
+            },
+            "to": {
+              "aft": 82.0,
+              "starboard": 6.4,
+              "above": 13.4
+            },
+            "source": "Wikimedia photos 4.jpg, 8.jpg, 9.jpg: steep companionway stairs beside the bridge"
+          },
+          {
+            "id": "bridge-stairs-port",
+            "kind": "ladder",
+            "at": {
+              "aft": 78.2,
+              "starboard": -6.4,
+              "above": 9.5
+            },
+            "to": {
+              "aft": 82.0,
+              "starboard": -6.4,
+              "above": 13.4
+            },
+            "source": "Wikimedia photos 4.jpg, 8.jpg, 9.jpg: steep companionway stairs beside the bridge"
+          },
+          {
+            "id": "hold-ladder-1",
+            "kind": "ladder",
+            "at": {
+              "aft": 24.5,
+              "starboard": 1.8,
+              "above": 1.0
+            },
+            "to": {
+              "aft": 24.5,
+              "starboard": 1.8,
+              "above": 9.8
+            },
+            "source": "Wikimedia photo 5.jpg: long vertical ladder into hold/tank hatch"
+          },
+          {
+            "id": "winch-aft",
+            "kind": "winch",
+            "at": {
+              "aft": 102.5,
+              "starboard": 0,
+              "above": 11.0
+            },
+            "size": [2.2, 3.0, 1.8],
+            "source": "Wikimedia photo 2.jpg: aft deck capstan/winch"
+          },
+          {
+            "id": "bollard-aft-port",
+            "kind": "bollard",
+            "at": {
+              "aft": 101.8,
+              "starboard": -4.2,
+              "above": 11.0
+            },
+            "size": [1.0, 1.8, 1.3],
+            "source": "Wikimedia photo 2.jpg: wide twin mooring bollards on aft deck"
+          },
+          {
+            "id": "bollard-aft-stbd",
+            "kind": "bollard",
+            "at": {
+              "aft": 101.8,
+              "starboard": 4.2,
+              "above": 11.0
+            },
+            "size": [1.0, 1.8, 1.3],
+            "source": "Wikimedia photo 2.jpg: wide twin mooring bollards on aft deck"
+          },
+          {
+            "id": "rail-stern-port",
+            "kind": "railing",
+            "at": {
+              "aft": 102,
+              "starboard": -7.0,
+              "above": 11.0
+            },
+            "to": {
+              "aft": 107,
+              "starboard": -3.8,
+              "above": 11.0
+            },
+            "source": "Wikimedia photo 2.jpg: open railings around aft deck"
+          },
+          {
+            "id": "rail-stern-stbd",
+            "kind": "railing",
+            "at": {
+              "aft": 102,
+              "starboard": 7.0,
+              "above": 11.0
+            },
+            "to": {
+              "aft": 107,
+              "starboard": 3.8,
+              "above": 11.0
+            },
+            "source": "Wikimedia photo 2.jpg: open railings around aft deck"
+          },
+          {
+            "id": "rail-stern-aft",
+            "kind": "railing",
+            "at": {
+              "aft": 107,
+              "starboard": -3.8,
+              "above": 11.0
+            },
+            "to": {
+              "aft": 107,
+              "starboard": 3.8,
+              "above": 11.0
+            },
+            "source": "Wikimedia photo 2.jpg: open railings around aft deck"
           }
         ]
       },
@@ -784,25 +918,16 @@
     },
     {
       "id": "caranx-crysos",
-      "name": "Blue Runner",
-      "scientificName": "Caranx crysos",
-      "family": "jack",
       "records": 3,
       "stream": "own"
     },
     {
       "id": "muraena-helena",
-      "name": "Mediterranean Moray",
-      "scientificName": "Muraena helena",
-      "family": "moray",
       "records": 3,
       "stream": "own"
     },
     {
       "id": "sarpa-salpa",
-      "name": "Salema Porgy",
-      "scientificName": "Sarpa salpa",
-      "family": "snapper",
       "records": 3,
       "stream": "own"
     },
@@ -816,9 +941,6 @@
     },
     {
       "id": "sparisoma-cretense",
-      "name": "European Parrotfish",
-      "scientificName": "Sparisoma cretense",
-      "family": "parrotfish",
       "records": 2,
       "stream": "own"
     },
@@ -840,9 +962,6 @@
     },
     {
       "id": "sphyraena-viridensis",
-      "name": "Yellowmouth Barracuda",
-      "scientificName": "Sphyraena viridensis",
-      "family": "barracuda",
       "records": 1,
       "stream": "own"
     },
@@ -888,9 +1007,6 @@
     },
     {
       "id": "diplodus-vulgaris",
-      "name": "Common Two-banded Seabream",
-      "scientificName": "Diplodus vulgaris",
-      "family": "snapper",
       "records": 1,
       "stream": "own"
     },
@@ -904,9 +1020,6 @@
     },
     {
       "id": "chromis-chromis",
-      "name": "Mediterranean Damselfish",
-      "scientificName": "Chromis chromis",
-      "family": "damselfish",
       "records": 1,
       "stream": "own"
     },

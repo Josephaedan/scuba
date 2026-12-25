@@ -40,6 +40,15 @@ const CANOPY: [string, string][] = [
   ],
 ];
 
+/** Softer Maltese Mediterranean water sampled from natural-light MV Um El Faroud photos (grey-blue to soft teal). */
+const MALTA: [string, string][] = [
+  ["vec3f(.0015,.020,.027)", "vec3f(.010,.034,.048)"],
+  ["vec3f(.005,.070,.086)", "vec3f(.028,.112,.152)"],
+  ["vec3f(.050,.310,.315)", "vec3f(.145,.375,.455)"],
+  ["vec3f(.12,.30,.25)", "vec3f(.21,.39,.40)"],
+  ["const KD=vec3f(.068,.031,.036);", "const KD=vec3f(.058,.029,.036);"],
+];
+
 const AWAY = [".45,0.,0.", "0.,.45,0.", "0.,0.,.45"]
   .map((e) => `terrainDistance(p+vec3f(${e}))-terrainDistance(p-vec3f(${e}))`)
   .join(",");
@@ -62,12 +71,18 @@ const WRECK: [string, string][] = [
 ];
 
 export function siteEdits(
-  water: "green" | "blue" | "kelp" = "green",
+  water: "green" | "blue" | "kelp" | "malta" = "green",
   wreck = false,
   canopy = false,
 ): [string, string][] {
   return [
-    ...(water === "blue" ? BLUE : water === "kelp" ? KELP : []),
+    ...(water === "blue"
+      ? BLUE
+      : water === "kelp"
+        ? KELP
+        : water === "malta"
+          ? MALTA
+          : []),
     ...(canopy ? CANOPY : []),
     ...(wreck ? WRECK : []),
   ];
