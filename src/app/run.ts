@@ -331,7 +331,12 @@ export function buildScene(o: BuildOptions): {
   if (vegetation.specimen) settings.third = false;
   const shag =
     wreckLook?.growthKind === "algae"
-      ? createShag(dev, gu, T, Math.max(...wrecks.map((w) => w.tufts ?? 1)))
+      ? createShag(
+          dev,
+          gu,
+          T,
+          wrecks.find((w) => w.growthKind === "algae")?.tuftLength,
+        )
       : undefined;
   // The reef mesh in chunks, to be drawn finer near the eye. Its fine shape leaves the rock whole where animals
   // lie or walk; growth moves with the rock instead (terrain/seat.ts).

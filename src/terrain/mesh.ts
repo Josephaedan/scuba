@@ -501,9 +501,9 @@ export function buildTerrain(site: Site, bare = false): Terrain {
           bare,
         ),
       );
-      const whole: number[] = [];
-      for (const s of ship.slabs) if (s.crisp) slabMesh(s, whole);
-      extra(whole);
+      const straight: number[] = [];
+      for (const s of ship.slabs) if (s.crisp) slabMesh(s, straight);
+      extra(straight);
       continue;
     }
     lumps(rail, { every: 0.3, radius: [0.08, 0.24], tall: 1, bare: 0.3 });

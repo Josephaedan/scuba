@@ -1,0 +1,80 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "sphyraena-viridensis",
+  "family": "barracuda",
+  "name": "Yellowmouth Barracuda",
+  "scientificName": "Sphyraena viridensis",
+  "size": 0.92,
+  "proportions": {
+    "body": 0.84,
+    "top": [
+      [0, 0.006],
+      [0.1, 0.028],
+      [0.25, 0.048],
+      [0.5, 0.062],
+      [0.8, 0.044],
+      [0.95, 0.026],
+      [1, 0.026]
+    ],
+    "bot": [
+      [0, -0.01],
+      [0.1, -0.032],
+      [0.25, -0.048],
+      [0.5, -0.06],
+      [0.8, -0.04],
+      [0.95, -0.026],
+      [1, -0.026]
+    ],
+    "wid": [
+      [0, 0.008],
+      [0.1, 0.02],
+      [0.25, 0.034],
+      [0.5, 0.045],
+      [0.8, 0.029],
+      [1, 0.012]
+    ],
+    "eye": {
+      "s": 0.155,
+      "y": 0.3,
+      "r": 0.014,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.13,
+      "y": -0.1
+    }
+  },
+  "colours": {
+    "iris": "#c9c4a2"
+  },
+  "pattern": {
+    "name": "chevrons",
+    "colours": {
+      "back": [0.1, 0.14, 0.12],
+      "flank": [0.62, 0.66, 0.64],
+      "belly": [0.89, 0.9, 0.89],
+      "bars": [0.14, 0.16, 0.14]
+    },
+    "silver": 0.86,
+    "frequency": 20,
+    "strength": 0.62
+  },
+  "fins": {
+    "name": "fade",
+    "colours": {
+      "base": [0.14, 0.15, 0.13],
+      "tip": [0.46, 0.42, 0.2]
+    },
+    "amount": 0.42,
+    "opacity": 0.65
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 110,
+    "speed": [0.55, 1.25],
+    "spread": 6.5,
+    "steering": [1.0, 1.8, 0.35, 0.85]
+  },
+  "shyness": 0.5
+}
