@@ -705,6 +705,12 @@
                       "algae"
                     ]
                   },
+                  "tufts": {
+                    "description": "How long the tufts of an algae wreck stand, as a share of the full length. Default 1.",
+                    "type": "number",
+                    "minimum": 0.3,
+                    "maximum": 1
+                  },
                   "breaks": {
                     "maxItems": 4,
                     "type": "array",

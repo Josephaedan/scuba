@@ -333,6 +333,14 @@ const Wreck = fact({
     .describe(
       "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
     ),
+  tufts: z
+    .number()
+    .min(0.3)
+    .max(1)
+    .optional()
+    .describe(
+      "How long the tufts of an algae wreck stand, as a share of the full length. Default 1.",
+    ),
   breaks: z
     .array(
       fact({
