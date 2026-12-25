@@ -43,11 +43,11 @@
     },
     {
       "label": "Lean from upright",
-      "researched": "about 90°, on its starboard side",
+      "researched": "about 90° relative to the sloping sand (110.0° from upright on the 20° slope), on its starboard side",
       "measure": "lean",
       "unit": "°",
-      "sources": "[Dive Concepts](https://diveconcepts.com/bali/spot-usat-liberty.php); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck); the project owner, who supplied the photo",
-      "value": 90,
+      "sources": "[Dive Concepts](https://diveconcepts.com/bali/spot-usat-liberty.php); [Duikersgids](https://www.duikersgids.nl/en/dive-spots/liberty-wreck); [Tulamben map](https://tulambenwreckdivers.com/Liberty-Wreck-Map); the project owner, who supplied the photo",
+      "value": 110,
       "guess": false
     },
     {
@@ -69,11 +69,11 @@
     },
     {
       "label": "Slope falls toward",
-      "researched": "about 67°, east-north-east (by eye off the plan)",
+      "researched": "about 54°, north-east-by-east (fitted to the recorded depths along the hull and consistent with the NNW-SSE Tulamben coastline; owner's plan eye-estimate was 67°)",
       "measure": "slopeBearing",
       "unit": "°",
-      "sources": "Neptune Scuba Diving's plan, sent by the project owner, facts only; the project owner, who supplied the photo",
-      "value": 67
+      "sources": "Best fit to Tulamben dive map depths at heading 323°; Neptune Scuba Diving's plan (facts only); Tulamben coastline orientation",
+      "value": 54
     },
     {
       "label": "Slope between the wreck and the beach",
@@ -276,9 +276,9 @@
     "Growth amounts, start point, and how many of each animal.",
     "The growth on the ship. Recorded at Tulamben: hydroids, giant barrel sponges, knotted fan corals and encrusting hard corals, and a barrel sponge on the foredeck gun is on the Tulamben map. Black coral, whip coral, tube, encrusting and ball-shaped sponges and turf are guesses (whip coral is only implied by records of the shrimp that lives on it), as are every place, size, amount and colour, chosen after the photo supplied by the project owner.",
     "Visibility from January to August (September to December are diver measurements from Reef Life Survey).",
-    "The trim of 1°, bow up.",
-    "The bow section's lean of 77°, a little short of the rest, drawn from the photo supplied by the project owner, which looks down into its deck.",
-    "Sand heaped against the underside so that no gap shows under the hull on the slope. Its size and place are guesses.",
+    "The trim of -0.36° (bow slightly up, parallel to the 20° sand slope falling toward 54° along heading 323°), derived from the fitted slope bearing rather than measured on the wreck.",
+    "The bow section's lean of 98.5° (about 11.5° short of the main hull's 110° on the slope), drawn from the photo supplied by the project owner, which looks down into its deck. Its drop of -0.03 m follows the rising slope across the 5 m horizontal break gap.",
+    "No sand banks or flat ledge are placed under the hull: the 20° slope runs unbroken beneath it.",
     "The foredeck gun lies on the sand to seaward of the bow, where the owner's plan shows the bow gun; how it got there is a guess."
   ],
   "weak": [
@@ -302,7 +302,8 @@
     "Visibility from September to December: data sourced from Australia's Integrated Marine Observing System (IMOS), enabled by the National Collaborative Research Infrastructure Strategy (NCRIS). Reef Life Survey data were collected by Reef Life Survey divers. CC BY 4.0.",
     "Species records: observation counts from iNaturalist (https://www.inaturalist.org) and its observers. CC BY-NC 4.0, non-commercial use only.",
     "Water temperature: NOAA Coral Reef Watch, public domain.",
-    "Dive guides and the Tulamben dive map: facts only. None of their text or drawings is copied."
+    "Dive guides and the Tulamben dive map: facts only. None of their text or drawings is copied.",
+    "Tilt and slope angle sources checked for #77 (facts only, no photos or drawings in the repository): https://tulambenwreckdivers.com/Liberty-Wreck-Map, https://tulambenwreckdivers.com/Media/Pages/MapOfWreck_1008x581.jpg (published stern cross-section draws the deck near vertical, ~90° to the horizon, on the sloping sand — this differs from our 110° slope-parallel pose; the owner's instruction to rest parallel to the ground was followed), https://commons.wikimedia.org/wiki/File:Liberty-wreck1.JPG, https://commons.wikimedia.org/wiki/File:Liberty-wreck2.JPG, https://commons.wikimedia.org/wiki/File:Liberty-wreck3.JPG, https://commons.wikimedia.org/wiki/File:Liberty-wreck4.JPG (single beams/plates from unknown camera viewpoints — weak evidence, not a confirmed match), https://neptunescubadiving.com/, https://diveconcepts.com/bali/spot-usat-liberty.php, https://www.duikersgids.nl/en/dive-spots/liberty-wreck, https://ocean-maps.com/, https://balidiveresortandspa.com/, https://www.worldadventuredivers.com/."
   ],
   "basis": [
     "**First source for the hull and upperworks:** the [EFC Design 1037 plans](https://shipscribe.com/mckellar/pix/1037.html) (US Shipping Board, about 1920, a US government publication), profile and every deck, read by eye to about 1 m; the [builder's particulars, hull 955](https://shipscribe.com/mercrefs/USSB_1920/plans/Plan-19b.html); and the [Navsource photos](https://www.navsource.net/archives/12/173461.htm) of the ship in 1918 and about 1941.",

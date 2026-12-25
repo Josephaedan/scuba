@@ -22,6 +22,7 @@ import type { GpuTimer, QualityController } from "../app/quality";
 import type { MacroRock } from "../macro/rock";
 import type { Magnifier } from "./magnify";
 import type { CurrentSample } from "../swim/current";
+import type { DiveSound } from "../sound";
 
 /** Time for the frame loop: `t` is the simulation clock, `last` the previous frame's timestamp. */
 export interface Clock {
@@ -135,6 +136,7 @@ export interface Scene {
   snowDrift: [number, number, number];
   /** Smoothed local current used for bubbles so released bubbles never jump sideways. */
   bubbleCurrent: [number, number, number];
+  sound: DiveSound;
   buddies: Buddy[];
   bind: Binds;
   schools: School[];

@@ -54,6 +54,7 @@ import { createSurfaces } from "../materials/surfaces";
 import { CUTOUT_POST } from "../shaders/post";
 import type { Camera } from "../input/controls";
 import { createDisplay, type Settings } from "../ui/hud";
+import { createDiveSound } from "../sound";
 import { buildMiniMap } from "../ui/minimap";
 import type { TimeSlot } from "../growth/zoo";
 import type { Stage } from "../ui/stage";
@@ -308,7 +309,7 @@ export function buildScene(o: BuildOptions): {
   });
   const gd = new Float32Array(72),
     gu = buf(dev, gd, GPUBufferUsage.UNIFORM);
-  const ventBuf = buf(dev, new Float32Array(4), GPUBufferUsage.UNIFORM);
+  const ventBuf = buf(dev, new Float32Array(8), GPUBufferUsage.UNIFORM);
   const curData = new Float32Array(12);
   const curBuf = buf(dev, curData, GPUBufferUsage.UNIFORM);
   const corals = createCorals(dev, {
@@ -429,6 +430,7 @@ export function buildScene(o: BuildOptions): {
       o.onQuality?.(mode, level);
     },
   });
+  const sound = createDiveSound();
   const hud =
     o.display === "off"
       ? null
@@ -441,6 +443,7 @@ export function buildScene(o: BuildOptions): {
           o.onTimeSlot,
           (mode) => quality.setMode(mode, false),
           buildMiniMap(site, T),
+          sound,
         );
 
   // Render targets and the post-processing bind group. The targets are first sized by the first frame, after
@@ -495,6 +498,7 @@ export function buildScene(o: BuildOptions): {
     openCurrentState: ZERO_CURRENT,
     snowDrift: [0, 0, 0],
     bubbleCurrent: [0, 0, 0],
+    sound,
     buddies,
     schools,
     gu,

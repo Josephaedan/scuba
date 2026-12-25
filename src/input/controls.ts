@@ -2,6 +2,7 @@
 import { clamp } from "../maths/util";
 import type { Settings } from "../ui/hud";
 import type { Stage } from "../ui/stage";
+import type { DiveSound } from "../sound";
 
 export interface Camera {
   p: number[];
@@ -25,6 +26,8 @@ export interface ControlBinding {
   magnify: () => void;
   /** Turns the mouse's movement into a look round the magnified patch. False when it is not magnified. */
   magnifiedLook: (x: number, y: number) => boolean;
+  sound: DiveSound;
+  onMute?: () => void;
   stage: Stage;
   /** Aborting it removes every listener, closes the sound and leaves pointer lock and full screen. */
   signal: AbortSignal;
@@ -130,7 +133,10 @@ export function bindControls(o: ControlBinding): void {
     if (e.code === "KeyT") settings.torch = 1 - settings.torch;
     if (e.code === "KeyV") o.setView(!settings.third);
     if (e.code === "KeyH") o.toggleDisplay();
-    if (e.code === "KeyM") sound();
+    if (e.code === "KeyM") {
+      o.sound.toggleMute();
+      o.onMute?.();
+    }
     if (e.code === "KeyE") o.magnify();
   };
   addEventListener("keydown", keydown, opts);
@@ -164,6 +170,7 @@ export function bindControls(o: ControlBinding): void {
   cv.addEventListener(
     "click",
     (e) => {
+      o.sound.unlock();
       if (e.pointerType === "mouse" && !root.pointerLockElement) dive();
     },
     opts,
@@ -222,41 +229,9 @@ export function bindControls(o: ControlBinding): void {
     opts,
   );
 
-  // Sea sound: filtered noise, breathing in and out, with a rush of exhaled bubbles. M toggles it.
-  let ac: AudioContext | undefined;
   signal.addEventListener("abort", () => {
     leave();
-    ac?.close();
+    o.sound.dispose();
     if (keyOwner === signal) keyOwner = null;
   });
-  function sound(): void {
-    if (ac) {
-      ac.state === "running" ? ac.suspend() : ac.resume();
-      return;
-    }
-    ac = new AudioContext();
-    const n = ac.createBuffer(1, ac.sampleRate * 5, ac.sampleRate),
-      d = n.getChannelData(0);
-    for (let i = 0; i < d.length; i++) {
-      const t = i / ac.sampleRate,
-        inh = t < 1.5 ? Math.sin((t / 1.5) * Math.PI) * 0.5 : 0,
-        ex =
-          t > 2 && t < 4.6
-            ? Math.sin(((t - 2) / 2.6) * Math.PI) *
-              (0.5 + 0.5 * Math.sin(t * 70 + 3 * Math.sin(t * 23)))
-            : 0;
-      d[i] = (Math.random() * 2 - 1) * (inh + ex);
-    }
-    const s = ac.createBufferSource(),
-      f = ac.createBiquadFilter(),
-      q = ac.createGain();
-    s.buffer = n;
-    s.loop = true;
-    f.type = "bandpass";
-    f.frequency.value = 650;
-    f.Q.value = 0.7;
-    q.gain.value = 0.16;
-    s.connect(f).connect(q).connect(ac.destination);
-    s.start();
-  }
 }
