@@ -493,17 +493,18 @@ export function createFrame(sc: Scene): (now: number) => void {
     const drawFP = !settings.third && zoomed < 0.35 && fpShow > 0.05;
     if (drawFP) {
       // Camera-space basis (+x right, +y up, +z forward) sliding up into the lower-left corner.
-      // At z = 0.44 with tn = 0.66, bottom edge is y = -0.29; +0.11 U shows gloved hand, thumb,
-      // slim inflator, and neat ribbed hose while the forearm runs off the bottom-left screen edge.
-      const lift = 0.11 + (1 - fpShow) * -0.4 + diver.def * 0.05;
-      const fpOrigin = add(add(e, Rt, 0), U, lift);
+      // Inflate holds lower-left (thumb on coral inflate button); deflate visibly raises the arm
+      // higher and tilts the nozzle up so the metal deflate button is pressed as bubbles vent.
+      const lift = 0.12 + (1 - fpShow) * -0.4 + diver.def * 0.085;
+      const rightOff = diver.def * 0.035;
+      const fpOrigin = add(add(e, Rt, rightOff), U, lift);
       const fpOut = new Float32Array(15 * 16);
       fpOut.set([...Rt, 0, ...U, 0, ...F, 0, ...fpOrigin, 1], 16);
       // Copy player's colour slots (slot 14) so accent cuff and inflate button match the player's suit.
       fpOut.set(diver.out.subarray(14 * 16, 15 * 16), 14 * 16);
       dev.queue.writeBuffer(fpbn, 0, fpOut);
-      // Emit deflate bubbles directly from the first-person inflator nozzle.
-      ventPos = add(add(add(fpOrigin, Rt, -0.271), U, -0.145), F, 0.456);
+      // Emit deflate bubbles directly from the raised first-person inflator nozzle.
+      ventPos = add(add(add(fpOrigin, Rt, -0.254), U, -0.14), F, 0.456);
     }
     dev.queue.writeBuffer(
       ventBuf,

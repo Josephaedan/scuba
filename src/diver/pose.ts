@@ -266,8 +266,8 @@ export function makeDiver(
     const faRest = norm([0.3, 0.9, -0.1 + 0.1 * surge]);
     const uaInf = norm([-0.55, 0.05, -0.83]);
     const faInf = norm([0.52, 0.56, 0.64]);
-    const uaDef = norm([-0.68, 0.45, 0.58]);
-    const faDef = norm([0.45, 0.42, 0.79]);
+    const uaDef = norm([-0.58, 0.28, -0.58]);
+    const faDef = norm([0.38, 0.52, 0.76]);
     set(9, rotTo(rest(9, 10), lh(uaRest, uaInf, uaDef)), 1);
     set(10, rotTo(sd(-1, FA), lh(faRest, faInf, faDef)), 9);
     // Bone 13: BCD power inflator head.
@@ -281,8 +281,8 @@ export function makeDiver(
     const infRot = rotTo(
       [0, 1, 0],
       mx(
-        mx([0, 1, 0], norm([-0.08, 0.88, 0.46]), zu),
-        norm([-0.15, 0.72, 0.68]),
+        mx([0, 1, 0], norm([-0.06, 0.92, 0.38]), zu),
+        norm([-0.1, 0.84, 0.52]),
         zd,
       ),
     );
