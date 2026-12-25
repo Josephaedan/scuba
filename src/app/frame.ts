@@ -680,6 +680,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     if (!isCutout) {
       corals.draw(p);
       sc.vegetation.draw(p);
+      sc.shag?.draw(p, e, F, settings.visR, qState.growthFar);
       if (!isBgOnly) {
         // the diver is behind the lens, and must not stand in its way
         if (settings.third && zoomed < 0.35) {

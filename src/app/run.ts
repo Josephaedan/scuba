@@ -18,6 +18,7 @@ import { createSeabed } from "../terrain/seabed";
 import { placeExtras } from "../growth/extras";
 import { openness, SPECIES, speciesOf } from "../growth/zoo";
 import { createCorals } from "../growth/render";
+import { createShag } from "../growth/shag";
 import { createVegetation, siteHasCanopy } from "../growth/vegetation";
 import { PLANTS } from "../growth/plant-species";
 import { populate } from "../wildlife/population";
@@ -45,6 +46,7 @@ import {
   scenePipelines,
   reefPipeline,
   seatPipeline,
+  shagPipeline,
   softCoralPipeline,
   vegetationPipeline,
 } from "../render/pipelines";
@@ -161,6 +163,9 @@ export function buildScene(o: BuildOptions): {
         overgrowth: Math.max(...wrecks.map((w) => w.overgrowth ?? 0.35)),
         rust: Math.max(...wrecks.map((w) => w.rust ?? 0.25)),
         solid: wrecks.some((w) => w.solidShading),
+        ...(wrecks.some((w) => w.growthKind === "algae")
+          ? { growthKind: "algae" as const }
+          : {}),
       }
     : undefined;
   const surfaces = createSurfaces(dev, site.surfaces, o.plating, wreckLook);
@@ -213,6 +218,7 @@ export function buildScene(o: BuildOptions): {
           useCurBoids ? bigBoidShaderWithCurrent : bigBoidShader,
         )
       : undefined,
+    wreckLook?.growthKind === "algae" ? shagPipeline(dev, lit) : undefined,
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
 
@@ -324,6 +330,8 @@ export function buildScene(o: BuildOptions): {
   if (corals.specimen) settings.third = false;
   const vegetation = createVegetation(dev, gu, T, site, o.plant);
   if (vegetation.specimen) settings.third = false;
+  const shag =
+    wreckLook?.growthKind === "algae" ? createShag(dev, gu, T) : undefined;
   // The reef mesh in chunks, to be drawn finer near the eye. Its fine shape leaves the rock whole where animals
   // lie or walk; growth moves with the rock instead (terrain/seat.ts).
   // A wreck or slope site's ground is drawn as it is, so there is nothing to shape or to seat.
@@ -376,6 +384,7 @@ export function buildScene(o: BuildOptions): {
   console.log(
     `built in ${(performance.now() - t0).toFixed(0)} ms, ${(T.I.length / 3) | 0} reef triangles, ${inst.length} corals (${[0, 1, 2, 3, 4, 5].map((k) => inst.filter((o) => o.k === k).length)}), ${added.length} added, ${pop.indiv.length} fish, ${zoo.schools.reduce((a, s) => a + s.k, 0)} schooling`,
   );
+  if (shag) console.log(`wreck tufts: ${shag.count}`);
   if (vegetation.count > 0)
     console.log(`vegetation: ${vegetation.count} plants`);
 
@@ -480,6 +489,7 @@ export function buildScene(o: BuildOptions): {
     },
     growth: { inst, added, vtx, corals },
     vegetation,
+    shag,
     T,
     reef,
     seabed,
@@ -664,6 +674,7 @@ export function buildScene(o: BuildOptions): {
     pM,
     pMR,
     pBig,
+    pShag,
   ]: Awaited<typeof compiling>): void => {
     // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
     const lg = (p: GPURenderPipeline, ...x: GPUBindingResource[]) =>
@@ -731,6 +742,11 @@ export function buildScene(o: BuildOptions): {
       curBuf,
     );
     if (pVeg) vegetation.use(pVeg, curBuf);
+    if (pShag)
+      shag?.use(pShag, [
+        { binding: 8, resource: sdf.createView() },
+        { binding: 9, resource: smpl },
+      ]);
     for (const g of pop.groups) {
       g.gh = fb(g.b, g.hi, g.F);
       g.gl = fb(g.b, g.lo, g.F);

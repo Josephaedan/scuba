@@ -333,17 +333,32 @@ export function placeWreckGrowth(
     return avoid.every((a) => len(sub(a, p)) > r + 0.4);
   };
   // Crust-matching colours for overgrown wreck mounds: mostly rusty red, maroon, pink-red, brown and dark olive.
-  const CRUST_COLOURS = [
-    "#5a241b",
-    "#742d26",
-    "#4a1f1b",
-    "#6b3b28",
-    "#3f2a1d",
-    "#843c32",
-    "#522224",
-    "#643422",
-  ];
-  const OLIVE_COLOURS = ["#5c5e3c", "#6e5c3e"];
+  const CRUST_COLOURS =
+    site.waterColour === "channel"
+      ? [
+          "#4f462c",
+          "#5e5335",
+          "#473923",
+          "#685c3c",
+          "#3e3321",
+          "#574229",
+          "#625638",
+          "#4c3c26",
+        ]
+      : [
+          "#5a241b",
+          "#742d26",
+          "#4a1f1b",
+          "#6b3b28",
+          "#3f2a1d",
+          "#843c32",
+          "#522224",
+          "#643422",
+        ];
+  const OLIVE_COLOURS =
+    site.waterColour === "channel"
+      ? ["#6d6543", "#776d49"]
+      : ["#5c5e3c", "#6e5c3e"];
   /** Makes a piece of species `sp` on a seat, if all of it fits there. */
   const stand = (kind: Kind, sp: number, seat: Seat, s: number): boolean => {
     const { data } = SPECIES[sp],
@@ -419,33 +434,37 @@ export function placeWreckGrowth(
 
   // Along the rims of the openings: sponges, mounds, and bushes that lean out into the water.
   const rimSeats = all.plate.filter((s) => s.rimLean);
-  const rimKinds = [
-    {
-      kind: KINDS.find((k) => k.id === "hydroid")!,
-      chance: 0.6,
-      size: [0.22, 0.52] as [number, number],
-    },
-    {
-      kind: KINDS.find((k) => k.id === "antipathes")!,
-      chance: 0.32,
-      size: [0.28, 0.62] as [number, number],
-    },
-    {
-      kind: KINDS.find((k) => k.id === "anthogorgia-caerulea")!,
-      chance: 0.03,
-      size: [0.25, 0.55] as [number, number],
-    },
-    {
-      kind: KINDS.find((k) => k.id === "acanthella-cavernosa")!,
-      chance: 0.42,
-      size: [0.1, 0.22] as [number, number],
-    },
-    {
-      kind: KINDS.find((k) => k.id === "porites")!,
-      chance: 0.5,
-      size: [0.08, 0.17] as [number, number],
-    },
-  ];
+  // In the Channel the rims are left to the tufts of growth/shag.ts.
+  const isChannel = site.waterColour === "channel";
+  const rimKinds = isChannel
+    ? []
+    : [
+        {
+          kind: KINDS.find((k) => k.id === "hydroid")!,
+          chance: 0.6,
+          size: [0.22, 0.52] as [number, number],
+        },
+        {
+          kind: KINDS.find((k) => k.id === "antipathes")!,
+          chance: 0.32,
+          size: [0.28, 0.62] as [number, number],
+        },
+        {
+          kind: KINDS.find((k) => k.id === "anthogorgia-caerulea")!,
+          chance: 0.03,
+          size: [0.25, 0.55] as [number, number],
+        },
+        {
+          kind: KINDS.find((k) => k.id === "acanthella-cavernosa")!,
+          chance: 0.42,
+          size: [0.1, 0.22] as [number, number],
+        },
+        {
+          kind: KINDS.find((k) => k.id === "porites")!,
+          chance: 0.5,
+          size: [0.08, 0.17] as [number, number],
+        },
+      ];
   for (const seat of rimSeats) {
     for (const rk of rimKinds) {
       if (R.next() > rk.chance) continue;

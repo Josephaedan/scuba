@@ -30,6 +30,7 @@
         "green",
         "blue",
         "kelp",
+        "channel",
         "turquoise"
       ]
     },
@@ -699,6 +700,14 @@
                   "solidShading": {
                     "description": "Shade the hull as solid steel where faces of different kinds meet, so that no crease or sand line reads as sand, water or black teeth. Default false.",
                     "type": "boolean"
+                  },
+                  "growthKind": {
+                    "description": "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
+                    "type": "string",
+                    "enum": [
+                      "coral",
+                      "algae"
+                    ]
                   },
                   "breaks": {
                     "maxItems": 4,
