@@ -32,6 +32,7 @@ export {
   ZHL16C,
   type TissueState,
 } from "./buhlmann";
+export { CLEAR, floorAt, prepareReef, sampleFloor } from "./reef-map";
 export {
   boxBlur,
   DEPTH_RAMP,

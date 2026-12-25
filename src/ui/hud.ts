@@ -68,7 +68,7 @@ const MARKUP = `
   <svg width="24" height="24" stroke="${PALETTE.shell}" stroke-width="3" aria-hidden="true"><path d="M2 5H22M2 12H22M2 19H22"/></svg>
 </button>
 <div class="hud off" id="panel" role="dialog" aria-label="Dive options">
-  <div id="title"><h1></h1><p>Reconstruction from written descriptions. Not for dive planning.</p>
+  <div id="title"><h1></h1><p>Reconstruction. Not for navigation.</p>
   <p id="keys">Click to dive (full screen) · W kick · S back-kick · A / D pivot · Space rise · Ctrl sink · Mouse look · T torch · V view · E look closely · hold R look around · M sound · H hide · Esc leaves</p></div>
   <label><span>Wildlife sightings by month</span></label><div id="bars"></div><p id="note"></p>
   <label for="vis"><span>Visibility</span><output id="viso">22 m</output></label><input id="vis" type="range" min="6" max="40" value="22">
@@ -233,15 +233,6 @@ export function createDisplay(
   (ui.querySelector("#title h1") as HTMLElement).textContent = country
     ? `${site.name}, ${country}`
     : site.name;
-  if (site.disclaimer) {
-    const note = element("p", site.disclaimer);
-    note.id = "disclaimer";
-    const title = ui.querySelector("#title h1") as HTMLElement;
-    (title.nextElementSibling as HTMLElement).textContent =
-      "Not for dive planning.";
-    title.after(note);
-  }
-
   // Menu button toggles the options drawer.
   const menuBtn = $("menu-btn") as HTMLButtonElement;
   const panel = $("panel") as HTMLElement;

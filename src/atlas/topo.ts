@@ -1,4 +1,5 @@
 // Contour tracing, bathymetry tinting and SVG chart rendering shared by the atlas card, site page and dive screen.
+import { renderReefSvg } from "./reef-map";
 import type { SiteTopo } from "./types";
 
 /** Approved palette tokens from the dive atlas design. */
@@ -277,7 +278,6 @@ export interface RenderTopoOptions {
   depthStep?: number;
 }
 
-/** Renders the bathymetric contours (and wreck hull silhouette, if present) of a SiteTopo. */
 /** Typical depth in whole metres along the sides of the mapped square. */
 export function edgeDepth(t: SiteTopo): number {
   const { G } = prepareTopo(t);
@@ -288,6 +288,7 @@ export function edgeDepth(t: SiteTopo): number {
   return Math.ceil(-edge[edge.length >> 1]);
 }
 
+/** Renders the bathymetric contours (and wreck hull silhouette, if present) of a SiteTopo. */
 export function renderTopoSvg(
   t: SiteTopo,
   MW: number,
@@ -298,6 +299,8 @@ export function renderTopoSvg(
   opts: RenderTopoOptions = {},
 ): string {
   const { lines = true, maxDepth = 34, minDepth = 2, depthStep = 1 } = opts;
+  if (t.wreckless && t.floor)
+    return renderReefSvg(t, MW, MH, s, u0, v0, { lines, layer: s > 4 ? 1 : 2 });
   const { G, mask, top } = prepareTopo(t);
   const px = (i: number, j: number): [number, number] => [
     (t.x0 + i * t.step - u0) * s,
@@ -407,11 +410,6 @@ export function renderCrossSectionSvg(
       )
       .join("");
     out += `<g stroke="${PALETTE.amber}" stroke-width="5" stroke-linecap="round"><g stroke="${PALETTE.ink}" stroke-width="8">${segs}</g>${segs}</g>`;
-    if (labels) {
-      out += `<path d="M${cv(15).toFixed(1)} ${cd(8).toFixed(1)}L${cv(20).toFixed(1)} ${cd(8).toFixed(1)}" stroke="${PALETTE.ink}" stroke-width="1.6"/>`;
-      out += `<text class="lmk" fill="${PALETTE.ink}" x="${cv(21).toFixed(1)}" y="${(cd(8) + 1).toFixed(1)}">The hull, lying on its side</text>`;
-      out += `<text class="sc" fill="${PALETTE.ink}" x="${cv(21).toFixed(1)}" y="${(cd(8) + 20).toFixed(1)}">Open on the deep side</text>`;
-    }
   }
 
   if (labels) {

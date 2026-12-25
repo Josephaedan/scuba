@@ -1,6 +1,7 @@
 // Builds a compact top-down bathymetry map SVG from the dive's own Terrain mesh (no network requests).
 import type { Site } from "../config/parse";
 import type { Terrain } from "../terrain/mesh";
+import { floorAt, sampleFloor } from "../atlas/reef-map";
 import { renderTopoSvg, worldToTopoUV } from "../atlas/topo";
 import type { SiteTopo } from "../atlas/types";
 
@@ -96,8 +97,15 @@ export function buildMiniMap(site: Site, terrain: Terrain): MiniMapInfo {
     }
   }
 
+  // A rock site's floor reaches past the mapped square, to the sides of the picture.
+  const floor = isWreck
+    ? undefined
+    : sampleFloor(terrain.field.floorHeight, rot, [-120, -65, 120, 65]);
   for (let i = 0; i < all.length; i++) {
-    if (all[i] < -900) all[i] = -site.terrain.sand.depth;
+    if (all[i] < -900)
+      all[i] = floor
+        ? floorAt(floor, x0 + (i % w) * step, z0 + Math.floor(i / w) * step)
+        : -site.terrain.sand.depth;
     if (ground[i] < -900) ground[i] = -site.terrain.sand.depth;
   }
 
@@ -110,6 +118,7 @@ export function buildMiniMap(site: Site, terrain: Terrain): MiniMapInfo {
     all: Array.from(all),
     ground: Array.from(ground),
     mat: Array.from(mat),
+    ...(floor && { floor }),
     wreckless: !isWreck,
     uc: 0,
     cut: [],

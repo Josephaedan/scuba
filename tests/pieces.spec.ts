@@ -1,5 +1,5 @@
 // Terrain pieces (src/terrain/pieces.ts): schema, blending, floating-rock check, bounds limits,
-// cave/channel swim-throughs (first & third person with eye clearance), growth placement, and disclaimer.
+// cave/channel swim-throughs (first & third person with eye clearance), growth placement, and notice.
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -420,19 +420,16 @@ async function swimThrough(
   return result;
 }
 
-test("piece-garden loads from JSON with disclaimer, passes strict cave/channel swims, and captures clean views", async ({
+test("piece-garden loads from JSON with its notice, passes strict cave/channel swims, and captures clean views", async ({
   page,
 }) => {
   test.setTimeout(180_000);
   const g = guard(page);
   await openDive(page, `${target.split("?")[0]}?site=piece-garden`);
 
-  // Disclaimer must be visible on screen.
-  const disclaimer = await page.evaluate(() => {
-    const root = document.querySelector("scuba-dive")!.shadowRoot!;
-    return root.querySelector("#disclaimer")?.textContent ?? "";
-  });
-  expect(disclaimer).toMatch(/Made-up test site/i);
+  await expect(page.locator("#title h1 + p")).toHaveText(
+    "Reconstruction. Not for navigation.",
+  );
 
   // Near plane is 0.1 m in frame.ts: actual rendered eye must stay strictly outside rock on every frame.
   const NEAR_PLANE = 0.1;
