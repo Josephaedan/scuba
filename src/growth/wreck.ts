@@ -1,7 +1,7 @@
 // What grows on a wreck: turf, encrusting coral and sponge, hydroids, barrel and tube sponges, sea fans, black
 // and whip corals, on the faces that see the light, on rails and on the guns. All of it from its own seeded
 // stream, so nothing else moves. Nothing reaches into a way through, over a hatch or into a doorway.
-import type { Site } from "../config/parse";
+import { wrecks, type Site } from "../config/parse";
 import { hex } from "../maths/colour";
 import { vn } from "../maths/noise";
 import { add, cross, len, norm, sub } from "../maths/vec";
@@ -434,9 +434,11 @@ export function placeWreckGrowth(
 
   // Along the rims of the openings: sponges, mounds, and bushes that lean out into the water.
   const rimSeats = all.plate.filter((s) => s.rimLean);
-  // In the Channel the rims are left to the tufts of growth/shag.ts.
-  const isChannel = site.waterColour === "channel";
-  const rimKinds = isChannel
+  // In the Channel, and on any wreck of algae, the rims are left to the tufts of growth/shag.ts.
+  const tufted =
+    site.waterColour === "channel" ||
+    wrecks(site).some((w) => w.growthKind === "algae");
+  const rimKinds = tufted
     ? []
     : [
         {
