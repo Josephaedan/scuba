@@ -11,13 +11,12 @@ declare global {
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The page under test. Default: the built dive page in dist/. */
+/** The page under test. Default: the built dive page served from dist/. */
 export const target: string =
-  process.env.RR_URL ?? pathToFileURL(resolve(root, "dist/dive.html")).href;
+  process.env.RR_URL ?? "http://127.0.0.1:4173/dive.html";
 
-/** The built atlas home page in dist/. */
-export const atlasTarget: string =
-  pathToFileURL(resolve(root, "dist/index.html")).href;
+/** The built atlas home page served from dist/. */
+export const atlasTarget: string = "http://127.0.0.1:4173/index.html";
 
 /** Git-ignored folder for screenshots. */
 export const capturesDir = resolve(root, "test-output/captures");

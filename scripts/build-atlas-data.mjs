@@ -185,25 +185,25 @@ try {
     );
   }
 
-  // Compute terrain topo for each runnable site
+  // Compute terrain topo for each runnable site (0.4 m grid matching topo.mjs for crisp wreck detail)
   const SITE_TOPO_CONFIG = {
     "usat-liberty": {
       box: [-106, -72, 106, 50],
-      step: 1.0,
+      step: 0.4,
       rot: 67,
       cutU: -20,
       preview: { w: 262, h: 112, s: 1.7, u0: -79, v0: -34 },
     },
     "richelieu-rock": {
       box: [-70, -60, 70, 60],
-      step: 1.0,
+      step: 0.4,
       rot: 180,
       cutU: 0,
       preview: { w: 262, h: 112, s: 1.9, u0: -69, v0: -29 },
     },
     "darwin-arch": {
       box: [-60, -60, 60, 60],
-      step: 1.0,
+      step: 0.4,
       rot: 180,
       cutU: 0,
       preview: { w: 262, h: 112, s: 1.9, u0: -69, v0: -29 },
@@ -454,32 +454,57 @@ try {
       );
 
       const condSources = [];
+      // Prefer the resolved catalogue (CC0/CC BY/CC BY-NC filtered, marine taxa, Reef Life Survey merged with guesses)
+      // so atlas figures match licence-clean catalogue records rather than unfiltered site-file totals.
       const tempRow =
-        raw.conditions?.temperature?.celsius ??
         cat?.temperature?.find((t) => t.celsius.every((v) => v !== null))
           ?.celsius ??
+        raw.conditions?.temperature?.celsius ??
         null;
       const visRow =
-        raw.conditions?.visibility?.metres ??
         cat?.visibility?.find(
           (v) =>
             v.licence !== "ESA-CCI-free-and-open" &&
             v.metres.every((x) => x !== null),
         )?.metres ??
+        raw.conditions?.visibility?.metres ??
         null;
       const recRow =
-        raw.conditions?.records?.counts ?? cat?.records?.[0]?.counts ?? null;
+        cat?.records?.[0]?.counts ?? raw.conditions?.records?.counts ?? null;
       const seasonRow =
-        raw.conditions?.season?.notes ?? cat?.season?.[0]?.notes ?? null;
+        cat?.season?.[0]?.notes ?? raw.conditions?.season?.notes ?? null;
 
-      if (raw.conditions?.temperature?.source)
-        condSources.push(raw.conditions.temperature.source);
-      if (raw.conditions?.visibility?.source)
-        condSources.push(raw.conditions.visibility.source);
-      if (raw.conditions?.records?.source)
-        condSources.push(raw.conditions.records.source);
+      if (cat?.temperature?.[0]?.source)
+        condSources.push(cat.temperature[0].source);
+      if (cat?.visibility?.[0]?.source)
+        condSources.push(cat.visibility[0].source);
+      if (cat?.records?.[0]?.source) condSources.push(cat.records[0].source);
+      if (!condSources.length) {
+        if (raw.conditions?.temperature?.source)
+          condSources.push(raw.conditions.temperature.source);
+        if (raw.conditions?.visibility?.source)
+          condSources.push(raw.conditions.visibility.source);
+        if (raw.conditions?.records?.source)
+          condSources.push(raw.conditions.records.source);
+      }
 
-      // Reef Life Survey total nearby if present in cc-by
+      // Extract total Reef Life Survey count (e.g. "surveys that saw it, of 24 within 2 km") from cc-by.json
+      let totalSurveys = null;
+      const ccByPath = path.join(catBase, id, "cc-by.json");
+      if (fs.existsSync(ccByPath)) {
+        const ccBy = JSON.parse(fs.readFileSync(ccByPath, "utf8"));
+        for (const sp of ccBy.species ?? []) {
+          const m =
+            typeof sp.note === "string"
+              ? sp.note.match(/\bof\s+(\d+)\s+within\b/i)
+              : null;
+          if (m) {
+            totalSurveys = Number(m[1]);
+            break;
+          }
+        }
+      }
+
       const detail = {
         id,
         name,
@@ -503,7 +528,7 @@ try {
         },
         topo,
         species: siteSpecies,
-        totalSurveys: null,
+        totalSurveys,
       };
       fs.writeFileSync(
         path.join(sitesOutDir, `${id}.json`),

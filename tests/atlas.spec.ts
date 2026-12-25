@@ -56,6 +56,7 @@ test("atlas opens without WebGPU, supports search, site tabs, and animals page",
     await expect(page.locator(".atlas-legend-box h2")).toContainText(
       "dive sites",
     );
+    await expect(page.locator(".atlas-nav")).not.toContainText("Dive log");
     await expect(page.locator(".atlas-depth-box")).toBeVisible();
     await expect(page.locator(".atlas-credit")).toContainText("GMRT");
 
@@ -83,6 +84,14 @@ test("atlas opens without WebGPU, supports search, site tabs, and animals page",
 
     await page.getByRole("tab", { name: /Animals/ }).click();
     await expect(page.locator(".species-table")).toBeVisible();
+    await expect(page.locator(".species-facts")).toContainText("18 of 24");
+    // March has 0 sightings for Emperor Angelfish -> bar height must be 0px
+    const marHeight = await page
+      .locator(".species-mini-bar")
+      .nth(2)
+      .locator("i")
+      .evaluate((el) => getComputedStyle(el).height);
+    expect(marHeight).toBe("0px");
 
     // Darwin's Arch is stamped as reconstruction (no GR68 reuse licence)
     await page.goto(`${srv.base}/index.html#/site/darwin-arch`, {
@@ -157,6 +166,8 @@ test("dive screen compass tape, arrow, heading, coordinates and depth follow the
   expect(before.hdg).toMatch(/^\d+°$/);
   expect(before.ndl).toMatch(/(min|DECO)$/);
   expect(Math.abs(parseFloat(before.dep) - before.camDepth)).toBeLessThan(0.3);
+  await expect(page.locator("#log b")).toContainText("0 of ");
+  await expect(page.locator("#log b")).toContainText("species found");
 
   // Turn right with D: heading, tape transform and diver arrow rotate
   await page.keyboard.down("KeyD");

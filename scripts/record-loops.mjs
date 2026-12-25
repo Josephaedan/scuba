@@ -1,41 +1,118 @@
-// Records short looping WebM videos of our own 3D animal models from dist/dive.html.
-// Always run through gpu.sh so only one GPU job runs at a time.
-// Usage: node scripts/record-loops.mjs [--ids id1,id2,...]
+// Records 6 s looping WebM videos of our own 3D animal models from dist/dive.html.
+// Always run through gpu.sh 1 so only one GPU slot is used at a time.
+// Usage: node scripts/record-loops.mjs [--ids=id1,id2,...] [--skip-existing] [--limit=N] [--offset=N]
 import { chromium } from "@playwright/test";
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
+const distDir = path.join(root, "dist");
 const outDir = path.join(root, "public", "atlas-data", "loops");
 fs.mkdirSync(outDir, { recursive: true });
 
-// Default set: most-seen iconic animals with their own 3D entries across the three dive sites.
-const DEFAULT_TARGETS = [
-  ["emperor-angelfish", "usat-liberty", "emperor-angelfish"],
-  ["plectorhinchus-vittatus", "usat-liberty", "plectorhinchus-vittatus"],
-  ["coral-grouper", "usat-liberty", "coral-grouper"],
-  ["amphiprion-clarkii", "usat-liberty", "amphiprion-clarkii"],
-  ["ocellaris-anemonefish", "usat-liberty", "ocellaris-anemonefish"],
-  ["moorish-idol", "usat-liberty", "moorish-idol"],
-  ["blackspotted-puffer", "usat-liberty", "blackspotted-puffer"],
-  ["giant-trevally", "richelieu-rock", "giant-trevally"],
-  ["indian-lionfish", "richelieu-rock", "indian-lionfish"],
-  ["longfin-batfish", "richelieu-rock", "longfin-batfish"],
-  ["bigeye-trevally", "darwin-arch", "bigeye-trevally"],
-  ["scarus-rubroviolaceus", "darwin-arch", "scarus-rubroviolaceus"],
-];
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".woff2": "font/woff2",
+  ".webm": "video/webm",
+  ".svg": "image/svg+xml",
+};
 
-const FRAMES = 72; // 3 s at 24 fps (or 6 s at 12 fps -> crisp 24 fps with crossfade loop)
-const CROSSFADE = 10;
-const diveHref = pathToFileURL(path.join(root, "dist", "dive.html")).href;
+const server = http.createServer((req, res) => {
+  const urlPath = (req.url || "/").split("?")[0];
+  const filePath = path.join(distDir, urlPath === "/" ? "index.html" : urlPath);
+  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    res.writeHead(404);
+    res.end();
+    return;
+  }
+  const ext = path.extname(filePath);
+  res.writeHead(200, {
+    "Content-Type": MIME[ext] || "application/octet-stream",
+  });
+  fs.createReadStream(filePath).pipe(res);
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const diveHref = `http://127.0.0.1:${server.address().port}/dive.html`;
+const entryIds = new Set(
+  fs
+    .readdirSync(path.join(root, "species"))
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => f.replace(/\.json$/, "")),
+);
 
-const idsArg = process.argv.find((a) => a.startsWith("--ids="));
+// Build ordered target list: Emperor Angelfish & Whale Shark first, then every species with its own entry at the 3 sites by sightings.
+function buildTargets() {
+  const seen = new Set();
+  const list = [];
+  const add = (id, site, camQuery) => {
+    if (seen.has(id) || !entryIds.has(id)) return;
+    seen.add(id);
+    list.push({ id, site, camQuery });
+  };
+  const libertyCam = "cam=22,-10,-14,-1.9,0&vis=30";
+  add("emperor-angelfish", "usat-liberty", libertyCam);
+  add("whale-shark", "darwin-arch", "vis=30");
+
+  const combined = [];
+  for (const site of ["usat-liberty", "richelieu-rock", "darwin-arch"]) {
+    const data = JSON.parse(
+      fs.readFileSync(
+        path.join(root, "public", "atlas-data", "sites", `${site}.json`),
+        "utf8",
+      ),
+    );
+    for (const sp of data.species) {
+      if (sp.group === "coral-anemone") continue;
+      if (!entryIds.has(sp.id)) continue;
+      combined.push({
+        id: sp.id,
+        site,
+        records: sp.records ?? 0,
+        camQuery: site === "usat-liberty" ? libertyCam : "vis=30",
+      });
+    }
+  }
+  combined.sort((a, b) => b.records - a.records || a.id.localeCompare(b.id));
+  for (const item of combined) add(item.id, item.site, item.camQuery);
+  return list;
+}
+
+const args = process.argv.slice(2);
+const idsArg = args.find((a) => a.startsWith("--ids="));
+const skipExisting = args.includes("--skip-existing");
+const limitArg = args.find((a) => a.startsWith("--limit="));
+const offsetArg = args.find((a) => a.startsWith("--offset="));
 const filterIds = idsArg ? new Set(idsArg.slice(6).split(",")) : null;
-const targets = filterIds
-  ? DEFAULT_TARGETS.filter(([id]) => filterIds.has(id))
-  : DEFAULT_TARGETS;
 
+let targets = buildTargets();
+if (filterIds) targets = targets.filter((t) => filterIds.has(t.id));
+if (skipExisting) {
+  targets = targets.filter(
+    (t) => !fs.existsSync(path.join(outDir, `${t.id}.webm`)),
+  );
+}
+const offset = offsetArg ? Number(offsetArg.slice(8)) : 0;
+const limit = limitArg ? Number(limitArg.slice(8)) : targets.length;
+targets = targets.slice(offset, offset + limit);
+
+// 6 s loop at 24 fps = 144 frames (+ 10 crossfade overlap frames)
+const FRAMES = 154;
+const CROSSFADE = 10;
+const MAX_TOTAL_BYTES = 40 * 1024 * 1024;
+
+function totalLoopBytes() {
+  let sum = 0;
+  for (const f of fs.readdirSync(outDir)) {
+    if (f.endsWith(".webm")) sum += fs.statSync(path.join(outDir, f)).size;
+  }
+  return sum;
+}
+
+console.log(`Recording ${targets.length} animal loops…`);
 const browser = await chromium.launch({
   channel: "chrome",
   headless: true,
@@ -43,10 +120,18 @@ const browser = await chromium.launch({
 });
 
 try {
-  for (const [id, site, fishQuery] of targets) {
+  for (const { id, site, camQuery } of targets) {
+    if (totalLoopBytes() >= MAX_TOTAL_BYTES) {
+      console.log("Reached 40 MB budget; stopping.");
+      break;
+    }
     const outPath = path.join(outDir, `${id}.webm`);
     const page = await browser.newPage({
       viewport: { width: 1040, height: 620 },
+    });
+    page.on("pageerror", (e) => console.log(`[${id}] pageerror:`, e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error") console.log(`[${id}] console.error:`, m.text());
     });
     try {
       await page.addInitScript(() => {
@@ -69,92 +154,108 @@ try {
         };
       });
       await page.goto(
-        `${diveHref}?site=${site}&fish=${fishQuery}&hud=0&view=first&quality=full&schedule=off&t=20`,
+        `${diveHref}?site=${site}&fish=${id}&hud=0&view=first&quality=full&schedule=off&t=20&${camQuery}`,
         { waitUntil: "domcontentloaded" },
       );
       await page.waitForFunction(() => window.__ready === 1, null, {
-        timeout: 60_000,
+        timeout: 75_000,
       });
-      await page.evaluate(() => {
-        if (window.__show) {
-          window.__show.ang = 0; // face RIGHT
-        }
+      const hasShow = await page.evaluate(() => {
+        if (!window.__show) return false;
+        window.__show.ang = 0; // face RIGHT
+        return true;
       });
-      await page.waitForTimeout(1800);
-      await page.evaluate(() => {
-        window.__hold = true;
-      });
-      await page.waitForTimeout(150);
-
-      const frames = [];
-      for (let i = 0; i < FRAMES; i++) {
-        await page.evaluate(
-          ([i, n]) => {
-            if (window.__show) {
-              window.__show.ang = 0.08 * Math.sin((2 * Math.PI * i) / n);
-            }
-            window.__step(1000 / 24);
-          },
-          [i, FRAMES],
-        );
-        const buf = await page.screenshot({
-          clip: { x: 255, y: 140, width: 520, height: 330 },
-          type: "jpeg",
-          quality: 84,
-        });
-        frames.push("data:image/jpeg;base64," + buf.toString("base64"));
+      if (!hasShow) {
+        console.log("skipped (no __show)", id);
+        continue;
       }
+      console.log(`[${id}] loaded, capturing ${FRAMES} frames…`);
+      await page.waitForTimeout(1600);
 
+      // Capture directly from the WebGPU canvas inside the page (much faster than 154 Playwright screenshots).
       const b64 = await page.evaluate(
-        async ([F, K]) => {
-          const im = await Promise.all(
-            F.map(async (u) =>
-              createImageBitmap(await (await fetch(u)).blob()),
-            ),
-          );
-          const c = document.createElement("canvas");
-          c.width = im[0].width;
-          c.height = im[0].height;
-          const x = c.getContext("2d");
-          const N = im.length - K;
-          x.drawImage(im[K], 0, 0);
-          const r = new MediaRecorder(c.captureStream(24), {
+        async ([framesCount, K]) => {
+          const src =
+            document
+              .querySelector("scuba-dive")
+              ?.shadowRoot?.querySelector("canvas") ??
+            document.querySelector("canvas");
+          if (!src) throw new Error("No WebGPU canvas found");
+          const cx = 255,
+            cy = 140,
+            cw = 520,
+            ch = 330;
+          const out = document.createElement("canvas");
+          out.width = cw;
+          out.height = ch;
+          const ctx = out.getContext("2d");
+
+          // Grab cropped ImageBitmaps using a held clock stepped 1/24 s per frame
+          window.__hold = true;
+          const imgs = [];
+          for (let i = 0; i < framesCount; i++) {
+            window.__show.ang =
+              0.08 * Math.sin((2 * Math.PI * i) / framesCount);
+            window.__step(1000 / 24);
+            // Draw immediately after stepping so WebGPU frame is still current
+            const scaleX = src.width / 1040;
+            const scaleY = src.height / 620;
+            ctx.drawImage(
+              src,
+              cx * scaleX,
+              cy * scaleY,
+              cw * scaleX,
+              ch * scaleY,
+              0,
+              0,
+              cw,
+              ch,
+            );
+            imgs.push(await createImageBitmap(out));
+          }
+          window.__hold = false;
+
+          const N = imgs.length - K;
+          ctx.drawImage(imgs[K], 0, 0);
+          const rec = new MediaRecorder(out.captureStream(24), {
             mimeType: "video/webm;codecs=vp9",
-            videoBitsPerSecond: 1_200_000,
+            videoBitsPerSecond: 600_000,
           });
-          const q = [];
-          r.ondataavailable = (e) => q.push(e.data);
-          const done = new Promise((z) => (r.onstop = z));
-          r.start();
+          const chunks = [];
+          rec.ondataavailable = (e) => chunks.push(e.data);
+          const done = new Promise((res) => (rec.onstop = res));
+          rec.start();
           const t0 = performance.now();
           for (let i = 0; i < N; i++) {
-            x.globalAlpha = 1;
-            x.drawImage(im[i + K], 0, 0);
+            ctx.globalAlpha = 1;
+            ctx.drawImage(imgs[i + K], 0, 0);
             const a = i - (N - K);
             if (a >= 0) {
-              x.globalAlpha = (a + 1) / (K + 1);
-              x.drawImage(im[a], 0, 0);
+              ctx.globalAlpha = (a + 1) / (K + 1);
+              ctx.drawImage(imgs[a], 0, 0);
             }
             while (performance.now() - t0 < ((i + 1) * 1000) / 24) {
               await new Promise(requestAnimationFrame);
             }
           }
-          r.stop();
+          rec.stop();
           await done;
-          const u = new Uint8Array(await new Blob(q).arrayBuffer());
+          for (const im of imgs) im.close();
+          const u = new Uint8Array(await new Blob(chunks).arrayBuffer());
           let s = "";
           for (let i = 0; i < u.length; i += 8192) {
             s += String.fromCharCode(...u.subarray(i, i + 8192));
           }
           return btoa(s);
         },
-        [frames, CROSSFADE],
+        [FRAMES, CROSSFADE],
       );
       fs.writeFileSync(outPath, Buffer.from(b64, "base64"));
       console.log(
         "recorded",
         `${id}.webm`,
         `${(fs.statSync(outPath).size / 1024).toFixed(0)} KB`,
+        `(total ${(totalLoopBytes() / (1024 * 1024)).toFixed(2)} MB)`,
       );
     } catch (e) {
       console.log("skipped", id, e.message);
@@ -164,4 +265,5 @@ try {
   }
 } finally {
   await browser.close();
+  server.close();
 }

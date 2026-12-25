@@ -270,9 +270,9 @@ export function renderSitePage(
       const counts = detail.conditions.sightings;
       const maxC = Math.max(1, ...(counts ?? [1]));
       const barsHtml = MONTHS_SHORT.map((m, i) => {
-        const c = counts?.[i];
-        const h = c != null ? Math.max(3, (c / maxC) * 78) : 3;
-        return `<button type="button" class="month-bar ${i === month ? "on" : ""}" data-m="${i}" aria-pressed="${i === month}" aria-label="${MONTHS[i]}, ${c != null ? `${c} sightings` : "no records"}"><i style="height:${h.toFixed(0)}px"></i><span>${m}</span></button>`;
+        const c = counts?.[i] ?? 0;
+        const h = c > 0 ? Math.max(3, (c / maxC) * 78) : 0;
+        return `<button type="button" class="month-bar ${i === month ? "on" : ""}" data-m="${i}" aria-pressed="${i === month}" aria-label="${MONTHS[i]}, ${c > 0 ? `${c} sightings` : "no records"}"><i style="height:${h.toFixed(0)}px"></i><span>${m}</span></button>`;
       }).join("");
       const curCount = counts?.[month];
       strip.innerHTML = `
@@ -458,15 +458,24 @@ export function renderSitePage(
       detCol.className = "species-detail";
       if (selected) {
         const media = buildAnimalLoop(selected.loopUrl, selected.name);
-        media.className = "species-media";
-        detCol.appendChild(media);
+        if (media) {
+          media.className = "species-media";
+          detCol.appendChild(media);
+        }
 
         const maxS = Math.max(1, ...(selected.monthly ?? [1]));
         const bars = MONTHS_SHORT.map((m, i) => {
           const v = selected.monthly?.[i] ?? 0;
-          const h = v ? Math.max(3, (v / maxS) * 60) : 2;
+          const h = v > 0 ? Math.max(3, (v / maxS) * 60) : 0;
           return `<div class="species-mini-bar ${i === month ? "on" : ""}"><i style="height:${h.toFixed(0)}px"></i><span>${m[0]}</span></div>`;
         }).join("");
+
+        const surveyText =
+          selected.surveys != null
+            ? detail.totalSurveys != null
+              ? `${selected.surveys} of ${detail.totalSurveys}`
+              : String(selected.surveys)
+            : "–";
 
         const depthText =
           selected.depthShallowM != null && selected.depthDeepM != null
@@ -480,7 +489,7 @@ export function renderSitePage(
           <p><i>${esc(selected.scientificName)}</i></p>
           <div class="species-facts">
             <div><b>${fmtCount(selected.records)}</b>sightings here</div>
-            <div><b>${selected.surveys != null ? selected.surveys : "–"}</b>reef surveys nearby</div>
+            <div><b>${surveyText}</b>reef surveys nearby</div>
             <div><b>${selected.lengthCm != null ? `${selected.lengthCm} cm` : "–"}</b>longest</div>
           </div>
           <h3>Seen here by month</h3>

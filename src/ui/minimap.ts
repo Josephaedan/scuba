@@ -38,7 +38,7 @@ export function buildMiniMap(site: Site, terrain: Terrain): MiniMapInfo {
   const box: [number, number, number, number] = isLiberty
     ? [-92, -56, 92, 46]
     : [-64, -56, 64, 56];
-  const step = 2.0;
+  const step = 0.4;
   const [x0, z0, x1, z1] = box;
   const w = Math.round((x1 - x0) / step) + 1;
   const h = Math.round((z1 - z0) / step) + 1;

@@ -247,3 +247,42 @@ test("generated atlas data files exist, are compact, and cover all catalogue and
   // Raw depth grid is NOT shipped in public/
   expect(fs.existsSync(path.join(dataDir, "world.asc"))).toBe(false);
 });
+
+test("each catalogue record counts once and matches resolved licence-clean totals", () => {
+  const animals = JSON.parse(
+    fs.readFileSync(path.join(dataDir, "animals.json"), "utf8"),
+  ) as {
+    id: string;
+    scientificName: string;
+    recordedAt: string[];
+    nearbyAt: string[];
+  }[];
+  // No duplicate IDs or Latin names
+  expect(new Set(animals.map((a) => a.id)).size).toBe(animals.length);
+  const latins = animals.map((a) => a.scientificName).filter(Boolean);
+  expect(new Set(latins).size).toBe(latins.length);
+  // No site appears in both recordedAt and nearbyAt for the same species
+  for (const a of animals) {
+    const rec = new Set(a.recordedAt);
+    for (const n of a.nearbyAt) {
+      expect(rec.has(n), `${a.id} duplicate site ${n}`).toBe(false);
+    }
+  }
+  // Directly recorded species count excludes nearbyOnly-only species
+  const directCount = animals.filter((a) => a.recordedAt.length > 0).length;
+  expect(directCount).toBe(3009);
+
+  // USAT Liberty uses resolved catalogue counts (CC0/CC BY/CC BY-NC marine taxa)
+  const lib = JSON.parse(
+    fs.readFileSync(path.join(dataDir, "sites", "usat-liberty.json"), "utf8"),
+  ) as AtlasSiteDetail;
+  expect(lib.conditions.sightings?.[10]).toBe(1111); // November
+  expect(Math.min(...(lib.conditions.visibilityM ?? []))).toBe(12);
+  expect(Math.max(...(lib.conditions.visibilityM ?? []))).toBe(20);
+  expect(lib.totalSurveys).toBe(24);
+  const ea = lib.species.find((s) => s.id === "emperor-angelfish");
+  expect(ea?.surveys).toBe(18);
+  expect(ea?.monthly?.[2]).toBe(0); // March has 0 sightings
+  // 0.4 m grid keeps wreck hatches, booms and mast sharp
+  expect(lib.topo.step).toBe(0.4);
+});

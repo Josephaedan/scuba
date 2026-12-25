@@ -640,7 +640,6 @@ svg text {
   display: block;
   background: var(--sea);
   margin-bottom: 4px;
-  min-height: 3px;
 }
 
 .month-bar.on i {
@@ -972,7 +971,6 @@ svg text {
   display: block;
   background: var(--shell);
   margin-bottom: 4px;
-  min-height: 2px;
 }
 
 .species-mini-bar.on i {
@@ -1148,6 +1146,19 @@ svg text {
   font-weight: 700;
   padding: 10px 14px;
   margin-bottom: 8px;
+}
+
+.animals-rec-name {
+  min-width: 0;
+}
+
+.animals-rec-badge {
+  margin-left: auto;
+  opacity: 0.72;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .animals-rec:hover {

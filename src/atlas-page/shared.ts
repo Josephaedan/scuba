@@ -101,7 +101,6 @@ export function buildHeader(
     <nav class="atlas-nav" aria-label="Main">
       <a href="#/" class="${active === "atlas" ? "on" : ""}">Atlas</a>
       <a href="#/animals" class="${active === "animals" ? "on" : ""}">Animals</a>
-      <a href="#/log" aria-disabled="true" title="Dive log coming soon" style="opacity:0.75">Dive log</a>
     </nav>
     <div class="atlas-search-wrap">
       <label class="atlas-search" aria-label="Search sites and animals">
@@ -185,19 +184,13 @@ export function buildHeader(
   return header;
 }
 
-/** Creates an inline WebM loop video element only when shown, respecting prefers-reduced-motion. */
+/** Creates an inline WebM loop video element only when a recorded loop exists, respecting prefers-reduced-motion. */
 export function buildAnimalLoop(
   loopUrl: string | undefined,
   alt: string,
-): HTMLElement {
+): HTMLElement | null {
+  if (!loopUrl) return null;
   const wrap = document.createElement("div");
-  if (!loopUrl) {
-    const msg = document.createElement("p");
-    msg.className = "species-no-model";
-    msg.textContent = "No 3D model loop yet.";
-    wrap.appendChild(msg);
-    return wrap;
-  }
   const video = document.createElement("video");
   video.src = loopUrl;
   video.muted = true;

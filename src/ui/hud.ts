@@ -333,9 +333,7 @@ export function createDisplay(
   setV(s.visR);
   if (hidden) ui.classList.add("off");
   const initialTotal = (site.species?.length ?? 0) + (site.corals?.length ?? 0);
-  if (initialTotal > 0) {
-    $("log").replaceChildren(element("b", `0 of ${initialTotal} species found`));
-  }
+  $("log").replaceChildren(element("b", `0 of ${initialTotal} species found`));
 
   // Dive computer state (Bühlmann ZH-L16C, air).
   const tissues = createTissueState();

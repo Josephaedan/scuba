@@ -30,10 +30,13 @@ export function renderAnimalsPage(
   const page = document.createElement("main");
   page.className = "animals-page";
 
+  const directCount = atlas.animals.filter(
+    (a) => a.recordedAt.length > 0,
+  ).length;
   const left = document.createElement("div");
   left.className = "animals-left";
   left.innerHTML = `
-    <h1>${atlas.animals.length.toLocaleString("en-US")}</h1>
+    <h1>${directCount.toLocaleString("en-US")}</h1>
     <p class="sub">species recorded</p>
     <label class="animals-find" aria-label="Filter animals by name or Latin name">
       ${MAG_ICON}
@@ -64,7 +67,7 @@ export function renderAnimalsPage(
     `;
 
     const media = buildAnimalLoop(animal.loopUrl, animal.name);
-    media.className = "animals-panel-media";
+    if (media) media.className = "animals-panel-media";
 
     const lists = document.createElement("div");
     lists.className = "animals-panel-lists";
@@ -78,7 +81,7 @@ export function renderAnimalsPage(
             const href = s?.hasDive
               ? `#/site/${encodeURIComponent(id)}`
               : `#/?select=${encodeURIComponent(id)}`;
-            return `<a class="animals-rec" href="${href}"><svg width="22" height="22" aria-hidden="true">${dotIcon(11, 11, 6)}</svg>${esc(name)}${s?.hasDive ? "" : " <small style='margin-left:auto;opacity:.7;font-weight:600'>No dive yet</small>"}</a>`;
+            return `<a class="animals-rec" href="${href}"><svg width="22" height="22" aria-hidden="true">${dotIcon(11, 11, 6)}</svg><span class="animals-rec-name">${esc(name)}</span>${s?.hasDive ? "" : `<small class="animals-rec-badge">No dive yet</small>`}</a>`;
           })
           .join("")
       : `<p>Not directly recorded at any listed site.</p>`;
@@ -106,7 +109,11 @@ export function renderAnimalsPage(
       }
     });
 
-    right.replaceChildren(top, media, lists);
+    if (media) {
+      right.replaceChildren(top, media, lists);
+    } else {
+      right.replaceChildren(top, lists);
+    }
   }
 
   function renderList(): void {
@@ -119,7 +126,9 @@ export function renderAnimalsPage(
         )
       : atlas.animals;
 
-    const shown = list.slice(0, 120);
+    const activeIdx = list.findIndex((a) => a.id === selectedId);
+    const showLimit = Math.max(120, activeIdx >= 0 ? activeIdx + 20 : 120);
+    const shown = list.slice(0, showLimit);
     const active = list.find((a) => a.id === selectedId) ?? shown[0];
     if (active) selectedId = active.id;
 
@@ -131,6 +140,8 @@ export function renderAnimalsPage(
       .join("");
 
     renderPanel(active);
+    const activeRow = tbody.querySelector<HTMLTableRowElement>("tr.on");
+    activeRow?.scrollIntoView({ block: "nearest" });
   }
 
   input.addEventListener("input", () => {
