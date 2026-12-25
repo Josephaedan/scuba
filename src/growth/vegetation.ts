@@ -60,7 +60,7 @@ export interface Vegetation {
   readonly specimen: PlantSpecimen | undefined;
   readonly instances: readonly PlantInstance[];
   /** Called once the pipeline compiles. */
-  use(pipe: GPURenderPipeline): void;
+  use(pipe: GPURenderPipeline, current?: GPUBuffer): void;
   /** Updates pusher positions (diver, buddies, nearby fish) and gathers visible LOD instances. */
   update(
     eye: Vec,
@@ -351,14 +351,16 @@ export function createVegetation(
     hasCanopy,
     specimen,
     instances,
-    use(p) {
+    use(p, current) {
       pipe = p;
+      const entries: GPUBindGroupEntry[] = [
+        { binding: 0, resource: { buffer: globals } },
+        { binding: 1, resource: { buffer: pushBuf } },
+      ];
+      if (current) entries.push({ binding: 2, resource: { buffer: current } });
       group = dev.createBindGroup({
         layout: p.getBindGroupLayout(0),
-        entries: [
-          { binding: 0, resource: { buffer: globals } },
-          { binding: 1, resource: { buffer: pushBuf } },
-        ],
+        entries,
       });
     },
     update(eye, fwd, asp, visR, t, pushers, lodBias = 1) {

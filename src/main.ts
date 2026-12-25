@@ -44,6 +44,7 @@ function options(): DiveOptions {
     plant: q.get("plant") || "",
     plating: q.get("surfaces") === "plating",
     unscheduled: q.get("schedule") === "off",
+    currents: q.get("current") !== "off",
     cutout: q.get("cutout") === "1",
     noWorld: q.get("bg") === "1",
     time: +(q.get("t") || 0),
