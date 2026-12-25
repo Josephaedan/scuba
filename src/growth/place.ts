@@ -171,6 +171,8 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
       if (v.p[1] - floorY(v.p[0], v.p[2]) < 0.7 || !ok(v)) continue;
       // Ways through a wreck stay open.
       if (!ships.every((s) => s.mayGrow(v.p))) continue;
+      // Corals and turf need light: the steel deep inside a wreck is bare but for its crust.
+      if (ships.length && v.l[0] < 0.2) continue;
       const s = rr(size[0], size[1]),
         r = s * (k == 0 ? 0.27 : k == 5 ? 0.2 : 0.5);
       if (!clear(v.p, r)) continue;
@@ -284,7 +286,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
   for (const o of kept) {
     // Turf that stays stays turf: on a wreck it does not become sponge or hydroid.
     if (o.k === 5) o.sp = speciesIndex("turf");
-    if (o.k > 1) o.mute = 0.8;
+    o.mute = o.k > 1 ? 0.8 : 0;
   }
   return { inst: kept.filter((o) => fits(ships, o)), vtx };
 }

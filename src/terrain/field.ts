@@ -32,6 +32,67 @@ const CELL = 0.45,
   // How rounded the joint between rock and floor is.
   BLEND = 0.8;
 
+/** The most grid points a piece may have and still count as a scrap: about 90 cubic metres. */
+const SCRAP = 1000;
+
+/**
+ * Takes away what hangs in open water: the torn holes of a wreck cut scraps right out of its plating. Everything
+ * that does not join the floor becomes water, in the block that is drawn, bumped into and grown on alike.
+ */
+function dropLoose(D: Float32Array, N: number[]): void {
+  const NX = N[0],
+    NXY = N[0] * N[1],
+    /** 1 for what stands on the floor, 2 for a scrap. */
+    seen = new Uint8Array(D.length);
+  const around = (c: number, visit: (e: number) => void) => {
+    const a = c % NX,
+      j = ((c % NXY) / NX) | 0,
+      k = (c / NXY) | 0;
+    if (a > 0) visit(c - 1);
+    if (a < NX - 1) visit(c + 1);
+    if (j > 0) visit(c - NX);
+    if (j < N[1] - 1) visit(c + NX);
+    if (k > 0) visit(c - NXY);
+    if (k < N[2] - 1) visit(c + NXY);
+  };
+  const flood = (from: number[], mark: number) => {
+    for (const c of from) seen[c] = mark;
+    for (let h = 0; h < from.length; h++)
+      around(from[h], (e) => {
+        if (D[e] < 0 && !seen[e]) {
+          seen[e] = mark;
+          from.push(e);
+        }
+      });
+    return from;
+  };
+  const floor: number[] = [];
+  for (let k = 0; k < N[2]; k++)
+    for (let a = 0; a < NX; a++)
+      if (D[a + k * NXY] < 0) floor.push(a + k * NXY);
+  flood(floor, 1);
+  for (let i = 0; i < D.length; i++) {
+    if (D[i] >= 0 || seen[i]) continue;
+    const scrap = flood([i], 2);
+    // A ship that stands clear of the floor is no scrap.
+    if (scrap.length > SCRAP) {
+      for (const c of scrap) seen[c] = 1;
+      continue;
+    }
+    // The water round a scrap was close to it, and is not any more, unless it is close to the ship too.
+    const ring = new Set(scrap);
+    for (let grow = 0; grow < 2; grow++)
+      for (const c of [...ring])
+        around(c, (e) => {
+          if (D[e] < 0) return;
+          let joined = false;
+          around(e, (f) => (joined ||= seen[f] === 1));
+          if (!joined) ring.add(e);
+        });
+    for (const c of ring) D[c] = Math.max(D[c], 0.6);
+  }
+}
+
 function blockFor(site: Site, ships: WreckShape[], extra: CompiledPiece[]) {
   if (!ships.length && !slopeOf(site) && !extra.length) return REEF_BLOCK;
   const lo = [Infinity, -(site.terrain.sand.depth + 2), Infinity],
@@ -193,6 +254,8 @@ export function createField(site: Site) {
       }
     }
 
+  if (ships.length) dropLoose(D, N);
+
   /** Trilinear sample of the block at grid coordinates inside it. */
   function sample(x: number, y: number, z: number) {
     const X = Math.min(x | 0, N[0] - 2),
@@ -335,9 +398,21 @@ export function createField(site: Site) {
 
   /**
    * Puts the thin parts of the wrecks into the field, so that they stop the diver. Call it after the surface has
-   * been taken from the field: they are drawn as mesh of their own.
+   * been taken from the field: they are drawn as mesh of their own. `fell` is where such a part was left out of the
+   * drawing, for nothing held it up: the diver swims through there.
    */
-  function addStandIns(): void {
+  function addStandIns(fell: Vec[] = []): void {
+    const water = new Map<number, number>();
+    for (const p of fell) {
+      const [a, j, k] = p.map((x, i) =>
+        clamp(Math.floor((x - O[i]) / CELL), 0, N[i] - 2),
+      );
+      for (let c = 0; c < 8; c++) {
+        const i =
+          a + (c & 1) + (j + ((c >> 1) & 1)) * NX + (k + (c >> 2)) * NXY;
+        water.set(i, D[i]);
+      }
+    }
     for (const ship of ships) {
       // Thin walls and decks.
       for (const s of ship.walls) {
@@ -393,6 +468,7 @@ export function createField(site: Site) {
             }
       }
     }
+    for (const [i, d] of water) D[i] = d;
   }
 
   /* ---- the same query on the GPU ---- */
