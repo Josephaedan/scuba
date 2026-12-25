@@ -227,6 +227,13 @@ try {
       cutU: -20,
       preview: { w: 262, h: 112, s: 1.7, u0: -79, v0: -34 },
     },
+    "ss-thistlegorm": {
+      box: [-90, -45, 90, 45],
+      step: 0.4,
+      rot: 90,
+      cutU: 0,
+      preview: { w: 262, h: 112, s: 1.5, u0: -87, v0: -37 },
+    },
     "richelieu-rock": {
       box: [-70, -60, 70, 60],
       step: 0.4,
