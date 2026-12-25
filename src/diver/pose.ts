@@ -244,25 +244,30 @@ export function makeDiver(
     out[14 * 16 + 5] = st.fill;
 
     // Smooth inflate (Space: z > 0) and deflate (Ctrl: z < 0) reach transitions.
+    // Fast release decay ensures nothing lingers at rest in first person.
     const wantInf = clamp(q.z, 0, 1);
     const wantDef = clamp(-q.z, 0, 1);
-    const armK = 1 - Math.exp(-dt * 9);
-    st.inf += (wantInf - st.inf) * armK;
-    st.def += (wantDef - st.def) * armK;
+    const infK = 1 - Math.exp(-dt * (wantInf > st.inf ? 9 : 14));
+    const defK = 1 - Math.exp(-dt * (wantDef > st.def ? 9 : 14));
+    st.inf += (wantInf - st.inf) * infK;
+    st.def += (wantDef - st.def) * defK;
+    if (wantInf === 0 && st.inf < 0.015) st.inf = 0;
+    if (wantDef === 0 && st.def < 0.015) st.def = 0;
 
     const mx = (a: Vec, b: Vec, t: number): Vec3 =>
         norm(a.map((v, i) => v + (b[i] - v) * t)),
       zu = st.inf,
       zd = st.def,
       lh = (a: Vec, u: Vec, d: Vec): Vec3 => mx(mx(a, u, zu), d, zd);
-    // Left arm reaches to grip the power inflator on Space (held forward-left of chest),
-    // and raises it cleanly above the left shoulder on Ctrl.
+    // Left arm reaches in toward the front-left chest/strap on Space (inflate),
+    // and raises the inflator cleanly beside/above the left shoulder on Ctrl (deflate).
+    // Keeps the corrugated & LP hoses short and natural — never stretched across the face.
     const uaRest = norm([-0.34, 0.3, -0.8 + 0.05 * surge]);
     const faRest = norm([0.3, 0.9, -0.1 + 0.1 * surge]);
-    const uaInf = norm([-0.42, 0.34, -0.84]);
-    const faInf = norm([0.3, 0.88, 0.36]);
-    const uaDef = norm([-0.46, 0.72, 0.52]);
-    const faDef = norm([0.14, 0.72, 0.68]);
+    const uaInf = norm([-0.55, 0.05, -0.83]);
+    const faInf = norm([0.52, 0.56, 0.64]);
+    const uaDef = norm([-0.68, 0.45, 0.58]);
+    const faDef = norm([0.45, 0.42, 0.79]);
     set(9, rotTo(rest(9, 10), lh(uaRest, uaInf, uaDef)), 1);
     set(10, rotTo(sd(-1, FA), lh(faRest, faInf, faDef)), 9);
     // Bone 13: BCD power inflator head.

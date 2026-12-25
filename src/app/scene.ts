@@ -108,10 +108,6 @@ export interface Scene {
   dm: {
     torchAt: number;
     tip: number[];
-    fpAt: number;
-    fpEnd: number;
-    leftHandAt: number;
-    leftHandEnd: number;
     fpViewAt: number;
     fpViewEnd: number;
   };

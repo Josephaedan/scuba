@@ -212,12 +212,15 @@ export function diverMesh() {
       );
     return d;
   };
+  // Slightly softer crotch blend removes the specular crease down the inner thighs without widening hips.
   const leg = (l: Leg, q: Vec) => sm(l.th(q), l.sh(q), 0.034),
     arm = (a: Arm, q: Vec) => sm(a.up(q), a.fo(q), 0.034);
   const body = (q: Vec) => {
     let d = core(q);
-    if (q[1] < 0.14)
-      d = sm(d, sm(leg(legs[0], q), leg(legs[1], q), 0.014), 0.046);
+    if (q[1] < 0.14) {
+      const inner = 0.012 + 0.022 * ss(-0.26, -0.02, q[1]);
+      d = sm(d, sm(leg(legs[0], q), leg(legs[1], q), inner), 0.048);
+    }
     if (q[1] > 0.24 && q[1] < 0.86 && Math.abs(q[0]) > 0.04)
       d = sm(d, arm(arms[q[0] < 0 ? 0 : 1], q), 0.062);
     return d;
@@ -455,11 +458,7 @@ export function diverMesh() {
     });
   }
   // hands: palm, four resting fingers and a thumb in one skin
-  // Track left hand (h == 0) range so first-person view can show hand + hose + inflator cleanly.
-  let leftHandAt = 0,
-    leftHandEnd = 0;
   arms.forEach((a, h) => {
-    if (h === 0) leftHandAt = V.length / 15;
     const s = a.s,
       D = sd(s, FA),
       U = norm(cross(D, [0, -0.62, -0.72])),
@@ -518,7 +517,6 @@ export function diverMesh() {
       w: on(10 + h * 2),
       m: 0,
     }));
-    if (h === 0) leftHandEnd = V.length / 15;
   });
   // round, smooth lofts for equipment: stations are [distance, half width, half depth, offset along v]
   const loft = (
@@ -715,7 +713,8 @@ export function diverMesh() {
           vtx(q, n, col, w(a / (P.length - 1)), MAT[mat], 0);
         }
   };
-  // foot and fin flow out of the ankle as a single shape
+  // foot and fin flow out of the ankle as a single shape;
+  // monotonic tip taper and slightly fuller thickness prevent spline overshoot / tearing slits when flexed.
   for (const l of legs) {
     const s = l.s,
       b = s < 0 ? 5 : 8,
@@ -727,28 +726,29 @@ export function diverMesh() {
       EZ,
       [
         [-0.04, 0, 0],
-        [-0.038, 0.011, 0.012],
-        [-0.03, 0.021, 0.023],
-        [-0.016, 0.0285, 0.031],
+        [-0.038, 0.012, 0.013],
+        [-0.03, 0.024, 0.026],
+        [-0.016, 0.034, 0.036],
         [0.006, 0.04, 0.042, 0.001],
         [0.045, 0.042, 0.036, 0.003],
         [0.095, 0.046, 0.027, -0.003],
         [0.15, 0.05, 0.016, -0.006],
-        [0.215, 0.057, 0.0095, -0.007],
-        [0.3, 0.068, 0.006, -0.007],
-        [0.4, 0.078, 0.0046, -0.007],
-        [0.5, 0.086, 0.0036, -0.007],
-        [0.58, 0.09, 0.003, -0.007],
-        [0.625, 0.082, 0.0024, -0.007],
-        [0.65, 0.058, 0.002, -0.007],
-        [0.66, 0.0, 0.001, -0.007],
+        [0.215, 0.057, 0.0105, -0.007],
+        [0.3, 0.068, 0.0078, -0.007],
+        [0.4, 0.077, 0.0062, -0.007],
+        [0.5, 0.084, 0.0052, -0.007],
+        [0.57, 0.086, 0.0046, -0.007],
+        [0.62, 0.076, 0.004, -0.007],
+        [0.65, 0.052, 0.0032, -0.007],
+        [0.67, 0.018, 0.0022, -0.007],
+        [0.675, 0.0, 0.0018, -0.007],
       ],
       {
         n: 40,
-        sub: 5,
+        sub: 4,
         b,
         mat: "fin",
-        flex: (d: number) => (d - 0.15) / 0.5,
+        flex: (d: number) => (d - 0.15) / 0.52,
         fld: (d: number, u: number) => [d, u, 0],
       },
     );
@@ -853,52 +853,52 @@ export function diverMesh() {
       () => [1, 1, 1, 0, 0],
       8,
     );
-    // Sculpted shoulder strap curving over shoulder down to the cummerbund.
+    // Sculpted shoulder strap curving cleanly OUTSIDE the fuller chest down to the cummerbund.
     const spPts = Array.from({ length: 24 }, (_, i) =>
       cr(
         [
-          [s * 0.082, 0.43, 0.104],
-          [s * 0.098, 0.494, 0.04],
-          [s * 0.108, 0.468, -0.058],
-          [s * 0.098, 0.365, -0.114],
-          [s * 0.098, 0.23, -0.106],
-          [s * 0.102, 0.105, -0.084],
+          [s * 0.084, 0.43, 0.106],
+          [s * 0.102, 0.496, 0.04],
+          [s * 0.112, 0.468, -0.068],
+          [s * 0.104, 0.365, -0.128],
+          [s * 0.102, 0.23, -0.12],
+          [s * 0.104, 0.105, -0.096],
         ],
         i / 23,
       ),
     );
-    strap(spPts, 0.03, 0.01, BCD, (t) => [
+    strap(spPts, 0.032, 0.011, BCD, (t) => [
       1,
       0,
       ss(0.1, 0.85, 1 - t * 0.2),
       0,
       0,
     ]);
-    // Quick-release shoulder strap buckle at mid-chest.
+    // Quick-release shoulder strap buckle at mid-chest (bright metal, clearly proud of strap).
     loft(
-      [s * 0.098, 0.245, -0.114],
+      [s * 0.102, 0.245, -0.132],
       EY,
       EX,
       EZ,
       [
         [0, 0, 0],
-        [0.004, 0.026, 0.01],
-        [0.034, 0.026, 0.01],
-        [0.038, 0, 0],
+        [0.005, 0.028, 0.011],
+        [0.038, 0.028, 0.011],
+        [0.042, 0, 0],
       ],
-      { n: 12, sub: 2, col: METAL, b: 1, mat: "gloss" },
+      { n: 12, sub: 2, col: [0.52, 0.56, 0.58], b: 1, mat: "gloss" },
     );
     // Prominent metal D-ring on upper chest shoulder strap (two total).
     const dy = 0.355,
-      dz = -0.122,
-      dx = s * 0.098;
+      dz = -0.138,
+      dx = s * 0.104;
     tube(
       Array.from({ length: 13 }, (_, i) => {
         const a = (i / 12) * Math.PI * 2;
-        return [dx + Math.cos(a) * 0.016, dy + Math.sin(a) * 0.016, dz - 0.005];
+        return [dx + Math.cos(a) * 0.018, dy + Math.sin(a) * 0.018, dz - 0.005];
       }),
-      0.004,
-      METAL,
+      0.0044,
+      [0.54, 0.58, 0.6],
       () => [1, 1, 1, 0, 0],
       8,
       "gloss",
@@ -939,32 +939,32 @@ export function diverMesh() {
     ],
     { n: 16, sub: 2, col: METAL, b: 0, mat: "gloss" },
   );
-  // Slim horizontal chest strap across sternum.
+  // Slim horizontal chest strap across sternum (clearly proud of chest).
   const chestPts = Array.from({ length: 13 }, (_, i) =>
     cr(
       [
-        [-0.098, 0.335, -0.118],
-        [-0.034, 0.335, -0.13],
-        [0.034, 0.335, -0.13],
-        [0.098, 0.335, -0.118],
+        [-0.104, 0.335, -0.132],
+        [-0.036, 0.335, -0.146],
+        [0.036, 0.335, -0.146],
+        [0.104, 0.335, -0.132],
       ],
       i / 12,
     ),
   );
-  strap(chestPts, 0.014, 0.006, BCD_SOFT, () => [1, 1, 1, 0, 0]);
+  strap(chestPts, 0.016, 0.0065, BCD_SOFT, () => [1, 1, 1, 0, 0]);
   // Sternum clip buckle.
   loft(
-    [-0.02, 0.335, -0.135],
+    [-0.022, 0.335, -0.151],
     EX,
     EY,
     EZ,
     [
       [0, 0, 0],
-      [0.004, 0.015, 0.007],
-      [0.036, 0.015, 0.007],
-      [0.04, 0, 0],
+      [0.004, 0.017, 0.008],
+      [0.04, 0.017, 0.008],
+      [0.044, 0, 0],
     ],
-    { n: 12, sub: 2, col: METAL, b: 1, mat: "gloss" },
+    { n: 12, sub: 2, col: [0.54, 0.58, 0.6], b: 1, mat: "gloss" },
   );
   // Step 3: Full-size 11 L (AL80) aluminium cylinder (~0.64 m long x 0.18 m diameter),
   // shifted ~7 cm toward the hips so the valve clears the back of the head completely
@@ -1195,9 +1195,7 @@ export function diverMesh() {
     8,
   );
 
-  // First-person slice: corrugated hose + power inflator + LP hose (bone 1 -> bone 13).
-  // Kept contiguous before torchAt so first-person view can draw it cleanly without head/chest clipping.
-  const fpAt = V.length / 15;
+  // Corrugated hose + power inflator + LP hose (bone 1 -> bone 13).
   const infAt = BN[13];
   // Ribbed corrugated inflator hose from left shoulder elbow to inflator head (bone 13).
   tube(
@@ -1298,8 +1296,6 @@ export function diverMesh() {
     (t) => [1, 13, 1 - ss(0.35, 0.95, t), 0, 0],
     8,
   );
-  const fpEnd = V.length / 15;
-
   // Torch, resting along the right hand (excluded for buddies, as before).
   const torchAt = V.length / 15,
     D = FA,
@@ -1336,125 +1332,153 @@ export function diverMesh() {
     ],
     { n: 24, sub: 2, col: [3, 3, 3], b: 12 },
   );
-  // Dedicated camera-local first-person forearm + hand + inflator + corrugated hose.
-  // Positioned in view space (+x right, +y up, +z forward) after torchAt so third-person
-  // draws (player: 0..fpViewAt, buddies: 0..torchAt) never include it.
+  // Dedicated camera-local first-person forearm + readable gloved hand (4 curled fingers + thumb)
+  // gripping a slim power inflator with neat ribbed corrugated hose curving off the bottom-left edge.
   const fpViewAt = V.length / 15;
   {
-    const suitBase = [0.036, 0.028, 0.095];
-    const handPos: Vec3 = [-0.27, -0.21, 0.44];
-    const wristPos: Vec3 = [-0.34, -0.28, 0.37];
-    const elbowOff: Vec3 = [-0.49, -0.58, 0.14];
-    // Forearm running off bottom-left edge of the viewport into the wrist.
+    const suitBase = [0.038, 0.032, 0.1];
+    const glove = [0.042, 0.046, 0.064];
+    const wristPos: Vec3 = [-0.315, -0.255, 0.4];
+    const elbowOff: Vec3 = [-0.46, -0.58, 0.14];
+    // Tapered forearm running continuously off the bottom-left edge of the viewport into the wrist.
     tube(
       Array.from({ length: 14 }, (_, i) => {
         const t = i / 13;
-        return cr([elbowOff, [-0.41, -0.43, 0.25], wristPos], t);
+        return cr([elbowOff, [-0.39, -0.42, 0.27], wristPos], t);
       }),
-      0.032,
+      0.034,
       suitBase,
       () => [1, 1, 1, 0, 0],
-      14,
+      16,
       "cloth",
     );
-    // Accent cuff band at wrist.
-    tube(
-      [
-        [-0.355, -0.305, 0.348],
-        [-0.335, -0.278, 0.372],
-      ],
-      0.0335,
-      ACC,
-      () => [1, 1, 1, 0, 0],
-      14,
-      "cloth",
-    );
-    // Compact hand wrapped snugly around the power inflator body.
+    // Distinct accent wrist cuff band.
     loft(
-      [-0.325, -0.265, 0.382],
-      norm(sub(handPos, [-0.325, -0.265, 0.382])),
+      [-0.332, -0.282, 0.376],
+      norm([-0.315 + 0.332, -0.255 + 0.282, 0.4 - 0.376]),
       norm([0.7, 0.2, -0.68]),
       norm([-0.2, 0.96, 0.15]),
       [
         [0, 0, 0],
-        [0.015, 0.028, 0.024],
-        [0.048, 0.034, 0.026],
-        [0.078, 0.031, 0.024],
-        [0.092, 0.018, 0.016],
-        [0.098, 0, 0],
+        [0.003, 0.035, 0.031],
+        [0.022, 0.036, 0.032],
+        [0.026, 0, 0],
       ],
-      { n: 18, sub: 2, col: GREY, b: 1, mat: "cloth" },
+      { n: 16, sub: 2, col: ACC, b: 1, mat: "cloth" },
     );
-    // Thumb resting cleanly on the inflate/deflate button face.
-    tube(
-      [
-        [-0.295, -0.23, 0.405],
-        [-0.272, -0.205, 0.422],
-        [-0.258, -0.195, 0.442],
-      ],
-      0.0115,
-      GREY,
-      () => [1, 1, 1, 0, 0],
-      10,
-      "cloth",
-    );
-    // Power inflator head held directly inside the palm.
+    // Slim cylindrical power inflator held inside the gloved hand.
+    const infBot: Vec3 = [-0.285, -0.232, 0.445];
+    const infAxis = norm([0.14, 0.94, 0.31]);
     loft(
-      [-0.262, -0.228, 0.452],
-      norm([0.12, 0.95, 0.28]),
+      infBot,
+      infAxis,
       EX,
       EZ,
       [
         [0, 0, 0],
-        [0.006, 0.015, 0.015],
-        [0.022, 0.019, 0.021],
-        [0.056, 0.019, 0.021],
-        [0.068, 0.014, 0.014],
-        [0.072, 0, 0],
+        [0.006, 0.013, 0.013],
+        [0.018, 0.016, 0.018],
+        [0.064, 0.016, 0.018],
+        [0.078, 0.012, 0.013],
+        [0.084, 0, 0],
       ],
-      { n: 18, sub: 2, col: DARK, b: 1, mat: "gloss" },
+      { n: 20, sub: 2, col: DARK, b: 1, mat: "gloss" },
     );
-    // Inflate button (accent colour) and deflate button (metal) clearly visible beside thumb.
+    // Two distinct flat buttons on the front/top of the slim inflator (coral inflate + metal deflate).
     loft(
-      [-0.25, -0.192, 0.436],
+      [-0.273, -0.172, 0.448],
       [0, 0, -1],
       EX,
       EY,
       [
         [0, 0, 0],
-        [0.004, 0.0085, 0.0085],
-        [0.01, 0.008, 0.008],
-        [0.012, 0, 0],
+        [0.003, 0.007, 0.007],
+        [0.008, 0.0065, 0.0065],
+        [0.01, 0, 0],
       ],
       { n: 12, sub: 1, col: ACC, b: 1, mat: "gloss" },
     );
     loft(
-      [-0.252, -0.172, 0.448],
+      [-0.271, -0.153, 0.456],
       [0, 0, -1],
       EX,
       EY,
       [
         [0, 0, 0],
-        [0.004, 0.009, 0.009],
-        [0.01, 0.0085, 0.0085],
-        [0.012, 0, 0],
+        [0.003, 0.0075, 0.0075],
+        [0.008, 0.007, 0.007],
+        [0.01, 0, 0],
       ],
-      { n: 12, sub: 1, col: METAL, b: 1, mat: "gloss" },
+      { n: 12, sub: 1, col: [0.58, 0.62, 0.64], b: 1, mat: "gloss" },
     );
-    // Small, neatly ribbed corrugated hose curving off the left-bottom edge of the screen.
+    // Gloved palm base behind/left of the inflator body.
+    loft(
+      [-0.312, -0.242, 0.41],
+      norm([0.65, 0.35, 0.67]),
+      norm([0, 1, -0.3]),
+      norm([-0.7, 0.15, 0.7]),
+      [
+        [0, 0, 0],
+        [0.01, 0.032, 0.018],
+        [0.036, 0.036, 0.02],
+        [0.056, 0.03, 0.017],
+        [0.064, 0, 0],
+      ],
+      { n: 16, sub: 2, col: glove, b: 1, mat: "cloth" },
+    );
+    // Four distinct curled gloved fingers wrapping cleanly around the slim inflator barrel.
+    for (let f = 0; f < 4; f++) {
+      const fy = -0.214 + f * 0.0155;
+      const fz = 0.44 + f * 0.004;
+      tube(
+        Array.from({ length: 10 }, (_, i) => {
+          const t = i / 9;
+          const ang = -1.6 + t * 2.5;
+          return [
+            -0.28 + Math.cos(ang) * 0.021,
+            fy + Math.sin(t * Math.PI) * 0.003,
+            fz + Math.sin(ang) * 0.021,
+          ] as Vec3;
+        }),
+        0.0068,
+        glove,
+        () => [1, 1, 1, 0, 0],
+        8,
+        "cloth",
+      );
+    }
+    // Distinct gloved thumb arching onto the inflate button face.
+    tube(
+      Array.from({ length: 10 }, (_, i) =>
+        cr(
+          [
+            [-0.298, -0.218, 0.418],
+            [-0.288, -0.186, 0.422],
+            [-0.273, -0.172, 0.436],
+          ],
+          i / 9,
+        ),
+      ),
+      0.0082,
+      glove,
+      () => [1, 1, 1, 0, 0],
+      10,
+      "cloth",
+    );
+    // Small, neatly ribbed corrugated hose curving from inflator bottom off the left-bottom edge.
     tube(
       Array.from({ length: 49 }, (_, i) =>
         cr(
           [
-            [-0.264, -0.228, 0.452],
-            [-0.31, -0.255, 0.415],
-            [-0.39, -0.31, 0.34],
-            [-0.5, -0.4, 0.24],
+            infBot,
+            [-0.315, -0.272, 0.415],
+            [-0.38, -0.34, 0.34],
+            [-0.47, -0.44, 0.24],
           ],
           i / 48,
         ),
       ),
-      0.012,
+      0.0115,
       DARK,
       () => [1, 1, 1, 0, 0],
       14,
@@ -1462,20 +1486,20 @@ export function diverMesh() {
       () => 0,
       20,
     );
-    // Thin LP hose running alongside corrugated hose off the left-bottom edge.
+    // Thin LP hose tucked cleanly alongside the corrugated hose off the bottom-left edge.
     tube(
       Array.from({ length: 24 }, (_, i) =>
         cr(
           [
-            [-0.248, -0.205, 0.448],
-            [-0.29, -0.24, 0.405],
-            [-0.37, -0.3, 0.33],
-            [-0.48, -0.39, 0.23],
+            [-0.274, -0.228, 0.448],
+            [-0.305, -0.268, 0.408],
+            [-0.368, -0.338, 0.332],
+            [-0.455, -0.438, 0.232],
           ],
           i / 23,
         ),
       ),
-      0.0042,
+      0.004,
       DARK,
       () => [1, 1, 1, 0, 0],
       8,
@@ -1487,10 +1511,6 @@ export function diverMesh() {
     v: new Float32Array(V),
     tip: add(h0, D, 0.16),
     torchAt,
-    fpAt,
-    fpEnd,
-    leftHandAt,
-    leftHandEnd,
     fpViewAt,
     fpViewEnd,
   };
