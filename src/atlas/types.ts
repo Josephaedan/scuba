@@ -1,11 +1,7 @@
 // Public types for the dive atlas module. Every page reads facts only through openAtlas(source).
 
 export type AnimalGroup =
-  | "fish"
-  | "shark-ray"
-  | "coral-anemone"
-  | "invertebrate"
-  | "turtle-mammal";
+  "fish" | "shark-ray" | "coral-anemone" | "invertebrate" | "turtle-mammal";
 
 export interface AtlasSiteSummary {
   id: string;

@@ -19,13 +19,19 @@ const Y0 = merc(77);
 
 function projectLatLon(lat: number, lon: number): [number, number] {
   const x = (lon + 180) * 2;
-  const px = (((x - 20 + 720) % 720) * SC) + PAD;
+  const px = ((x - 20 + 720) % 720) * SC + PAD;
   const py = (Y0 - merc(Math.max(-80, Math.min(77, lat)))) * SC + PAD;
   return [px, py];
 }
 
 // Curated calm labels to match the approved chart without crowding.
-const QUIET_LABELS: readonly [string, string, number, number, "start" | "end"][] = [
+const QUIET_LABELS: readonly [
+  string,
+  string,
+  number,
+  number,
+  "start" | "end",
+][] = [
   ["silfra", "Silfra", 10, -6, "start"],
   ["ss-thistlegorm", "SS Thistlegorm", -13, 4, "end"],
   ["ss-yongala", "SS Yongala", 13, 8, "start"],
@@ -171,7 +177,8 @@ export function renderHomePage(
 
   function showCard(site: AtlasSiteSummary): void {
     const place = [site.region, site.country].filter(Boolean).join(", ") || "–";
-    const depthText = site.depthM != null ? `${fmtDepth(site.depthM)} deep` : "Depth –";
+    const depthText =
+      site.depthM != null ? `${fmtDepth(site.depthM)} deep` : "Depth –";
     const speciesText =
       site.speciesCount != null
         ? `${fmtCount(site.speciesCount, site.speciesMore)} species`
@@ -179,9 +186,13 @@ export function renderHomePage(
 
     const [px, py] = projectLatLon(site.latitude, site.longitude);
     const leftPct =
-      site.id === "usat-liberty" ? 60.3 : Math.max(2, Math.min(79, (px / AW) * 100 - 15));
+      site.id === "usat-liberty"
+        ? 60.3
+        : Math.max(2, Math.min(79, (px / AW) * 100 - 15));
     const topPct =
-      site.id === "usat-liberty" ? 64.9 : Math.max(10, Math.min(62, (py / AH) * 100 + 2));
+      site.id === "usat-liberty"
+        ? 64.9
+        : Math.max(10, Math.min(62, (py / AH) * 100 + 2));
 
     cardSlot.innerHTML = `
       <aside class="atlas-card" style="left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%" aria-label="${esc(site.name)}">
@@ -199,9 +210,11 @@ export function renderHomePage(
         </div>
       </aside>
     `;
-    cardSlot.querySelector(".atlas-card-close")?.addEventListener("click", () => {
-      cardSlot.innerHTML = "";
-    });
+    cardSlot
+      .querySelector(".atlas-card-close")
+      ?.addEventListener("click", () => {
+        cardSlot.innerHTML = "";
+      });
     cardSlot.querySelector(".atlas-btn")?.addEventListener("click", (e) => {
       e.preventDefault();
       onNavigate(`#/site/${encodeURIComponent(site.id)}`);

@@ -1,0 +1,183 @@
+// Browser tests for the dive atlas home page, routing, site page, animals page and new dive screen HUD.
+import { expect, test } from "@playwright/test";
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { busy, openDive, target } from "./helpers";
+
+const root = path.resolve(import.meta.dirname, "..");
+const dist = path.join(root, "dist");
+
+const MIME: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".woff2": "font/woff2",
+  ".webm": "video/webm",
+  ".svg": "image/svg+xml",
+};
+
+function startStaticServer(): Promise<{ base: string; close: () => void }> {
+  const server = http.createServer((req, res) => {
+    const urlPath = (req.url || "/").split("?")[0];
+    const filePath = path.join(dist, urlPath === "/" ? "index.html" : urlPath);
+    if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      res.writeHead(404);
+      res.end("Not found");
+      return;
+    }
+    const ext = path.extname(filePath);
+    res.writeHead(200, {
+      "Content-Type": MIME[ext] || "application/octet-stream",
+    });
+    fs.createReadStream(filePath).pipe(res);
+  });
+  return new Promise((resolve) =>
+    server.listen(0, "127.0.0.1", () => {
+      const addr = server.address() as { port: number };
+      resolve({
+        base: `http://127.0.0.1:${addr.port}`,
+        close: () => server.close(),
+      });
+    }),
+  );
+}
+
+test("atlas opens without WebGPU, supports search, site tabs, and animals page", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "gpu", { get: () => undefined });
+  });
+  const srv = await startStaticServer();
+  try {
+    await page.goto(`${srv.base}/index.html`, { waitUntil: "networkidle" });
+    await expect(page.locator(".atlas-legend-box h2")).toContainText(
+      "dive sites",
+    );
+    await expect(page.locator(".atlas-depth-box")).toBeVisible();
+    await expect(page.locator(".atlas-credit")).toContainText("GMRT");
+
+    // Clicking a non-dive site shows "No dive yet"
+    await page.locator('.site-pin[data-site="silfra"]').click();
+    await expect(page.locator(".atlas-card")).toContainText("Silfra");
+    await expect(page.locator(".atlas-card")).toContainText("No dive yet");
+
+    // Search finds an animal and navigates to animals page
+    const search = page.locator(".atlas-search input");
+    await search.fill("emperor angelfish");
+    await expect(page.locator(".atlas-search-results")).toContainText(
+      "Pomacanthus imperator",
+    );
+
+    // Site page Map and conditions + Animals tabs
+    await page.goto(`${srv.base}/index.html#/site/usat-liberty`, {
+      waitUntil: "networkidle",
+    });
+    await expect(page.locator(".site-stamp")).toHaveText(
+      "Reconstruction, not a survey",
+    );
+    const startHref = await page.locator(".go-dive").getAttribute("href");
+    expect(startHref).toContain("dive.html?site=usat-liberty");
+
+    await page.getByRole("tab", { name: /Animals/ }).click();
+    await expect(page.locator(".species-table")).toBeVisible();
+
+    // Darwin's Arch is stamped as reconstruction (no GR68 reuse licence)
+    await page.goto(`${srv.base}/index.html#/site/darwin-arch`, {
+      waitUntil: "networkidle",
+    });
+    await expect(page.locator(".site-stamp")).toHaveText(
+      "Reconstruction, not a survey",
+    );
+
+    // Global Animals page
+    await page.goto(`${srv.base}/index.html#/animals`, {
+      waitUntil: "networkidle",
+    });
+    await expect(page.locator(".animals-left .sub")).toHaveText(
+      "species recorded",
+    );
+    await expect(page.locator(".animals-panel-top h1")).toHaveText(
+      "Whale Shark",
+    );
+  } finally {
+    srv.close();
+  }
+});
+
+test("old ?site= links on index.html redirect to dive.html with all query params kept", async ({
+  page,
+}) => {
+  const srv = await startStaticServer();
+  try {
+    await page.route("**/dive.html*", (route) =>
+      route.fulfill({ status: 200, body: "<html>redirected</html>" }),
+    );
+    await page.goto(
+      `${srv.base}/index.html?site=usat-liberty&month=12&slot=night`,
+      { waitUntil: "commit" },
+    );
+    await page.waitForURL(
+      `${srv.base}/dive.html?site=usat-liberty&month=12&slot=night`,
+    );
+  } finally {
+    srv.close();
+  }
+});
+
+test("dive screen compass tape, arrow, heading, coordinates and depth follow the diver", async ({
+  page,
+}) => {
+  await openDive(
+    page,
+    `${target}?site=usat-liberty&month=11&slot=earlyMorning`,
+  );
+  await busy(page, 600);
+
+  const read = () =>
+    page.evaluate(() => {
+      const sr = document.querySelector("scuba-dive")?.shadowRoot!;
+      return {
+        dep: sr.getElementById("dep")?.textContent ?? "",
+        hdg: sr.getElementById("hdg")?.textContent ?? "",
+        coords: sr.getElementById("coords")?.textContent ?? "",
+        ndl: sr.getElementById("ndl")?.textContent ?? "",
+        tape: sr.getElementById("tape")?.getAttribute("transform") ?? "",
+        me: sr.getElementById("me")?.getAttribute("transform") ?? "",
+        mePos: sr.getElementById("me-pos")?.getAttribute("transform") ?? "",
+        camYaw: window.__cam.yaw,
+        camDepth: -window.__cam.p[1],
+      };
+    });
+
+  const before = await read();
+  expect(before.coords).toMatch(/[NS], .*[EW]/);
+  expect(before.hdg).toMatch(/^\d+°$/);
+  expect(before.ndl).toMatch(/(min|DECO)$/);
+  expect(Math.abs(parseFloat(before.dep) - before.camDepth)).toBeLessThan(0.3);
+
+  // Turn right with D: heading, tape transform and diver arrow rotate
+  await page.keyboard.down("KeyD");
+  await busy(page, 1200);
+  await page.keyboard.up("KeyD");
+  await busy(page, 400);
+
+  const afterTurn = await read();
+  expect(afterTurn.tape).not.toBe(before.tape);
+  expect(afterTurn.me).not.toBe(before.me);
+  expect(afterTurn.hdg).not.toBe(before.hdg);
+
+  // Rise with Space: depth decreases and matches camera
+  await page.keyboard.down("Space");
+  await busy(page, 1800);
+  await page.keyboard.up("Space");
+  await busy(page, 400);
+
+  const afterRise = await read();
+  expect(parseFloat(afterRise.dep)).toBeLessThan(parseFloat(afterTurn.dep));
+  expect(Math.abs(parseFloat(afterRise.dep) - afterRise.camDepth)).toBeLessThan(
+    0.5,
+  );
+});

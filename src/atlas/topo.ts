@@ -199,12 +199,7 @@ export function traceOutline(
 }
 
 /** Checkered nautical chart border frame (one motif across the atlas and site maps). */
-export function renderChartFrame(
-  W: number,
-  H: number,
-  b = 16,
-  n = 44,
-): string {
+export function renderChartFrame(W: number, H: number, b = 16, n = 44): string {
   let o = `<rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="${PALETTE.shell}" stroke-width="${b * 2}"/>`;
   const X = (W - 2 * b) / n;
   const m = Math.max(2, Math.round((H - 2 * b) / X / 2) * 2);
@@ -319,7 +314,11 @@ export function renderTopoSvg(
 }
 
 /** Projects a world (x, z) point into the topo's rotated (u, v) plane. */
-export function worldToTopoUV(t: SiteTopo, x: number, z: number): [number, number] {
+export function worldToTopoUV(
+  t: SiteTopo,
+  x: number,
+  z: number,
+): [number, number] {
   const rad = (t.rotationDeg * Math.PI) / 180;
   const dx = Math.sin(rad);
   const dz = -Math.cos(rad);

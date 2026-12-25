@@ -206,7 +206,10 @@ test("generated atlas data files exist, are compact, and cover all catalogue and
     .map((d) => d.name);
   expect(sites.length).toBeGreaterThanOrEqual(catDirs.length);
   for (const id of catDirs) {
-    expect(sites.some((s) => s.id === id), `catalogue site ${id}`).toBe(true);
+    expect(
+      sites.some((s) => s.id === id),
+      `catalogue site ${id}`,
+    ).toBe(true);
   }
   expect(sites.some((s) => s.id === "minimal")).toBe(false);
   expect(sites.some((s) => s.id === "piece-garden")).toBe(false);

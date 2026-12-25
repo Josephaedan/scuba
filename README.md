@@ -1,8 +1,8 @@
 # Richelieu Rock dive
 
-A WebGPU dive over a reef described by a JSON configuration, written in TypeScript. Richelieu Rock is the default site. The build makes one HTML file. You can double-click it to run the demo. No server is needed.
+A WebGPU dive over a reef described by a JSON configuration, written in TypeScript, paired with a Dive Atlas home page. Richelieu Rock is the default site. The build writes two pages in `dist/`: `index.html` (the Dive Atlas, no WebGPU required) and `dive.html` (the 3D WebGPU dive). Old links with `?site=` on `index.html` redirect to `dive.html` with all query options kept.
 
-**Not for dive planning.** Parts of the reef shapes are guessed, not surveyed. Fish positions are random. Do not use this to plan a dive.
+**Not for dive planning or real diving.** Parts of the reef shapes are guessed, not surveyed. Fish positions are random. The dive computer's no-stop time is simulated with Bühlmann ZH-L16C (1995, air). Do not use this to plan a dive.
 
 The original single-file version is kept as `richelieu-rock.html`. It is the comparison baseline.
 
@@ -17,7 +17,8 @@ The original single-file version is kept as `richelieu-rock.html`. It is the com
 ```sh
 npm install          # once
 npm run dev          # development server, with reload
-npm run build        # writes dist/index.html, one file
+npm run build        # writes dist/index.html (atlas) and dist/dive.html (dive)
+npm run atlas:data   # rebuilds compact public/atlas-data/*.json from sites/ and catalogue/
 npm run typecheck    # TypeScript check, no output files
 npm run schema       # rewrites schema/*.json after a change to the site or species definition
 npm test             # builds, then runs the browser tests in Chrome and Edge

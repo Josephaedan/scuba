@@ -271,7 +271,7 @@ export function createDisplay(
     for (const b of Array.from($("bars").children) as HTMLElement[])
       b.setAttribute("aria-pressed", String(b.dataset.m == String(m)));
     $("tmp").textContent = temperature
-      ? temperature.celsius[m].toFixed(1) + " °C"
+      ? temperature.celsius[m].toFixed(1) + "°C"
       : "–";
     const sightings = records
       ? `${records.counts[m]} iNaturalist records.`
@@ -332,6 +332,10 @@ export function createDisplay(
   };
   setV(s.visR);
   if (hidden) ui.classList.add("off");
+  const initialTotal = (site.species?.length ?? 0) + (site.corals?.length ?? 0);
+  if (initialTotal > 0) {
+    $("log").replaceChildren(element("b", `0 of ${initialTotal} species found`));
+  }
 
   // Dive computer state (Bühlmann ZH-L16C, air).
   const tissues = createTissueState();
@@ -345,7 +349,9 @@ export function createDisplay(
   const baseLon = site.location?.longitude;
   const metresPerLat = 111_320;
   const metresPerLon =
-    baseLat != null ? Math.max(10_000, 111_320 * Math.cos((baseLat * Math.PI) / 180)) : 111_320;
+    baseLat != null
+      ? Math.max(10_000, 111_320 * Math.cos((baseLat * Math.PI) / 180))
+      : 111_320;
 
   return {
     setMonth,
@@ -396,7 +402,8 @@ export function createDisplay(
         const lon = baseLon + posX / metresPerLon;
         $("coords").textContent = formatLatLon(lat, lon);
       } else {
-        $("coords").textContent = `${posX.toFixed(0)} m E, ${(-posZ).toFixed(0)} m N`;
+        $("coords").textContent =
+          `${posX.toFixed(0)} m E, ${(-posZ).toFixed(0)} m N`;
       }
 
       if (miniMap) {
@@ -453,10 +460,10 @@ export function createDisplay(
         m.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     },
     log(seen, total) {
-      const label = document.createElement("span");
-      const count = element("b", `${seen.size}`);
-      label.append(count, ` of ${total} species found`);
-      $("log").replaceChildren(label);
+      const count = element("b", `${seen.size} of ${total} species found`);
+      const list = element("span", [...seen.keys()].reverse().join(", "));
+      list.className = "found-list";
+      $("log").replaceChildren(count, list);
     },
   };
 }

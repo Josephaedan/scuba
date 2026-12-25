@@ -1204,7 +1204,9 @@ svg text {
     width: fit-content;
   }
   .atlas-card {
-    position: static;
+    position: relative;
+    left: auto !important;
+    top: auto !important;
     width: auto;
     margin: 12px 16px;
   }

@@ -54,7 +54,12 @@ function defaultViewForSite(detail: AtlasSiteDetail): {
   };
 }
 
-function buildStartButton(siteId: string, month: number, slot: TimeSlot, extraClass = ""): HTMLElement {
+function buildStartButton(
+  siteId: string,
+  month: number,
+  slot: TimeSlot,
+  extraClass = "",
+): HTMLElement {
   const a = document.createElement("a");
   a.className = `go-dive ${extraClass}`.trim();
   a.href = diveUrl(siteId, month, slot);
@@ -77,7 +82,10 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
 
   // Depth contour labels along the right edge
   const labelU = u0 + (MW - 88) / s;
-  const labelI = Math.max(0, Math.min(topo.w - 1, Math.round((labelU - topo.x0) / topo.step)));
+  const labelI = Math.max(
+    0,
+    Math.min(topo.w - 1, Math.round((labelU - topo.x0) / topo.step)),
+  );
   for (let d = 5; d <= 30; d += 5) {
     let j = 0;
     while (j < topo.h - 1 && G[labelI + j * topo.w] > -d) j++;
@@ -101,14 +109,24 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     const l = topo.landmarks[idx];
     const [x, y] = X(l.p[0], l.p[1]);
     if (x < 30 || x > MW - 30 || y < 30 || y > MH - 30) continue;
-    const preset = detail.id === "usat-liberty" ? libertyOffsets[l.name] : undefined;
+    const preset =
+      detail.id === "usat-liberty" ? libertyOffsets[l.name] : undefined;
     if (detail.id === "usat-liberty" && !preset) continue;
-    const [dx, dy] = preset ?? [idx % 2 === 0 ? -90 : 90, idx % 3 === 0 ? -64 : 52];
+    const [dx, dy] = preset ?? [
+      idx % 2 === 0 ? -90 : 90,
+      idx % 3 === 0 ? -64 : 52,
+    ];
     const ex = Math.max(90, Math.min(MW - 90, x + dx));
     const ey = Math.max(60, Math.min(MH - 60, y + dy));
     const dk = ey > 420;
-    const vx = Math.max(0, Math.min(topo.w - 1, Math.round((ex / s + u0 - topo.x0) / topo.step)));
-    const vy = Math.max(0, Math.min(topo.h - 1, Math.round((ey / s + v0 - topo.z0) / topo.step)));
+    const vx = Math.max(
+      0,
+      Math.min(topo.w - 1, Math.round((ex / s + u0 - topo.x0) / topo.step)),
+    );
+    const vy = Math.max(
+      0,
+      Math.min(topo.h - 1, Math.round((ey / s + v0 - topo.z0) / topo.step)),
+    );
     const ha = depthTint(-G[vx + vy * topo.w]);
     out += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${dk ? PALETTE.shell : PALETTE.ink}" stroke-width="1.6"/>`;
     out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${PALETTE.shell}" stroke="${PALETTE.ink}" stroke-width="2"/>`;
@@ -170,7 +188,8 @@ function buildConditionLine(
     (m, i) =>
       `<text font-size="14" font-weight="600" x="${x(i).toFixed(1)}" y="121" text-anchor="middle" fill="${PALETTE.ink}">${m[0]}</text>`,
   ).join("");
-  const cur = unit === "°C" ? values[month].toFixed(1) : Math.round(values[month]);
+  const cur =
+    unit === "°C" ? values[month].toFixed(1) : Math.round(values[month]);
   return `<div class="cond-line">
     <p class="cond-line-head"><b>${esc(title)}</b><span>${cur} ${esc(unit)}</span></p>
     <svg viewBox="0 0 350 126" aria-label="${esc(title)} by month">${segs}<path d="M0 104H350" stroke="${PALETTE.ink}" stroke-width="1.5"/>${dot}${labels}</svg>
@@ -198,7 +217,8 @@ export function renderSitePage(
   page.className = "site-page";
 
   function render(): void {
-    const place = [detail.region, detail.country].filter(Boolean).join(", ") || "–";
+    const place =
+      [detail.region, detail.country].filter(Boolean).join(", ") || "–";
     const tabBar = document.createElement("div");
     tabBar.className = "site-tabs";
     tabBar.setAttribute("role", "tablist");
@@ -273,16 +293,22 @@ export function renderSitePage(
           </div>
         </div>
       `;
-      strip.appendChild(buildStartButton(detail.id, month, slot, "site-strip-go"));
+      strip.appendChild(
+        buildStartButton(detail.id, month, slot, "site-strip-go"),
+      );
 
       strip.addEventListener("click", (e) => {
-        const mb = (e.target as HTMLElement).closest<HTMLButtonElement>(".month-bar");
+        const mb = (e.target as HTMLElement).closest<HTMLButtonElement>(
+          ".month-bar",
+        );
         if (mb) {
           month = Number(mb.dataset.m);
           render();
           return;
         }
-        const sb = (e.target as HTMLElement).closest<HTMLButtonElement>(".slot-seg button");
+        const sb = (e.target as HTMLElement).closest<HTMLButtonElement>(
+          ".slot-seg button",
+        );
         if (sb) {
           slot = sb.dataset.slot as TimeSlot;
           render();
@@ -345,10 +371,7 @@ export function renderSitePage(
       if (selected) selectedId = selected.id;
 
       const rowsToShow = filtered.slice(0, 60);
-      const maxMo = Math.max(
-        1,
-        ...rowsToShow.flatMap((x) => x.monthly ?? []),
-      );
+      const maxMo = Math.max(1, ...rowsToShow.flatMap((x) => x.monthly ?? []));
 
       const body = document.createElement("div");
       body.className = "site-animals-body";
@@ -403,13 +426,17 @@ export function renderSitePage(
       `;
 
       listCol.addEventListener("click", (e) => {
-        const chip = (e.target as HTMLElement).closest<HTMLButtonElement>(".kind-chips button");
+        const chip = (e.target as HTMLElement).closest<HTMLButtonElement>(
+          ".kind-chips button",
+        );
         if (chip) {
           activeGroup = chip.dataset.group as AnimalGroup | "all";
           render();
           return;
         }
-        const row = (e.target as HTMLElement).closest<HTMLTableRowElement>("tbody tr");
+        const row = (e.target as HTMLElement).closest<HTMLTableRowElement>(
+          "tbody tr",
+        );
         if (row && row.dataset.species) {
           selectedId = row.dataset.species;
           render();
@@ -417,7 +444,9 @@ export function renderSitePage(
       });
       listCol.addEventListener("keydown", (e) => {
         if (e.key !== "Enter" && e.key !== " ") return;
-        const row = (e.target as HTMLElement).closest<HTMLTableRowElement>("tbody tr");
+        const row = (e.target as HTMLElement).closest<HTMLTableRowElement>(
+          "tbody tr",
+        );
         if (row && row.dataset.species) {
           e.preventDefault();
           selectedId = row.dataset.species;

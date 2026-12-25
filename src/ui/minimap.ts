@@ -66,9 +66,15 @@ export function buildMiniMap(site: Site, terrain: Terrain): MiniMapInfo {
     const denom = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
     if (Math.abs(denom) < 1e-6) continue;
     const jMin = Math.max(0, Math.ceil((Math.min(az, bz, cz) - z0) / step));
-    const jMax = Math.min(h - 1, Math.floor((Math.max(az, bz, cz) - z0) / step));
+    const jMax = Math.min(
+      h - 1,
+      Math.floor((Math.max(az, bz, cz) - z0) / step),
+    );
     const iMin = Math.max(0, Math.ceil((Math.min(ax, bx, cx) - x0) / step));
-    const iMax = Math.min(w - 1, Math.floor((Math.max(ax, bx, cx) - x0) / step));
+    const iMax = Math.min(
+      w - 1,
+      Math.floor((Math.max(ax, bx, cx) - x0) / step),
+    );
     if (jMin > jMax || iMin > iMax) continue;
 
     for (let j = jMin; j <= jMax; j++) {

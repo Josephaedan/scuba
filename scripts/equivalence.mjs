@@ -52,7 +52,7 @@ const originalFile = resolve(
   opt("--original", resolve(root, "richelieu-rock.html")),
 );
 const candidateFile = resolve(
-  opt("--candidate", resolve(root, "dist/index.html")),
+  opt("--candidate", resolve(root, "dist/dive.html")),
 );
 const outDir = resolve(opt("--out", resolve(root, "test-output/equivalence")));
 const pairsDir = resolve(outDir, "pairs");

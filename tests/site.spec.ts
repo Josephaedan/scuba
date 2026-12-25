@@ -38,6 +38,7 @@ test("Richelieu Rock is the default and comes from its configuration", async ({
   const bar = page.locator('#bars button[data-m="1"]');
   await expect(bar).toHaveAttribute("aria-label", "February, 282 sightings");
   await expect(bar.locator("i")).toHaveAttribute("style", "height:26px");
+  await page.locator("#menu-btn").click();
   await page.locator('#bars button[data-m="5"]').click();
   await expect(page.locator("#note")).toHaveText(
     "June: 0 iNaturalist records. Monsoon season, when the park normally closes.",
@@ -114,14 +115,22 @@ test("an unknown ?site= says which sites exist", async ({ page }) => {
  * The bundled sites are object literals in the inline script.
  */
 function edited(name: string, ...changes: [RegExp, string][]): string {
-  let html = readFileSync(resolve("dist/index.html"), "utf8");
+  const htmlPath = resolve("dist/dive.html");
+  let html = readFileSync(htmlPath, "utf8");
+  const m = html.match(/<script type="module"[^>]*src="([^"]+)"/);
+  if (!m) throw new Error("No module script found in dist/dive.html");
+  const scriptPath = resolve("dist", m[1]);
+  let script = readFileSync(scriptPath, "utf8");
   for (const [from, to] of changes) {
     expect(
-      html.match(new RegExp(from, "g")),
+      script.match(new RegExp(from, "g")),
       `${from} in the build`,
     ).toHaveLength(1);
-    html = html.replace(from, () => to);
+    script = script.replace(from, () => to);
   }
+  const scriptOut = resolve(capturesDir, "..", `${name}.js`);
+  writeFileSync(scriptOut, script);
+  html = html.replace(m[1], pathToFileURL(scriptOut).href);
   const file = resolve(capturesDir, "..", name);
   writeFileSync(file, html);
   return pathToFileURL(file).href;

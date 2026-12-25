@@ -39,8 +39,9 @@ const vite = await createServer({
 try {
   const { parseSite } = await vite.ssrLoadModule("/src/config/parse.ts");
   const { buildTerrain } = await vite.ssrLoadModule("/src/terrain/mesh.ts");
-  const { resolve: resolveCatalogue } =
-    await vite.ssrLoadModule("/catalogue/schema.ts");
+  const { resolve: resolveCatalogue } = await vite.ssrLoadModule(
+    "/catalogue/schema.ts",
+  );
   const { boxBlur, traceOutline, renderTopoSvg } =
     await vite.ssrLoadModule("/src/atlas/topo.ts");
 
@@ -239,7 +240,12 @@ try {
       const p = [0, 1, 2].map((k) => {
         const i = I[t + k] * 8;
         const [u, v] = R(V[i], V[i + 2]);
-        return [u, V[i + 1], v, Math.round(Math.hypot(V[i + 3], V[i + 4], V[i + 5]))];
+        return [
+          u,
+          V[i + 1],
+          v,
+          Math.round(Math.hypot(V[i + 3], V[i + 4], V[i + 5])),
+        ];
       });
       const [a, b, c] = p;
       const m = Math.max(a[3], b[3], c[3]);
@@ -263,7 +269,8 @@ try {
           m,
         ]);
       }
-      const denom = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+      const denom =
+        (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
       if (Math.abs(denom) < 1e-9) continue;
       const minX = Math.min(a[0], b[0], c[0]);
       const maxX = Math.max(a[0], b[0], c[0]);
@@ -277,8 +284,10 @@ try {
         const z = z0 + j * step;
         for (let i = i0; i <= i1; i++) {
           const x = x0 + i * step;
-          const l = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / denom;
-          const n = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / denom;
+          const l =
+            ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / denom;
+          const n =
+            ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / denom;
           const o = 1 - l - n;
           if (l < -1e-6 || n < -1e-6 || o < -1e-6) continue;
           const y = l * a[1] + n * b[1] + o * c[1];
@@ -383,7 +392,8 @@ try {
   for (const id of allSiteIds) {
     const cat = catById.get(id);
     const raw = rawSites.get(id);
-    const loc = raw?.location ?? cat?.location?.find((l) => !l.of) ?? cat?.location?.[0];
+    const loc =
+      raw?.location ?? cat?.location?.find((l) => !l.of) ?? cat?.location?.[0];
     if (!loc || loc.latitude == null || loc.longitude == null) continue;
 
     const hasDive = Boolean(raw);
@@ -422,46 +432,52 @@ try {
           scientificName: s.scientificName || "",
           group: normGroup(s.group),
           records: typeof s.records === "number" ? s.records : null,
-          monthly: Array.isArray(s.monthly) && s.monthly.length === 12 ? s.monthly : null,
+          monthly:
+            Array.isArray(s.monthly) && s.monthly.length === 12
+              ? s.monthly
+              : null,
           surveys: typeof s.surveys === "number" ? s.surveys : null,
           lengthCm: typeof tr?.lengthCm === "number" ? tr.lengthCm : null,
-          depthShallowM: typeof tr?.depthShallowM === "number" ? tr.depthShallowM : null,
+          depthShallowM:
+            typeof tr?.depthShallowM === "number" ? tr.depthShallowM : null,
           depthDeepM: typeof tr?.depthDeepM === "number" ? tr.depthDeepM : null,
           hasModel: modelIds.has(s.id),
         };
-        if (loopSet.has(s.id)) entry.loopUrl = `./atlas-data/loops/${s.id}.webm`;
+        if (loopSet.has(s.id))
+          entry.loopUrl = `./atlas-data/loops/${s.id}.webm`;
         return entry;
       });
       // Sort most-seen first inside the site species table
       siteSpecies.sort(
         (a, b) =>
-          (b.records ?? -1) - (a.records ?? -1) ||
-          a.name.localeCompare(b.name),
+          (b.records ?? -1) - (a.records ?? -1) || a.name.localeCompare(b.name),
       );
 
       const condSources = [];
       const tempRow =
         raw.conditions?.temperature?.celsius ??
-        cat?.temperature?.find((t) => t.celsius.every((v) => v !== null))?.celsius ??
+        cat?.temperature?.find((t) => t.celsius.every((v) => v !== null))
+          ?.celsius ??
         null;
       const visRow =
         raw.conditions?.visibility?.metres ??
         cat?.visibility?.find(
-          (v) => v.licence !== "ESA-CCI-free-and-open" && v.metres.every((x) => x !== null),
+          (v) =>
+            v.licence !== "ESA-CCI-free-and-open" &&
+            v.metres.every((x) => x !== null),
         )?.metres ??
         null;
       const recRow =
-        raw.conditions?.records?.counts ??
-        cat?.records?.[0]?.counts ??
-        null;
+        raw.conditions?.records?.counts ?? cat?.records?.[0]?.counts ?? null;
       const seasonRow =
-        raw.conditions?.season?.notes ??
-        cat?.season?.[0]?.notes ??
-        null;
+        raw.conditions?.season?.notes ?? cat?.season?.[0]?.notes ?? null;
 
-      if (raw.conditions?.temperature?.source) condSources.push(raw.conditions.temperature.source);
-      if (raw.conditions?.visibility?.source) condSources.push(raw.conditions.visibility.source);
-      if (raw.conditions?.records?.source) condSources.push(raw.conditions.records.source);
+      if (raw.conditions?.temperature?.source)
+        condSources.push(raw.conditions.temperature.source);
+      if (raw.conditions?.visibility?.source)
+        condSources.push(raw.conditions.visibility.source);
+      if (raw.conditions?.records?.source)
+        condSources.push(raw.conditions.records.source);
 
       // Reef Life Survey total nearby if present in cc-by
       const detail = {
@@ -495,7 +511,9 @@ try {
       );
       console.log(
         `sites/${id}.json`,
-        (fs.statSync(path.join(sitesOutDir, `${id}.json`)).size / 1024).toFixed(1),
+        (fs.statSync(path.join(sitesOutDir, `${id}.json`)).size / 1024).toFixed(
+          1,
+        ),
         "KB",
         `(${siteSpecies.length} species)`,
       );

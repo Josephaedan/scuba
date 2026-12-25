@@ -83,7 +83,9 @@ export function fmtDepth(m: number | null | undefined): string {
 }
 
 export function prefersReducedMotion(): boolean {
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  return (
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
+  );
 }
 
 /** Builds the shared top header with navigation and live search across sites and animals. */

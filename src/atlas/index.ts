@@ -94,7 +94,9 @@ export function createHttpAtlasSource(baseUrl = "./atlas-data"): AtlasSource {
       const res = await fetch(`${base}/sites/${safe}.json`);
       if (res.status === 404) return null;
       if (!res.ok) {
-        throw new Error(`Atlas fetch failed (${res.status}): sites/${safe}.json`);
+        throw new Error(
+          `Atlas fetch failed (${res.status}): sites/${safe}.json`,
+        );
       }
       return (await res.json()) as AtlasSiteDetail;
     },

@@ -51,19 +51,18 @@ canvas {
   line-height: 1.15;
 }
 #log b {
-  font-size: 34px;
+  font-size: 20px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: #fff;
 }
 #log .found-list {
-  display: none;
-  font-size: 13px;
-  font-weight: 500;
-  margin-top: 6px;
-  color: #e6f3f2;
-  max-height: 30cqh;
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---------- Top right: menu button & options drawer ---------- */
@@ -271,10 +270,7 @@ input:focus-visible {
 }
 #minimap text {
   font-family:
-    "Bricolage Grotesque Variable",
-    "Segoe UI",
-    system-ui,
-    sans-serif;
+    "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
   text-shadow:
     0 1px 3px #06122acc,
     0 0 10px #06122a99;
@@ -318,10 +314,7 @@ input:focus-visible {
 }
 #computer text {
   font-family:
-    "Bricolage Grotesque Variable",
-    "Segoe UI",
-    system-ui,
-    sans-serif;
+    "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
   text-shadow:
     0 1px 3px #06122acc,
     0 0 10px #06122a88;

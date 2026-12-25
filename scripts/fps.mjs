@@ -23,7 +23,7 @@ const original = {
   name: "original",
   url: url(option("--original") ?? "richelieu-rock.html"),
 };
-const candidate = { name: "candidate", url: url("dist/index.html") };
+const candidate = { name: "candidate", url: url("dist/dive.html") };
 
 const wreck = { name: "liberty", url: `${candidate.url}?site=usat-liberty` };
 
