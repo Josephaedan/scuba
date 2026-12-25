@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { testPort } from "../scripts/test-port.mjs";
 
 declare global {
   interface Window {
@@ -13,10 +14,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The page under test. Default: the built dive page served from dist/. */
 export const target: string =
-  process.env.RR_URL ?? "http://127.0.0.1:4173/dive.html";
+  process.env.RR_URL ?? `http://127.0.0.1:${testPort}/dive.html`;
 
 /** The built atlas home page served from dist/. */
-export const atlasTarget: string = "http://127.0.0.1:4173/index.html";
+export const atlasTarget: string = `http://127.0.0.1:${testPort}/index.html`;
 
 /** Git-ignored folder for screenshots. */
 export const capturesDir = resolve(root, "test-output/captures");
