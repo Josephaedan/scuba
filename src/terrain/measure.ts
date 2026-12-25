@@ -283,7 +283,9 @@ export function measure(T: Terrain): Measurements {
           z = mean[1] + ax[1] * a + right[1] * w;
         // Something standing on the floor is not the floor.
         const depth = floor(x, z);
-        if (ship.distance(x, -depth, z) < 1) continue;
+        // Something standing on the floor, or the flat deep bed past the slope, is not the slope.
+        if (ship.distance(x, -depth, z) < 1 || depth >= -field.sand - 0.5)
+          continue;
         pts.push([x, z, depth]);
         n++;
         sx += x;
@@ -323,12 +325,13 @@ export function measure(T: Terrain): Measurements {
     (g) => g / Math.hypot(seaward.gx, seaward.gz),
   );
   const [hx, , hz] = point(top);
+  const bed = (x: number, z: number) => -field.floorHeight(x, z);
   let shore = 0;
-  while (shore < 150 && floor(hx + up[0] * shore, hz + up[1] * shore) > 3)
+  while (shore < 150 && bed(hx + up[0] * shore, hz + up[1] * shore) > 3)
     shore += 0.5;
   // The floor levels off into a shallow shelf, so carry the slope on to the surface.
-  const at = floor(hx + up[0] * shore, hz + up[1] * shore),
-    before = floor(hx + up[0] * (shore - 5), hz + up[1] * (shore - 5));
+  const at = bed(hx + up[0] * shore, hz + up[1] * shore),
+    before = bed(hx + up[0] * (shore - 5), hz + up[1] * (shore - 5));
   shore += (at / Math.max(before - at, 0.1)) * 5;
 
   /* ---------- ways through ---------- */

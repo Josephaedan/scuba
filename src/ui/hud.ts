@@ -14,6 +14,7 @@ import {
   stepTissues,
 } from "../atlas/buhlmann";
 import { formatLatLon, PALETTE, yawToMapAngleDeg } from "../atlas/topo";
+import { formatTrackCredit, type DiveSound, type MusicTrack } from "../sound";
 import { diverMapPosition, type MiniMapInfo } from "./minimap";
 
 const MONTHS = [
@@ -75,6 +76,15 @@ const MARKUP = `
   <div id="slots"><span>Time</span><div class="seg"><button type="button" data-slot="earlyMorning">Morning</button><button type="button" data-slot="afternoon">Afternoon</button><button type="button" data-slot="night">Night</button></div></div>
   <div id="quality"><span>Quality</span><div class="seg"><button type="button" data-q="auto">Auto</button><button type="button" data-q="low">Low</button><button type="button" data-q="medium">Med</button><button type="button" data-q="high">High</button><button type="button" data-q="full">Full</button></div></div>
   <div id="sw"><span>View</span><button type="button" id="bv"></button></div>
+  <div id="sound-box">
+    <div id="sound-row"><span>Sound</span><button type="button" id="sound-mute">Mute</button></div>
+    <label for="vol-dive"><span>Dive sounds</span><output id="vol-dive-o">75%</output></label><input id="vol-dive" type="range" min="0" max="100" value="75">
+    <div id="music-box" class="off">
+      <div id="music-row"><span>Music</span><button type="button" id="music-toggle" aria-pressed="false">Off</button></div>
+      <label for="vol-music"><span>Music volume</span><output id="vol-music-o">50%</output></label><input id="vol-music" type="range" min="0" max="100" value="50">
+      <div id="music-credits"></div>
+    </div>
+  </div>
   <a id="atlas-link" href="./index.html">Back to dive atlas</a>
   <p id="deco-credit">No-stop time: Bühlmann ZH-L16C (1995), air, sea level. Simulated — not for real diving.</p>
 </div>
@@ -190,6 +200,8 @@ export interface Display {
   hint(on: boolean): boolean;
   /** Places and fades the soft floating marker above the macro rock. */
   macroMarker(x: number, y: number, opacity: number): void;
+  /** Refreshes the sound controls after a keyboard mute toggle. */
+  syncSound?(): void;
   /** The species found so far, newest first. */
   log(seen: ReadonlyMap<string, unknown>, total: number): void;
 }
@@ -214,6 +226,7 @@ export function createDisplay(
   onTimeSlot?: (slot: TimeSlot) => void,
   onQuality?: (mode: QualityMode) => void,
   miniMap?: MiniMapInfo,
+  sound?: DiveSound,
 ): Display {
   const ui = document.createElement("div");
   ui.id = "ui";
@@ -317,6 +330,63 @@ export function createDisplay(
   setMonth(s.month);
   setTimeSlot(s.timeSlot);
   setQuality(s.quality);
+  let syncSound: (() => void) | undefined;
+  if (sound) {
+    const muteBtn = $("sound-mute") as HTMLButtonElement;
+    const diveVol = $("vol-dive") as HTMLInputElement;
+    const diveVolOut = $("vol-dive-o") as HTMLOutputElement;
+    const musicBox = $("music-box") as HTMLElement;
+    const musicBtn = $("music-toggle") as HTMLButtonElement;
+    const musicVol = $("vol-music") as HTMLInputElement;
+    const musicVolOut = $("vol-music-o") as HTMLOutputElement;
+    const credits = $("music-credits") as HTMLElement;
+    syncSound = (): void => {
+      const st = sound.getState();
+      muteBtn.textContent = st.muted ? "Unmute" : "Mute";
+      muteBtn.setAttribute("aria-pressed", String(st.muted));
+      const dv = Math.round(st.diveVolume * 100);
+      diveVol.value = String(dv);
+      diveVolOut.textContent = `${dv}%`;
+      const mv = Math.round(st.musicVolume * 100);
+      musicVol.value = String(mv);
+      musicVolOut.textContent = `${mv}%`;
+      musicBtn.textContent = st.musicEnabled ? "On" : "Off";
+      musicBtn.setAttribute("aria-pressed", String(st.musicEnabled));
+      const tracks: readonly MusicTrack[] = sound.getTracks();
+      musicBox.classList.toggle("off", tracks.length === 0);
+      if (tracks.length > 0 && credits.childElementCount === 0) {
+        const list = document.createElement("ul");
+        for (const t of tracks) {
+          const li = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = t.sourceUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = formatTrackCredit(t);
+          li.appendChild(link);
+          list.appendChild(li);
+        }
+        credits.replaceChildren(element("span", "Music credits"), list);
+      }
+    };
+    muteBtn.onclick = () => {
+      sound.toggleMute();
+      syncSound?.();
+    };
+    diveVol.oninput = () => {
+      sound.setDiveVolume(Number(diveVol.value) / 100);
+      syncSound?.();
+    };
+    musicBtn.onclick = () => {
+      sound.setMusicEnabled(!sound.getState().musicEnabled);
+      syncSound?.();
+    };
+    musicVol.oninput = () => {
+      sound.setMusicVolume(Number(musicVol.value) / 100);
+      syncSound?.();
+    };
+    syncSound();
+  }
   vis.oninput = () => {
     s.visPinned = true;
     setV(vis.value);
@@ -347,6 +417,7 @@ export function createDisplay(
     setTimeSlot,
     setQuality,
     setView,
+    syncSound,
     toggle: () => {
       ui.classList.toggle("off");
     },

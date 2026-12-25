@@ -237,7 +237,9 @@ input:focus-visible {
   font-size: 12.5px;
   font-weight: 600;
 }
-#sw button {
+#sw button,
+#sound-row button,
+#music-row button {
   font: inherit;
   color: #15244a;
   background: #f7e3da;
@@ -246,6 +248,51 @@ input:focus-visible {
   padding: 5px 10px;
   font-weight: 700;
   cursor: pointer;
+}
+#sound-box {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(247, 227, 218, 0.2);
+}
+#sound-row,
+#music-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+#sound-row {
+  margin-top: 0;
+}
+#sound-row button[aria-pressed="true"],
+#music-row button[aria-pressed="true"] {
+  background: #ffb81c;
+  color: #15244a;
+}
+#music-box {
+  margin-top: 10px;
+}
+#music-credits {
+  margin-top: 8px;
+  font-size: 11px;
+  opacity: 0.82;
+}
+#music-credits span {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+#music-credits ul {
+  margin: 0;
+  padding-left: 14px;
+}
+#music-credits a {
+  color: #ffb81c;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 #atlas-link {
   display: inline-block;
