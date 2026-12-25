@@ -109,6 +109,7 @@ export const SITES_WITH_BG: ReadonlySet<string> = new Set([
   "usat-liberty",
   "ss-thistlegorm",
   "um-el-faroud",
+  "james-eagan-layne",
   "richelieu-rock",
   "darwin-arch",
   "whalers-cove",

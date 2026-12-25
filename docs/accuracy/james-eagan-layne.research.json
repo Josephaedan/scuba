@@ -1,0 +1,136 @@
+{
+  "title": "SS James Eagan Layne, United Kingdom (Whitsand Bay, Cornwall)",
+  "site": "james-eagan-layne",
+  "basis": [
+    "**Survey and dive-tour evidence:** the [Liberty 70 site plan](https://shipsproject.org/Liberty70/Liberty70_site_plan.html) and [Liberty 70 tour](https://shipsproject.org/Liberty70/tour.html) (The SHIPS Project), [Divernet Wreck Tour 62](https://divernet.com/scuba-diving/wreck-tours/wreck-tour-62-the-james-eagan-layne/), [Wikipedia](https://en.wikipedia.org/wiki/SS_James_Eagan_Layne), [East Cornwall Divers](https://www.eastcornwalldivers.co.uk/dive-sites/wreck-dives/james-eagan-layne/), and [Plymouth Sound Divers](https://www.plymouthdivers.org.uk/james-egan-layne-28-oct-18/).",
+    "**Ship class particulars:** EC2-S-C1 Liberty ship (422 ft 8 in / 128.9 m registered, 57 ft / 17.37 m beam, 37 ft 4 in / 11.38 m moulded depth to upper deck). Hull lines are approximated from U.S. Maritime Commission principal dimensions and reference photographs of the preserved sister ship *SS Jeremiah O'Brien* afloat.",
+    "**Condition currency & war grave status:** Latest dated dive report opened is October 2018 (Plymouth Sound Divers); no 2019–2026 structural survey found. No crew died in the sinking (69 aboard, Wikipedia), so the wreck is not a war grave. Legal protection status is unconfirmed."
+  ],
+  "rows": [
+    {
+      "label": "Registered hull length (broken hull parts measured)",
+      "researched": "128.9 m (422 ft 8 in registered; 134.57 m LOA)",
+      "measure": "hullLength",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/SS_James_Eagan_Layne); [SHIPS record](https://shipsproject.org/Wrecks/Wk_JamesEaganLayne.html)",
+      "value": 128.9
+    },
+    {
+      "label": "Length as it lies, including the hold 5 collapse gap",
+      "researched": "about 135–145 m (98 m main hull + ~30 m stern separation)",
+      "measure": "overallLength",
+      "unit": "m",
+      "sources": "[Liberty 70 site plan](https://shipsproject.org/Liberty70/Liberty70_site_plan.html)"
+    },
+    {
+      "label": "Beam",
+      "researched": "17.37 m (57 ft)",
+      "measure": "beam",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/SS_James_Eagan_Layne); [SHIPS record](https://shipsproject.org/Wrecks/Wk_JamesEaganLayne.html)",
+      "value": 17.37
+    },
+    {
+      "label": "Hull depth (keel to upper deck)",
+      "researched": "11.38 m (37 ft 4 in moulded depth, EC2-S-C1)",
+      "measure": "hullDepth",
+      "unit": "m",
+      "sources": "[EC2-S-C1 class specs](https://en.wikipedia.org/wiki/Liberty_ship)",
+      "value": 11.4
+    },
+    {
+      "label": "Bow heading",
+      "researched": "042° true (NE)",
+      "measure": "heading",
+      "unit": "°",
+      "sources": "[Liberty 70 site plan](https://shipsproject.org/Liberty70/Liberty70_site_plan.html)",
+      "value": 42
+    },
+    {
+      "label": "Forward hull lean from upright",
+      "researched": "0° (upright)",
+      "measure": "lean",
+      "unit": "°",
+      "sources": "[East Cornwall Divers](https://www.eastcornwalldivers.co.uk/dive-sites/wreck-dives/james-eagan-layne/)",
+      "value": 0
+    },
+    {
+      "label": "Gap across collapsed hold 5 to stern",
+      "researched": "25–30 m reported (modelled 20 m to fit engine box)",
+      "measure": "gap",
+      "unit": "m",
+      "sources": "[Liberty 70 site plan](https://shipsproject.org/Liberty70/Liberty70_site_plan.html); [East Cornwall Divers](https://www.eastcornwalldivers.co.uk/dive-sites/wreck-dives/james-eagan-layne/)"
+    },
+    {
+      "label": "Shallowest point (bow peak)",
+      "researched": "7.3 m charted least depth (UKHO 17655); ~8 m pre-collapse",
+      "measure": "shallowest",
+      "unit": "m",
+      "sources": "[UKHO 17655 via EMODnet](https://ows.emodnet-humanactivities.eu/); [Divernet](https://divernet.com/scuba-diving/wreck-tours/wreck-tour-62-the-james-eagan-layne/)"
+    },
+    {
+      "label": "Deepest point (seabed at stern)",
+      "researched": "20 to 26 m (24 m LAT at stern)",
+      "measure": "deepest",
+      "unit": "m",
+      "sources": "[Liberty 70 site plan](https://shipsproject.org/Liberty70/Liberty70_site_plan.html); [East Cornwall Divers](https://www.eastcornwalldivers.co.uk/dive-sites/wreck-dives/james-eagan-layne/)",
+      "value": [20, 26]
+    },
+    {
+      "label": "Port boiler in engine room",
+      "researched": "inside open engine room (~18–22 m)",
+      "measure": "part:boiler-port",
+      "unit": "m",
+      "sources": "[Liberty 70 tour](https://shipsproject.org/Liberty70/tour.html); [Divernet](https://divernet.com/scuba-diving/wreck-tours/wreck-tour-62-the-james-eagan-layne/)",
+      "value": [15, 24]
+    },
+    {
+      "label": "Stern accommodation block",
+      "researched": "on port-rolled stern section (top ~16 m)",
+      "measure": "part:stern-house",
+      "unit": "m",
+      "sources": "[Liberty 70 tour](https://shipsproject.org/Liberty70/tour.html); [Divernet](https://divernet.com/scuba-diving/wreck-tours/wreck-tour-62-the-james-eagan-layne/)",
+      "value": [13, 25]
+    },
+    {
+      "label": "Rudder near stern",
+      "researched": "on seabed near stern section (~24 m)",
+      "measure": "part:rudder",
+      "unit": "m",
+      "sources": "[Divernet](https://divernet.com/scuba-diving/wreck-tours/wreck-tour-62-the-james-eagan-layne/)",
+      "value": [18, 25]
+    }
+  ],
+  "disagreements": [
+    "**Heading:** 042° true measured on the Liberty 70 site plan vs \"points north\" in East Cornwall Divers.",
+    "**Stern gap:** 30 m on the Liberty 70 site plan vs 25 m in East Cornwall Divers (modelled at 20 m so the full wreck fits comfortably inside the local terrain block).",
+    "**Depth:** 20–24 m LAT (Liberty 70 site plan), 22 m (Wikipedia), 24 m (East Cornwall Divers), 26 m at stern (Divernet), 17 m charted seabed (UKHO 17655).",
+    "**Spoked wheels:** described as extinguisher wheels vs agricultural wheels."
+  ],
+  "open": [
+    "No structural survey or dated condition report found after October 2018 (Plymouth Sound Divers); bow deterioration continues.",
+    "Historic England legal protection record refused automated access; legal status remains unconfirmed.",
+    "Monthly underwater visibility table not published; values are estimated from storm/clarity notes."
+  ],
+  "guesses": [
+    "Hull form curves, sheer, islands, and bulwarks approximated from EC2-S-C1 principal dimensions and photos of SS Jeremiah O'Brien afloat.",
+    "Exact opening dimensions for holds 1–4, ragged hull breaches, and skeleton bulkhead doorways.",
+    "Engine room boiler/machinery sizing, hold 5 debris heap placement, and rudder position on the seabed.",
+    "Exact vertical drop (2.2 m) for the upright main hull relative to the port-rolled stern section.",
+    "Monthly visibility values (4–12 m), starting camera pose, and temperate growth multipliers.",
+    "Family-based fish/invertebrate visual proxies for recorded Cornish species without individual JSON species files."
+  ],
+  "weak": [
+    "No scour pit carved around the bow keel yet; seabed is modelled flat at 24 m.",
+    "Hold 5 collapse gap is compressed from 25–30 m to 20 m to fit the engine box cleanly.",
+    "Recorded species without individual species/ JSON files use approximate family appearances.",
+    "Kelp fronds are not yet placed on the shallow bow peak because existing vegetation species are Pacific kelp rather than European *Laminaria*."
+  ],
+  "credits": [
+    "Wreck site plan, tour & history (facts only): The SHIPS Project / Liberty 70 (https://shipsproject.org/Liberty70/Liberty70_site_plan.html, https://shipsproject.org/Liberty70/tour.html).",
+    "Dive descriptions (facts only): Divernet Wreck Tour 62, East Cornwall Divers, Plymouth Sound Divers, Wikipedia.",
+    "Marine species records: iNaturalist observations within 0.7 km (CC BY-NC 4.0; catalogue/james-eagan-layne/cc-by-nc.json).",
+    "Sea surface temperature: NOAA Coral Reef Watch 2021–2025 (public domain; catalogue/james-eagan-layne/open.json).",
+    "Charted position & depth cross-check: UKHO wreck 17655 via EMODnet (CC BY 4.0; catalogue/james-eagan-layne/cc-by.json)."
+  ]
+}

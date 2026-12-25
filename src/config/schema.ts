@@ -829,7 +829,7 @@ export const SiteSchema = z.strictObject({
       "How true to the real site this is. Kept with the site's data; the dive shows its own short notice.",
     ),
   waterColour: z
-    .enum(["green", "blue", "kelp", "malta"])
+    .enum(["green", "blue", "kelp", "malta", "channel"])
     .optional()
     .describe("The open water's colour. Default green."),
   growth: fact({

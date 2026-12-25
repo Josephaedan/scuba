@@ -146,6 +146,8 @@ export const terrainLayered = (
   look: WreckLook = DEFAULT_WRECK_LOOK,
 ) => {
   const isAlgae = look.growthKind === "algae";
+  // Algae wrecks carry the material apart from the normal: where the corners of a triangle face different ways, the
+  // normal between them is shorter, and a plate of the hull would pass for sand or rock.
   return (
     COMMON +
     surfaceWgsl(choice) +
@@ -154,22 +156,22 @@ export const terrainLayered = (
     /*wgsl*/ `
 const WRECK_OVERGROWTH:f32=${wgslNum(look.overgrowth)};
 const WRECK_RUST:f32=${wgslNum(look.rust)};
-struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f};
+struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f${isAlgae ? `,@location(4)m:f32` : ""}};
 // a point of a seabed tile, which is in the open: its normal's length already says sand or rock, and its light is
 // baked as the block's was, so that no edge shows between them. Its points are ten numbers, the last two that light.
 @vertex fn vsSea(@builtin(vertex_index)v:u32)->O{let o=v*10u;let q=seaShape(o);let nrm=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);
  let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
  let bakedSh=reefV[o+9u];
  let sh=select(mix(sunShadow(q+normalize(nrm)*.4,g.sun.xyz),bakedSh,baseW),bakedSh,baseW>.999);
- return O(g.vp*vec4f(q,1.),q,nrm,vec2f(reefV[o+8u],sh),vec3f(0.));}
+ return O(g.vp*vec4f(q,1.),q,nrm,vec2f(reefV[o+8u],sh),vec3f(0.)${isAlgae ? `,length(nrm)` : ""});}
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f)->O{
  let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
  let m=length(n);let N=n/max(m,1e-4);
  let occl=select(1.,clamp(l.x*1.4,0.,1.),m>2.5);
  let sh=select(mix(sunShadow(p+N*.4,g.sun.xyz)*occl,l.y,baseW),l.y,baseW>.999);
- return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),h);}
+ return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),h${isAlgae ? `,m` : ""});}
 @fragment fn fs(i:O)->@location(0)vec4f{
- let d=distance(i.p,g.cam.xyz);let m=length(i.n);let N=i.n/m;
+ let d=distance(i.p,g.cam.xyz);let m=${isAlgae ? `i.m` : `length(i.n)`};let N=${isAlgae ? `normalize(i.n)` : `i.n/m`};
  let sandy=clamp(1.-abs(m-2.),0.,1.);let ship=clamp(m-2.,0.,1.);let edge=clamp(m-3.,0.,1.)*step(m,4.1);
  let cargo=smoothstep(4.2,4.8,m);let rubber=smoothstep(5.2,5.8,m);
  let dx=dpdx(i.p);let dy=dpdy(i.p);
@@ -249,7 +251,7 @@ ${
   ovs.ao=mix(ovs.ao,mix(.46,1.,co.ao),pinkMask);
   // Site-configured wreck growth layers only within 16 m; beyond that mipmaps blur them to flat hue.
   // Turf and barnacles need light too.
-  if(d<16.){let own=ovs.c;ovs=wreckGrowth(ovs,bent,triN,.75,dx,dy);ovs.c=mix(own,ovs.c,mix(.12,1.,sunny));}
+${isAlgae ? "" : `  if(d<16.){let own=ovs.c;ovs=wreckGrowth(ovs,bent,triN,.75,dx,dy);ovs.c=mix(own,ovs.c,mix(.12,1.,sunny));}`}
   // Up-close piled barnacles and rough oysters for crisp bumpy relief against light and torch.
   if(near>.01){
    let ba=sfOne(BARNACLE_LAYER,i.p,triN,BARNACLE_PER*1.3,.5,dx,dy);
@@ -359,7 +361,7 @@ ${
   cav=mix(mix(rock.ao,mix(a.ao,b.ao,mixed),sandy),cav,ship);
   n=normalize(mix(under,n,ship));
  }
- if(cu>0.){var fine=closeGrain(Surf(alb,0.,vec3f(0.),cav,1.),i.p,px,cu);fine=closeSand(closeCrust(fine,i.p,px,cu*(1.-sandy)),i.p,px,cu*sandy);alb=fine.c;cav=fine.ao;n=normalize(n-(fine.g-n*dot(fine.g,n)));}
+ if(cu>0.){var fine=closeGrain(Surf(alb,0.,vec3f(0.),cav,1.),i.p,px,cu);fine=closeSand(closeCrust(fine,i.p,px,cu*(1.-sandy)${isAlgae ? "*(1.-ship)" : ""}),i.p,px,cu*sandy);alb=fine.c;cav=fine.ao;n=normalize(n-(fine.g-n*dot(fine.g,n)));}
  // Distinct surface for cargo vehicles and motorcycles: dark bare gunmetal iron, tyre-black rubber wheels,
  // thinned marine growth, and lighter pale silt settled on upward-facing surfaces so silhouettes pop from 2-5 m.
  if(cargo>.001){
@@ -398,7 +400,7 @@ ${
  var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-${isAlgae ? ".38" : ".78"}*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-${isAlgae ? "2." : "9."}*dark,0.)))*(1.-${isAlgae ? ".32" : ".72"}*dark*(1.-smoothstep(11.,17.,d)));
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
- col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
+ col=mix(col,own,ship*${isAlgae ? ".3" : ".8"}*smoothstep(.04,.45,exp(-beam().y*d)));
  // where one could see as far as the ground is made, it goes into the water
  if(g.fwd.w*1.25+8.>${REACH}.){col=mix(col,water(away),smoothstep(${REACH - 16}.,${REACH - 2}.,distance(i.p.xz,g.cam.xz)));}
  return vec4f(col,1.);}

@@ -1,0 +1,76 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "labrus-mixtus",
+  "family": "wrasse",
+  "name": "Cuckoo Wrasse",
+  "scientificName": "Labrus mixtus",
+  "size": 0.3,
+  "proportions": {},
+  "colours": {
+    "iris": "#52a8d4"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.78, 0.34, 0.04],
+      "flank": [0.74, 0.42, 0.09],
+      "belly": [0.68, 0.54, 0.28]
+    },
+    "silver": 0.05,
+    "gloss": 0.48,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.08, 0.32, 0.85],
+        "from": 0,
+        "to": 0.32,
+        "low": -0.4,
+        "high": 1.2,
+        "soft": 0.06
+      },
+      {
+        "type": "stripe",
+        "colour": [0.12, 0.42, 0.92],
+        "y": 0.22,
+        "width": 0.14,
+        "from": 0.12,
+        "to": 0.95,
+        "soft": 0.05
+      },
+      {
+        "type": "stripe",
+        "colour": [0.12, 0.42, 0.92],
+        "y": -0.06,
+        "width": 0.1,
+        "from": 0.18,
+        "to": 0.88,
+        "soft": 0.05
+      },
+      {
+        "type": "area",
+        "colour": [0.07, 0.25, 0.78],
+        "from": 0.8,
+        "to": 1.0,
+        "low": -0.9,
+        "high": 0.9,
+        "soft": 0.06
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.12, 0.36, 0.82],
+      "dorsal": [0.8, 0.38, 0.05],
+      "tail": [0.1, 0.3, 0.82],
+      "pectoral": [0.78, 0.56, 0.2]
+    },
+    "opacity": 0.82
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 8,
+    "speed": 0.55
+  }
+}

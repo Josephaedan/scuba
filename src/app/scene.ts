@@ -10,6 +10,7 @@ import type { Terrain } from "../terrain/mesh";
 import type { Reef } from "../terrain/reef-chunks";
 import type { Seabed } from "../terrain/seabed";
 import type { Corals } from "../growth/render";
+import type { Shag } from "../growth/shag";
 import type { Vegetation } from "../growth/vegetation";
 import type { Site } from "../config/parse";
 import type { Buddy } from "../diver/buddies";
@@ -103,6 +104,8 @@ export interface Scene {
     corals: Corals;
   };
   vegetation: Vegetation;
+  /** The tufts on an algae-covered wreck. */
+  shag?: Shag;
   T: Terrain;
   /** The reef mesh in chunks. None on a site with a wreck or slope, whose ground is drawn as it is. */
   reef?: Reef;

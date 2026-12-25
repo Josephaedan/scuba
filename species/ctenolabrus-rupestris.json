@@ -1,0 +1,49 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "ctenolabrus-rupestris",
+  "family": "wrasse",
+  "name": "Goldsinny Wrasse",
+  "scientificName": "Ctenolabrus rupestris",
+  "size": 0.14,
+  "proportions": {},
+  "colours": {
+    "iris": "#c9964e"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.46, 0.22, 0.08],
+      "flank": [0.66, 0.36, 0.14],
+      "belly": [0.76, 0.6, 0.42]
+    },
+    "silver": 0.14,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "spot",
+        "colour": [0.02, 0.02, 0.025],
+        "at": [0.88, 0.45],
+        "radius": 0.042
+      },
+      {
+        "type": "spot",
+        "colour": [0.02, 0.02, 0.025],
+        "at": [0.22, 0.78],
+        "radius": 0.032
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.58, 0.32, 0.12]
+    },
+    "opacity": 0.75
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 10,
+    "speed": 0.38
+  }
+}

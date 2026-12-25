@@ -38,6 +38,7 @@ const SITE_LIST = [
   "usat-liberty",
   "ss-thistlegorm",
   "um-el-faroud",
+  "james-eagan-layne",
   "richelieu-rock",
   "darwin-arch",
   "whalers-cove",
@@ -91,6 +92,10 @@ try {
       [
         "um-el-faroud",
         "cam=48,-20,-16,-1.176,-0.1&vis=34&month=8&slot=afternoon",
+      ],
+      [
+        "james-eagan-layne",
+        "cam=48,-12,-44,3.85,-0.16&vis=16&month=7&slot=afternoon",
       ],
     ].filter(([site]) => !bgOnly || bgOnly.includes(site));
     for (const [site, cam] of bgTargets) {
