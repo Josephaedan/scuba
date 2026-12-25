@@ -15,6 +15,9 @@ import {
 } from "../lighting/slots";
 import { REACH } from "../shaders/detail";
 import { DIVER, MACRO_DIVER } from "../macro/place";
+import { tightRoom } from "../diver/pose";
+/** Smaller collision radius (0.84 m wide) inside wrecks so a horizontal diver passes openings that look open without clipping. */
+const WRECK_DIVER = 0.42;
 import { wrap } from "../swim/swim";
 import { concat } from "../maths/util";
 import type { Scene } from "./scene";
@@ -193,9 +196,10 @@ export function createFrame(sc: Scene): (now: number) => void {
         mr &&
         len(sub(cam.p, mr.centre)) < mr.radius + 1.5 &&
         mr.distance(cam.p) <= baseSmp(cam.p) + 0.05;
-      const minClear = nearMacro ? MACRO_DIVER : DIVER;
+      const inWreck = T.field.ships.length > 0;
+      const minClear = nearMacro ? MACRO_DIVER : inWreck ? WRECK_DIVER : DIVER;
       if (s < minClear) {
-        const n = grad(cam.p, nearMacro ? 0.12 : 0.45);
+        const n = grad(cam.p, nearMacro ? 0.12 : inWreck ? 0.25 : 0.45);
         cam.p = add(cam.p, n, minClear - s);
         const vn_ = dot(cam.v, n);
         if (vn_ < 0) cam.v = add(cam.v, n, -vn_);
@@ -203,7 +207,9 @@ export function createFrame(sc: Scene): (now: number) => void {
     }
     if (diver.feet && settings.third && !held) {
       const s = smp(diver.feet);
-      if (s < 0.4) cam.p = add(cam.p, grad(diver.feet), (0.4 - s) * 0.35); // keep the legs out of the rock
+      const footMin = diver.flutter > 0.3 ? 0.25 : 0.4;
+      if (s < footMin)
+        cam.p = add(cam.p, grad(diver.feet), (footMin - s) * 0.35); // keep the legs out of the rock
     }
     cam.p[1] = clamp(cam.p[1], sand + 0.4, -0.8);
     // Nothing stops the diver at the site's boundary: beyond it they are asked to turn back.
@@ -240,7 +246,8 @@ export function createFrame(sc: Scene): (now: number) => void {
       e[1] = Math.min(e[1], -0.35);
     }
     const aim = len(ob) > 0.05 ? add(body, SF, 12) : add(e, own, 13);
-    diver.pose(body, me, SF, aim, dt, t);
+    const room = tightRoom(smp, body, me.yaw, me.pit);
+    diver.pose(body, me, SF, aim, dt, t, room);
     dev.queue.writeBuffer(dbn, 0, diver.out);
     updateBuddies(dev, buddies, T.field, {
       cam,

@@ -82,3 +82,69 @@ test("the inflator arm stays within human limits while inflating and venting", (
     expect(grip).toBeLessThan(80);
   }
 });
+
+test("kick switches smoothly from frog to flutter in tight spaces with hysteresis and back in open water", () => {
+  const d = makeDiver([0, 0, 0], [1, 1, 1], [1, 1, 1], [1, 1, 1]);
+  d.tip = [...BN[15]];
+  const q = makeSwim(0);
+  q.go = 1;
+  // Open water: stays in frog kick (flutter = 0)
+  for (let i = 0; i < 30; i++)
+    d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, i / 30, 2.0);
+  expect(d.tight).toBe(false);
+  expect(d.flutter).toBe(0);
+
+  // Hysteresis band (0.75..1.05): does not enter flutter when coming from open water
+  for (let i = 30; i < 45; i++)
+    d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, i / 30, 0.9);
+  expect(d.tight).toBe(false);
+  expect(d.flutter).toBe(0);
+
+  // Tight space (< 0.75): smoothly blends into flutter kick
+  d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, 1.5, 0.6);
+  expect(d.tight).toBe(true);
+  expect(d.flutter).toBeGreaterThan(0);
+  expect(d.flutter).toBeLessThan(1);
+  for (let i = 46; i < 120; i++)
+    d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, i / 30, 0.6);
+  expect(d.flutter).toBeGreaterThan(0.95);
+
+  // Hysteresis band (0.75..1.05): stays in flutter when coming from tight space
+  for (let i = 120; i < 150; i++)
+    d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, i / 30, 0.9);
+  expect(d.tight).toBe(true);
+  expect(d.flutter).toBeGreaterThan(0.95);
+
+  // Open water (> 1.05): smoothly blends back to frog kick
+  d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, 5.0, 1.5);
+  expect(d.tight).toBe(false);
+  expect(d.flutter).toBeGreaterThan(0);
+  expect(d.flutter).toBeLessThan(1);
+  for (let i = 151; i < 230; i++)
+    d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, i / 30, 1.5);
+  expect(d.flutter).toBe(0);
+});
+
+test("flutter kick stays narrow, alternating, and keeps knees within human range", () => {
+  const d = makeDiver([0, 0, 0], [1, 1, 1], [1, 1, 1], [1, 1, 1]);
+  d.tip = [...BN[15]];
+  const q = makeSwim(0);
+  q.go = 1;
+  let maxKneeFlex = 0;
+  let maxLeftWidth = 0;
+  let sawOpposite = false;
+  for (let i = 0; i < 180; i++) {
+    d.pose([0, -10, 0], q, [0, 0, -1], [0, -10, -12], 1 / 30, i / 30, 0.5);
+    if (d.flutter < 0.99) continue;
+    // Left thigh (3->4), shin (4->5); Right thigh (6->7), shin (7->8)
+    const lt = turned(d.out, 3, unit(BN[4].map((x, k) => x - BN[3][k])));
+    const ls = turned(d.out, 4, unit(BN[5].map((x, k) => x - BN[4][k])));
+    const rt = turned(d.out, 6, unit(BN[7].map((x, k) => x - BN[6][k])));
+    maxKneeFlex = Math.max(maxKneeFlex, angle(lt, ls));
+    maxLeftWidth = Math.max(maxLeftWidth, Math.abs(lt[0]));
+    if (lt[1] * rt[1] < -0.01) sawOpposite = true;
+  }
+  expect(maxKneeFlex, "flutter knee bend stays slight").toBeLessThan(40);
+  expect(maxLeftWidth, "flutter kick stays narrow").toBeLessThan(0.25);
+  expect(sawOpposite, "legs alternate in opposite directions").toBe(true);
+});

@@ -23,40 +23,12 @@
         "type": "slope",
         "x": 0,
         "z": 0,
-        "depth": 22,
+        "depth": 24,
         "angle": 20,
         "bearing": 67,
         "shore": 52,
         "steepenAt": 22,
-        "guess": true,
-        "banks": [
-          {
-            "from": {
-              "x": -34.6,
-              "z": -50,
-              "depth": 15.9
-            },
-            "to": {
-              "x": -25.1,
-              "z": -39.6,
-              "depth": 17.1
-            },
-            "width": 11
-          },
-          {
-            "from": {
-              "x": -20.4,
-              "z": -27,
-              "depth": 21.2
-            },
-            "to": {
-              "x": 27.2,
-              "z": 36.1,
-              "depth": 22.6
-            },
-            "width": 12
-          }
-        ]
+        "guess": true
       },
       {
         "type": "wreck",
@@ -67,28 +39,28 @@
           "guess": true
         },
         "heading": 323,
-        "lean": 90,
-        "trim": -1,
+        "lean": 109.4,
+        "trim": -5.03,
         "length": 125.4,
         "beam": 16.76,
         "hullDepth": 10.64,
-        "bottom": 22.6,
+        "bottom": 24.8,
         "plate": 1,
         "collapse": 0.55,
         "overgrowth": 1,
         "rust": 1,
-        "source": "navsource.net, shipscribe.com (length 411 ft 6 in, beam 55 ft, depth 34 ft 11 in to the shelter deck); zubludiving.com (bow north); diveconcepts.com and duikersgids.nl (on the starboard side, deck to the sea). The lines and upperworks as built are from EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m. Trim, depth it rests at, state of collapse and which upperworks survive are guesses, and so are holes and damage",
+        "source": "navsource.net, shipscribe.com (length 411 ft 6 in, beam 55 ft, depth 34 ft 11 in to the shelter deck); zubludiving.com (bow north); diveconcepts.com and duikersgids.nl (on the starboard side, deck to the sea). The lines and upperworks as built are from EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m. Lean (109.4 deg) and trim (-5.03 deg) place the starboard side parallel to the 20 deg slope falling toward bearing 67 deg at heading 323 deg (90 deg to the slope). Depth it rests at, state of collapse and which upperworks survive are guesses, and so are holes and damage",
         "breaks": [
           {
             "aft": 26.5,
             "gap": 5,
             "swing": 0,
             "crust": 0.15,
-            "drop": 0,
+            "drop": -0.44,
             "shift": 0,
             "collapse": 0,
-            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): the bow section ends at a gap. That the bow is mostly whole: the project owner, who supplied the photo; its lean: the project owner's photo looks down into the bow's deck (guess drawn from it)",
-            "lean": 77
+            "source": "Neptune Scuba Diving's plan of the wreck, sent by the project owner (facts only, measured by eye; the drawing is copyrighted): the bow section ends at a gap. That the bow is mostly whole: the project owner, who supplied the photo; its lean (98 deg, ~11 deg less than the main hull's 109.4 deg on the slope): the project owner's photo looks down into the bow's deck (guess drawn from it). Drop (-0.44 m) follows the slope rising across the 5 m gap",
+            "lean": 98
           },
           {
             "aft": 78,
@@ -2647,19 +2619,19 @@
     {
       "id": "rudder",
       "name": "Rudder swim-through",
-      "x": 32.2,
-      "z": 48.7,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model, not of the map",
-      "depth": 14.9,
+      "x": 35.1,
+      "z": 48,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope, not of the map",
+      "depth": 20.1,
       "guess": true
     },
     {
       "id": "stern-portholes",
       "name": "Portholes in the stern",
-      "x": 34.8,
-      "z": 34.9,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 15,
+      "x": 31.8,
+      "z": 31.9,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope",
+      "depth": 22.1,
       "guess": true
     },
     {
@@ -2667,8 +2639,8 @@
       "name": "Stern gun",
       "x": 41.7,
       "z": 33.7,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 25,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope",
+      "depth": 33.2,
       "guess": true
     },
     {
@@ -2676,53 +2648,53 @@
       "name": "Winch",
       "x": 22.8,
       "z": 12.8,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 25,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope",
+      "depth": 29.8,
       "guess": true
     },
     {
       "id": "ladder-shaft",
       "name": "Ladder shaft",
-      "x": 12.6,
-      "z": 23.4,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 16,
+      "x": 15.3,
+      "z": 21,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope",
+      "depth": 19.4,
       "guess": true
     },
     {
       "id": "lower-boiler",
       "name": "Lower boiler",
-      "x": 9.9,
-      "z": 16.6,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
+      "x": -1.3,
+      "z": 3.6,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope",
       "depth": 18,
       "guess": true
     },
     {
       "id": "gears",
       "name": "Engine gears",
-      "x": 5.2,
-      "z": 13.9,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 18,
+      "x": 0.2,
+      "z": 9.9,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope",
+      "depth": 19.3,
       "guess": true
     },
     {
       "id": "hold-entry",
       "name": "Lower hold entry",
-      "x": 1.3,
-      "z": -7,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 18,
+      "x": -0.1,
+      "z": -6.3,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope",
+      "depth": 19.8,
       "guess": true
     },
     {
       "id": "bulkhead",
       "name": "Collapsed bulkhead and doorway",
-      "x": -6.5,
-      "z": -8.6,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 22,
+      "x": -7.9,
+      "z": -7.9,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope",
+      "depth": 18.3,
       "guess": true
     },
     {
@@ -2730,8 +2702,8 @@
       "name": "Foredeck gun",
       "x": -23.3,
       "z": -54.7,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 20,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope",
+      "depth": 24,
       "guess": true
     },
     {
@@ -2739,8 +2711,8 @@
       "name": "Booms",
       "x": -9.3,
       "z": -33.6,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 28,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope",
+      "depth": 25.7,
       "guess": true
     },
     {
@@ -2748,8 +2720,8 @@
       "name": "Danforth anchor",
       "x": -5.2,
       "z": -57.5,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 28,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope",
+      "depth": 30.4,
       "guess": true
     },
     {
@@ -2757,25 +2729,25 @@
       "name": "Anchor chain",
       "x": -33.9,
       "z": -55.5,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses",
-      "depth": 30,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope",
+      "depth": 20.5,
       "guess": true
     },
     {
       "id": "bollard-stern",
       "name": "Stern bollard",
-      "x": 37,
-      "z": 37.7,
-      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model, not of the map",
-      "depth": 8.7,
+      "x": 39.3,
+      "z": 35.9,
+      "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope, not of the map",
+      "depth": 17.3,
       "guess": true
     },
     {
       "id": "bridge-house",
       "name": "Bridge",
-      "x": -7.1,
-      "z": -18.1,
-      "depth": 18,
+      "x": -2.7,
+      "z": -17.9,
+      "depth": 16.8,
       "source": "the project owner: a bridge stands tall in the front of the middle section; x, z and depth are guesses",
       "guess": true
     }

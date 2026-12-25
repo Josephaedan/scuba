@@ -1,5 +1,5 @@
 // Buddies: two divers who hold formation near the swimmer and follow it with their own swimming physics.
-import { makeDiver } from "./pose";
+import { makeDiver, tightRoom } from "./pose";
 import { makeSwim, wrap } from "../swim/swim";
 import { add, dirOf, len, sub } from "../maths/vec";
 import { clamp } from "../maths/util";
@@ -109,6 +109,7 @@ export function updateBuddies(
       add(q.p, fw, 5),
       dt,
       t + i * 3,
+      tightRoom(smp, q.p, S.yaw, S.pit),
     );
     dev.queue.writeBuffer(q.b, 0, q.d.out);
   });
