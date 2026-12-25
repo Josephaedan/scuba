@@ -3,6 +3,7 @@ import { ANIMAL } from "../shaders/animal";
 import { boidShader } from "../shaders/boids";
 import { REEF } from "../shaders/reef";
 import { SOFTCORAL } from "../shaders/softcoral";
+import { VEGETATION } from "../shaders/vegetation";
 import { DIVER } from "../shaders/diver";
 import { FISH, CULL } from "../shaders/fish";
 import { MACRO, MACRO_SHADE } from "../shaders/macro";
@@ -122,6 +123,30 @@ export function reefPipeline(
     dev,
     REEF + query,
     "reef growth",
+    [
+      {
+        arrayStride: 56,
+        attributes: fl([0, 3], [1, 3], [2, 2], [3, 2], [8, 3], [9, 1]),
+      },
+      {
+        arrayStride: 80,
+        stepMode: "instance",
+        attributes: fl([4, 4], [5, 4], [6, 4], [7, 4], [10, 4]),
+      },
+    ],
+    { a2c: 1 },
+  );
+}
+
+/** Kelp, algae, and seagrass: fourteen floats per vertex, twenty per instance. */
+export function vegetationPipeline(
+  dev: GPUDevice,
+  query: string,
+): Promise<GPURenderPipeline> {
+  return pipe(
+    dev,
+    VEGETATION + query,
+    "vegetation",
     [
       {
         arrayStride: 56,

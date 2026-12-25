@@ -18,6 +18,8 @@ import { createSeabed } from "../terrain/seabed";
 import { placeExtras } from "../growth/extras";
 import { openness, SPECIES, speciesOf } from "../growth/zoo";
 import { createCorals } from "../growth/render";
+import { createVegetation, siteHasCanopy } from "../growth/vegetation";
+import { PLANTS } from "../growth/plant-species";
 import { populate } from "../wildlife/population";
 import { createMacro, pickMacro } from "../macro/macro";
 import { selectRockSpecies, MACRO_DIVER } from "../macro/place";
@@ -42,6 +44,7 @@ import {
   reefPipeline,
   seatPipeline,
   softCoralPipeline,
+  vegetationPipeline,
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
 import { createMagnifier } from "./magnify";
@@ -75,6 +78,8 @@ export interface BuildOptions {
   fish: string;
   /** One soft coral or sea fan to show alone. */
   coral: string;
+  /** One plant, kelp, algae, or seagrass species to show alone. */
+  plant: string;
   /** Draws the ground as ship plating, to look at that material. */
   plating: boolean;
   /** Leaves out the wildlife's month and time of day. */
@@ -144,7 +149,8 @@ export function buildScene(o: BuildOptions): {
   // Terrain.
   const t0 = performance.now();
   const T = buildTerrain(site);
-  shaderEdits.set(dev, siteEdits(site.waterColour, T.field.layered));
+  const hasCanopy = siteHasCanopy(site);
+  shaderEdits.set(dev, siteEdits(site.waterColour, T.field.layered, hasCanopy));
   const tv = buf(dev, T.V, VB | ST),
     ti = buf(dev, T.I, ST | GPUBufferUsage.INDEX),
     th = T.hull && buf(dev, T.hull, VB);
@@ -165,6 +171,9 @@ export function buildScene(o: BuildOptions): {
     zoo.fish.some((F) => F.motion) ? animalPipeline(dev, lit) : undefined,
     softCoralPipeline(dev, lit),
     reefPipeline(dev, lit),
+    site.vegetation?.length || o.plant
+      ? vegetationPipeline(dev, lit)
+      : undefined,
     T.field.layered ? undefined : seatPipeline(dev, lit, surfaces.shader),
     zoo.macro.length ? macroPipelines(dev, lit) : undefined,
     macroRockPipeline(
@@ -281,6 +290,8 @@ export function buildScene(o: BuildOptions): {
     shadow: T.field.shadowAt,
   });
   if (corals.specimen) settings.third = false;
+  const vegetation = createVegetation(dev, gu, T, site, o.plant);
+  if (vegetation.specimen) settings.third = false;
   // The reef mesh in chunks, to be drawn finer near the eye. Its fine shape leaves the rock whole where animals
   // lie or walk; growth moves with the rock instead (terrain/seat.ts).
   // A wreck or slope site's ground is drawn as it is, so there is nothing to shape or to seat.
@@ -333,6 +344,8 @@ export function buildScene(o: BuildOptions): {
   console.log(
     `built in ${(performance.now() - t0).toFixed(0)} ms, ${(T.I.length / 3) | 0} reef triangles, ${inst.length} corals (${[0, 1, 2, 3, 4, 5].map((k) => inst.filter((o) => o.k === k).length)}), ${added.length} added, ${pop.indiv.length} fish, ${zoo.schools.reduce((a, s) => a + s.k, 0)} schooling`,
   );
+  if (vegetation.count > 0)
+    console.log(`vegetation: ${vegetation.count} plants`);
 
   // Camera and display.
   const cq = o.camera,
@@ -431,6 +444,7 @@ export function buildScene(o: BuildOptions): {
       species: rockSpecies.map((s) => s.key),
     },
     growth: { inst, added, vtx, corals },
+    vegetation,
     T,
     reef,
     seabed,
@@ -500,6 +514,14 @@ export function buildScene(o: BuildOptions): {
       shadowStats: () => corals.shadowStats(),
     };
     window.__coral = corals.specimen;
+    window.__plant = vegetation.specimen;
+    window.__vegetation = {
+      count: vegetation.count,
+      hasCanopy: vegetation.hasCanopy,
+      species: () => [
+        ...new Set(vegetation.instances.map((i) => PLANTS[i.sp].id)),
+      ],
+    };
     window.__stream = {
       mesh: { V: T.V, I: T.I },
       // none on a wreck or slope site, whose ground is not shaped
@@ -559,9 +581,20 @@ export function buildScene(o: BuildOptions): {
   };
 
   /** The bind groups, once there are pipelines to make them for. */
-  const bind = ([sp, pB, pK, pD, pA, pSoft, pReef, , pM, pMR, pBig]: Awaited<
-    typeof compiling
-  >): void => {
+  const bind = ([
+    sp,
+    pB,
+    pK,
+    pD,
+    pA,
+    pSoft,
+    pReef,
+    pVeg,
+    ,
+    pM,
+    pMR,
+    pBig,
+  ]: Awaited<typeof compiling>): void => {
     // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
     const lg = (p: GPURenderPipeline, ...x: GPUBindingResource[]) =>
       dev.createBindGroup({
@@ -618,6 +651,7 @@ export function buildScene(o: BuildOptions): {
       { binding: 8, resource: sdf.createView() },
       { binding: 9, resource: smpl },
     ]);
+    if (pVeg) vegetation.use(pVeg);
     for (const g of pop.groups) {
       g.gh = fb(g.b, g.hi, g.F);
       g.gl = fb(g.b, g.lo, g.F);
@@ -637,7 +671,7 @@ export function buildScene(o: BuildOptions): {
       if (reef && !stopped())
         await seatGrowth(
           dev,
-          p[7]!,
+          p[8]!,
           T,
           reef.pins,
           [...inst, ...added],

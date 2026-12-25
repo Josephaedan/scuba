@@ -44,6 +44,8 @@ export interface DiveOptions {
   fish?: string;
   /** One soft coral or sea fan to show alone, by name or id. */
   coral?: string;
+  /** One plant, kelp, algae, or seagrass species to show alone, by name or id. */
+  plant?: string;
   /** Draws the ground as ship plating, to look at that material. */
   plating?: boolean;
   /** Leaves out the wildlife's month and time of day: every animal is out and swims as by day. */
@@ -451,6 +453,7 @@ export function createDive(
           camera: options.camera,
           fish: options.fish ?? "",
           coral: options.coral ?? "",
+          plant: options.plant ?? "",
           plating: options.plating ?? false,
           unscheduled: options.unscheduled ?? false,
           time: options.time ?? 0,

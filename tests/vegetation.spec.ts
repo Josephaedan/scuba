@@ -1,0 +1,157 @@
+// Vegetation and the Whalers Cove kelp forest site.
+import { expect, test } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { PLANTS } from "../src/growth/plant-species";
+import {
+  busy,
+  capturesDir,
+  expectNoExtraRequests,
+  guard,
+  openDive,
+  readDive,
+  target,
+} from "./helpers";
+import { compare, freeze, holdableClock } from "./pictures";
+
+mkdirSync(capturesDir, { recursive: true });
+const base = target.split("?")[0];
+
+test.beforeEach(({ page }) => holdableClock(page));
+
+test("Richelieu Rock has no vegetation", async ({ page }) => {
+  const g = guard(page);
+  await openDive(page);
+  const veg = await page.evaluate(() => ({
+    count: window.__vegetation?.count ?? 0,
+    hasCanopy: window.__vegetation?.hasCanopy ?? false,
+    species: window.__vegetation?.species() ?? [],
+  }));
+  expect(veg).toEqual({ count: 0, hasCanopy: false, species: [] });
+  expect(g.problems, "page or GPU errors").toEqual([]);
+  expectNoExtraRequests(g.requests);
+});
+
+test("Whalers Cove loads with cold water, kelp vegetation, canopy, and swimmable channel", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const g = guard(page);
+  await openDive(page, `${base}?site=whalers-cove&view=first`);
+  await expect(page).toHaveTitle("Whalers Cove dive");
+  await expect(page.locator("h1")).toHaveText("Whalers Cove, United States");
+  // Opens in clearest month (October): cold California water (~13 C).
+  await expect(page.locator("#tmp")).toHaveText("13.0°C");
+
+  const veg = await page.evaluate(() => ({
+    count: window.__vegetation?.count ?? 0,
+    hasCanopy: window.__vegetation?.hasCanopy ?? false,
+    species: window.__vegetation?.species() ?? [],
+  }));
+  expect(veg.count).toBeGreaterThan(200);
+  expect(veg.hasCanopy).toBe(true);
+  for (const p of PLANTS) {
+    expect(veg.species, `missing ${p.id}`).toContain(p.id);
+  }
+
+  await busy(page, 1800);
+  // Capture 1: start view looking north up the Sand Channel.
+  await page.screenshot({
+    path: join(capturesDir, "whalers-cove-start.png"),
+  });
+
+  // Capture 2: looking up toward the surface canopy & light shafts.
+  await page.evaluate(() => {
+    window.__cam.p = [-1.5, -10.5, 4];
+    window.__cam.yaw = -0.35;
+    window.__s.yaw = -0.35;
+    window.__cam.pit = 0.68;
+  });
+  await busy(page, 1200);
+  await page.screenshot({
+    path: join(capturesDir, "whalers-cove-canopy.png"),
+  });
+
+  // Capture 3: deeper inside the west kelp forest wall looking back toward sunlight.
+  await page.evaluate(() => {
+    window.__cam.p = [-6.2, -9.5, 1.0];
+    window.__cam.yaw = 0.85;
+    window.__s.yaw = 0.85;
+    window.__cam.pit = 0.22;
+  });
+  await busy(page, 1200);
+  await page.screenshot({
+    path: join(capturesDir, "whalers-cove-forest.png"),
+  });
+
+  // Diver swims forward freely through the kelp forest without being blocked.
+  const before = await readDive(page);
+  await page.keyboard.down("KeyW");
+  await busy(page, 2500);
+  await page.keyboard.up("KeyW");
+  const after = await readDive(page);
+  expect(
+    Math.hypot(...after.position.map((x, i) => x - before.position[i])),
+    "diver should move freely through kelp",
+  ).toBeGreaterThan(1.0);
+
+  // Capture 4: shallow reef shelf with surfgrass and understory kelp.
+  await page.evaluate(() => {
+    window.__cam.p = [0, -5.2, -17.5];
+    window.__cam.yaw = 0;
+    window.__s.yaw = 0;
+    window.__cam.pit = -0.25;
+  });
+  await busy(page, 1200);
+  await page.screenshot({
+    path: join(capturesDir, "whalers-cove-shelf.png"),
+  });
+
+  expect(g.problems, "page or GPU errors").toEqual([]);
+  expectNoExtraRequests(g.requests);
+});
+
+test("kelp moves with the swell", async ({ page }) => {
+  const g = guard(page);
+  await openDive(
+    page,
+    `${base}?site=whalers-cove&plant=macrocystis-pyrifera&torch=0&hud=0&t=1`,
+  );
+  await busy(page, 1200);
+  await freeze(page, true);
+  await page.evaluate(() => {
+    window.__plant!.angle = 0;
+    window.__plant!.still = true;
+  });
+  await busy(page, 400);
+  const rigid = await page.screenshot();
+  await page.evaluate(() => {
+    window.__plant!.still = false;
+  });
+  await busy(page, 400);
+  const moving = await page.screenshot();
+  expect((await compare(page, rigid, moving)).share).toBeGreaterThan(0.01);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("?plant= shows every plant species alone, labelled and logged", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const g = guard(page);
+  for (const p of PLANTS) {
+    await openDive(page, `${base}?site=whalers-cove&plant=${p.id}&torch=0`);
+    await page.evaluate(() => {
+      window.__plant!.angle = 0;
+      window.__plant!.still = true;
+    });
+    await busy(page, 1000);
+    await expect(page.locator("#label b"), p.id).toHaveText(p.name);
+    await expect(page.locator("#label em"), p.id).toHaveText(p.scientificName);
+    await expect(page.locator("#log"), p.id).toContainText(p.name);
+    await page.screenshot({
+      path: join(capturesDir, `plant-alone-${p.id}.png`),
+    });
+  }
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});

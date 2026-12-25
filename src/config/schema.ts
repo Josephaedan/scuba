@@ -699,10 +699,16 @@ const Coral = fact({
   morphs: z.array(count).min(1).optional(),
 });
 
+export const VEGETATION_KINDS = ["kelp", "algae", "seagrass"] as const;
+export type VegetationKind = (typeof VEGETATION_KINDS)[number];
+
 const Vegetation = fact({
   id,
   name,
   scientificName: name.optional(),
+  kind: z.enum(VEGETATION_KINDS).optional(),
+  /** Multiplies how densely this plant grows at the site. Default 1. */
+  abundance: z.number().min(0).max(5).optional(),
   records: count.optional(),
 });
 
@@ -718,7 +724,7 @@ export const SiteSchema = z.strictObject({
     .optional()
     .describe("Shown to the visitor beside the site's name."),
   waterColour: z
-    .enum(["green", "blue"])
+    .enum(["green", "blue", "kelp"])
     .optional()
     .describe("The open water's colour. Default green."),
   growth: fact({

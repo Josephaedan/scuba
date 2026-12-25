@@ -1,6 +1,7 @@
 // Identification: which species is in the crosshair, and the log of species seen.
 import type { Site } from "../config/parse";
 import { siteCoral, SPECIES, speciesOf } from "../growth/zoo";
+import { PLANTS } from "../growth/plant-species";
 import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
 import { drawnAt } from "../growth/render";
@@ -155,6 +156,14 @@ export function createIdentifier(
         ]);
     const alone = sc.growth.corals.specimen?.o;
     if (alone) chk(add(alone.p, alone.u, alone.s * 0.36), alone.s * 0.5, alone);
+    const alonePlant = sc.vegetation.specimen;
+    let inf: Label | undefined;
+    if (alonePlant) {
+      const pd = PLANTS[alonePlant.inst.sp];
+      const rec = sc.site.vegetation?.find((v) => v.id === pd.id)?.records ?? 0;
+      inf = [pd.name, pd.scientificName, rec, false];
+      best = null;
+    }
     if (!best) {
       const qs = sc.quality.state;
       const gFar =
@@ -175,18 +184,20 @@ export function createIdentifier(
               o,
             );
     }
-    const inf: Label | undefined = best
-      ? isFixed(best)
-        ? coralLabel(sc.site, best, best === alone)
-        : [
-            best.n,
-            best.s,
-            best.o,
-            ("F" in best ? best.F : best.fish).approximate,
-            !!(("F" in best ? best.F : best.fish) as { nearbyOnly?: boolean })
-              .nearbyOnly,
-          ]
-      : undefined;
+    if (!alonePlant) {
+      inf = best
+        ? isFixed(best)
+          ? coralLabel(sc.site, best, best === alone)
+          : [
+              best.n,
+              best.s,
+              best.o,
+              ("F" in best ? best.F : best.fish).approximate,
+              !!(("F" in best ? best.F : best.fish) as { nearbyOnly?: boolean })
+                .nearbyOnly,
+            ]
+        : undefined;
+    }
     if (inf?.[0] !== cur?.[0]) {
       cur = inf;
       curT = 0;
@@ -196,7 +207,8 @@ export function createIdentifier(
     if (cur && curT > 0.5 && !seenLog.has(cur[0])) {
       seenLog.set(cur[0], cur);
       const shapes = SPECIES.filter((_, sp) => siteCoral(sc.site, sp)).length;
-      display?.log(seenLog, species + shapes);
+      const plants = sc.site.vegetation?.length ?? 0;
+      display?.log(seenLog, species + shapes + plants);
     }
 
     // Named landmarks: calm, distinct, and never shown at the same time as a species label.
