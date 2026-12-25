@@ -42,6 +42,9 @@ try {
   const { resolve: resolveCatalogue } = await vite.ssrLoadModule(
     "/catalogue/schema.ts",
   );
+  const { floorAt, sampleFloor } = await vite.ssrLoadModule(
+    "/src/atlas/reef-map.ts",
+  );
   const { boxBlur, traceOutline, renderTopoSvg } =
     await vite.ssrLoadModule("/src/atlas/topo.ts");
 
@@ -232,27 +235,28 @@ try {
       step: 0.4,
       rot: 180,
       cutU: 0,
-      preview: { w: 262, h: 112, s: 1.9, u0: -69, v0: -29 },
+      preview: { w: 262, h: 112, s: 1.45, u0: -86, v0: -45 },
     },
     "darwin-arch": {
       box: [-60, -60, 60, 60],
       step: 0.4,
       rot: 180,
       cutU: 0,
-      preview: { w: 262, h: 112, s: 1.9, u0: -69, v0: -29 },
+      preview: { w: 262, h: 112, s: 2.1, u0: -62.4, v0: -29.7 },
     },
     "whalers-cove": {
-      box: [-64, -38, 64, 20],
+      box: [-64, -38, 64, 32],
       step: 0.4,
       rot: 180,
       cutU: 0,
-      preview: { w: 262, h: 112, s: 2.2, u0: -59.5, v0: -34.5 },
+      preview: { w: 262, h: 112, s: 1.8, u0: -73, v0: -36.6 },
     },
   };
 
   function computeTopo(siteJson) {
     const parsed = parseSite(siteJson);
-    const { V, I } = buildTerrain(parsed);
+    const terrain = buildTerrain(parsed);
+    const { V, I } = terrain;
     const isWreck = parsed.terrain.pieces.some((p) => p.type === "wreck");
     const slope = parsed.terrain.pieces.find((p) => p.type === "slope");
     const cfg = SITE_TOPO_CONFIG[parsed.id] ?? {
@@ -341,6 +345,21 @@ try {
       }
     }
 
+    // Wide enough to fill the site page's whole map. Outside the reef mesh there is only this floor.
+    const floor = sampleFloor(
+      terrain.field.floorHeight,
+      cfg.rot,
+      [-130, -80, 130, 80],
+    );
+    if (!isWreck) {
+      for (let k = 0; k < all.length; k++) {
+        if (all[k] > -900) continue;
+        const [u, v] = [x0 + (k % w) * step, z0 + Math.floor(k / w) * step];
+        all[k] = floorAt(floor, u, v);
+        mat[k] = 2;
+      }
+    }
+
     const q = (arr) => Array.from(arr, (n) => (n < -900 ? -40 : +n.toFixed(1)));
     const topo = {
       x0,
@@ -351,6 +370,7 @@ try {
       all: q(all),
       ground: q(ground),
       mat: Array.from(mat),
+      ...(!isWreck && { floor }),
       wreckless: !isWreck,
       uc,
       cut: isWreck ? cut : [],

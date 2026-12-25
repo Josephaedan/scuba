@@ -38,6 +38,15 @@ export interface SiteLandmark {
   p: [number, number];
 }
 
+export interface FloorGrid {
+  x0: number;
+  z0: number;
+  step: number;
+  w: number;
+  h: number;
+  y: number[];
+}
+
 export interface SiteTopo {
   x0: number;
   z0: number;
@@ -50,6 +59,8 @@ export interface SiteTopo {
   ground: number[];
   /** Material code per cell (0 empty, 1 rock, 2 sand, 3 wreck, 4 edge). */
   mat: number[];
+  /** The sea floor alone, without the rock on it, on a coarse grid that reaches past the mapped square (rock sites). */
+  floor?: FloorGrid;
   /** True for non-wreck sites. */
   wreckless: boolean;
   /** Rotation u-coordinate of the cross-section cut. */
