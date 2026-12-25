@@ -1,0 +1,246 @@
+// Pure Node tests for the atlas module, Bühlmann ZH-L16C no-stop limits and generated atlas data.
+import { expect, test } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  createMemoryAtlasSource,
+  formatNoStop,
+  openAtlas,
+  squareDiveNdl,
+  stepTissues,
+  createTissueState,
+  noStopMinutes,
+  formatLatLon,
+  type AtlasSiteDetail,
+  type AtlasSiteSummary,
+  type AtlasWorld,
+} from "../src/atlas/index";
+
+const root = path.resolve(import.meta.dirname, "..");
+const dataDir = path.join(root, "public", "atlas-data");
+
+const dummyWorld: AtlasWorld = {
+  width: 1440,
+  height: 828,
+  pad: 16,
+  landPath: "",
+  bands: [{ depthM: 0, color: "#A4D3C1", path: "" }],
+  credit: "GMRT CC BY 4.0",
+  landCredit: "Natural Earth",
+};
+
+test("openAtlas orders sites alphabetically, caches site details, and searches sites & animals", async () => {
+  let siteLoads = 0;
+  const sites: AtlasSiteSummary[] = [
+    {
+      id: "zeta-reef",
+      name: "Zeta Reef",
+      country: "Thailand",
+      latitude: 9.0,
+      longitude: 98.0,
+      hasDive: true,
+      isWreck: false,
+      depthM: 30,
+      speciesCount: 999,
+    },
+    {
+      id: "alpha-wreck",
+      name: "Alpha Wreck",
+      country: "Indonesia",
+      latitude: -8.0,
+      longitude: 115.0,
+      hasDive: true,
+      isWreck: true,
+      depthM: 25,
+      speciesCount: 10,
+    },
+  ];
+  const detail: AtlasSiteDetail = {
+    id: "alpha-wreck",
+    name: "Alpha Wreck",
+    country: "Indonesia",
+    latitude: -8,
+    longitude: 115,
+    depthM: 25,
+    speciesCount: 10,
+    isWreck: true,
+    surveyed: false,
+    waterColour: "blue",
+    conditions: {
+      temperatureC: null,
+      visibilityM: null,
+      sightings: null,
+      seasonNotes: null,
+      sources: [],
+    },
+    topo: {
+      x0: 0,
+      z0: 0,
+      step: 1,
+      w: 2,
+      h: 2,
+      all: [0, 0, 0, 0],
+      ground: [0, 0, 0, 0],
+      mat: [1, 1, 1, 1],
+      wreckless: false,
+      uc: 0,
+      cut: [],
+      north: [0, -1],
+      rotationDeg: 180,
+      landmarks: [],
+      start: { x: 0, z: 0, depth: 10, yaw: 0, p: [0, 0] },
+      bounds: [0, 0, 1, 1],
+    },
+    species: [],
+  };
+  const source = createMemoryAtlasSource({
+    sites,
+    world: dummyWorld,
+    animals: [
+      {
+        id: "whale-shark",
+        name: "Whale Shark",
+        scientificName: "Rhincodon typus",
+        group: "shark-ray",
+        sightings: 12,
+        recordedAt: ["alpha-wreck"],
+        nearbyAt: ["zeta-reef"],
+      },
+      {
+        id: "emperor-angelfish",
+        name: "Emperor Angelfish",
+        scientificName: "Pomacanthus imperator",
+        group: "fish",
+        sightings: 38,
+        recordedAt: ["alpha-wreck"],
+        nearbyAt: [],
+      },
+    ],
+    siteDetails: { "alpha-wreck": detail },
+  });
+  const origLoad = source.loadSite;
+  source.loadSite = async (id) => {
+    siteLoads++;
+    return origLoad(id);
+  };
+
+  const atlas = await openAtlas(source);
+  // Alphabetical, never ranked by species count
+  expect(atlas.sites.map((s) => s.id)).toEqual(["alpha-wreck", "zeta-reef"]);
+
+  // Cached per id
+  expect(await atlas.site("alpha-wreck")).toBe(detail);
+  expect(await atlas.site("alpha-wreck")).toBe(detail);
+  expect(siteLoads).toBe(1);
+  expect(await atlas.site("missing")).toBeNull();
+
+  // Search matches common name, scientific name, country, site name
+  expect(atlas.search("indonesia").sites.map((s) => s.id)).toEqual([
+    "alpha-wreck",
+  ]);
+  expect(atlas.search("pomacanthus").animals.map((a) => a.id)).toEqual([
+    "emperor-angelfish",
+  ]);
+  expect(atlas.search("rhincodon").animals.map((a) => a.id)).toEqual([
+    "whale-shark",
+  ]);
+});
+
+test("Bühlmann ZH-L16C (air) matches published no-stop limits", () => {
+  // Published Bühlmann ZH-L16C (GF 100/100, air, sea level, 0.1 bar/m):
+  // 12 m: ~175-185 min | 15 m: ~85-95 min | 18 m: ~55-62 min | 24 m: ~26-31 min | 30 m: ~15-19 min | 40 m: ~8-11 min
+  expect(squareDiveNdl(12)).toBeGreaterThanOrEqual(170);
+  expect(squareDiveNdl(12)).toBeLessThanOrEqual(190);
+
+  expect(squareDiveNdl(15)).toBeGreaterThanOrEqual(82);
+  expect(squareDiveNdl(15)).toBeLessThanOrEqual(98);
+
+  expect(squareDiveNdl(18)).toBeGreaterThanOrEqual(54);
+  expect(squareDiveNdl(18)).toBeLessThanOrEqual(64);
+
+  expect(squareDiveNdl(24)).toBeGreaterThanOrEqual(25);
+  expect(squareDiveNdl(24)).toBeLessThanOrEqual(32);
+
+  expect(squareDiveNdl(30)).toBeGreaterThanOrEqual(15);
+  expect(squareDiveNdl(30)).toBeLessThanOrEqual(20);
+
+  expect(squareDiveNdl(40)).toBeGreaterThanOrEqual(7);
+  expect(squareDiveNdl(40)).toBeLessThanOrEqual(11);
+
+  // Shallow dive stays 99+ min
+  expect(formatNoStop(squareDiveNdl(6))).toBe("99+ min");
+
+  // Staying at 30 m past NDL enters deco
+  const state = createTissueState();
+  stepTissues(state, 30, 35);
+  expect(noStopMinutes(state, 30)).toBe(0);
+  expect(formatNoStop(noStopMinutes(state, 30))).toBe("DECO");
+
+  // Ascending reduces loading pressure and increases NDL again
+  const ndlAt30 = noStopMinutes(state, 30);
+  const ndlAt6 = noStopMinutes(state, 6);
+  expect(ndlAt6).toBeGreaterThanOrEqual(ndlAt30);
+});
+
+test("formatLatLon outputs degrees and decimal minutes with hemisphere", () => {
+  expect(formatLatLon(-8.274667, 115.592992)).toBe("8°16.48′ S, 115°35.58′ E");
+  expect(formatLatLon(9.3634, 98.0221)).toBe("9°21.80′ N, 98°01.33′ E");
+  expect(formatLatLon(1.672, -91.99072222)).toBe("1°40.32′ N, 91°59.44′ W");
+});
+
+test("generated atlas data files exist, are compact, and cover all catalogue and dive sites", () => {
+  const sites = JSON.parse(
+    fs.readFileSync(path.join(dataDir, "sites.json"), "utf8"),
+  ) as AtlasSiteSummary[];
+  const world = JSON.parse(
+    fs.readFileSync(path.join(dataDir, "world.json"), "utf8"),
+  ) as AtlasWorld;
+  const animals = JSON.parse(
+    fs.readFileSync(path.join(dataDir, "animals.json"), "utf8"),
+  ) as { id: string }[];
+
+  // All 52 catalogue sites are present, alphabetical, and fixture sites are excluded
+  const catDirs = fs
+    .readdirSync(path.join(root, "catalogue"), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && d.name !== "regions")
+    .map((d) => d.name);
+  expect(sites.length).toBeGreaterThanOrEqual(catDirs.length);
+  for (const id of catDirs) {
+    expect(sites.some((s) => s.id === id), `catalogue site ${id}`).toBe(true);
+  }
+  expect(sites.some((s) => s.id === "minimal")).toBe(false);
+  expect(sites.some((s) => s.id === "piece-garden")).toBe(false);
+
+  // Sites are sorted alphabetically by name
+  const names = sites.map((s) => s.name);
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+
+  // Every non-fixture runnable site in sites/*.json has hasDive=true and a detail file
+  const runnable = fs
+    .readdirSync(path.join(root, "sites"))
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => f.replace(/\.json$/, ""))
+    .filter((id) => id !== "minimal" && id !== "piece-garden");
+  for (const id of runnable) {
+    const s = sites.find((x) => x.id === id);
+    expect(s?.hasDive, `${id} hasDive`).toBe(true);
+    expect(
+      fs.existsSync(path.join(dataDir, "sites", `${id}.json`)),
+      `sites/${id}.json`,
+    ).toBe(true);
+  }
+
+  // World map has 3 smooth bands and GMRT credit
+  expect(world.bands).toHaveLength(3);
+  expect(world.credit).toContain("GMRT");
+  expect(world.credit).toContain("CC BY 4.0");
+  expect(world.landPath.length).toBeGreaterThan(1000);
+
+  // Animals index is populated and compact (< 2 MB)
+  expect(animals.length).toBeGreaterThan(2000);
+  expect(fs.statSync(path.join(dataDir, "animals.json")).size).toBeLessThan(
+    2 * 1024 * 1024,
+  );
+  // Raw depth grid is NOT shipped in public/
+  expect(fs.existsSync(path.join(dataDir, "world.asc"))).toBe(false);
+});
