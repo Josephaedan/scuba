@@ -50,38 +50,46 @@
   "pattern": {
     "name": "marks",
     "colours": {
-      "back": [0.03, 0.28, 0.84],
-      "flank": [0.04, 0.34, 0.9],
-      "belly": [0.08, 0.4, 0.92]
+      "back": [0.015, 0.28, 0.92],
+      "flank": [0.02, 0.34, 0.96],
+      "belly": [0.04, 0.38, 0.95]
     },
     "silver": 0.15,
     "gloss": 0.5,
     "marks": [
       {
-        "type": "stripe",
-        "colour": [0.95, 0.78, 0.04],
-        "width": 0.075,
-        "from": 0.02,
-        "to": 0.98,
-        "y": 0.84
+        "type": "area",
+        "colour": [0.98, 0.82, 0.02],
+        "from": 0,
+        "to": 0.11,
+        "low": -1,
+        "high": 1
       },
       {
         "type": "stripe",
-        "colour": [0.95, 0.78, 0.04],
-        "width": 0.055,
+        "colour": [0.98, 0.82, 0.02],
+        "y": 0.82,
+        "width": 0.18,
         "from": 0.02,
-        "to": 0.24,
-        "y": -0.84
+        "to": 0.98
+      },
+      {
+        "type": "stripe",
+        "colour": [0.98, 0.82, 0.02],
+        "y": -0.82,
+        "width": 0.12,
+        "from": 0.02,
+        "to": 0.25
       }
     ]
   },
   "fins": {
     "name": "painted",
     "colours": {
-      "base": [0.95, 0.78, 0.04],
-      "edge": [0.95, 0.82, 0.1]
+      "base": [0.98, 0.82, 0.02],
+      "edge": [0.98, 0.88, 0.08]
     },
-    "opacity": 0.92
+    "opacity": 0.98
   },
   "habitat": "crevice",
   "behaviour": {

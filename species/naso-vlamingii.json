@@ -6,8 +6,18 @@
   "scientificName": "Naso vlamingii",
   "size": 0.55,
   "proportions": {
-    "deep": 0.96,
-    "thick": 0.95
+    "deep": 1,
+    "thick": 0.95,
+    "blunt": 0.11,
+    "top": [
+      [0, 0.06],
+      [0.06, 0.145],
+      [0.18, 0.168],
+      [0.45, 0.158],
+      [0.72, 0.102],
+      [0.92, 0.032],
+      [1, 0.032]
+    ]
   },
   "colours": {
     "iris": "#306898"
@@ -15,25 +25,35 @@
   "pattern": {
     "name": "marks",
     "colours": {
-      "back": [0.14, 0.16, 0.2],
-      "flank": [0.24, 0.24, 0.28],
-      "belly": [0.34, 0.32, 0.34]
+      "back": [0.14, 0.19, 0.28],
+      "flank": [0.21, 0.27, 0.36],
+      "belly": [0.28, 0.32, 0.4]
     },
-    "silver": 0.2,
+    "silver": 0.08,
     "gloss": 0.48,
     "marks": [
       {
+        "type": "lines",
+        "colour": [0.05, 0.58, 0.98],
+        "frequency": 215,
+        "angle": 0,
+        "width": 0.09,
+        "warp": 0.2,
+        "from": 0.24,
+        "to": 0.9
+      },
+      {
         "type": "dots",
-        "colour": [0.08, 0.62, 1],
-        "density": 75,
-        "radius": 0.22
+        "colour": [0.08, 0.68, 1],
+        "density": 85,
+        "radius": 0.16
       },
       {
         "type": "stripe",
-        "colour": [0.06, 0.68, 1],
+        "colour": [0.04, 0.65, 1],
         "y": 0.16,
         "width": 0.032,
-        "from": 0.06,
+        "from": 0.04,
         "to": 0.26
       }
     ]
@@ -41,10 +61,10 @@
   "fins": {
     "name": "painted",
     "colours": {
-      "base": [0.08, 0.42, 0.85],
-      "edge": [0.06, 0.76, 1]
+      "base": [0.03, 0.28, 0.95],
+      "edge": [0.98, 0.72, 0.02]
     },
-    "opacity": 0.88
+    "opacity": 0.98
   },
   "habitat": "open-water",
   "behaviour": {

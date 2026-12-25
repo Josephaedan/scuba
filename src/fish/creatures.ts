@@ -545,13 +545,20 @@ export class SeaStar extends Creature<"sea-star"> {
           }
         }
       }
+      const knobby = this.spine < 0.046 && this.armWidth >= 0.068;
       for (let i = 0; i < surface.length; i += hi ? 1 : 3) {
         const [p, d] = surface[i];
         cone(
           put,
           p,
-          add(p, d, this.spine * (0.6 + 0.6 * noise(i))),
-          this.spine * 0.16,
+          add(
+            p,
+            d,
+            knobby
+              ? this.spine * 0.55 * (0.85 + 0.3 * noise(i))
+              : this.spine * (0.6 + 0.6 * noise(i)),
+          ),
+          knobby ? this.spine * 0.44 : this.spine * 0.16,
           [0.7, 1],
           i,
           0,
