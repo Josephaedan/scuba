@@ -133,7 +133,7 @@ export function buildMiniMap(site: Site, terrain: Terrain): MiniMapInfo {
     lines: true,
     maxDepth: 34,
     minDepth: 2,
-    depthStep: 2,
+    depthStep: 1,
   });
   return { topo, svgContent, width: MW, height: MH, scale, u0, v0 };
 }
