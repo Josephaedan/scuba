@@ -1,0 +1,103 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "pomacentrus-pavo",
+  "family": "damselfish",
+  "name": "Peacock Damsel",
+  "scientificName": "Pomacentrus pavo",
+  "size": 0.09,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.036],
+      [0.1, 0.092],
+      [0.3, 0.13],
+      [0.5, 0.13],
+      [0.75, 0.08],
+      [0.92, 0.038],
+      [1, 0.038]
+    ],
+    "bot": [
+      [0, -0.042],
+      [0.1, -0.085],
+      [0.3, -0.12],
+      [0.5, -0.12],
+      [0.75, -0.075],
+      [0.92, -0.036],
+      [1, -0.038]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.048],
+      [0.3, 0.068],
+      [0.5, 0.062],
+      [0.75, 0.032],
+      [0.92, 0.013],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.22,
+      "r": 0.028,
+      "pupil": 0.58
+    },
+    "mouth": {
+      "len": 0.075,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#3898c8"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.04, 0.36, 0.62],
+      "flank": [0.06, 0.58, 0.82],
+      "belly": [0.18, 0.66, 0.8]
+    },
+    "silver": 0.35,
+    "gloss": 0.7,
+    "marks": [
+      {
+        "type": "lines",
+        "colour": [0.03, 0.22, 0.42],
+        "frequency": 95,
+        "angle": 0.1,
+        "width": 0.1,
+        "warp": 0.4,
+        "from": 0.26,
+        "to": 0.9
+      },
+      {
+        "type": "spot",
+        "colour": [0.02, 0.08, 0.14],
+        "at": [0.27, 0.22],
+        "radius": 0.022
+      },
+      {
+        "type": "area",
+        "colour": [0.78, 0.74, 0.22],
+        "from": 0.88,
+        "to": 1.0,
+        "low": -1.0,
+        "high": 1.0,
+        "soft": 0.05
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.08, 0.56, 0.82],
+      "tail": [0.82, 0.78, 0.26],
+      "pectoral": [0.25, 0.68, 0.85]
+    },
+    "opacity": 0.78
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 10,
+    "speed": 0.28
+  }
+}

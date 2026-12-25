@@ -815,6 +815,10 @@
                           "description": "A hatch in the deck: clean edges, inside a raised rim that is broken in places.",
                           "type": "boolean"
                         },
+                        "clear": {
+                          "description": "Leave hull framing out of this opening so no severed beam stubs hang in mid-water.",
+                          "type": "boolean"
+                        },
                         "source": {
                           "type": "string",
                           "minLength": 1
@@ -871,7 +875,8 @@
                             "motorcycle",
                             "locomotive",
                             "wagon",
-                            "crate"
+                            "crate",
+                            "aircraft"
                           ]
                         },
                         "at": {

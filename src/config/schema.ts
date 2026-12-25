@@ -138,6 +138,7 @@ export const PART_KINDS = [
   "locomotive",
   "wagon",
   "crate",
+  "aircraft",
 ] as const;
 
 const Part = fact({
@@ -384,6 +385,12 @@ const Wreck = fact({
           .optional()
           .describe(
             "A hatch in the deck: clean edges, inside a raised rim that is broken in places.",
+          ),
+        clear: z
+          .boolean()
+          .optional()
+          .describe(
+            "Leave hull framing out of this opening so no severed beam stubs hang in mid-water.",
           ),
       }),
     )

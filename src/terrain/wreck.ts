@@ -2148,6 +2148,125 @@ export function createWreck(
         );
         break;
       }
+      case "aircraft": {
+        // A disassembled fighter aircraft (e.g. A6M Zero) resting on cradle drums: tapered fuselage with open
+        // cockpit, radial engine cowling, tailplane and vertical fin, plus crisp propeller blades and wing spars.
+        const [long, span, tall] = p.size ?? [8.4, 3.4, 2.2];
+        const halfL = long / 2,
+          fusR = Math.min(0.68, tall * 0.34),
+          axisY = fusR + 0.55;
+        local(p.id, fr, halfL + span + 1.5, (l, up, v) => {
+          const dy = up - axisY;
+          // Taper from nose cowling (l = +halfL) to tailcone (l = -halfL)
+          const t = clamp((halfL - l) / long, 0, 1);
+          const rAt = fusR * (1 - 0.58 * t * t);
+          let d = cylinder(l, Math.hypot(dy, v), halfL * 0.94, rAt);
+          // Radial engine cowling lip at the nose
+          d = Math.min(
+            d,
+            cylinder(l - halfL * 0.86, Math.hypot(dy, v), 0.38, fusR * 1.06),
+          );
+          // Hollowed engine cowling mouth (front face)
+          d = Math.max(
+            d,
+            -cylinder(l - halfL * 0.96, Math.hypot(dy, v), 0.32, fusR * 0.72),
+          );
+          // Open cockpit recess behind the nose
+          d = Math.max(
+            d,
+            -box(
+              l - halfL * 0.12,
+              dy - fusR * 0.55,
+              v,
+              0.72,
+              0.42,
+              fusR * 0.58,
+            ),
+          );
+          // Vertical tail fin
+          d = Math.min(
+            d,
+            box(l + halfL * 0.78, dy - fusR * 1.15, v, 0.65, 0.72, 0.08),
+          );
+          // Horizontal tailplane
+          d = Math.min(
+            d,
+            box(
+              l + halfL * 0.76,
+              dy - fusR * 0.18,
+              v,
+              0.42,
+              0.08,
+              Math.min(1.6, span * 0.48),
+            ),
+          );
+          // Two stubby wing roots (outer wings stowed separately or detached)
+          const stubW = Math.max(1.2, span * 0.48);
+          d = Math.min(
+            d,
+            box(l - halfL * 0.24, dy + fusR * 0.45, v, 0.95, 0.14, stubW),
+          );
+          // Pair of 200 L cradle drums under the fuselage
+          for (const dx of [-halfL * 0.38, halfL * 0.28])
+            d = Math.min(
+              d,
+              cylinder(dy + fusR * 0.95, Math.hypot(l - dx, v), 0.45, 0.34),
+            );
+          return d;
+        });
+        // Crisp 3-blade propeller + spinner hub and canopy frame hoop
+        const hub = point(fr, halfL * 1.02, axisY, 0);
+        tubes.push({
+          id: p.id,
+          a: point(fr, halfL * 0.9, axisY, 0),
+          b: point(fr, halfL * 1.1, axisY, 0),
+          radius: 0.22,
+          fitting: true,
+          crisp: true,
+          surface: "cargo",
+        });
+        for (let i = 0; i < 3; i++) {
+          const ang = (i * Math.PI * 2) / 3 + 0.35;
+          const tip = point(
+            fr,
+            halfL * 1.04,
+            axisY + Math.cos(ang) * 1.38,
+            Math.sin(ang) * 1.38,
+          );
+          tubes.push({
+            id: p.id,
+            a: hub,
+            b: tip,
+            radius: 0.09,
+            fitting: true,
+            crisp: true,
+            surface: "cargo",
+            solid: 0.18,
+          });
+        }
+        // Canopy roll-bar frame
+        tubes.push(
+          {
+            id: p.id,
+            a: point(fr, halfL * 0.25, axisY + fusR * 0.45, -fusR * 0.62),
+            b: point(fr, halfL * 0.25, axisY + fusR * 1.18, 0),
+            radius: 0.045,
+            fitting: true,
+            crisp: true,
+            surface: "cargo",
+          },
+          {
+            id: p.id,
+            a: point(fr, halfL * 0.25, axisY + fusR * 0.45, fusR * 0.62),
+            b: point(fr, halfL * 0.25, axisY + fusR * 1.18, 0),
+            radius: 0.045,
+            fitting: true,
+            crisp: true,
+            surface: "cargo",
+          },
+        );
+        break;
+      }
     }
   }
 
@@ -2165,13 +2284,25 @@ export function createWreck(
       plated: (p) => shell.some((s) => s.sdf(p[0], p[1], p[2]) < 0.5),
     }),
   );
-  // Nothing thin lies across a way through.
+  // Nothing thin lies across a way through, or across a hole marked `clear`.
+  const clearHoles = (w.holes ?? []).filter((h) => h.clear);
   for (const slab of slabs) {
-    const { hole, o, ex, ez } = slab;
+    const { hole, o, ex, ez, id } = slab;
     slab.hole = (u, v) => {
       if (hole?.(u, v)) return true;
       const q = add(add(o, ex, u), ez, v);
-      return toRoute(q[0], q[1], q[2]) < 1.6;
+      if (toRoute(q[0], q[1], q[2]) < 1.6) return true;
+      if (id === "framing" && clearHoles.length) {
+        const [a, s, h] = coords(q);
+        for (const ch of clearHoles)
+          if (
+            Math.abs(a - ch.at.aft) < ch.size[0] / 2 + 0.5 &&
+            Math.abs(s - ch.at.starboard) < ch.size[1] / 2 + 0.5 &&
+            Math.abs(h - ch.at.above) < ch.size[2] / 2 + 0.5
+          )
+            return true;
+      }
+      return false;
     };
   }
 
@@ -2517,7 +2648,9 @@ export function createWreck(
   }
 
   /** Returns 2 for truck body metal (cargo surface) at p, or 0 for ordinary hull/terrain. */
-  const truckParts = (w.parts ?? []).filter((p) => p.kind === "truck");
+  const truckParts = (w.parts ?? []).filter(
+    (p) => p.kind === "truck" || p.kind === "aircraft",
+  );
   const truckSolids = truckParts.length
     ? solids.filter((s) => truckParts.some((p) => p.id === s.id))
     : [];

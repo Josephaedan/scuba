@@ -1,0 +1,136 @@
+{
+  "title": "Fujikawa Maru, Chuuk Lagoon (Federated States of Micronesia)",
+  "site": "fujikawa-maru",
+  "basis": [
+    "**Historical and diving evidence:** [Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru), [Michael McFadyen Scuba Diving Site](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226), [Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/), [DAN Alert Diver](https://dan.org/alert-diver/article/destination-truk-lagoon/), [Scuba Diving (2017)](https://www.scubadiving.com/can-truk-lagoon-be-saved), [Blue Rides](https://www.bluerides.com/dive-sites/fujikawa-maru), and [CombinedFleet](http://www.combinedfleet.com/Fujikawa_t.htm).",
+    "**Builder's plans not publicly available:** Built by Mitsubishi Heavy Industries, Nagasaki (laid down 20 October 1937, launched 15 April 1938, completed 1 July 1938) for Toyo Kaiun Kisen Kaisha; requisitioned by the IJN in December 1940 as an auxiliary armed aircraft transport. Original shipyard drawings are not freely available online; hull lines are approximated from registered dimensions.",
+    "**War grave & monument status:** Protected under the Chuuk Lagoon State Monument (permit and local guide required; removing or damaging artefacts is penalised). No formal legal war-grave designation was found in opened sources; treat the wreck with respect. No human remains or live munitions are modelled as attractions."
+  ],
+  "rows": [
+    {
+      "label": "Length overall",
+      "researched": "132.6 to 133.3 m (437.4 ft)",
+      "measure": "hullLength",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru); [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226)",
+      "value": [132.0, 134.5]
+    },
+    {
+      "label": "Beam",
+      "researched": "17.8 m (58.5 ft)",
+      "measure": "beam",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru); [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226)",
+      "value": 17.8
+    },
+    {
+      "label": "Hull depth (modelled keel to weather deck; draught 7.9 m)",
+      "researched": "not found (draught 7.9 m; main deck ~18 m on 33-34 m seabed suggests ~14.5-15 m)",
+      "measure": "hullDepth",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru); [Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/)"
+    },
+    {
+      "label": "Bow heading (guess)",
+      "researched": "not published as an exact number (approx. NNW between Eten and Uman)",
+      "measure": "heading",
+      "unit": "°",
+      "sources": "Guess; not found in opened sources"
+    },
+    {
+      "label": "Hull lean from upright",
+      "researched": "0° (upright on her keel)",
+      "measure": "lean",
+      "unit": "°",
+      "sources": "[Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/); [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226)",
+      "value": 0
+    },
+    {
+      "label": "Shallowest point (aft kingpost masts)",
+      "researched": "5 to 9 m (aft mast reaches near surface)",
+      "measure": "shallowest",
+      "unit": "m",
+      "sources": "[Blue Rides](https://www.bluerides.com/dive-sites/fujikawa-maru); [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226)",
+      "value": [4.5, 9.5]
+    },
+    {
+      "label": "Deepest point (seabed)",
+      "researched": "30 to 37 m (34 m fact box)",
+      "measure": "deepest",
+      "unit": "m",
+      "sources": "[Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/); [Blue Rides](https://www.bluerides.com/dive-sites/fujikawa-maru)",
+      "value": [30, 37]
+    },
+    {
+      "label": "Bow 6-inch gun",
+      "researched": "on forecastle (~12-16 m)",
+      "measure": "part:bow-gun",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru); [Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/)",
+      "value": [11, 18]
+    },
+    {
+      "label": "Collapsed bridge house",
+      "researched": "crumpled heap after 2014 typhoon (~9-16 m)",
+      "measure": "part:bridge-house",
+      "unit": "m",
+      "sources": "[Scuba Diving (2017)](https://www.scubadiving.com/can-truk-lagoon-be-saved); [Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/)",
+      "value": [8, 18]
+    },
+    {
+      "label": "Hold 2 Zero fighter aircraft",
+      "researched": "inside hold 2 near seabed (~28-33 m)",
+      "measure": "part:zero-h2-port",
+      "unit": "m",
+      "sources": "[McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226); [Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru)",
+      "value": [26, 33.5]
+    },
+    {
+      "label": "Stern gun",
+      "researched": "on raised poop deck (~13-17 m)",
+      "measure": "part:stern-gun",
+      "unit": "m",
+      "sources": "[McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226)",
+      "value": [11, 18]
+    },
+    {
+      "label": "Rudder",
+      "researched": "about 34 m near propeller",
+      "measure": "part:rudder",
+      "unit": "m",
+      "sources": "[McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226)",
+      "value": [25, 34]
+    }
+  ],
+  "disagreements": [
+    "**Seabed depth:** 30 m (text), 34 m (fact box), 37 m (max). Built on a 34 m sand floor with keel at 33.5 m.",
+    "**Aircraft count & hold:** Wikipedia says at least 9 aircraft; McFadyen counts about 5 in Hold 2; Blue Rides says 2.",
+    "**Gun calibre:** 6-inch (Wikipedia, Master Liveaboards) vs 4.7-inch (McFadyen).",
+    "**Shallowest point:** Older reports note the rear mast breaking the surface; site minimum commonly cited as 5 m."
+  ],
+  "open": [
+    "Exact compass heading of the bow (not published in opened sources; 340° NNW is a placeholder guess).",
+    "Original shipyard general arrangement plan from Mitsubishi Nagasaki (1938).",
+    "Condition of the superstructure and engine room since December 2015 reports.",
+    "Monthly underwater visibility measurements (satellite Kd490 overestimates clarity inside the lagoon)."
+  ],
+  "guesses": [
+    "Bow heading (340° NNW), hull lines, sheer curve, raised island extents, and moulded hull depth (14.5 m).",
+    "Exact cargo hold hatch dimensions, bulkhead doorway sizes, and placement of the two representative A6M Zero fuselages in Hold 2.",
+    "Torpedo hole enlarged slightly (~8 x 6 m) relative to the reported ~5 x 3-4 m for reliable diver swim-through.",
+    "Monthly visibility (21 m all year) estimated between lagoon (12-18 m) and wreck (25 m) reports.",
+    "Starting camera position ahead of the bow gun."
+  ],
+  "weak": [
+    "Only two representative disassembled A6M Zero fighter fuselages are modelled in Hold 2 rather than all 5-9 reported aircraft and loose wing sections.",
+    "The funnel is modelled upright rather than listing ~25° to starboard because the current `funnel` part kind is aligned to the hull frame.",
+    "The midships engine room shows the diesel engine block and 'R2-D2' air compressor as simplified shapes rather than full catwalks, lathes and piping.",
+    "All hull plating is heavily encrusted rusty red-brown to reflect 80+ years underwater since 1944; no clean plates or rivets are drawn."
+  ],
+  "credits": [
+    "Historical & dive descriptions (facts only): Wikipedia, Michael McFadyen Scuba Diving Site, Master Liveaboards, DAN Alert Diver, Scuba Diving (2017), Blue Rides, CombinedFleet.",
+    "Marine species records: iNaturalist observations within 0.7 km (CC BY-NC 4.0; catalogue/fujikawa-maru/cc-by-nc.json).",
+    "Sea surface temperature: NOAA Coral Reef Watch 2021-2025 (public domain; catalogue/fujikawa-maru/open.json).",
+    "Position cross-check: OpenStreetMap node 4031617721 (ODbL-1.0; catalogue/fujikawa-maru/odbl.json)."
+  ]
+}
