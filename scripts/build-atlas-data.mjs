@@ -253,6 +253,77 @@ try {
     },
   };
 
+  /** Gathers the wreck's plates near one line across it into a solid side view, 0.2 m a cell. */
+  function sliceGrid(v0, v1) {
+    const cell = 0.2;
+    const reach = 5;
+    const w = Math.ceil((v1 - v0) / cell) + 1;
+    const h = Math.ceil(60 / cell);
+    const on = new Uint8Array(w * h);
+    const mark = (v, y) => {
+      const i = Math.round((v - v0) / cell);
+      const j = Math.round(-y / cell);
+      if (i >= 0 && j >= 0 && i < w && j < h) on[i + j * w] = 1;
+    };
+    return {
+      add([a, b, c], u) {
+        if (![a, b, c].some((q) => Math.abs(q[0] - u) < reach)) return;
+        const far = (q, r) => Math.hypot(q[1] - r[1], q[2] - r[2]);
+        const n = Math.ceil(
+          Math.max(far(a, b), far(b, c), far(c, a)) / (cell * 0.7),
+        );
+        for (let i = 0; i <= n; i++)
+          for (let j = 0; j <= n - i; j++) {
+            const [k, l] = n ? [i / n, j / n] : [0, 0];
+            mark(
+              a[2] + (b[2] - a[2]) * k + (c[2] - a[2]) * l,
+              a[1] + (b[1] - a[1]) * k + (c[1] - a[1]) * l,
+            );
+          }
+      },
+      /** Outline in metres (v, depth). The hull itself, the largest piece, is filled from plate to plate. */
+      outline(trace, blur) {
+        const piece = new Int32Array(w * h);
+        let best = 0;
+        let most = 0;
+        for (let k = 0, id = 0; k < on.length; k++) {
+          if (!on[k] || piece[k]) continue;
+          const todo = [k];
+          piece[k] = ++id;
+          let size = 0;
+          while (todo.length) {
+            const q = todo.pop();
+            size++;
+            for (const d of [-1, 1, -w, w, -w - 1, w + 1, 1 - w, w - 1])
+              if (on[q + d] && !piece[q + d]) {
+                piece[q + d] = id;
+                todo.push(q + d);
+              }
+          }
+          if (size > most) [most, best] = [size, id];
+        }
+        for (let i = 0; i < w; i++) {
+          let top = -1;
+          let foot = -1;
+          for (let j = 0; j < h; j++)
+            if (piece[i + j * w] === best) {
+              if (top < 0) top = j;
+              foot = j;
+            }
+          for (let j = Math.max(top, 0); j < foot; j++) on[i + j * w] = 1;
+        }
+        return trace(
+          blur(on, w, h, 2),
+          w,
+          h,
+          0.4,
+          (i, j) => [v0 + i * cell, j * cell],
+          12,
+        );
+      },
+    };
+  }
+
   function computeTopo(siteJson) {
     const parsed = parseSite(siteJson);
     const terrain = buildTerrain(parsed);
@@ -277,7 +348,8 @@ try {
     const all = new Float32Array(w * h).fill(-999);
     const ground = new Float32Array(w * h).fill(-999);
     const mat = new Uint8Array(w * h);
-    const cut = [];
+    // What of the wreck lies within a few metres of the depth profile's line, seen along the ship.
+    const slice = isWreck ? sliceGrid(z0, z1) : undefined;
     const uc = cfg.cutU;
 
     for (let t = 0; t < I.length; t += 3) {
@@ -293,26 +365,7 @@ try {
       });
       const [a, b, c] = p;
       const m = Math.max(a[3], b[3], c[3]);
-      const seg = [];
-      for (const [q, r] of [
-        [a, b],
-        [b, c],
-        [c, a],
-      ]) {
-        if ((q[0] - uc) * (r[0] - uc) < 0) {
-          const k = (uc - q[0]) / (r[0] - q[0]);
-          seg.push([q[2] + (r[2] - q[2]) * k, q[1] + (r[1] - q[1]) * k]);
-        }
-      }
-      if (seg.length === 2) {
-        cut.push([
-          +seg[0][0].toFixed(2),
-          +seg[0][1].toFixed(2),
-          +seg[1][0].toFixed(2),
-          +seg[1][1].toFixed(2),
-          m,
-        ]);
-      }
+      if (slice && m >= 3) slice.add(p, uc);
       const denom =
         (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
       if (Math.abs(denom) < 1e-9) continue;
@@ -373,7 +426,7 @@ try {
       ...(!isWreck && { floor }),
       wreckless: !isWreck,
       uc,
-      cut: isWreck ? cut : [],
+      ...(slice && { hull: slice.outline(traceOutline, boxBlur) }),
       north: R(0, -1).map((n) => +n.toFixed(4)),
       rotationDeg: cfg.rot,
       landmarks: (parsed.landmarks ?? []).map((l) => ({
