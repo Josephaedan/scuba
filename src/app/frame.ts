@@ -585,10 +585,22 @@ export function createFrame(sc: Scene): (now: number) => void {
       // Emit deflate bubbles directly from the raised top white exhaust nozzle.
       ventPos = add(add(fpOrigin, fY, 0.078), fZ, 0.008);
     }
+    const speed = Math.hypot(me.v[0], me.v[1], me.v[2]);
+    const effort = held ? 0 : clamp((me.kick ? 0.85 : 0) + speed * 0.65, 0, 1);
+    const breath = sc.sound.step(dt, effort, diver.inf, diver.def);
     dev.queue.writeBuffer(
       ventBuf,
       0,
-      new Float32Array([ventPos[0], ventPos[1], ventPos[2], diver.def]),
+      new Float32Array([
+        ventPos[0],
+        ventPos[1],
+        ventPos[2],
+        clamp(diver.def, 0, 1),
+        breath.ages[0],
+        breath.ages[1],
+        0,
+        0,
+      ]),
     );
     if (!isCutout) {
       corals.draw(p);
@@ -688,9 +700,9 @@ export function createFrame(sc: Scene): (now: number) => void {
       if (!isBgOnly) {
         p.setPipeline(pN);
         p.setBindGroup(0, bind.bN);
-        // no bubbles across the lens: 45 are the diver's breath, 30 are the BCD deflate vent
+        // no bubbles across the lens: 90 are two alternating diver breaths (45 each), 30 are the BCD deflate vent
         // and the marine snow goes with them: so near the lens it would break up into dots
-        p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2675);
+        p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2720);
       }
     }
     p.end();

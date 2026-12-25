@@ -226,6 +226,8 @@ class Session {
       clock: scene.clock,
       stage: this.stage,
       signal: this.abort.signal,
+      sound: scene.sound,
+      onMute: () => scene.hud?.syncSound?.(),
       setView: (third) => {
         if (scene.hud) scene.hud.setView(third);
         else scene.settings.third = third;
