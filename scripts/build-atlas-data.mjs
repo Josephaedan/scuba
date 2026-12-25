@@ -230,6 +230,13 @@ try {
       cutU: -20,
       preview: { w: 262, h: 112, s: 1.7, u0: -79, v0: -34 },
     },
+    "ss-thistlegorm": {
+      box: [-90, -45, 90, 45],
+      step: 0.4,
+      rot: 90,
+      cutU: 0,
+      preview: { w: 262, h: 112, s: 1.5, u0: -87, v0: -37 },
+    },
     "richelieu-rock": {
       box: [-70, -60, 70, 60],
       step: 0.4,
@@ -411,6 +418,17 @@ try {
         all[k] = floorAt(floor, u, v);
         mat[k] = 2;
       }
+    } else if (!slope) {
+      // Carry the flat/gentle floor seamlessly past the mapped square on non-slope wrecks.
+      for (let k = 0; k < ground.length; k++) {
+        if (ground[k] > -900) continue;
+        const [u, v] = [x0 + (k % w) * step, z0 + Math.floor(k / w) * step];
+        ground[k] = floorAt(floor, u, v);
+        if (all[k] < -900) {
+          all[k] = ground[k];
+          mat[k] = 2;
+        }
+      }
     }
 
     const q = (arr) => Array.from(arr, (n) => (n < -900 ? -40 : +n.toFixed(1)));
@@ -423,8 +441,9 @@ try {
       all: q(all),
       ground: q(ground),
       mat: Array.from(mat),
-      ...(!isWreck && { floor }),
+      ...((!isWreck || !slope) && { floor }),
       wreckless: !isWreck,
+      hasSlope: Boolean(slope),
       uc,
       ...(slice && { hull: slice.outline(traceOutline, boxBlur) }),
       north: R(0, -1).map((n) => +n.toFixed(4)),
@@ -436,6 +455,7 @@ try {
         z: l.z,
         depth: l.depth ?? null,
         p: R(l.x, l.z).map((n) => +n.toFixed(2)),
+        ...(l.labelOffset ? { labelOffset: l.labelOffset } : {}),
       })),
       start: {
         x: parsed.start.x,

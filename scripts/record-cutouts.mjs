@@ -36,6 +36,7 @@ const FILL_RATIO = 0.75; // longest side fills ~75% of panel width (or height fo
 // Pick a 3D site that contains each species (fallback richelieu-rock)
 const SITE_LIST = [
   "usat-liberty",
+  "ss-thistlegorm",
   "richelieu-rock",
   "darwin-arch",
   "whalers-cove",
@@ -82,6 +83,10 @@ try {
       ],
       ["darwin-arch", "cam=0,-12,20,0,-0.14&vis=34&month=4&slot=afternoon"],
       ["whalers-cove", "cam=-2.2,-9,9.5,0.28,0.1"],
+      [
+        "ss-thistlegorm",
+        "cam=22,-13,-12,-1.95,-0.12&vis=34&month=10&slot=afternoon",
+      ],
     ].filter(([site]) => !bgOnly || bgOnly.includes(site));
     for (const [site, cam] of bgTargets) {
       const page = await browser.newPage({

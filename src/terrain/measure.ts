@@ -109,19 +109,25 @@ export function measure(T: Terrain): Measurements {
     }
     return [lo, hi];
   };
-  // The bow is the narrower end.
+  // The bow is the narrower end (measured by cross-section area so a rolled stern does not look wider).
   {
     const [lo, hi] = ends();
+    const perp = [-ax[1], ax[0]];
     const girth = (from: number, to: number) => {
-      let low = Infinity,
-        high = -Infinity;
+      let lowY = Infinity,
+        highY = -Infinity,
+        lowR = Infinity,
+        highR = -Infinity;
       for (const p of hull) {
         const a = along(p);
         if (a < from || a > to) continue;
-        low = Math.min(low, p[1]);
-        high = Math.max(high, p[1]);
+        const r = (p[0] - mean[0]) * perp[0] + (p[2] - mean[1]) * perp[1];
+        lowY = Math.min(lowY, p[1]);
+        highY = Math.max(highY, p[1]);
+        lowR = Math.min(lowR, r);
+        highR = Math.max(highR, r);
       }
-      return high - low;
+      return (highY - lowY) * (highR - lowR);
     };
     const length = hi - lo;
     const atHi = girth(hi - 0.07 * length, hi - 0.05 * length),

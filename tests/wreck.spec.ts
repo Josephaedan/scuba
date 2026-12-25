@@ -462,6 +462,67 @@ test("every route through the holds is swum from open water to open water", asyn
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
+test("swimming a named route switches the rendered pose to a narrow alternating flutter kick, and back to frog kick in open water", async ({
+  page,
+}) => {
+  const ship = createField(parseSite(siteJson())).ships[0];
+  const bridge = ship.routes.find((r) => r.id === "bridge")!;
+  const [from, to] = bridge.points as [V, V];
+  await openDive(page, `${url}&view=third`);
+  await place(page, from, facing(from, to));
+  await page.keyboard.down("KeyW");
+  // Wait for the lead diver to enter the tight bridge passage and settle into flutter kick
+  await page.waitForFunction(
+    () => window.__d.tight && window.__d.flutter >= 0.9,
+    { timeout: 15_000 },
+  );
+  const inside = await page.evaluate(
+    () =>
+      new Promise<{ maxSpan: number; minDy: number; maxDy: number }>((done) => {
+        let maxSpan = 0,
+          minDy = Infinity,
+          maxDy = -Infinity;
+        const start = performance.now();
+        const tick = () => {
+          const d = window.__d,
+            L = d.bodyPoints[8],
+            R = d.bodyPoints[9],
+            right = [Math.cos(d.yaw), 0, Math.sin(d.yaw)];
+          const span = Math.abs(
+            (L[0] - R[0]) * right[0] + (L[2] - R[2]) * right[2],
+          );
+          const dy = L[1] - R[1];
+          maxSpan = Math.max(maxSpan, span);
+          minDy = Math.min(minDy, dy);
+          maxDy = Math.max(maxDy, dy);
+          if (performance.now() - start > 1800) done({ maxSpan, minDy, maxDy });
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      }),
+  );
+  await page.keyboard.up("KeyW");
+  expect(
+    inside.maxSpan,
+    "flutter fin lateral span stays under 0.6 m",
+  ).toBeLessThan(0.6);
+  expect(
+    inside.maxDy,
+    "left fin rises above right during flutter",
+  ).toBeGreaterThan(0.05);
+  expect(
+    inside.minDy,
+    "left fin drops below right during flutter",
+  ).toBeLessThan(-0.05);
+
+  // Move out into open water and confirm frog kick returns
+  await place(page, [34, -10, -28], -2.2);
+  await page.waitForFunction(
+    () => !window.__d.tight && window.__d.flutter < 0.05,
+    { timeout: 10_000 },
+  );
+});
+
 test("fish swim inside the holds and never through the plating", async ({
   page,
 }) => {
