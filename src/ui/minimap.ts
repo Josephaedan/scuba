@@ -121,7 +121,6 @@ export function buildMiniMap(site: Site, terrain: Terrain): MiniMapInfo {
     ...(floor && { floor }),
     wreckless: !isWreck,
     uc: 0,
-    cut: [],
     north: R(0, -1),
     rotationDeg: rot,
     landmarks: [],
