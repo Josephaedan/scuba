@@ -998,6 +998,6 @@ export class Seal extends Lofted<"seal"> {
     // Small blunt tail stub between the hind flippers.
     cone(put, [x + 0.02, 0, 0], [x - 0.05, -0.008, 0], 0.02, [0.9, 0.96], 0, 0);
     // Large dark forward-angled eyes.
-    eyes(put, hi, [0.5 - this.body * 0.095, 0.02, 0.055], 0.013);
+    eyes(put, hi, [0.5 - this.body * 0.095, 0.025, 0.062], 0.015);
   }
 }
