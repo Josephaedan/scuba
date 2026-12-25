@@ -7,13 +7,7 @@ import { vn } from "../maths/noise";
 import { add, cross, len, norm, sub } from "../maths/vec";
 import type { Vec3 } from "../maths/types";
 import type { Terrain } from "../terrain/mesh";
-import {
-  slabCrustSwell,
-  slabMesh,
-  slabPoint,
-  type RimSeat,
-} from "../terrain/slab";
-import { rodBend, rodCrustBump } from "../terrain/wreck-detail";
+import { slabPoint } from "../terrain/slab";
 import type { WreckShape } from "../terrain/wreck";
 import { REEF_STRIDE } from "./builder";
 import { STRIDE } from "./geometry";
@@ -127,9 +121,9 @@ const KINDS: Kind[] = [
   },
   {
     id: "anthogorgia-caerulea",
-    want: { hull: 220, plate: 240, rod: 160 },
+    want: { hull: 160, plate: 60, rod: 20 },
     size: [0.4, 0.92],
-    mute: 0.45,
+    mute: 0.7,
     within: 38,
   },
   {
@@ -201,21 +195,42 @@ function within(outline: [number, number][], u: number, w: number): boolean {
   return inside;
 }
 
+/** Places on the skin of an old wreck's thin parts, about one in each quarter of a metre: faces, and rims. */
+function crustSeats(
+  T: Terrain,
+  { first, count }: NonNullable<Terrain["crust"]>,
+  out: Seat[],
+): void {
+  const { ships, floorHeight } = T.field,
+    ship = ships.find((s) => s.overgrowth > 0.6)!,
+    taken = new Set<string>();
+  for (let i = first; i < first + count; i++) {
+    const v = T.V.subarray(i * 8, i * 8 + 8),
+      long = Math.hypot(v[3], v[4], v[5]),
+      p = [v[0], v[1], v[2]],
+      n = [v[3] / long, v[4] / long, v[5] / long],
+      rim = long - 3 > 0.6,
+      cell = `${p.map((x) => Math.floor(x / 0.25))}`;
+    // growth on a face needs the light; what hangs from a rim is fed by the current through the opening
+    if (n[1] < (rim ? -0.95 : -0.5) || v[6] < (rim ? 0.12 : 0.3)) continue;
+    if (p[1] > -1 || p[1] - floorHeight(p[0], p[2]) < 0.4) continue;
+    if (taken.has(cell)) continue;
+    taken.add(cell);
+    const seat: Seat = { on: "plate", ship, p, n, l: [v[6], v[7]] };
+    if (rim) Object.assign(seat, { most: 0.6, rimLean: n });
+    out.push(seat);
+  }
+}
+
 /** Every place on the wreck that faces up or out and sees the daylight. */
 function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
   const { ships, floorHeight } = T.field,
     out: Record<On, Seat[]> = { hull: [], plate: [], rod: [] };
-  const open = (
-    on: On,
-    ship: WreckShape,
-    p: number[],
-    n: number[],
-    rim = false,
-  ) =>
-    n[1] > (rim ? -0.95 : -0.2) &&
+  const open = (on: On, ship: WreckShape, p: number[], n: number[]) =>
+    n[1] > -0.2 &&
     p[1] < -1 &&
     p[1] - floorHeight(p[0], p[2]) > 0.4 &&
-    ship.daylight(p) > (rim ? 0.55 : 0.9);
+    ship.daylight(p) > 0.9;
   for (let i = 0; i < T.reefN; i++) {
     const v = T.V.subarray(i * 8, i * 8 + 8),
       long = Math.hypot(v[3], v[4], v[5]);
@@ -226,7 +241,10 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
     if (ship && open("hull", ship, p, n))
       out.hull.push({ on: "hull", ship, p, n, l: [v[6], v[7]] });
   }
+  if (T.crust) crustSeats(T, T.crust, out.plate);
   for (const ship of ships) {
+    // all that is thin on an old wreck is under the one skin
+    if (T.crust && ship.overgrowth > 0.6) continue;
     for (const s of ship.slabs) {
       const outline = s.poly,
         most = Math.max(0.3, 2.5 * Math.min(s.hx, s.hz));
@@ -240,12 +258,7 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
         if (outline && !within(outline, u, w)) continue;
         for (const side of [1, -1]) {
           const n = [s.ey[0] * side, s.ey[1] * side, s.ey[2] * side],
-            p0 = slabPoint(s, u, s.hy * side, w),
-            p = add(
-              p0,
-              n as Vec3,
-              slabCrustSwell(p0, 0.15, ship.overgrowth * 0.07),
-            );
+            p = slabPoint(s, u, s.hy * side, w);
           if (!open("plate", ship, p, n)) continue;
           const off = add(p as Vec3, n as Vec3, 0.15);
           // open to the water above it, as a wall under an overhang is, or straight out from it
@@ -256,71 +269,18 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
             out.plate.push({ on: "plate", ship, p, n, most });
         }
       }
-      // Sample the exact marching-squares interior hole contour so bushy growth and sponges drape the opening rims.
-      if (ship.overgrowth > 0.5 && s.hole && !outline) {
-        const rims: RimSeat[] = [];
-        slabMesh(s, [], ship.overgrowth * 0.07, rims);
-        for (const rm of rims) {
-          out.plate.push({
-            on: "plate",
-            ship,
-            p: rm.p,
-            n: rm.into,
-            rimLean: rm.into,
-            most: 0.36,
-          });
-        }
-      }
-      const ortho =
-        Math.abs(s.ex[0] * s.ez[0] + s.ex[1] * s.ez[1] + s.ex[2] * s.ez[2]) <
-        1e-3;
-      if (
-        ship.overgrowth > 0.5 &&
-        !outline &&
-        ortho &&
-        s.hx > 0.08 &&
-        s.hz > 0.08
-      ) {
-        const edgeCount = Math.min(
-          28,
-          Math.max(4, Math.floor((s.hx + s.hz) * 1.4)),
-        );
-        for (let k = 0; k < edgeCount; k++) {
-          const alongU = R.next() < s.hx / (s.hx + s.hz);
-          const sign = R.next() < 0.5 ? -1 : 1;
-          const u = alongU ? R.range(-s.hx, s.hx) * 0.85 : sign * (s.hx - 0.05);
-          const w = alongU ? sign * (s.hz - 0.05) : R.range(-s.hz, s.hz) * 0.85;
-          if (s.hole?.(u * 0.92, w * 0.92)) continue;
-          const n = alongU
-            ? [s.ez[0] * sign, s.ez[1] * sign, s.ez[2] * sign]
-            : [s.ex[0] * sign, s.ex[1] * sign, s.ex[2] * sign];
-          const p = slabPoint(s, u, 0, w);
-          if (open("plate", ship, p, n, true))
-            out.plate.push({
-              on: "plate",
-              ship,
-              p,
-              n,
-              most: Math.max(0.3, 1.4 * Math.min(s.hx, s.hz) + 0.25),
-            });
-        }
-      }
     }
     for (const t of ship.tubes) {
-      const ov = ship.overgrowth > 0.5;
-      // rails and wires are too slight to bear anything unless the wreck is heavily overgrown
-      if (!t.grown && t.radius < (ov ? 0.04 : 0.06)) continue;
+      // rails and wires are too slight to bear anything
+      if (!t.grown && t.radius < 0.06) continue;
       const run = sub(t.b, t.a),
         along = norm(run),
-        count = Math.floor(len(run) * (ov ? 8 : 3) + R.next());
+        count = Math.floor(len(run) * 3 + R.next());
       for (let k = 0; k < count; k++) {
-        // Wrap all the way round overgrown rods so both silhouetted edges against the water are lumpy.
+        // Up from the rod, a little to one side or the other.
         const side = norm(cross(along, [0, 1, 0])),
           over = norm(cross(side, along)),
-          turn = ov ? R.range(-Math.PI, Math.PI) : R.range(-0.9, 0.9),
-          u = R.next(),
-          thick = t.radius > 0.2,
-          crust = ov ? ship.overgrowth * 0.07 : 0;
+          turn = R.range(-0.9, 0.9);
         const n = norm(
             add(
               over.map((x) => x * Math.cos(turn)) as Vec3,
@@ -328,24 +288,14 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
               Math.sin(turn),
             ),
           ),
-          axis = rodBend(add(t.a, run, u), thick, u),
-          r0 =
-            t.radius *
-              (thick ? 1.25 - 0.55 * u : 1) *
-              (1 +
-                (crust > 0 ? 0.18 : 0.3) *
-                  vn(axis[0] * 1.9, axis[1] * 1.9, axis[2] * 1.9)) +
-            crust * (t.grown ? 0.48 : 0.22),
-          raw = add(axis as Vec3, n, r0),
-          dr = rodCrustBump(raw, t.radius, crust, t.grown),
-          p = add(axis as Vec3, n, Math.max(0.015, r0 + dr));
-        if (open("rod", ship, p, n, ov))
+          p = add(add(t.a, run, R.next()), n, t.radius * 0.7);
+        if (open("rod", ship, p, n))
           out.rod.push({
             on: "rod",
             ship,
             p,
             n,
-            most: Math.max(0.11, 1.35 * t.radius),
+            most: Math.max(0.3, 4 * t.radius),
           });
       }
     }
@@ -382,106 +332,6 @@ export function placeWreckGrowth(
             if (len(sub(o.p, p)) < (o.r + r) * 0.62) return false;
     return avoid.every((a) => len(sub(a, p)) > r + 0.4);
   };
-  // Spatial grid over drawn wreck triangles so every crust mound is guaranteed to sit firmly on the final
-  // displaced mesh (never floating off a pinched rod or ragged slab edge).
-  const triCell = 0.6,
-    triGrid = new Map<string, number[]>(),
-    TV = T.V,
-    TI = T.I,
-    triKey = (x: number, y: number, z: number) => `${x},${y},${z}`;
-  for (let t = 0; t < TI.length; t += 3) {
-    const a = TI[t] * 8,
-      b = TI[t + 1] * 8,
-      c = TI[t + 2] * 8;
-    if (Math.hypot(TV[a + 3], TV[a + 4], TV[a + 5]) < 2.5) continue;
-    const x0 = Math.floor(Math.min(TV[a], TV[b], TV[c]) / triCell),
-      x1 = Math.floor(Math.max(TV[a], TV[b], TV[c]) / triCell),
-      y0 = Math.floor(Math.min(TV[a + 1], TV[b + 1], TV[c + 1]) / triCell),
-      y1 = Math.floor(Math.max(TV[a + 1], TV[b + 1], TV[c + 1]) / triCell),
-      z0 = Math.floor(Math.min(TV[a + 2], TV[b + 2], TV[c + 2]) / triCell),
-      z1 = Math.floor(Math.max(TV[a + 2], TV[b + 2], TV[c + 2]) / triCell);
-    for (let x = x0; x <= x1; x++)
-      for (let y = y0; y <= y1; y++)
-        for (let z = z0; z <= z1; z++) {
-          const k = triKey(x, y, z);
-          let list = triGrid.get(k);
-          if (!list) triGrid.set(k, (list = []));
-          list.push(t);
-        }
-  }
-  const triDist = (p: number[], t: number): number => {
-    const ai = TI[t] * 8,
-      bi = TI[t + 1] * 8,
-      ci = TI[t + 2] * 8;
-    const ax = TV[ai],
-      ay = TV[ai + 1],
-      az = TV[ai + 2];
-    const abx = TV[bi] - ax,
-      aby = TV[bi + 1] - ay,
-      abz = TV[bi + 2] - az;
-    const acx = TV[ci] - ax,
-      acy = TV[ci + 1] - ay,
-      acz = TV[ci + 2] - az;
-    const apx = p[0] - ax,
-      apy = p[1] - ay,
-      apz = p[2] - az;
-    const d1 = abx * apx + aby * apy + abz * apz,
-      d2 = acx * apx + acy * apy + acz * apz;
-    if (d1 <= 0 && d2 <= 0) return Math.hypot(apx, apy, apz);
-    const bpx = p[0] - TV[bi],
-      bpy = p[1] - TV[bi + 1],
-      bpz = p[2] - TV[bi + 2];
-    const d3 = abx * bpx + aby * bpy + abz * bpz,
-      d4 = acx * bpx + acy * bpy + acz * bpz;
-    if (d3 >= 0 && d4 <= d3) return Math.hypot(bpx, bpy, bpz);
-    const vc = d1 * d4 - d3 * d2;
-    if (vc <= 0 && d1 >= 0 && d3 <= 0) {
-      const v = d1 / (d1 - d3);
-      return Math.hypot(apx - v * abx, apy - v * aby, apz - v * abz);
-    }
-    const cpx = p[0] - TV[ci],
-      cpy = p[1] - TV[ci + 1],
-      cpz = p[2] - TV[ci + 2];
-    const d5 = abx * cpx + aby * cpy + abz * cpz,
-      d6 = acx * cpx + acy * cpy + acz * cpz;
-    if (d6 >= 0 && d5 <= d6) return Math.hypot(cpx, cpy, cpz);
-    const vb = d5 * d2 - d1 * d6;
-    if (vb <= 0 && d2 >= 0 && d6 <= 0) {
-      const w = d2 / (d2 - d6);
-      return Math.hypot(apx - w * acx, apy - w * acy, apz - w * acz);
-    }
-    const va = d3 * d6 - d5 * d4;
-    if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
-      const w = (d4 - d3) / (d4 - d3 + (d5 - d6));
-      return Math.hypot(
-        bpx - w * (TV[ci] - TV[bi]),
-        bpy - w * (TV[ci + 1] - TV[bi + 1]),
-        bpz - w * (TV[ci + 2] - TV[bi + 2]),
-      );
-    }
-    const denom = 1 / (va + vb + vc),
-      v = vb * denom,
-      w = vc * denom;
-    return Math.hypot(
-      apx - abx * v - acx * w,
-      apy - aby * v - acy * w,
-      apz - abz * v - acz * w,
-    );
-  };
-  const nearSurface = (p: number[], maxD: number): boolean => {
-    const cx = Math.floor(p[0] / triCell),
-      cy = Math.floor(p[1] / triCell),
-      cz = Math.floor(p[2] / triCell);
-    for (let dx = -1; dx <= 1; dx++)
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dz = -1; dz <= 1; dz++) {
-          const list = triGrid.get(triKey(cx + dx, cy + dy, cz + dz));
-          if (!list) continue;
-          for (const t of list) if (triDist(p, t) <= maxD) return true;
-        }
-    return false;
-  };
-
   // Crust-matching colours for overgrown wreck mounds: mostly rusty red, maroon, pink-red, brown and dark olive.
   const CRUST_COLOURS = [
     "#5a241b",
@@ -542,13 +392,6 @@ export function placeWreckGrowth(
       mute: R.next() < 0.06 ? kind.mute * 0.4 : kind.mute,
     };
     if (!fits(ships, o)) return false;
-    const isCrustMound = isMound || kind.id === "acanthella-cavernosa";
-    if (
-      isCrustMound
-        ? !nearSurface(o.p, (kind.sink ?? 0.05) + 0.004)
-        : seat.on !== "hull" && !nearSurface(o.p, 0.09)
-    )
-      return false;
     o.l = seat.l ?? bakeLight(seat.p, seat.n);
     out.push(o);
     note(sheet, o);
@@ -574,23 +417,22 @@ export function placeWreckGrowth(
     );
   }
 
-  // Dedicated rim-draping pass: seat bright sponges, crust mounds and hanging bushy growth directly along
-  // the marching-squares opening contours, per metre of rim, leaning inward into the blue water.
+  // Along the rims of the openings: sponges, mounds, and bushes that lean out into the water.
   const rimSeats = all.plate.filter((s) => s.rimLean);
   const rimKinds = [
     {
       kind: KINDS.find((k) => k.id === "hydroid")!,
-      chance: 0.55,
+      chance: 0.6,
       size: [0.22, 0.52] as [number, number],
     },
     {
       kind: KINDS.find((k) => k.id === "antipathes")!,
-      chance: 0.25,
+      chance: 0.32,
       size: [0.28, 0.62] as [number, number],
     },
     {
       kind: KINDS.find((k) => k.id === "anthogorgia-caerulea")!,
-      chance: 0.22,
+      chance: 0.03,
       size: [0.25, 0.55] as [number, number],
     },
     {
@@ -632,7 +474,12 @@ export function placeWreckGrowth(
     if (!grows(site, sp)) continue;
     for (const on of ["hull", "plate", "rod"] as const) {
       const from = all[on],
-        want = Math.round((kind.want[on] ?? 0) * much);
+        want = Math.round(
+          // rods are under the same skin as the plates there
+          ((kind.want[on] ?? 0) +
+            (T.crust && on === "plate" ? (kind.want.rod ?? 0) : 0)) *
+            much,
+        );
       let made = 0;
       for (let t = 0; t < want * 40 && made < want && from.length; t++) {
         const seat = from[Math.floor(R.next() * from.length)],

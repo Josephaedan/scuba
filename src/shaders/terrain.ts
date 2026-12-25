@@ -320,7 +320,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(.10,.55,i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks.
- let underDark=ship*ov*.58*smoothstep(.0,-.65,N.y)*(1.-inside);
+ let underDark=ship*ov*.25*smoothstep(.0,-.65,N.y)*(1.-inside);
  // Sand in the bottom of a hold has only the little light baked for it taken away by the day it sees, not by the
  // plating overhead as the steel round it has: without this it shows through a hatch as a pale band.
  alb*=1.-.6*inside*(1.-ship);

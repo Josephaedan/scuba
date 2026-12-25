@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { parseSite, type Site } from "../src/config/parse";
 import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
-import { slabDistance, slabMesh } from "../src/terrain/slab";
+import { slabDistance } from "../src/terrain/slab";
 import { placeExtras } from "../src/growth/extras";
 import { placeGrowth } from "../src/growth/place";
 import { REEF_STRIDE } from "../src/growth/builder";
@@ -1045,41 +1045,25 @@ test("growth on the wreck stands on it, muted, and leaves every way through open
     `${across.length} pieces across a door or window`,
   ).toEqual([]);
 
-  const onRod = (p: number[]) =>
-    ship.tubes.some(({ a, b, radius, grown }) => {
-      const run = [0, 1, 2].map((k) => b[k] - a[k]),
-        t = Math.min(
-          1,
-          Math.max(
-            0,
-            run.reduce((sum, x, k) => sum + x * (p[k] - a[k]), 0) /
-              run.reduce((sum, x) => sum + x * x, 0),
-          ),
-        );
-      // Allow for displaced crust and centreline bend on overgrown rods.
-      const crust = ship.overgrowth * 0.07;
-      const thick = radius > 0.2;
-      const bend = thick ? 0.45 * Math.sin(t * Math.PI) : 0;
-      const reach =
-        radius * (thick ? 1.25 : 1.18) +
-        crust * (grown ? 0.48 : 0.22) +
-        Math.min(0.095, radius * 0.6 + 0.04) * (grown ? 1.2 : 1) +
-        bend +
-        0.1;
-      return Math.hypot(...run.map((x, k) => p[k] - a[k] - x * t)) < reach;
-    });
-  // on a face of a plate as it is drawn, which the diver's stand-in for it is thicker than
-  const onPlate = (p: number[]) =>
-    ship.slabs.some((s) => {
-      const d = [0, 1, 2].map((k) => p[k] - s.o[k]),
-        on = (e: number[]) =>
-          Math.abs(e.reduce((sum, x, k) => sum + x * d[k], 0));
-      return (
-        on(s.ex) <= s.hx &&
-        on(s.ez) <= s.hz &&
-        on(s.ey) <= s.hy + 0.1 + ship.overgrowth * 0.07
-      );
-    });
+  // on the skin of the thin parts as it is drawn
+  const skin = new Map<string, number[][]>(),
+    { first, count } = T.crust!,
+    box = (p: number[]) => p.map((x) => Math.floor(x / 0.25));
+  for (let k = first; k < first + count; k++) {
+    const p = [...T.V.subarray(k * 8, k * 8 + 3)],
+      key = `${box(p)}`;
+    skin.get(key)?.push(p) ?? skin.set(key, [p]);
+  }
+  const onSkin = (p: number[]) => {
+    const [x, y, z] = box(p);
+    for (let n = 0; n < 27; n++)
+      for (const q of skin.get(
+        `${x + (n % 3) - 1},${y + (Math.floor(n / 3) % 3) - 1},${z + Math.floor(n / 9) - 1}`,
+      ) ?? [])
+        if (Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < 0.15)
+          return true;
+    return false;
+  };
   // or on a corner of the hull as it is drawn, where the field is a little off a thin wall
   const onHull = (p: number[]) => {
     for (let i = 0; i < T.reefN * 8; i += 8)
@@ -1092,8 +1076,7 @@ test("growth on the wreck stands on it, muted, and leaves every way through open
   const loose = added.filter(
     (o) =>
       Math.abs(T.field.distance(o.p as [number, number, number])) > 0.2 &&
-      !onPlate(o.p) &&
-      !onRod(o.p) &&
+      !onSkin(o.p) &&
       !onHull(o.p),
   );
   expect(
@@ -1267,145 +1250,63 @@ test("no mound on the wreck floats away from the drawn surface", () => {
   ).toEqual([]);
 });
 
-test("overgrown slabs with holes have no tiny isolated shards and no 90-degree staircase hole corners", () => {
-  const site = parseSite(siteJson()),
-    ship = createField(site).ships[0],
-    crust = ship.overgrowth * 0.07;
-  // Minimum area for an isolated slab piece: 0.08 m² (~28 cm x 28 cm). Smaller pieces read as floating shards.
-  const MIN_ISLAND_AREA = 0.08;
-  // On a cell-grid staircase every hole corner turns 90°. Marching-squares contours keep turns under 75°.
-  const MAX_TURN_DEG = 75;
-  const tinyIslands: { id: string; area: number }[] = [];
-  const sharpCorners: { id: string; deg: number }[] = [];
-
-  for (const s of ship.slabs) {
-    if (!s.hole || s.poly) continue;
-    const verts: number[] = [];
-    slabMesh(s, verts, crust);
-    const triCount = verts.length / 21; // 3 vertices * 7 floats
-    if (triCount === 0) continue;
-
-    // Group triangles into connected components on the slab's top face (ey > 0.5).
-    const key = (i: number) =>
-      `${Math.round(verts[i * 7] * 500)},${Math.round(verts[i * 7 + 1] * 500)},${Math.round(verts[i * 7 + 2] * 500)}`;
-    const topTris: number[] = [];
-    const byVert = new Map<string, number[]>();
-    for (let t = 0; t < triCount; t++) {
-      const a = t * 3;
-      const nx = verts[a * 7 + 3],
-        ny = verts[a * 7 + 4],
-        nz = verts[a * 7 + 5];
-      if (nx * s.ey[0] + ny * s.ey[1] + nz * s.ey[2] < 0.72) continue;
-      topTris.push(t);
-      for (let k = 0; k < 3; k++) {
-        const vk = key(a + k);
-        let list = byVert.get(vk);
-        if (!list) byVert.set(vk, (list = []));
-        list.push(t);
-      }
-    }
-    const seen = new Set<number>();
-    const edgeCount = new Map<string, { a: number; b: number; n: number }>();
-    const ek = (ka: string, kb: string) =>
-      ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
-    const triArea = (t: number) => {
-      const a = t * 21,
-        b = a + 7,
-        c = a + 14;
-      const abx = verts[b] - verts[a],
-        aby = verts[b + 1] - verts[a + 1],
-        abz = verts[b + 2] - verts[a + 2];
-      const acx = verts[c] - verts[a],
-        acy = verts[c + 1] - verts[a + 1],
-        acz = verts[c + 2] - verts[a + 2];
-      return (
-        0.5 *
-        Math.hypot(
-          aby * acz - abz * acy,
-          abz * acx - abx * acz,
-          abx * acy - aby * acx,
+test("the thin parts of an overgrown wreck are one skin: closed, held up, and rounded at every edge", () => {
+  const T = buildTerrain(parseSite(siteJson())),
+    ship = T.field.ships[0],
+    { first, count } = T.crust!;
+  const at = (k: number) => [...T.V.subarray(k * 8, k * 8 + 3)];
+  // every side of every triangle has another triangle on it, but for a few where two sheets touch
+  const sides = new Map<number, number>(),
+    root = new Int32Array(count).map((_, k) => k);
+  const find = (a: number): number => {
+    while (root[a] !== a) a = root[a] = root[root[a]];
+    return a;
+  };
+  let sharp = 0,
+    inner = 0;
+  const faces = new Map<number, number[]>();
+  for (let t = 0; t < T.I.length; t += 3) {
+    const c = [T.I[t] - first, T.I[t + 1] - first, T.I[t + 2] - first];
+    if (c.some((k) => k < 0 || k >= count)) continue;
+    const [p, q, r] = c.map((k) => at(k + first)),
+      a = [0, 1, 2].map((k) => q[k] - p[k]),
+      b = [0, 1, 2].map((k) => r[k] - p[k]),
+      n = [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+      ],
+      long = Math.hypot(...n);
+    for (let k = 0; k < 3; k++) {
+      const x = c[k],
+        y = c[(k + 1) % 3],
+        side = Math.min(x, y) * count + Math.max(x, y);
+      sides.set(side, (sides.get(side) ?? 0) + 1);
+      root[find(x)] = find(y);
+      if (long < 1e-4) continue;
+      const other = faces.get(side);
+      if (!other) faces.set(side, [n[0] / long, n[1] / long, n[2] / long]);
+      else {
+        inner++;
+        // folded back by more than 100 degrees: a knife edge
+        if (
+          (other[0] * n[0] + other[1] * n[1] + other[2] * n[2]) / long <
+          -0.17
         )
-      );
-    };
-    for (const start of topTris) {
-      if (seen.has(start)) continue;
-      let area = 0;
-      const stack = [start];
-      seen.add(start);
-      while (stack.length) {
-        const t = stack.pop()!;
-        area += triArea(t);
-        const a = t * 3;
-        for (let k = 0; k < 3; k++) {
-          const i0 = a + k,
-            i1 = a + ((k + 1) % 3);
-          const k0 = key(i0),
-            k1 = key(i1),
-            eKey = ek(k0, k1);
-          const e = edgeCount.get(eKey);
-          if (e) e.n++;
-          else edgeCount.set(eKey, { a: i0, b: i1, n: 1 });
-          for (const nb of byVert.get(k0) ?? [])
-            if (!seen.has(nb)) {
-              seen.add(nb);
-              stack.push(nb);
-            }
-        }
+          sharp++;
       }
-      if (area < MIN_ISLAND_AREA) tinyIslands.push({ id: s.id, area });
-    }
-    // Check interior boundary edge turns (edges well inside the outer box [-hx, hx] x [-hz, hz]).
-    const adj = new Map<string, number[]>();
-    const pos = new Map<string, [number, number, number]>();
-    for (const { a, b, n } of edgeCount.values()) {
-      if (n !== 1) continue;
-      const ka = key(a),
-        kb = key(b);
-      pos.set(ka, [verts[a * 7], verts[a * 7 + 1], verts[a * 7 + 2]]);
-      pos.set(kb, [verts[b * 7], verts[b * 7 + 1], verts[b * 7 + 2]]);
-      const inBox = (i: number) => {
-        const dx = verts[i * 7] - s.o[0],
-          dy = verts[i * 7 + 1] - s.o[1],
-          dz = verts[i * 7 + 2] - s.o[2];
-        const u = Math.abs(dx * s.ex[0] + dy * s.ex[1] + dz * s.ex[2]);
-        const w = Math.abs(dx * s.ez[0] + dy * s.ez[1] + dz * s.ez[2]);
-        return u < s.hx - 0.15 && w < s.hz - 0.15;
-      };
-      if (!inBox(a) || !inBox(b)) continue;
-      let la = adj.get(ka);
-      if (!la) adj.set(ka, (la = []));
-      la.push(b);
-      let lb = adj.get(kb);
-      if (!lb) adj.set(kb, (lb = []));
-      lb.push(a);
-    }
-    for (const [vk, nbs] of adj) {
-      if (nbs.length !== 2) continue;
-      const p = pos.get(vk)!;
-      const v0 = [
-        verts[nbs[0] * 7] - p[0],
-        verts[nbs[0] * 7 + 1] - p[1],
-        verts[nbs[0] * 7 + 2] - p[2],
-      ];
-      const v1 = [
-        verts[nbs[1] * 7] - p[0],
-        verts[nbs[1] * 7 + 1] - p[1],
-        verts[nbs[1] * 7 + 2] - p[2],
-      ];
-      const l0 = Math.hypot(...v0),
-        l1 = Math.hypot(...v1);
-      if (l0 < 1e-4 || l1 < 1e-4) continue;
-      const cos = -(v0[0] * v1[0] + v0[1] * v1[1] + v0[2] * v1[2]) / (l0 * l1);
-      const deg = (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
-      if (deg > MAX_TURN_DEG) sharpCorners.push({ id: s.id, deg });
     }
   }
-  expect(
-    tinyIslands.slice(0, 5),
-    `${tinyIslands.length} tiny slab islands < ${MIN_ISLAND_AREA} m²`,
-  ).toEqual([]);
-  expect(
-    sharpCorners.slice(0, 5),
-    `${sharpCorners.length} sharp interior hole corners > ${MAX_TURN_DEG}°`,
-  ).toEqual([]);
+  const loose = [...sides.values()].filter((n) => n % 2).length;
+  expect(loose / sides.size, "open sides").toBeLessThan(0.001);
+  expect(sharp / inner, "knife edges").toBeLessThan(0.005);
+  const held = new Set<number>(),
+    all = new Set<number>();
+  for (let k = 0; k < count; k++) {
+    const [x, y, z] = at(first + k);
+    all.add(find(k));
+    if (ship.distance(x, y, z) < 0.45 || y - T.field.floorHeight(x, z) < 0.35)
+      held.add(find(k));
+  }
+  expect(all.size - held.size, "pieces hanging in the water").toBe(0);
 });
