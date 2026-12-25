@@ -327,6 +327,12 @@ const Wreck = fact({
     .describe(
       "How rusty red the exposed steel is, 0 (dull grey-olive steel) to 1 (deep rusty red-brown). Default 0.25.",
     ),
+  growthKind: z
+    .enum(["coral", "algae"])
+    .optional()
+    .describe(
+      "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
+    ),
   breaks: z
     .array(
       fact({
@@ -818,7 +824,7 @@ export const SiteSchema = z.strictObject({
       "How true to the real site this is. Kept with the site's data; the dive shows its own short notice.",
     ),
   waterColour: z
-    .enum(["green", "blue", "kelp", "turquoise"])
+    .enum(["green", "blue", "kelp", "channel", "turquoise"])
     .optional()
     .describe("The open water's colour. Default green."),
   growth: fact({

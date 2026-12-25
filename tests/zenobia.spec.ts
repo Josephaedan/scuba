@@ -23,7 +23,16 @@ test("zenobia schema accepts 42 m sand, algae growthKind, propellers, trucks and
   expect(wreck.length).toBeCloseTo(172.2, 1);
   expect(wreck.beam).toBe(28);
   const kinds = new Set(wreck.parts?.map((p) => p.kind));
-  for (const k of ["propeller", "rudder", "house", "funnel", "boat", "davit", "truck", "railing"])
+  for (const k of [
+    "propeller",
+    "rudder",
+    "house",
+    "funnel",
+    "boat",
+    "davit",
+    "truck",
+    "railing",
+  ])
     expect(kinds.has(k as never), `has part kind ${k}`).toBe(true);
 });
 

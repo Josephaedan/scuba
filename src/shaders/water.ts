@@ -50,6 +50,16 @@ const CANOPY: [string, string][] = [
   ],
 ];
 
+/** Pale milky-green English Channel water sampled from natural-light SS James Eagan Layne photos. */
+const CHANNEL: [string, string][] = [
+  ["vec3f(.0015,.020,.027)", "vec3f(.030,.076,.050)"],
+  ["vec3f(.005,.070,.086)", "vec3f(.092,.215,.138)"],
+  ["vec3f(.050,.310,.315)", "vec3f(.265,.545,.365)"],
+  ["vec3f(.12,.30,.25)", "vec3f(.30,.48,.34)"],
+  ["exp(g.cam.y*.022)", "exp(g.cam.y*.009)"],
+  ["const KD=vec3f(.068,.031,.036);", "const KD=vec3f(.052,.024,.034);"],
+];
+
 const AWAY = [".45,0.,0.", "0.,.45,0.", "0.,0.,.45"]
   .map((e) => `terrainDistance(p+vec3f(${e}))-terrainDistance(p-vec3f(${e}))`)
   .join(",");
@@ -72,12 +82,18 @@ const WRECK: [string, string][] = [
 ];
 
 export function siteEdits(
-  water: "green" | "blue" | "kelp" | "turquoise" = "green",
+  water: "green" | "blue" | "kelp" | "channel" | "turquoise" = "green",
   wreck = false,
   canopy = false,
 ): [string, string][] {
   return [
-    ...(water === "blue" ? BLUE : water === "kelp" ? KELP : []),
+    ...(water === "blue"
+      ? BLUE
+      : water === "kelp"
+        ? KELP
+        : water === "channel"
+          ? CHANNEL
+          : []),
     ...(water === "turquoise" ? TURQUOISE : []),
     ...(canopy ? CANOPY : []),
     ...(wreck ? WRECK : []),

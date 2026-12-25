@@ -33,10 +33,10 @@
     "sea-fan": 0,
     "soft-coral": 0,
     "anemone": 0,
-    "sponge": 0.04,
-    "hydroid": 2,
-    "turf": 1.8,
-    "source": "Levantine Mediterranean wreck growth observed in Wikimedia Commons photos (Zenobia_2003_1..15.jpg): fuzzy olive-green to brown filamentous algae/turf mat with shaggy tufts on rails, davits, lifeboats and propellers; no tropical corals",
+    "sponge": 0,
+    "hydroid": 0,
+    "turf": 0,
+    "source": "Zenobia_2003_1-16.jpg: olive-green algae and short hydroid tufts, drawn by the wreck surface and its tufts (growthKind algae); no placed corals or sponges",
     "guess": true
   },
   "conditions": {

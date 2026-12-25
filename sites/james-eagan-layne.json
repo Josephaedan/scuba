@@ -1,0 +1,1069 @@
+{
+  "$schema": "../schema/site.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "james-eagan-layne",
+  "name": "SS James Eagan Layne",
+  "disclaimer": "An approximate reconstruction from Liberty ship dimensions, published dive-site plans and written descriptions, not an exact replica. No crew died in the sinking (69 aboard); legal status unconfirmed.",
+  "waterColour": "channel",
+  "location": {
+    "country": "United Kingdom",
+    "region": "Whitsand Bay, Cornwall",
+    "latitude": 50.3267,
+    "longitude": -4.24523333,
+    "source": "Liberty 70 site plan (bow 50°19.602'N 4°14.714'W; stern 50°19.560'N 4°14.773'W); Wikipedia; UKHO wreck 17655 via EMODnet"
+  },
+  "surfaces": {
+    "wreck": [
+      {
+        "material": "turf",
+        "colour": [0.22, 0.21, 0.1],
+        "amount": 1.35
+      },
+      {
+        "material": "barnacles",
+        "amount": 0.45
+      },
+      {
+        "material": "oysters",
+        "amount": 0.35
+      }
+    ]
+  },
+  "growth": {
+    "hard-coral": 0,
+    "sun-coral": 0,
+    "black-coral": 0,
+    "whip-coral": 0,
+    "sea-fan": 0,
+    "soft-coral": 0,
+    "anemone": 0.3,
+    "sponge": 0,
+    "hydroid": 0,
+    "turf": 0,
+    "source": "Temperate English Channel wreck growth: no tropical corals, sponges or pink coralline spots; shaggy olive-tan turf, hydroids and silt dominate, matching natural-light photos and Liberty 70 / Divernet descriptions",
+    "guess": true
+  },
+  "conditions": {
+    "visibility": {
+      "metres": [4, 5, 7, 9, 11, 12, 12, 10, 9, 7, 5, 4],
+      "source": "Estimated from Liberty 70 tour (1 m after storms, occasionally 10-15 m) and Plymouth Sound Divers (6 m on 28 Oct 2018); satellite Kd490 overestimates near-shore clarity",
+      "guess": true
+    },
+    "temperature": {
+      "celsius": [
+        10.3, 9.7, 9.7, 10.6, 12.5, 15, 16.6, 17, 17, 15.5, 13.9, 11.8
+      ],
+      "source": "NOAA Coral Reef Watch SST 2021-2025 (catalogue/james-eagan-layne/open.json, public domain); water at depth may be colder"
+    },
+    "records": {
+      "counts": [0, 0, 0, 0, 8, 0, 31, 0, 9, 0, 9, 0],
+      "source": "iNaturalist observations by month within 0.7 km (catalogue/james-eagan-layne/cc-by-nc.json, CC BY-NC 4.0)"
+    },
+    "current": {
+      "speed": 0.26,
+      "bearing": 132,
+      "swing": 18,
+      "vary": 0.35,
+      "surge": 0.2,
+      "surgeDepth": 8,
+      "depthFalloff": 0.25,
+      "source": "Liberty 70 tour (shipsproject.org): up to 0.5 kn (~0.26 m/s) on big spring tides. Bearing, swing, vary and surge values are guesses.",
+      "guess": true
+    }
+  },
+  "start": {
+    "x": 52,
+    "z": -48,
+    "depth": 14,
+    "yaw": 3.85,
+    "pitch": -0.18,
+    "guess": true
+  },
+  "boundary": {
+    "radius": 75,
+    "guess": true
+  },
+  "terrain": {
+    "source": "Liberty 70 site plan & tour (shipsproject.org), Divernet Wreck Tour 62, Wikipedia, East Cornwall Divers, Plymouth Sound Divers; see docs/accuracy/james-eagan-layne.md",
+    "sand": {
+      "depth": 24,
+      "source": "Liberty 70 site plan (20 m bow to 24 m stern LAT); East Cornwall Divers (24 m charted); Wikipedia (22 m)"
+    },
+    "pieces": [
+      {
+        "type": "wreck",
+        "name": "SS James Eagan Layne",
+        "position": {
+          "x": -6,
+          "z": 6.7,
+          "guess": true
+        },
+        "heading": 42,
+        "lean": -90,
+        "trim": -1.8,
+        "length": 128.9,
+        "beam": 17.37,
+        "hullDepth": 11.4,
+        "bottom": 24,
+        "plate": 1,
+        "collapse": 0.55,
+        "overgrowth": 0.92,
+        "rust": 0.92,
+        "growthKind": "algae",
+        "source": "Wikipedia & SHIPS record (EC2-S-C1 Liberty ship, 128.9 x 17.37 m; moulded depth 37 ft 4 in / 11.38 m); Liberty 70 site plan (bow heading 042° true, main hull 98 m upright, stern rolled 90° to port, 20 m bow to 24 m stern LAT). Upper shelter deck is gone; holds 1-3 are open ribbed boxes.",
+        "form": {
+          "deck": [
+            [0, 0],
+            [8, 4.3],
+            [20, 7.6],
+            [32, 8.68],
+            [96, 8.68],
+            [112, 7.8],
+            [123, 5.1],
+            [128.9, 1.8]
+          ],
+          "bottom": [
+            [0, 0],
+            [12, 3.2],
+            [28, 7],
+            [40, 8.3],
+            [90, 8.3],
+            [106, 7.1],
+            [120, 3.4],
+            [128.9, 0]
+          ],
+          "sheer": [
+            [0, 13.4],
+            [22, 11.4],
+            [98, 11.4],
+            [128.9, 12.2]
+          ],
+          "islands": [
+            {
+              "from": 0,
+              "to": 14,
+              "rise": 1.6
+            },
+            {
+              "from": 106,
+              "to": 128.9,
+              "rise": 1.8
+            }
+          ],
+          "stem": [
+            [0, 4.8],
+            [6, 1.1],
+            [13.4, 0]
+          ],
+          "stern": [
+            [0, 120.5],
+            [7.5, 122.4],
+            [12.2, 128.9]
+          ],
+          "bulwarks": [
+            [0, 14],
+            [106, 128.9]
+          ],
+          "source": "Approximate EC2-S-C1 Liberty ship lines from U.S. Maritime Commission principal dimensions (422 ft 8 in x 57 ft x 37 ft 4 in moulded depth) and photos of SS Jeremiah O'Brien afloat",
+          "guess": true
+        },
+        "breaks": [
+          {
+            "aft": 98,
+            "gap": 20,
+            "swing": 0,
+            "drop": 2.6,
+            "shift": 0,
+            "lean": 0,
+            "collapse": 0.55,
+            "crust": 0.1,
+            "source": "Liberty 70 site plan (main hull 98 m from bow to hold 4/5 bulkhead; stern separated SW). Gap scaled to 20 m to fit engine box cleanly; drop derived to seat the upright main hull on the 20-24 m seabed alongside the port-rolled stern."
+          }
+        ],
+        "holes": [
+          {
+            "id": "hold-1-open-top",
+            "at": {
+              "aft": 22,
+              "starboard": 0,
+              "above": 11.4
+            },
+            "size": [15, 14, 7.5],
+            "rim": true,
+            "source": "Liberty 70 tour & Divernet: upper shelter deck gone, open top of hold 1 (size guessed)"
+          },
+          {
+            "id": "hold-1-port-breach",
+            "at": {
+              "aft": 21,
+              "starboard": -7.8,
+              "above": 7
+            },
+            "size": [7.5, 5.5, 6.2],
+            "source": "Divernet: ragged plating holes in port side of hold 1 (size guessed)"
+          },
+          {
+            "id": "hold-1-stbd-breach",
+            "at": {
+              "aft": 24,
+              "starboard": 7.8,
+              "above": 7
+            },
+            "size": [8, 5.5, 6.2],
+            "source": "Liberty 70 tour: starboard ribs and plating fallen in on hold 1 (size guessed)"
+          },
+          {
+            "id": "hold-2-open-top",
+            "at": {
+              "aft": 39.5,
+              "starboard": 0,
+              "above": 11.4
+            },
+            "size": [18, 17, 8],
+            "rim": true,
+            "source": "Liberty 70 tour & Divernet: upper deck gone, hold 2 open and washed out in 2014 storms (size guessed)"
+          },
+          {
+            "id": "hold-2-stbd-collapse",
+            "at": {
+              "aft": 39.5,
+              "starboard": 7.5,
+              "above": 6.5
+            },
+            "size": [16, 6.5, 10],
+            "source": "Liberty 70 tour & Divernet: starboard side of hold 2 almost completely open down to seabed (size guessed)"
+          },
+          {
+            "id": "hold-2-port-breach",
+            "at": {
+              "aft": 40,
+              "starboard": -7.8,
+              "above": 7
+            },
+            "size": [10.5, 5.8, 6.8],
+            "guess": true
+          },
+          {
+            "id": "hold-3-open-top",
+            "at": {
+              "aft": 56,
+              "starboard": 0,
+              "above": 11.4
+            },
+            "size": [13, 14.5, 8],
+            "rim": true,
+            "source": "Liberty 70 tour & Divernet: open top of hold 3 (size guessed)"
+          },
+          {
+            "id": "hold-3-port-collapse",
+            "at": {
+              "aft": 56,
+              "starboard": -7.5,
+              "above": 7.5
+            },
+            "size": [8.5, 5.5, 6.5],
+            "source": "Liberty 70 tour: deck collapsed on port side of hold 3 in 2014 (size guessed)"
+          },
+          {
+            "id": "hold-3-stbd-break",
+            "at": {
+              "aft": 57,
+              "starboard": 7.5,
+              "above": 7
+            },
+            "size": [7.5, 5.5, 6.5],
+            "source": "Divernet: break in starboard side of hold 3 (size guessed)"
+          },
+          {
+            "id": "engine-room-open-top",
+            "at": {
+              "aft": 70.5,
+              "starboard": 0,
+              "above": 11.4
+            },
+            "size": [14, 15, 8.5],
+            "source": "Liberty 70 tour: engine room boilers, tanks and triple-expansion engine exposed (size guessed)"
+          },
+          {
+            "id": "engine-room-port-split",
+            "at": {
+              "aft": 70,
+              "starboard": -7.8,
+              "above": 6.5
+            },
+            "size": [6.5, 5, 7],
+            "source": "Liberty 70 tour: port side split since 2013 and widening (size guessed)"
+          },
+          {
+            "id": "hold-4-open-top",
+            "at": {
+              "aft": 86,
+              "starboard": 0,
+              "above": 11.4
+            },
+            "size": [15, 14.5, 8.5],
+            "source": "Liberty 70 tour: hold 4 open above remaining second-deck beams (size guessed)"
+          },
+          {
+            "id": "hold-4-aft-open",
+            "at": {
+              "aft": 95,
+              "starboard": 0,
+              "above": 7.5
+            },
+            "size": [9, 13.5, 9],
+            "source": "Liberty 70 tour: break at hold 4/5 bulkhead leading to hold 5 debris heap (size guessed)"
+          },
+          {
+            "id": "stern-break-open",
+            "at": {
+              "aft": 103,
+              "starboard": 0,
+              "above": 7.5
+            },
+            "size": [8, 12.5, 8],
+            "source": "Divernet: lower corner break into rolled stern section (size guessed)"
+          },
+          {
+            "id": "stern-top-open",
+            "at": {
+              "aft": 112,
+              "starboard": 0,
+              "above": 11.4
+            },
+            "size": [8, 9, 5],
+            "guess": true
+          }
+        ],
+        "routes": [
+          {
+            "id": "holds-1-to-3",
+            "name": "Holds 1 through 3 open run",
+            "points": [
+              {
+                "aft": 22,
+                "starboard": 0,
+                "above": 15.5
+              },
+              {
+                "aft": 22,
+                "starboard": 0,
+                "above": 5.8
+              },
+              {
+                "aft": 39.5,
+                "starboard": 0,
+                "above": 5.8
+              },
+              {
+                "aft": 56,
+                "starboard": 0,
+                "above": 5.8
+              },
+              {
+                "aft": 56,
+                "starboard": 0,
+                "above": 15.5
+              }
+            ],
+            "source": "East Cornwall Divers & Divernet: continuous swim along holds 1 to 3"
+          },
+          {
+            "id": "hold-2-starboard-exit",
+            "name": "Hold 2 starboard breach",
+            "points": [
+              {
+                "aft": 39.5,
+                "starboard": 0,
+                "above": 6.2
+              },
+              {
+                "aft": 39.5,
+                "starboard": 13,
+                "above": 6.2
+              }
+            ],
+            "source": "Liberty 70 tour & Divernet: wide-open starboard side of hold 2"
+          },
+          {
+            "id": "engine-room-canyon",
+            "name": "Hold 3 through engine room to hold 4",
+            "points": [
+              {
+                "aft": 56,
+                "starboard": 0,
+                "above": 5.8
+              },
+              {
+                "aft": 70.5,
+                "starboard": 0,
+                "above": 6.2
+              },
+              {
+                "aft": 86,
+                "starboard": 0,
+                "above": 6.2
+              },
+              {
+                "aft": 86,
+                "starboard": 0,
+                "above": 15.5
+              }
+            ],
+            "source": "Divernet & Liberty 70 tour: swim through boilers/fuel-tank gap into hold 4"
+          }
+        ],
+        "parts": [
+          {
+            "id": "fore-winch",
+            "kind": "winch",
+            "at": {
+              "aft": 15.5,
+              "starboard": 0,
+              "above": 5.5
+            },
+            "to": {
+              "aft": 12.5,
+              "starboard": 0,
+              "above": 3.5
+            },
+            "size": [2.2, 3.6, 1.8],
+            "source": "Liberty 70 tour & Divernet: fallen anchor windlass on forward end of hold 1"
+          },
+          {
+            "id": "bulkhead-1-2",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 30,
+              "starboard": 0,
+              "above": 5.8
+            },
+            "size": [0.9, 17, 11.4],
+            "door": {
+              "width": 5.8,
+              "height": 5.4
+            },
+            "portholes": false,
+            "source": "Liberty 70 tour & Divernet: skeleton bulkhead between holds 1 and 2 (opening guessed)"
+          },
+          {
+            "id": "bulkhead-2-3",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 49,
+              "starboard": 0,
+              "above": 5.8
+            },
+            "size": [0.9, 17, 11.4],
+            "door": {
+              "width": 6.2,
+              "height": 5.6
+            },
+            "portholes": false,
+            "source": "Liberty 70 tour & Divernet: open bulkhead between holds 2 and 3 (opening guessed)"
+          },
+          {
+            "id": "hold-2-winch-port",
+            "kind": "winch",
+            "at": {
+              "aft": 36,
+              "starboard": -4.6,
+              "above": 1.6
+            },
+            "to": {
+              "aft": 39,
+              "starboard": -4.6,
+              "above": 1.6
+            },
+            "size": [2.2, 2.8, 1.6],
+            "source": "Liberty 70 tour: two upside-down cargo winches in hold 2"
+          },
+          {
+            "id": "hold-2-winch-stbd",
+            "kind": "winch",
+            "at": {
+              "aft": 42,
+              "starboard": 4.2,
+              "above": 1.6
+            },
+            "to": {
+              "aft": 45,
+              "starboard": 4.2,
+              "above": 1.6
+            },
+            "size": [2.2, 2.8, 1.6],
+            "source": "Liberty 70 tour: two upside-down cargo winches in hold 2"
+          },
+          {
+            "id": "hold-2-collapsed-plate-1",
+            "kind": "plate",
+            "at": {
+              "aft": 36.5,
+              "starboard": -1.8,
+              "above": 2.4
+            },
+            "size": [4.4, 3.2, 0.35],
+            "tilt": 16,
+            "source": "Liberty 70 tour & Divernet: collapsed second-deck plating lying inside hold 2 (size guessed)"
+          },
+          {
+            "id": "hold-2-collapsed-plate-2",
+            "kind": "plate",
+            "at": {
+              "aft": 41.5,
+              "starboard": 1.6,
+              "above": 2.1
+            },
+            "size": [4.8, 3.0, 0.35],
+            "tilt": -14,
+            "source": "Liberty 70 tour & Divernet: collapsed deck plating and beams inside hold 2 (size guessed)"
+          },
+          {
+            "id": "boiler-port",
+            "kind": "boiler",
+            "at": {
+              "aft": 68,
+              "starboard": -4.2,
+              "above": 1.6
+            },
+            "to": {
+              "aft": 73,
+              "starboard": -4.2,
+              "above": 1.6
+            },
+            "size": [4.4, 3.6, 4.2],
+            "source": "Liberty 70 tour & Divernet: two rectangular water-tube boilers with cylindrical steam drums"
+          },
+          {
+            "id": "boiler-stbd",
+            "kind": "boiler",
+            "at": {
+              "aft": 68,
+              "starboard": 4.2,
+              "above": 1.6
+            },
+            "to": {
+              "aft": 73,
+              "starboard": 4.2,
+              "above": 1.6
+            },
+            "size": [4.4, 3.6, 4.2],
+            "source": "Liberty 70 tour & Divernet: two rectangular water-tube boilers with cylindrical steam drums"
+          },
+          {
+            "id": "engine-beams-1",
+            "kind": "girder",
+            "at": {
+              "aft": 76,
+              "starboard": -8.6,
+              "above": 10.6
+            },
+            "to": {
+              "aft": 76,
+              "starboard": 8.6,
+              "above": 10.6
+            },
+            "radius": 0.24,
+            "source": "Liberty 70 tour: remaining second-deck beams over aft engine room and hold 4"
+          },
+          {
+            "id": "hold-4-beams-1",
+            "kind": "girder",
+            "at": {
+              "aft": 82,
+              "starboard": -8.6,
+              "above": 10.6
+            },
+            "to": {
+              "aft": 82,
+              "starboard": 8.6,
+              "above": 10.6
+            },
+            "radius": 0.24,
+            "source": "Liberty 70 tour: second-deck beams intact over hold 4"
+          },
+          {
+            "id": "hold-4-beams-2",
+            "kind": "girder",
+            "at": {
+              "aft": 88,
+              "starboard": -8.6,
+              "above": 10.6
+            },
+            "to": {
+              "aft": 88,
+              "starboard": 8.6,
+              "above": 10.6
+            },
+            "radius": 0.24,
+            "source": "Liberty 70 tour: second-deck beams intact over hold 4"
+          },
+          {
+            "id": "hold-2-rib-1",
+            "kind": "column",
+            "at": {
+              "aft": 34,
+              "starboard": -7.8,
+              "above": 0.5
+            },
+            "to": {
+              "aft": 34,
+              "starboard": -7.8,
+              "above": 11.4
+            },
+            "radius": 0.22,
+            "guess": true
+          },
+          {
+            "id": "hold-2-rib-2",
+            "kind": "column",
+            "at": {
+              "aft": 39,
+              "starboard": -7.8,
+              "above": 0.5
+            },
+            "to": {
+              "aft": 39,
+              "starboard": -7.8,
+              "above": 11.4
+            },
+            "radius": 0.22,
+            "guess": true
+          },
+          {
+            "id": "hold-2-rib-3",
+            "kind": "column",
+            "at": {
+              "aft": 44,
+              "starboard": -7.8,
+              "above": 0.5
+            },
+            "to": {
+              "aft": 44,
+              "starboard": -7.8,
+              "above": 11.4
+            },
+            "radius": 0.22,
+            "guess": true
+          },
+          {
+            "id": "hold-1-rib-p1",
+            "kind": "column",
+            "at": {
+              "aft": 19,
+              "starboard": -7.2,
+              "above": 0.5
+            },
+            "to": {
+              "aft": 19,
+              "starboard": -7.2,
+              "above": 11.4
+            },
+            "radius": 0.24,
+            "guess": true
+          },
+          {
+            "id": "hold-1-rib-p2",
+            "kind": "column",
+            "at": {
+              "aft": 24,
+              "starboard": -7.6,
+              "above": 0.5
+            },
+            "to": {
+              "aft": 24,
+              "starboard": -7.6,
+              "above": 11.4
+            },
+            "radius": 0.24,
+            "guess": true
+          },
+          {
+            "id": "hold-1-rib-s1",
+            "kind": "column",
+            "at": {
+              "aft": 19,
+              "starboard": 7.2,
+              "above": 0.5
+            },
+            "to": {
+              "aft": 19,
+              "starboard": 7.2,
+              "above": 11.4
+            },
+            "radius": 0.24,
+            "guess": true
+          },
+          {
+            "id": "hold-1-rib-s2",
+            "kind": "column",
+            "at": {
+              "aft": 24,
+              "starboard": 7.6,
+              "above": 0.5
+            },
+            "to": {
+              "aft": 24,
+              "starboard": 7.6,
+              "above": 11.4
+            },
+            "radius": 0.24,
+            "guess": true
+          },
+          {
+            "id": "hold-3-rib-p1",
+            "kind": "column",
+            "at": {
+              "aft": 53,
+              "starboard": -7.8,
+              "above": 0.5
+            },
+            "to": {
+              "aft": 53,
+              "starboard": -7.8,
+              "above": 11.4
+            },
+            "radius": 0.24,
+            "guess": true
+          },
+          {
+            "id": "hold-3-rib-s1",
+            "kind": "column",
+            "at": {
+              "aft": 53,
+              "starboard": 7.8,
+              "above": 0.5
+            },
+            "to": {
+              "aft": 53,
+              "starboard": 7.8,
+              "above": 11.4
+            },
+            "radius": 0.24,
+            "guess": true
+          },
+          {
+            "id": "hold-5-debris-centre",
+            "kind": "debris",
+            "at": {
+              "x": -22,
+              "z": 24
+            },
+            "size": [15, 13, 2],
+            "source": "Liberty 70 tour: hold 5 completely collapsed to a debris heap"
+          },
+          {
+            "id": "hold-5-debris-port",
+            "kind": "debris",
+            "at": {
+              "x": -30,
+              "z": 18
+            },
+            "size": [9, 9, 1.8],
+            "guess": true
+          },
+          {
+            "id": "hold-5-mast",
+            "kind": "boom",
+            "at": {
+              "x": -18,
+              "z": 28,
+              "above": 0.8
+            },
+            "to": {
+              "x": -6,
+              "z": 26,
+              "above": 1.2
+            },
+            "radius": 0.36,
+            "source": "Liberty 70 tour & Divernet: intact aft mast in hold 5 debris pointing east"
+          },
+          {
+            "id": "bow-mast-boom",
+            "kind": "boom",
+            "at": {
+              "x": 28,
+              "z": -40,
+              "above": 0.6
+            },
+            "to": {
+              "x": 40,
+              "z": -30,
+              "above": 0.8
+            },
+            "radius": 0.38,
+            "source": "Liberty 70 tour: 50 t cargo boom on seabed off port bow"
+          },
+          {
+            "id": "stern-house",
+            "kind": "house",
+            "at": {
+              "aft": 118,
+              "starboard": 0,
+              "above": 13.2
+            },
+            "storeys": [
+              {
+                "length": 10,
+                "width": 10.5,
+                "height": 2.4,
+                "windows": "ports"
+              }
+            ],
+            "broken": true,
+            "source": "Liberty 70 tour: upper stern accommodation block largely intact on rolled stern section"
+          },
+          {
+            "id": "stern-gun-ring",
+            "kind": "drum",
+            "at": {
+              "aft": 124,
+              "starboard": 0,
+              "above": 13.6
+            },
+            "size": [3.2, 3.2, 1.2],
+            "source": "Liberty 70 tour & Divernet: 5-inch stern gun traverse ring"
+          },
+          {
+            "id": "stern-drum",
+            "kind": "drum",
+            "at": {
+              "aft": 110,
+              "starboard": 3.5,
+              "above": 12.2
+            },
+            "size": [1.8, 1.8, 1.4],
+            "source": "Liberty 70 tour: cable drum on stern section"
+          },
+          {
+            "id": "rudder",
+            "kind": "plate",
+            "at": {
+              "x": -46,
+              "z": 48,
+              "above": 0.5
+            },
+            "size": [2.4, 5.2, 0.55],
+            "heading": 120,
+            "tilt": 12,
+            "source": "Divernet: detached rudder lying on seabed near stern section (exact position guessed)"
+          },
+          {
+            "id": "stern-bollard",
+            "kind": "bollard",
+            "at": {
+              "aft": 125.5,
+              "starboard": -4.6,
+              "above": 13.5
+            },
+            "size": [0.9, 2.2, 1.1],
+            "source": "Liberty 70 tour: mooring bitts on stern section"
+          },
+          {
+            "id": "crate-hold-1",
+            "kind": "crate",
+            "at": {
+              "aft": 20,
+              "starboard": -3.8,
+              "above": 1.6
+            },
+            "size": [2.4, 1.5, 1.2],
+            "source": "Liberty 70 tour: US Army stores in hold 1"
+          },
+          {
+            "id": "crate-hold-4",
+            "kind": "crate",
+            "at": {
+              "aft": 86,
+              "starboard": -3.5,
+              "above": 1.6
+            },
+            "size": [3.2, 1.6, 1.1],
+            "source": "Divernet: stacked steel beams/stores in hold 4"
+          }
+        ]
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "bow",
+      "name": "Bow",
+      "x": 45,
+      "z": -48,
+      "depth": 10,
+      "source": "Liberty 70 site plan: bow at NE end rising shallower than holds"
+    },
+    {
+      "id": "hold-1",
+      "name": "Hold 1",
+      "x": 31,
+      "z": -33,
+      "depth": 17,
+      "source": "East Cornwall Divers: inside holds ~17 m"
+    },
+    {
+      "id": "hold-2",
+      "name": "Hold 2",
+      "x": 19,
+      "z": -20,
+      "depth": 18,
+      "source": "Liberty 70 tour: wide-open hold 2"
+    },
+    {
+      "id": "engine-room",
+      "name": "Engine room",
+      "x": -2,
+      "z": 3,
+      "depth": 18,
+      "source": "Liberty 70 tour: exposed boilers and engine"
+    },
+    {
+      "id": "stern",
+      "name": "Rolled stern",
+      "x": -37,
+      "z": 41,
+      "depth": 16,
+      "source": "Liberty 70 site plan & Divernet: stern rolled 90° to port, top ~16 m"
+    }
+  ],
+  "species": [
+    {
+      "id": "labrus-bergylta",
+      "records": 9,
+      "stream": "own"
+    },
+    {
+      "id": "labrus-mixtus",
+      "records": 12,
+      "stream": "own"
+    },
+    {
+      "id": "ctenolabrus-rupestris",
+      "records": 7,
+      "stream": "own"
+    },
+    {
+      "id": "symphodus-melops",
+      "name": "Corkwing Wrasse",
+      "scientificName": "Symphodus melops",
+      "family": "wrasse",
+      "records": 5,
+      "stream": "own"
+    },
+    {
+      "id": "trisopterus-luscus",
+      "records": 10,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": {
+            "middle": 19,
+            "swing": 2.5,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 15.8,
+            "swing": 1.1,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": -20,
+            "swing": 2.5,
+            "wave": "cos",
+            "rate": 0.07
+          }
+        }
+      }
+    },
+    {
+      "id": "conger-conger",
+      "records": 6,
+      "stream": "own"
+    },
+    {
+      "id": "cancer-pagurus",
+      "records": 8,
+      "stream": "own"
+    },
+    {
+      "id": "maja-brachydactyla",
+      "records": 11,
+      "stream": "own"
+    },
+    {
+      "id": "necora-puber",
+      "name": "Velvet Swimming Crab",
+      "scientificName": "Necora puber",
+      "family": "crab",
+      "records": 4,
+      "stream": "own"
+    },
+    {
+      "id": "sepia-officinalis",
+      "name": "European Common Cuttlefish",
+      "scientificName": "Sepia officinalis",
+      "family": "cuttlefish",
+      "records": 3,
+      "stream": "own"
+    },
+    {
+      "id": "marthasterias-glacialis",
+      "name": "Spiny Starfish",
+      "scientificName": "Marthasterias glacialis",
+      "family": "sea-star",
+      "records": 6,
+      "stream": "own"
+    },
+    {
+      "id": "parablennius-gattorugine",
+      "name": "Tompot Blenny",
+      "scientificName": "Parablennius gattorugine",
+      "family": "goby",
+      "records": 7,
+      "stream": "own"
+    },
+    {
+      "id": "mullus-surmuletus",
+      "name": "Striped Red Mullet",
+      "scientificName": "Mullus surmuletus",
+      "family": "goatfish",
+      "records": 4,
+      "stream": "own"
+    },
+    {
+      "id": "facelina-auriculata",
+      "name": "Crowned Aeolis",
+      "scientificName": "Facelina auriculata",
+      "family": "nudibranch",
+      "records": 5,
+      "stream": "own"
+    },
+    {
+      "id": "limacia-clavigera",
+      "name": "Orange-clubbed Sea Slug",
+      "scientificName": "Limacia clavigera",
+      "family": "nudibranch",
+      "records": 4,
+      "stream": "own"
+    },
+    {
+      "id": "edmundsella-pedata",
+      "name": "Pink Coryphella",
+      "scientificName": "Edmundsella pedata",
+      "family": "nudibranch",
+      "records": 4,
+      "stream": "own"
+    },
+    {
+      "id": "antiopella-cristata",
+      "name": "Crested Aeolis",
+      "scientificName": "Antiopella cristata",
+      "family": "nudibranch",
+      "records": 3,
+      "stream": "own"
+    }
+  ]
+}
