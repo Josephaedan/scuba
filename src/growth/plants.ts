@@ -29,11 +29,16 @@ export abstract class PlantFamily {
 
   mesh(variant: number, level: Level): ReefMesh {
     const m = new ReefMesh();
-    this.build(m, rng(`${this.data.seed}/${variant}`), level);
+    this.build(m, rng(`${this.data.seed}/${variant}`), level, variant);
     return m;
   }
 
-  protected abstract build(m: ReefMesh, R: Rng, level: Level): void;
+  protected abstract build(
+    m: ReefMesh,
+    R: Rng,
+    level: Level,
+    variant: number,
+  ): void;
 }
 
 /** A conical tangle of branching haptera (root-like holdfast) gripping the rock. */
@@ -191,28 +196,34 @@ function buildBladder(
  * - Upper fronds bend flat along a shared current direction to form a floating overlapping canopy mat.
  */
 export class GiantKelp extends PlantFamily {
-  protected build(m: ReefMesh, R: Rng, level: Level): void {
+  protected build(m: ReefMesh, R: Rng, level: Level, variant: number): void {
     const f = this.data.form;
     buildHoldfast(m, R, level, f.holdfastRadius, f.holdfastHeight);
 
+    // Mix of massive mature curtains (variants 0 & 1) and thinner young plants (variant 2).
+    const baseStipes = variant === 0 ? 13 : variant === 1 ? 10 : 5;
     const stipeCount =
-      level === 2 ? 4 : level === 1 ? Math.max(5, f.stipes - 1) : f.stipes;
-    const stipeSegs = [14, 9, 6][level];
-    const bladeSegs = [7, 4, 3][level];
-    const stipeSides = [5, 4, 3][level];
-    const bladeStep = [1, 2, 2][level];
+      level === 2
+        ? Math.max(3, Math.round(baseStipes * 0.5))
+        : level === 1
+          ? Math.max(4, Math.round(baseStipes * 0.7))
+          : baseStipes;
+    const stipeSegs = [12, 8, 5][level];
+    const bladeSegs = [5, 3, 2][level];
+    const stipeSides = [4, 4, 3][level];
+    const bladeStep = [1, 1, 2][level];
     // Shared trailing canopy direction so adjacent plants knit together into a floating mat.
     const matYaw = 0.55 + R.range(-0.38, 0.38);
     const matDir: Vec3 = [Math.cos(matYaw), 0, Math.sin(matYaw)];
     // Gentle organic column lean and S-curve so stipes never look like dead-straight poles.
     const colCurveA = R.range(0, Math.PI * 2);
-    const colSway = R.range(0.18, 0.42);
-    const colBend = R.range(0.25, 0.55);
+    const colSway = R.range(0.16, 0.38);
+    const colBend = R.range(0.22, 0.52);
 
     for (let s = 0; s < stipeCount; s++) {
       const a0 = (s / stipeCount) * Math.PI * 2 + R.range(-0.3, 0.3);
-      // Tightly twisted slender bundle winding around a gently curving central column.
-      const bundleR = R.range(0.035, 0.145);
+      // Tightly twisted slender bundle producing a lush 0.6-1.4 m wide hanging curtain.
+      const bundleR = R.range(0.03, variant === 2 ? 0.1 : 0.22);
       const twist = R.range(2.6, 4.4) * (s % 2 ? 1 : -1);
       const path: Vec3[] = [];
       for (let i = 0; i <= stipeSegs; i++) {
@@ -241,8 +252,8 @@ export class GiantKelp extends PlantFamily {
         ph: s * 0.9,
       });
 
-      // Irregularly clustered, widely varying drooping blades so outlines are ragged and full (never fern-like).
-      const totalBlades = f.bladesPerStipe;
+      // Irregularly clustered, widely varying drooping blades hiding the stipe so the column reads solid.
+      const totalBlades = variant === 0 ? 34 : variant === 1 ? 28 : 20;
       for (let b = 0; b < totalBlades; b++) {
         if (b % bladeStep !== 0) continue;
         const t = Math.min(0.96, Math.max(0.04, R.range(0.04, 0.96)));
@@ -253,13 +264,16 @@ export class GiantKelp extends PlantFamily {
         const yaw = a0 + b * 2.39996 + R.range(-0.95, 0.95);
         const len =
           f.bladeLen *
-          R.range(0.52, 1.52) *
-          (0.74 + 0.36 * t) *
-          (level === 2 ? 1.3 : 1);
-        const w = f.bladeWidth * R.range(0.75, 1.32) * (level === 2 ? 1.65 : 1);
+          R.range(0.55, 1.48) *
+          (0.76 + 0.34 * t) *
+          (level === 2 ? 1.35 : 1);
+        const w =
+          f.bladeWidth *
+          R.range(0.82, 1.38) *
+          (level === 2 ? 1.85 : level === 1 ? 1.3 : 1);
         const phase = R.range(0, 6.28);
-        const dir: Vec3 = [Math.cos(yaw), -R.range(0.14, 0.72), Math.sin(yaw)];
-        if (level === 0 && b % 2 === 0)
+        const dir: Vec3 = [Math.cos(yaw), -R.range(0.18, 0.78), Math.sin(yaw)];
+        if (level === 0 && s < 6 && b % 3 === 0)
           buildBladder(
             m,
             p,
@@ -271,7 +285,7 @@ export class GiantKelp extends PlantFamily {
         const bladeStart = add(
           p,
           norm([Math.cos(yaw), 0.08, Math.sin(yaw)]),
-          level === 0 && b % 2 === 0 ? 0.056 : 0.014,
+          level === 0 && s < 6 && b % 3 === 0 ? 0.056 : 0.014,
         );
         buildBlade(
           m,

@@ -8,13 +8,13 @@ const BLUE: [string, string][] = [
   ["vec3f(.12,.30,.25)", "vec3f(.20,.36,.42)"],
 ];
 
-/** Cold emerald-olive California kelp forest water: richer green, slightly warmer olive scatter toward the sun. */
+/** Bright coastal California teal kelp-forest water so dark olive-brown kelp columns silhouette crisply against it. */
 const KELP: [string, string][] = [
-  ["vec3f(.0015,.020,.027)", "vec3f(.0015,.018,.014)"],
-  ["vec3f(.005,.070,.086)", "vec3f(.007,.058,.043)"],
-  ["vec3f(.050,.310,.315)", "vec3f(.052,.255,.175)"],
-  ["vec3f(.12,.30,.25)", "vec3f(.16,.30,.14)"],
-  ["const KD=vec3f(.068,.031,.036);", "const KD=vec3f(.092,.042,.064);"],
+  ["vec3f(.0015,.020,.027)", "vec3f(.004,.045,.050)"],
+  ["vec3f(.005,.070,.086)", "vec3f(.018,.150,.155)"],
+  ["vec3f(.050,.310,.315)", "vec3f(.095,.460,.450)"],
+  ["vec3f(.12,.30,.25)", "vec3f(.24,.46,.42)"],
+  ["const KD=vec3f(.068,.031,.036);", "const KD=vec3f(.085,.036,.038);"],
 ];
 
 /**

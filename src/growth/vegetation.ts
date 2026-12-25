@@ -147,12 +147,11 @@ export function placeVegetation(T: Terrain, site: Site): PlantInstance[] {
         n[1] > h.normalY[1]
       )
         continue;
-      // Clumped natural kelp groves with winding swimming lanes between them.
+      // Dense multi-column kelp forest with natural 2-4 m swimming lanes between clumps.
       if (h.reachesSurface && data.family === "giantKelp") {
-        const grove =
-          Math.sin(p[0] * 0.23 + p[2] * 0.14) *
-          Math.cos(p[2] * 0.19 - p[0] * 0.11);
-        if (grove < -0.26) continue;
+        const lane = Math.sin(p[0] * 0.32 + p[2] * 0.14);
+        const grove = Math.cos(p[2] * 0.24 - p[0] * 0.16);
+        if (lane * grove < -0.42) continue;
       }
       // Keep plants slightly clear of the exact start spot so the diver never spawns inside a stipe.
       if (

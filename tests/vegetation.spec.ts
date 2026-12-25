@@ -37,9 +37,8 @@ test("Whalers Cove loads with cold water, kelp vegetation, canopy, and swimmable
 }) => {
   test.setTimeout(120_000);
   const g = guard(page);
-  await openDive(page, `${base}?site=whalers-cove&view=first`);
+  await openDive(page, `${base}?site=whalers-cove&view=first&hud=0`);
   await expect(page).toHaveTitle("Whalers Cove dive");
-  await expect(page.locator("h1")).toHaveText("Whalers Cove, United States");
   // Opens in clearest month (October): cold California water (~13 C).
   await expect(page.locator("#tmp")).toHaveText("13.0°C");
 
@@ -129,6 +128,18 @@ test("Whalers Cove loads with cold water, kelp vegetation, canopy, and swimmable
   await busy(page, 900);
   await page.screenshot({
     path: join(capturesDir, "whalers-cove-stipe-closeup.png"),
+  });
+
+  // Capture 7: looking straight down a swimming lane framed by dense mature kelp columns.
+  await page.evaluate(() => {
+    window.__cam.p = [0.2, -9.2, 12.5];
+    window.__cam.yaw = 0.02;
+    window.__s.yaw = 0.02;
+    window.__cam.pit = 0.08;
+  });
+  await busy(page, 900);
+  await page.screenshot({
+    path: join(capturesDir, "whalers-cove-lane.png"),
   });
 
   expect(g.problems, "page or GPU errors").toEqual([]);

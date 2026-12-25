@@ -214,10 +214,10 @@ fn rotY(v:vec3f,s:f32,c:f32)->vec3f{
   let sssCol=alb*vec3f(1.75,1.08,.30);
 
   var col=alb*i.shade*L*(
-    (.30+.24*n.y)*g.ambCol.rgb*.75+
-    1.95*nl*i.caus*g.sunCol.rgb
+    (.22+.18*n.y)*g.ambCol.rgb*.62+
+    1.75*nl*i.caus*g.sunCol.rgb
   );
-  col+=sssCol*L*g.sunCol.rgb*(back*2.15+wrapBack*.95);
+  col+=sssCol*L*g.sunCol.rgb*(back*1.85+wrapBack*.75);
   col+=L*g.sunCol.rgb*wet*pow(max(dot(n,normalize(V+sunD)),0.),28.);
 
   // Torch contribution for close inspection and night dives.
