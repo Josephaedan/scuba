@@ -5,6 +5,19 @@
   "name": "MV Um El Faroud",
   "disclaimer": "An approximate reconstruction from historical particulars and written dive descriptions, not an exact replica of the wreck. Nine Maltese shipyard workers died in the 1995 dry-dock explosion before the ship was scuttled in 1998 as an artificial reef and memorial; treat the site with respect.",
   "waterColour": "malta",
+  "growth": {
+    "soft-coral": 0,
+    "sea-fan": 0,
+    "anemone": 0,
+    "hard-coral": 0,
+    "sun-coral": 0,
+    "black-coral": 0,
+    "whip-coral": 0,
+    "sponge": 0,
+    "turf": 0.5,
+    "hydroid": 0,
+    "source": "Wikimedia Commons photos 1.jpg-9.jpg: olive-tan fuzzy algae mat thicker on rails and steps; no tropical corals, sea fans or whips"
+  },
   "location": {
     "country": "Malta",
     "region": "Wied iż-Żurrieq",
@@ -71,6 +84,17 @@
     "records": {
       "counts": [8, 1, 0, 0, 3, 2, 1, 48, 1, 1, 0, 0],
       "source": "iNaturalist observations by month within 0.7 km (catalogue/um-el-faroud/cc-by-nc.json, CC BY-NC 4.0)"
+    },
+    "current": {
+      "speed": 0.12,
+      "bearing": 225,
+      "swing": 15,
+      "vary": 0.25,
+      "surge": 0.22,
+      "surgeDepth": 6,
+      "depthFalloff": 0.2,
+      "source": "No published current table found; Wied iz-Zurrieq is exposed to southerly and westerly swell with generally light coastal drift parallel to West Reef. Numeric speed, bearing and surge are guesses.",
+      "guess": true
     }
   },
   "start": {
@@ -105,12 +129,13 @@
         "trim": 0,
         "length": 110,
         "beam": 15.5,
-        "hullDepth": 9.5,
-        "bottom": 35.15,
+        "hullDepth": 10,
+        "bottom": 35.65,
         "plate": 1,
-        "collapse": 0.12,
+        "collapse": 0.02,
         "overgrowth": 0.88,
-        "rust": 0.35,
+        "rust": 0.1,
+        "growthKind": "algae",
         "source": "Smith's Dock Yard No. 1297 (1969, originally Seafalcon): 109.5-110 m x 15.5 m, upright on keel at 36 m, main deck ~25-26 m, bridge ~18 m, funnel ~15 m. Heading 225 deg estimated from West Reef parallel alignment and 240 deg swim-out bearing.",
         "form": {
           "deck": [
@@ -129,7 +154,7 @@
             [22, 6.4],
             [32, 7.4],
             [82, 7.4],
-            [96, 6.0],
+            [96, 6],
             [105, 2.4],
             [110, 0]
           ],
@@ -157,8 +182,8 @@
             [10.6, 0]
           ],
           "stern": [
-            [0, 103.5],
-            [5.8, 105.0],
+            [0, 104],
+            [5.8, 105.2],
             [10.2, 110]
           ],
           "bulwarks": [[13, 80]],
@@ -345,14 +370,14 @@
             "name": "Rudder and propeller arch",
             "points": [
               {
-                "aft": 111.5,
+                "aft": 114.6,
                 "starboard": -7,
-                "above": 3.0
+                "above": 3
               },
               {
-                "aft": 111.5,
+                "aft": 114.6,
                 "starboard": 7,
-                "above": 3.0
+                "above": 3
               }
             ],
             "source": "Alert Diver & Divernet: propeller and rudder standing on white sand"
@@ -365,16 +390,16 @@
             "at": {
               "aft": 90,
               "starboard": 0,
-              "above": 11.0
+              "above": 9.5
             },
             "wings": 7.4,
             "storeys": [
               {
-                "length": 18,
-                "width": 12.6,
-                "height": 2.4,
-                "deck": 13.4,
-                "windows": "ports"
+                "length": 20.6,
+                "width": 14.6,
+                "height": 3.9,
+                "deck": 15,
+                "forward": 0.7
               },
               {
                 "length": 14.5,
@@ -391,37 +416,52 @@
                 "windows": "panes"
               }
             ],
-            "source": "Wikipedia & MaltaDives: aft tanker bridge/accommodation superstructure, top around 18 m, doors and windows removed"
+            "source": "Wikipedia & MaltaDives: aft tanker bridge and accommodation, top around 18 m, doors and windows removed; Wikimedia photo 7.jpg: a solid block with straight edges. Storey sizes are guesses.",
+            "crisp": true
           },
           {
             "id": "funnel",
             "kind": "funnel",
             "at": {
-              "aft": 94.5,
+              "aft": 95,
               "starboard": 0,
-              "above": 15.2
+              "above": 15.5
             },
-            "size": [3.8, 3.0, 8.2],
-            "source": "MaltaDives & Wikimedia photo 6.jpg: tall, smooth, slightly tapered funnel aft of wheelhouse"
+            "size": [3.2, 2.5, 6.2],
+            "source": "MaltaDives & Wikimedia photo 6.jpg: tall, smooth, slightly tapered funnel aft of wheelhouse (top ~14 m)",
+            "crisp": true
+          },
+          {
+            "id": "funnel-stump",
+            "kind": "funnel",
+            "at": {
+              "aft": 98,
+              "starboard": 2.6,
+              "above": 13.4
+            },
+            "size": [1.5, 1.4, 1.8],
+            "source": "Wikimedia photo 6.jpg: a short round casing beside the funnel (size and place guessed)",
+            "crisp": true
           },
           {
             "id": "propeller",
             "kind": "propeller",
             "at": {
-              "aft": 105.0,
+              "aft": 106.4,
               "starboard": 0,
-              "above": 2.3
+              "above": 2.8
             },
-            "size": [3.8, 0.52, 0.26],
-            "source": "Alert Diver, MaltaDives & Wikimedia photo 3.jpg: large four-bladed propeller inside stern aperture"
+            "size": [4.1, 0.52, 0.14],
+            "source": "Alert Diver, MaltaDives & Wikimedia photo 3.jpg: large four-bladed propeller inside stern aperture",
+            "crisp": true
           },
           {
             "id": "rudder",
             "kind": "rudder",
             "at": {
-              "aft": 107.8,
+              "aft": 110.1,
               "starboard": 0,
-              "above": 0.5
+              "above": 1
             },
             "size": [2.8, 0.55, 5.2],
             "source": "Alert Diver, MaltaDives & Wikimedia photo 3.jpg: rudder behind four-bladed propeller on white sand"
@@ -446,9 +486,9 @@
             "id": "fore-winch",
             "kind": "winch",
             "at": {
-              "aft": 7.0,
+              "aft": 7,
               "starboard": 0,
-              "above": 11.3
+              "above": 11.95
             },
             "size": [2.4, 3.6, 1.4],
             "guess": true
@@ -479,9 +519,9 @@
             "id": "bollard-bow-port",
             "kind": "bollard",
             "at": {
-              "aft": 4.0,
+              "aft": 4,
               "starboard": -3.2,
-              "above": 11.3
+              "above": 12.15
             },
             "guess": true
           },
@@ -489,9 +529,9 @@
             "id": "bollard-bow-stbd",
             "kind": "bollard",
             "at": {
-              "aft": 4.0,
+              "aft": 4,
               "starboard": 3.2,
-              "above": 11.3
+              "above": 12.15
             },
             "guess": true
           },
@@ -565,7 +605,7 @@
             "at": {
               "aft": 44.5,
               "starboard": 0,
-              "above": 5.0
+              "above": 5
             },
             "size": [0.8, 13.5, 8.8],
             "door": {
@@ -581,7 +621,7 @@
             "at": {
               "aft": 66.5,
               "starboard": 0,
-              "above": 5.0
+              "above": 5
             },
             "size": [0.8, 13.5, 8.8],
             "door": {
@@ -592,44 +632,14 @@
             "guess": true
           },
           {
-            "id": "rail-poop-port",
-            "kind": "railing",
-            "at": {
-              "aft": 81,
-              "starboard": -7.2,
-              "above": 11.0
-            },
-            "to": {
-              "aft": 102,
-              "starboard": -7.2,
-              "above": 11.0
-            },
-            "guess": true
-          },
-          {
-            "id": "rail-poop-stbd",
-            "kind": "railing",
-            "at": {
-              "aft": 81,
-              "starboard": 7.2,
-              "above": 11.0
-            },
-            "to": {
-              "aft": 102,
-              "starboard": 7.2,
-              "above": 11.0
-            },
-            "guess": true
-          },
-          {
             "id": "vent-port",
             "kind": "ventilator",
             "at": {
               "aft": 92.5,
               "starboard": -4.4,
-              "above": 15.2
+              "above": 15.6
             },
-            "size": [1.0, 1.0, 2.2],
+            "size": [1, 1, 2.2],
             "guess": true
           },
           {
@@ -638,9 +648,9 @@
             "at": {
               "aft": 92.5,
               "starboard": 4.4,
-              "above": 15.2
+              "above": 15.6
             },
-            "size": [1.0, 1.0, 2.2],
+            "size": [1, 1, 2.2],
             "guess": true
           },
           {
@@ -651,15 +661,15 @@
               "starboard": 2.5,
               "above": 0.8
             },
-            "size": [3.5, 4.0, 1.6],
+            "size": [3.5, 4, 1.6],
             "guess": true
           },
           {
             "id": "break-debris-2",
             "kind": "debris",
             "at": {
-              "aft": 62.0,
-              "starboard": 7.0,
+              "aft": 62,
+              "starboard": 7,
               "above": 0.8
             },
             "size": [3.2, 3.6, 1.5],
@@ -669,46 +679,51 @@
             "id": "bridge-ladder",
             "kind": "ladder",
             "at": {
-              "aft": 80.5,
+              "aft": 78.9,
               "starboard": 0,
               "above": 9.5
             },
             "to": {
-              "aft": 80.5,
+              "aft": 78.9,
               "starboard": 0,
               "above": 13.4
             },
-            "guess": true
+            "guess": true,
+            "crisp": true
           },
           {
             "id": "bridge-stairs-stbd",
-            "kind": "ladder",
+            "kind": "stairs",
             "at": {
-              "aft": 78.2,
-              "starboard": 6.4,
+              "aft": 74.9,
+              "starboard": 4.6,
               "above": 9.5
             },
             "to": {
-              "aft": 82.0,
-              "starboard": 6.4,
+              "aft": 78.7,
+              "starboard": 4.6,
               "above": 13.4
             },
-            "source": "Wikimedia photos 4.jpg, 8.jpg, 9.jpg: steep companionway stairs beside the bridge"
+            "source": "Wikimedia photos 4.jpg, 8.jpg, 9.jpg: steep companionway stairs beside the bridge",
+            "size": [1, 1.3, 1],
+            "crisp": true
           },
           {
             "id": "bridge-stairs-port",
-            "kind": "ladder",
+            "kind": "stairs",
             "at": {
-              "aft": 78.2,
-              "starboard": -6.4,
+              "aft": 74.9,
+              "starboard": -4.6,
               "above": 9.5
             },
             "to": {
-              "aft": 82.0,
-              "starboard": -6.4,
+              "aft": 78.7,
+              "starboard": -4.6,
               "above": 13.4
             },
-            "source": "Wikimedia photos 4.jpg, 8.jpg, 9.jpg: steep companionway stairs beside the bridge"
+            "source": "Wikimedia photos 4.jpg, 8.jpg, 9.jpg: steep companionway stairs beside the bridge",
+            "size": [1, 1.3, 1],
+            "crisp": true
           },
           {
             "id": "hold-ladder-1",
@@ -716,92 +731,101 @@
             "at": {
               "aft": 24.5,
               "starboard": 1.8,
-              "above": 1.0
+              "above": 1
             },
             "to": {
               "aft": 24.5,
               "starboard": 1.8,
               "above": 9.8
             },
-            "source": "Wikimedia photo 5.jpg: long vertical ladder into hold/tank hatch"
+            "source": "Wikimedia photo 5.jpg: long vertical ladder into hold/tank hatch",
+            "crisp": true
           },
           {
-            "id": "winch-aft",
-            "kind": "winch",
+            "id": "capstan-aft",
+            "kind": "capstan",
             "at": {
-              "aft": 102.5,
-              "starboard": 0,
-              "above": 11.0
+              "aft": 103.8,
+              "starboard": -4,
+              "above": 11.55
             },
-            "size": [2.2, 3.0, 1.8],
-            "source": "Wikimedia photo 2.jpg: aft deck capstan/winch"
+            "size": [2, 2, 2.3],
+            "source": "Wikimedia photo 2.jpg: two pairs of flanged mooring posts and a capstan on the aft deck (places guessed)",
+            "crisp": true
           },
           {
             "id": "bollard-aft-port",
             "kind": "bollard",
             "at": {
-              "aft": 101.8,
-              "starboard": -4.2,
-              "above": 11.0
+              "aft": 102.2,
+              "starboard": -1.3,
+              "above": 11.5
             },
-            "size": [1.0, 1.8, 1.3],
-            "source": "Wikimedia photo 2.jpg: wide twin mooring bollards on aft deck"
+            "size": [1, 1.8, 1.15],
+            "source": "Wikimedia photo 2.jpg: two pairs of flanged mooring posts and a capstan on the aft deck (places guessed)",
+            "radius": 0.34,
+            "crisp": true
           },
           {
             "id": "bollard-aft-stbd",
             "kind": "bollard",
             "at": {
-              "aft": 101.8,
-              "starboard": 4.2,
-              "above": 11.0
+              "aft": 104.6,
+              "starboard": -0.7,
+              "above": 11.55
             },
-            "size": [1.0, 1.8, 1.3],
-            "source": "Wikimedia photo 2.jpg: wide twin mooring bollards on aft deck"
+            "size": [1, 1.8, 1.15],
+            "source": "Wikimedia photo 2.jpg: two pairs of flanged mooring posts and a capstan on the aft deck (places guessed)",
+            "radius": 0.34,
+            "crisp": true
           },
           {
             "id": "rail-stern-port",
             "kind": "railing",
             "at": {
-              "aft": 102,
-              "starboard": -7.0,
-              "above": 11.0
+              "aft": 100,
+              "starboard": -6.6,
+              "above": 11.45
             },
             "to": {
               "aft": 107,
-              "starboard": -3.8,
-              "above": 11.0
+              "starboard": -4.2,
+              "above": 11.6
             },
-            "source": "Wikimedia photo 2.jpg: open railings around aft deck"
+            "source": "Wikimedia photo 2.jpg: open railings around aft deck",
+            "crisp": true
           },
           {
             "id": "rail-stern-stbd",
             "kind": "railing",
             "at": {
-              "aft": 102,
-              "starboard": 7.0,
-              "above": 11.0
+              "aft": 100,
+              "starboard": 6.6,
+              "above": 11.45
             },
             "to": {
               "aft": 107,
-              "starboard": 3.8,
-              "above": 11.0
+              "starboard": 4.2,
+              "above": 11.6
             },
-            "source": "Wikimedia photo 2.jpg: open railings around aft deck"
+            "source": "Wikimedia photo 2.jpg: open railings around aft deck",
+            "crisp": true
           },
           {
             "id": "rail-stern-aft",
             "kind": "railing",
             "at": {
               "aft": 107,
-              "starboard": -3.8,
-              "above": 11.0
+              "starboard": -4.2,
+              "above": 11.6
             },
             "to": {
               "aft": 107,
-              "starboard": 3.8,
-              "above": 11.0
+              "starboard": 4.2,
+              "above": 11.6
             },
-            "source": "Wikimedia photo 2.jpg: open railings around aft deck"
+            "source": "Wikimedia photo 2.jpg: open railings around aft deck",
+            "crisp": true
           }
         ]
       },
@@ -919,7 +943,15 @@
     {
       "id": "caranx-crysos",
       "records": 3,
-      "stream": "own"
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": 38,
+          "depth": 13,
+          "z": -32
+        },
+        "source": "Wikimedia photos 1.jpg, 8.jpg and 9.jpg: shoals over the bridge and funnel (exact place guessed)"
+      }
     },
     {
       "id": "muraena-helena",
@@ -1021,7 +1053,15 @@
     {
       "id": "chromis-chromis",
       "records": 1,
-      "stream": "own"
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": 37,
+          "depth": 14.5,
+          "z": -33
+        },
+        "source": "Wikimedia photos 1.jpg, 8.jpg and 9.jpg: shoals over the bridge and funnel (exact place guessed)"
+      }
     },
     {
       "id": "sepia-officinalis",

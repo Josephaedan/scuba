@@ -115,6 +115,7 @@ export const PART_KINDS = [
   "bollard",
   "boom",
   "bulkhead",
+  "capstan",
   "chain",
   "column",
   "debris",
@@ -126,6 +127,7 @@ export const PART_KINDS = [
   "propeller",
   "railing",
   "rudder",
+  "stairs",
   "winch",
   "drum",
   "plate",
@@ -148,6 +150,12 @@ const Part = fact({
   to: Place.optional().describe("The far end of a long part."),
   size: Size.optional(),
   radius: z.number().positive().optional(),
+  crisp: z
+    .boolean()
+    .optional()
+    .describe(
+      "Drawn with straight edges, kept out of the skin of growth that softens an overgrown wreck.",
+    ),
   only: z
     .enum(["as-built", "wreck"])
     .optional()

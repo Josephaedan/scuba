@@ -14,18 +14,18 @@ value lies inside what the sources give.
 
 | What | Researched | Built | Difference | Source |
 |---|---|---|---|---|
-| Registered hull length (broken hull parts measured) | 109.5–110 m (115 m LOA cited by Wikipedia) | 114.5 m | within range | [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud) |
+| Registered hull length (broken hull parts measured) | 109.5–110 m (115 m LOA cited by Wikipedia) | 114.0 m | within range | [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud) |
 | Length as it lies, including the break gap | about 114–120 m with a few-metre gap | 115.9 m | – | [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en) |
 | Beam | 15.5 m (16 m rounded in some guides) | 16.4 m | within range | [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud); [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en) |
-| Hull depth (keel to main deck) | about 9–11 m (main deck 25 m, seabed 34–36 m; draught 5.8 m) | 10.1 m | – | [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud); [Wrecksite](https://www.wrecksite.eu/wreck.aspx?15129) |
+| Hull depth (keel to main deck) | about 9–11 m (main deck 25 m, seabed 34–36 m; draught 5.8 m) | 9.6 m | – | [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud); [Wrecksite](https://www.wrecksite.eu/wreck.aspx?15129) |
 | Bow heading | parallel to West Reef, bow SW, stern NE toward valley (no published compass heading; 225° estimated from ~240° swim-out bearing) | 235.0° | – | [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Tyneside BSAC](https://www.tynesidebsac.co.uk/malta-2016/) |
 | Hull lean from upright | 0° (upright on keel) | 0.0° | 0.0° | [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Alert Diver](https://alertdiver.eu/en_US/articles/diving-the-um-el-faroud/) |
-| Gap between bow and stern sections | a few metres (offset laterally by about one beam) | 0.5 m | – | [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en) |
-| Shallowest point (funnel top) | 15 m top of funnel (18 m bridge top) | 15.8 m | within range | [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud) |
-| Deepest point (seabed / propeller) | 34–36 m (36 m Wikipedia & MaltaDives; 34 m Alert Diver; 33 m UKHO 38022) | 35.5 m | within range | [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud); [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Alert Diver](https://alertdiver.eu/en_US/articles/diving-the-um-el-faroud/) |
-| Bridge / accommodation house | top around 18 m, aft superstructure | 16.1 m (16.1 to 24.2) | within range | [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud) |
-| Funnel | top about 15 m | 19.2 m (19.2 to 19.9) | +2.2 m | [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en) |
-| Rudder | 32–36 m on white sand at stern | 32.4 m (29.1 to 35.2) | within range | [Alert Diver](https://alertdiver.eu/en_US/articles/diving-the-um-el-faroud/); [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en) |
+| Gap between bow and stern sections | a few metres (offset laterally by about one beam) | 1.0 m | – | [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en) |
+| Shallowest point (funnel top) | 15 m top of funnel (18 m bridge top) | 16.3 m | within range | [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud) |
+| Deepest point (seabed / propeller) | 34–36 m (36 m Wikipedia & MaltaDives; 34 m Alert Diver; 33 m UKHO 38022) | 36.0 m | within range | [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud); [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en); [Alert Diver](https://alertdiver.eu/en_US/articles/diving-the-um-el-faroud/) |
+| Bridge / accommodation house | top around 18 m, aft superstructure | 16.6 m (16.6 to 24.6) | within range | [Wikipedia](https://en.wikipedia.org/wiki/Um_El_Faroud) |
+| Funnel | top about 15 m | 18.9 m (18.9 to 22.6) | +1.9 m | [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en) |
+| Rudder | 32–36 m on white sand at stern | 32.9 m (29.3 to 35.2) | within range | [Alert Diver](https://alertdiver.eu/en_US/articles/diving-the-um-el-faroud/); [MaltaDives](https://maltadives.com/sites/umelfaroud-wiedizzurrieq/en) |
 
 The researched facts were gathered for issue #6, retrieved 2026-12-22.
 
@@ -51,13 +51,13 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 
 | Opening | Width |
 |---|---|
-| rudder | -0.5 m |
+| rudder | -0.3 m |
 | bulkhead-tank-break | 3.4 m |
 | bulkhead-engine-fwd | 3.4 m |
 | tanks-forward | 2.8 m |
 | engine-room-cross | 3.1 m |
 | engine-room-up | 3.1 m |
-| rudder-arch | 4.6 m |
+| rudder-arch | 4.5 m |
 
 ## Where the sources disagree
 

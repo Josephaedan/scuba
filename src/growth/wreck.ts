@@ -344,6 +344,10 @@ export function placeWreckGrowth(
     "#643422",
   ];
   const OLIVE_COLOURS = ["#5c5e3c", "#6e5c3e"];
+  // An algae wreck's turf is its olive form only, never the orange, maroon or blue-green forms of a tropical one.
+  const algae = site.terrain.pieces.some(
+    (w) => w.type === "wreck" && w.growthKind === "algae",
+  );
   /** Makes a piece of species `sp` on a seat, if all of it fits there. */
   const stand = (kind: Kind, sp: number, seat: Seat, s: number): boolean => {
     const { data } = SPECIES[sp],
@@ -354,7 +358,7 @@ export function placeWreckGrowth(
     const listed = siteCoral(site, sp)?.morphs,
       morph = listed
         ? listed[R.int(0, listed.length - 1)]
-        : R.int(0, data.morphs.length - 1),
+        : R.int(0, algae && kind.id === "turf" ? 0 : data.morphs.length - 1),
       n = seat.n as Vec3,
       col =
         isMound && seat.ship.overgrowth > 0.5
@@ -450,7 +454,8 @@ export function placeWreckGrowth(
     for (const rk of rimKinds) {
       if (R.next() > rk.chance) continue;
       const sp = speciesIndex(rk.kind.id);
-      if (!grows(site, sp)) continue;
+      // A site that asks for none of a kind has none round its openings either.
+      if (!grows(site, sp) || !amount(site, sp)) continue;
       stand(rk.kind, sp, seat, R.range(...rk.size));
     }
   }
