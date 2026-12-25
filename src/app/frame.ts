@@ -16,6 +16,9 @@ import {
 } from "../lighting/slots";
 import { REACH } from "../shaders/detail";
 import { DIVER, MACRO_DIVER } from "../macro/place";
+import { tightRoom } from "../diver/pose";
+/** Smaller collision radius (0.84 m wide) inside wrecks so a horizontal diver passes openings that look open without clipping. */
+const WRECK_DIVER = 0.42;
 import { wrap } from "../swim/swim";
 import { concat } from "../maths/util";
 import type { Scene } from "./scene";
@@ -194,17 +197,30 @@ export function createFrame(sc: Scene): (now: number) => void {
         mr &&
         len(sub(cam.p, mr.centre)) < mr.radius + 1.5 &&
         mr.distance(cam.p) <= baseSmp(cam.p) + 0.05;
-      const minClear = nearMacro ? MACRO_DIVER : DIVER;
+      const inWreck = T.field.ships.length > 0;
+      const minClear = nearMacro
+        ? MACRO_DIVER
+        : inWreck && diver.tight
+          ? WRECK_DIVER
+          : DIVER;
       if (s < minClear) {
-        const n = grad(cam.p, nearMacro ? 0.12 : 0.45);
+        const n = grad(cam.p, nearMacro ? 0.12 : inWreck ? 0.25 : 0.45);
         cam.p = add(cam.p, n, minClear - s);
         const vn_ = dot(cam.v, n);
         if (vn_ < 0) cam.v = add(cam.v, n, -vn_);
       }
     }
+    if (T.field.ships.length > 0 && diver.bodyPoints.length && !held) {
+      for (const bp of diver.bodyPoints) {
+        const s = smp(bp);
+        if (s < 0.1) cam.p = add(cam.p, grad(bp, 0.2), (0.1 - s) * 0.5);
+      }
+    }
     if (diver.feet && settings.third && !held) {
       const s = smp(diver.feet);
-      if (s < 0.4) cam.p = add(cam.p, grad(diver.feet), (0.4 - s) * 0.35); // keep the legs out of the rock
+      const footMin = diver.flutter > 0.3 ? 0.25 : 0.4;
+      if (s < footMin)
+        cam.p = add(cam.p, grad(diver.feet), (footMin - s) * 0.35); // keep the legs out of the rock
     }
     cam.p[1] = clamp(cam.p[1], sand + 0.4, -0.8);
     // Nothing stops the diver at the site's boundary: beyond it they are asked to turn back.
@@ -233,15 +249,17 @@ export function createFrame(sc: Scene): (now: number) => void {
         0.55,
       );
       let L = 0;
-      while (L < 3.1 && smp(add(piv, own, -L - 0.25)) > 0.32) L += 0.12;
-      L = Math.max(L, 0.9);
+      while (L < 3.1 && smp(add(piv, own, -L - 0.18)) > 0.22) L += 0.12;
+      // In open water stay at least 0.9 m back; in tight spaces pull right up to the pivot instead of pushing into walls/coral.
+      L = diver.tight ? Math.max(L, 0.0) : Math.max(L, 0.9);
       view.dist +=
         (L - view.dist) * (1 - Math.exp(-dt * (L < view.dist ? 14 : 2)));
       e = add(piv, own, -view.dist);
       e[1] = Math.min(e[1], -0.35);
     }
     const aim = len(ob) > 0.05 ? add(body, SF, 12) : add(e, own, 13);
-    diver.pose(body, me, SF, aim, dt, t);
+    const room = tightRoom(smp, body, me.yaw, me.pit);
+    diver.pose(body, me, SF, aim, dt, t, room);
     dev.queue.writeBuffer(dbn, 0, diver.out);
     updateBuddies(dev, buddies, T.field, {
       cam,
@@ -567,10 +585,22 @@ export function createFrame(sc: Scene): (now: number) => void {
       // Emit deflate bubbles directly from the raised top white exhaust nozzle.
       ventPos = add(add(fpOrigin, fY, 0.078), fZ, 0.008);
     }
+    const speed = Math.hypot(me.v[0], me.v[1], me.v[2]);
+    const effort = held ? 0 : clamp((me.kick ? 0.85 : 0) + speed * 0.65, 0, 1);
+    const breath = sc.sound.step(dt, effort, diver.inf, diver.def);
     dev.queue.writeBuffer(
       ventBuf,
       0,
-      new Float32Array([ventPos[0], ventPos[1], ventPos[2], diver.def]),
+      new Float32Array([
+        ventPos[0],
+        ventPos[1],
+        ventPos[2],
+        clamp(diver.def, 0, 1),
+        breath.ages[0],
+        breath.ages[1],
+        0,
+        0,
+      ]),
     );
     if (!isCutout) {
       corals.draw(p);
@@ -670,9 +700,9 @@ export function createFrame(sc: Scene): (now: number) => void {
       if (!isBgOnly) {
         p.setPipeline(pN);
         p.setBindGroup(0, bind.bN);
-        // no bubbles across the lens: 45 are the diver's breath, 30 are the BCD deflate vent
+        // no bubbles across the lens: 90 are two alternating diver breaths (45 each), 30 are the BCD deflate vent
         // and the marine snow goes with them: so near the lens it would break up into dots
-        p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2675);
+        p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2720);
       }
     }
     p.end();
