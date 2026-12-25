@@ -29,7 +29,8 @@
       "enum": [
         "green",
         "blue",
-        "kelp"
+        "kelp",
+        "channel"
       ]
     },
     "growth": {
@@ -694,6 +695,14 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1
+                  },
+                  "growthKind": {
+                    "description": "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
+                    "type": "string",
+                    "enum": [
+                      "coral",
+                      "algae"
+                    ]
                   },
                   "breaks": {
                     "maxItems": 4,

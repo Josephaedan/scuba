@@ -130,6 +130,8 @@ export interface WreckLook {
   overgrowth: number;
   /** 0 (dull grey-olive steel) to 1 (deep rusty red-brown). */
   rust: number;
+  /** Compile-time choice of overgrowth look: default coral keeps every existing site's shader byte-for-byte identical. */
+  growthKind?: "coral" | "algae";
 }
 
 const DEFAULT_WRECK_LOOK: WreckLook = { overgrowth: 0.35, rust: 0.25 };
@@ -142,30 +144,34 @@ const wgslNum = (x: number) =>
 export const terrainLayered = (
   choice: SurfaceChoice,
   look: WreckLook = DEFAULT_WRECK_LOOK,
-) =>
-  COMMON +
-  surfaceWgsl(choice) +
-  CLOSE_UP +
-  SEA_SHAPE +
-  /*wgsl*/ `
+) => {
+  const isAlgae = look.growthKind === "algae";
+  // Algae wrecks carry the material apart from the normal: where the corners of a triangle face different ways, the
+  // normal between them is shorter, and a plate of the hull would pass for sand or rock.
+  return (
+    COMMON +
+    surfaceWgsl(choice) +
+    CLOSE_UP +
+    SEA_SHAPE +
+    /*wgsl*/ `
 const WRECK_OVERGROWTH:f32=${wgslNum(look.overgrowth)};
 const WRECK_RUST:f32=${wgslNum(look.rust)};
-struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f};
+struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f${isAlgae ? `,@location(4)m:f32` : ""}};
 // a point of a seabed tile, which is in the open: its normal's length already says sand or rock, and its light is
 // baked as the block's was, so that no edge shows between them. Its points are ten numbers, the last two that light.
 @vertex fn vsSea(@builtin(vertex_index)v:u32)->O{let o=v*10u;let q=seaShape(o);let nrm=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);
  let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
  let bakedSh=reefV[o+9u];
  let sh=select(mix(sunShadow(q+normalize(nrm)*.4,g.sun.xyz),bakedSh,baseW),bakedSh,baseW>.999);
- return O(g.vp*vec4f(q,1.),q,nrm,vec2f(reefV[o+8u],sh),vec3f(0.));}
+ return O(g.vp*vec4f(q,1.),q,nrm,vec2f(reefV[o+8u],sh),vec3f(0.)${isAlgae ? `,length(nrm)` : ""});}
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f)->O{
  let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
  let m=length(n);let N=n/max(m,1e-4);
  let occl=select(1.,clamp(l.x*1.4,0.,1.),m>2.5);
  let sh=select(mix(sunShadow(p+N*.4,g.sun.xyz)*occl,l.y,baseW),l.y,baseW>.999);
- return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),h);}
+ return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),h${isAlgae ? `,m` : ""});}
 @fragment fn fs(i:O)->@location(0)vec4f{
- let d=distance(i.p,g.cam.xyz);let m=length(i.n);let N=i.n/m;
+ let d=distance(i.p,g.cam.xyz);let m=${isAlgae ? `i.m` : `length(i.n)`};let N=${isAlgae ? `normalize(i.n)` : `i.n/m`};
  let sandy=clamp(1.-abs(m-2.),0.,1.);let ship=clamp(m-2.,0.,1.);let edge=clamp(m-3.,0.,1.)*step(m,4.1);
  let cargo=smoothstep(4.2,4.8,m);let rubber=smoothstep(5.2,5.8,m);
  let dx=dpdx(i.p);let dy=dpdy(i.p);
@@ -197,14 +203,39 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   s.c=mix(s.c,lum*mix(olive,rustTone,ru),.62);
   s.g*=.6;
  }
- // Fully overgrown wrecks replace the plating texture entirely with blistered rust, layered crusts,
- // barnacles, oysters, turf and small bright sponge clumps. Lean fetch count keeps 2560w well over 70 fps.
+ // Fully overgrown wrecks replace the plating texture entirely.
+ // Compile-time growthKind==="algae" swaps out tropical pink crust, orange/yellow sponge spots and cream specks
+ // for matted olive, tan and dark brown turf/silt with rough relief.
  if(plateKeep<.999){
   let near=1.-smoothstep(5.,11.,d);
-  // Sample rust finer and softer so thick beams show encrusted rust grain rather than dark Worley cracks.
   let rs=sfOne(RUST_LAYER,i.p,triN,RUST_PER*2.15,.35,dx,dy);
   let rv=clamp(dot(rs.c,vec3f(.45,.38,.17)),0.,1.);
-  let rustSteel=mix(vec3f(.135,.032,.016),vec3f(.40,.105,.034),smoothstep(.01,.44,rv))*(.82+.36*patchy);
+${
+  isAlgae
+    ? `  let rustSteel=mix(vec3f(.095,.082,.048),vec3f(.215,.165,.092),smoothstep(.02,.46,rv))*(.84+.32*patchy);
+  let oliveSteel=mix(vec3f(.072,.076,.042),vec3f(.165,.152,.088),smoothstep(.04,.34,rv));
+  var ovs=Surf(mix(oliveSteel,rustSteel,ru*.55),rs.h,rs.g*.85,mix(.64,1.,rs.ao),1.);
+  // Matted olive-tan-brown turf and hydroid mat with rough relief (no pink crust, sponge pops or cream specks).
+  let tf=sfTri(TURF_LAYER,bent,triN,TURF_PER*1.1,.5,dx,dy);
+  let tfMask=smoothstep(.16,.54,lump*.65+patchy*.35+.24*edge+.16*up+(tf.h-.5)*.48);
+  let tfDark=vec3f(.085,.082,.042);
+  let tfMid=vec3f(.175,.162,.088);
+  let tfTan=vec3f(.245,.215,.128);
+  let tfCol=mix(mix(tfDark,tfMid,smoothstep(.18,.68,tf.h)),tfTan,smoothstep(.45,.90,up*.65+lump*.35)*(.65+.35*tf.h))*(.74+.36*tf.ao);
+  ovs.c=mix(ovs.c,tfCol,tfMask*mix(.52,.92,smoothstep(.05,.55,i.l.x)));
+  ovs.g=ovs.g*(1.-.4*tfMask)+tf.g*1.15*tfMask;
+  ovs.h=mix(ovs.h,.32+.68*tf.h,tfMask);
+  ovs.ao=mix(ovs.ao,mix(.56,1.,tf.ao),tfMask);
+  if(near>.01){
+   let bt=sfOne(TURF_LAYER,i.p,triN,TURF_PER*2.2,1.3,dx,dy);
+   let bc=bt.cov*smoothstep(.25,.65,lump+.22*edge+.16*up)*near;
+   ovs.c=mix(ovs.c,mix(tfDark,tfTan,smoothstep(.25,.8,bt.h)),bc*.55);
+   ovs.g+=bt.g*1.05*bc;ovs.h=max(ovs.h,bt.h*bc);ovs.ao*=mix(1.,mix(.64,1.,bt.ao),.38*bc);
+  }
+  let gm=length(ovs.g);if(gm>1.85){ovs.g*=1.85/gm;}
+  ovs.g*=calm;
+  ovs.ao=clamp(ovs.ao*mix(.76,1.,smoothstep(.16,.68,tf.h)),.48,1.);`
+    : `  let rustSteel=mix(vec3f(.135,.032,.016),vec3f(.40,.105,.034),smoothstep(.01,.44,rv))*(.82+.36*patchy);
   let oliveSteel=mix(vec3f(.085,.078,.055),vec3f(.18,.15,.095),smoothstep(.04,.30,rv));
   var ovs=Surf(mix(oliveSteel,rustSteel,ru),rs.h,rs.g*.65,mix(.58,1.,rs.ao),1.);
   // Triplanar coralline projected by geometric face normal so grains stay round on steep sides and diagonal rods.
@@ -220,7 +251,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   ovs.ao=mix(ovs.ao,mix(.46,1.,co.ao),pinkMask);
   // Site-configured wreck growth layers only within 16 m; beyond that mipmaps blur them to flat hue.
   // Turf and barnacles need light too.
-  if(d<16.){let own=ovs.c;ovs=wreckGrowth(ovs,bent,triN,.75,dx,dy);ovs.c=mix(own,ovs.c,mix(.12,1.,sunny));}
+${isAlgae ? "" : `  if(d<16.){let own=ovs.c;ovs=wreckGrowth(ovs,bent,triN,.75,dx,dy);ovs.c=mix(own,ovs.c,mix(.12,1.,sunny));}`}
   // Up-close piled barnacles and rough oysters for crisp bumpy relief against light and torch.
   if(near>.01){
    let ba=sfOne(BARNACLE_LAYER,i.p,triN,BARNACLE_PER*1.3,.5,dx,dy);
@@ -242,11 +273,12 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   ovs.c=mix(ovs.c,vec3f(.56,.49,.40)*(.68+.48*coMix),crm*.62);
   let gm=length(ovs.g);if(gm>1.75){ovs.g*=1.75/gm;}
   ovs.g*=calm;
-  ovs.ao=clamp(ovs.ao*mix(.70,1.,smoothstep(.18,.68,coMix)),.34,1.);
+  ovs.ao=clamp(ovs.ao*mix(.70,1.,smoothstep(.18,.68,coMix)),.34,1.);`
+}
   s=Surf(mix(ovs.c,s.c,plateKeep),mix(ovs.h,s.h,plateKeep),mix(ovs.g,s.g,plateKeep),mix(ovs.ao,s.ao,plateKeep),1.);
  }
- // Pale crust on edges and upward faces (warm rusty-pink-brown when rusty and overgrown).
- let paleCol=mix(vec3f(.235,.20,.125),vec3f(.33,.125,.07),ru*.9);
+ // Pale crust / silt on edges and upward faces.
+ let paleCol=${isAlgae ? "vec3f(.245,.225,.142)" : "mix(vec3f(.235,.20,.125),vec3f(.33,.125,.07),ru*.9)"};
  let pale=smoothstep(.54,.70,lump+.20*edge+.10*smoothstep(.3,.9,N.y))*(.20+.52*max(edge,up));
  s.c=mix(s.c,paleCol,pale*mix(.85,.35,1.-plateKeep));s.h+=.2*pale;
  s.c*=.88+.24*smoothstep(.2,.8,patchy);
@@ -267,9 +299,15 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let lies=cover*(1.-.75*rows);
  if(cover>0.){
   let hue=vn(bent*1.9+71.);
-  var turf=mix(vec3f(.085,.072,.032),vec3f(.21,.12,.055),smoothstep(.30,.55,hue));
+${
+  isAlgae
+    ? `  var turf=mix(vec3f(.075,.076,.038),vec3f(.165,.152,.082),smoothstep(.25,.60,hue));
+  turf=mix(turf,vec3f(.215,.185,.105),smoothstep(.55,.82,hue)*.75);
+  turf=mix(turf,vec3f(.255,.225,.138),smoothstep(.55,.72,lump+.1*edge+.08*up));`
+    : `  var turf=mix(vec3f(.085,.072,.032),vec3f(.21,.12,.055),smoothstep(.30,.55,hue));
   turf=mix(turf,mix(vec3f(.17,.080,.050),vec3f(.28,.068,.038),ru),smoothstep(.52,.68,hue)*.8);
-  turf=mix(turf,mix(vec3f(.31,.26,.165),vec3f(.36,.17,.10),ru*.85),smoothstep(.58,.70,lump+.1*edge+.06*up));
+  turf=mix(turf,mix(vec3f(.31,.26,.165),vec3f(.36,.17,.10),ru*.85),smoothstep(.58,.70,lump+.1*edge+.06*up));`
+}
   // The grain of the painted turf up close. Further off it is too fine to see, and its mean colour stands in for
   // it, which costs far less.
   let mean=textureSampleLevel(sfC,sfS,vec2f(.5),TURF_LAYER,16.).rgb;
@@ -323,7 +361,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   cav=mix(mix(rock.ao,mix(a.ao,b.ao,mixed),sandy),cav,ship);
   n=normalize(mix(under,n,ship));
  }
- if(cu>0.){var fine=closeGrain(Surf(alb,0.,vec3f(0.),cav,1.),i.p,px,cu);fine=closeSand(closeCrust(fine,i.p,px,cu*(1.-sandy)),i.p,px,cu*sandy);alb=fine.c;cav=fine.ao;n=normalize(n-(fine.g-n*dot(fine.g,n)));}
+ if(cu>0.){var fine=closeGrain(Surf(alb,0.,vec3f(0.),cav,1.),i.p,px,cu);fine=closeSand(closeCrust(fine,i.p,px,cu*(1.-sandy)${isAlgae ? "*(1.-ship)" : ""}),i.p,px,cu*sandy);alb=fine.c;cav=fine.ao;n=normalize(n-(fine.g-n*dot(fine.g,n)));}
  // Distinct surface for cargo vehicles and motorcycles: dark bare gunmetal iron, tyre-black rubber wheels,
  // thinned marine growth, and lighter pale silt settled on upward-facing surfaces so silhouettes pop from 2-5 m.
  if(cargo>.001){
@@ -365,9 +403,9 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   gloss=mix(gloss,.0,silt);
  }
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
- let inside=max(min(1.,ship*12.)*(1.-smoothstep(.10,.55,i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
- // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks.
- let underDark=ship*ov*.25*smoothstep(.0,-.65,N.y)*(1.-inside);
+ let inside=max(min(1.,ship*12.)*(1.-smoothstep(${isAlgae ? ".02,.85" : ".10,.55"},i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
+ // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks (softer on algae/Channel wrecks).
+ let underDark=ship*ov*${isAlgae ? ".09" : ".25"}*smoothstep(.0,-.65,N.y)*(1.-inside);
  // Sand in the bottom of a hold has only the little light baked for it taken away by the day it sees, not by the
  // plating overhead as the steel round it has: without this it shows through a hatch as a pale band.
  alb*=1.-.6*inside*(1.-ship);
@@ -386,25 +424,27 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let lean=1.+glim*2.2*(dot(n,fill)-dot(N,fill));
  let cargoFill=1.+cargo*0.75*(.55+.45*max(N.y,0.));
  let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95*cargoFill;let away=(i.p-g.cam.xyz)/max(d,.001);
- var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)));
+ var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-${isAlgae ? ".38" : ".78"}*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-${isAlgae ? "2." : "9."}*dark,0.)))*(1.-${isAlgae ? ".32" : ".72"}*dark*(1.-smoothstep(11.,17.,d)));
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
- col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
+ col=mix(col,own,ship*${isAlgae ? ".3" : ".8"}*smoothstep(.04,.45,exp(-beam().y*d)));
  // where one could see as far as the ground is made, it goes into the water
  if(g.fwd.w*1.25+8.>${REACH}.){col=mix(col,water(away),smoothstep(${REACH - 16}.,${REACH - 2}.,distance(i.p.xz,g.cam.xz)));}
  return vec4f(col,1.);}
 `
-    .replaceAll("TURF_LAYER", `${LAYERS.indexOf("turf")}`)
-    .replaceAll("TURF_PER", per(TILES.turf.size))
-    .replaceAll("RUST_LAYER", `${LAYERS.indexOf("rust")}`)
-    .replaceAll("RUST_PER", per(TILES.rust.size))
-    .replaceAll("CORALLINE_LAYER", `${LAYERS.indexOf("coralline")}`)
-    .replaceAll("CORALLINE_PER", per(TILES.coralline.size))
-    .replaceAll("BARNACLE_LAYER", `${LAYERS.indexOf("barnacles")}`)
-    .replaceAll("BARNACLE_PER", per(TILES.barnacles.size))
-    .replaceAll("OYSTER_LAYER", `${LAYERS.indexOf("oysters")}`)
-    .replaceAll("OYSTER_PER", per(TILES.oysters.size))
-    .replaceAll("SAND_LAYER", `${SAND}`)
-    .replaceAll("SAND_PER", per(TILES.sand.size))
-    .replaceAll("ROCK_LAYER", `${ROCK}`)
-    .replaceAll("ROCK_PER", per(TILES.rock.size));
+      .replaceAll("TURF_LAYER", `${LAYERS.indexOf("turf")}`)
+      .replaceAll("TURF_PER", per(TILES.turf.size))
+      .replaceAll("RUST_LAYER", `${LAYERS.indexOf("rust")}`)
+      .replaceAll("RUST_PER", per(TILES.rust.size))
+      .replaceAll("CORALLINE_LAYER", `${LAYERS.indexOf("coralline")}`)
+      .replaceAll("CORALLINE_PER", per(TILES.coralline.size))
+      .replaceAll("BARNACLE_LAYER", `${LAYERS.indexOf("barnacles")}`)
+      .replaceAll("BARNACLE_PER", per(TILES.barnacles.size))
+      .replaceAll("OYSTER_LAYER", `${LAYERS.indexOf("oysters")}`)
+      .replaceAll("OYSTER_PER", per(TILES.oysters.size))
+      .replaceAll("SAND_LAYER", `${SAND}`)
+      .replaceAll("SAND_PER", per(TILES.sand.size))
+      .replaceAll("ROCK_LAYER", `${ROCK}`)
+      .replaceAll("ROCK_PER", per(TILES.rock.size))
+  );
+};
