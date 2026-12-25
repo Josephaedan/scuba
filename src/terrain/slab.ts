@@ -26,6 +26,8 @@ export interface Slab {
   door?: (u: number, w: number) => boolean;
   /** Stops a diver and darkens what is behind it. */
   solid?: boolean;
+  /** A fitting or vehicle that keeps its own shape: never grown into the skin of an old wreck. */
+  crisp?: boolean;
   /** Size of the pieces it is drawn in, m. */
   cell?: number;
 }

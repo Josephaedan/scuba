@@ -64,11 +64,11 @@
     }
   },
   "start": {
-    "x": -36,
-    "z": -48,
-    "depth": 20,
-    "yaw": -2.55,
-    "pitch": -0.18,
+    "x": -26,
+    "z": -52,
+    "depth": 13,
+    "yaw": 2.45,
+    "pitch": -0.22,
     "guess": true
   },
   "boundary": {
@@ -98,9 +98,9 @@
         "hullDepth": 19.5,
         "bottom": 43,
         "plate": 1.15,
-        "collapse": 0.12,
+        "collapse": 0,
         "overgrowth": 0.95,
-        "rust": 0.1,
+        "rust": 0.25,
         "growthKind": "algae",
         "source": "Wikipedia (172.2 x 28.0 m, 13.01 m draught, rolled ~90 deg onto port side, seabed 42 m, starboard top ~16 m). hullDepth 19.5 m is a guess for keel-to-upper-deck height. bottom 43 m embeds port side 1 m cleanly into the 42 m sand floor. Heading 0 is a placeholder (orientation varies across dive guides; bow roughly north/parallel to shore).",
         "form": {
@@ -160,7 +160,7 @@
               "above": 10.5
             },
             "size": [6.5, 6.5, 8],
-            "rim": true,
+            "rim": false,
             "source": "Tanked Up Magazine: two huge stern vehicle doors with swim gap around 28 m (size guessed)"
           },
           {
@@ -171,7 +171,7 @@
               "above": 10.5
             },
             "size": [6.5, 6.5, 8],
-            "rim": true,
+            "rim": false,
             "source": "Tanked Up Magazine: second huge stern vehicle door (size guessed)"
           },
           {
@@ -247,6 +247,77 @@
             "size": [9, 6.5, 5],
             "rim": true,
             "source": "Zenobia_2003_8.jpg: bright rounded opening looking out from dark interior (size guessed)"
+          },
+          {
+            "id": "upper-gallery",
+            "at": {
+              "aft": 118,
+              "starboard": 14,
+              "above": 17
+            },
+            "size": [46, 4, 3],
+            "rim": false,
+            "source": "Zenobia_2003_10.jpg: a long sunk gallery with posts below the hull's upper side; size and place guessed"
+          },
+          {
+            "id": "stern-mooring-0",
+            "at": {
+              "aft": 171,
+              "starboard": 4,
+              "above": 17
+            },
+            "size": [6, 1.6, 2.2],
+            "source": "Zenobia_2003_5.jpg: dark openings of many sizes in the flat end of the hull; places and sizes guessed"
+          },
+          {
+            "id": "stern-mooring-1",
+            "at": {
+              "aft": 171,
+              "starboard": 8.5,
+              "above": 16.2
+            },
+            "size": [6, 2.6, 1.8],
+            "source": "Zenobia_2003_5.jpg: dark openings of many sizes in the flat end of the hull; places and sizes guessed"
+          },
+          {
+            "id": "stern-mooring-2",
+            "at": {
+              "aft": 171,
+              "starboard": -2,
+              "above": 16.8
+            },
+            "size": [6, 3.2, 1.6],
+            "source": "Zenobia_2003_5.jpg: dark openings of many sizes in the flat end of the hull; places and sizes guessed"
+          },
+          {
+            "id": "stern-mooring-3",
+            "at": {
+              "aft": 171,
+              "starboard": -8,
+              "above": 16
+            },
+            "size": [6, 2, 2.6],
+            "source": "Zenobia_2003_5.jpg: dark openings of many sizes in the flat end of the hull; places and sizes guessed"
+          },
+          {
+            "id": "stern-mooring-4",
+            "at": {
+              "aft": 171,
+              "starboard": 11,
+              "above": 5
+            },
+            "size": [6, 1.8, 2.4],
+            "source": "Zenobia_2003_5.jpg: dark openings of many sizes in the flat end of the hull; places and sizes guessed"
+          },
+          {
+            "id": "stern-mooring-5",
+            "at": {
+              "aft": 171,
+              "starboard": -11,
+              "above": 4.5
+            },
+            "size": [6, 2.4, 1.6],
+            "source": "Zenobia_2003_5.jpg: dark openings of many sizes in the flat end of the hull; places and sizes guessed"
           }
         ],
         "routes": [
@@ -336,26 +407,26 @@
                 "length": 34,
                 "width": 25.5,
                 "height": 3.4,
-                "windows": "panes"
+                "windows": "square"
               },
               {
                 "length": 28,
                 "width": 24,
                 "height": 3.2,
-                "windows": "panes"
+                "windows": "square"
               },
               {
                 "length": 20,
                 "width": 22,
                 "height": 3,
-                "windows": "panes",
+                "windows": "square",
                 "forward": 2.5
               },
               {
                 "length": 11,
                 "width": 24,
                 "height": 2.8,
-                "windows": "panes",
+                "windows": "square",
                 "forward": 3.8
               }
             ],
@@ -378,9 +449,9 @@
             "id": "lifeboat-starboard",
             "kind": "boat",
             "at": {
-              "x": -12,
-              "z": -32.099999999999994,
-              "above": 23
+              "x": -15.5,
+              "z": -33,
+              "above": 26.2
             },
             "size": [8.6, 2.9, 1.5],
             "source": "Zenobia_2003_9.jpg: open-compartment lifeboat resting in cradle/davits with fuzzy algae; Scuba Diver Life (lifeboats still in place)",
@@ -615,13 +686,13 @@
             "kind": "davit",
             "at": {
               "aft": 49,
-              "starboard": 9,
-              "above": 19.3
+              "starboard": 12.2,
+              "above": 24.2
             },
             "to": {
               "aft": 49,
-              "starboard": 11.2,
-              "above": 22.4
+              "starboard": 15.2,
+              "above": 26.4
             },
             "size": [1, 0.4, 3.6],
             "radius": 0.24,
@@ -632,13 +703,13 @@
             "kind": "davit",
             "at": {
               "aft": 59.5,
-              "starboard": 9,
-              "above": 19.3
+              "starboard": 12.2,
+              "above": 24.2
             },
             "to": {
               "aft": 59.5,
-              "starboard": 11.2,
-              "above": 22.4
+              "starboard": 15.2,
+              "above": 26.4
             },
             "size": [1, 0.4, 3.6],
             "radius": 0.24,
@@ -648,290 +719,18 @@
             "id": "davit-bent",
             "kind": "davit",
             "at": {
-              "aft": 103,
+              "aft": 80,
               "starboard": 13.6,
               "above": 19
             },
             "to": {
-              "aft": 103.8,
+              "aft": 80.8,
               "starboard": 18.6,
               "above": 20.4
             },
             "size": [1, 0.4, 1.2],
             "radius": 0.2,
             "source": "Zenobia_2003_1.jpg: a bent post with growth standing over the edge; place and size guessed"
-          },
-          {
-            "id": "post-0",
-            "kind": "column",
-            "at": {
-              "aft": 90,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 89,
-              "starboard": 13.6,
-              "above": 20.8
-            },
-            "radius": 0.16,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-1",
-            "kind": "column",
-            "at": {
-              "aft": 94,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 94,
-              "starboard": 13.6,
-              "above": 21.3
-            },
-            "radius": 0.23,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-2",
-            "kind": "column",
-            "at": {
-              "aft": 98,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 99,
-              "starboard": 13.6,
-              "above": 21.8
-            },
-            "radius": 0.16,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-3",
-            "kind": "column",
-            "at": {
-              "aft": 102,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 101,
-              "starboard": 13.6,
-              "above": 20.8
-            },
-            "radius": 0.23,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-4",
-            "kind": "column",
-            "at": {
-              "aft": 106,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 106,
-              "starboard": 13.6,
-              "above": 21.3
-            },
-            "radius": 0.16,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-5",
-            "kind": "column",
-            "at": {
-              "aft": 110,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 111,
-              "starboard": 13.6,
-              "above": 21.8
-            },
-            "radius": 0.23,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-6",
-            "kind": "column",
-            "at": {
-              "aft": 114,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 113,
-              "starboard": 13.6,
-              "above": 20.8
-            },
-            "radius": 0.16,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-7",
-            "kind": "column",
-            "at": {
-              "aft": 118,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 118,
-              "starboard": 13.6,
-              "above": 21.3
-            },
-            "radius": 0.23,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-8",
-            "kind": "column",
-            "at": {
-              "aft": 122,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 123,
-              "starboard": 13.6,
-              "above": 21.8
-            },
-            "radius": 0.16,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-9",
-            "kind": "column",
-            "at": {
-              "aft": 126,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 125,
-              "starboard": 13.6,
-              "above": 20.8
-            },
-            "radius": 0.23,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-10",
-            "kind": "column",
-            "at": {
-              "aft": 130,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 130,
-              "starboard": 13.6,
-              "above": 21.3
-            },
-            "radius": 0.16,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-11",
-            "kind": "column",
-            "at": {
-              "aft": 134,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 135,
-              "starboard": 13.6,
-              "above": 21.8
-            },
-            "radius": 0.23,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-12",
-            "kind": "column",
-            "at": {
-              "aft": 138,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 137,
-              "starboard": 13.6,
-              "above": 20.8
-            },
-            "radius": 0.16,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-13",
-            "kind": "column",
-            "at": {
-              "aft": 142,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 142,
-              "starboard": 13.6,
-              "above": 21.3
-            },
-            "radius": 0.23,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-14",
-            "kind": "column",
-            "at": {
-              "aft": 146,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 147,
-              "starboard": 13.6,
-              "above": 21.8
-            },
-            "radius": 0.16,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
-          },
-          {
-            "id": "post-15",
-            "kind": "column",
-            "at": {
-              "aft": 150,
-              "starboard": 13.2,
-              "above": 19.3
-            },
-            "to": {
-              "aft": 149,
-              "starboard": 13.6,
-              "above": 20.8
-            },
-            "radius": 0.23,
-            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
-            "guess": true
           },
           {
             "id": "bollard-1",
@@ -978,57 +777,1535 @@
             "guess": true
           },
           {
-            "id": "bilge-keel-1",
-            "kind": "column",
+            "id": "rail-gallery",
+            "kind": "railing",
             "at": {
-              "aft": 28,
-              "starboard": 13.9,
-              "above": 3.4
+              "aft": 89,
+              "starboard": 14,
+              "above": 18.9
             },
             "to": {
-              "aft": 66,
-              "starboard": 13.9,
-              "above": 3.4
+              "aft": 147,
+              "starboard": 14,
+              "above": 18.9
             },
-            "radius": 0.9,
-            "source": "Zenobia_2003_2.jpg: a long overgrown ridge along the upper side, taken to be the bilge keel; size guessed",
+            "source": "Zenobia_2003_10.jpg: rail along the lip of the gallery; place guessed",
             "guess": true
           },
           {
-            "id": "bilge-keel-2",
+            "id": "ridge-0",
             "kind": "column",
             "at": {
-              "aft": 66,
-              "starboard": 13.9,
-              "above": 3.4
+              "aft": 30,
+              "starboard": 13.4,
+              "above": 3
             },
             "to": {
-              "aft": 104,
-              "starboard": 13.9,
-              "above": 3.4
+              "aft": 30.658167566719385,
+              "starboard": 15.449733429764265,
+              "above": 3.500170781707698
             },
-            "radius": 0.9,
-            "source": "Zenobia_2003_2.jpg: a long overgrown ridge along the upper side, taken to be the bilge keel; size guessed",
+            "radius": 0.433391827640753,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
             "guess": true
           },
           {
-            "id": "bilge-keel-3",
+            "id": "ridge-1",
             "kind": "column",
             "at": {
+              "aft": 32.1,
+              "starboard": 13.4,
+              "above": 3.399158713360066
+            },
+            "to": {
+              "aft": 31.34758630468614,
+              "starboard": 14.796358003440373,
+              "above": 3.807398568431927
+            },
+            "radius": 0.3539870507561318,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-2",
+            "kind": "column",
+            "at": {
+              "aft": 34.2,
+              "starboard": 13.4,
+              "above": 3.5311492164551055
+            },
+            "to": {
+              "aft": 33.873538180498784,
+              "starboard": 14.900582704379715,
+              "above": 3.7981596502134383
+            },
+            "radius": 0.32989481484319183,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-3",
+            "kind": "column",
+            "at": {
+              "aft": 36.300000000000004,
+              "starboard": 13.4,
+              "above": 3.129328845880991
+            },
+            "to": {
+              "aft": 37.19138465215547,
+              "starboard": 14.720068980509495,
+              "above": 4.140527261567331
+            },
+            "radius": 0.38800759089941433,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-4",
+            "kind": "column",
+            "at": {
+              "aft": 38.400000000000006,
+              "starboard": 13.4,
+              "above": 3.666710634614901
+            },
+            "to": {
+              "aft": 38.16223901509002,
+              "starboard": 15.43575362452655,
+              "above": 4.3607172967035694
+            },
+            "radius": 0.47213858483312376,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-5",
+            "kind": "column",
+            "at": {
+              "aft": 40.50000000000001,
+              "starboard": 13.4,
+              "above": 3.214407701219784
+            },
+            "to": {
+              "aft": 39.80849743289219,
+              "starboard": 14.675135318878317,
+              "above": 3.3733104132802967
+            },
+            "radius": 0.41718458876457587,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-6",
+            "kind": "column",
+            "at": {
+              "aft": 42.60000000000001,
+              "starboard": 13.4,
+              "above": 3.433856120308519
+            },
+            "to": {
+              "aft": 41.770827513389676,
+              "starboard": 14.665038874363072,
+              "above": 3.671476726349147
+            },
+            "radius": 0.30804907590509173,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-7",
+            "kind": "column",
+            "at": {
+              "aft": 44.70000000000001,
+              "starboard": 13.4,
+              "above": 3.4272568930095986
+            },
+            "to": {
+              "aft": 44.202900519425235,
+              "starboard": 14.70406057728628,
+              "above": 4.523969256508826
+            },
+            "radius": 0.5664976470308829,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-8",
+            "kind": "column",
+            "at": {
+              "aft": 46.80000000000001,
+              "starboard": 13.4,
+              "above": 3.671805186833808
+            },
+            "to": {
+              "aft": 46.78364905618929,
+              "starboard": 14.918026987483188,
+              "above": 3.7335673105630125
+            },
+            "radius": 0.5550641403967376,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-9",
+            "kind": "column",
+            "at": {
+              "aft": 48.90000000000001,
+              "starboard": 13.4,
+              "above": 3.8290837833596925
+            },
+            "to": {
+              "aft": 48.569626221511875,
+              "starboard": 16.187964855412773,
+              "above": 3.415948203024527
+            },
+            "radius": 0.42261182503496,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-10",
+            "kind": "column",
+            "at": {
+              "aft": 51.000000000000014,
+              "starboard": 13.4,
+              "above": 3.123793152343069
+            },
+            "to": {
+              "aft": 50.04599471945768,
+              "starboard": 14.661569619474633,
+              "above": 3.3195792593727678
+            },
+            "radius": 0.45170155999221606,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-11",
+            "kind": "column",
+            "at": {
+              "aft": 53.100000000000016,
+              "starboard": 13.4,
+              "above": 3.3367690902493905
+            },
+            "to": {
+              "aft": 53.62284369731935,
+              "starboard": 15.114873062218638,
+              "above": 3.5520303635976576
+            },
+            "radius": 0.3958789931124556,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-12",
+            "kind": "column",
+            "at": {
+              "aft": 55.20000000000002,
+              "starboard": 13.4,
+              "above": 3.945692326077733
+            },
+            "to": {
+              "aft": 55.65750937369566,
+              "starboard": 15.625115487990678,
+              "above": 3.8885543393324955
+            },
+            "radius": 0.5529572827135325,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-13",
+            "kind": "column",
+            "at": {
+              "aft": 57.30000000000002,
+              "starboard": 13.4,
+              "above": 3.3811195075450087
+            },
+            "to": {
+              "aft": 57.00063900019979,
+              "starboard": 15.925079186962696,
+              "above": 3.668738355058304
+            },
+            "radius": 0.37584555261596503,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-14",
+            "kind": "column",
+            "at": {
+              "aft": 59.40000000000002,
+              "starboard": 13.4,
+              "above": 3.154248716446091
+            },
+            "to": {
+              "aft": 59.2668660570984,
+              "starboard": 15.064876156542951,
+              "above": 3.232196303620367
+            },
+            "radius": 0.3705658473939252,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-15",
+            "kind": "column",
+            "at": {
+              "aft": 61.50000000000002,
+              "starboard": 13.4,
+              "above": 3.085413756694834
+            },
+            "to": {
+              "aft": 61.047879960642625,
+              "starboard": 15.33018168925115,
+              "above": 4.265990588123532
+            },
+            "radius": 0.38925882560554326,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-16",
+            "kind": "column",
+            "at": {
+              "aft": 63.60000000000002,
+              "starboard": 13.4,
+              "above": 3.2514502597126125
+            },
+            "to": {
+              "aft": 64.0454701869345,
+              "starboard": 15.62240209936974,
+              "above": 4.22025656158695
+            },
+            "radius": 0.4560414727858642,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-17",
+            "kind": "column",
+            "at": {
+              "aft": 65.70000000000002,
+              "starboard": 13.4,
+              "above": 3.4918245280946394
+            },
+            "to": {
+              "aft": 65.13340315780553,
+              "starboard": 14.630022347707724,
+              "above": 3.6904473001398403
+            },
+            "radius": 0.6486811713335555,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-18",
+            "kind": "column",
+            "at": {
+              "aft": 67.80000000000001,
+              "starboard": 13.4,
+              "above": 3.334813110755931
+            },
+            "to": {
+              "aft": 67.20323341367958,
+              "starboard": 15.865093910979764,
+              "above": 3.8068062399688642
+            },
+            "radius": 0.36865802204423515,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-19",
+            "kind": "column",
+            "at": {
+              "aft": 69.9,
+              "starboard": 13.4,
+              "above": 3.0229973597288335
+            },
+            "to": {
+              "aft": 69.41005043203168,
+              "starboard": 15.226457702808288,
+              "above": 3.5835159724498227
+            },
+            "radius": 0.49854462678731576,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-20",
+            "kind": "column",
+            "at": {
+              "aft": 72,
+              "starboard": 13.4,
+              "above": 3.7614218486596656
+            },
+            "to": {
+              "aft": 71.89166555877637,
+              "starboard": 14.754903121045945,
+              "above": 4.21182913085413
+            },
+            "radius": 0.5801524666128899,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-21",
+            "kind": "column",
+            "at": {
+              "aft": 74.1,
+              "starboard": 13.4,
+              "above": 3.7287546868478216
+            },
+            "to": {
+              "aft": 75.09246383619174,
+              "starboard": 15.100124622849897,
+              "above": 3.5033822104638603
+            },
+            "radius": 0.6185143250339479,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-22",
+            "kind": "column",
+            "at": {
+              "aft": 76.19999999999999,
+              "starboard": 13.4,
+              "above": 3.3503195000998858
+            },
+            "to": {
+              "aft": 75.59233155453848,
+              "starboard": 16.047266891856637,
+              "above": 3.482263389575701
+            },
+            "radius": 0.4886586354644805,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-23",
+            "kind": "column",
+            "at": {
+              "aft": 78.29999999999998,
+              "starboard": 13.4,
+              "above": 3.4334330285491887
+            },
+            "to": {
+              "aft": 78.43454072449893,
+              "starboard": 14.809148679777602,
+              "above": 3.5570353024221735
+            },
+            "radius": 0.5364413998928512,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-24",
+            "kind": "column",
+            "at": {
+              "aft": 80.39999999999998,
+              "starboard": 13.4,
+              "above": 3.273939980321302
+            },
+            "to": {
+              "aft": 81.00087123778792,
+              "starboard": 14.630129838242565,
+              "above": 3.824165891143457
+            },
+            "radius": 0.5797814517315181,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-25",
+            "kind": "column",
+            "at": {
+              "aft": 82.49999999999997,
+              "starboard": 13.4,
+              "above": 3.722735093467236
+            },
+            "to": {
+              "aft": 83.32008185733682,
+              "starboard": 16.141470349178128,
+              "above": 4.5947246853342225
+            },
+            "radius": 0.347943570959751,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-26",
+            "kind": "column",
+            "at": {
+              "aft": 84.59999999999997,
+              "starboard": 13.4,
+              "above": 3.2167015789027573
+            },
+            "to": {
+              "aft": 84.67804934551128,
+              "starboard": 14.924048109478758,
+              "above": 3.474632088176941
+            },
+            "radius": 0.611221388338572,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-27",
+            "kind": "column",
+            "at": {
+              "aft": 86.69999999999996,
+              "starboard": 13.4,
+              "above": 3.2016167068397863
+            },
+            "to": {
+              "aft": 87.0510937136734,
+              "starboard": 14.600851774348673,
+              "above": 3.9941785071492633
+            },
+            "radius": 0.5190049494218328,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-28",
+            "kind": "column",
+            "at": {
+              "aft": 88.79999999999995,
+              "starboard": 13.4,
+              "above": 3.255025216015838
+            },
+            "to": {
+              "aft": 89.39875115275149,
+              "starboard": 15.766072805115883,
+              "above": 4.3206098664515595
+            },
+            "radius": 0.4089025720774316,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-29",
+            "kind": "column",
+            "at": {
+              "aft": 90.89999999999995,
+              "starboard": 13.4,
+              "above": 3.4458327793881836
+            },
+            "to": {
+              "aft": 90.1739632626271,
+              "starboard": 15.481756545316594,
+              "above": 4.474057300135792
+            },
+            "radius": 0.49568032971391174,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-30",
+            "kind": "column",
+            "at": {
+              "aft": 92.99999999999994,
+              "starboard": 13.4,
+              "above": 3.996231918095873
+            },
+            "to": {
+              "aft": 93.77840793336321,
+              "starboard": 14.740094195048869,
+              "above": 3.9546345418579225
+            },
+            "radius": 0.6328759099240642,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-31",
+            "kind": "column",
+            "at": {
+              "aft": 95.09999999999994,
+              "starboard": 13.4,
+              "above": 3.1961657772692433
+            },
+            "to": {
+              "aft": 95.35145685383898,
+              "starboard": 16.040319474860436,
+              "above": 4.145765599571405
+            },
+            "radius": 0.4265422688095668,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-32",
+            "kind": "column",
+            "at": {
+              "aft": 97.19999999999993,
+              "starboard": 13.4,
+              "above": 3.5672703622494737
+            },
+            "to": {
+              "aft": 96.82230041187097,
+              "starboard": 15.255298900236298,
+              "above": 4.319125806926072
+            },
+            "radius": 0.34802932167381184,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-33",
+            "kind": "column",
+            "at": {
+              "aft": 99.29999999999993,
+              "starboard": 13.4,
+              "above": 3.800435618893971
+            },
+            "to": {
+              "aft": 99.41817331265085,
+              "starboard": 14.626253158822632,
+              "above": 3.391774283839004
+            },
+            "radius": 0.6435386784758748,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-34",
+            "kind": "column",
+            "at": {
+              "aft": 101.39999999999992,
+              "starboard": 13.4,
+              "above": 3.9100409286684226
+            },
+            "to": {
+              "aft": 102.30214805670886,
+              "starboard": 16.09657994913864,
+              "above": 4.444885553354288
+            },
+            "radius": 0.45751169284204707,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-35",
+            "kind": "column",
+            "at": {
+              "aft": 103.49999999999991,
+              "starboard": 13.4,
+              "above": 3.5390246727556587
+            },
+            "to": {
+              "aft": 103.22309867891173,
+              "starboard": 14.60072941226221,
+              "above": 4.076019797687332
+            },
+            "radius": 0.30807551692278706,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-36",
+            "kind": "column",
+            "at": {
+              "aft": 105.59999999999991,
+              "starboard": 13.4,
+              "above": 3.675546856836718
+            },
+            "to": {
+              "aft": 104.8744532667074,
+              "starboard": 15.923211753860468,
+              "above": 3.6356102883097265
+            },
+            "radius": 0.5987933217822728,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-37",
+            "kind": "column",
+            "at": {
+              "aft": 107.6999999999999,
+              "starboard": 13.4,
+              "above": 3.799375576375766
+            },
+            "to": {
+              "aft": 108.66307816271919,
+              "starboard": 14.60215065928045,
+              "above": 3.9827213188556474
+            },
+            "radius": 0.5598258753488607,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-38",
+            "kind": "column",
+            "at": {
+              "aft": 109.7999999999999,
+              "starboard": 13.4,
+              "above": 3.1369816313135743
+            },
+            "to": {
+              "aft": 109.70006681624017,
+              "starboard": 15.55951579131077,
+              "above": 4.531503639696257
+            },
+            "radius": 0.4035662194367887,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-39",
+            "kind": "column",
+            "at": {
+              "aft": 111.89999999999989,
+              "starboard": 13.4,
+              "above": 3.8892039666816345
+            },
+            "to": {
+              "aft": 110.94614581098725,
+              "starboard": 14.635736029874142,
+              "above": 3.7061690752382677
+            },
+            "radius": 0.6320759849703108,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-40",
+            "kind": "column",
+            "at": {
+              "aft": 113.99999999999989,
+              "starboard": 13.4,
+              "above": 3.6257284269195225
+            },
+            "to": {
+              "aft": 114.7073904101843,
+              "starboard": 14.877469415881762,
+              "above": 3.392117286695248
+            },
+            "radius": 0.5239895579024647,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-41",
+            "kind": "column",
+            "at": {
+              "aft": 116.09999999999988,
+              "starboard": 13.4,
+              "above": 3.311150205935519
+            },
+            "to": {
+              "aft": 116.58471928770766,
+              "starboard": 14.641763116083874,
+              "above": 4.574154713903499
+            },
+            "radius": 0.3448331068782636,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-42",
+            "kind": "column",
+            "at": {
+              "aft": 118.19999999999987,
+              "starboard": 13.4,
+              "above": 3.559086656325462
+            },
+            "to": {
+              "aft": 117.7918069682101,
+              "starboard": 15.23241287574361,
+              "above": 3.8300467713681883
+            },
+            "radius": 0.6384994864928557,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-43",
+            "kind": "column",
+            "at": {
+              "aft": 120.29999999999987,
+              "starboard": 13.4,
+              "above": 3.951074028354469
+            },
+            "to": {
+              "aft": 121.19757705697307,
+              "starboard": 15.422291618596347,
+              "above": 3.2323020676911485
+            },
+            "radius": 0.3074729931302954,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-44",
+            "kind": "column",
+            "at": {
+              "aft": 122.39999999999986,
+              "starboard": 13.4,
+              "above": 3.3615493394559053
+            },
+            "to": {
+              "aft": 122.67994033087109,
+              "starboard": 14.72591627848135,
+              "above": 4.395173287129092
+            },
+            "radius": 0.6182898049026107,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-45",
+            "kind": "column",
+            "at": {
+              "aft": 124.49999999999986,
+              "starboard": 13.4,
+              "above": 3.137226633353748
+            },
+            "to": {
+              "aft": 123.75618918216136,
+              "starboard": 14.940049675131846,
+              "above": 4.239303501395443
+            },
+            "radius": 0.31283198547222923,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-46",
+            "kind": "column",
+            "at": {
+              "aft": 126.59999999999985,
+              "starboard": 13.4,
+              "above": 3.9815390813596423
+            },
+            "to": {
+              "aft": 127.53428277995903,
+              "starboard": 14.604020371944381,
+              "above": 3.6142648777471553
+            },
+            "radius": 0.5710404541248977,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-47",
+            "kind": "column",
+            "at": {
+              "aft": 128.69999999999985,
+              "starboard": 13.4,
+              "above": 3.4500334081201345
+            },
+            "to": {
+              "aft": 127.74270281788725,
+              "starboard": 14.667824204424036,
+              "above": 4.528303939881243
+            },
+            "radius": 0.35230716764688164,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-48",
+            "kind": "column",
+            "at": {
+              "aft": 130.79999999999984,
+              "starboard": 13.4,
+              "above": 3.0230729054936774
+            },
+            "to": {
+              "aft": 131.61879888515762,
+              "starboard": 15.281337419602814,
+              "above": 4.095958231609859
+            },
+            "radius": 0.44575236585883427,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-49",
+            "kind": "column",
+            "at": {
+              "aft": 132.89999999999984,
+              "starboard": 13.4,
+              "above": 3.853695205092208
+            },
+            "to": {
+              "aft": 131.97332563126972,
+              "starboard": 15.47152339621136,
+              "above": 3.3793324275130545
+            },
+            "radius": 0.35654634006875763,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-50",
+            "kind": "column",
+            "at": {
+              "aft": 134.99999999999983,
+              "starboard": 13.4,
+              "above": 3.742359643853888
+            },
+            "to": {
+              "aft": 135.54880259499924,
+              "starboard": 16.12288149767251,
+              "above": 4.553997945971423
+            },
+            "radius": 0.5200434293477542,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-51",
+            "kind": "column",
+            "at": {
+              "aft": 137.09999999999982,
+              "starboard": 13.4,
+              "above": 3.2959034841051107
+            },
+            "to": {
+              "aft": 136.39889810083915,
+              "starboard": 15.895836232646701,
+              "above": 3.229891972521182
+            },
+            "radius": 0.5509117415522495,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-52",
+            "kind": "column",
+            "at": {
+              "aft": 139.19999999999982,
+              "starboard": 13.4,
+              "above": 3.9487885284866024
+            },
+            "to": {
+              "aft": 139.0328706620503,
+              "starboard": 16.004887481995386,
+              "above": 4.473159219610443
+            },
+            "radius": 0.3981858700181874,
+            "source": "Zenobia_2003_2.jpg: a ragged overgrown ridge along the upper side; what it is and its size are guessed",
+            "guess": true
+          },
+          {
+            "id": "ledge-0",
+            "kind": "column",
+            "at": {
+              "aft": 18.4,
+              "starboard": 9.5,
+              "above": 21
+            },
+            "to": {
+              "aft": 18.4,
+              "starboard": 9.5,
+              "above": 28.5
+            },
+            "radius": 0.32,
+            "source": "Zenobia_2003_14.jpg: a balcony ledge on an end face of the accommodation; place guessed",
+            "guess": true
+          },
+          {
+            "id": "ledge-1",
+            "kind": "column",
+            "at": {
+              "aft": 18.4,
+              "starboard": 11.2,
+              "above": 21
+            },
+            "to": {
+              "aft": 18.4,
+              "starboard": 11.2,
+              "above": 28.5
+            },
+            "radius": 0.32,
+            "source": "Zenobia_2003_14.jpg: a balcony ledge on an end face of the accommodation; place guessed",
+            "guess": true
+          },
+          {
+            "id": "ladder-face",
+            "kind": "ladder",
+            "at": {
+              "aft": 18.3,
+              "starboard": 9,
+              "above": 25.5
+            },
+            "to": {
+              "aft": 18.3,
+              "starboard": -5,
+              "above": 25.5
+            },
+            "source": "Zenobia_2003_14.jpg: a ladder down the face; place guessed",
+            "guess": true
+          },
+          {
+            "id": "pipe-0",
+            "kind": "column",
+            "at": {
+              "aft": 78,
+              "starboard": 1.2,
+              "above": 2.1
+            },
+            "to": {
               "aft": 104,
-              "starboard": 13.9,
+              "starboard": 1.2,
+              "above": 2.1
+            },
+            "radius": 0.14,
+            "source": "Zenobia_2003_12.jpg: pipes and rails inside; place guessed",
+            "guess": true
+          },
+          {
+            "id": "pipe-1",
+            "kind": "column",
+            "at": {
+              "aft": 78,
+              "starboard": -0.6,
+              "above": 2.1
+            },
+            "to": {
+              "aft": 104,
+              "starboard": -0.6,
+              "above": 2.1
+            },
+            "radius": 0.19,
+            "source": "Zenobia_2003_12.jpg: pipes and rails inside; place guessed",
+            "guess": true
+          },
+          {
+            "id": "pipe-2",
+            "kind": "column",
+            "at": {
+              "aft": 78,
+              "starboard": -2.6,
+              "above": 2.1
+            },
+            "to": {
+              "aft": 104,
+              "starboard": -2.6,
+              "above": 2.1
+            },
+            "radius": 0.24000000000000002,
+            "source": "Zenobia_2003_12.jpg: pipes and rails inside; place guessed",
+            "guess": true
+          },
+          {
+            "id": "thwart-0",
+            "kind": "column",
+            "at": {
+              "x": -16.6,
+              "z": -35.4,
+              "above": 27.35
+            },
+            "to": {
+              "x": -14.4,
+              "z": -35.4,
+              "above": 27.35
+            },
+            "radius": 0.17,
+            "source": "Zenobia_2003_9.jpg: the boat is divided by thwarts; size guessed",
+            "guess": true
+          },
+          {
+            "id": "thwart-1",
+            "kind": "column",
+            "at": {
+              "x": -16.6,
+              "z": -33,
+              "above": 27.35
+            },
+            "to": {
+              "x": -14.4,
+              "z": -33,
+              "above": 27.35
+            },
+            "radius": 0.17,
+            "source": "Zenobia_2003_9.jpg: the boat is divided by thwarts; size guessed",
+            "guess": true
+          },
+          {
+            "id": "thwart-2",
+            "kind": "column",
+            "at": {
+              "x": -16.6,
+              "z": -30.6,
+              "above": 27.35
+            },
+            "to": {
+              "x": -14.4,
+              "z": -30.6,
+              "above": 27.35
+            },
+            "radius": 0.17,
+            "source": "Zenobia_2003_9.jpg: the boat is divided by thwarts; size guessed",
+            "guess": true
+          },
+          {
+            "id": "ridge-run",
+            "kind": "column",
+            "at": {
+              "aft": 45,
+              "starboard": 13.5,
               "above": 3.4
             },
             "to": {
-              "aft": 146,
-              "starboard": 13.9,
+              "aft": 140,
+              "starboard": 13.5,
               "above": 3.4
             },
-            "radius": 0.9,
-            "source": "Zenobia_2003_2.jpg: a long overgrown ridge along the upper side, taken to be the bilge keel; size guessed",
+            "radius": 0.65,
+            "source": "Zenobia_2003_2.jpg: the ridge's unbroken foot; guessed",
+            "guess": true
+          },
+          {
+            "id": "post-0",
+            "kind": "column",
+            "at": {
+              "aft": 96,
+              "starboard": 11.6,
+              "above": 16.74360890303715
+            },
+            "to": {
+              "aft": 95.2,
+              "starboard": 15.851456853839045,
+              "above": 16.769062407417277
+            },
+            "radius": 0.18327919225857842,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-1",
+            "kind": "column",
+            "at": {
+              "aft": 97.7,
+              "starboard": 11.6,
+              "above": 16.181060384233387
+            },
+            "to": {
+              "aft": 97.53865394137611,
+              "starboard": 15.222300411871037,
+              "above": 17.209249336300854
+            },
+            "radius": 0.2800079142306822,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-2",
+            "kind": "column",
+            "at": {
+              "aft": 99.4,
+              "starboard": 11.6,
+              "above": 16.93339488846086
+            },
+            "to": {
+              "aft": 99.44983874632817,
+              "starboard": 15.718173312650924,
+              "above": 17.492350810047448
+            },
+            "radius": 0.19859338621956113,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-3",
+            "kind": "column",
+            "at": {
+              "aft": 101.10000000000001,
+              "starboard": 11.6,
+              "above": 16.3001707817077
+            },
+            "to": {
+              "aft": 100.5069261534096,
+              "starboard": 16.50214805670894,
+              "above": 16.222827674217523
+            },
+            "radius": 0.23809410165553346,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-4",
+            "kind": "column",
+            "at": {
+              "aft": 102.80000000000001,
+              "starboard": 11.6,
+              "above": 16.607398568431925
+            },
+            "to": {
+              "aft": 103.06673701538385,
+              "starboard": 15.32309867891181,
+              "above": 16.606184362448904
+            },
+            "radius": 0.23690624074172772,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-5",
+            "kind": "column",
+            "at": {
+              "aft": 104.50000000000001,
+              "starboard": 11.6,
+              "above": 16.59815965021344
+            },
+            "to": {
+              "aft": 104.04305232195166,
+              "starboard": 14.874453266707496,
+              "above": 17.70224618693992
+            },
+            "radius": 0.2809249336300854,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-6",
+            "kind": "column",
+            "at": {
+              "aft": 106.20000000000002,
+              "starboard": 11.6,
+              "above": 16.940527261567333
+            },
+            "to": {
+              "aft": 106.09416979249364,
+              "starboard": 16.563078162719286,
+              "above": 16.686015113581014
+            },
+            "radius": 0.3092350810047446,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-7",
+            "kind": "column",
+            "at": {
+              "aft": 107.90000000000002,
+              "starboard": 11.6,
+              "above": 17.16071729670357
+            },
+            "to": {
+              "aft": 107.78361102881537,
+              "starboard": 15.500066816240269,
+              "above": 16.277647689602965
+            },
+            "radius": 0.1822827674217524,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-8",
+            "kind": "column",
+            "at": {
+              "aft": 109.60000000000002,
+              "starboard": 11.6,
+              "above": 16.173310413280298
+            },
+            "to": {
+              "aft": 109.87488829893411,
+              "starboard": 14.646145810987354,
+              "above": 16.1537447620507
+            },
+            "radius": 0.2206184362448903,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-9",
+            "kind": "column",
+            "at": {
+              "aft": 111.30000000000003,
+              "starboard": 11.6,
+              "above": 16.471476726349145
+            },
+            "to": {
+              "aft": 111.82653405337554,
+              "starboard": 16.307390410184418,
+              "above": 16.452610467482703
+            },
+            "radius": 0.33022461869399194,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-10",
+            "kind": "column",
+            "at": {
+              "aft": 113.00000000000003,
+              "starboard": 11.6,
+              "above": 17.323969256508825
+            },
+            "to": {
+              "aft": 112.39806904374893,
+              "starboard": 16.084719287707777,
+              "above": 16.88528415057035
+            },
+            "radius": 0.22860151135810156,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-11",
+            "kind": "column",
+            "at": {
+              "aft": 114.70000000000003,
+              "starboard": 11.6,
+              "above": 16.53356731056301
+            },
+            "to": {
+              "aft": 114.43883054439905,
+              "starboard": 15.191806968210221,
+              "above": 16.602663599360675
+            },
+            "radius": 0.18776476896029637,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-12",
+            "kind": "column",
+            "at": {
+              "aft": 116.40000000000003,
+              "starboard": 11.6,
+              "above": 16.215948203024528
+            },
+            "to": {
+              "aft": 117.1131077217244,
+              "starboard": 16.497577056973206,
+              "above": 16.0413952475119
+            },
+            "radius": 0.1753744762050701,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-13",
+            "kind": "column",
+            "at": {
+              "aft": 118.10000000000004,
+              "starboard": 11.6,
+              "above": 16.119579259372767
+            },
+            "to": {
+              "aft": 117.90979121207205,
+              "starboard": 15.879940330871227,
+              "above": 17.370559327587397
+            },
+            "radius": 0.20526104674827025,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-14",
+            "kind": "column",
+            "at": {
+              "aft": 119.80000000000004,
+              "starboard": 11.6,
+              "above": 16.352030363597656
+            },
+            "to": {
+              "aft": 119.24679794631379,
+              "starboard": 14.856189182161506,
+              "above": 17.31175843632608
+            },
+            "radius": 0.2485284150570351,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-15",
+            "kind": "column",
+            "at": {
+              "aft": 121.50000000000004,
+              "starboard": 11.6,
+              "above": 16.688554339332494
+            },
+            "to": {
+              "aft": 120.83666201071178,
+              "starboard": 16.534282779959177,
+              "above": 16.630575100179794
+            },
+            "radius": 0.2202663599360676,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-16",
+            "kind": "column",
+            "at": {
+              "aft": 123.20000000000005,
+              "starboard": 11.6,
+              "above": 16.468738355058303
+            },
+            "to": {
+              "aft": 122.80232041554022,
+              "starboard": 14.642702817887402,
+              "above": 16.78017945138854
+            },
+            "radius": 0.16413952475119004,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-17",
+            "kind": "column",
+            "at": {
+              "aft": 124.90000000000005,
+              "starboard": 11.6,
+              "above": 16.032196303620367
+            },
+            "to": {
+              "aft": 124.88691924495147,
+              "starboard": 16.418798885157777,
+              "above": 16.493091964578344
+            },
+            "radius": 0.29705593275873976,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-18",
+            "kind": "column",
+            "at": {
+              "aft": 126.60000000000005,
+              "starboard": 11.6,
+              "above": 17.065990588123533
+            },
+            "to": {
+              "aft": 126.33570097720954,
+              "starboard": 14.673325631269881,
+              "above": 17.300923168241024
+            },
+            "radius": 0.2911758436326079,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-19",
+            "kind": "column",
+            "at": {
+              "aft": 128.30000000000004,
+              "starboard": 11.6,
+              "above": 17.02025656158695
+            },
+            "to": {
+              "aft": 127.53679577556618,
+              "starboard": 16.148802594999417,
+              "above": 16.390062842024964
+            },
+            "radius": 0.22305751001797944,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-20",
+            "kind": "column",
+            "at": {
+              "aft": 130.00000000000003,
+              "starboard": 11.6,
+              "above": 16.49044730013984
+            },
+            "to": {
+              "aft": 130.4182749578555,
+              "starboard": 14.898898100839324,
+              "above": 16.362910072311614
+            },
+            "radius": 0.238017945138854,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-21",
+            "kind": "column",
+            "at": {
+              "aft": 131.70000000000002,
+              "starboard": 11.6,
+              "above": 16.606806239968865
+            },
+            "to": {
+              "aft": 132.06600749895654,
+              "starboard": 15.432870662050481,
+              "above": 16.459045388828507
+            },
+            "radius": 0.20930919645783433,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-22",
+            "kind": "column",
+            "at": {
+              "aft": 133.4,
+              "starboard": 11.6,
+              "above": 16.38351597244982
+            },
+            "to": {
+              "aft": 133.16051120015982,
+              "starboard": 14.923121943250043,
+              "above": 16.80249900289873
+            },
+            "radius": 0.2900923168241024,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-23",
+            "kind": "column",
+            "at": {
+              "aft": 135.1,
+              "starboard": 11.6,
+              "above": 17.01182913085413
+            },
+            "to": {
+              "aft": 134.9934928456787,
+              "starboard": 15.85739102484431,
+              "above": 17.79321745257257
+            },
+            "radius": 0.19900628420249633,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-24",
+            "kind": "column",
+            "at": {
+              "aft": 136.79999999999998,
+              "starboard": 11.6,
+              "above": 16.30338221046386
+            },
+            "to": {
+              "aft": 136.43830396851408,
+              "starboard": 16.03378138029857,
+              "above": 16.353098399084637
+            },
+            "radius": 0.19629100723116152,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
+            "guess": true
+          },
+          {
+            "id": "post-25",
+            "kind": "column",
+            "at": {
+              "aft": 138.49999999999997,
+              "starboard": 11.6,
+              "above": 16.2822633895757
+            },
+            "to": {
+              "aft": 138.85637614954754,
+              "starboard": 15.161062114389642,
+              "above": 17.021086652049053
+            },
+            "radius": 0.20590453888285082,
+            "source": "Zenobia_2003_10.jpg: overgrown posts in the gallery; spacing and size guessed",
             "guess": true
           }
-        ]
+        ],
+        "tufts": 0.8
       }
     ]
   },
@@ -1043,7 +2320,16 @@
     },
     {
       "id": "chromis-chromis",
-      "stream": "own"
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": -19.5,
+          "depth": 13.5,
+          "z": -43
+        },
+        "guess": true
+      },
+      "abundance": 1.6
     },
     {
       "id": "mediterranean-barracuda",
@@ -1082,7 +2368,15 @@
     },
     {
       "id": "diplodus-vulgaris",
-      "stream": "own"
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": -14,
+          "depth": 18,
+          "z": -26
+        },
+        "guess": true
+      }
     }
   ]
 }

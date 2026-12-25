@@ -1041,11 +1041,12 @@
                                 "exclusiveMinimum": 0
                               },
                               "windows": {
-                                "description": "Round ports along its walls, or square panes along its front and sides.",
+                                "description": "Round ports along its walls, square panes along its front and sides, or large square windows all round.",
                                 "type": "string",
                                 "enum": [
                                   "ports",
-                                  "panes"
+                                  "panes",
+                                  "square"
                                 ]
                               }
                             },

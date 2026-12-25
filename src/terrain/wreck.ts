@@ -806,12 +806,16 @@ export function createWreck(
         mid = base + high / 2;
       /** Round ports, or rounded-corner panes with posts between. */
       const openings = (span: number) => (u: number, w: number) =>
-        windows === "ports"
-          ? Math.hypot(row(u + span, 2.2), w - 0.25) < 0.27 &&
-            Math.abs(u) < span - 0.6
-          : windows === "panes" &&
-            Math.abs(u) < span - 0.3 &&
-            Math.hypot(row(u + span, 1.05) / 0.36, (w - 0.35) / 0.4) < 1.08;
+        windows === "square"
+          ? Math.abs(u) < span - 0.6 &&
+            row(u + span, 6.4) < 0.9 &&
+            Math.abs(w) < 0.8
+          : windows === "ports"
+            ? Math.hypot(row(u + span, 2.2), w - 0.25) < 0.27 &&
+              Math.abs(u) < span - 0.6
+            : windows === "panes" &&
+              Math.abs(u) < span - 0.3 &&
+              Math.hypot(row(u + span, 1.05) / 0.36, (w - 0.35) / 0.4) < 1.08;
       for (const side of [1, -1]) {
         // The doorways a diver goes through, fore and aft in the lowest storey.
         const door = (u: number, w: number) =>
@@ -1209,8 +1213,23 @@ export function createWreck(
     ])
       for (const side of [-1, 1]) {
         const at = (v: number) => point(fr, l, 0.55, side * v);
-        bar(p, at(half - 0.55), at(half + 0.02), 0.56);
-        bar(p, at(half), at(half + 0.14), 0.24);
+        // Flat-faced discs: the tyre, and the hub standing out of it.
+        for (const [v, radius, thick] of [
+          [half - 0.25, 0.56, 0.25],
+          [half + 0.08, 0.24, 0.07],
+        ])
+          slabs.push({
+            id: p.id,
+            o: at(v),
+            ex: fr.ex,
+            ey: fr.ez,
+            ez: fr.ey,
+            hx: radius,
+            hy: thick,
+            hz: radius,
+            poly: wheel(radius, 0, 18),
+            solid: true,
+          });
         for (let i = 0; i < 6; i++) {
           const turn = i * (Math.PI / 3);
           const stud = (v: number) =>
@@ -1256,6 +1275,15 @@ export function createWreck(
       panel(middle, tall, 0, "floor", reach, half);
       panel(front, (bed + tall) / 2, 0, "front", half, (tall - bed) / 2);
     }
+  }
+
+  /** Keeps what `make` adds out of the skin that grows an old wreck's thin parts together. */
+  function crisply(make: () => void) {
+    const t = tubes.length,
+      s = slabs.length;
+    make();
+    for (const made of [...tubes.slice(t), ...slabs.slice(s)])
+      made.crisp = true;
   }
 
   /** A short stout bar of a fitting: straight and even, unlike a fallen spar. */
@@ -1595,10 +1623,10 @@ export function createWreck(
         rudder(p, fr);
         break;
       case "propeller":
-        propeller(p, fr);
+        crisply(() => propeller(p, fr));
         break;
       case "lorry":
-        lorry(p, fr);
+        crisply(() => lorry(p, fr));
         break;
       case "boom":
         thin(p, p.radius ?? 0.38, (p.radius ?? 0.38) + 0.12);
@@ -1675,7 +1703,9 @@ export function createWreck(
         davit(p);
         break;
       case "boat":
-        boat(p, fr);
+        // A boat grown into the skin of an algae wreck loses its thwarts and rim.
+        if (w.growthKind === "algae") crisply(() => boat(p, fr));
+        else boat(p, fr);
         break;
       case "winch":
         winch(p, fr);

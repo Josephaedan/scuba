@@ -458,7 +458,7 @@ export function buildTerrain(site: Site, bare = false): Terrain {
       // So long under water that its thin parts have grown together.
       const first = V.length / 8,
         skin = crustMesh(
-          ship.slabs,
+          ship.slabs.filter((s) => !s.crisp),
           ship.tubes.filter(crusted),
           (p) =>
             // The field as drawn, without the scraps that were taken out of it. It has none of the thin parts yet.
@@ -501,6 +501,9 @@ export function buildTerrain(site: Site, bare = false): Terrain {
           bare,
         ),
       );
+      const whole: number[] = [];
+      for (const s of ship.slabs) if (s.crisp) slabMesh(s, whole);
+      extra(whole);
       continue;
     }
     lumps(rail, { every: 0.3, radius: [0.08, 0.24], tall: 1, bare: 0.3 });

@@ -173,10 +173,10 @@ const Part = fact({
             "Width of the deck over it, where that overhangs its walls.",
           ),
         windows: z
-          .enum(["ports", "panes"])
+          .enum(["ports", "panes", "square"])
           .optional()
           .describe(
-            "Round ports along its walls, or square panes along its front and sides.",
+            "Round ports along its walls, square panes along its front and sides, or large square windows all round.",
           ),
       }),
     )
