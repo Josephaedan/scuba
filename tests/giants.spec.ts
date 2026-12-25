@@ -154,7 +154,7 @@ test("a hundred hammerheads and more swim one way, clear of rock, surface and di
   }
 });
 
-test("the hammerheads pass over the diver within sight of the start", async ({
+test("the hammerheads pass at 15 to 20 m within sight of the start", async ({
   page,
 }) => {
   await readableBuffers(page);
@@ -167,8 +167,13 @@ test("the hammerheads pass over the diver within sight of the start", async ({
         (f) => Math.hypot(...f.p.map((x, i) => x - eye[i])) < 20,
       );
     expect(near.length, "within the 20 m one can see").toBeGreaterThan(25);
-    const above = near.filter((f) => f.p[1] > eye[1]).length;
-    expect(above / near.length, "above the diver").toBeGreaterThan(0.8);
+    const depths = fish.map((f) => -f.p[1]).sort((a, b) => a - b),
+      middle = depths[depths.length >> 1];
+    console.log(
+      `hammerheads: ${near.length} of ${fish.length} near, depth ${depths[0].toFixed(1)} to ${depths.at(-1)!.toFixed(1)}, middle ${middle.toFixed(1)}`,
+    );
+    expect(middle, "the school's depth").toBeGreaterThan(15);
+    expect(middle, "the school's depth").toBeLessThan(20);
   }
 });
 
