@@ -7,8 +7,8 @@
   "size": 0.2,
   "proportions": {
     "arms": 5,
-    "armWidth": 0.145,
-    "cushion": 0.34
+    "armWidth": 0.185,
+    "cushion": 0.28
   },
   "colours": {
     "iris": "#101010"
