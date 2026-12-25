@@ -139,6 +139,8 @@ export const PART_KINDS = [
   "wagon",
   "crate",
   "aircraft",
+  "telegraph",
+  "r2d2",
 ] as const;
 
 const Part = fact({
@@ -220,6 +222,12 @@ const Part = fact({
     .optional()
     .describe(
       "Whether a bulkhead has small round portholes beside its doorway. Default true.",
+    ),
+  encrusted: z
+    .boolean()
+    .optional()
+    .describe(
+      "Heavily overgrown WWII gun silhouette: thick lumpy branch-like barrel on an overgrown carriage shield.",
     ),
 });
 

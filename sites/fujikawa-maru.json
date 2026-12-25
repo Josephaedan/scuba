@@ -16,13 +16,13 @@
     "wreck": [
       {
         "material": "coralline",
-        "colour": [0.34, 0.13, 0.08],
+        "colour": [0.24, 0.19, 0.13],
         "amount": 1.15
       },
       {
         "material": "turf",
-        "colour": [0.22, 0.24, 0.13],
-        "amount": 0.9
+        "colour": [0.2, 0.22, 0.12],
+        "amount": 0.95
       },
       {
         "material": "barnacles",
@@ -34,18 +34,20 @@
       },
       {
         "material": "sponge",
-        "colour": [0.58, 0.24, 0.16],
-        "amount": 0.45
+        "colour": [0.42, 0.34, 0.18],
+        "amount": 0.35
       }
     ]
   },
   "growth": {
-    "soft-coral": 2.2,
-    "hard-coral": 1.5,
-    "sponge": 1.8,
-    "sea-fan": 1.6,
-    "anemone": 1.2,
-    "source": "Dense pink, white and orange soft corals, sponges, hard corals and fans on masts, guns, rails and funnel (Master Liveaboards, DAN, McFadyen)"
+    "soft-coral": 4.0,
+    "hard-coral": 4.5,
+    "sponge": 2.6,
+    "sea-fan": 2.2,
+    "anemone": 1.8,
+    "whip-coral": 0.15,
+    "hydroid": 0.25,
+    "source": "Dense yellow-tan hard corals, plates, domes, leather/soft corals, sponges and fans packing sunlit decks, masts and guns; brown/olive/tan with pink-red only in patches (photos 11, 13, 14, 16, 17, 23)"
   },
   "conditions": {
     "visibility": {
@@ -194,7 +196,7 @@
               "starboard": 0,
               "above": 14.5
             },
-            "size": [11, 7.2, 4.5],
+            "size": [13.5, 8.5, 4.5],
             "rim": true,
             "source": "McFadyen & Master Liveaboards: large cargo hatch into hold 2 containing fighter aircraft (size guessed)"
           },
@@ -248,9 +250,31 @@
               "starboard": 8.6,
               "above": 5.5
             },
-            "size": [8.5, 6.5, 7.0],
+            "size": [7.2, 6.5, 5.2],
             "clear": true,
-            "source": "McFadyen: torpedo hole on starboard side between holds 4 and 5 (~5 m wide x 3-4 m high reported; slightly enlarged for clear swim-through)"
+            "source": "McFadyen: torpedo hole on starboard side between holds 4 and 5 (~5 m wide x 3-4 m high reported; irregular multi-lobe blast shape, slightly enlarged for swim-through)"
+          },
+          {
+            "id": "torpedo-hole-lobe-a",
+            "at": {
+              "aft": 91.2,
+              "starboard": 8.6,
+              "above": 6.8
+            },
+            "size": [4.2, 6.5, 4.2],
+            "clear": true,
+            "guess": true
+          },
+          {
+            "id": "torpedo-hole-lobe-b",
+            "at": {
+              "aft": 95.8,
+              "starboard": 8.6,
+              "above": 4.2
+            },
+            "size": [4.6, 6.5, 3.6],
+            "clear": true,
+            "guess": true
           }
         ],
         "routes": [
@@ -340,8 +364,21 @@
               "starboard": 0,
               "above": 17.7
             },
-            "size": [6.2, 2.6, 3.0],
-            "source": "Wikipedia & Master Liveaboards: 6-inch bow gun mounted on forecastle"
+            "size": [5.0, 2.6, 2.8],
+            "radius": 0.32,
+            "encrusted": true,
+            "source": "Wikipedia, Master Liveaboards & Commons photos 4/16/23: 1899 Elswick 6-inch/40 naval gun heavily encrusted on forecastle"
+          },
+          {
+            "id": "bow-telegraph",
+            "kind": "telegraph",
+            "at": {
+              "aft": 11.2,
+              "starboard": -3.2,
+              "above": 17.5
+            },
+            "size": [0.7, 0.7, 1.5],
+            "source": "Commons photos 15 & 20: ship's telegraph standing on forecastle deck"
           },
           {
             "id": "fore-winch",
@@ -584,8 +621,10 @@
               "starboard": 0,
               "above": 17.3
             },
-            "size": [5.8, 2.5, 2.9],
-            "source": "McFadyen & Master Liveaboards: stern gun covered in soft coral"
+            "size": [4.8, 2.4, 2.6],
+            "radius": 0.3,
+            "encrusted": true,
+            "source": "McFadyen & Master Liveaboards: stern gun heavily encrusted on raised poop deck"
           },
           {
             "id": "rudder",
@@ -654,19 +693,45 @@
               "starboard": -4.0,
               "above": 1.0
             },
-            "size": [8.6, 3.4, 2.2],
-            "source": "McFadyen & Wikipedia: disassembled Mitsubishi A6M Zero fighter aircraft in hold 2 resting on 200 L drums"
+            "size": [7.8, 4.4, 2.2],
+            "source": "McFadyen, Wikipedia & Commons photos 8/9/12/14/21: broken-apart A6M Zero fighter sections (cockpit shell, flat wing, rounded tail fin, drums) in Hold 2; layout guessed"
           },
           {
             "id": "zero-h2-stbd",
             "kind": "aircraft",
             "at": {
-              "aft": 40.5,
-              "starboard": 4.0,
+              "aft": 41.2,
+              "starboard": 3.8,
               "above": 1.0
             },
-            "size": [8.6, 3.4, 2.2],
-            "source": "McFadyen & Wikipedia: disassembled Mitsubishi A6M Zero fighter aircraft in hold 2 resting on 200 L drums"
+            "size": [7.8, 4.4, 2.2],
+            "source": "McFadyen, Wikipedia & Commons photos 8/9/12/14/21: broken-apart A6M Zero fighter sections in Hold 2; layout guessed"
+          },
+          {
+            "id": "ladder-h2",
+            "kind": "ladder",
+            "at": {
+              "aft": 33.2,
+              "starboard": 2.4,
+              "above": 1.2
+            },
+            "to": {
+              "aft": 33.2,
+              "starboard": 2.4,
+              "above": 14.5
+            },
+            "guess": true
+          },
+          {
+            "id": "debris-h2",
+            "kind": "debris",
+            "at": {
+              "aft": 42.5,
+              "starboard": 0,
+              "above": 1.0
+            },
+            "size": [6.5, 6.0, 1.4],
+            "source": "Commons photos 8/9/12: silt-covered drums and loose aircraft plates in Hold 2"
           },
           {
             "id": "drum-h1-1",
@@ -736,14 +801,26 @@
           },
           {
             "id": "compressor",
-            "kind": "drum",
+            "kind": "r2d2",
             "at": {
               "aft": 70.0,
               "starboard": -4.0,
-              "above": 2.4
+              "above": 1.2
             },
-            "size": [1.6, 1.6, 1.8],
-            "source": "Master Liveaboards & McFadyen: air compressor nicknamed 'R2-D2' in engine room"
+            "size": [1.4, 1.4, 1.9],
+            "source": "Master Liveaboards, McFadyen & Commons photo 22: air compressor nicknamed 'R2-D2' in engine room"
+          },
+          {
+            "id": "torpedo-plate-bent",
+            "kind": "plate",
+            "at": {
+              "aft": 93.2,
+              "starboard": 7.6,
+              "above": 1.3
+            },
+            "size": [4.0, 2.0, 0.7],
+            "tilt": 32,
+            "guess": true
           }
         ]
       }

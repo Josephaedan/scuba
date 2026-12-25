@@ -876,7 +876,9 @@
                             "locomotive",
                             "wagon",
                             "crate",
-                            "aircraft"
+                            "aircraft",
+                            "telegraph",
+                            "r2d2"
                           ]
                         },
                         "at": {
@@ -1084,6 +1086,10 @@
                         },
                         "portholes": {
                           "description": "Whether a bulkhead has small round portholes beside its doorway. Default true.",
+                          "type": "boolean"
+                        },
+                        "encrusted": {
+                          "description": "Heavily overgrown WWII gun silhouette: thick lumpy branch-like barrel on an overgrown carriage shield.",
                           "type": "boolean"
                         },
                         "source": {

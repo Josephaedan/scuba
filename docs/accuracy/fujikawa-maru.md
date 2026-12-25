@@ -20,10 +20,10 @@ value lies inside what the sources give.
 | Hull lean from upright | 0° (upright on her keel) | 0.0° | 0.0° | [Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/); [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226) |
 | Shallowest point (aft kingpost masts) | 5 to 9 m (aft mast reaches near surface) | 5.0 m | within range | [Blue Rides](https://www.bluerides.com/dive-sites/fujikawa-maru); [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226) |
 | Deepest point (seabed) | 30 to 37 m (34 m fact box) | 34.2 m | within range | [Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/); [Blue Rides](https://www.bluerides.com/dive-sites/fujikawa-maru) |
-| Bow 6-inch gun | on forecastle (~12-16 m) | 14.9 m (14.0 to 16.2) | within range | [Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru); [Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/) |
+| Bow 6-inch gun | on forecastle (~12-16 m) | 14.4 m (12.7 to 15.8) | within range | [Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru); [Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/) |
 | Collapsed bridge house | crumpled heap after 2014 typhoon (~9-16 m) | 14.2 m (10.9 to 17.5) | within range | [Scuba Diving (2017)](https://www.scubadiving.com/can-truk-lagoon-be-saved); [Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/) |
-| Hold 2 Zero fighter aircraft | inside hold 2 near seabed (~28-33 m) | 31.2 m (29.7 to 32.4) | within range | [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226); [Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru) |
-| Stern gun | on raised poop deck (~13-17 m) | 15.4 m (14.3 to 16.0) | within range | [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226) |
+| Hold 2 Zero fighter aircraft | inside hold 2 near seabed (~28-33 m) | 31.1 m (30.5 to 32.5) | within range | [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226); [Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru) |
+| Stern gun | on raised poop deck (~13-17 m) | 15.1 m (13.1 to 16.0) | within range | [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226) |
 | Rudder | about 34 m near propeller | **not found** | – | [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226) |
 
 The researched facts were gathered for issue #6, retrieved 2026-12-22.
@@ -36,12 +36,14 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 | Opening | Size | Where, m aft of the bow | Basis |
 |---|---|---|---|
 | hatch-1 | 9.5 × 6.2 × 4.5 m | 23 | McFadyen & Master Liveaboards: open cargo hatch into hold 1 (size guessed) (size and place guessed) |
-| hatch-2 | 11 × 7.2 × 4.5 m | 40 | McFadyen & Master Liveaboards: large cargo hatch into hold 2 containing fighter aircraft (size guessed) (size and place guessed) |
+| hatch-2 | 13.5 × 8.5 × 4.5 m | 40 | McFadyen & Master Liveaboards: large cargo hatch into hold 2 containing fighter aircraft (size guessed) (size and place guessed) |
 | hatch-3 | 8.5 × 6 × 4.5 m | 55 | McFadyen: open cargo hatch into hold 3 (size guessed) (size and place guessed) |
 | engine-skylight | 6 × 4.8 × 4 m | 74 | McFadyen: engine-room skylights over diesel engine casing (size guessed) (size and place guessed) |
 | hatch-4 | 8.5 × 6 × 4.5 m | 89 | McFadyen: open cargo hatch into hold 4 (size guessed) (size and place guessed) |
 | hatch-5 | 8.5 × 6 × 4.5 m | 103 | McFadyen: open cargo hatch into hold 5 (size guessed) (size and place guessed) |
-| torpedo-hole | 8.5 × 6.5 × 7 m | 93.5 | McFadyen: torpedo hole on starboard side between holds 4 and 5 (~5 m wide x 3-4 m high reported; slightly enlarged for clear swim-through) (size and place guessed) |
+| torpedo-hole | 7.2 × 6.5 × 5.2 m | 93.5 | McFadyen: torpedo hole on starboard side between holds 4 and 5 (~5 m wide x 3-4 m high reported; irregular multi-lobe blast shape, slightly enlarged for swim-through) (size and place guessed) |
+| torpedo-hole-lobe-a | 4.2 × 6.5 × 4.2 m | 91.2 | guess |
+| torpedo-hole-lobe-b | 4.6 × 6.5 × 3.6 m | 95.8 | guess |
 
 ## Ways through, narrowest width
 

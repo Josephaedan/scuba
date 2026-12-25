@@ -1310,6 +1310,55 @@ export function createWreck(
   function gun(p: Part, fr: Frame) {
     const long = p.size?.[0] ?? 5.2;
     const rad = p.radius ?? 0.22;
+    if (p.encrusted) {
+      // Heavily overgrown 1899 Elswick 6-inch naval gun (Fujikawa Maru): massive coral-coated shield/carriage mount
+      // and a shorter, thick, lumpy branch-like barrel with hanging growth underneath.
+      local(p.id, fr, Math.max(4.5, long + 1.5), (l, up, v) => {
+        const lump =
+          0.14 * vn(l * 2.1 + 3, up * 2.3, v * 2.1) +
+          0.08 * vn(l * 4.7, up * 4.3 + 7, v * 4.7);
+        let d = Math.min(
+          // Wide overgrown pedestal + gun shield/carriage mount
+          cylinder(up - 0.85, Math.hypot(l, v), 0.85, 1.2),
+          box(l + 0.15, up - 1.75, v, 0.95, 0.85, 1.15) - 0.15,
+          // Rounded upper shield hood
+          cylinder(v, Math.hypot(l + 0.05, up - 2.15), 1.05, 0.88),
+          // Thick lumpy barrel merged right into the mount (no floating gap)
+          capsule(
+            l,
+            up,
+            v,
+            [0.15, 2.08, 0],
+            [long * 0.88, 2.22, 0],
+            rad * 1.38 + lump,
+          ),
+          // Bulbous encrusted muzzle cluster
+          Math.hypot(l - long * 0.88, up - 2.22, v) - (rad * 1.65 + lump),
+          // Hanging coral/hydroid mass underneath mid-barrel and muzzle
+          capsule(
+            l,
+            up,
+            v,
+            [long * 0.72, 2.02, 0],
+            [long * 0.76, 1.25, 0.08],
+            0.22 + lump * 0.5,
+          ),
+        );
+        // Shallow underside flare where barrel meets mount
+        d = Math.min(d, box(l - 0.55, up - 1.85, v, 0.65, 0.35, 0.55) - 0.08);
+        return d + lump * 0.45;
+      });
+      // Soft overgrown guide tube along the barrel core so growth clusters densely along it
+      tubes.push({
+        id: p.id,
+        a: point(fr, 0.2, 2.08, 0),
+        b: point(fr, long * 0.88, 2.22, 0),
+        radius: rad * 1.18,
+        solid: 0.48,
+        grown: true,
+      });
+      return;
+    }
     local(p.id, fr, Math.max(4, long), (l, up, v) =>
       Math.min(
         // Heavy conical pedestal bolted to the deck
@@ -2149,107 +2198,83 @@ export function createWreck(
         break;
       }
       case "aircraft": {
-        // A disassembled fighter aircraft (e.g. A6M Zero) resting on cradle drums: tapered fuselage with open
-        // cockpit, radial engine cowling, tailplane and vertical fin, plus crisp propeller blades and wing spars.
-        const [long, span, tall] = p.size ?? [8.4, 3.4, 2.2];
+        // Broken-apart A6M Zero fighter pieces in Hold 2 (matching dive photos 8, 9, 12, 14, 21):
+        //   - upright hollow forward/cockpit fuselage section with open cockpit and side frame holes
+        //   - detached flat wing section lying nearby with recessed rib slots
+        //   - broken aft tailcone section with a tall rounded vertical fin and horizontal tailplane
+        //   - scattered 200 L fuel drums (upright and tipped)
+        const [long, span, tall] = p.size ?? [7.8, 4.4, 2.2];
         const halfL = long / 2,
-          fusR = Math.min(0.68, tall * 0.34),
-          axisY = fusR + 0.55;
-        local(p.id, fr, halfL + span + 1.5, (l, up, v) => {
+          fusR = Math.min(0.76, tall * 0.38),
+          axisY = fusR + 0.42;
+        local(p.id, fr, halfL + span + 2.8, (l, up, v) => {
           const dy = up - axisY;
-          // Taper from nose cowling (l = +halfL) to tailcone (l = -halfL)
-          const t = clamp((halfL - l) / long, 0, 1);
-          const rAt = fusR * (1 - 0.58 * t * t);
-          let d = cylinder(l, Math.hypot(dy, v), halfL * 0.94, rAt);
-          // Radial engine cowling lip at the nose
-          d = Math.min(
-            d,
-            cylinder(l - halfL * 0.86, Math.hypot(dy, v), 0.38, fusR * 1.06),
+          // 1) Open upright forward/cockpit fuselage shell (l in [-1.5, +1.8])
+          const cockLen = 1.75;
+          let cock = Math.max(
+            cylinder(l - 0.15, Math.hypot(dy, v), cockLen, fusR),
+            -cylinder(l - 0.15, Math.hypot(dy, v), cockLen + 0.2, fusR - 0.13),
           );
-          // Hollowed engine cowling mouth (front face)
-          d = Math.max(
-            d,
-            -cylinder(l - halfL * 0.96, Math.hypot(dy, v), 0.32, fusR * 0.72),
+          // Open cockpit cutout along the top
+          cock = Math.max(
+            cock,
+            -box(l - 0.15, dy - fusR * 0.65, v, 1.15, 0.55, fusR * 0.72),
           );
-          // Open cockpit recess behind the nose
-          d = Math.max(
-            d,
-            -box(
-              l - halfL * 0.12,
-              dy - fusR * 0.55,
-              v,
-              0.72,
-              0.42,
-              fusR * 0.58,
-            ),
-          );
-          // Vertical tail fin
-          d = Math.min(
-            d,
-            box(l + halfL * 0.78, dy - fusR * 1.15, v, 0.65, 0.72, 0.08),
-          );
-          // Horizontal tailplane
-          d = Math.min(
-            d,
-            box(
-              l + halfL * 0.76,
-              dy - fusR * 0.18,
-              v,
-              0.42,
-              0.08,
-              Math.min(1.6, span * 0.48),
-            ),
-          );
-          // Two stubby wing roots (outer wings stowed separately or detached)
-          const stubW = Math.max(1.2, span * 0.48);
-          d = Math.min(
-            d,
-            box(l - halfL * 0.24, dy + fusR * 0.45, v, 0.95, 0.14, stubW),
-          );
-          // Pair of 200 L cradle drums under the fuselage
-          for (const dx of [-halfL * 0.38, halfL * 0.28])
-            d = Math.min(
-              d,
-              cylinder(dy + fusR * 0.95, Math.hypot(l - dx, v), 0.45, 0.34),
+          // Rectangular lightening/inspection openings along both sides
+          for (const sx of [-0.75, -0.05, 0.65])
+            cock = Math.max(
+              cock,
+              -box(l - sx, dy + 0.05, v, 0.22, 0.2, fusR + 0.25),
             );
-          return d;
-        });
-        // Crisp 3-blade propeller + spinner hub and canopy frame hoop
-        const hub = point(fr, halfL * 1.02, axisY, 0);
-        tubes.push({
-          id: p.id,
-          a: point(fr, halfL * 0.9, axisY, 0),
-          b: point(fr, halfL * 1.1, axisY, 0),
-          radius: 0.22,
-          fitting: true,
-          crisp: true,
-          surface: "cargo",
-        });
-        for (let i = 0; i < 3; i++) {
-          const ang = (i * Math.PI * 2) / 3 + 0.35;
-          const tip = point(
-            fr,
-            halfL * 1.04,
-            axisY + Math.cos(ang) * 1.38,
-            Math.sin(ang) * 1.38,
+          // Pilot seat backrest inside the hollow cockpit
+          cock = Math.min(cock, box(l + 0.45, dy + 0.05, v, 0.1, 0.42, 0.3));
+
+          // 2) Broken aft tailcone + tall rounded vertical tail fin (offset slightly aft & angled)
+          const tl = l + halfL * 0.78,
+            tv = v - 0.55;
+          const tailT = clamp((-tl + 1.5) / 3.2, 0, 1);
+          const tailR = fusR * (0.86 - 0.52 * tailT);
+          let tail = Math.max(
+            cylinder(tl, Math.hypot(dy + 0.08, tv), 1.65, tailR),
+            -cylinder(tl - 1.35, Math.hypot(dy + 0.08, tv), 0.75, tailR - 0.11),
           );
-          tubes.push({
-            id: p.id,
-            a: hub,
-            b: tip,
-            radius: 0.09,
-            fitting: true,
-            crisp: true,
-            surface: "cargo",
-            solid: 0.18,
-          });
-        }
-        // Canopy roll-bar frame
+          // Tall rounded vertical tail fin (distinctive A6M Zero silhouette)
+          const finBox = box(tl + 0.95, dy - fusR * 1.15, tv, 0.52, 0.95, 0.09);
+          const finTop =
+            Math.hypot((tl + 0.95) * 1.15, dy - fusR * 2.1, tv * 2.5) - 0.52;
+          tail = Math.min(tail, Math.min(finBox, finTop));
+          // Horizontal tailplane
+          tail = Math.min(
+            tail,
+            box(tl + 0.92, dy - fusR * 0.18, tv, 0.46, 0.09, 1.55) - 0.04,
+          );
+
+          // 3) Detached long flat wing lying low beside the fuselage with exposed rib slots
+          const wl = l - 0.35,
+            wv = v + Math.max(1.8, span * 0.42);
+          let wing = box(wl, up - 0.42, wv, 3.1, 0.15, 1.15) - 0.05;
+          for (let rx = -2.2; rx <= 2.2; rx += 0.72)
+            for (const rz of [-0.45, 0.45])
+              wing = Math.max(
+                wing,
+                -box(wl - rx, up - 0.55, wv - rz, 0.24, 0.16, 0.3),
+              );
+
+          // 4) Scattered 200 L fuel drums (upright and lying on their sides)
+          const drums = Math.min(
+            cylinder(up - 0.48, Math.hypot(l - 2.35, v + 0.95), 0.48, 0.34),
+            cylinder(up - 0.48, Math.hypot(l - 2.5, v - 0.25), 0.48, 0.34),
+            cylinder(v - 1.35, Math.hypot(l - 1.7, up - 0.36), 0.48, 0.34),
+            cylinder(l + 0.6, Math.hypot(v + 1.05, up - 0.36), 0.48, 0.34),
+          );
+          return Math.min(cock, tail, wing, drums);
+        });
+        // Cockpit windscreen/canopy roll-bar hoop and internal fuselage stringers
         tubes.push(
           {
             id: p.id,
-            a: point(fr, halfL * 0.25, axisY + fusR * 0.45, -fusR * 0.62),
-            b: point(fr, halfL * 0.25, axisY + fusR * 1.18, 0),
+            a: point(fr, 1.15, axisY + fusR * 0.35, -fusR * 0.72),
+            b: point(fr, 1.15, axisY + fusR * 1.1, 0),
             radius: 0.045,
             fitting: true,
             crisp: true,
@@ -2257,9 +2282,91 @@ export function createWreck(
           },
           {
             id: p.id,
-            a: point(fr, halfL * 0.25, axisY + fusR * 0.45, fusR * 0.62),
-            b: point(fr, halfL * 0.25, axisY + fusR * 1.18, 0),
+            a: point(fr, 1.15, axisY + fusR * 0.35, fusR * 0.72),
+            b: point(fr, 1.15, axisY + fusR * 1.1, 0),
             radius: 0.045,
+            fitting: true,
+            crisp: true,
+            surface: "cargo",
+          },
+          {
+            id: p.id,
+            a: point(fr, 0.15, axisY + fusR * 0.42, -fusR * 0.7),
+            b: point(fr, 1.15, axisY + fusR * 0.42, -fusR * 0.7),
+            radius: 0.04,
+            fitting: true,
+            crisp: true,
+            surface: "cargo",
+          },
+          {
+            id: p.id,
+            a: point(fr, 0.15, axisY + fusR * 0.42, fusR * 0.7),
+            b: point(fr, 1.15, axisY + fusR * 0.42, fusR * 0.7),
+            radius: 0.04,
+            fitting: true,
+            crisp: true,
+            surface: "cargo",
+          },
+        );
+        break;
+      }
+      case "telegraph": {
+        // Ship's engine/anchor telegraph pedestal on deck (Fujikawa Maru forecastle, photos 15 & 20).
+        const tall = p.size?.[2] ?? 1.45;
+        local(p.id, fr, 2.0, (l, up, v) =>
+          Math.min(
+            cylinder(up - 0.12, Math.hypot(l, v), 0.12, 0.28),
+            cylinder(up - tall * 0.45, Math.hypot(l, v), tall * 0.4, 0.14),
+            cylinder(l, Math.hypot(up - tall * 0.9, v), 0.14, 0.32),
+          ),
+        );
+        tubes.push({
+          id: p.id,
+          a: point(fr, 0, tall * 0.9, 0),
+          b: point(fr, 0, tall * 1.24, 0.12),
+          radius: 0.045,
+          fitting: true,
+          crisp: true,
+          surface: "cargo",
+        });
+        break;
+      }
+      case "r2d2": {
+        // Engine room air compressor nicknamed "R2-D2" (photo 22): domed cylinder, twin circular gauge rings, side pipe.
+        const tall = p.size?.[2] ?? 1.9;
+        local(p.id, fr, 2.6, (l, up, v) =>
+          Math.min(
+            cylinder(up - tall * 0.42, Math.hypot(l, v), tall * 0.42, 0.54),
+            Math.hypot(l, up - tall * 0.84, v) - 0.52,
+            cylinder(
+              l - 0.48,
+              Math.hypot(up - tall * 0.72, v - 0.18),
+              0.14,
+              0.14,
+            ),
+            cylinder(
+              l - 0.48,
+              Math.hypot(up - tall * 0.72, v + 0.18),
+              0.14,
+              0.14,
+            ),
+          ),
+        );
+        tubes.push(
+          {
+            id: p.id,
+            a: point(fr, 0.48, tall * 0.42, -0.22),
+            b: point(fr, 0.62, tall * 0.22, -0.1),
+            radius: 0.055,
+            fitting: true,
+            crisp: true,
+            surface: "cargo",
+          },
+          {
+            id: p.id,
+            a: point(fr, 0.48, tall * 0.42, 0.22),
+            b: point(fr, 0.62, tall * 0.22, 0.1),
+            radius: 0.055,
             fitting: true,
             crisp: true,
             surface: "cargo",
