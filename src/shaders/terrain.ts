@@ -224,7 +224,6 @@ ${
   ovs.g=ovs.g*(1.-.4*tfMask)+tf.g*1.15*tfMask;
   ovs.h=mix(ovs.h,.32+.68*tf.h,tfMask);
   ovs.ao=mix(ovs.ao,mix(.56,1.,tf.ao),tfMask);
-  if(d<16.){let own=ovs.c;ovs=wreckGrowth(ovs,bent,triN,.78,dx,dy);ovs.c=mix(own,ovs.c,mix(.22,.82,smoothstep(.06,.5,i.l.x)));}
   if(near>.01){
    let bt=sfOne(TURF_LAYER,i.p,triN,TURF_PER*2.2,1.3,dx,dy);
    let bc=bt.cov*smoothstep(.25,.65,lump+.22*edge+.16*up)*near;
@@ -375,7 +374,7 @@ ${
   gloss=mix(gloss,mix(.08,.01,rubber),cargo);
  }
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
- let inside=max(min(1.,ship*12.)*(1.-smoothstep(.10,.55,i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
+ let inside=max(min(1.,ship*12.)*(1.-smoothstep(${isAlgae ? ".02,.85" : ".10,.55"},i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks (softer on algae/Channel wrecks).
  let underDark=ship*ov*${isAlgae ? ".09" : ".25"}*smoothstep(.0,-.65,N.y)*(1.-inside);
  // Sand in the bottom of a hold has only the little light baked for it taken away by the day it sees, not by the
@@ -396,7 +395,7 @@ ${
  let lean=1.+glim*2.2*(dot(n,fill)-dot(N,fill));
  let cargoFill=1.+cargo*0.75*(.55+.45*max(N.y,0.));
  let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95*cargoFill;let away=(i.p-g.cam.xyz)/max(d,.001);
- var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)));
+ var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-${isAlgae ? ".38" : ".78"}*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-${isAlgae ? "2." : "9."}*dark,0.)))*(1.-${isAlgae ? ".32" : ".72"}*dark*(1.-smoothstep(11.,17.,d)));
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
  col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)));
