@@ -52,6 +52,8 @@ const proportions = z.strictObject({
   gill: num.optional(),
   scales: num.optional(),
   relief: num.optional(),
+  /** Tall spiny notched front dorsal fin and fan-like pectorals (rockfish). */
+  spiny: z.boolean().optional(),
 });
 
 /** For families whose shape the family class holds: an entry gives only what differs. */
@@ -90,7 +92,9 @@ const starShape = z.strictObject({
   arms: z.int().min(3).max(60).optional(),
   armWidth: num.positive().optional(),
   /** 0 flat, 1 as thick as it is wide. */
-  cushion: num.optional(),
+  cushion: z.number().min(0).max(1).optional(),
+  /** Webbing between the arms: 0 separate arms, 1 nearly pentagonal. */
+  web: z.number().min(0).max(1).optional(),
   spines: z.int().min(0).max(600).optional(),
   spine: num.positive().optional(),
 });

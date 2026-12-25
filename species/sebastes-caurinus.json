@@ -6,7 +6,7 @@
   "scientificName": "Sebastes caurinus",
   "size": 0.44,
   "proportions": {
-    "body": 0.81,
+    "body": 0.8,
     "top": [
       [0, 0.022],
       [0.12, 0.06936],
@@ -34,15 +34,16 @@
       [1, 0.013]
     ],
     "eye": {
-      "s": 0.16,
-      "y": 0.44,
-      "r": 0.022,
-      "pupil": 0.56
+      "s": 0.155,
+      "y": 0.5,
+      "r": 0.031,
+      "pupil": 0.58
     },
     "mouth": {
-      "len": 0.11,
-      "y": -0.18
-    }
+      "len": 0.135,
+      "y": -0.22
+    },
+    "spiny": true
   },
   "colours": {
     "iris": "#9c7036"

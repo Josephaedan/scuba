@@ -478,6 +478,8 @@ export class SeaStar extends Creature<"sea-star"> {
   armWidth = 0.055;
   /** From 0, separate arms, to 1, a domed cushion with the arms as its corners. */
   cushion = 0;
+  /** Webbing between the arms: 0 separate arms, 1 nearly pentagonal. */
+  web = 0;
   spines = 0;
   spine = 0.06;
   build = (hi: boolean): Float32Array =>
@@ -485,15 +487,20 @@ export class SeaStar extends Creature<"sea-star"> {
       const w = this.armWidth,
         n = this.arms,
         surface: [Vec3, Vec3][] = [];
-      if (this.cushion > 0.5) {
+      if (this.cushion > 0.5 || this.web > 0) {
+        const isWeb = this.web > 0;
+        const inner = isWeb ? 0.18 + 0.19 * this.web : 0.39;
+        const lobe = isWeb ? 0.5 - inner : 0.11;
+        const peak = isWeb ? 0.095 + 0.06 * this.cushion : 0.2;
+        const pow = isWeb ? 1.85 : 3;
         const at = (a: number, b: number): Vec3 => {
           const g = b * 6.28318,
-            corner = Math.abs(Math.cos((g * n) / 2)) ** 3,
-            reach = 0.39 + 0.11 * corner,
+            corner = Math.abs(Math.cos((g * n) / 2)) ** pow,
+            reach = inner + lobe * corner,
             r = reach * a;
           return [
             Math.cos(g) * r,
-            0.2 * (1 - a ** 4) ** 0.6 + 0.012,
+            peak * (1 - a ** 3.2) ** 0.65 + 0.012,
             Math.sin(g) * r,
           ];
         };
