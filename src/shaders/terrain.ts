@@ -172,6 +172,8 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let f=abs(normalize(cross(dpdx(i.h),dpdy(i.h))+vec3f(1e-7,2e-7,3e-7)));
  var hull=i.h.xz;if(f.x>f.y&&f.x>f.z){hull=i.h.yz;}else if(f.z>f.y){hull=i.h.xy;}
  let px=max(length(dx),length(dy));let cu=closeUp(px);
+ // Relief finer than the pixels would shimmer on a slow swim, so it flattens as the pixels grow.
+ let calm=1.-.35*smoothstep(.0008,.002,px);
  let ov=WRECK_OVERGROWTH;let ru=WRECK_RUST;
  let plateKeep=1.-smoothstep(.45,.90,ov);
  // Use the true triangle face normal for triplanar projection so steep lump sides and diagonal rods never stretch.
@@ -235,6 +237,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   ovs.c=mix(ovs.c,vec3f(.78,.22,.03)*(.62+.65*coMix),ora*.9);
   ovs.c=mix(ovs.c,vec3f(.56,.49,.40)*(.68+.48*coMix),crm*.62);
   let gm=length(ovs.g);if(gm>1.75){ovs.g*=1.75/gm;}
+  ovs.g*=calm;
   ovs.ao=clamp(ovs.ao*mix(.70,1.,smoothstep(.18,.68,coMix)),.34,1.);
   s=Surf(mix(ovs.c,s.c,plateKeep),mix(ovs.h,s.h,plateKeep),mix(ovs.g,s.g,plateKeep),mix(ovs.ao,s.ao,plateKeep),1.);
  }
@@ -271,7 +274,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   if(near>0.){
    let fine=sfOne(TURF_LAYER,i.p,triN,TURF_PER,.7,dx,dy);
    grain=mix(grain,fine.c,near);
-   n=normalize(n-(fine.g-N*dot(fine.g,N))*.85*lies*near);
+   n=normalize(n-(fine.g-N*dot(fine.g,N))*.85*calm*lies*near);
   }
   turf*=clamp(.35+dot(grain,vec3f(.3,.55,.15))*5.5,.45,1.75)*(.74+.36*smoothstep(.40,.70,lump));
   s.c=mix(s.c,turf,lies*mix(.86,.58,1.-plateKeep));
