@@ -4,7 +4,7 @@
   "id": "ss-yongala",
   "name": "SS Yongala",
   "disclaimer": "Approximate reconstruction from published surveys and photos, not an exact replica. Sank 23 March 1911 with 122 lives lost; protected under the Underwater Cultural Heritage Act 2018. Entry and touching are prohibited — dive stays outside.",
-  "waterColour": "blue",
+  "waterColour": "green",
   "growth": {
     "soft-coral": 1.4,
     "sea-fan": 1.15,
@@ -43,6 +43,17 @@
     "records": {
       "counts": [212, 6, 2, 326, 77, 943, 120, 36, 58, 34, 141, 43],
       "source": "iNaturalist observations by month within 0.7 km (catalogue/ss-yongala/cc-by-nc.json, CC BY-NC 4.0)"
+    },
+    "current": {
+      "speed": 0.65,
+      "bearing": 340,
+      "swing": 25,
+      "vary": 0.35,
+      "surge": 0.18,
+      "surgeDepth": 10,
+      "depthFalloff": 0.25,
+      "source": "DiveZone, Michael McFadyen Scuba & Spirit of Freedom (strong, changeable open-ocean currents along the wreck, often 1-2+ knots). Exact numeric speed, bearing and surge are guesses.",
+      "guess": true
     }
   },
   "start": {
@@ -74,7 +85,7 @@
         "length": 106.7,
         "beam": 13.8,
         "hullDepth": 9.2,
-        "bottom": 31,
+        "bottom": 33.0,
         "plate": 1,
         "collapse": 0.42,
         "overgrowth": 1,
@@ -228,6 +239,39 @@
             "guess": true
           }
         ]
+      },
+      {
+        "type": "sand",
+        "name": "Bow sand bank",
+        "position": { "x": -9.2, "z": -44.9 },
+        "width": 24,
+        "length": 28,
+        "depth": 26.5,
+        "bearing": 347,
+        "blend": 10,
+        "guess": true
+      },
+      {
+        "type": "sand",
+        "name": "Forward bilge bank",
+        "position": { "x": -4.8, "z": -29.3 },
+        "width": 22,
+        "length": 22,
+        "depth": 28.4,
+        "bearing": 347,
+        "blend": 8,
+        "guess": true
+      },
+      {
+        "type": "sand",
+        "name": "Stern sand bank",
+        "position": { "x": 11.4, "z": 45.7 },
+        "width": 22,
+        "length": 22,
+        "depth": 28.4,
+        "bearing": 347,
+        "blend": 10,
+        "guess": true
       }
     ]
   },
@@ -293,11 +337,80 @@
     }
   ],
   "species": [
-    { "id": "turrum-fulvoguttatum", "records": 70, "stream": "own" },
-    { "id": "longfin-batfish", "records": 57, "stream": "own" },
-    { "id": "giant-trevally", "records": 49, "stream": "own" },
-    { "id": "regal-demoiselle", "records": 46, "stream": "own" },
-    { "id": "bigeye-snapper", "records": 43, "stream": "own" },
+    {
+      "id": "turrum-fulvoguttatum",
+      "records": 70,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": { "middle": -9, "swing": 4, "wave": "sin", "rate": 0.08 },
+          "depth": {
+            "middle": 17.5,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.07
+          },
+          "z": { "middle": -4, "swing": 10, "wave": "cos", "rate": 0.06 }
+        }
+      }
+    },
+    {
+      "id": "longfin-batfish",
+      "records": 57,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": { "middle": -10, "swing": 3, "wave": "sin", "rate": 0.06 },
+          "depth": { "middle": 18, "swing": 1, "wave": "sin", "rate": 0.05 },
+          "z": { "middle": -11, "swing": 6, "wave": "cos", "rate": 0.05 }
+        }
+      }
+    },
+    {
+      "id": "giant-trevally",
+      "records": 49,
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": -11,
+          "depth": 18,
+          "z": -6,
+          "radius": { "x": 6, "z": 16 },
+          "rise": 1.5
+        }
+      }
+    },
+    {
+      "id": "regal-demoiselle",
+      "records": 46,
+      "stream": "own",
+      "abundance": 1.6,
+      "station": {
+        "school": {
+          "x": { "middle": -7.5, "swing": 2, "wave": "sin", "rate": 0.1 },
+          "depth": {
+            "middle": 18.2,
+            "swing": 0.8,
+            "wave": "cos",
+            "rate": 0.09
+          },
+          "z": { "middle": -10, "swing": 6, "wave": "cos", "rate": 0.08 }
+        }
+      }
+    },
+    {
+      "id": "bigeye-snapper",
+      "records": 43,
+      "stream": "own",
+      "abundance": 1.8,
+      "station": {
+        "school": {
+          "x": { "middle": -6.5, "swing": 2.5, "wave": "sin", "rate": 0.07 },
+          "depth": { "middle": 17.6, "swing": 1, "wave": "cos", "rate": 0.06 },
+          "z": { "middle": -12, "swing": 6, "wave": "cos", "rate": 0.05 }
+        }
+      }
+    },
     { "id": "coral-grouper", "records": 37, "stream": "own" },
     { "id": "thalassoma-lunare", "records": 37, "stream": "own" },
     { "id": "siganus-javus", "records": 35, "stream": "own" },
@@ -307,27 +420,150 @@
     { "id": "labroides-dimidiatus", "records": 24, "stream": "own" },
     { "id": "lutjanus-lemniscatus", "records": 24, "stream": "own" },
     { "id": "gnathanodon-speciosus", "records": 19, "stream": "own" },
-    { "id": "caesio-cuning", "records": 18, "stream": "own" },
+    {
+      "id": "caesio-cuning",
+      "records": 18,
+      "stream": "own",
+      "abundance": 1.6,
+      "station": {
+        "school": {
+          "x": { "middle": -8, "swing": 3, "wave": "cos", "rate": 0.09 },
+          "depth": { "middle": 17, "swing": 1.2, "wave": "sin", "rate": 0.08 },
+          "z": { "middle": -9, "swing": 8, "wave": "sin", "rate": 0.07 }
+        }
+      }
+    },
     { "id": "plectorhinchus-gibbosus", "records": 16, "stream": "own" },
-    { "id": "pterocaesio-chrysozona", "records": 16, "stream": "own" },
-    { "id": "lutjanus-quinquelineatus", "records": 15, "stream": "own" },
+    {
+      "id": "pterocaesio-chrysozona",
+      "records": 16,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": { "middle": -9, "swing": 3, "wave": "sin", "rate": 0.1 },
+          "depth": { "middle": 16.5, "swing": 1, "wave": "cos", "rate": 0.08 },
+          "z": { "middle": -15, "swing": 7, "wave": "cos", "rate": 0.07 }
+        }
+      }
+    },
+    {
+      "id": "lutjanus-quinquelineatus",
+      "records": 15,
+      "stream": "own",
+      "abundance": 1.5,
+      "station": {
+        "school": {
+          "x": { "middle": -7, "swing": 2, "wave": "cos", "rate": 0.07 },
+          "depth": {
+            "middle": 18.4,
+            "swing": 0.9,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "z": { "middle": -7, "swing": 5, "wave": "sin", "rate": 0.05 }
+        }
+      }
+    },
     { "id": "acanthurus-xanthopterus", "records": 14, "stream": "own" },
-    { "id": "sphyraena-qenie", "records": 13, "stream": "own" },
-    { "id": "dascyllus-trimaculatus", "records": 11, "stream": "own" },
-    { "id": "caesio-caerulaurea", "records": 11, "stream": "own" },
+    {
+      "id": "sphyraena-qenie",
+      "records": 13,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": { "middle": -13, "swing": 4, "wave": "sin", "rate": 0.06 },
+          "depth": {
+            "middle": 15.5,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.05
+          },
+          "z": { "middle": 2, "swing": 10, "wave": "cos", "rate": 0.05 }
+        }
+      }
+    },
+    {
+      "id": "dascyllus-trimaculatus",
+      "records": 11,
+      "stream": "own",
+      "abundance": 1.4,
+      "station": {
+        "school": {
+          "x": { "middle": -8.5, "swing": 1.8, "wave": "sin", "rate": 0.09 },
+          "depth": {
+            "middle": 18.5,
+            "swing": 0.7,
+            "wave": "cos",
+            "rate": 0.08
+          },
+          "z": { "middle": -13, "swing": 5, "wave": "cos", "rate": 0.07 }
+        }
+      }
+    },
+    {
+      "id": "caesio-caerulaurea",
+      "records": 11,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": { "middle": -6, "swing": 3, "wave": "cos", "rate": 0.09 },
+          "depth": { "middle": 16.8, "swing": 1, "wave": "sin", "rate": 0.07 },
+          "z": { "middle": -2, "swing": 8, "wave": "sin", "rate": 0.06 }
+        }
+      }
+    },
     { "id": "bigeye-trevally", "records": 8, "stream": "own" },
     { "id": "lethrinus-nebulosus", "records": 8, "stream": "own" },
     { "id": "longnose-emperor", "records": 6, "stream": "own" },
     { "id": "diagramma-pictum", "records": 1, "stream": "own" },
-    { "id": "hawksbill-turtle", "stream": "own" },
-    { "id": "green-turtle", "stream": "own" },
+    {
+      "id": "blacktip-reef-shark",
+      "records": 1,
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": -15,
+          "depth": 20,
+          "z": -2,
+          "radius": { "x": 8, "z": 24 },
+          "rise": 2
+        }
+      }
+    },
+    {
+      "id": "hawksbill-turtle",
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": -10,
+          "depth": 17,
+          "z": -16,
+          "radius": { "x": 5, "z": 12 },
+          "rise": 1.2
+        }
+      }
+    },
+    {
+      "id": "green-turtle",
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": -9,
+          "depth": 18,
+          "z": 4,
+          "radius": { "x": 5, "z": 14 },
+          "rise": 1.5
+        }
+      }
+    },
     {
       "id": "napoleon-wrasse",
       "name": "Napoleon Wrasse",
       "scientificName": "Cheilinus undulatus",
       "family": "wrasse",
       "records": 83,
-      "stream": "own"
+      "stream": "own",
+      "source": "iNaturalist catalogue (catalogue/ss-yongala/cc-by-nc.json); approximate family look"
     },
     {
       "id": "sixband-angelfish",
@@ -335,7 +571,8 @@
       "scientificName": "Pomacanthus sexstriatus",
       "family": "angelfish",
       "records": 54,
-      "stream": "own"
+      "stream": "own",
+      "source": "iNaturalist catalogue (catalogue/ss-yongala/cc-by-nc.json); approximate family look"
     },
     {
       "id": "crimson-snapper",
@@ -343,7 +580,8 @@
       "scientificName": "Lutjanus erythropterus",
       "family": "snapper",
       "records": 49,
-      "stream": "own"
+      "stream": "own",
+      "source": "iNaturalist catalogue (catalogue/ss-yongala/cc-by-nc.json); approximate family look"
     },
     {
       "id": "leopard-coralgrouper",
@@ -351,7 +589,8 @@
       "scientificName": "Plectropomus leopardus",
       "family": "grouper",
       "records": 49,
-      "stream": "own"
+      "stream": "own",
+      "source": "iNaturalist catalogue (catalogue/ss-yongala/cc-by-nc.json); approximate family look"
     }
   ]
 }

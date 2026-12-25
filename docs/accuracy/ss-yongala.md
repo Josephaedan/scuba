@@ -13,14 +13,14 @@ value lies inside what the sources give.
 
 | What | Researched | Built | Difference | Source |
 |---|---|---|---|---|
-| Registered hull length | 106.7 m (350.0 ft registered; ~109–110 m overall cited) | 107.1 m | +0.4 m | [Wikipedia](https://en.wikipedia.org/wiki/SS_Yongala); [Queensland Museum](https://www.museum.qld.gov.au/) |
+| Registered hull length | 106.7 m (350.0 ft registered; ~109–110 m overall cited) | 107.2 m | +0.5 m | [Wikipedia](https://en.wikipedia.org/wiki/SS_Yongala); [Queensland Museum](https://www.museum.qld.gov.au/) |
 | Beam | 13.8 m (45.2 ft) | 14.1 m | +0.3 m | [Wikipedia](https://en.wikipedia.org/wiki/SS_Yongala) |
-| Hull depth (modelled keel to weather deck; registered moulded depth 8.3 m) | 8.3 m (27.2 ft) moulded depth; ~9.2 m keel to weather deck (guess to match 14–16 m top over 31 m sand at 65° list) | 10.8 m | – | [Wikipedia](https://en.wikipedia.org/wiki/SS_Yongala) |
+| Hull depth (modelled keel to weather deck; registered moulded depth 8.3 m) | 8.3 m (27.2 ft) moulded depth; ~9.2 m keel to weather deck (guess to match 14–16 m top over 31 m sand at 65° list) | 11.2 m | – | [Wikipedia](https://en.wikipedia.org/wiki/SS_Yongala) |
 | Bow heading | about 347° (NNW) | 347.5° | +0.5° | [Wikipedia](https://en.wikipedia.org/wiki/SS_Yongala) |
 | Hull lean to starboard | 60° to 70° starboard list (port side uppermost) | 65.0° | – | [Wikipedia](https://en.wikipedia.org/wiki/SS_Yongala); [Queensland Government](https://www.qld.gov.au/environment/coasts-waterways/marine-habitats/historic-shipwrecks/ss-yongala) |
-| Shallowest point (upper port side) | 14 to 16 m | 13.2 m | – | [Wikipedia](https://en.wikipedia.org/wiki/SS_Yongala); [DiveZone](https://divezone.net/divesite/ss-yongala) |
-| Deepest point (sandy seabed) | 30 to 33 m | 31.7 m | – | [Wikipedia](https://en.wikipedia.org/wiki/SS_Yongala); [DiveZone](https://divezone.net/divesite/ss-yongala) |
-| Rudder | Large rudder remains near stern (propeller missing from early salvage) | 22.2 m (20.3 to 24.5) | – | [Michael McFadyen Scuba](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=295) |
+| Shallowest point (upper port side) | 14 to 16 m | 15.2 m | – | [Wikipedia](https://en.wikipedia.org/wiki/SS_Yongala); [DiveZone](https://divezone.net/divesite/ss-yongala) |
+| Deepest point (sandy seabed) | 30 to 33 m | 32.3 m | – | [Wikipedia](https://en.wikipedia.org/wiki/SS_Yongala); [DiveZone](https://divezone.net/divesite/ss-yongala) |
+| Rudder | Large rudder remains near stern (propeller missing from early salvage) | 24.6 m (22.4 to 26.6) | – | [Michael McFadyen Scuba](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=295) |
 
 The researched facts were gathered for issue #6, retrieved 2026-12-22.
 
@@ -39,7 +39,7 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 
 | Opening | Width |
 |---|---|
-| stern-rudder | -0.9 m |
+| stern-rudder | -2.8 m |
 
 ## Where the sources disagree
 

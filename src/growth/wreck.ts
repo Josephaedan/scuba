@@ -100,7 +100,8 @@ const KINDS: Kind[] = [
   {
     id: "xestospongia-testudinaria",
     want: { hull: 34 },
-    size: [0.5, 1.1],
+    size: [0.38, 0.72],
+    sink: 0.22,
     mute: 0.65,
   },
   {
