@@ -237,6 +237,13 @@ try {
       cutU: 0,
       preview: { w: 262, h: 112, s: 1.5, u0: -87, v0: -37 },
     },
+    "um-el-faroud": {
+      box: [-75, -75, 75, 75],
+      step: 0.4,
+      rot: 135,
+      cutU: 0,
+      preview: { w: 262, h: 112, s: 1.5, u0: -87, v0: -37 },
+    },
     "richelieu-rock": {
       box: [-70, -60, 70, 60],
       step: 0.4,
