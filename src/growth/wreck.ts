@@ -34,8 +34,10 @@ interface Kind {
   size: [number, number];
   /** How far its colour is turned to the olive and tan round it. */
   mute: number;
-  /** A sheet that lies along the face. Sheets may overlap the things that stand up. */
+  /** A sheet or mound that lies along the face. May overlap the things that stand up. */
   sheet?: boolean;
+  /** Sunk slightly into the surface so crust mounds fuse onto rods and rims. */
+  sink?: number;
   /** Not drawn from farther off than this, m. */
   within?: number;
 }
@@ -46,12 +48,30 @@ interface Kind {
  */
 const KINDS: Kind[] = [
   {
+    id: "porites",
+    want: { hull: 2400, plate: 3200, rod: 3600 },
+    size: [0.07, 0.2],
+    mute: 0.9,
+    sheet: true,
+    sink: 0.06,
+    within: 24,
+  },
+  {
+    id: "dipsastraea",
+    want: { hull: 1600, plate: 2200, rod: 2800 },
+    size: [0.06, 0.17],
+    mute: 0.9,
+    sheet: true,
+    sink: 0.055,
+    within: 22,
+  },
+  {
     id: "turf",
     want: { hull: 5500, plate: 6000, rod: 1800 },
     size: [0.3, 0.7],
     mute: 0.55,
     sheet: true,
-    within: 30,
+    within: 26,
   },
   {
     id: "encrusting-coral",
@@ -59,23 +79,23 @@ const KINDS: Kind[] = [
     size: [0.3, 0.8],
     mute: 0.8,
     sheet: true,
-    within: 45,
+    within: 34,
   },
   {
     id: "monanchora-clathrata",
-    want: { hull: 320, plate: 300 },
-    size: [0.25, 0.65],
-    mute: 0.85,
+    want: { hull: 380, plate: 420, rod: 260 },
+    size: [0.22, 0.55],
+    mute: 0.65,
     sheet: true,
-    within: 40,
+    within: 32,
   },
   {
     id: "hydroid",
-    want: { hull: 1500, plate: 1500, rod: 900 },
-    size: [0.35, 0.8],
+    want: { hull: 1600, plate: 2200, rod: 1500 },
+    size: [0.32, 0.72],
     mute: 0.35,
     sheet: true,
-    within: 36,
+    within: 30,
   },
   {
     id: "xestospongia-testudinaria",
@@ -85,36 +105,40 @@ const KINDS: Kind[] = [
   },
   {
     id: "tube-sponge",
-    want: { hull: 220, plate: 220 },
-    size: [0.28, 0.65],
-    mute: 0.65,
-    within: 40,
+    want: { hull: 240, plate: 280, rod: 140 },
+    size: [0.22, 0.55],
+    mute: 0.55,
+    within: 32,
   },
   {
     id: "acanthella-cavernosa",
-    want: { hull: 110, plate: 60 },
-    size: [0.2, 0.42],
-    mute: 0.75,
-    within: 40,
+    want: { hull: 240, plate: 320, rod: 260 },
+    size: [0.09, 0.24],
+    mute: 0.45,
+    sheet: true,
+    sink: 0.05,
+    within: 26,
   },
   {
     id: "anthogorgia-caerulea",
-    want: { hull: 200, plate: 110, rod: 80 },
-    size: [0.45, 1],
-    mute: 0.5,
+    want: { hull: 160, plate: 60, rod: 20 },
+    size: [0.4, 0.92],
+    mute: 0.7,
+    within: 38,
   },
   {
     id: "junceella",
-    want: { hull: 160, plate: 60, rod: 90 },
-    size: [0.6, 1.3],
+    want: { hull: 160, plate: 90, rod: 110 },
+    size: [0.55, 1.2],
     mute: 0.45,
-    within: 45,
+    within: 36,
   },
   {
     id: "antipathes",
-    want: { hull: 180, plate: 60 },
-    size: [0.55, 1.2],
+    want: { hull: 220, plate: 220, rod: 160 },
+    size: [0.48, 1.1],
     mute: 0.25,
+    within: 36,
   },
 ];
 
@@ -156,6 +180,8 @@ interface Seat {
   l?: number[];
   /** The largest piece a narrow face or a rod can bear, m. */
   most?: number;
+  /** Inward vector when seated on an opening contour, so hanging growth leans into the blue water. */
+  rimLean?: Vec3;
 }
 
 /** True where (u, w) is inside the outline. */
@@ -167,6 +193,33 @@ function within(outline: [number, number][], u: number, w: number): boolean {
       inside = !inside;
   });
   return inside;
+}
+
+/** Places on the skin of an old wreck's thin parts, about one in each quarter of a metre: faces, and rims. */
+function crustSeats(
+  T: Terrain,
+  { first, count }: NonNullable<Terrain["crust"]>,
+  out: Seat[],
+): void {
+  const { ships, floorHeight } = T.field,
+    ship = ships.find((s) => s.overgrowth > 0.6)!,
+    taken = new Set<string>();
+  for (let i = first; i < first + count; i++) {
+    const v = T.V.subarray(i * 8, i * 8 + 8),
+      long = Math.hypot(v[3], v[4], v[5]),
+      p = [v[0], v[1], v[2]],
+      n = [v[3] / long, v[4] / long, v[5] / long],
+      rim = long - 3 > 0.6,
+      cell = `${p.map((x) => Math.floor(x / 0.25))}`;
+    // growth on a face needs the light; what hangs from a rim is fed by the current through the opening
+    if (n[1] < (rim ? -0.95 : -0.5) || v[6] < (rim ? 0.12 : 0.3)) continue;
+    if (p[1] > -1 || p[1] - floorHeight(p[0], p[2]) < 0.4) continue;
+    if (taken.has(cell)) continue;
+    taken.add(cell);
+    const seat: Seat = { on: "plate", ship, p, n, l: [v[6], v[7]] };
+    if (rim) Object.assign(seat, { most: 0.6, rimLean: n });
+    out.push(seat);
+  }
 }
 
 /** Every place on the wreck that faces up or out and sees the daylight. */
@@ -188,7 +241,10 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
     if (ship && open("hull", ship, p, n))
       out.hull.push({ on: "hull", ship, p, n, l: [v[6], v[7]] });
   }
+  if (T.crust) crustSeats(T, T.crust, out.plate);
   for (const ship of ships) {
+    // all that is thin on an old wreck is under the one skin
+    if (T.crust && ship.overgrowth > 0.6) continue;
     for (const s of ship.slabs) {
       const outline = s.poly,
         most = Math.max(0.3, 2.5 * Math.min(s.hx, s.hz));
@@ -276,29 +332,58 @@ export function placeWreckGrowth(
             if (len(sub(o.p, p)) < (o.r + r) * 0.62) return false;
     return avoid.every((a) => len(sub(a, p)) > r + 0.4);
   };
+  // Crust-matching colours for overgrown wreck mounds: mostly rusty red, maroon, pink-red, brown and dark olive.
+  const CRUST_COLOURS = [
+    "#5a241b",
+    "#742d26",
+    "#4a1f1b",
+    "#6b3b28",
+    "#3f2a1d",
+    "#843c32",
+    "#522224",
+    "#643422",
+  ];
+  const OLIVE_COLOURS = ["#5c5e3c", "#6e5c3e"];
   /** Makes a piece of species `sp` on a seat, if all of it fits there. */
   const stand = (kind: Kind, sp: number, seat: Seat, s: number): boolean => {
     const { data } = SPECIES[sp],
       sheet = kind.sheet ? 1 : 0,
+      isMound = kind.id === "porites" || kind.id === "dipsastraea",
       r = s * (sheet ? 0.3 : 0.35);
     if (!clear(sheet, seat.p, r)) return false;
     const listed = siteCoral(site, sp)?.morphs,
       morph = listed
         ? listed[R.int(0, listed.length - 1)]
         : R.int(0, data.morphs.length - 1),
-      n = seat.n as Vec3;
+      n = seat.n as Vec3,
+      col =
+        isMound && seat.ship.overgrowth > 0.5
+          ? hex(
+              R.next() < 0.96
+                ? CRUST_COLOURS[R.int(0, CRUST_COLOURS.length - 1)]
+                : OLIVE_COLOURS[R.int(0, OLIVE_COLOURS.length - 1)],
+            )
+          : hex(data.morphs[morph].polyp);
     const o: Growth = {
       k: 6,
       sp,
       morph,
-      // what stands up is sunk a little; a sheet lies just proud of the face, or the plating hides it
-      p: add(seat.p as Vec3, n, sheet ? 0.02 : -0.03),
+      // what stands up or is a mound is sunk a little; a flat sheet lies just proud of the face, or the plating hides it
+      p: add(
+        seat.p as Vec3,
+        n,
+        kind.sink !== undefined ? -kind.sink : sheet ? 0.02 : -0.03,
+      ),
       r,
       s,
-      // what stands up turns to the light; a sheet lies as the face does
-      u: sheet ? seat.n : norm(add(n, [0, 0.55, 0])),
+      // what stands up turns to the light (or leans into the opening on rim seats); a sheet lies as the face does
+      u: sheet
+        ? seat.n
+        : seat.rimLean
+          ? norm(add(seat.rimLean, [0, -0.2, 0]))
+          : norm(add(n, [0, 0.55, 0])),
       y: R.range(0, 6.28),
-      c: hex(data.morphs[morph].polyp),
+      c: col,
       l: [1, 1],
       f: data.sway,
       seated: true,
@@ -332,20 +417,78 @@ export function placeWreckGrowth(
     );
   }
 
+  // Along the rims of the openings: sponges, mounds, and bushes that lean out into the water.
+  const rimSeats = all.plate.filter((s) => s.rimLean);
+  const rimKinds = [
+    {
+      kind: KINDS.find((k) => k.id === "hydroid")!,
+      chance: 0.6,
+      size: [0.22, 0.52] as [number, number],
+    },
+    {
+      kind: KINDS.find((k) => k.id === "antipathes")!,
+      chance: 0.32,
+      size: [0.28, 0.62] as [number, number],
+    },
+    {
+      kind: KINDS.find((k) => k.id === "anthogorgia-caerulea")!,
+      chance: 0.03,
+      size: [0.25, 0.55] as [number, number],
+    },
+    {
+      kind: KINDS.find((k) => k.id === "acanthella-cavernosa")!,
+      chance: 0.42,
+      size: [0.1, 0.22] as [number, number],
+    },
+    {
+      kind: KINDS.find((k) => k.id === "porites")!,
+      chance: 0.5,
+      size: [0.08, 0.17] as [number, number],
+    },
+  ];
+  for (const seat of rimSeats) {
+    for (const rk of rimKinds) {
+      if (R.next() > rk.chance) continue;
+      const sp = speciesIndex(rk.kind.id);
+      if (!grows(site, sp)) continue;
+      stand(rk.kind, sp, seat, R.range(...rk.size));
+    }
+  }
+
   for (const kind of KINDS) {
     const sp = speciesIndex(kind.id),
       { data } = SPECIES[sp],
       h = data.habitat,
-      much = Math.min(amount(site, sp), 1.5);
+      ov = ships.length ? Math.max(...ships.map((s) => s.overgrowth)) : 0.35,
+      bushy =
+        kind.id === "hydroid" ||
+        kind.id === "antipathes" ||
+        kind.id === "anthogorgia-caerulea" ||
+        kind.id === "junceella",
+      mound =
+        kind.id === "porites" ||
+        kind.id === "dipsastraea" ||
+        kind.id === "acanthella-cavernosa",
+      scale = ov > 0.5 ? (bushy ? 1.85 : mound ? 1.35 : 1.18) : 1,
+      much = Math.min(amount(site, sp) * scale, 2.2);
     if (!grows(site, sp)) continue;
     for (const on of ["hull", "plate", "rod"] as const) {
       const from = all[on],
-        want = Math.round((kind.want[on] ?? 0) * much);
+        want = Math.round(
+          // rods are under the same skin as the plates there
+          ((kind.want[on] ?? 0) +
+            (T.crust && on === "plate" ? (kind.want.rod ?? 0) : 0)) *
+            much,
+        );
       let made = 0;
       for (let t = 0; t < want * 40 && made < want && from.length; t++) {
         const seat = from[Math.floor(R.next() * from.length)],
           { p, n } = seat;
-        if (n[1] <= h.normalY[0] || n[1] >= h.normalY[1] || p[1] > -h.minDepth)
+        const lowN =
+          seat.ship.overgrowth > 0.5 && (bushy || (mound && on === "rod"))
+            ? -1.01
+            : h.normalY[0];
+        if (n[1] <= lowN || n[1] >= h.normalY[1] || p[1] > -h.minDepth)
           continue;
         // Thickest where light and current reach: on what faces up, along edges, and in patches.
         const thick =

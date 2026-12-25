@@ -797,16 +797,14 @@ export function createWreck(
         } = s,
         base = floors[k],
         mid = base + high / 2;
-      /** Round ports, or square panes with posts between. */
+      /** Round ports, or rounded-corner panes with posts between. */
       const openings = (span: number) => (u: number, w: number) =>
         windows === "ports"
           ? Math.hypot(row(u + span, 2.2), w - 0.25) < 0.27 &&
             Math.abs(u) < span - 0.6
           : windows === "panes" &&
             Math.abs(u) < span - 0.3 &&
-            row(u + span, 1.05) < 0.36 &&
-            w > -0.05 &&
-            w < 0.75;
+            Math.hypot(row(u + span, 1.05) / 0.36, (w - 0.35) / 0.4) < 1.08;
       for (const side of [1, -1]) {
         // The doorways a diver goes through, fore and aft in the lowest storey.
         const door = (u: number, w: number) =>
@@ -1754,6 +1752,10 @@ export function createWreck(
     /** The world position of a point given in ship or floor terms. */
     place,
     onShip,
+    /** How thickly marine growth covers the hull (0..1). */
+    overgrowth: w.overgrowth ?? 0.35,
+    /** How rusty red the exposed steel is (0..1). */
+    rust: w.rust ?? 0.25,
     /** Which part of the wreck is nearest to p, and how far it is. */
     nearest(p: number[]): [string, number] {
       let id = "hull",

@@ -683,6 +683,18 @@
                     "minimum": 0,
                     "maximum": 1
                   },
+                  "overgrowth": {
+                    "description": "How thickly marine growth covers the hull and hides the steel, 0 (clean) to 1 (completely overgrown, no seams or rivets visible). Default 0.35.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "rust": {
+                    "description": "How rusty red the exposed steel is, 0 (dull grey-olive steel) to 1 (deep rusty red-brown). Default 0.25.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
                   "breaks": {
                     "maxItems": 4,
                     "type": "array",

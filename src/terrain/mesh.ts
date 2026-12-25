@@ -5,6 +5,7 @@ import type { Vec3 } from "../maths/types";
 import { vn } from "../maths/noise";
 import { detailMesh, lumpMesh, type Scatter } from "./wreck-detail";
 import { slabMesh } from "./slab";
+import { crusted, crustMesh } from "./crust";
 import { reject, type Site } from "../config/parse";
 
 /**
@@ -20,6 +21,8 @@ export interface Terrain {
   reefN: number;
   /** The indices of the coarse sand sheet, far and under the sampled block. */
   sheet: { first: number; count: number };
+  /** The corners of the skin grown over the thin parts of an old wreck. */
+  crust?: { first: number; count: number };
   /** For a site with a wreck or slope: the hull coordinates of each vertex, the terrain's second buffer. */
   hull?: Float32Array;
   /** The distance field the surface was extracted from. */
@@ -58,6 +61,34 @@ function hullCoords(V: Float32Array, field: Field): Float32Array {
     out.set(ship.coords(p), i * 3);
   }
   return out;
+}
+
+/**
+ * The baked light of each corner, evened out along the skin. It is worked out once for each half metre, which on
+ * its own would show as squares.
+ */
+function evened(
+  I: number[],
+  lightOf: (k: number) => number[],
+  count: number,
+  passes = 6,
+): Float32Array {
+  let L = new Float32Array(count * 2);
+  for (let k = 0; k < count; k++) L.set(lightOf(k), k * 2);
+  for (let pass = 0; pass < passes; pass++) {
+    const sum = L.slice(),
+      n = new Float32Array(count).fill(1);
+    for (let t = 0; t < I.length; t += 3)
+      for (let c = 0; c < 3; c++) {
+        const a = I[t + c],
+          b = I[t + ((c + 1) % 3)];
+        sum[a * 2] += L[b * 2];
+        sum[a * 2 + 1] += L[b * 2 + 1];
+        n[a]++;
+      }
+    L = sum.map((x, k) => x / n[k >> 1]);
+  }
+  return L;
 }
 
 function checkFits(site: Site, field: Field): void {
@@ -255,6 +286,18 @@ export function buildTerrain(site: Site, bare = false): Terrain {
       const i = b0 + a + k * (M + 1);
       I.push(i, i + M + 1, i + 1, i + 1, i + M + 1, i + M + 2);
     }
+  if (!bare && ships.some((s) => s.overgrowth > 0.6)) {
+    // The lips of the holes in an overgrown hull are round, so its light has no hard steps either.
+    const own = I.slice(0, sheet.first),
+      light = evened(own, (k) => [V[k * 8 + 6], V[k * 8 + 7]], b0, 2);
+    for (let k = 0; k < b0; k++)
+      if (Math.hypot(V[k * 8 + 3], V[k * 8 + 4], V[k * 8 + 5]) > 2.5) {
+        // and the back of a plate in open water has the light of the water round it
+        const open = 0.42 * daylight([V[k * 8], V[k * 8 + 1], V[k * 8 + 2]]);
+        V[k * 8 + 6] = Math.max(light[k * 2], open);
+        V[k * 8 + 7] = light[k * 2 + 1];
+      }
+  }
   // The thin parts of wrecks, lit like the rest. Then they go into the field, to be bumped into.
   const lights = new Map<number, number[]>();
   /** Light on a thin part: baked as for the hull, once for each half metre and facing. */
@@ -295,6 +338,12 @@ export function buildTerrain(site: Site, bare = false): Terrain {
         ),
       );
     }
+  };
+  let crust: Terrain["crust"];
+  /** Light on the skin of the thin parts. Out in the open even the back of a beam has the light of the water round it. */
+  const litOutside = (p: number[], n: number[]) => {
+    const [sky, sun] = lightOn(p, n);
+    return [Math.max(sky, 0.42 * daylight(p)), sun];
   };
   for (const ship of ships) {
     // Growth on the hull: a few low lumps on what faces up, small clumps and sponges all over the outside, and
@@ -343,15 +392,69 @@ export function buildTerrain(site: Site, bare = false): Terrain {
         }
       });
     };
-    lumps(up, { every: 2.4, radius: [0.2, 0.45], tall: 0.3, bare: 0.45 });
-    lumps(all, {
-      every: 0.8,
-      radius: [0.08, 0.42],
-      tall: 0.45,
-      bare: 0.3,
-      patchy: true,
+    const ov = bare ? 0 : ship.overgrowth;
+    lumps(up, {
+      every: ov > 0.6 ? 2.0 : 2.4,
+      radius: [0.2, 0.48],
+      tall: ov > 0.6 ? 0.52 : 0.3,
+      bare: ov > 0.6 ? 0.25 : 0.45,
     });
-    lumps(rim, { every: 0.55, radius: [0.1, 0.34], tall: 0.8, bare: 0.2 });
+    lumps(all, {
+      every: ov > 0.6 ? 0.72 : 0.8,
+      radius: [0.1, 0.42],
+      tall: ov > 0.6 ? 0.68 : 0.45,
+      bare: ov > 0.6 ? 0.16 : 0.3,
+      patchy: ov <= 0.6,
+    });
+    lumps(rim, {
+      every: ov > 0.6 ? 0.46 : 0.55,
+      radius: [0.09, 0.32],
+      tall: ov > 0.6 ? 1.05 : 0.8,
+      bare: ov > 0.6 ? 0.1 : 0.2,
+    });
+    if (ov > 0.6) {
+      // So long under water that its thin parts have grown together.
+      const first = V.length / 8,
+        skin = crustMesh(
+          ship.slabs,
+          ship.tubes.filter(crusted),
+          (p) =>
+            ship.distance(p[0], p[1], p[2]) < 0.4 ||
+            p[1] - floorHeight(p[0], p[2]) < 0.3,
+        ),
+        light = evened(
+          skin.i,
+          (k) =>
+            litOutside(
+              skin.v.slice(k * 7, k * 7 + 3),
+              skin.v.slice(k * 7 + 3, k * 7 + 6),
+            ),
+          skin.v.length / 7,
+        );
+      for (let k = 0; k < skin.v.length / 7; k++) {
+        const [x, y, z, nx, ny, nz, edge] = skin.v.slice(k * 7, k * 7 + 7),
+          made = MATERIAL.wreck + edge;
+        V.push(
+          x,
+          y,
+          z,
+          nx * made,
+          ny * made,
+          nz * made,
+          light[k * 2],
+          light[k * 2 + 1],
+        );
+      }
+      for (const k of skin.i) I.push(first + k);
+      crust = { first, count: skin.v.length / 7 };
+      extra(
+        detailMesh(
+          ship.tubes.filter((t) => !crusted(t)),
+          bare,
+        ),
+      );
+      continue;
+    }
     lumps(rail, { every: 0.3, radius: [0.08, 0.24], tall: 1, bare: 0.3 });
     // Rails and rods carry thick pale growth.
     extra(detailMesh(ship.tubes, bare));
@@ -366,6 +469,7 @@ export function buildTerrain(site: Site, bare = false): Terrain {
     I: new Uint32Array(I),
     reefN: b0,
     sheet,
+    crust,
     field,
     hull: layered ? hullCoords(vertices, field) : undefined,
   };
