@@ -2664,6 +2664,8 @@ export function createWreck(
     slabs,
     walls,
     crisp: crisp.flatMap((c) => c.v),
+    /** Stand-ins of the parts drawn as they are, by which they are measured. */
+    crispStops: crisp.flatMap((c) => c.stops),
     glows,
     openings,
     routes,

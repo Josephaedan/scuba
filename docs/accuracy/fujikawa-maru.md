@@ -22,7 +22,7 @@ value lies inside what the sources give.
 | Deepest point (seabed) | 30 to 37 m (34 m fact box) | 34.2 m | within range | [Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/); [Blue Rides](https://www.bluerides.com/dive-sites/fujikawa-maru) |
 | Bow 6-inch gun | on forecastle (~12-16 m) | 14.4 m (12.7 to 15.8) | within range | [Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru); [Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/) |
 | Collapsed bridge house | crumpled heap after 2014 typhoon (~9-16 m) | 14.2 m (10.9 to 17.5) | within range | [Scuba Diving (2017)](https://www.scubadiving.com/can-truk-lagoon-be-saved); [Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/) |
-| Hold 2 Zero fighter aircraft | inside hold 2 near seabed (~28-33 m) | 31.1 m (30.5 to 32.5) | within range | [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226); [Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru) |
+| Hold 2 Zero fighter aircraft | inside hold 2 near seabed (~28-33 m) | 31.3 m (31.3 to 31.3) | within range | [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226); [Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru) |
 | Stern gun | on raised poop deck (~13-17 m) | 15.1 m (13.1 to 16.0) | within range | [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226) |
 | Rudder | about 34 m near propeller | **not found** | – | [McFadyen](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226) |
 
@@ -74,14 +74,16 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 ## What is guessed
 
 - Bow heading (340° NNW), hull lines, sheer curve, raised island extents, and moulded hull depth (14.5 m).
-- Exact cargo hold hatch dimensions, bulkhead doorway sizes, and placement of the two representative A6M Zero fuselages in Hold 2.
+- Exact cargo hold hatch dimensions, bulkhead doorway sizes, and which Zero piece, drum and panel lies where in Hold 2, and their sizes.
 - Torpedo hole enlarged slightly (~8 x 6 m) relative to the reported ~5 x 3-4 m for reliable diver swim-through.
 - Monthly visibility (21 m all year) estimated between lagoon (12-18 m) and wreck (25 m) reports.
 - Starting camera position ahead of the bow gun.
+- The coral cover on the decks: which species, how large and where (from the look of photos, not from a survey).
+- The layout of the openings along the deckhouse, the telegraph's size and place, and the shape of the compressor.
 
 ## Where the reconstruction is weak
 
-- Only two representative disassembled A6M Zero fighter fuselages are modelled in Hold 2 rather than all 5-9 reported aircraft and loose wing sections.
+- Hold 2 holds pieces for about two A6M Zeros (two fuselage sections, two wings, one tail, one engine) rather than all 5-9 reported aircraft.
 - The funnel is modelled upright rather than listing ~25° to starboard because the current `funnel` part kind is aligned to the hull frame.
 - The midships engine room shows the diesel engine block and 'R2-D2' air compressor as simplified shapes rather than full catwalks, lathes and piping.
 - All hull plating is heavily encrusted rusty red-brown to reflect 80+ years underwater since 1944; no clean plates or rivets are drawn.
@@ -92,3 +94,4 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 - Marine species records: iNaturalist observations within 0.7 km (CC BY-NC 4.0; catalogue/fujikawa-maru/cc-by-nc.json).
 - Sea surface temperature: NOAA Coral Reef Watch 2021-2025 (public domain; catalogue/fujikawa-maru/open.json).
 - Position cross-check: OpenStreetMap node 4031617721 (ODbL-1.0; catalogue/fujikawa-maru/odbl.json).
+- Shapes compared by eye with [Wikimedia Commons photos](https://commons.wikimedia.org/wiki/Category:Fujikawa_Maru) (looked at, not used in the build).
