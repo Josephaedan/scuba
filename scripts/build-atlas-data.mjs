@@ -226,7 +226,7 @@ try {
     "usat-liberty": {
       box: [-106, -72, 106, 50],
       step: 0.4,
-      rot: 67,
+      rot: 54,
       cutU: -20,
       preview: { w: 262, h: 112, s: 1.7, u0: -79, v0: -34 },
     },
