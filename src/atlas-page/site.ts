@@ -80,7 +80,7 @@ function defaultViewForSite(detail: AtlasSiteDetail): {
 
 /** Whether the water around the rock or wreck is dark enough that text on it must be light. */
 function isDeepChart(detail: AtlasSiteDetail): boolean {
-  return detail.id !== "usat-liberty" && edgeDepth(detail.topo) > 22;
+  return !detail.topo.hasSlope && edgeDepth(detail.topo) > 22;
 }
 
 /** Behind dark names that lie on the golden rock. */
@@ -162,7 +162,7 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     }
   }
 
-  // Landmark callouts (curated offsets for USAT Liberty and SS Thistlegorm, clean auto layout for others)
+  // Landmark callouts: use site-supplied labelOffset when present, else clean auto layout.
   const libertyOffsets: Record<string, [number, number]> = {
     "Rudder swim-through": [-150, -86],
     "Stern gun": [-215, -46],
@@ -171,40 +171,41 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     Booms: [95, 58],
     "Foredeck gun": [-20, -186],
   };
-  const thistlegormOffsets: Record<string, [number, number]> = {
-    "Stern guns": [-30, -125],
-    "Blast gap": [0, 145],
-    "Hold 3": [-10, -110],
-    Bridge: [0, -145],
-    "Hold 2": [10, -110],
-    "Hold 1": [10, -110],
-    Bow: [55, -80],
-    "Port locomotive": [125, -6],
-    "Starboard locomotive": [-140, 22],
-  };
 
   const [bx, by] = X(topo.start.p[0], topo.start.p[1]);
   const taken: Box[] = [
     [0, 0, Math.min(800, 60 + detail.name.length * 52), 185], // title
     [900, 0, 1440, 100], // figures
     [1270, 455, 1390, 580], // compass
-    [bx - 150, by - 18, bx + 18, by + 28], // start
   ];
   for (const l of topo.landmarks) {
     const [x, y] = X(l.p[0], l.p[1]);
     taken.push([x - 9, y - 9, x + 9, y + 9]);
   }
 
+  // Decide which side of the start beacon is clear for "You start here".
+  const leftStartBox: Box = [bx - 165, by - 20, bx - 18, by + 26];
+  const rightStartBox: Box = [bx + 18, by - 20, bx + 165, by + 26];
+  const startClash = (b: Box) => {
+    let c =
+      b[0] < 50 || b[2] > MW - 50 || b[1] < 50 || b[3] > MH - 50 ? 1e6 : 0;
+    for (const t of taken) {
+      c +=
+        Math.max(0, Math.min(b[2], t[2]) - Math.max(b[0], t[0])) *
+        Math.max(0, Math.min(b[3], t[3]) - Math.max(b[1], t[1]));
+    }
+    return c;
+  };
+  const startRight = startClash(rightStartBox) < startClash(leftStartBox);
+  taken.push(startRight ? rightStartBox : leftStartBox);
+
   for (let idx = 0; idx < topo.landmarks.length; idx++) {
     const l = topo.landmarks[idx];
     const [x, y] = X(l.p[0], l.p[1]);
     if (x < 30 || x > MW - 30 || y < 30 || y > MH - 30) continue;
     const preset =
-      detail.id === "usat-liberty"
-        ? libertyOffsets[l.name]
-        : detail.id === "ss-thistlegorm"
-          ? thistlegormOffsets[l.name]
-          : undefined;
+      l.labelOffset ??
+      (detail.id === "usat-liberty" ? libertyOffsets[l.name] : undefined);
     if (detail.id === "usat-liberty" && !preset) continue;
     const width = Math.max(44, l.name.length * 9.6);
     const [dx, dy] = preset ?? placeLabel(x, y, width, taken);
@@ -245,12 +246,16 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
   // Start point beacon
   const [sx, sy] = X(topo.start.p[0], topo.start.p[1]);
   out += renderReadyMarker(sx, sy, 8);
+  const startLabelX = startRight ? sx + 24 : sx - 24;
+  const startAnchor = startRight ? "start" : "end";
   const startCell =
-    Math.round((topo.start.p[0] - 8 - topo.x0) / topo.step) +
+    Math.round(
+      (topo.start.p[0] + (startRight ? 8 : -8) - topo.x0) / topo.step,
+    ) +
     Math.round((topo.start.p[1] - topo.z0) / topo.step) * topo.w;
   const startOnRock =
     !!topo.floor && topo.wreckless && prepareReef(topo).rise[startCell] > CLEAR;
-  out += `<g class="lm" stroke="${startOnRock ? ROCK_HALO : depthTint(31)}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${startOnRock ? PALETTE.ink : PALETTE.shell}"><text x="${(sx - 24).toFixed(1)}" y="${(sy + 2).toFixed(1)}" text-anchor="end">You start here</text><text class="s" x="${(sx - 24).toFixed(1)}" y="${(sy + 20).toFixed(1)}" text-anchor="end">${topo.start.depth} m</text></g>`;
+  out += `<g class="lm" stroke="${startOnRock ? ROCK_HALO : depthTint(31)}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${startOnRock ? PALETTE.ink : PALETTE.shell}"><text x="${startLabelX.toFixed(1)}" y="${(sy + 2).toFixed(1)}" text-anchor="${startAnchor}">You start here</text><text class="s" x="${startLabelX.toFixed(1)}" y="${(sy + 20).toFixed(1)}" text-anchor="${startAnchor}">${topo.start.depth} m</text></g>`;
 
   // Scale bar (0, 20, 40 m)
   const sbX = 882 - 40 * s; // ends before the Start button

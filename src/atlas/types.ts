@@ -36,6 +36,8 @@ export interface SiteLandmark {
   depth: number | null;
   /** Projected onto the map's rotated u,v plane (metres). */
   p: [number, number];
+  /** Optional [dx, dy] pixel offset for the landmark's chart label. */
+  labelOffset?: [number, number];
 }
 
 export interface FloorGrid {

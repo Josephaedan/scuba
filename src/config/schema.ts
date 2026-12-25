@@ -619,6 +619,12 @@ const Landmark = fact({
     .min(1)
     .optional()
     .describe("Name of the terrain piece this landmark marks, if any."),
+  labelOffset: z
+    .tuple([z.number(), z.number()])
+    .optional()
+    .describe(
+      "Optional [dx, dy] pixel offset for the landmark's chart label on the site page map.",
+    ),
 });
 
 /** One coordinate of a school's centre: fixed, or swinging slowly about a middle value. */

@@ -1754,6 +1754,25 @@ export function createWreck(
         };
         addWheel(fWheelX);
         addWheel(rWheelX);
+        // Short mudguard arcs over front and rear wheels
+        for (const [cx, startA, endA] of [
+          [fWheelX, Math.PI * 0.2, Math.PI * 0.85],
+          [rWheelX, Math.PI * 0.15, Math.PI * 0.85],
+        ] as [number, number, number][]) {
+          const mgR = wR + 0.085;
+          for (let i = 0; i < 3; i++) {
+            const a0 = startA + ((endA - startA) * i) / 3;
+            const a1 = startA + ((endA - startA) * (i + 1)) / 3;
+            tubes.push({
+              id: p.id,
+              a: point(fr, cx + Math.cos(a0) * mgR, wR + Math.sin(a0) * mgR, 0),
+              b: point(fr, cx + Math.cos(a1) * mgR, wR + Math.sin(a1) * mgR, 0),
+              radius: 0.055,
+              fitting: true,
+              crisp: true,
+            });
+          }
+        }
         tubes.push(
           // Raked front forks (left & right)
           {
@@ -1854,21 +1873,21 @@ export function createWreck(
         break;
       }
       case "locomotive": {
-        // LMS Stanier Class 8F steam locomotive: grounded frame, long cylindrical boiler, smokebox, stack, steam dome, hollowed cab, flanged wheels & rods.
+        // LMS Stanier Class 8F steam locomotive: deeply grounded frame, long cylindrical boiler, smokebox door, stack, steam dome, hollowed cab, flanged wheels & rods.
         const [long, wide, tall] = p.size ?? [12.4, 2.8, 3.9];
         const bR = Math.max(0.95, wide * 0.36);
         const wR = Math.max(0.65, tall * 0.175);
         const deckY = wR * 1.55;
-        const boilerY = deckY + bR * 0.92;
+        const boilerY = deckY + bR * 1.02;
         local(p.id, fr, long + wide + tall, (l, up, v) => {
-          // Grounded heavy base block between frames so underside is never torn or floating on 0.45 m grid
+          // Grounded heavy base block running below wheel bottom so the underside is always buried in sand
           const base = box(
             l,
-            up - wR * 0.8,
+            up - wR * 0.52,
             v,
             long * 0.47,
-            wR * 0.8,
-            wide * 0.36,
+            wR * 0.92,
+            wide * 0.38,
           );
           const cabOuter = box(
             l + long * 0.34,
@@ -1901,8 +1920,8 @@ export function createWreck(
           return Math.min(
             base,
             // Running plate / deck along full length
-            box(l, up - deckY, v, long * 0.49, 0.26, wide * 0.48),
-            // Long cylindrical boiler
+            box(l, up - deckY, v, long * 0.49, 0.2, wide * 0.48),
+            // Long cylindrical boiler standing proud of the running plate
             cylinder(
               l - long * 0.07,
               Math.hypot(up - boilerY, v),
@@ -1914,16 +1933,32 @@ export function createWreck(
               l - long * 0.34,
               Math.hypot(up - boilerY, v),
               long * 0.11,
-              bR * 1.07,
+              bR * 1.09,
             ),
-            // Front cylinder saddle / steam chests
+            // Domed smokebox door on the front face
+            cylinder(
+              l - long * 0.455,
+              Math.hypot(up - boilerY, v),
+              0.18,
+              bR * 0.72,
+            ),
+            // Front cylinder saddle / steam chests grounded into the sand
             box(
               l - long * 0.36,
-              up - wR * 1.05,
+              up - wR * 0.85,
               v,
-              long * 0.1,
-              wR * 0.65,
+              long * 0.11,
+              wR * 0.85,
               wide * 0.48,
+            ),
+            // Front bufferbeam
+            box(
+              l - long * 0.48,
+              up - (deckY - 0.12),
+              v,
+              0.22,
+              0.42,
+              wide * 0.5,
             ),
             // Hollowed cab at rear
             Math.max(cabOuter, -cabCut),
@@ -1960,22 +1995,24 @@ export function createWreck(
             fitting: true,
           });
         }
-        // Smokestack & steam dome
+        // Smokestack & steam dome (crisp so the chimney and dome read clearly against the boiler cylinder)
         tubes.push(
           {
             id: p.id,
             a: point(fr, long * 0.34, boilerY + bR * 0.85, 0),
-            b: point(fr, long * 0.34, boilerY + bR * 0.85 + 1.05, 0),
+            b: point(fr, long * 0.34, boilerY + bR * 0.85 + 1.25, 0),
             radius: 0.28,
-            flare: 0.38,
+            flare: 0.4,
             fitting: true,
+            crisp: true,
           },
           {
             id: p.id,
             a: point(fr, long * 0.04, boilerY + bR * 0.82, 0),
-            b: point(fr, long * 0.04, boilerY + bR * 0.82 + 0.62, 0),
+            b: point(fr, long * 0.04, boilerY + bR * 0.82 + 0.68, 0),
             radius: 0.42,
             fitting: true,
+            crisp: true,
           },
         );
         break;

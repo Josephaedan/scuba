@@ -455,6 +455,7 @@ try {
         z: l.z,
         depth: l.depth ?? null,
         p: R(l.x, l.z).map((n) => +n.toFixed(2)),
+        ...(l.labelOffset ? { labelOffset: l.labelOffset } : {}),
       })),
       start: {
         x: parsed.start.x,
