@@ -58,6 +58,7 @@ fn rotY(v:vec3f,s:f32,c:f32)->vec3f{
   let t=g.cam.w;
 
   var rel:vec3f;
+  var hang=vec3f(0.); // from the point that is pushed aside, on the stipe, to this vertex
   var yNorm=0.;
   if(part==0){
     rel=rotY(p*spread,s,c);
@@ -68,12 +69,14 @@ fn rotY(v:vec3f,s:f32,c:f32)->vec3f{
     let aWorld=vec3f(anchor.x*spread,ay*H,anchor.z*spread);
     let offWorld=off*spread;
     rel=rotY(aWorld+offWorld,s,c);
+    hang=rotY(offWorld,s,c);
     yNorm=clamp(rel.y/max(H,1.),0.,1.);
   }else{
     let anchor=p-off;
     let aWorld=anchor*H;
     let offWorld=off*H;
     rel=rotY(aWorld+offWorld,s,c);
+    hang=rotY(offWorld,s,c);
     yNorm=clamp(rel.y/max(H,0.2),0.,1.);
   }
 
@@ -113,22 +116,30 @@ fn rotY(v:vec3f,s:f32,c:f32)->vec3f{
   }
 
   // Diver, buddies, and fish smoothly bend kelp out of the way (never blocking).
+  // A blade moves as a whole with the point it grows from, and a stipe with its axis. Pushed one by one, the
+  // vertices of a stipe right beside the diver would spread around the diver and draw it as wide as a plank.
   let give=o.y;
+  if(part==1 && canopy){
+    // The radius that plants.ts gives giant kelp; its rings are stretched like the plant, upwards by the height.
+    hang=rotY(n*vec3f(spread,H,spread),s,c)*(.0125-.004*clamp(p.y,0.,1.));
+  }else if(part==1){
+    hang=rotY(n,s,c)*.028*H;
+  }
   if(give>0. && part!=0){
     let nPush=i32(vegPush.info.x+.5);
     let anchorW=smoothstep(0.02,0.22,yNorm);
     for(var k=0;k<8;k++){
       if(k>=nPush){break;}
       let pr=vegPush.items[k];
-      let dv=w-pr.xyz;
+      let dv=w-hang-pr.xyz;
       let r=pr.w;
       let d2=dot(dv,dv);
       if(d2<r*r*4.0){
         let d=sqrt(max(d2,1e-4));
         let fall=smoothstep(r*1.95,r*.25,d)*anchorW*give;
         let hz=vec2f(dv.x,dv.z);
-        let hl=max(length(hz),1e-3);
-        let dirXZ=select(vec2f(1.,0.),hz/hl,hl>0.01);
+        let hl=length(vec2f(length(hz),.06)); // softened, so that nothing at the very middle is torn apart
+        let dirXZ=hz/hl;
         w.x+=dirXZ.x*fall*r*.95;
         w.z+=dirXZ.y*fall*r*.95;
         w.y-=fall*r*.18;
