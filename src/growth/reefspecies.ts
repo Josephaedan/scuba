@@ -26,6 +26,8 @@ export interface ReefData extends CoralData {
   scale: number;
   /** Lies along the rock under it, whatever way the piece is turned up. */
   hug?: boolean;
+  /** Only grows and is counted on sites that explicitly list it by `id` in `site.corals`. */
+  listedOnly?: boolean;
   /** Further shapes, numbered after the rest, that only a wreck's pieces take. */
   wreckVariants?: number;
   /** Corallite spacing on a stony coral, metres. */
@@ -694,6 +696,7 @@ export const REEF: ReefData[] = [
   // ---- Whalers Cove (temperate kelp forest) ----
   species({
     id: "cribrinopsis-albopunctata",
+    listedOnly: true,
     name: "White-spotted Rose Anemone",
     scientificName: "Cribrinopsis albopunctata",
     kind: "anemone",
@@ -721,6 +724,7 @@ export const REEF: ReefData[] = [
   }),
   species({
     id: "urticina-piscivora",
+    listedOnly: true,
     name: "Fish-eating Anemone",
     scientificName: "Urticina piscivora",
     kind: "anemone",
@@ -748,6 +752,7 @@ export const REEF: ReefData[] = [
   }),
   species({
     id: "balanophyllia-elegans",
+    listedOnly: true,
     name: "Orange Cup Coral",
     scientificName: "Balanophyllia elegans",
     kind: "sun-coral",
@@ -765,6 +770,7 @@ export const REEF: ReefData[] = [
   }),
   species({
     id: "tethya-californiana",
+    listedOnly: true,
     name: "California Puffball Sponge",
     scientificName: "Tethya californiana",
     kind: "sponge",

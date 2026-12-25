@@ -211,7 +211,11 @@ export function siteCoral(site: Site, sp: number): CoralEntry | undefined {
       approximate: !!data.approximate,
       morphs: own.morphs,
     };
-  if (byIdOnly(data.kind) || !site.corals?.some((c) => c.kind === data.kind))
+  if (
+    byIdOnly(data.kind) ||
+    ("listedOnly" in data && data.listedOnly) ||
+    !site.corals?.some((c) => c.kind === data.kind)
+  )
     return undefined;
   return {
     name: data.name,
