@@ -24,25 +24,25 @@
     "marks": [
       {
         "type": "dots",
-        "colour": [0.1, 0.52, 0.9],
-        "density": 70,
-        "radius": 0.16
+        "colour": [0.08, 0.62, 1],
+        "density": 75,
+        "radius": 0.22
       },
       {
         "type": "stripe",
-        "colour": [0.12, 0.62, 0.94],
-        "width": 0.02,
-        "from": 0.08,
-        "to": 0.28,
-        "y": 0.16
+        "colour": [0.06, 0.68, 1],
+        "y": 0.16,
+        "width": 0.032,
+        "from": 0.06,
+        "to": 0.26
       }
     ]
   },
   "fins": {
     "name": "painted",
     "colours": {
-      "base": [0.12, 0.28, 0.52],
-      "edge": [0.12, 0.68, 0.96]
+      "base": [0.08, 0.42, 0.85],
+      "edge": [0.06, 0.76, 1]
     },
     "opacity": 0.88
   },

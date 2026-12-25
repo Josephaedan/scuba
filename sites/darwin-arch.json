@@ -311,13 +311,13 @@
             "rate": 0.05
           },
           "depth": {
-            "middle": 7,
+            "middle": 17.5,
             "swing": 1,
             "wave": "sin",
             "rate": 0.08
           },
           "z": {
-            "middle": 19,
+            "middle": 27,
             "swing": 3,
             "wave": "cos",
             "rate": 0.05
@@ -464,10 +464,10 @@
   ],
   "start": {
     "x": 3,
-    "z": 6,
-    "depth": 15.5,
+    "z": 11,
+    "depth": 16.5,
     "yaw": 3.14159,
-    "pitch": 0.12,
+    "pitch": 0.02,
     "guess": true
   },
   "boundary": {
