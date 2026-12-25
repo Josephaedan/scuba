@@ -139,6 +139,7 @@ test("a hundred hammerheads and more swim one way, clear of rock, surface and di
   for (let look = 0; look < 6; look++) {
     await busy(page, 3000);
     const fish = await hammerheads(page);
+    const diver = await page.evaluate(() => [...window.__cam.p]);
     expect(fish.length).toBeGreaterThanOrEqual(100);
     const sum = [0, 1, 2].map((k) => fish.reduce((a, f) => a + f.d[k], 0));
     expect(Math.hypot(...sum) / fish.length, "roughly one way").toBeGreaterThan(
@@ -148,7 +149,7 @@ test("a hundred hammerheads and more swim one way, clear of rock, surface and di
       expect(f.p[1]).toBeLessThan(-f.size * 0.2);
       expect(f.room).toBeGreaterThan(f.size * 0.15);
       expect(
-        Math.hypot(...f.p.map((x, i) => x - [0, -18, 22][i])),
+        Math.hypot(...f.p.map((x, i) => x - diver[i])),
       ).toBeGreaterThan(0.6);
     }
   }
@@ -159,12 +160,12 @@ test("the hammerheads pass at 15 to 20 m within sight of the start", async ({
 }) => {
   await readableBuffers(page);
   await openDive(page, at());
+  const start = await page.evaluate(() => [...window.__cam.p]);
   for (let look = 0; look < 3; look++) {
     await busy(page, 4000);
     const fish = await hammerheads(page),
-      eye = await page.evaluate(() => [...window.__cam.p]),
       near = fish.filter(
-        (f) => Math.hypot(...f.p.map((x, i) => x - eye[i])) < 20,
+        (f) => Math.hypot(...f.p.map((x, i) => x - start[i])) < 20,
       );
     expect(near.length, "within the 20 m one can see").toBeGreaterThan(25);
     const depths = fish.map((f) => -f.p[1]).sort((a, b) => a - b),

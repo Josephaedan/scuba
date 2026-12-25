@@ -28,6 +28,7 @@ export function setupSchools(
     pK: GPUComputePipeline,
     fb: (b: GPUBuffer, i: GPUBuffer, F: Fish) => GPUBindGroup,
     pBig?: GPUComputePipeline,
+    curBuf?: GPUBuffer,
   ) => void;
 } {
   const { clear = (p: number[]) => p, gu, sdf, FB } = env;
@@ -102,19 +103,14 @@ export function setupSchools(
   });
   return {
     schools,
-    bind(pB, pK, fb, pBig) {
+    bind(pB, pK, fb, pBig, curBuf) {
       for (const s of schools) {
         const { bufs, u, hi, lo, ar } = s;
-        s.cg = [0, 1].map((i) =>
-          bg(
-            dev,
-            s.fish.giant ? pBig! : pB,
-            B(u),
-            B(bufs[i]),
-            B(bufs[1 - i]),
-            sdf.createView(),
-          ),
-        );
+        s.cg = [0, 1].map((i) => {
+          const base = [B(u), B(bufs[i]), B(bufs[1 - i]), sdf.createView()];
+          if (curBuf) base.push(B(curBuf));
+          return bg(dev, s.fish.giant ? pBig! : pB, ...base);
+        });
         s.kg = [0, 1].map((i) =>
           bg(dev, pK, B(gu), B(bufs[i]), B(hi), B(lo), B(ar)),
         );

@@ -21,6 +21,7 @@ import type { Macro } from "../macro/macro";
 import type { GpuTimer, QualityController } from "../app/quality";
 import type { MacroRock } from "../macro/rock";
 import type { Magnifier } from "./magnify";
+import type { CurrentSample } from "../swim/current";
 import type { DiveSound } from "../sound";
 
 /** Time for the frame loop: `t` is the simulation clock, `last` the previous frame's timestamp. */
@@ -123,6 +124,18 @@ export interface Scene {
   dbn: GPUBuffer;
   fpbn: GPUBuffer;
   ventBuf: GPUBuffer;
+  /** Shared current uniform (vx, vy, vz, speed) read by snow, bubbles, soft corals, kelp and schools. */
+  curBuf: GPUBuffer;
+  /** 12 floats: [open.xyzw, smoothedLocal.xyzw, snowDrift.xyz + enabled]. */
+  curData: Float32Array;
+  /** Latest sampled local sheltered current at the diver's position. */
+  currentState: CurrentSample;
+  /** Latest open-water current at the diver's depth (used by plants, corals, schools, fish and snow). */
+  openCurrentState: CurrentSample;
+  /** Accumulated marine snow displacement wrapped mod 16 m. */
+  snowDrift: [number, number, number];
+  /** Smoothed local current used for bubbles so released bubbles never jump sideways. */
+  bubbleCurrent: [number, number, number];
   sound: DiveSound;
   buddies: Buddy[];
   bind: Binds;

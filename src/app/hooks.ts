@@ -26,6 +26,7 @@ import type {
   QualityLevel,
   QualityMode,
 } from "./quality";
+import type { CurrentSample } from "../swim/current";
 
 /** Diagnostics exposed on window.__quality for tests and measurement scripts. */
 export interface QualityReadout extends QualityControllerSnapshot {
@@ -54,6 +55,16 @@ export interface DiveReadout {
   quality: QualityMode;
   /** Currently active quality level. */
   qualityLevel: QualityLevel;
+  /** Whether current & surge simulation is enabled. */
+  currents: boolean;
+  /** Local sheltered current vector & shelter at the diver's position. */
+  current: CurrentSample;
+  /** Open-water current vector at the diver's depth (drives plants, corals, schools, fish and snow). */
+  openCurrent: CurrentSample;
+  /** Accumulated marine snow displacement wrapped mod 16 m. */
+  snowDrift: [number, number, number];
+  /** Smoothed local current vector used by bubbles. */
+  bubbleCurrent: [number, number, number];
 }
 
 declare global {

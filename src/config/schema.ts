@@ -594,11 +594,66 @@ const Terrain = fact({
   ),
 });
 
+const Current = fact({
+  speed: z
+    .number()
+    .min(0)
+    .max(2.5)
+    .describe(
+      "Typical current strength at the site, m/s (1 knot ≈ 0.514 m/s).",
+    ),
+  bearing: z
+    .number()
+    .min(0)
+    .lt(360)
+    .describe(
+      "Compass direction the water flows toward, degrees. 0 is north, 90 is east.",
+    ),
+  swing: z
+    .number()
+    .min(0)
+    .max(180)
+    .optional()
+    .describe("Slow direction swing amplitude over time, degrees. Default 0."),
+  vary: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe(
+      "Slow current strength variation amplitude as a fraction of speed (0..1). Default 0.",
+    ),
+  surge: z
+    .number()
+    .min(0)
+    .max(1.5)
+    .optional()
+    .describe(
+      "Shallow-water wave surge speed amplitude near the surface, m/s. Default 0.",
+    ),
+  surgeDepth: z
+    .number()
+    .positive()
+    .optional()
+    .describe(
+      "Depth scale (m) over which surge decays exponentially. Default 6.",
+    ),
+  depthFalloff: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe(
+      "Fraction by which steady current weakens toward deeper water (0..1). Default 0.",
+    ),
+});
+
 const Conditions = z.strictObject({
   temperature: fact({ celsius: month(z.number()) }).optional(),
   records: fact({ counts: month(count) }).optional(),
   visibility: fact({ metres: month(z.number().positive()) }).optional(),
   season: fact({ notes: month(z.string()) }).optional(),
+  current: Current.optional(),
 });
 
 const Slot = fact({

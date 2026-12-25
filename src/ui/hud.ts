@@ -7,6 +7,7 @@ import type { Stage } from "./stage";
 import type { TimeSlot } from "../growth/zoo";
 import type { QualityMode } from "../app/quality";
 import { resolveVisibility } from "../lighting/slots";
+import { msToKnots, type CurrentSample } from "../swim/current";
 import {
   createTissueState,
   formatNoStop,
@@ -76,6 +77,7 @@ const MARKUP = `
   <div id="slots"><span>Time</span><div class="seg"><button type="button" data-slot="earlyMorning">Morning</button><button type="button" data-slot="afternoon">Afternoon</button><button type="button" data-slot="night">Night</button></div></div>
   <div id="quality"><span>Quality</span><div class="seg"><button type="button" data-q="auto">Auto</button><button type="button" data-q="low">Low</button><button type="button" data-q="medium">Med</button><button type="button" data-q="high">High</button><button type="button" data-q="full">Full</button></div></div>
   <div id="sw"><span>View</span><button type="button" id="bv"></button></div>
+  <div id="cur-sw"><span>Current</span><button type="button" id="bc"></button></div>
   <div id="sound-box">
     <div id="sound-row"><span>Sound</span><button type="button" id="sound-mute">Mute</button></div>
     <label for="vol-dive"><span>Dive sounds</span><output id="vol-dive-o">75%</output></label><input id="vol-dive" type="range" min="0" max="100" value="75">
@@ -116,13 +118,13 @@ const MARKUP = `
   </svg>
 </div>
 <div class="hud" id="computer" aria-label="Dive computer">
-  <svg width="262" height="236" viewBox="0 0 262 236">
-    <rect class="glass" x="1.5" y="1.5" width="259" height="233" rx="30"/>
+  <svg width="262" height="292" viewBox="0 0 262 292">
+    <rect class="glass" x="1.5" y="1.5" width="259" height="289" rx="30"/>
     ${Array.from({ length: 7 }, (_, i) => `<rect class="ascent-bar" data-idx="${i}" x="18" y="${(98 - i * 12.5).toFixed(1)}" width="8" height="9" rx="2" fill="${PALETTE.shell}" opacity="0.3"/>`).join("")}
     <g fill="${PALETTE.shell}">
       <text x="40" y="34" class="q">Depth</text>
       <text x="37" y="100" font-size="76" font-weight="800" letter-spacing="-3.5" fill="${PALETTE.amber}"><tspan id="dep">–</tspan><tspan font-size="26" dx="7" letter-spacing="0">m</tspan></text>
-      <path d="M18 118H244M131 128V222" stroke="${PALETTE.shell}" stroke-opacity=".4" stroke-width="1.5"/>
+      <path d="M18 118H244M131 128V276" stroke="${PALETTE.shell}" stroke-opacity=".4" stroke-width="1.5"/>
       <text x="20" y="140" class="q">No-stop</text>
       <text id="ndl" x="19" y="166" class="v">99+ min</text>
       <text x="146" y="140" class="q">Dive time</text>
@@ -131,6 +133,15 @@ const MARKUP = `
       <text id="tmp" x="19" y="218" class="v">–</text>
       <text x="146" y="192" class="q">Deepest</text>
       <text id="maxd" x="145" y="218" class="v">–</text>
+      <text x="20" y="246" class="q">Current</text>
+      <text id="cur" x="19" y="272" class="v">–</text>
+      <text x="146" y="246" class="q">Flow</text>
+      <g id="cur-dir-wrap" transform="translate(154 263)">
+        <g id="cur-arrow" transform="rotate(0)">
+          <path d="M0 -9L6 7L0 3.5L-6 7Z" fill="${PALETTE.amber}"/>
+        </g>
+      </g>
+      <text id="cur-dir" x="170" y="272" class="v">–</text>
     </g>
   </svg>
 </div>
@@ -150,6 +161,7 @@ export interface Settings {
   torch: number;
   timeSlot: TimeSlot;
   quality: QualityMode;
+  currents: boolean;
 }
 
 /** A species name, scientific name and iNaturalist count, as shown on the label. */
@@ -177,16 +189,18 @@ export interface Display {
   setTimeSlot(slot: TimeSlot): void;
   /** Shows the chosen quality mode. */
   setQuality(mode: QualityMode): void;
+  setCurrents(on: boolean): void;
   setView(third: boolean): void;
   /** Hides or shows the whole interface, on H. */
   toggle(): void;
-  /** The depth, time, heading, optional diver world position (x, z) for the mini-map. */
+  /** The depth, time, heading, optional diver world position (x, z) and current sample. */
   readouts(
     depth: number,
     start: number,
     yaw: number,
     posX?: number,
     posZ?: number,
+    current?: CurrentSample,
   ): void;
   /** The label under the centre dot: the species in the crosshair, or nothing. */
   label(inf: Label | null | undefined): void;
@@ -306,6 +320,14 @@ export function createDisplay(
   };
   ($("bv") as HTMLElement).onclick = () => setView(!s.third);
   setView(s.third);
+  const setCurrents = (on: boolean): void => {
+    s.currents = on;
+    const btn = $("bc") as HTMLElement;
+    btn.textContent = on ? "On" : "Off";
+    btn.setAttribute("aria-pressed", String(on));
+  };
+  ($("bc") as HTMLElement).onclick = () => setCurrents(!s.currents);
+  setCurrents(s.currents);
   ($("slots") as HTMLElement).onclick = (e) => {
     const b = (e.target as HTMLElement).closest("button");
     if (!b) return;
@@ -416,12 +438,20 @@ export function createDisplay(
     setMonth,
     setTimeSlot,
     setQuality,
+    setCurrents,
     setView,
     syncSound,
     toggle: () => {
       ui.classList.toggle("off");
     },
-    readouts(depth, start, yaw, posX = site.start.x, posZ = site.start.z) {
+    readouts(
+      depth,
+      start,
+      yaw,
+      posX = site.start.x,
+      posZ = site.start.z,
+      current,
+    ) {
       const d = Math.max(0, depth);
       if (d > maxDepth) maxDepth = d;
       const dtSec = start > lastTime ? Math.min(5, start - lastTime) : 0;
@@ -456,6 +486,26 @@ export function createDisplay(
         "transform",
         `translate(${(MW / 2 - b * PX_PER_DEG).toFixed(1)} 0)`,
       );
+
+      if (!s.currents) {
+        $("cur").textContent = "Off";
+        $("cur-dir").textContent = "–";
+        ($("cur-arrow") as SVGElement).style.opacity = "0";
+      } else if (!current || current.speed < 0.02) {
+        $("cur").textContent = "0.0 kt";
+        $("cur-dir").textContent = "Calm";
+        ($("cur-arrow") as SVGElement).style.opacity = "0.25";
+      } else {
+        const kt = msToKnots(current.speed);
+        const cDeg = ((Math.round(current.bearing) % 360) + 360) % 360;
+        const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+        const card = dirs[Math.round(cDeg / 45) % 8];
+        $("cur").textContent = `${kt.toFixed(1)} kt`;
+        $("cur-dir").textContent = card;
+        const arrow = $("cur-arrow") as SVGElement;
+        arrow.style.opacity = "1";
+        arrow.setAttribute("transform", `rotate(${cDeg})`);
+      }
 
       if (baseLat != null && baseLon != null) {
         const lat = baseLat - posZ / metresPerLat;

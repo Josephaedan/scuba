@@ -13,6 +13,7 @@ export const VEGETATION =
   /*wgsl*/ `
 struct VegPush{items:array<vec4f,8>,info:vec4f};
 @group(0)@binding(1) var<uniform> vegPush:VegPush;
+@group(0)@binding(2) var<uniform> cur:vec4f;
 
 struct O{
   @builtin(position) c:vec4f,
@@ -82,16 +83,18 @@ fn rotY(v:vec3f,s:f32,c:f32)->vec3f{
 
   var w=ps.xyz+rel;
 
-  // Coherent ocean swell bending the whole forest together.
+  // Coherent ocean swell and steady current bending the whole forest together.
   let sway=cs.w;
   if(sway>0. && part!=0){
     let ph=ps.x*.09+ps.z*.07;
-    let swellAmp=mix(.18,.78,f32(canopy))*sway*pow(yNorm,1.35);
+    let yPow=pow(yNorm,1.35);
+    let swellAmp=mix(.18,.78,f32(canopy))*sway*yPow;
     let sx=sin(t*.62+ph)+.30*sin(t*1.38+ph*1.8);
     let sz=.52*cos(t*.52+ph*.9)+.20*sin(t*1.12+ph*2.1);
-    w.x+=sx*swellAmp;
-    w.z+=sz*swellAmp;
-    w.y-=.05*abs(sx)*swellAmp;
+    let curBend=cur.xz*mix(.85,2.4,f32(canopy))*sway*yPow;
+    w.x+=sx*swellAmp+curBend.x;
+    w.z+=sz*swellAmp+curBend.y;
+    w.y-=.05*abs(sx)*swellAmp+.08*length(curBend);
   }
 
   // Gentle blade flutter around attachment point.
@@ -108,7 +111,8 @@ fn rotY(v:vec3f,s:f32,c:f32)->vec3f{
     let waveY=-.15+.04*sin(t*1.05+w.x*.32+w.z*.24);
     if(w.y>waveY){
       let over=w.y-waveY;
-      let drift=normalize(vec2f(.85,.52)+vec2f(.12*sin(t*.3+ps.z*.04),.12*cos(t*.25+ps.x*.04)));
+      let baseDir=select(vec2f(.85,.52),normalize(cur.xz),length(cur.xz)>.05);
+      let drift=normalize(baseDir+vec2f(.12*sin(t*.3+ps.z*.04),.12*cos(t*.25+ps.x*.04)));
       w.x+=drift.x*over*1.25;
       w.z+=drift.y*over*1.25;
       w.y=waveY-.045*min(over,2.0);

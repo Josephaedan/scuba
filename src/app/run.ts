@@ -27,7 +27,9 @@ import { buildMacroRock } from "../macro/rock";
 import { meshSurface } from "../macro/surface";
 import { createIdentifier } from "../wildlife/identify";
 import { setupSchools } from "../wildlife/schools";
-import { bigBoidShader } from "../shaders/big-boids";
+import { bigBoidShader, bigBoidShaderWithCurrent } from "../shaders/big-boids";
+import { boidShader, boidShaderWithCurrent } from "../shaders/boids";
+import { ZERO_CURRENT } from "../swim/current";
 import { directGiant, giantState } from "../wildlife/giants";
 import { initSchedule } from "../wildlife/schedule";
 import { B, arr, bg } from "../render/bindings";
@@ -87,6 +89,8 @@ export interface BuildOptions {
   plating: boolean;
   /** Leaves out the wildlife's month and time of day. */
   unscheduled: boolean;
+  /** Whether current & surge simulation pipelines are compiled (false for prototype equivalence). Default true. */
+  currentsEnabled?: boolean;
   /** Where the simulation clock starts, in seconds. */
   time: number;
   /** Which dive number rotates the macro rock's species selection. */
@@ -170,6 +174,7 @@ export function buildScene(o: BuildOptions): {
     th = T.hull && buf(dev, T.hull, VB);
 
   // The rest of the pipelines need only the terrain's query.
+  const useCurBoids = o.currentsEnabled !== false;
   const lit = T.field.wgsl("sample");
   const compiling = Promise.all([
     scenePipelines(
@@ -179,7 +184,11 @@ export function buildScene(o: BuildOptions): {
       T.field.layered ? surfaces.layered : surfaces.shader,
       T.field.layered,
     ),
-    boidsPipeline(dev, T.field.wgsl("load")),
+    boidsPipeline(
+      dev,
+      T.field.wgsl("load"),
+      useCurBoids ? boidShaderWithCurrent : boidShader,
+    ),
     cullPipeline(dev, lit),
     diverPipeline(dev, lit),
     zoo.fish.some((F) => F.motion) ? animalPipeline(dev, lit) : undefined,
@@ -197,7 +206,11 @@ export function buildScene(o: BuildOptions): {
       T.field.layered,
     ),
     zoo.schools.some((s) => s.fish.giant)
-      ? boidsPipeline(dev, T.field.wgsl("load"), bigBoidShader)
+      ? boidsPipeline(
+          dev,
+          T.field.wgsl("load"),
+          useCurBoids ? bigBoidShaderWithCurrent : bigBoidShader,
+        )
       : undefined,
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
@@ -297,6 +310,8 @@ export function buildScene(o: BuildOptions): {
   const gd = new Float32Array(72),
     gu = buf(dev, gd, GPUBufferUsage.UNIFORM);
   const ventBuf = buf(dev, new Float32Array(8), GPUBufferUsage.UNIFORM);
+  const curData = new Float32Array(12);
+  const curBuf = buf(dev, curData, GPUBufferUsage.UNIFORM);
   const corals = createCorals(dev, {
     globals: gu,
     pieces: [...inst, ...added],
@@ -477,6 +492,12 @@ export function buildScene(o: BuildOptions): {
     dbn,
     fpbn,
     ventBuf,
+    curBuf,
+    curData,
+    currentState: ZERO_CURRENT,
+    openCurrentState: ZERO_CURRENT,
+    snowDrift: [0, 0, 0],
+    bubbleCurrent: [0, 0, 0],
     sound,
     buddies,
     schools,
@@ -588,6 +609,11 @@ export function buildScene(o: BuildOptions): {
       timeSlot: settings.timeSlot,
       quality: quality.mode,
       qualityLevel: quality.level,
+      currents: settings.currents,
+      current: scene.currentState,
+      openCurrent: scene.openCurrentState,
+      snowDrift: [...scene.snowDrift],
+      bubbleCurrent: [...scene.bubbleCurrent],
     });
     window.__quality = () => {
       const st = seabed.stats();
@@ -683,7 +709,7 @@ export function buildScene(o: BuildOptions): {
       bFP: lg(pD, B(gu), B(fpbn)),
       bX: buddies.map((b) => lg(pD, B(gu), B(b.b))),
       bS: bg(dev, sp.pS, B(gu)),
-      bN: bg(dev, sp.pN, B(gu), B(ventBuf)),
+      bN: bg(dev, sp.pN, B(gu), B(ventBuf), B(curBuf)),
     };
     post = (hdr, dep) =>
       o.cutout && scene.pCutout
@@ -694,16 +720,21 @@ export function buildScene(o: BuildOptions): {
       scene.macroRock.pipe = pMR;
       scene.macroRock.bind = lg(pMR, B(gu), ...surfaces.bindings);
     }
-    corals.use(pSoft, pReef, [
-      { binding: 8, resource: sdf.createView() },
-      { binding: 9, resource: smpl },
-    ]);
-    if (pVeg) vegetation.use(pVeg);
+    corals.use(
+      pSoft,
+      pReef,
+      [
+        { binding: 8, resource: sdf.createView() },
+        { binding: 9, resource: smpl },
+      ],
+      curBuf,
+    );
+    if (pVeg) vegetation.use(pVeg, curBuf);
     for (const g of pop.groups) {
       g.gh = fb(g.b, g.hi, g.F);
       g.gl = fb(g.b, g.lo, g.F);
     }
-    bindSchools(pB, pK, fb, pBig);
+    bindSchools(pB, pK, fb, pBig, useCurBoids ? curBuf : undefined);
   };
 
   /* The long work, left to run outside this function so that the build stays one unbroken run. The loading
