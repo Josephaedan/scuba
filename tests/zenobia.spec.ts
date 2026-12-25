@@ -12,8 +12,8 @@ import { root } from "./entries";
 import { guard, openDive, target } from "./helpers";
 
 const zenobiaJson = () =>
-  JSON.parse(readFileSync(resolve(root, "sites/ms-zenobia.json"), "utf8"));
-const url = `${target.split("?")[0]}?site=ms-zenobia&view=first`;
+  JSON.parse(readFileSync(resolve(root, "sites/zenobia.json"), "utf8"));
+const url = `${target.split("?")[0]}?site=zenobia&view=first`;
 
 test("zenobia schema accepts 42 m sand, algae growthKind, propellers, lorries and current", () => {
   const site = parseSite(zenobiaJson());

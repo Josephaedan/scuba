@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/site.v1.schema.json",
   "schemaVersion": 1,
-  "id": "ms-zenobia",
+  "id": "zenobia",
   "name": "MS Zenobia",
   "disclaimer": "An approximate reconstruction from published particulars, dive-site descriptions and Wikimedia Commons photographs, not an exact replica of the wreck. No casualties occurred in the 1980 sinking; penetration fatalities have been reported over the years — treat the interior with respect.",
   "waterColour": "turquoise",
@@ -76,7 +76,7 @@
     "guess": true
   },
   "terrain": {
-    "source": "Wikipedia, Divernet, GoToDive, Dive-In Cyprus, Tanked Up Magazine, HHV Ferry (Challenger class particulars), Wikimedia Commons photos (CC BY-SA 3.0); see docs/accuracy/ms-zenobia.md",
+    "source": "Wikipedia, Divernet, GoToDive, Dive-In Cyprus, Tanked Up Magazine, HHV Ferry (Challenger class particulars), Wikimedia Commons photos (CC BY-SA 3.0); see docs/accuracy/zenobia.md",
     "sand": {
       "depth": 42,
       "source": "Wikipedia, PADI, GoToDive, DiveNavigator (42 m sandy seabed)"
@@ -2312,7 +2312,8 @@
   "species": [
     {
       "id": "indian-lionfish",
-      "stream": "own"
+      "stream": "own",
+      "records": 3
     },
     {
       "id": "green-turtle",
@@ -2329,7 +2330,8 @@
         },
         "guess": true
       },
-      "abundance": 1.6
+      "abundance": 1.6,
+      "records": 1
     },
     {
       "id": "mediterranean-barracuda",
@@ -2350,20 +2352,14 @@
       "name": "Greater Amberjack",
       "scientificName": "Seriola dumerili",
       "family": "jack",
-      "stream": "own"
+      "stream": "own",
+      "records": 2
     },
     {
       "id": "mediterranean-moray",
       "name": "Mediterranean Moray",
       "scientificName": "Muraena helena",
       "family": "moray",
-      "stream": "own"
-    },
-    {
-      "id": "common-octopus",
-      "name": "Common Octopus",
-      "scientificName": "Octopus vulgaris",
-      "family": "octopus",
       "stream": "own"
     },
     {
@@ -2376,7 +2372,56 @@
           "z": -26
         },
         "guess": true
-      }
+      },
+      "records": 5
+    },
+    {
+      "id": "grey-triggerfish",
+      "name": "Grey Triggerfish",
+      "scientificName": "Balistes capriscus",
+      "family": "triggerfish",
+      "records": 2,
+      "stream": "own"
+    },
+    {
+      "id": "mediterranean-parrotfish",
+      "name": "Mediterranean Parrotfish",
+      "scientificName": "Sparisoma cretense",
+      "family": "parrotfish",
+      "records": 2,
+      "stream": "own"
+    },
+    {
+      "id": "saddled-bream",
+      "name": "Saddled Sea Bream",
+      "scientificName": "Oblada melanurus",
+      "family": "snapper",
+      "records": 2,
+      "stream": "own"
+    },
+    {
+      "id": "red-sea-goatfish",
+      "name": "Red Sea Goatfish",
+      "scientificName": "Parupeneus forsskali",
+      "family": "goatfish",
+      "records": 2,
+      "stream": "own"
+    },
+    {
+      "id": "ornate-wrasse",
+      "name": "Ornate Wrasse",
+      "scientificName": "Thalassoma pavo",
+      "family": "wrasse",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "dusky-spinefoot",
+      "name": "Dusky Spinefoot",
+      "scientificName": "Siganus luridus",
+      "family": "surgeonfish",
+      "records": 1,
+      "stream": "own"
     }
   ]
 }

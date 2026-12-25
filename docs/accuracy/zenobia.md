@@ -81,8 +81,10 @@ No tufts length setting exists; the Channel length is used, though growth here l
   - `dusky-grouper` (*Epinephelus marginatus*, family `grouper`).
   - `greater-amberjack` (*Seriola dumerili*, family `jack`).
   - `mediterranean-moray` (*Muraena helena*, family `moray`).
-  - `common-octopus` (*Octopus vulgaris*, family `octopus`).
+  
   - `diplodus-vulgaris` (*Diplodus vulgaris*, own entry, checked against Commons photos).
+
+Also shown as family looks, from the iNaturalist records in `catalogue/zenobia/cc-by-nc.json` (CC BY-NC 4.0): *Balistes capriscus* (2), *Sparisoma cretense* (2), *Oblada melanurus* (2), *Parupeneus forsskali* (2), *Thalassoma pavo* (1), *Siganus luridus* (1, drawn as a surgeonfish). Recorded and with their own entries: *Diplodus vulgaris* (5), *Pterois miles* (3), *Seriola dumerili* (2, family look), *Chromis chromis* (1).
 
 No tropical corals, reef butterflies, or Indo-Pacific reef fish are included.
 
@@ -94,9 +96,9 @@ No crew died during the 1980 sinking ([Wikipedia][W]). Recreational and technica
 [HHV]: https://www.hhvferry.com/nordochallenger.html
 [PADI]: https://www.padi.com/dive-site/cyprus/zenobia-wreck/
 [GD]: https://gotodive.eu/guides/zenobia-by-depth/
-[DN]: https://divernet.com/scuba-diving/unraveling-the-mystery-the-sinking-of-ms-zenobia/
+[DN]: https://divernet.com/scuba-diving/unraveling-the-mystery-the-sinking-of-zenobia/
 [TU]: https://tankedupmagazine.co.uk/archive/issue6/zendives/index.php
-[SL]: https://scubadiverlife.com/scuba-diving-ms-zenobia/
+[SL]: https://scubadiverlife.com/scuba-diving-zenobia/
 [CS]: https://www.cyprus-spirit.com/guides/zenobia-wreck-dive/
 [LR]: https://larnakaregion.com/directory/product/zenobia-wreck
 [DP]: https://dpdiving.com/zenobia-wreck-marine-life/
