@@ -50,6 +50,8 @@ export interface DiveOptions {
   plating?: boolean;
   /** Leaves out the wildlife's month and time of day: every animal is out and swims as by day. */
   unscheduled?: boolean;
+  /** Enables or disables ocean currents and surge. Default true. */
+  currents?: boolean;
   /** Where the simulation clock starts, in seconds. Default 0. */
   time?: number;
   /** Which dive number rotates the macro rock's species selection. Default 0 (deterministic). */
@@ -461,6 +463,7 @@ export function createDive(
             month: month - 1,
             timeSlot,
             quality: qualityMode,
+            currents: options.currents !== false,
             third: options.view !== "first" && !options.fish,
           },
           display: options.display ?? "shown",
@@ -470,6 +473,7 @@ export function createDive(
           plant: options.plant ?? "",
           plating: options.plating ?? false,
           unscheduled: options.unscheduled ?? false,
+          currentsEnabled: options.currents !== false,
           time: options.time ?? 0,
           dive: options.dive ?? 0,
           cutout: options.cutout ?? false,

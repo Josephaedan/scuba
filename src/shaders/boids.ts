@@ -37,3 +37,14 @@ fn h1(x:f32)->f32{return fract(sin(x*12.9898+78.233)*43758.5453);}
  f.d=vec4f(normalize(mix(f.d.xyz,nd,min(1.,dt*mix(7.,12.,alarm)))),f.d.w+dt*omega);
  f.c2=vec4f(f.c2.x,alarm,bias,sp);let tn=-(od.z*f.d.x-od.x*f.d.z)/max(dt,.004);f.c1.z=mix(f.c1.z,clamp(tn*.10,-.22,.22),min(1.,dt*5.));B[i]=f;}
 `;
+
+/** Adds shared current facing/station-holding when currents are enabled. `boidShader` itself stays untouched for equivalence. */
+export const boidShaderWithCurrent = boidShader
+  .replace(
+    "@group(0)@binding(2) var<storage,read_write> B:array<F>;",
+    "@group(0)@binding(2) var<storage,read_write> B:array<F>;@group(0)@binding(4) var<uniform> cur:vec4f;",
+  )
+  .replace(
+    "v+=ac*dt;",
+    "if(cur.w>.01){let cd_=normalize(cur.xyz+vec3f(1e-5,0.,0.));ac+=-cd_*min(cur.w,1.)*.18;}\n v+=ac*dt;",
+  );

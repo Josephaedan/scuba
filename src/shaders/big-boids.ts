@@ -1,14 +1,14 @@
 // Schools of big animals (hammerheads). The same flocking as the small fish's, with room kept by their size:
 // from the diver, the surface and the rock, and never inside either of the last two or the diver.
 // Panic turns are gentler for big aligned schools so they burst away together instead of scattering into rock.
-import { boidShader } from "./boids";
+import { boidShader, boidShaderWithCurrent } from "./boids";
 
 const swap = (code: string, from: string, to: string) => {
   if (!code.includes(from)) throw new Error(`boid shader has no "${from}"`);
   return code.replace(from, to);
 };
 
-export const bigBoidShader = [
+const bigEdits: [string, string][] = [
   // keep large schools swimming strongly in one direction even at higher speeds
   ["(al/c-v)*s.b.y", "(al/c-v)*s.b.y*2.4"],
   // firmer return pull past the school's core so faster sharks stay within sight of the drop-off
@@ -30,4 +30,15 @@ export const bigBoidShader = [
  let along=q+nd*clamp(dot(s.cam.xyz-q,nd),-f.p.w*.5,f.p.w*.5);let off=along-s.cam.xyz;let gap=length(off);let least=f.p.w*.18+.55;if(gap<least){q+=off/max(gap,.05)*(least-gap);}
  q.y=min(q.y,-f.p.w*.25);f.p=vec4f(q,f.p.w);`,
   ],
-].reduce((code, [from, to]) => swap(code, from, to), boidShader);
+];
+
+export const bigBoidShader = bigEdits.reduce(
+  (code, [from, to]) => swap(code, from, to),
+  boidShader,
+);
+
+/** Big animal schooling shader with shared current holding/facing (Darwin's Arch hammerheads). */
+export const bigBoidShaderWithCurrent = bigEdits.reduce(
+  (code, [from, to]) => swap(code, from, to),
+  boidShaderWithCurrent,
+);
