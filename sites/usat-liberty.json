@@ -75,6 +75,8 @@
         "bottom": 22.6,
         "plate": 1,
         "collapse": 0.55,
+        "overgrowth": 1,
+        "rust": 1,
         "source": "navsource.net, shipscribe.com (length 411 ft 6 in, beam 55 ft, depth 34 ft 11 in to the shelter deck); zubludiving.com (bow north); diveconcepts.com and duikersgids.nl (on the starboard side, deck to the sea). The lines and upperworks as built are from EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m. Trim, depth it rests at, state of collapse and which upperworks survive are guesses, and so are holes and damage",
         "breaks": [
           {
@@ -3228,26 +3230,35 @@
     "wreck": [
       {
         "material": "coralline",
-        "amount": 0.75,
-        "colour": [0.17, 0.17, 0.11]
+        "amount": 1.15,
+        "colour": [0.38, 0.12, 0.14]
       },
       {
         "material": "coralline",
-        "amount": 0.55,
-        "colour": [0.36, 0.27, 0.15]
+        "amount": 0.9,
+        "colour": [0.46, 0.2, 0.18]
       },
       {
         "material": "turf",
-        "amount": 0.3
+        "amount": 0.95
       },
       {
         "material": "sponge",
-        "amount": 0.12,
-        "colour": [0.34, 0.17, 0.07]
+        "amount": 0.55,
+        "colour": [0.76, 0.48, 0.04]
+      },
+      {
+        "material": "sponge",
+        "amount": 0.6,
+        "colour": [0.72, 0.19, 0.03]
+      },
+      {
+        "material": "oysters",
+        "amount": 1.35
       },
       {
         "material": "barnacles",
-        "amount": 0.2
+        "amount": 1.5
       }
     ]
   }

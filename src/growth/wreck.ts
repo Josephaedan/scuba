@@ -173,11 +173,17 @@ function within(outline: [number, number][], u: number, w: number): boolean {
 function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
   const { ships, floorHeight } = T.field,
     out: Record<On, Seat[]> = { hull: [], plate: [], rod: [] };
-  const open = (on: On, ship: WreckShape, p: number[], n: number[]) =>
-    n[1] > -0.2 &&
+  const open = (
+    on: On,
+    ship: WreckShape,
+    p: number[],
+    n: number[],
+    rim = false,
+  ) =>
+    n[1] > (rim ? -0.75 : -0.2) &&
     p[1] < -1 &&
     p[1] - floorHeight(p[0], p[2]) > 0.4 &&
-    ship.daylight(p) > 0.9;
+    ship.daylight(p) > (rim ? 0.6 : 0.9);
   for (let i = 0; i < T.reefN; i++) {
     const v = T.V.subarray(i * 8, i * 8 + 8),
       long = Math.hypot(v[3], v[4], v[5]);
@@ -213,6 +219,41 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
             out.plate.push({ on: "plate", ship, p, n, most });
         }
       }
+      // Also seat growth along the rims/edges of beams, frames and openings so bushy growth stands out against the water.
+      const ortho =
+        Math.abs(s.ex[0] * s.ez[0] + s.ex[1] * s.ez[1] + s.ex[2] * s.ez[2]) <
+        1e-3;
+      if (
+        ship.overgrowth > 0.5 &&
+        !outline &&
+        ortho &&
+        s.hx > 0.08 &&
+        s.hz > 0.08
+      ) {
+        const edgeCount = Math.min(
+          28,
+          Math.max(4, Math.floor((s.hx + s.hz) * 1.4)),
+        );
+        for (let k = 0; k < edgeCount; k++) {
+          const alongU = R.next() < s.hx / (s.hx + s.hz);
+          const sign = R.next() < 0.5 ? -1 : 1;
+          const u = alongU ? R.range(-s.hx, s.hx) * 0.85 : sign * (s.hx - 0.05);
+          const w = alongU ? sign * (s.hz - 0.05) : R.range(-s.hz, s.hz) * 0.85;
+          if (s.hole?.(u * 0.92, w * 0.92)) continue;
+          const n = alongU
+            ? [s.ez[0] * sign, s.ez[1] * sign, s.ez[2] * sign]
+            : [s.ex[0] * sign, s.ex[1] * sign, s.ex[2] * sign];
+          const p = slabPoint(s, u, 0, w);
+          if (open("plate", ship, p, n, true))
+            out.plate.push({
+              on: "plate",
+              ship,
+              p,
+              n,
+              most: Math.max(0.3, 1.4 * Math.min(s.hx, s.hz) + 0.25),
+            });
+        }
+      }
     }
     for (const t of ship.tubes) {
       // rails and wires are too slight to bear anything
@@ -233,7 +274,7 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
             ),
           ),
           p = add(add(t.a, run, R.next()), n, t.radius * 0.7);
-        if (open("rod", ship, p, n))
+        if (open("rod", ship, p, n, ship.overgrowth > 0.5))
           out.rod.push({
             on: "rod",
             ship,
@@ -336,7 +377,14 @@ export function placeWreckGrowth(
     const sp = speciesIndex(kind.id),
       { data } = SPECIES[sp],
       h = data.habitat,
-      much = Math.min(amount(site, sp), 1.5);
+      ov = ships.length ? Math.max(...ships.map((s) => s.overgrowth)) : 0.35,
+      bushy =
+        kind.id === "hydroid" ||
+        kind.id === "antipathes" ||
+        kind.id === "anthogorgia-caerulea" ||
+        kind.id === "junceella",
+      scale = ov > 0.5 ? (bushy ? 1.45 : 1.18) : 1,
+      much = Math.min(amount(site, sp) * scale, 2.2);
     if (!grows(site, sp)) continue;
     for (const on of ["hull", "plate", "rod"] as const) {
       const from = all[on],
@@ -345,7 +393,8 @@ export function placeWreckGrowth(
       for (let t = 0; t < want * 40 && made < want && from.length; t++) {
         const seat = from[Math.floor(R.next() * from.length)],
           { p, n } = seat;
-        if (n[1] <= h.normalY[0] || n[1] >= h.normalY[1] || p[1] > -h.minDepth)
+        const lowN = seat.ship.overgrowth > 0.5 && bushy ? -0.75 : h.normalY[0];
+        if (n[1] <= lowN || n[1] >= h.normalY[1] || p[1] > -h.minDepth)
           continue;
         // Thickest where light and current reach: on what faces up, along edges, and in patches.
         const thick =

@@ -8,7 +8,7 @@ import type { Tube } from "./wreck";
  * Position, unit normal and edge for every corner of every triangle, seven numbers each. Rods carry lumps of growth,
  * with ragged strands hanging from them. All of it is placed by noise, not by the random stream.
  */
-export function detailMesh(tubes: Tube[], bare = false): number[] {
+export function detailMesh(tubes: Tube[], bare = false, crust = 0): number[] {
   const m = rods();
   for (const t of tubes) {
     if (t.fitting) {
@@ -19,13 +19,17 @@ export function detailMesh(tubes: Tube[], bare = false): number[] {
     }
     const thick = !bare && t.radius > 0.2,
       run = sub(t.b, t.a),
+      step = thick ? (crust > 0 ? 0.85 : 1.2) : crust > 0 ? 1.8 : 2.4,
       // A rod is drawn in short lengths, so that it can be uneven.
-      pieces = Math.max(1, Math.round(len(run) / (thick ? 1.2 : 2.4)));
+      pieces = Math.max(1, Math.round(len(run) / step));
     // Thick rods taper to their far end and are bent a little.
     const width = (p: number[], u: number) =>
       t.radius *
-      (thick ? 1.25 - 0.55 * u : 1) *
-      (1 + 0.3 * vn(p[0] * 1.9, p[1] * 1.9, p[2] * 1.9));
+        (thick ? 1.25 - 0.55 * u : 1) *
+        (1 +
+          (0.3 + crust * 3.8) * vn(p[0] * 1.9, p[1] * 1.9, p[2] * 1.9) +
+          crust * 2.2 * vn(p[0] * 6.3 + 4.1, p[1] * 6.3, p[2] * 6.3)) +
+      crust * (t.grown ? 0.55 : 0.28);
     const along = (u: number) => {
       const p = add(t.a, run, u),
         bend = thick ? 0.45 * Math.sin(u * Math.PI) : 0;
@@ -43,12 +47,22 @@ export function detailMesh(tubes: Tube[], bare = false): number[] {
         b,
         width(a, i / pieces),
         width(b, (i + 1) / pieces),
-        thick ? 12 : 4,
+        thick ? 12 : crust > 0 ? 6 : 4,
       );
       const n = vn(a[0] * 3.1 + 7, a[1] * 3.1, a[2] * 3.1);
-      if (bare || t.radius < 0.085 || n < -0.15) continue;
-      const lump = add(a, [n * 0.2, 0.05, -n * 0.15]);
-      m.ball(lump, t.radius * (0.9 + Math.abs(n)) + 0.05, 0.8);
+      if (
+        bare ||
+        t.radius < (crust > 0 ? 0.045 : 0.085) ||
+        n < (crust > 0 ? -0.35 : -0.15)
+      )
+        continue;
+      const lump = add(a, [n * 0.12, 0.03, -n * 0.1]);
+      // Keep lumps compact and slightly flattened so they blend into thick rods instead of looking like blocky gems.
+      const lr =
+        crust > 0
+          ? t.radius * (0.62 + 0.55 * Math.abs(n)) + 0.03
+          : t.radius * (0.9 + Math.abs(n)) + 0.05;
+      m.ball(lump, lr, crust > 0 ? 0.65 : 0.8);
     }
   }
   return m.v;

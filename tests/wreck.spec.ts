@@ -16,6 +16,8 @@ import { buildTerrain } from "../src/terrain/mesh";
 import { busy, capturesDir, guard, openDive, target } from "./helpers";
 import { root } from "./entries";
 import { siteEdits } from "../src/shaders/water";
+import { terrainLayered } from "../src/shaders/terrain";
+import { DEFAULT_SURFACES } from "../src/materials/presets";
 
 mkdirSync(capturesDir, { recursive: true });
 
@@ -1086,4 +1088,39 @@ test("growth on the wreck stands on it, muted, and leaves every way through open
     loose.slice(0, 5).map((o) => o.p.map((x) => +x.toFixed(1))),
     `${loose.length} pieces off the ship`,
   ).toEqual([]);
+});
+
+test("wreck overgrowth and rust settings are validated and drive the shader", () => {
+  const withLook = (look: Record<string, unknown>) => {
+    const site = siteJson() as unknown as {
+      terrain: { pieces: Record<string, unknown>[] };
+    };
+    Object.assign(site.terrain.pieces[1], look);
+    return site;
+  };
+  expect(() => parseSite(withLook({ overgrowth: 1, rust: 1 }))).not.toThrow();
+  expect(() => parseSite(withLook({ overgrowth: 0, rust: 0 }))).not.toThrow();
+  expect(() => parseSite(withLook({ overgrowth: 1.5 }))).toThrow(
+    /pieces\[1\]\.overgrowth/,
+  );
+  expect(() => parseSite(withLook({ rust: -0.1 }))).toThrow(
+    /pieces\[1\]\.rust/,
+  );
+  const liberty = parseSite(siteJson()).terrain.pieces.find(
+    (p) => p.type === "wreck",
+  ) as { overgrowth?: number; rust?: number };
+  expect(liberty.overgrowth).toBe(1);
+  expect(liberty.rust).toBe(1);
+  // Fully overgrown shader suppresses plating seams/rivets; clean shader keeps them.
+  const overgrown = terrainLayered(DEFAULT_SURFACES, {
+    overgrowth: 1,
+    rust: 1,
+  });
+  const clean = terrainLayered(DEFAULT_SURFACES, {
+    overgrowth: 0.2,
+    rust: 0.2,
+  });
+  expect(overgrown).toContain("const WRECK_OVERGROWTH:f32=1.;");
+  expect(overgrown).toContain("const WRECK_RUST:f32=1.;");
+  expect(clean).toContain("const WRECK_OVERGROWTH:f32=0.2;");
 });

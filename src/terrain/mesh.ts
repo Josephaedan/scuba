@@ -343,20 +343,37 @@ export function buildTerrain(site: Site, bare = false): Terrain {
         }
       });
     };
-    lumps(up, { every: 2.4, radius: [0.2, 0.45], tall: 0.3, bare: 0.45 });
-    lumps(all, {
-      every: 0.8,
-      radius: [0.08, 0.42],
-      tall: 0.45,
-      bare: 0.3,
-      patchy: true,
+    const ov = bare ? 0 : ship.overgrowth;
+    const crust = ov * 0.07;
+    lumps(up, {
+      every: ov > 0.6 ? 2.0 : 2.4,
+      radius: [0.2, 0.48],
+      tall: ov > 0.6 ? 0.52 : 0.3,
+      bare: ov > 0.6 ? 0.25 : 0.45,
     });
-    lumps(rim, { every: 0.55, radius: [0.1, 0.34], tall: 0.8, bare: 0.2 });
-    lumps(rail, { every: 0.3, radius: [0.08, 0.24], tall: 1, bare: 0.3 });
-    // Rails and rods carry thick pale growth.
-    extra(detailMesh(ship.tubes, bare));
+    lumps(all, {
+      every: ov > 0.6 ? 0.72 : 0.8,
+      radius: [0.1, 0.42],
+      tall: ov > 0.6 ? 0.68 : 0.45,
+      bare: ov > 0.6 ? 0.16 : 0.3,
+      patchy: ov <= 0.6,
+    });
+    lumps(rim, {
+      every: ov > 0.6 ? 0.46 : 0.55,
+      radius: [0.09, 0.32],
+      tall: ov > 0.6 ? 1.05 : 0.8,
+      bare: ov > 0.6 ? 0.1 : 0.2,
+    });
+    lumps(rail, {
+      every: ov > 0.6 ? 0.28 : 0.3,
+      radius: [0.08, 0.24],
+      tall: ov > 0.6 ? 1.15 : 1,
+      bare: ov > 0.6 ? 0.14 : 0.3,
+    });
+    // Rails, rods, beams and coamings carry thick lumpy growth.
+    extra(detailMesh(ship.tubes, bare, crust));
     const plates: number[] = [];
-    for (const s of ship.slabs) slabMesh(s, plates);
+    for (const s of ship.slabs) slabMesh(s, plates, crust);
     extra(plates);
   }
   field.addStandIns();

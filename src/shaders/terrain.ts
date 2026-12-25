@@ -125,15 +125,31 @@ ${plating ? PLATING : REEF}
  return vec4f(col,1.);}
 `;
 
+export interface WreckLook {
+  /** 0 (clean steel) to 1 (completely overgrown, no plating or rivets visible). */
+  overgrowth: number;
+  /** 0 (dull grey-olive steel) to 1 (deep rusty red-brown). */
+  rust: number;
+}
+
+const DEFAULT_WRECK_LOOK: WreckLook = { overgrowth: 0.35, rust: 0.25 };
+const wgslNum = (x: number) =>
+  Number.isInteger(x) ? `${x}.` : `${+x.toFixed(3)}`;
+
 // Terrain where rock, sand and wreck meet. The length of the normal says which a vertex is: 1, 2, or 3 to 4 from
 // the middle of a wreck's plate to its edge. h is where a vertex of the wreck is on the ship: m aft of the bow, to
 // starboard and above the keel.
-export const terrainLayered = (choice: SurfaceChoice) =>
+export const terrainLayered = (
+  choice: SurfaceChoice,
+  look: WreckLook = DEFAULT_WRECK_LOOK,
+) =>
   COMMON +
   surfaceWgsl(choice) +
   CLOSE_UP +
   SEA_SHAPE +
   /*wgsl*/ `
+const WRECK_OVERGROWTH:f32=${wgslNum(look.overgrowth)};
+const WRECK_RUST:f32=${wgslNum(look.rust)};
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f};
 // a point of a seabed tile, which is in the open: its normal's length already says sand or rock, and its light is
 // baked as the block's was, so that no edge shows between them. Its points are ten numbers, the last two that light.
@@ -156,44 +172,97 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let f=abs(normalize(cross(dpdx(i.h),dpdy(i.h))+vec3f(1e-7,2e-7,3e-7)));
  var hull=i.h.xz;if(f.x>f.y&&f.x>f.z){hull=i.h.yz;}else if(f.z>f.y){hull=i.h.xy;}
  let px=max(length(dx),length(dy));let cu=closeUp(px);
- let hs=hullSlopes(i.p,N,hull);var s=shipSurface(i.p,N,hull,edge,ship);
- // Old plating: dull olive grey and tan, only a little of its rust showing.
- let lum=dot(s.c,vec3f(.3,.55,.15));
- // Two broad noises, each used twice to save working out more.
- let broad=vn(i.p*.33+51.);let patchy=vn(i.p*.5+12.);
- let tone=mix(vec3f(.86,.88,.66),vec3f(1.24,.96,.68),smoothstep(.35,.65,broad));
- s.c=mix(s.c,lum*tone,.62);
- s.g*=.6;
+ let ov=WRECK_OVERGROWTH;let ru=WRECK_RUST;
+ let plateKeep=1.-smoothstep(.45,.90,ov);
+ let hs=hullSlopes(i.p,N,hull);
+ var s=Surf(vec3f(0.),0.,vec3f(0.),1.,1.);
+ if(plateKeep>.001){s=shipSurface(i.p,N,hull,edge,ship*plateKeep);}
  // Every size of clump is read from a bent copy of the place: straight from the noise, their edges would run
  // along its grid and across a flat wall in straight lines.
  let bent=sfBend(i.p);
- // Crust stands in low broad lumps, paler on the edges and on what faces up.
+ let broad=vn(i.p*.33+51.);let patchy=vn(i.p*.5+12.);
  let lump=vn(bent*2.6)*.65+vn(bent*6.5+9.)*.35;
  let up=smoothstep(.45,.95,N.y);
- let pale=smoothstep(.50,.66,lump+.20*edge+.10*smoothstep(.3,.9,N.y))*(.22+.55*max(edge,up));
- s.c=mix(s.c,vec3f(.235,.20,.125),pale*.85);s.h+=.2*pale;
- s.c*=.8+.4*smoothstep(.2,.8,patchy);
+ // Old plating tone: shifts from dull olive-grey and tan (low rust) to deep rusty red-brown (high rust).
+ if(plateKeep>.001){
+  let lum=dot(s.c,vec3f(.3,.55,.15));
+  let olive=mix(vec3f(.86,.88,.66),vec3f(1.24,.96,.68),smoothstep(.35,.65,broad));
+  let rustTone=mix(vec3f(1.45,.42,.20),vec3f(1.90,.62,.26),smoothstep(.30,.70,patchy));
+  s.c=mix(s.c,lum*mix(olive,rustTone,ru),.62);
+  s.g*=.6;
+ }
+ // Fully overgrown wrecks replace the plating texture entirely with blistered rust, layered crusts,
+ // barnacles, oysters, turf and small bright sponge clumps.
+ if(plateKeep<.999){
+  let rs=sfTri(RUST_LAYER,i.p,N,RUST_PER,.35,dx,dy);
+  let rv=clamp(dot(rs.c,vec3f(.45,.38,.17)),0.,1.);
+  let rustSteel=mix(vec3f(.11,.024,.012),vec3f(.38,.092,.028),smoothstep(.04,.28,rv))*(.74+.52*vn(bent*1.9+13.));
+  let oliveSteel=mix(vec3f(.085,.078,.055),vec3f(.18,.15,.095),smoothstep(.04,.30,rv));
+  var ovs=Surf(mix(oliveSteel,rustSteel,ru),rs.h,rs.g*.95,mix(.42,1.,rs.ao),1.);
+  // Coarse lumpy coralline domes give flat plates deep organic relief instead of flat camo patches.
+  let near=1.-smoothstep(6.,14.,d);
+  let co=sfTri(CORALLINE_LAYER,i.p,N,CORALLINE_PER*.65,.8,dx,dy);
+  var coFine=co;
+  if(near>.01){coFine=sfOne(CORALLINE_LAYER,i.p,N,CORALLINE_PER*1.9,2.1,dx,dy);}
+  let coMix=mix(co.h,coFine.h,.45*near);
+  let pinkMask=smoothstep(.36,.64,vn(bent*1.6+41.)*.6+vn(bent*4.8+19.)*.4+.20*edge+.12*up+(coMix-.5)*.45);
+  let pinkCol=mix(vec3f(.28,.065,.068),vec3f(.48,.145,.125),smoothstep(.25,.80,coMix))*(.62+.58*co.ao);
+  ovs.c=mix(ovs.c,pinkCol,pinkMask*.84);
+  ovs.g=ovs.g*(1.-.45*pinkMask)+(co.g*.85+coFine.g*.55*near)*pinkMask;
+  ovs.h=mix(ovs.h,.3+.7*coMix,pinkMask);
+  ovs.ao=mix(ovs.ao,mix(.42,1.,co.ao)*mix(1.,mix(.55,1.,coFine.ao),.45*near),pinkMask);
+  // Site-configured wreck growth layers (coralline, turf, sponge, oysters, barnacles).
+  ovs=wreckGrowth(ovs,bent,N,.75,dx,dy);
+  // Up-close piled barnacles and rough oysters for crisp bumpy relief against light and torch.
+  if(near>.01){
+   let ba=sfOne(BARNACLE_LAYER,i.p,N,BARNACLE_PER*1.25,.5,dx,dy);
+   let bc=ba.cov*smoothstep(.34,.68,lump+.24*edge+.14*up)*near;
+   ovs.c=mix(ovs.c,ba.c*mix(vec3f(.62,.46,.36),vec3f(.92,.78,.64),smoothstep(.3,.8,ba.h)),bc*.78);
+   ovs.g+=ba.g*.82*bc;ovs.h=max(ovs.h,ba.h*bc);ovs.ao*=mix(1.,mix(.5,1.,ba.ao),.55*bc);
+   let oy=sfOne(OYSTER_LAYER,i.p,N,OYSTER_PER*1.3,1.7,dx,dy);
+   let oc=oy.cov*smoothstep(.36,.70,vn(bent*2.1+83.)+.20*edge)*near;
+   ovs.c=mix(ovs.c,oy.c*vec3f(1.12,.74,.58),oc*.76);
+   ovs.g+=oy.g*.78*oc;ovs.h=max(ovs.h,oy.h*oc);ovs.ao*=mix(1.,mix(.5,1.,oy.ao),.52*oc);
+  }
+  // Small bright pops of yellow and orange encrusting sponge, and sparse cream specks sitting on bumps.
+  let spN=vn(bent*2.7+97.)*.6+vn(bent*7.3+11.)*.4;
+  let yel=smoothstep(.67,.75,spN+(coMix-.5)*.22)*smoothstep(.15,.7,N.y+.45*edge);
+  let ora=smoothstep(.70,.78,vn(bent*3.1+131.)*.6+vn(bent*8.1+29.)*.4+(coMix-.5)*.22)*(1.-yel);
+  let crm=smoothstep(.79,.87,coMix+.22*edge+.12*up+vn(bent*5.2+67.)*.18-.08)*(1.-yel)*(1.-ora);
+  ovs.c=mix(ovs.c,vec3f(.74,.50,.04)*(.62+.65*coMix),yel*.9);
+  ovs.c=mix(ovs.c,vec3f(.78,.22,.03)*(.62+.65*coMix),ora*.9);
+  ovs.c=mix(ovs.c,vec3f(.56,.49,.40)*(.68+.48*coMix),crm*.62);
+  // Clamp combined slope so diagonal rods and beams stay knobbly rather than zebra-striped.
+  let gm=length(ovs.g);if(gm>1.85){ovs.g*=1.85/gm;}
+  // Gentle crevice darkening between piled growths without crushing sunlit faces to black.
+  ovs.ao=clamp(ovs.ao*mix(.68,1.,smoothstep(.18,.68,coMix)),.32,1.);
+  s=Surf(mix(ovs.c,s.c,plateKeep),mix(ovs.h,s.h,plateKeep),mix(ovs.g,s.g,plateKeep),mix(ovs.ao,s.ao,plateKeep),1.);
+ }
+ // Pale crust on edges and upward faces (warm rusty-pink-brown when rusty and overgrown).
+ let paleCol=mix(vec3f(.235,.20,.125),vec3f(.38,.18,.14),ru*.8);
+ let pale=smoothstep(.54,.70,lump+.20*edge+.10*smoothstep(.3,.9,N.y))*(.20+.52*max(edge,up));
+ s.c=mix(s.c,paleCol,pale*mix(.85,.42,1.-plateKeep));s.h+=.2*pale;
+ s.c*=.84+.34*smoothstep(.2,.8,patchy);
  // Where the crust is thin the plating shows through it: the seams between strakes, staggered butts, and here and
- // there the line of a frame behind.
+ // there the line of a frame behind. Completely hidden on fully overgrown wrecks.
  let strake=floor(hull.y/1.5);
  let across=abs(fract(hull.y/1.5)-.5)*1.5;let butt=abs(fract((hull.x+strake*2.3)/5.4)-.5)*5.4;
  let bare=smoothstep(.34,.60,broad);
- let thin=max(bare,.45)*ship*(1.-smoothstep(18.,30.,d));
+ let thin=max(bare,.45)*ship*plateKeep*(1.-smoothstep(18.,30.,d));
  let seam=max(smoothstep(.712,.737,across),smoothstep(2.665,2.690,butt));
  let lip=max(smoothstep(.62,.68,across),smoothstep(2.57,2.64,butt))*(1.-seam);
  let frame=(1.-smoothstep(.07,.2,abs(fract(hull.x/2.2)-.5)*2.2))*smoothstep(.52,.7,patchy);
  var n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035));
- // Turf and crust over most of the steel, in clumps of olive, tan, rust and cream with a fine grain close to.
- // Undersides and deep shade stay smooth.
- let cover=ship*smoothstep(-.55,.05,N.y)*smoothstep(.18,.55,i.l.x)*smoothstep(.40,.54,lump+.12*edge+.06*up);
- // the growth lies thinner along the seams, where the heads stand proud of it
- let rows=(1.-smoothstep(.03,.09,min(abs(across-.685),abs(butt-2.64))))*smoothstep(.30,.55,bare+.25);
+ // Turf and crust over most of the steel, in clumps of olive, rust, pink-red and cream with a fine grain close to.
+ let cover=ship*smoothstep(mix(-.55,-.65,1.-plateKeep),.05,N.y)*smoothstep(.18,.55,i.l.x)*smoothstep(mix(.40,.30,1.-plateKeep),.54,lump+.12*edge+.06*up);
+ // the growth lies thinner along the seams, where the heads stand proud of it (only when plating shows)
+ let rows=(1.-smoothstep(.03,.09,min(abs(across-.685),abs(butt-2.64))))*smoothstep(.30,.55,bare+.25)*plateKeep;
  let lies=cover*(1.-.75*rows);
  if(cover>0.){
   let hue=vn(bent*1.9+71.);
-  var turf=mix(vec3f(.115,.105,.050),vec3f(.27,.19,.095),smoothstep(.30,.55,hue));
-  turf=mix(turf,vec3f(.17,.080,.050),smoothstep(.60,.70,hue)*.7);
-  turf=mix(turf,vec3f(.31,.26,.165),smoothstep(.58,.70,lump+.1*edge+.06*up));
+  var turf=mix(vec3f(.085,.072,.032),vec3f(.21,.12,.055),smoothstep(.30,.55,hue));
+  turf=mix(turf,mix(vec3f(.17,.080,.050),vec3f(.28,.068,.038),ru),smoothstep(.52,.68,hue)*.8);
+  turf=mix(turf,mix(vec3f(.31,.26,.165),vec3f(.46,.28,.22),ru*.7),smoothstep(.58,.70,lump+.1*edge+.06*up));
   // The grain of the painted turf up close. Further off it is too fine to see, and its mean colour stands in for
   // it, which costs far less.
   let mean=textureSampleLevel(sfC,sfS,vec2f(.5),TURF_LAYER,16.).rgb;
@@ -202,23 +271,22 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   if(near>0.){
    let fine=sfOne(TURF_LAYER,i.p,N,TURF_PER,.7,dx,dy);
    grain=mix(grain,fine.c,near);
-   n=normalize(n-(fine.g-N*dot(fine.g,N))*.7*lies*near);
+   n=normalize(n-(fine.g-N*dot(fine.g,N))*.85*lies*near);
   }
-  turf*=clamp(.35+dot(grain,vec3f(.3,.55,.15))*5.5,.5,1.7)*(.78+.3*smoothstep(.40,.70,lump));
-  s.c=mix(s.c,turf,lies*.86);
+  turf*=clamp(.35+dot(grain,vec3f(.3,.55,.15))*5.5,.45,1.75)*(.74+.36*smoothstep(.40,.70,lump));
+  s.c=mix(s.c,turf,lies*mix(.86,.58,1.-plateKeep));
  }
- // Seams and rivets last, so that they show through the thinner growth: a row of domed heads a hand's width
- // apart along each side of every seam, and rust weeping along it.
+ // Seams and rivets last, so that they show through the thinner growth: hidden completely when plateKeep == 0.
  let show=thin*(1.-.55*lies)*(1.-.5*pale);
  s.c*=1.-show*(.62*seam-.26*lip-.26*frame);
- let beside=max(smoothstep(.60,.73,across),smoothstep(2.55,2.68,butt))*ship;
+ let beside=max(smoothstep(.60,.73,across),smoothstep(2.55,2.68,butt))*ship*plateKeep;
  if(beside>0.){s.c=mix(s.c,vec3f(.20,.068,.022),smoothstep(.52,.34,patchy+.9*(lump-.5))*beside*.5*(1.-.4*cover));}
  let inRow=abs(across-.655)<abs(butt-2.605);
  // metres from the nearest head, along the row and across it
  let along=(fract(select(hull.y,hull.x,inRow)/.12)-.5)*.12;
  let off=select(butt-2.605,across-.655,inRow);
  let r=length(vec2f(along,off))/.027;
- let rivets=ship*(1.-.35*lies)*mix(.6,1.,bare)*(1.-smoothstep(5.,11.,d));
+ let rivets=ship*plateKeep*(1.-.35*lies)*mix(.6,1.,bare)*(1.-smoothstep(5.,11.,d));
  if(r<1.7&&rivets>0.){
   let head=1.-smoothstep(.8,1.,r);let ring=smoothstep(.85,1.1,r)*(1.-smoothstep(1.2,1.7,r));
   // the way away from the head's middle, in the world
@@ -251,11 +319,14 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  if(cu>0.){var fine=closeGrain(Surf(alb,0.,vec3f(0.),cav,1.),i.p,px,cu);fine=closeSand(closeCrust(fine,i.p,px,cu*(1.-sandy)),i.p,px,cu*sandy);alb=fine.c;cav=fine.ao;n=normalize(n-(fine.g-n*dot(fine.g,n)));}
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(.10,.55,i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
+ // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks.
+ let underDark=ship*ov*.58*smoothstep(.0,-.65,N.y)*(1.-inside);
  // Sand in the bottom of a hold has only the little light baked for it taken away by the day it sees, not by the
  // plating overhead as the steel round it has: without this it shows through a hatch as a pale band.
  alb*=1.-.6*inside*(1.-ship);
- // Plating that does not face the sky still gets the light the sand throws back up.
- alb*=1.+ship*.9*clamp(.6-n.y,0.,1.2)*(1.-inside);
+ // Plating that does not face the sky still gets the light the sand throws back up (less on overgrown undersides).
+ alb*=1.+ship*mix(.9,.35,ov)*clamp(.6-n.y,0.,1.2)*(1.-inside)*(1.-underDark);
+ alb*=1.-underDark;
  // The dark takes light from the surface, and from the last metres of water before it, which are inside the ship too
  // and have no light to fill in. The water between the diver and the ship still does, so far off the dark fades.
  // Close to, most of that way lies inside the hull, so a hold reads nearly black beside the open water. Farther
@@ -272,6 +343,14 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
 `
     .replaceAll("TURF_LAYER", `${LAYERS.indexOf("turf")}`)
     .replaceAll("TURF_PER", per(TILES.turf.size))
+    .replaceAll("RUST_LAYER", `${LAYERS.indexOf("rust")}`)
+    .replaceAll("RUST_PER", per(TILES.rust.size))
+    .replaceAll("CORALLINE_LAYER", `${LAYERS.indexOf("coralline")}`)
+    .replaceAll("CORALLINE_PER", per(TILES.coralline.size))
+    .replaceAll("BARNACLE_LAYER", `${LAYERS.indexOf("barnacles")}`)
+    .replaceAll("BARNACLE_PER", per(TILES.barnacles.size))
+    .replaceAll("OYSTER_LAYER", `${LAYERS.indexOf("oysters")}`)
+    .replaceAll("OYSTER_PER", per(TILES.oysters.size))
     .replaceAll("SAND_LAYER", `${SAND}`)
     .replaceAll("SAND_PER", per(TILES.sand.size))
     .replaceAll("ROCK_LAYER", `${ROCK}`)

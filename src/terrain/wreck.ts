@@ -1754,6 +1754,10 @@ export function createWreck(
     /** The world position of a point given in ship or floor terms. */
     place,
     onShip,
+    /** How thickly marine growth covers the hull (0..1). */
+    overgrowth: w.overgrowth ?? 0.35,
+    /** How rusty red the exposed steel is (0..1). */
+    rust: w.rust ?? 0.25,
     /** Which part of the wreck is nearest to p, and how far it is. */
     nearest(p: number[]): [string, number] {
       let id = "hull",

@@ -71,11 +71,17 @@ export function slabBlocks(
 
 /**
  * Position, unit normal and edge (0 to 1) for every corner of every triangle, seven numbers each. A free edge
- * carries the pale growth that edges do.
+ * carries the pale growth that edges do. When `crust` > 0 (metres), corners and edges swell and wobble with
+ * deterministic world-space noise so beams, rims and plate edges are uneven against the water.
  */
-export function slabMesh(s: Slab, out: number[]): void {
-  if (s.poly) return polyMesh(s, s.poly, out);
-  const cell = s.cell ?? 0.4,
+export function slabMesh(s: Slab, out: number[], crust = 0): void {
+  if (s.poly) return polyMesh(s, s.poly, out, crust);
+  const rawCell = s.cell ?? 0.4,
+    // Keep large plates coarse so load time stays fast; only subdivide narrow beams/rims slightly.
+    cell =
+      crust > 0 && Math.min(s.hx, s.hz) <= 0.45
+        ? Math.min(rawCell, 0.32)
+        : rawCell,
     nx = Math.max(1, Math.ceil((2 * s.hx) / cell - 0.01)),
     nz = Math.max(1, Math.ceil((2 * s.hz) / cell - 0.01)),
     du = (2 * s.hx) / nx,
@@ -89,6 +95,17 @@ export function slabMesh(s: Slab, out: number[]): void {
       );
   const has = (i: number, j: number) =>
     i >= 0 && j >= 0 && i < nx && j < nz && kept[i + j * nx];
+  /** Multi-scale world-space crust displacement so adjacent slabs stay watertight. */
+  const bump = (p: Vec3, amp: number) =>
+    amp *
+    (0.62 * vn(p[0] * 3.1 + 1.3, p[1] * 3.1 + 4.7, p[2] * 3.1 + 9.2) +
+      0.38 * vn(p[0] * 8.7 + 5.1, p[1] * 8.7 + 2.3, p[2] * 8.7 + 7.4));
+  const lumpOut = (p: Vec3, n: Vec3, edge: number): Vec3 => {
+    if (crust <= 0) return p;
+    const swell =
+      crust * (0.28 + 0.65 * edge) + bump(p, crust * (0.55 + 0.85 * edge));
+    return add(p, n, swell);
+  };
   /** A grid corner, moved about if it is on an edge of the plate. */
   const corner = (i: number, j: number) => {
     let u = -s.hx + i * du,
@@ -100,10 +117,17 @@ export function slabMesh(s: Slab, out: number[]): void {
       has(i, j)
     );
     const rag = typeof s.rag === "function" ? s.rag(u, w) : s.rag;
-    if (free && rag) {
-      const p = slabPoint(s, u, 0, w);
-      u += rag * 2 * vn(p[0] * 2.3, p[1] * 2.3, p[2] * 2.3);
-      w += rag * 2 * vn(p[2] * 2.3 + 5, p[0] * 2.3, p[1] * 2.3);
+    if (free && (rag || crust > 0)) {
+      const p = slabPoint(s, u, 0, w),
+        amp = (rag ?? 0) * 2 + crust * 1.45;
+      u +=
+        amp *
+        (0.65 * vn(p[0] * 2.3, p[1] * 2.3, p[2] * 2.3) +
+          0.35 * vn(p[0] * 7.5 + 3, p[1] * 7.5, p[2] * 7.5));
+      w +=
+        amp *
+        (0.65 * vn(p[2] * 2.3 + 5, p[0] * 2.3, p[1] * 2.3) +
+          0.35 * vn(p[2] * 7.5 + 8, p[0] * 7.5, p[1] * 7.5));
     }
     return { u, w, edge: free ? 0.85 : 0.15 };
   };
@@ -121,8 +145,10 @@ export function slabMesh(s: Slab, out: number[]): void {
       ];
       for (const side of [1, -1]) {
         const n = side > 0 ? s.ey : neg(s.ey);
-        for (const k of [0, 1, 2, 0, 2, 3])
-          push(slabPoint(s, c[k].u, side * s.hy, c[k].w), n, c[k].edge);
+        for (const k of [0, 1, 2, 0, 2, 3]) {
+          const p0 = slabPoint(s, c[k].u, side * s.hy, c[k].w);
+          push(lumpOut(p0, n, c[k].edge), n, c[k].edge);
+        }
       }
       // Its thickness, where the next piece is missing.
       for (const [a, b, di, dj] of [
@@ -133,22 +159,39 @@ export function slabMesh(s: Slab, out: number[]): void {
       ]) {
         if (has(i + di, j + dj)) continue;
         const n = norm(add(add([0, 0, 0], s.ex, di), s.ez, dj)),
+          down = neg(s.ey),
           q = [
-            slabPoint(s, c[a].u, s.hy, c[a].w),
-            slabPoint(s, c[b].u, s.hy, c[b].w),
-            slabPoint(s, c[b].u, -s.hy, c[b].w),
-            slabPoint(s, c[a].u, -s.hy, c[a].w),
+            lumpOut(slabPoint(s, c[a].u, s.hy, c[a].w), s.ey, 0.85),
+            lumpOut(slabPoint(s, c[b].u, s.hy, c[b].w), s.ey, 0.85),
+            lumpOut(slabPoint(s, c[b].u, -s.hy, c[b].w), down, 0.85),
+            lumpOut(slabPoint(s, c[a].u, -s.hy, c[a].w), down, 0.85),
           ];
         for (const k of [0, 1, 2, 0, 2, 3]) push(q[k], n, 0.85);
       }
     }
 }
 
-function polyMesh(s: Slab, poly: [number, number][], out: number[]): void {
+function polyMesh(
+  s: Slab,
+  poly: [number, number][],
+  out: number[],
+  crust = 0,
+): void {
   const middle = poly.reduce(
     (m, [u, w]) => [m[0] + u / poly.length, m[1] + w / poly.length],
     [0, 0],
   );
+  const bump = (p: Vec3, n: Vec3, edge: number): Vec3 => {
+    if (crust <= 0) return p;
+    const w =
+      crust *
+      (0.25 +
+        0.6 * edge +
+        (0.55 + 0.8 * edge) *
+          (0.6 * vn(p[0] * 3.1 + 1.3, p[1] * 3.1 + 4.7, p[2] * 3.1 + 9.2) +
+            0.4 * vn(p[0] * 8.7 + 5.1, p[1] * 8.7 + 2.3, p[2] * 8.7 + 7.4)));
+    return add(p, n, w);
+  };
   const push = (p: Vec3, n: Vec3, edge: number) =>
     out.push(p[0], p[1], p[2], n[0], n[1], n[2], edge);
   const down: Vec3 = [-s.ey[0], -s.ey[1], -s.ey[2]];
@@ -158,17 +201,17 @@ function polyMesh(s: Slab, poly: [number, number][], out: number[]): void {
       [s.hy, s.ey],
       [-s.hy, down],
     ] as [number, Vec3][]) {
-      push(slabPoint(s, middle[0], t, middle[1]), n, 0.2);
-      push(slabPoint(s, u, t, w), n, 0.85);
-      push(slabPoint(s, u1, t, w1), n, 0.85);
+      push(bump(slabPoint(s, middle[0], t, middle[1]), n, 0.2), n, 0.2);
+      push(bump(slabPoint(s, u, t, w), n, 0.85), n, 0.85);
+      push(bump(slabPoint(s, u1, t, w1), n, 0.85), n, 0.85);
     }
     // Its thickness, round the edge.
     const side = norm(add(add([0, 0, 0], s.ex, w1 - w), s.ez, u - u1)),
       q = [
-        slabPoint(s, u, s.hy, w),
-        slabPoint(s, u1, s.hy, w1),
-        slabPoint(s, u1, -s.hy, w1),
-        slabPoint(s, u, -s.hy, w),
+        bump(slabPoint(s, u, s.hy, w), s.ey, 0.85),
+        bump(slabPoint(s, u1, s.hy, w1), s.ey, 0.85),
+        bump(slabPoint(s, u1, -s.hy, w1), down, 0.85),
+        bump(slabPoint(s, u, -s.hy, w), down, 0.85),
       ];
     for (const k of [0, 1, 2, 0, 2, 3]) push(q[k], side, 0.85);
   });
