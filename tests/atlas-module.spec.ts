@@ -300,12 +300,18 @@ test("Animals page background picker chooses only recorded sites with pictures a
     "richelieu-rock",
   );
   // Plain blue water when no recorded site has a picture
-  expect(pickAnimalBgSite(["silfra", "poor-knights"], () => 0.5, SITES_WITH_BG)).toBeUndefined();
+  expect(
+    pickAnimalBgSite(["silfra", "poor-knights"], () => 0.5, SITES_WITH_BG),
+  ).toBeUndefined();
   expect(pickAnimalBgSite([], () => 0.5, SITES_WITH_BG)).toBeUndefined();
 
   // Watermark matches the chosen site
   expect(
-    formatSiteWatermark({ name: "USAT Liberty", region: "Bali", country: "Indonesia" }),
+    formatSiteWatermark({
+      name: "USAT Liberty",
+      region: "Bali",
+      country: "Indonesia",
+    }),
   ).toBe("USAT Liberty, Bali");
   expect(
     formatSiteWatermark({ name: "Richelieu Rock", country: "Thailand" }),

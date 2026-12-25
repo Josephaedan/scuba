@@ -13,15 +13,41 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const animals = ["emperor-angelfish", "whale-shark", "white-eyed-moray"];
 const sites = [
-  { id: "usat-liberty", label: "USAT Liberty", tint: "linear-gradient(180deg, rgba(20,82,86,0.08), rgba(12,54,62,0.12))", fgFilter: "saturate(0.96) hue-rotate(2deg)" },
-  { id: "richelieu-rock", label: "Richelieu Rock", tint: "linear-gradient(180deg, rgba(16,86,104,0.06), rgba(12,58,76,0.12))", fgFilter: "saturate(0.98)" },
-  { id: "darwin-arch", label: "Darwin's Arch", tint: "linear-gradient(180deg, rgba(16,62,108,0.08), rgba(10,40,80,0.12))", fgFilter: "saturate(0.94) brightness(0.96)" },
+  {
+    id: "usat-liberty",
+    label: "USAT Liberty",
+    tint: "linear-gradient(180deg, rgba(20,82,86,0.08), rgba(12,54,62,0.12))",
+    fgFilter: "saturate(0.96) hue-rotate(2deg)",
+  },
+  {
+    id: "richelieu-rock",
+    label: "Richelieu Rock",
+    tint: "linear-gradient(180deg, rgba(16,86,104,0.06), rgba(12,58,76,0.12))",
+    fgFilter: "saturate(0.98)",
+  },
+  {
+    id: "darwin-arch",
+    label: "Darwin's Arch",
+    tint: "linear-gradient(180deg, rgba(16,62,108,0.08), rgba(10,40,80,0.12))",
+    fgFilter: "saturate(0.94) brightness(0.96)",
+  },
 ];
 
-const toDataUri = (p, mime) => `data:${mime};base64,${fs.readFileSync(p).toString("base64")}`;
+const toDataUri = (p, mime) =>
+  `data:${mime};base64,${fs.readFileSync(p).toString("base64")}`;
 
-const bgUris = Object.fromEntries(sites.map((s) => [s.id, toDataUri(path.join(bgDir, `${s.id}.jpg`), "image/jpeg")]));
-const fgUris = Object.fromEntries(animals.map((a) => [a, toDataUri(path.join(loopsDir, `${a}.still.webp`), "image/webp")]));
+const bgUris = Object.fromEntries(
+  sites.map((s) => [
+    s.id,
+    toDataUri(path.join(bgDir, `${s.id}.jpg`), "image/jpeg"),
+  ]),
+);
+const fgUris = Object.fromEntries(
+  animals.map((a) => [
+    a,
+    toDataUri(path.join(loopsDir, `${a}.still.webp`), "image/webp"),
+  ]),
+);
 
 const cellsHtml = animals
   .map((a) =>
@@ -65,11 +91,15 @@ const momentAnimals = ["white-eyed-moray", "whale-shark"].filter((a) =>
 );
 const momentsHtml = momentAnimals
   .map(
-    (a) => `<h2>4 moments across the loop — ${a}</h2><div class="mgrid">${[0, 1, 2, 3]
-      .map(
-        (mi) => `<div class="mcell checker"><img src="${toDataUri(path.join(mDir, `${a}-${mi}.webp`), "image/webp")}" /><div class="lbl">${mi * 25}%</div></div>`,
-      )
-      .join("")}</div>`,
+    (a) =>
+      `<h2>4 moments across the loop — ${a}</h2><div class="mgrid">${[
+        0, 1, 2, 3,
+      ]
+        .map(
+          (mi) =>
+            `<div class="mcell checker"><img src="${toDataUri(path.join(mDir, `${a}-${mi}.webp`), "image/webp")}" /><div class="lbl">${mi * 25}%</div></div>`,
+        )
+        .join("")}</div>`,
   )
   .join("");
 
@@ -109,11 +139,18 @@ const html = `<!doctype html>
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
-  const page = await browser.newPage({ viewport: { width: 1620, height: 2020 } });
+  const page = await browser.newPage({
+    viewport: { width: 1620, height: 2020 },
+  });
   await page.setContent(html, { waitUntil: "load" });
   await page.waitForTimeout(300);
   const out = path.join(outDir, "cutouts.jpg");
-  await page.screenshot({ path: out, type: "jpeg", quality: 90, fullPage: true });
+  await page.screenshot({
+    path: out,
+    type: "jpeg",
+    quality: 90,
+    fullPage: true,
+  });
   console.log("saved", out, `${(fs.statSync(out).size / 1024).toFixed(0)} KB`);
 } finally {
   await browser.close();

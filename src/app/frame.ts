@@ -424,6 +424,24 @@ export function createFrame(sc: Scene): (now: number) => void {
       );
     }
     corals.end(e, F, t);
+    if (sc.vegetation.count > 0 || sc.vegetation.specimen) {
+      const pushers: [number[], number][] = [[body, 1.05]];
+      for (const b of buddies) pushers.push([b.p as number[], 0.95]);
+      for (const f of sc.pop.indiv) {
+        if (pushers.length >= 8) break;
+        if (f.sched?.state !== "hidden")
+          pushers.push([f.p, Math.max(0.55, f.z * 0.65)]);
+      }
+      sc.vegetation.update(
+        e,
+        F,
+        asp,
+        settings.visR,
+        t,
+        pushers,
+        qState.growthLodBias,
+      );
+    }
     swimFish(sc, dt, t, {
       fishFar: qState.fishFar * zoom,
       fishHi: qState.fishHi * zoom,
@@ -511,6 +529,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     });
     if (!isCutout) {
       corals.draw(p);
+      sc.vegetation.draw(p);
       if (!isBgOnly) {
         // the diver is behind the lens, and must not stand in its way
         if (settings.third && zoomed < 0.35) {
@@ -658,6 +677,7 @@ export function createFrame(sc: Scene): (now: number) => void {
         sc.macroRock.species.length === 0 ||
         sc.pop.sq !== "" ||
         !!sc.growth.corals.specimen ||
+        !!sc.vegetation.specimen ||
         sc.macro.animals.some((a) => a.show);
       const mp = sc.macroRock.rock.marker;
       const dist = len(sub(mp, e));

@@ -1,6 +1,7 @@
 // Site page with two tabs: "Map and conditions" and "Animals".
 import {
   depthTint,
+  edgeDepth,
   PALETTE,
   prepareTopo,
   renderChartFrame,
@@ -43,15 +44,75 @@ function defaultViewForSite(detail: AtlasSiteDetail): {
   if (detail.id === "usat-liberty") {
     return { s: 7.1, u0: -101.4, v0: -59 };
   }
-  const [x0, z0, x1, z1] = detail.topo.bounds;
-  const w = x1 - x0;
-  const h = z1 - z0;
-  const s = Math.min(1380 / w, 580 / h);
+  // Zoom to the rock itself: everything that stands clear of the floor, without the odd far boulder.
+  const { topo } = detail;
+  const { G } = prepareTopo(topo);
+  const clear = 3 - edgeDepth(topo);
+  const us: number[] = [];
+  const vs: number[] = [];
+  for (let k = 0; k < G.length; k++) {
+    if (G[k] <= clear) continue;
+    us.push(topo.x0 + (k % topo.w) * topo.step);
+    vs.push(topo.z0 + Math.floor(k / topo.w) * topo.step);
+  }
+  const marks = [topo.start.p, ...topo.landmarks.map((l) => l.p)];
+  const span = (all: number[], axis: 0 | 1): [number, number] => {
+    all.sort((a, b) => a - b);
+    const at = marks.map((p) => p[axis]);
+    const cut = Math.floor(all.length * 0.01);
+    return [
+      Math.min(...at, all[cut] ?? Infinity) - 2,
+      Math.max(...at, all[all.length - 1 - cut] ?? -Infinity) + 2,
+    ];
+  };
+  const [x0, x1] = span(us, 0);
+  const [z0, z1] = span(vs, 1);
+  // The free part of the chart: right of and below the title, above the scale bar.
+  const s = Math.min(900 / (x1 - x0), 450 / (z1 - z0));
   return {
     s,
-    u0: x0 - (1440 / s - w) / 2,
-    v0: z0 - (650 / s - h) / 2,
+    u0: (x0 + x1) / 2 - 820 / s,
+    v0: (z0 + z1) / 2 - 345 / s,
   };
+}
+
+/** Whether the water around the rock is dark enough that text on it must be light. */
+function isDeepChart(detail: AtlasSiteDetail): boolean {
+  return detail.topo.wreckless && edgeDepth(detail.topo) > 22;
+}
+
+type Box = [x0: number, y0: number, x1: number, y1: number];
+
+/** Finds room for a landmark's name near its point, clear of everything placed before it. */
+function placeLabel(
+  x: number,
+  y: number,
+  width: number,
+  taken: Box[],
+): [number, number] {
+  let best: [number, number] = [0, -64];
+  let least = Infinity;
+  for (const r of [70, 105, 145, 190]) {
+    for (const a of [-90, -45, -135, 45, 135, 0, 180, 90]) {
+      const dx = Math.cos((a * Math.PI) / 180) * (r + width * 0.35);
+      const dy = Math.sin((a * Math.PI) / 180) * r || -1;
+      const cy = y + dy + (dy < 0 ? -20 : 24);
+      const cx = x + dx;
+      const b: Box = [cx - width / 2, cy - 24, cx + width / 2, cy + 22];
+      let clash = b[0] < 50 || b[2] > 1390 || b[1] < 50 || b[3] > 580 ? 1e6 : 0;
+      for (const t of taken) {
+        clash +=
+          Math.max(0, Math.min(b[2], t[2]) - Math.max(b[0], t[0])) *
+          Math.max(0, Math.min(b[3], t[3]) - Math.max(b[1], t[1]));
+      }
+      if (clash < least) {
+        least = clash;
+        best = [dx, dy];
+      }
+      if (least === 0) return best;
+    }
+  }
+  return best;
 }
 
 function buildStartButton(
@@ -89,6 +150,7 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
   for (let d = 5; d <= 30; d += 5) {
     let j = 0;
     while (j < topo.h - 1 && G[labelI + j * topo.w] > -d) j++;
+    if (j === 0 || j === topo.h - 1) continue; // this depth is not crossed here
     const [, py] = X(labelU, topo.z0 + j * topo.step);
     if (py > 38 && py < MH - 24) {
       out += `<text class="iso" x="${(MW - 70).toFixed(1)}" y="${(py + 5).toFixed(1)}" style="stroke:${depthTint(d)}" fill="${d > 22 ? PALETTE.shell : PALETTE.ink}">${d} m</text>`;
@@ -105,6 +167,18 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     "Foredeck gun": [-20, -186],
   };
 
+  const [bx, by] = X(topo.start.p[0], topo.start.p[1]);
+  const taken: Box[] = [
+    [0, 0, Math.min(800, 60 + detail.name.length * 52), 185], // title
+    [900, 0, 1440, 100], // figures
+    [1270, 455, 1390, 580], // compass
+    [bx - 150, by - 18, bx + 18, by + 28], // start
+  ];
+  for (const l of topo.landmarks) {
+    const [x, y] = X(l.p[0], l.p[1]);
+    taken.push([x - 9, y - 9, x + 9, y + 9]);
+  }
+
   for (let idx = 0; idx < topo.landmarks.length; idx++) {
     const l = topo.landmarks[idx];
     const [x, y] = X(l.p[0], l.p[1]);
@@ -112,13 +186,14 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     const preset =
       detail.id === "usat-liberty" ? libertyOffsets[l.name] : undefined;
     if (detail.id === "usat-liberty" && !preset) continue;
-    const [dx, dy] = preset ?? [
-      idx % 2 === 0 ? -90 : 90,
-      idx % 3 === 0 ? -64 : 52,
-    ];
+    const width = Math.max(44, l.name.length * 9.6);
+    const [dx, dy] = preset ?? placeLabel(x, y, width, taken);
     const ex = Math.max(90, Math.min(MW - 90, x + dx));
     const ey = Math.max(60, Math.min(MH - 60, y + dy));
-    const dk = ey > 420;
+    if (!preset) {
+      const cy = ey + (dy < 0 ? -20 : 24);
+      taken.push([ex - width / 2, cy - 24, ex + width / 2, cy + 22]);
+    }
     const vx = Math.max(
       0,
       Math.min(topo.w - 1, Math.round((ex / s + u0 - topo.x0) / topo.step)),
@@ -127,7 +202,9 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
       0,
       Math.min(topo.h - 1, Math.round((ey / s + v0 - topo.z0) / topo.step)),
     );
-    const ha = depthTint(-G[vx + vy * topo.w]);
+    const under = -G[vx + vy * topo.w];
+    const ha = depthTint(under);
+    const dk = preset ? ey > 420 : under > 20;
     out += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${dk ? PALETTE.shell : PALETTE.ink}" stroke-width="1.6"/>`;
     out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${PALETTE.shell}" stroke="${PALETTE.ink}" stroke-width="2"/>`;
     out += `<g class="lm" stroke="${ha}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${dk ? PALETTE.shell : PALETTE.ink}">`;
@@ -144,7 +221,7 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
   out += `<g class="lm" stroke="${depthTint(31)}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${PALETTE.shell}"><text x="${(sx - 24).toFixed(1)}" y="${(sy + 2).toFixed(1)}" text-anchor="end">You start here</text><text class="s" x="${(sx - 24).toFixed(1)}" y="${(sy + 20).toFixed(1)}" text-anchor="end">${topo.start.depth} m</text></g>`;
 
   // Scale bar (0, 20, 40 m)
-  const sbX = 598;
+  const sbX = 882 - 40 * s; // ends before the Start button
   const sbY = 592;
   for (let i = 0; i < 4; i++) {
     out += `<rect x="${(sbX + i * 10 * s).toFixed(1)}" y="${sbY}" width="${(10 * s).toFixed(1)}" height="9" fill="${i % 2 ? PALETTE.shell : PALETTE.ink}" stroke="${PALETTE.shell}" stroke-width="1.5"/>`;
@@ -155,7 +232,13 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
 
   // Compass rose
   const northDeg = (Math.atan2(topo.north[0], -topo.north[1]) * 180) / Math.PI;
-  out += renderCompass(1330, 520, 34, northDeg);
+  out += renderCompass(
+    1330,
+    520,
+    34,
+    northDeg,
+    isDeepChart(detail) ? PALETTE.shell : PALETTE.ink,
+  );
   out += renderChartFrame(MW, MH, 16, 44);
   return out;
 }
@@ -208,6 +291,7 @@ export function renderSitePage(
   let month = detail.id === "usat-liberty" ? 10 : new Date().getMonth();
   let slot: TimeSlot = "earlyMorning";
   let activeGroup: AnimalGroup | "all" = "fish";
+  let showAll = false;
   let selectedId =
     detail.species.find((s) => s.id === "emperor-angelfish")?.id ??
     detail.species[0]?.id ??
@@ -245,7 +329,7 @@ export function renderSitePage(
     if (tab === "map") {
       page.appendChild(tabBar);
       const hero = document.createElement("section");
-      hero.className = "site-hero";
+      hero.className = isDeepChart(detail) ? "site-hero deep" : "site-hero";
       const tempC = detail.conditions.temperatureC?.[month];
       const visM = detail.conditions.visibilityM?.[month];
       hero.innerHTML = `
@@ -356,6 +440,9 @@ export function renderSitePage(
         "invertebrate",
         "coral-anemone",
         "shark-ray",
+        ...(detail.species.some((s) => s.group === "turtle-mammal")
+          ? (["turtle-mammal"] as const)
+          : []),
       ];
       const countOf = (g: AnimalGroup | "all") =>
         g === "all"
@@ -370,7 +457,7 @@ export function renderSitePage(
         filtered.find((s) => s.id === selectedId) ?? filtered[0];
       if (selected) selectedId = selected.id;
 
-      const rowsToShow = filtered.slice(0, 60);
+      const rowsToShow = showAll ? filtered : filtered.slice(0, 60);
       const maxMo = Math.max(1, ...rowsToShow.flatMap((x) => x.monthly ?? []));
 
       const body = document.createElement("div");
@@ -423,6 +510,7 @@ export function renderSitePage(
           <thead><tr><th>${activeGroup === "all" ? "All species" : esc(GROUP_LABELS[activeGroup])}, most seen first</th><th><div class="mm-grid">${monthHead}</div></th><th>Lives at</th><th>Sightings</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
+        ${rowsToShow.length < filtered.length ? `<button type="button" class="species-more">Show all ${fmtCount(filtered.length)}</button>` : ""}
       `;
 
       listCol.addEventListener("click", (e) => {
@@ -431,6 +519,12 @@ export function renderSitePage(
         );
         if (chip) {
           activeGroup = chip.dataset.group as AnimalGroup | "all";
+          showAll = false;
+          render();
+          return;
+        }
+        if ((e.target as HTMLElement).closest(".species-more")) {
+          showAll = true;
           render();
           return;
         }

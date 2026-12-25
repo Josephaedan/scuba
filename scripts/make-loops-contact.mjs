@@ -38,11 +38,18 @@ const html = `<!doctype html><html><head><meta charset="utf-8" /><style>
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1200 } });
+  const page = await browser.newPage({
+    viewport: { width: 1600, height: 1200 },
+  });
   await page.setContent(html, { waitUntil: "load" });
   await page.waitForTimeout(200);
   const out = path.join(outDir, "loops-contact.jpg");
-  await page.screenshot({ path: out, type: "jpeg", quality: 88, fullPage: true });
+  await page.screenshot({
+    path: out,
+    type: "jpeg",
+    quality: 88,
+    fullPage: true,
+  });
   console.log("saved", out, `${(fs.statSync(out).size / 1024).toFixed(0)} KB`);
 } finally {
   await browser.close();

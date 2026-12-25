@@ -241,6 +241,13 @@ try {
       cutU: 0,
       preview: { w: 262, h: 112, s: 1.9, u0: -69, v0: -29 },
     },
+    "whalers-cove": {
+      box: [-64, -38, 64, 20],
+      step: 0.4,
+      rot: 180,
+      cutU: 0,
+      preview: { w: 262, h: 112, s: 2.2, u0: -59.5, v0: -34.5 },
+    },
   };
 
   function computeTopo(siteJson) {
@@ -432,8 +439,15 @@ try {
     const hasDive = Boolean(raw);
     const name = raw?.name ?? cat?.name ?? id;
     const maxDepthFact = cat?.depth?.find((d) => d.kind === "max");
+    // A published depth can be shallower than places marked in our own dive: never claim less than those.
+    const marked = [
+      raw?.start?.depth,
+      ...(raw?.landmarks ?? []).map((l) => l.depth),
+    ].filter((d) => typeof d === "number");
     const depthM = hasDive
-      ? (maxDepthFact?.metres ?? raw.terrain?.sand?.depth ?? null)
+      ? maxDepthFact
+        ? Math.max(maxDepthFact.metres, ...marked)
+        : (raw.terrain?.sand?.depth ?? null)
       : (maxDepthFact?.metres ?? null);
 
     const catSpecies = cat?.species ?? [];

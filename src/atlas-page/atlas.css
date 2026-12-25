@@ -529,6 +529,16 @@ svg text {
   line-height: 1.1;
 }
 
+/* Deep water around the rock: dark, so the text on it is light. */
+@media (min-width: 961px) {
+  .site-hero.deep .site-hero-title,
+  .site-hero.deep .site-hero-title h1,
+  .site-hero.deep .site-hero-stats {
+    color: var(--shell);
+    text-shadow: none;
+  }
+}
+
 .site-stamp {
   position: absolute;
   left: 44px;
@@ -786,7 +796,8 @@ svg text {
   margin-bottom: 14px;
 }
 
-.kind-chips button {
+.kind-chips button,
+.species-more {
   border: 1.5px solid var(--ink);
   padding: 7px 12px;
   font-weight: 600;
@@ -798,6 +809,10 @@ svg text {
 .kind-chips .on {
   background: var(--ink);
   color: var(--shell);
+}
+
+.species-more {
+  margin-top: 14px;
 }
 
 .species-table {

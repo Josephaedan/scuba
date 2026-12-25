@@ -110,6 +110,12 @@ export function renderHomePage(
     const s = sites.find((x) => x.id === id);
     if (!s || s.hasDive) continue;
     const [x, y] = projectLatLon(s.latitude, s.longitude);
+    // A site next to a dive you can start would have its name under that dive's own.
+    const crowded = liveSites.some((l) => {
+      const [lx, ly] = projectLatLon(l.latitude, l.longitude);
+      return Math.hypot(lx - x, ly - y) < 24;
+    });
+    if (crowded) continue;
     labelsSvg += `<text class="pl" x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}">${esc(label)}</text>`;
   }
 

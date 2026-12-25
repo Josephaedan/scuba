@@ -219,9 +219,15 @@ export function renderChartFrame(W: number, H: number, b = 16, n = 44): string {
 }
 
 /** Compass rose SVG snippet. */
-export function renderCompass(x: number, y: number, r: number, a = 0): string {
+export function renderCompass(
+  x: number,
+  y: number,
+  r: number,
+  a = 0,
+  letter: string = PALETTE.ink,
+): string {
   const dash = Math.max(1, (r * 0.8 * Math.PI) / 18 - 1.5);
-  return `<g transform="translate(${x} ${y}) rotate(${a})"><circle r="${r}" fill="${PALETTE.shell}" stroke="${PALETTE.ink}" stroke-width="1.5"/><circle r="${(r * 0.8).toFixed(1)}" fill="none" stroke="${PALETTE.ink}" stroke-width="1" stroke-dasharray="1.5 ${dash.toFixed(1)}"/><path d="M0 ${(-r * 0.72).toFixed(1)}L${(r * 0.17).toFixed(1)} 0L${(-r * 0.17).toFixed(1)} 0Z" fill="${PALETTE.coral}"/><path d="M0 ${(r * 0.72).toFixed(1)}L${(r * 0.17).toFixed(1)} 0L${(-r * 0.17).toFixed(1)} 0Z" fill="${PALETTE.ink}"/><g transform="translate(0 ${(-r - 9).toFixed(1)}) rotate(${-a})"><text text-anchor="middle" dy="5" font-weight="800" font-size="16" fill="${PALETTE.ink}">N</text></g></g>`;
+  return `<g transform="translate(${x} ${y}) rotate(${a})"><circle r="${r}" fill="${PALETTE.shell}" stroke="${PALETTE.ink}" stroke-width="1.5"/><circle r="${(r * 0.8).toFixed(1)}" fill="none" stroke="${PALETTE.ink}" stroke-width="1" stroke-dasharray="1.5 ${dash.toFixed(1)}"/><path d="M0 ${(-r * 0.72).toFixed(1)}L${(r * 0.17).toFixed(1)} 0L${(-r * 0.17).toFixed(1)} 0Z" fill="${PALETTE.coral}"/><path d="M0 ${(r * 0.72).toFixed(1)}L${(r * 0.17).toFixed(1)} 0L${(-r * 0.17).toFixed(1)} 0Z" fill="${PALETTE.ink}"/><g transform="translate(0 ${(-r - 9).toFixed(1)}) rotate(${-a})"><text text-anchor="middle" dy="5" font-weight="800" font-size="16" fill="${letter}">N</text></g></g>`;
 }
 
 /** Ready-to-dive double-ring coral beacon. */
@@ -272,6 +278,16 @@ export interface RenderTopoOptions {
 }
 
 /** Renders the bathymetric contours (and wreck hull silhouette, if present) of a SiteTopo. */
+/** Typical depth in whole metres along the sides of the mapped square. */
+export function edgeDepth(t: SiteTopo): number {
+  const { G } = prepareTopo(t);
+  const edge: number[] = [];
+  for (let i = 0; i < t.w; i++) edge.push(G[i], G[i + (t.h - 1) * t.w]);
+  for (let j = 0; j < t.h; j++) edge.push(G[j * t.w], G[t.w - 1 + j * t.w]);
+  edge.sort((a, b) => a - b);
+  return Math.ceil(-edge[edge.length >> 1]);
+}
+
 export function renderTopoSvg(
   t: SiteTopo,
   MW: number,
@@ -287,13 +303,19 @@ export function renderTopoSvg(
     (t.x0 + i * t.step - u0) * s,
     (t.z0 + j * t.step - v0) * s,
   ];
-  let o = `<rect width="${MW}" height="${MH}" fill="${depthTint(36)}"/>`;
+  const band = (d: number) =>
+    d % 2 ? depthTint(d) : mixHex(depthTint(d), PALETTE.ink, 0.07);
+  // Past the mapped square the sea floor goes on at the depth of its edge, so no hard sides show.
+  const floor = edgeDepth(t);
+  const beyond = t.wreckless && floor <= maxDepth ? band(floor) : depthTint(36);
+  let o = `<rect width="${MW}" height="${MH}" fill="${beyond}"/>`;
   for (let d = maxDepth; d >= minDepth; d -= depthStep) {
-    const c = d % 2 ? depthTint(d) : mixHex(depthTint(d), PALETTE.ink, 0.07);
+    const c = band(d);
     const path = traceOutline(G, t.w, t.h, -d, px);
     if (!path) continue;
     const stroke =
-      lines && d % 5 === 0
+      // a line deeper than the edge would only trace the sides of the mapped square
+      lines && d % 5 === 0 && (!t.wreckless || d < floor)
         ? `stroke="${PALETTE.ink}" stroke-opacity=".5" stroke-width="1.3"`
         : "";
     o += `<path d="${path}" fill="${c}" ${stroke}/>`;

@@ -93,6 +93,23 @@ test("atlas opens without WebGPU, supports search, site tabs, and animals page",
       .evaluate((el) => getComputedStyle(el).height);
     expect(marHeight).toBe("0px");
 
+    // The kelp forest: every species can be reached, and its dolphin swims in front of its own picture
+    await page.goto(`${srv.base}/index.html#/site/whalers-cove/animals`, {
+      waitUntil: "networkidle",
+    });
+    await page.locator(".kind-chips button", { hasText: /^All/ }).click();
+    await expect(page.locator(".species-table tbody tr")).toHaveCount(60);
+    await page.locator(".species-more").click();
+    await expect(page.locator(".species-more")).toHaveCount(0);
+    await page
+      .locator(".kind-chips button", { hasText: "Turtles and mammals" })
+      .click();
+    await page.locator('tr[data-species="tursiops-truncatus"]').click();
+    await expect(page.locator(".species-media")).toHaveAttribute(
+      "data-bg",
+      "whalers-cove",
+    );
+
     // Darwin's Arch is stamped as reconstruction (no GR68 reuse licence)
     await page.goto(`${srv.base}/index.html#/site/darwin-arch`, {
       waitUntil: "networkidle",
@@ -112,20 +129,32 @@ test("atlas opens without WebGPU, supports search, site tabs, and animals page",
       "Whale Shark",
     );
     // Plain-water case (Whale Shark is not directly recorded at any 3D site): no bg image and no watermark
-    await expect(page.locator(".animals-panel-media .animal-stage-bg")).toHaveCount(0);
-    await expect(page.locator(".animals-panel-media .animal-stage-wm")).toHaveCount(0);
+    await expect(
+      page.locator(".animals-panel-media .animal-stage-bg"),
+    ).toHaveCount(0);
+    await expect(
+      page.locator(".animals-panel-media .animal-stage-wm"),
+    ).toHaveCount(0);
 
     // Selecting Emperor Angelfish (if loop present) shows a recorded site bg matching its watermark
     await page.goto(`${srv.base}/index.html#/animals?id=emperor-angelfish`, {
       waitUntil: "networkidle",
     });
-    const bgCount = await page.locator(".animals-panel-media .animal-stage-bg").count();
+    const bgCount = await page
+      .locator(".animals-panel-media .animal-stage-bg")
+      .count();
     if (bgCount > 0) {
-      const wmText = await page.locator(".animals-panel-media .animal-stage-wm").textContent();
-      const bgId = await page.locator(".animals-panel-media").getAttribute("data-bg");
+      const wmText = await page
+        .locator(".animals-panel-media .animal-stage-wm")
+        .textContent();
+      const bgId = await page
+        .locator(".animals-panel-media")
+        .getAttribute("data-bg");
       expect(bgId).toMatch(/^(usat-liberty|richelieu-rock)$/);
       expect(wmText).toBeTruthy();
-      expect(wmText).toContain(bgId === "usat-liberty" ? "USAT Liberty" : "Richelieu Rock");
+      expect(wmText).toContain(
+        bgId === "usat-liberty" ? "USAT Liberty" : "Richelieu Rock",
+      );
     }
   } finally {
     srv.close();

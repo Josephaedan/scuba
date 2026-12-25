@@ -41,6 +41,7 @@ function options(): DiveOptions {
         : undefined,
     fish: q.get("fish") || "",
     coral: q.get("coral") || "",
+    plant: q.get("plant") || "",
     plating: q.get("surfaces") === "plating",
     unscheduled: q.get("schedule") === "off",
     cutout: q.get("cutout") === "1",

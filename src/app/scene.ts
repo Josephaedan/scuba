@@ -10,6 +10,7 @@ import type { Terrain } from "../terrain/mesh";
 import type { Reef } from "../terrain/reef-chunks";
 import type { Seabed } from "../terrain/seabed";
 import type { Corals } from "../growth/render";
+import type { Vegetation } from "../growth/vegetation";
 import type { Site } from "../config/parse";
 import type { Buddy } from "../diver/buddies";
 import type { Identifier } from "../wildlife/identify";
@@ -98,6 +99,7 @@ export interface Scene {
     vtx: () => SurfacePoint;
     corals: Corals;
   };
+  vegetation: Vegetation;
   T: Terrain;
   /** The reef mesh in chunks. None on a site with a wreck or slope, whose ground is drawn as it is. */
   reef?: Reef;

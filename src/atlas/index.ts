@@ -39,6 +39,7 @@ export {
   formatLatLon,
   mixHex,
   PALETTE,
+  edgeDepth,
   prepareTopo,
   renderChartFrame,
   renderCompass,
@@ -107,6 +108,7 @@ export const SITES_WITH_BG: ReadonlySet<string> = new Set([
   "usat-liberty",
   "richelieu-rock",
   "darwin-arch",
+  "whalers-cove",
 ]);
 
 /**
@@ -121,7 +123,9 @@ export function pickAnimalBgSite(
   const candidates = recordedAt.filter((id) => withBg.has(id));
   if (candidates.length === 0) return undefined;
   const idx = Math.floor(rng() * candidates.length);
-  return candidates[((idx % candidates.length) + candidates.length) % candidates.length];
+  return candidates[
+    ((idx % candidates.length) + candidates.length) % candidates.length
+  ];
 }
 
 /** Formats the small bottom watermark label for a background site picture (e.g. "USAT Liberty, Bali"). */
