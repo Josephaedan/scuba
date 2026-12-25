@@ -70,9 +70,10 @@ export function createFrame(sc: Scene): (now: number) => void {
     pipes,
     diver,
     dvb,
-    dvn,
     dm,
     dbn,
+    fpbn,
+    ventBuf,
     buddies,
     bind,
   } = sc;
@@ -527,6 +528,38 @@ export function createFrame(sc: Scene): (now: number) => void {
         depthClearValue: 1,
       },
     });
+    const fpShow = clamp(Math.max(diver.inf, diver.def), 0, 1);
+    let ventPos = diver.vent;
+    const drawFP = !settings.third && zoomed < 0.35 && fpShow > 0.05;
+    if (drawFP) {
+      // Unified first-person grip model: placed low, left of the middle, in camera space (+x right, +y up, +z forward).
+      // Inflate holds low (thumb on coral side button); deflate rises clearly higher and closer
+      // while the thumb pivots up onto the top white deflate button and bubbles vent from the nozzle.
+      const lift = -0.155 + (1 - fpShow) * -0.35 + diver.def * 0.085;
+      const rightOff = -0.1 + diver.def * 0.01; // just right of the map on the screen
+      const fwdOff = 0.365 - diver.def * 0.01;
+      const fpOrigin = add(add(add(e, Rt, rightOff), U, lift), F, fwdOff);
+      // Strictly orthonormal camera-relative basis (zero skew) showing thumb side, 4 curled fingers,
+      // both smooth buttons, cuff + per-pixel coral stripe, and ribbed hose exiting below the fist.
+      const tiltX = -0.18 - diver.def * 0.12;
+      const fY = norm(add(add(U, Rt, tiltX), F, 0.28 + diver.def * 0.1));
+      const fZ = norm(add(F, fY, -dot(F, fY)));
+      const fX = norm(cross(fY, fZ));
+      const fpOut = new Float32Array(16 * 16);
+      fpOut.set([...fX, 0, ...fY, 0, ...fZ, 0, ...fpOrigin, 1], 16);
+      // Copy player's colour slots (slot 14), force closed-fist visible (z=1), pass deflate (w=diver.def).
+      fpOut.set(diver.out.subarray(14 * 16, 15 * 16), 14 * 16);
+      fpOut[14 * 16 + 6] = 1;
+      fpOut[14 * 16 + 7] = diver.def;
+      dev.queue.writeBuffer(fpbn, 0, fpOut);
+      // Emit deflate bubbles directly from the raised top white exhaust nozzle.
+      ventPos = add(add(fpOrigin, fY, 0.078), fZ, 0.008);
+    }
+    dev.queue.writeBuffer(
+      ventBuf,
+      0,
+      new Float32Array([ventPos[0], ventPos[1], ventPos[2], diver.def]),
+    );
     if (!isCutout) {
       corals.draw(p);
       sc.vegetation.draw(p);
@@ -536,7 +569,13 @@ export function createFrame(sc: Scene): (now: number) => void {
           p.setPipeline(pD);
           p.setBindGroup(0, bind.bD);
           p.setVertexBuffer(0, dvb);
-          p.draw(dvn);
+          p.draw(dm.fpViewAt);
+        } else if (drawFP) {
+          // First-person view: dedicated lower-left gloved hand, slim inflator and small ribbed hose.
+          p.setPipeline(pD);
+          p.setBindGroup(0, bind.bFP);
+          p.setVertexBuffer(0, dvb);
+          p.draw(dm.fpViewEnd - dm.fpViewAt, 1, dm.fpViewAt);
         }
         p.setPipeline(pD);
         p.setVertexBuffer(0, dvb);
@@ -619,9 +658,9 @@ export function createFrame(sc: Scene): (now: number) => void {
       if (!isBgOnly) {
         p.setPipeline(pN);
         p.setBindGroup(0, bind.bN);
-        // no bubbles across the lens: the last 45 of them are the diver's breath
+        // no bubbles across the lens: 45 are the diver's breath, 30 are the BCD deflate vent
         // and the marine snow goes with them: so near the lens it would break up into dots
-        p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2645);
+        p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2675);
       }
     }
     p.end();

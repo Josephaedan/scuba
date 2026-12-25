@@ -163,8 +163,8 @@ function inSight(
 
 /** Whether a point is on the diver, who lies along their line of sight. */
 function onDiver(p: number[], diver: number[], sight: number[]): boolean {
-  const t = clamp(dot(sub(p, diver), sight), -1.3, 0.3);
-  return len(sub(p, add(diver, sight, t))) < 0.4;
+  const t = clamp(dot(sub(p, diver), sight), -1.55, 0.48);
+  return len(sub(p, add(diver, sight, t))) < 0.42;
 }
 
 export function createMagnifier(dev: GPUDevice): Magnifier {
