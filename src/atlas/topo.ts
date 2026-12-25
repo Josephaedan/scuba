@@ -1,5 +1,5 @@
 // Contour tracing, bathymetry tinting and SVG chart rendering shared by the atlas card, site page and dive screen.
-import { renderReefSvg } from "./reef-map";
+import { floorAt, goldAt, renderReefSvg } from "./reef-map";
 import type { SiteTopo } from "./types";
 
 /** Approved palette tokens from the dive atlas design. */
@@ -399,18 +399,31 @@ export function renderCrossSectionSvg(
     const depth = Math.max(0, -G[ic + j * t.w]);
     gl += `${j ? "L" : "M"}${cv(v).toFixed(1)} ${cd(depth).toFixed(1)}`;
   }
-  out += `<path d="${gl}V${CH}H${padL}Z" fill="${PALETTE.shell}" stroke="${PALETTE.ink}" stroke-width="2"/>`;
-
-  if (!t.wreckless && t.cut.length > 0) {
-    const segs = t.cut
-      .filter((c) => c[4] >= 3)
-      .map(
-        (c) =>
-          `<path d="M${cv(c[0]).toFixed(1)} ${cd(-c[1]).toFixed(1)}L${cv(c[2]).toFixed(1)} ${cd(-c[3]).toFixed(1)}"/>`,
-      )
-      .join("");
-    out += `<g stroke="${PALETTE.amber}" stroke-width="5" stroke-linecap="round"><g stroke="${PALETTE.ink}" stroke-width="8">${segs}</g>${segs}</g>`;
-  }
+  const ground = (line: string, fill: string) =>
+    `<path d="${line}V${CH}H${padL}Z" fill="${fill}"/>`;
+  // Bands of gold by depth, cut to the shape that is given.
+  const golden = (id: string, shape: string, scale = "") => {
+    let bands = "";
+    for (let d = 0; d < maxDepth; d += 2)
+      bands += `<rect x="${padL}" y="${cd(d).toFixed(1)}" width="${(CW - padL).toFixed(1)}" height="${(2 * sy + 0.5).toFixed(1)}" fill="${goldAt(d, maxDepth)}"/>`;
+    return `<clipPath id="${id}"><path d="${shape}"${scale}/></clipPath><g clip-path="url(#${id})">${bands}</g>`;
+  };
+  if (t.floor) {
+    // Rock in gold, standing on the bare sea floor.
+    let bare = "";
+    for (let j = 0; j < t.h; j++) {
+      const v = t.z0 + j * t.step;
+      bare += `${j ? "L" : "M"}${cv(v).toFixed(1)} ${cd(Math.max(0, -floorAt(t.floor, t.uc, v))).toFixed(1)}`;
+    }
+    out += golden("profile-rock", `${gl}V${CH}H${padL}Z`);
+    out += ground(bare, PALETTE.shell);
+  } else out += ground(gl, PALETTE.shell);
+  if (t.hull)
+    out += golden(
+      "profile-hull",
+      t.hull,
+      ` transform="translate(${cv(0).toFixed(2)} ${cd(0).toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)})"`,
+    );
 
   if (labels) {
     for (let d = 0; d < maxDepth - 1; d += 5) {

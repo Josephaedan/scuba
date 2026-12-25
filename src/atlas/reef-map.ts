@@ -29,6 +29,10 @@ function ramp(k: number): string {
   return mixHex(ROCK_RAMP[i], ROCK_RAMP[i + 1], x - i);
 }
 
+/** The gold of rock or wreck at a depth: palest at the surface. */
+export const goldAt = (depth: number, deepest: number): string =>
+  ramp(1 - depth / deepest);
+
 /** The bare sea floor over a square of the map, whose axes are turned by `rotationDeg` from the world's. */
 export function sampleFloor(
   floorHeight: (x: number, z: number) => number,
