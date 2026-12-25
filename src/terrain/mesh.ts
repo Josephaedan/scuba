@@ -139,11 +139,22 @@ export function buildTerrain(site: Site, bare = false): Terrain {
   /** The floor's unit normal, made as long as the number for sand. */
   const sandNormal = (x: number, z: number) =>
     (field.floorNormal?.(x, z) ?? [0, 1, 0]).map((n) => n * MATERIAL.sand);
+  const hasRock = site.terrain.pieces.some(
+    (p) => p.type !== "wreck" && p.type !== "slope" && p.type !== "sand",
+  );
+  const noBogusRock = !hasRock && ships.some((s) => s.overgrowth > 0.6);
   const material = (p: number[]): number => {
     const above = p[1] - floorHeight(p[0], p[2]);
     for (const s of ships)
       if (s.distance(p[0], p[1], p[2]) < Math.min(0.3, above))
         return MATERIAL.wreck + s.edge([p[0], p[1], p[2]]);
+    // On concave hull/bulkhead seams of overgrown wrecks, marching-cubes interpolation can land
+    // just past 0.3 m from the SDF; classify above-floor points as wreck so no rock fan appears.
+    if (noBogusRock && above >= 0.7) {
+      for (const s of ships)
+        if (s.distance(p[0], p[1], p[2]) < 1.2)
+          return MATERIAL.wreck + s.edge([p[0], p[1], p[2]]);
+    }
     return above < 0.7 ? MATERIAL.sand : MATERIAL.rock;
   };
   /**
@@ -246,7 +257,11 @@ export function buildTerrain(site: Site, bare = false): Terrain {
             }
           }
           // The hull's own skin is not darkened by the hole beside it: that drew soft smudges round every one.
-          const skin = G[1] > -0.3 && ships.some((s) => s.skin(P));
+          const skin =
+            G[1] > -0.3 &&
+            ships.some(
+              (s) => s.skin(P) && (s.overgrowth <= 0.6 || s.outward(P, G)),
+            );
           const open = Math.max(
             Math.min(1, openness(P[0], P[1], P[2], G[0], G[1], G[2]) * 1.5) **
               1.3,

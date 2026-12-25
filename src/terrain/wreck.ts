@@ -2489,6 +2489,33 @@ export function createWreck(
     return o > -0.45 && o < 0.7 && h > 0.8;
   }
 
+  /** True when the surface normal at p faces outward from the hull (not inward into a hold). */
+  function outward(p: number[], n: number[]): boolean {
+    let best = sections[0],
+      least = Infinity;
+    for (const sec of sections) {
+      const d = sub(p, sec.c),
+        a = L / 2 - dot(d, sec.f),
+        outside = Math.max(sec.a0 - a, a - Math.min(sec.a1, L), 0);
+      if (outside < least) {
+        least = outside;
+        best = sec;
+      }
+    }
+    const d = sub(p, best.c),
+      a = L / 2 - dot(d, best.f),
+      s = dot(d, best.r),
+      h = dot(d, best.u) + H / 2;
+    const ns = dot(n, best.r),
+      nu = dot(n, best.u),
+      nf = dot(n, best.f);
+    if (h > deck(a) - 1.2 && nu > 0.25) return true;
+    if (Math.abs(s) > halfAt(a, h) - 1.2 && s * ns > 0.25) return true;
+    if (a < 3 && nf > 0.25) return true;
+    if (a > L - 3 && -nf > 0.25) return true;
+    return false;
+  }
+
   /** Returns 2 for truck body metal (cargo surface) at p, or 0 for ordinary hull/terrain. */
   const truckParts = (w.parts ?? []).filter((p) => p.kind === "truck");
   const truckSolids = truckParts.length
@@ -2515,6 +2542,7 @@ export function createWreck(
     holes: named,
     cargoAt,
     skin,
+    outward,
     daylight,
     coords,
     edge,
