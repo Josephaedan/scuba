@@ -435,33 +435,41 @@ export function placeWreckGrowth(
   // Along the rims of the openings: sponges, mounds, and bushes that lean out into the water.
   const rimSeats = all.plate.filter((s) => s.rimLean);
   const isChannel = site.waterColour === "channel";
-  const rimKinds = [
-    {
-      kind: KINDS.find((k) => k.id === "hydroid")!,
-      chance: isChannel ? 0.92 : 0.6,
-      size: (isChannel ? [0.3, 0.72] : [0.22, 0.52]) as [number, number],
-    },
-    {
-      kind: KINDS.find((k) => k.id === "antipathes")!,
-      chance: 0.32,
-      size: [0.28, 0.62] as [number, number],
-    },
-    {
-      kind: KINDS.find((k) => k.id === "anthogorgia-caerulea")!,
-      chance: 0.03,
-      size: [0.25, 0.55] as [number, number],
-    },
-    {
-      kind: KINDS.find((k) => k.id === "acanthella-cavernosa")!,
-      chance: 0.42,
-      size: [0.1, 0.22] as [number, number],
-    },
-    {
-      kind: KINDS.find((k) => k.id === "porites")!,
-      chance: 0.5,
-      size: [0.08, 0.17] as [number, number],
-    },
-  ];
+  const rimKinds = isChannel
+    ? [
+        {
+          kind: KINDS.find((k) => k.id === "hydroid")!,
+          chance: 0.96,
+          size: [0.18, 0.38] as [number, number],
+        },
+      ]
+    : [
+        {
+          kind: KINDS.find((k) => k.id === "hydroid")!,
+          chance: 0.6,
+          size: [0.22, 0.52] as [number, number],
+        },
+        {
+          kind: KINDS.find((k) => k.id === "antipathes")!,
+          chance: 0.32,
+          size: [0.28, 0.62] as [number, number],
+        },
+        {
+          kind: KINDS.find((k) => k.id === "anthogorgia-caerulea")!,
+          chance: 0.03,
+          size: [0.25, 0.55] as [number, number],
+        },
+        {
+          kind: KINDS.find((k) => k.id === "acanthella-cavernosa")!,
+          chance: 0.42,
+          size: [0.1, 0.22] as [number, number],
+        },
+        {
+          kind: KINDS.find((k) => k.id === "porites")!,
+          chance: 0.5,
+          size: [0.08, 0.17] as [number, number],
+        },
+      ];
   for (const seat of rimSeats) {
     for (const rk of rimKinds) {
       if (R.next() > rk.chance) continue;
