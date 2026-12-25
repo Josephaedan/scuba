@@ -197,77 +197,81 @@ export class GiantKelp extends PlantFamily {
 
     const stipeCount =
       level === 2 ? 4 : level === 1 ? Math.max(5, f.stipes - 1) : f.stipes;
-    const stipeSegs = [12, 8, 5][level];
+    const stipeSegs = [14, 9, 6][level];
     const bladeSegs = [7, 4, 3][level];
     const stipeSides = [5, 4, 3][level];
-    const bladeStep = [1, 2, 3][level];
+    const bladeStep = [1, 2, 2][level];
     // Shared trailing canopy direction so adjacent plants knit together into a floating mat.
-    const matYaw = 0.55 + R.range(-0.42, 0.42);
+    const matYaw = 0.55 + R.range(-0.38, 0.38);
     const matDir: Vec3 = [Math.cos(matYaw), 0, Math.sin(matYaw)];
+    // Gentle organic column lean and S-curve so stipes never look like dead-straight poles.
+    const colCurveA = R.range(0, Math.PI * 2);
+    const colSway = R.range(0.18, 0.42);
+    const colBend = R.range(0.25, 0.55);
 
     for (let s = 0; s < stipeCount; s++) {
-      const a0 = (s / stipeCount) * Math.PI * 2 + R.range(-0.22, 0.22);
-      // Tightly twisted central bundle widening slightly up the column.
-      const bundleR = R.range(0.05, 0.2);
-      const twist = R.range(1.6, 2.8) * (s % 2 ? 1 : -1);
+      const a0 = (s / stipeCount) * Math.PI * 2 + R.range(-0.3, 0.3);
+      // Tightly twisted slender bundle winding around a gently curving central column.
+      const bundleR = R.range(0.035, 0.145);
+      const twist = R.range(2.6, 4.4) * (s % 2 ? 1 : -1);
       const path: Vec3[] = [];
       for (let i = 0; i <= stipeSegs; i++) {
         const t = i / stipeSegs; // 0 = holdfast, 1 = surface
-        const r = 0.03 + bundleR * (0.35 + 0.85 * Math.sin(t * Math.PI * 0.65));
+        const r =
+          0.025 + bundleR * (0.45 + 0.75 * Math.sin(t * Math.PI * 0.72));
         const a = a0 + twist * t;
-        // Upper 14% curves smoothly toward the surface drift direction.
-        const bend = Math.max(0, (t - 0.84) / 0.16) ** 2;
+        const curveX =
+          Math.cos(colCurveA) *
+          (Math.sin(t * Math.PI * 1.35) * colSway + t * t * colBend);
+        const curveZ =
+          Math.sin(colCurveA) *
+          (Math.sin(t * Math.PI * 1.15) * colSway + t * t * colBend);
+        // Upper 20% bends smoothly flat toward the surface drift direction.
+        const bend = Math.max(0, (t - 0.8) / 0.2) ** 2;
         path.push([
-          Math.cos(a) * r + matDir[0] * bend * 0.85,
+          Math.cos(a) * r + curveX + matDir[0] * bend * 1.35,
           t,
-          Math.sin(a) * r + matDir[2] * bend * 0.85,
+          Math.sin(a) * r + curveZ + matDir[2] * bend * 1.35,
         ]);
       }
-      m.tube(path, (i) => 0.019 - 0.005 * (i / stipeSegs), stipeSides, {
+      // Thinner, gently tapering natural stipes (not thick bamboo poles).
+      m.tube(path, (i) => 0.0125 - 0.004 * (i / stipeSegs), stipeSides, {
         part: PLANT_PART.stipe as Skin,
-        shade: R.range(0.75, 0.96),
+        shade: R.range(0.72, 0.94),
         ph: s * 0.9,
       });
 
-      // Closely set, long drooping blades hiding most of the stipe.
+      // Irregularly clustered, widely varying drooping blades so outlines are ragged and full (never fern-like).
       const totalBlades = f.bladesPerStipe;
       for (let b = 0; b < totalBlades; b++) {
         if (b % bladeStep !== 0) continue;
-        // Irregular organic clustering along the stipe (not evenly spaced bamboo rings).
-        const t = Math.min(
-          0.95,
-          Math.max(
-            0.05,
-            0.05 + (b / (totalBlades - 1)) * 0.9 + R.range(-0.025, 0.025),
-          ),
-        );
+        const t = Math.min(0.96, Math.max(0.04, R.range(0.04, 0.96)));
         const fi = t * stipeSegs;
         const idx = Math.min(stipeSegs - 1, Math.floor(fi));
         const frac = fi - idx;
         const p = add(path[idx], sub(path[idx + 1], path[idx]), frac);
-        const yaw = a0 + b * 2.39996 + R.range(-0.35, 0.35);
+        const yaw = a0 + b * 2.39996 + R.range(-0.95, 0.95);
         const len =
           f.bladeLen *
-          R.range(0.72, 1.32) *
-          (0.76 + 0.34 * t) *
-          (level === 2 ? 1.25 : 1);
-        const w = f.bladeWidth * R.range(0.82, 1.22) * (level === 2 ? 1.65 : 1);
+          R.range(0.52, 1.52) *
+          (0.74 + 0.36 * t) *
+          (level === 2 ? 1.3 : 1);
+        const w = f.bladeWidth * R.range(0.75, 1.32) * (level === 2 ? 1.65 : 1);
         const phase = R.range(0, 6.28);
-        // Gentle downward-leaning angle so blades drape like thick hanging curtains.
-        const dir: Vec3 = [Math.cos(yaw), -R.range(0.18, 0.48), Math.sin(yaw)];
+        const dir: Vec3 = [Math.cos(yaw), -R.range(0.14, 0.72), Math.sin(yaw)];
         if (level === 0 && b % 2 === 0)
           buildBladder(
             m,
             p,
             [Math.cos(yaw), 0.1, Math.sin(yaw)],
-            0.028,
+            0.025,
             level,
             phase,
           );
         const bladeStart = add(
           p,
           norm([Math.cos(yaw), 0.08, Math.sin(yaw)]),
-          level === 0 && b % 2 === 0 ? 0.062 : 0.015,
+          level === 0 && b % 2 === 0 ? 0.056 : 0.014,
         );
         buildBlade(
           m,
@@ -276,36 +280,36 @@ export class GiantKelp extends PlantFamily {
           len,
           w,
           bladeSegs,
-          R.range(0.32, 0.56),
-          R.range(-0.09, 0.09),
+          R.range(0.28, 0.65),
+          R.range(-0.14, 0.14),
           PLANT_PART.blade,
-          R.range(0.72, 1.15),
+          R.range(0.68, 1.15),
           phase,
           true,
           false,
         );
       }
 
-      // Floating horizontal canopy mat: long trailing fronds drifting FLAT along the surface.
+      // Floating horizontal canopy mat: long wide rounded overlapping fronds drifting flat across the surface.
       const top = path[stipeSegs];
       const matSide: Vec3 = [-matDir[2], 0, matDir[0]];
-      // Only a few stipes trail a long flat surface ribbon per plant to keep draw cost super fast.
-      if (s < (level === 2 ? 2 : 4)) {
-        const trailLen = f.canopyLen * R.range(0.8, 1.2);
+      if (s < (level === 2 ? 3 : 5)) {
+        const trailLen = f.canopyLen * R.range(0.75, 1.25);
         const trailSegs = level === 2 ? 3 : 6;
         const trailPath: Vec3[] = [];
+        const laneOff = (s - 2.0) * 0.48 + R.range(-0.22, 0.22);
         for (let i = 0; i <= trailSegs; i++) {
           const u = i / trailSegs;
-          const off = Math.sin(u * 3.1 + s) * 0.25 + (s - 1.5) * 0.24 * u;
+          const off = laneOff * u + Math.sin(u * 2.8 + s * 1.4) * 0.34;
           trailPath.push([
             top[0] + matDir[0] * u * trailLen + matSide[0] * off,
-            0.992 - u * 0.015,
+            0.992 - u * 0.012,
             top[2] + matDir[2] * u * trailLen + matSide[2] * off,
           ]);
         }
-        const canopyN = level === 2 ? 4 : level === 1 ? 6 : 9;
+        const canopyN = level === 2 ? 5 : level === 1 ? 8 : 11;
         for (let c = 0; c < canopyN; c++) {
-          const u = 0.05 + (c / canopyN) * 0.9;
+          const u = Math.min(0.95, Math.max(0.02, R.range(0.02, 0.95)));
           const fi = u * trailSegs;
           const idx = Math.min(trailSegs - 1, Math.floor(fi));
           const bp = add(
@@ -314,24 +318,23 @@ export class GiantKelp extends PlantFamily {
             fi - idx,
           );
           const sideSign = c % 2 === 0 ? 1 : -1;
-          // Blades sweep nearly flat along the trailing stipe, overlapping into a broken ceiling mat.
           const bDir = norm(
-            add(matDir, matSide, sideSign * R.range(0.32, 0.72)),
+            add(matDir, matSide, sideSign * R.range(0.25, 0.85)),
           );
           buildBlade(
             m,
             bp,
-            [bDir[0], -0.02, bDir[2]],
-            f.bladeLen * R.range(1.25, 1.75),
-            f.bladeWidth * (level === 2 ? 2.1 : 1.55),
+            [bDir[0], -0.015, bDir[2]],
+            f.bladeLen * R.range(1.45, 2.35),
+            f.bladeWidth * (level === 2 ? 2.4 : 1.95),
             level === 2 ? 2 : 5,
-            0.03,
-            R.range(-0.08, 0.08),
+            0.02,
+            R.range(-0.1, 0.1),
             PLANT_PART.canopy,
-            R.range(0.75, 1.18),
+            R.range(0.68, 1.12),
             R.range(0, 6.28),
             true,
-            false,
+            true,
           );
         }
       }
@@ -358,7 +361,7 @@ export class BullKelp extends PlantFamily {
       path,
       (i) => {
         const t = i / segs;
-        return 0.011 + 0.03 * t ** 2.1;
+        return 0.006 + 0.014 * t ** 2.2;
       },
       sides,
       { part: PLANT_PART.stipe as Skin, shade: 0.9, ph: 0.5 },

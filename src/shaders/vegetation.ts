@@ -187,20 +187,22 @@ fn rotY(v:vec3f,s:f32,c:f32)->vec3f{
   }else{
     // Kelp blade / canopy frond / seagrass ribbon.
     let edge=abs(i.uv.x);
-    // Smooth organic ruffled silhouette cutout along the blade margins (no polygon saw-teeth).
-    let ruffleWave=sin(i.uv.y*28.+vn(i.p*4.2)*3.0)*.055+sin(i.uv.y*54.+vn(i.p*7.5)*2.0)*.025;
+    // Smooth organic ruffled margin cutout (low-frequency noise, no fern saw-teeth).
+    let ruffleWave=sin(i.uv.y*13.+vn(i.p*3.1)*4.2)*.055+(vn(i.p*5.5)-.5)*.06;
     let margin=1.-smoothstep(.88+ruffleWave,.98+ruffleWave,edge);
     if(margin<.06 && part!=4){discard;}
 
-    // Wrinkled/corrugated surface relief characteristic of Macrocystis pyrifera.
-    let corr=sin(i.uv.y*46.+vn(i.p*5.5)*3.2)*.14+sin(i.uv.x*14.+vn(i.p*8.)*1.5)*.08;
-    let tipFade=smoothstep(0.,.14,i.uv.y)*(.92+.14*(1.-i.uv.y));
-    alb=mix(i.stemCol*.82,i.bladeCol,tipFade)*(.80+.30*vn(i.p*6.0)+corr);
+    // Uneven, mostly lengthwise wrinkles (no regular dark stripes across the blade).
+    let w1=vn(vec3f(i.uv.x*7.5,i.uv.y*2.4,i.p.y*.9+i.p.x*.5));
+    let w2=vn(vec3f(i.uv.x*16.+4.,i.uv.y*5.2,i.p.z*.8));
+    let corr=(w1*.65+w2*.35-.5)*.38+sin(i.uv.x*9.5+(w1-.5)*4.5)*.055;
+    let tipFade=smoothstep(0.,.14,i.uv.y)*(.90+.16*(1.-i.uv.y));
+    alb=mix(i.stemCol*.82,i.bladeCol,tipFade)*(.84+.32*vn(i.p*4.8)+corr);
     // Thinner, warmer amber edges catch backlit sunlight.
-    alb=mix(alb,alb*vec3f(1.38,1.12,.68),smoothstep(.52,.95,edge)*.62);
+    alb=mix(alb,alb*vec3f(1.38,1.12,.68),smoothstep(.52,.95,edge)*.58);
     glow=select(.62,.90,part==4);
     wet=.12;
-    n=normalize(n+vec3f(corr*.55,corr*.18,corr*.45));
+    n=normalize(n+vec3f(corr*.75,corr*.16,corr*.45));
   }
 
   let L=down(i.p.y);
