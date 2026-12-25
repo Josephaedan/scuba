@@ -63,6 +63,8 @@ export interface SiteTopo {
   floor?: FloorGrid;
   /** True for non-wreck sites. */
   wreckless: boolean;
+  /** True when the site has a sloping shore (controls the "Shore" label on the depth profile). */
+  hasSlope?: boolean;
   /** Rotation u-coordinate of the cross-section cut. */
   uc: number;
   /** Cross-section line segments: [v0, y0, v1, y1, material]. */

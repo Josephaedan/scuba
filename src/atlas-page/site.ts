@@ -78,9 +78,9 @@ function defaultViewForSite(detail: AtlasSiteDetail): {
   };
 }
 
-/** Whether the water around the rock is dark enough that text on it must be light. */
+/** Whether the water around the rock or wreck is dark enough that text on it must be light. */
 function isDeepChart(detail: AtlasSiteDetail): boolean {
-  return detail.topo.wreckless && edgeDepth(detail.topo) > 22;
+  return detail.id !== "usat-liberty" && edgeDepth(detail.topo) > 22;
 }
 
 /** Behind dark names that lie on the golden rock. */
@@ -162,7 +162,7 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     }
   }
 
-  // Landmark callouts (curated offsets for USAT Liberty matching approved design, clean auto layout for others)
+  // Landmark callouts (curated offsets for USAT Liberty and SS Thistlegorm, clean auto layout for others)
   const libertyOffsets: Record<string, [number, number]> = {
     "Rudder swim-through": [-150, -86],
     "Stern gun": [-215, -46],
@@ -170,6 +170,17 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     Bridge: [-30, -140],
     Booms: [95, 58],
     "Foredeck gun": [-20, -186],
+  };
+  const thistlegormOffsets: Record<string, [number, number]> = {
+    "Stern guns": [-30, -125],
+    "Blast gap": [0, 145],
+    "Hold 3": [-10, -110],
+    Bridge: [0, -145],
+    "Hold 2": [10, -110],
+    "Hold 1": [10, -110],
+    Bow: [55, -80],
+    "Port locomotive": [125, -6],
+    "Starboard locomotive": [-140, 22],
   };
 
   const [bx, by] = X(topo.start.p[0], topo.start.p[1]);
@@ -189,7 +200,11 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     const [x, y] = X(l.p[0], l.p[1]);
     if (x < 30 || x > MW - 30 || y < 30 || y > MH - 30) continue;
     const preset =
-      detail.id === "usat-liberty" ? libertyOffsets[l.name] : undefined;
+      detail.id === "usat-liberty"
+        ? libertyOffsets[l.name]
+        : detail.id === "ss-thistlegorm"
+          ? thistlegormOffsets[l.name]
+          : undefined;
     if (detail.id === "usat-liberty" && !preset) continue;
     const width = Math.max(44, l.name.length * 9.6);
     const [dx, dy] = preset ?? placeLabel(x, y, width, taken);
@@ -209,9 +224,14 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     );
     const under = -G[vx + vy * topo.w];
     const onRock =
-      !!topo.floor && prepareReef(topo).rise[vx + vy * topo.w] > CLEAR;
-    const ha = onRock ? ROCK_HALO : depthTint(under);
-    const dk = preset ? ey > 420 : under > 20 && !onRock;
+      !!topo.floor &&
+      topo.wreckless &&
+      prepareReef(topo).rise[vx + vy * topo.w] > CLEAR;
+    const onWreck = !topo.wreckless && topo.mat[vx + vy * topo.w] >= 3;
+    const ha = onRock || onWreck ? ROCK_HALO : depthTint(under);
+    const dk = preset
+      ? !onRock && !onWreck && (isDeepChart(detail) || ey > 420)
+      : under > 20 && !onRock && !onWreck;
     out += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${dk ? PALETTE.shell : PALETTE.ink}" stroke-width="1.6"/>`;
     out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${PALETTE.shell}" stroke="${PALETTE.ink}" stroke-width="2"/>`;
     out += `<g class="lm" stroke="${ha}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${dk ? PALETTE.shell : PALETTE.ink}">`;
@@ -228,7 +248,8 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
   const startCell =
     Math.round((topo.start.p[0] - 8 - topo.x0) / topo.step) +
     Math.round((topo.start.p[1] - topo.z0) / topo.step) * topo.w;
-  const startOnRock = !!topo.floor && prepareReef(topo).rise[startCell] > CLEAR;
+  const startOnRock =
+    !!topo.floor && topo.wreckless && prepareReef(topo).rise[startCell] > CLEAR;
   out += `<g class="lm" stroke="${startOnRock ? ROCK_HALO : depthTint(31)}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${startOnRock ? PALETTE.ink : PALETTE.shell}"><text x="${(sx - 24).toFixed(1)}" y="${(sy + 2).toFixed(1)}" text-anchor="end">You start here</text><text class="s" x="${(sx - 24).toFixed(1)}" y="${(sy + 20).toFixed(1)}" text-anchor="end">${topo.start.depth} m</text></g>`;
 
   // Scale bar (0, 20, 40 m)

@@ -30,9 +30,9 @@ export interface Crust {
   fell: Vec3[];
 }
 
-/** True where a rod is thick enough to be grown into the skin. Wires and open mouths are drawn as they are. */
+/** True where a rod is thick enough to be grown into the skin. Wires, open mouths and fine vehicle/gun fittings are drawn as they are. */
 export const crusted = (t: Tube): boolean =>
-  !t.flare && (t.grown || t.radius >= 0.03);
+  !t.flare && !t.crisp && (t.grown || t.radius >= 0.03);
 
 /** Distance to the nearest `on` cell of a w by h grid, in cells (Felzenszwalb and Huttenlocher). */
 function distances(on: Uint8Array, w: number, h: number): Float32Array {
@@ -291,7 +291,8 @@ export function crustMesh(
                 }
                 const rag = ragFn ? ragFn(u, w) : ragNum;
                 // Growth stands off a face by its full depth, but closes an opening by less than half of it.
-                d += THICK * 0.6 + (rag ? rag * vn(x * 1.9, y * 1.9, z * 1.9) : 0);
+                d +=
+                  THICK * 0.6 + (rag ? rag * vn(x * 1.9, y * 1.9, z * 1.9) : 0);
                 const val =
                   Math.hypot(Math.max(t, 0), Math.max(d, 0)) +
                   Math.min(Math.max(t, d), 0) -

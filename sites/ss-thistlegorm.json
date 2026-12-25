@@ -14,11 +14,11 @@
   },
   "surfaces": {
     "wreck": [
-      { "material": "coralline", "colour": [0.34, 0.11, 0.08], "amount": 1.15 },
-      { "material": "turf", "colour": [0.22, 0.21, 0.12], "amount": 0.75 },
-      { "material": "barnacles", "amount": 1.1 },
-      { "material": "oysters", "amount": 0.9 },
-      { "material": "sponge", "colour": [0.48, 0.24, 0.1], "amount": 0.3 }
+      { "material": "coralline", "colour": [0.28, 0.12, 0.06], "amount": 1.05 },
+      { "material": "turf", "colour": [0.22, 0.21, 0.12], "amount": 0.85 },
+      { "material": "barnacles", "amount": 1.15 },
+      { "material": "oysters", "amount": 0.95 },
+      { "material": "sponge", "colour": [0.46, 0.25, 0.09], "amount": 0.28 }
     ]
   },
   "conditions": {
@@ -158,8 +158,8 @@
           },
           {
             "id": "hold-1-collapse-port",
-            "at": { "aft": 25, "starboard": -5.2, "above": 11.4 },
-            "size": [6.0, 4.0, 3.2],
+            "at": { "aft": 31, "starboard": -6.0, "above": 12.2 },
+            "size": [4.6, 3.4, 2.8],
             "source": "Thistlegorm Project & Alert Diver: port side of hold 1 deck collapsed onto cargo (size guessed)"
           },
           {
@@ -179,42 +179,6 @@
             "at": { "aft": 100, "starboard": 0, "above": 8.0 },
             "size": [8.0, 13.0, 8.0],
             "source": "Heritage 2025: blast zone separating forward hull and stern (size guessed)"
-          },
-          {
-            "id": "hold-1-side-port",
-            "at": { "aft": 22, "starboard": -8.6, "above": 7.5 },
-            "size": [4.2, 4.0, 4.2],
-            "guess": true
-          },
-          {
-            "id": "hold-1-side-stbd",
-            "at": { "aft": 26, "starboard": 8.6, "above": 7.5 },
-            "size": [4.2, 4.0, 4.2],
-            "guess": true
-          },
-          {
-            "id": "hold-2-side-port",
-            "at": { "aft": 39, "starboard": -8.8, "above": 7.5 },
-            "size": [5.0, 4.0, 4.5],
-            "guess": true
-          },
-          {
-            "id": "hold-2-side-stbd",
-            "at": { "aft": 42, "starboard": 8.8, "above": 7.5 },
-            "size": [5.0, 4.0, 4.5],
-            "guess": true
-          },
-          {
-            "id": "hold-3-side-port",
-            "at": { "aft": 74, "starboard": -8.8, "above": 7.0 },
-            "size": [4.6, 4.0, 4.2],
-            "guess": true
-          },
-          {
-            "id": "hold-3-side-stbd",
-            "at": { "aft": 74, "starboard": 8.8, "above": 7.0 },
-            "size": [4.6, 4.0, 4.2],
-            "guess": true
           },
           {
             "id": "stern-breach-top",
@@ -353,121 +317,177 @@
           {
             "id": "locomotive-port",
             "kind": "locomotive",
-            "at": { "x": -24, "z": 16 },
-            "size": [12.0, 2.8, 3.85],
+            "at": { "x": -24, "z": 16, "above": -0.35 },
+            "size": [12.4, 2.8, 3.9],
             "heading": 25,
             "source": "Wikipedia & Heritage 2025: LMS Stanier Class 8F locomotive off port side level with the blast (exact distance guessed to fit box)"
           },
           {
             "id": "locomotive-starboard",
             "kind": "locomotive",
-            "at": { "x": 24, "z": -26 },
-            "size": [12.0, 2.8, 3.85],
+            "at": { "x": 24, "z": -26, "above": -0.35 },
+            "size": [12.4, 2.8, 3.9],
             "heading": 345,
             "source": "Wikipedia & Heritage 2025: LMS Stanier Class 8F locomotive off starboard side level with hold 2 (exact distance guessed to fit box)"
           },
           {
             "id": "wagon-fore-port",
             "kind": "wagon",
-            "at": { "aft": 32, "starboard": -5.8, "above": 12.2 },
-            "size": [7.6, 2.5, 2.6],
+            "at": { "aft": 32, "starboard": -5.8, "above": 11.95 },
+            "size": [7.6, 2.55, 2.65],
             "source": "Scuba Diving & Divernet: railway wagons and water tenders on upper deck forward"
           },
           {
             "id": "wagon-fore-stbd",
             "kind": "wagon",
-            "at": { "aft": 32, "starboard": 5.8, "above": 12.2 },
-            "size": [7.6, 2.5, 2.6],
+            "at": { "aft": 32, "starboard": 5.8, "above": 11.95 },
+            "size": [7.6, 2.55, 2.65],
             "source": "Scuba Diving & Divernet: railway wagons and water tenders on upper deck forward"
           },
           {
             "id": "wagon-mid-stbd",
             "kind": "wagon",
-            "at": { "aft": 46, "starboard": 5.8, "above": 12.2 },
-            "size": [7.2, 2.4, 2.5],
+            "at": { "aft": 46, "starboard": 5.8, "above": 11.95 },
+            "size": [7.2, 2.45, 2.55],
             "source": "Scuba Diving & Divernet: water tenders forward"
           },
           {
             "id": "truck-h1-port",
             "kind": "truck",
-            "at": { "aft": 22, "starboard": -4.2, "above": 0.95 },
+            "at": { "aft": 22, "starboard": -4.2, "above": 1.0 },
             "size": [5.4, 2.2, 2.4],
             "source": "Wikipedia & Thistlegorm Project: lorries in hold 1"
           },
           {
             "id": "truck-h1-stbd",
             "kind": "truck",
-            "at": { "aft": 22, "starboard": 4.2, "above": 0.95 },
+            "at": { "aft": 22, "starboard": 4.2, "above": 1.0 },
             "size": [5.4, 2.2, 2.4],
             "source": "Wikipedia & Thistlegorm Project: lorries in hold 1"
           },
           {
             "id": "truck-h2-port-1",
             "kind": "truck",
-            "at": { "aft": 36, "starboard": -4.4, "above": 0.95 },
+            "at": { "aft": 36, "starboard": -4.4, "above": 1.0 },
             "size": [5.4, 2.2, 2.4],
             "source": "Thistlegorm Project: 24 lorries in hold 2"
           },
           {
             "id": "truck-h2-stbd-1",
             "kind": "truck",
-            "at": { "aft": 36, "starboard": 4.4, "above": 0.95 },
+            "at": { "aft": 36, "starboard": 4.4, "above": 1.0 },
             "size": [5.4, 2.2, 2.4],
             "source": "Thistlegorm Project: 24 lorries in hold 2"
           },
           {
             "id": "truck-h2-port-2",
             "kind": "truck",
-            "at": { "aft": 44, "starboard": -4.4, "above": 0.95 },
+            "at": { "aft": 44, "starboard": -4.4, "above": 1.0 },
             "size": [5.4, 2.2, 2.4],
             "source": "Thistlegorm Project: 24 lorries in hold 2"
           },
           {
             "id": "truck-h2-stbd-2",
             "kind": "truck",
-            "at": { "aft": 44, "starboard": 4.4, "above": 0.95 },
+            "at": { "aft": 44, "starboard": 4.4, "above": 1.0 },
             "size": [5.4, 2.2, 2.4],
             "source": "Thistlegorm Project: 24 lorries in hold 2"
           },
           {
+            "id": "bike-h1-bed-p1",
+            "kind": "motorcycle",
+            "at": { "aft": 21.4, "starboard": -4.6, "above": 1.95 },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: motorcycles loaded in truck beds in hold 1"
+          },
+          {
+            "id": "bike-h1-bed-p2",
+            "kind": "motorcycle",
+            "at": { "aft": 21.4, "starboard": -3.8, "above": 1.95 },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Wikipedia & Thistlegorm Project: motorcycles loaded in truck beds in hold 1"
+          },
+          {
             "id": "bike-h1-1",
             "kind": "motorcycle",
-            "at": { "aft": 26, "starboard": -2.4, "above": 0.95 },
-            "size": [2.1, 0.75, 1.05],
+            "at": { "aft": 26, "starboard": -2.4, "above": 1.15 },
+            "size": [2.1, 0.78, 1.08],
             "source": "Wikipedia & Thistlegorm Project: motorcycles in hold 1"
           },
           {
             "id": "bike-h1-2",
             "kind": "motorcycle",
-            "at": { "aft": 26, "starboard": 2.4, "above": 0.95 },
-            "size": [2.1, 0.75, 1.05],
+            "at": { "aft": 26, "starboard": 2.4, "above": 1.15 },
+            "size": [2.1, 0.78, 1.08],
             "source": "Wikipedia & Thistlegorm Project: motorcycles in hold 1"
           },
           {
-            "id": "bike-h2-1",
+            "id": "bike-h2-bed-p1",
             "kind": "motorcycle",
-            "at": { "aft": 40, "starboard": -2.6, "above": 0.95 },
-            "size": [2.1, 0.75, 1.05],
+            "at": { "aft": 35.4, "starboard": -4.8, "above": 1.95 },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton motorcycles in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-bed-p2",
+            "kind": "motorcycle",
+            "at": { "aft": 35.4, "starboard": -4.0, "above": 1.95 },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton motorcycles in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-bed-s1",
+            "kind": "motorcycle",
+            "at": { "aft": 35.4, "starboard": 4.0, "above": 1.95 },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton motorcycles in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-bed-s2",
+            "kind": "motorcycle",
+            "at": { "aft": 35.4, "starboard": 4.8, "above": 1.95 },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton motorcycles in truck beds in hold 2"
+          },
+          {
+            "id": "bike-h2-row-p1",
+            "kind": "motorcycle",
+            "at": { "aft": 39.2, "starboard": -2.4, "above": 1.15 },
+            "size": [2.1, 0.78, 1.08],
             "source": "Thistlegorm Project: 27+ Norton motorcycles in hold 2"
           },
           {
-            "id": "bike-h2-2",
+            "id": "bike-h2-row-p2",
             "kind": "motorcycle",
-            "at": { "aft": 40, "starboard": 2.6, "above": 0.95 },
-            "size": [2.1, 0.75, 1.05],
+            "at": { "aft": 41.4, "starboard": -2.4, "above": 1.15 },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton motorcycles in hold 2"
+          },
+          {
+            "id": "bike-h2-row-s1",
+            "kind": "motorcycle",
+            "at": { "aft": 39.2, "starboard": 2.4, "above": 1.15 },
+            "size": [2.1, 0.78, 1.08],
+            "source": "Thistlegorm Project: 27+ Norton motorcycles in hold 2"
+          },
+          {
+            "id": "bike-h2-row-s2",
+            "kind": "motorcycle",
+            "at": { "aft": 41.4, "starboard": 2.4, "above": 1.15 },
+            "size": [2.1, 0.78, 1.08],
             "source": "Thistlegorm Project: 27+ Norton motorcycles in hold 2"
           },
           {
             "id": "crate-h3-1",
             "kind": "crate",
-            "at": { "aft": 71, "starboard": -4.5, "above": 0.95 },
+            "at": { "aft": 71, "starboard": -4.5, "above": 1.0 },
             "size": [2.6, 1.6, 1.2],
             "source": "Scuba Diving & Dive The World: munitions crates in hold 3"
           },
           {
             "id": "crate-h3-2",
             "kind": "crate",
-            "at": { "aft": 74, "starboard": 4.5, "above": 0.95 },
+            "at": { "aft": 74, "starboard": 4.5, "above": 1.0 },
             "size": [2.6, 1.6, 1.2],
             "source": "Scuba Diving & Dive The World: munitions crates in hold 3"
           },

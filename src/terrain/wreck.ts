@@ -32,6 +32,8 @@ export interface Tube {
   flare?: number;
   /** Part of a machine: drawn straight and even, with its end closed. */
   fitting?: boolean;
+  /** Fine machinery or vehicle part kept out of the coarse 0.17 m crust field so its silhouette stays crisp. */
+  crisp?: boolean;
   /** Growth builds up thickly along it. */
   grown?: boolean;
   id: string;
@@ -1301,21 +1303,77 @@ export function createWreck(
   }
 
   function gun(p: Part, fr: Frame) {
-    const long = p.size?.[0] ?? 5;
-    local(p.id, fr, 3.5, (l, up, v) =>
+    const long = p.size?.[0] ?? 5.2;
+    const rad = p.radius ?? 0.22;
+    local(p.id, fr, Math.max(4, long), (l, up, v) =>
       Math.min(
-        cylinder(up - 0.55, Math.hypot(l, v), 0.55, 1.3),
-        box(l - 0.45, up - 1.9, v, 0.45, 0.95, 1.25),
-        box(l + 0.7, up - 1.75, v, 0.8, 0.55, 0.6),
+        // Heavy conical pedestal bolted to the deck
+        cylinder(up - 0.65, Math.hypot(l, v), 0.65, 1.05),
+        // Turntable flange ring
+        cylinder(up - 1.32, Math.hypot(l, v), 0.16, 1.25),
+        // Carriage cheeks / side trunnion brackets
+        box(l - 0.1, up - 1.75, Math.abs(v) - 0.55, 0.45, 0.48, 0.22),
+        // Breech block behind trunnions
+        box(l + 0.65, up - 2.02, v, 0.55, 0.34, 0.42),
       ),
     );
-    tubes.push({
-      id: p.id,
-      a: point(fr, 0.5, 1.8, 0),
-      b: point(fr, long, 2.2, 0),
-      radius: p.radius ?? 0.28,
-      solid: 0.45,
-    });
+    // Crisp tapered barrel, recoil cradle cylinders, trunnion pin, elevating wheel and shoulder mount
+    tubes.push(
+      // Main barrel (tapered toward muzzle)
+      {
+        id: p.id,
+        a: point(fr, 0.1, 2.02, 0),
+        b: point(fr, long * 0.55, 2.15, 0),
+        radius: rad * 1.15,
+        solid: 0.42,
+        fitting: true,
+        crisp: true,
+      },
+      {
+        id: p.id,
+        a: point(fr, long * 0.55, 2.15, 0),
+        b: point(fr, long, 2.25, 0),
+        radius: rad * 0.72,
+        solid: 0.35,
+        fitting: true,
+        crisp: true,
+      },
+      // Twin recoil recuperator cylinders under/over barrel
+      {
+        id: p.id,
+        a: point(fr, 0.05, 1.72, -0.22),
+        b: point(fr, long * 0.36, 1.82, -0.22),
+        radius: 0.12,
+        fitting: true,
+        crisp: true,
+      },
+      {
+        id: p.id,
+        a: point(fr, 0.05, 1.72, 0.22),
+        b: point(fr, long * 0.36, 1.82, 0.22),
+        radius: 0.12,
+        fitting: true,
+        crisp: true,
+      },
+      // Trunnion cross-axle
+      {
+        id: p.id,
+        a: point(fr, -0.05, 2.02, -0.82),
+        b: point(fr, -0.05, 2.02, 0.82),
+        radius: 0.1,
+        fitting: true,
+        crisp: true,
+      },
+      // Side elevating handwheel bracket
+      {
+        id: p.id,
+        a: point(fr, 0.25, 1.85, -0.78),
+        b: point(fr, 0.25, 1.85, -0.55),
+        radius: 0.26,
+        fitting: true,
+        crisp: true,
+      },
+    );
   }
 
   function debris(p: Part, fr: Frame) {
@@ -1522,218 +1580,456 @@ export function createWreck(
         break;
       }
       case "truck": {
-        // A wartime cargo lorry: chassis, four wheels, bonnet, cab and flatbed/cargo body.
+        // Wartime open-bed cargo lorry (Bedford / Morris): grounded chassis, four wheels, bonnet, hollowed cab, open bed with hoop bows.
         const [long, wide, tall] = p.size ?? [5.4, 2.2, 2.4];
         const wR = Math.max(0.45, tall * 0.22);
-        local(p.id, fr, long + wide + tall, (l, up, v) =>
-          Math.min(
-            // Chassis rails & flatbed
-            box(l, up - wR * 1.15, v, long * 0.48, 0.28, wide * 0.44),
-            // Rear cargo box (open-topped feel with side boards)
-            box(
-              l + long * 0.14,
-              up - (wR * 1.2 + tall * 0.34),
-              v,
-              long * 0.31,
-              tall * 0.34,
-              wide * 0.46,
-            ),
-            // Cab
+        const bedY = wR * 1.15;
+        local(p.id, fr, long + wide + tall, (l, up, v) => {
+          // Hollowed cab with windscreen and side window openings
+          const cabOuter = box(
+            l - long * 0.22,
+            up - (bedY + tall * 0.36),
+            v,
+            long * 0.14,
+            tall * 0.36,
+            wide * 0.44,
+          );
+          const cabWin = Math.min(
+            // Side windows
             box(
               l - long * 0.22,
-              up - (wR * 1.2 + tall * 0.36),
+              up - (bedY + tall * 0.48),
               v,
-              long * 0.14,
-              tall * 0.36,
-              wide * 0.44,
+              long * 0.09,
+              tall * 0.16,
+              wide * 0.6,
             ),
-            // Bonnet / engine hood
+            // Windscreen
             box(
-              l - long * 0.4,
-              up - (wR * 1.2 + tall * 0.22),
+              l - long * 0.26,
+              up - (bedY + tall * 0.48),
               v,
-              long * 0.1,
-              tall * 0.22,
+              long * 0.18,
+              tall * 0.14,
               wide * 0.34,
             ),
-            // Four wheels
+          );
+          // Open cargo bed: flat floor + low side boards + tailgate (NO solid filled cube)
+          const bedFloor = box(
+            l + long * 0.16,
+            up - bedY,
+            v,
+            long * 0.32,
+            0.22,
+            wide * 0.48,
+          );
+          const sideWall = box(
+            l + long * 0.16,
+            up - (bedY + 0.45),
+            Math.abs(v) - wide * 0.44,
+            long * 0.32,
+            0.35,
+            0.12,
+          );
+          const tailGate = box(
+            l + long * 0.46,
+            up - (bedY + 0.45),
+            v,
+            0.12,
+            0.35,
+            wide * 0.46,
+          );
+          return Math.min(
+            // Lower chassis frame grounded into floor
+            box(l, up - wR * 0.85, v, long * 0.46, 0.34, wide * 0.38),
+            // Solid axles/undercarriage so nothing floats on the 0.45 m grid
+            bedFloor,
+            sideWall,
+            tailGate,
+            // Hollowed cab
+            Math.max(cabOuter, -cabWin),
+            // Distinct narrower bonnet / engine hood forward of cab
+            box(
+              l - long * 0.4,
+              up - (bedY + tall * 0.2),
+              v,
+              long * 0.11,
+              tall * 0.2,
+              wide * 0.32,
+            ),
+            // Four stout wheels (solid discs thick enough for the grid)
             cylinder(
               Math.abs(v) - wide * 0.42,
-              Math.hypot(l - long * 0.3, up - wR),
-              0.24,
+              Math.hypot(l - long * 0.32, up - wR),
+              0.28,
               wR,
             ),
             cylinder(
               Math.abs(v) - wide * 0.42,
-              Math.hypot(l + long * 0.26, up - wR),
-              0.24,
+              Math.hypot(l + long * 0.28, up - wR),
+              0.28,
               wR,
             ),
-          ),
-        );
+          );
+        });
+        // Crisp canvas hoop bows over the open cargo bed + front bumper + wheel rims
+        const topY = bedY + tall * 0.7;
+        for (const frac of [-0.02, 0.18, 0.38]) {
+          const lx = -long * frac;
+          tubes.push(
+            {
+              id: p.id,
+              a: point(fr, lx, bedY + 0.45, -wide * 0.46),
+              b: point(fr, lx, topY - 0.12, -wide * 0.42),
+              radius: 0.06,
+              fitting: true,
+              crisp: true,
+            },
+            {
+              id: p.id,
+              a: point(fr, lx, topY - 0.12, -wide * 0.42),
+              b: point(fr, lx, topY, 0),
+              radius: 0.06,
+              fitting: true,
+              crisp: true,
+            },
+            {
+              id: p.id,
+              a: point(fr, lx, topY, 0),
+              b: point(fr, lx, topY - 0.12, wide * 0.42),
+              radius: 0.06,
+              fitting: true,
+              crisp: true,
+            },
+            {
+              id: p.id,
+              a: point(fr, lx, topY - 0.12, wide * 0.42),
+              b: point(fr, lx, bedY + 0.45, wide * 0.46),
+              radius: 0.06,
+              fitting: true,
+              crisp: true,
+            },
+          );
+        }
+        // Front bumper bar
+        tubes.push({
+          id: p.id,
+          a: point(fr, long * 0.5, bedY, -wide * 0.48),
+          b: point(fr, long * 0.5, bedY, wide * 0.48),
+          radius: 0.08,
+          fitting: true,
+          crisp: true,
+        });
         break;
       }
       case "motorcycle": {
-        // A wartime motorbike (BSA M20 / Norton 16H silhouette): two wheels, frame/tank, seat, handlebars.
-        const [long, wide, tall] = p.size ?? [2.1, 0.75, 1.05];
-        const wR = Math.max(0.32, tall * 0.34);
-        local(p.id, fr, long + wide + tall, (l, up, v) =>
-          Math.min(
-            // Front and rear wheels
-            cylinder(v, Math.hypot(l - long * 0.32, up - wR), 0.16, wR),
-            cylinder(v, Math.hypot(l + long * 0.32, up - wR), 0.16, wR),
-            // Engine, frame and fuel tank
-            box(l, up - tall * 0.56, v, long * 0.24, tall * 0.24, wide * 0.28),
-            // Seat
-            box(
-              l + long * 0.18,
-              up - tall * 0.72,
-              v,
-              long * 0.14,
-              0.12,
-              wide * 0.24,
-            ),
-          ),
-        );
-        // Handlebars & front forks as tubes for crisp silhouette
-        tubes.push(
-          {
+        // Wartime motorbike (Norton 16H / BSA M20) built entirely from crisp tubes so it reads clearly from 3-5 m.
+        const [long, wide, tall] = p.size ?? [2.1, 0.78, 1.08];
+        const wR = Math.max(0.32, tall * 0.31);
+        const fWheelX = long * 0.34;
+        const rWheelX = -long * 0.34;
+        const addWheel = (cx: number) => {
+          const segs = 10;
+          for (let i = 0; i < segs; i++) {
+            const a0 = (i / segs) * Math.PI * 2;
+            const a1 = ((i + 1) / segs) * Math.PI * 2;
+            tubes.push({
+              id: p.id,
+              a: point(fr, cx + Math.cos(a0) * wR, wR + Math.sin(a0) * wR, 0),
+              b: point(fr, cx + Math.cos(a1) * wR, wR + Math.sin(a1) * wR, 0),
+              radius: 0.065,
+              fitting: true,
+              crisp: true,
+            });
+          }
+          // Hub & axle
+          tubes.push({
             id: p.id,
-            a: point(fr, long * 0.22, tall * 0.92, -wide * 0.52),
-            b: point(fr, long * 0.22, tall * 0.92, wide * 0.52),
+            a: point(fr, cx, wR, -0.14),
+            b: point(fr, cx, wR, 0.14),
             radius: 0.08,
             fitting: true,
+            crisp: true,
+          });
+        };
+        addWheel(fWheelX);
+        addWheel(rWheelX);
+        tubes.push(
+          // Raked front forks (left & right)
+          {
+            id: p.id,
+            a: point(fr, fWheelX, wR, -0.09),
+            b: point(fr, fWheelX * 0.56, tall * 0.9, -0.08),
+            radius: 0.045,
+            fitting: true,
+            crisp: true,
           },
           {
             id: p.id,
-            a: point(fr, long * 0.24, tall * 0.9, 0),
-            b: point(fr, long * 0.32, wR, 0),
-            radius: 0.09,
+            a: point(fr, fWheelX, wR, 0.09),
+            b: point(fr, fWheelX * 0.56, tall * 0.9, 0.08),
+            radius: 0.045,
             fitting: true,
+            crisp: true,
+          },
+          // Wide handlebars
+          {
+            id: p.id,
+            a: point(fr, fWheelX * 0.54, tall * 0.94, -wide * 0.52),
+            b: point(fr, fWheelX * 0.54, tall * 0.94, wide * 0.52),
+            radius: 0.045,
+            fitting: true,
+            crisp: true,
+          },
+          // Top frame tube & fuel tank
+          {
+            id: p.id,
+            a: point(fr, fWheelX * 0.56, tall * 0.8, 0),
+            b: point(fr, rWheelX * 0.25, tall * 0.72, 0),
+            radius: 0.12,
+            fitting: true,
+            crisp: true,
+          },
+          // Saddle
+          {
+            id: p.id,
+            a: point(fr, rWheelX * 0.35, tall * 0.74, 0),
+            b: point(fr, rWheelX * 0.82, tall * 0.7, 0),
+            radius: 0.11,
+            fitting: true,
+            crisp: true,
+          },
+          // Down tube & engine cradle
+          {
+            id: p.id,
+            a: point(fr, fWheelX * 0.56, tall * 0.78, 0),
+            b: point(fr, 0, wR * 0.85, 0),
+            radius: 0.06,
+            fitting: true,
+            crisp: true,
+          },
+          {
+            id: p.id,
+            a: point(fr, -0.1, wR * 1.15, 0),
+            b: point(fr, 0.15, wR * 1.15, 0),
+            radius: 0.18,
+            fitting: true,
+            crisp: true,
+          },
+          // Rear stays & exhaust pipe
+          {
+            id: p.id,
+            a: point(fr, 0, wR * 0.85, 0),
+            b: point(fr, rWheelX, wR, 0),
+            radius: 0.05,
+            fitting: true,
+            crisp: true,
+          },
+          {
+            id: p.id,
+            a: point(fr, rWheelX * 0.35, tall * 0.7, 0),
+            b: point(fr, rWheelX, wR, 0),
+            radius: 0.045,
+            fitting: true,
+            crisp: true,
+          },
+          {
+            id: p.id,
+            a: point(fr, 0.12, wR * 0.9, 0.14),
+            b: point(fr, rWheelX * 1.05, wR * 0.95, 0.14),
+            radius: 0.05,
+            fitting: true,
+            crisp: true,
+          },
+          // Round headlight
+          {
+            id: p.id,
+            a: point(fr, fWheelX * 0.58, tall * 0.84, 0),
+            b: point(fr, fWheelX * 0.72, tall * 0.84, 0),
+            radius: 0.1,
+            fitting: true,
+            crisp: true,
           },
         );
         break;
       }
       case "locomotive": {
-        // A steam locomotive (e.g. LMS Stanier 8F): long cylindrical boiler, firebox, cab, frame, driving wheels, stack.
-        const [long, wide, tall] = p.size ?? [12.0, 2.8, 3.85];
-        const bR = Math.max(0.85, wide * 0.36);
-        const wR = Math.max(0.55, tall * 0.18);
+        // LMS Stanier Class 8F steam locomotive: grounded frame, long cylindrical boiler, smokebox, stack, steam dome, hollowed cab, flanged wheels & rods.
+        const [long, wide, tall] = p.size ?? [12.4, 2.8, 3.9];
+        const bR = Math.max(0.95, wide * 0.36);
+        const wR = Math.max(0.65, tall * 0.175);
+        const deckY = wR * 1.55;
+        const boilerY = deckY + bR * 0.92;
         local(p.id, fr, long + wide + tall, (l, up, v) => {
-          // Hollowed cab with side windows and open back so it does not read as a solid block.
+          // Grounded heavy base block between frames so underside is never torn or floating on 0.45 m grid
+          const base = box(
+            l,
+            up - wR * 0.8,
+            v,
+            long * 0.47,
+            wR * 0.8,
+            wide * 0.36,
+          );
           const cabOuter = box(
             l + long * 0.34,
-            up - (wR * 1.65 + tall * 0.34),
+            up - (deckY + tall * 0.36),
             v,
-            long * 0.13,
-            tall * 0.34,
-            wide * 0.48,
+            long * 0.135,
+            tall * 0.36,
+            wide * 0.46,
           );
           const cabCut = Math.min(
+            // Wide side cab windows
             box(
               l + long * 0.34,
-              up - (wR * 1.65 + tall * 0.46),
+              up - (deckY + tall * 0.48),
               v,
-              long * 0.08,
-              tall * 0.14,
-              wide * 0.6,
+              long * 0.095,
+              tall * 0.17,
+              wide * 0.65,
             ),
+            // Open back of cab
             box(
-              l + long * 0.4,
-              up - (wR * 1.65 + tall * 0.32),
+              l + long * 0.42,
+              up - (deckY + tall * 0.34),
               v,
               long * 0.12,
-              tall * 0.24,
-              wide * 0.32,
+              tall * 0.28,
+              wide * 0.34,
             ),
           );
           return Math.min(
-            // Heavy frame / running plate
-            box(l, up - wR * 1.45, v, long * 0.48, 0.35, wide * 0.46),
-            // Cylindrical boiler & smokebox
+            base,
+            // Running plate / deck along full length
+            box(l, up - deckY, v, long * 0.49, 0.26, wide * 0.48),
+            // Long cylindrical boiler
             cylinder(
-              l - long * 0.08,
-              Math.hypot(up - (wR * 1.8 + bR * 0.95), v),
-              long * 0.34,
+              l - long * 0.07,
+              Math.hypot(up - boilerY, v),
+              long * 0.36,
               bR,
             ),
-            // Smokestack at smokebox front
+            // Slightly wider smokebox collar at front
             cylinder(
-              up - (wR * 1.8 + bR * 1.9 + 0.35),
-              Math.hypot(l - long * 0.32, v),
-              0.42,
-              0.3,
+              l - long * 0.34,
+              Math.hypot(up - boilerY, v),
+              long * 0.11,
+              bR * 1.07,
             ),
-            // Steam dome mid-boiler
-            cylinder(
-              up - (wR * 1.8 + bR * 1.9 + 0.25),
-              Math.hypot(l - long * 0.02, v),
-              0.3,
-              0.42,
+            // Front cylinder saddle / steam chests
+            box(
+              l - long * 0.36,
+              up - wR * 1.05,
+              v,
+              long * 0.1,
+              wR * 0.65,
+              wide * 0.48,
             ),
-            // Cab at rear end
+            // Hollowed cab at rear
             Math.max(cabOuter, -cabCut),
-            // Driving wheels (4 pairs along the frame)
-            cylinder(
-              Math.abs(v) - wide * 0.44,
-              Math.hypot(l - long * 0.28, up - wR),
-              0.24,
-              wR * 0.85,
-            ),
-            cylinder(
-              Math.abs(v) - wide * 0.44,
-              Math.hypot(l - long * 0.06, up - wR),
-              0.24,
-              wR,
-            ),
-            cylinder(
-              Math.abs(v) - wide * 0.44,
-              Math.hypot(l + long * 0.12, up - wR),
-              0.24,
-              wR,
-            ),
-            cylinder(
-              Math.abs(v) - wide * 0.44,
-              Math.hypot(l + long * 0.3, up - wR),
-              0.24,
-              wR,
-            ),
           );
         });
+        // Crisp tubes for smokestack, steam dome, flanged driving wheels, coupling rods & buffers
+        const wheelFracs = [-0.28, -0.1, 0.07, 0.24];
+        for (const side of [-1, 1]) {
+          const vz = side * wide * 0.45;
+          for (const f of wheelFracs) {
+            const wx = -long * f;
+            tubes.push({
+              id: p.id,
+              a: point(fr, wx, wR, vz - side * 0.12),
+              b: point(fr, wx, wR, vz + side * 0.12),
+              radius: wR * 0.96,
+              fitting: true,
+            });
+          }
+          // Side coupling rod linking driving wheels
+          tubes.push({
+            id: p.id,
+            a: point(fr, -long * wheelFracs[0], wR * 0.62, vz + side * 0.16),
+            b: point(fr, -long * wheelFracs[3], wR * 0.62, vz + side * 0.16),
+            radius: 0.09,
+            fitting: true,
+          });
+          // Front buffers
+          tubes.push({
+            id: p.id,
+            a: point(fr, long * 0.48, deckY, side * wide * 0.32),
+            b: point(fr, long * 0.56, deckY, side * wide * 0.32),
+            radius: 0.18,
+            fitting: true,
+          });
+        }
+        // Smokestack & steam dome
+        tubes.push(
+          {
+            id: p.id,
+            a: point(fr, long * 0.34, boilerY + bR * 0.85, 0),
+            b: point(fr, long * 0.34, boilerY + bR * 0.85 + 1.05, 0),
+            radius: 0.28,
+            flare: 0.38,
+            fitting: true,
+          },
+          {
+            id: p.id,
+            a: point(fr, long * 0.04, boilerY + bR * 0.82, 0),
+            b: point(fr, long * 0.04, boilerY + bR * 0.82 + 0.62, 0),
+            radius: 0.42,
+            fitting: true,
+          },
+        );
         break;
       }
       case "wagon": {
-        // A railway wagon or water/coal tender: chassis, wheels, and tank/open-box body.
-        const [long, wide, tall] = p.size ?? [7.6, 2.6, 2.8];
-        const wR = Math.max(0.45, tall * 0.18);
-        local(p.id, fr, long + wide + tall, (l, up, v) =>
-          Math.min(
-            // Chassis deck
-            box(l, up - wR * 1.4, v, long * 0.48, 0.3, wide * 0.46),
-            // Body
-            box(
-              l,
-              up - (wR * 1.5 + tall * 0.32),
-              v,
-              long * 0.44,
-              tall * 0.32,
-              wide * 0.45,
-            ),
-            // Two pairs of wheels / bogies
-            cylinder(
-              Math.abs(v) - wide * 0.44,
-              Math.hypot(l - long * 0.3, up - wR),
-              0.24,
-              wR,
-            ),
-            cylinder(
-              Math.abs(v) - wide * 0.44,
-              Math.hypot(l + long * 0.3, up - wR),
-              0.24,
-              wR,
-            ),
-          ),
-        );
+        // Railway wagon / water tender: grounded chassis, open-topped tank/coal body, visible flanged wheels & buffers.
+        const [long, wide, tall] = p.size ?? [7.6, 2.55, 2.7];
+        const wR = Math.max(0.48, tall * 0.19);
+        const deckY = wR * 1.45;
+        local(p.id, fr, long + wide + tall, (l, up, v) => {
+          const outer = box(
+            l,
+            up - (deckY + tall * 0.34),
+            v,
+            long * 0.45,
+            tall * 0.34,
+            wide * 0.46,
+          );
+          const hollow = box(
+            l,
+            up - (deckY + tall * 0.52),
+            v,
+            long * 0.39,
+            tall * 0.26,
+            wide * 0.38,
+          );
+          return Math.min(
+            // Grounded undercarriage
+            box(l, up - wR * 0.8, v, long * 0.45, wR * 0.8, wide * 0.35),
+            // Heavy chassis frame
+            box(l, up - deckY, v, long * 0.48, 0.24, wide * 0.47),
+            // Open-topped body
+            Math.max(outer, -hollow),
+          );
+        });
+        for (const side of [-1, 1]) {
+          const vz = side * wide * 0.45;
+          for (const f of [-0.32, 0, 0.32]) {
+            tubes.push({
+              id: p.id,
+              a: point(fr, -long * f, wR, vz - side * 0.1),
+              b: point(fr, -long * f, wR, vz + side * 0.1),
+              radius: wR * 0.94,
+              fitting: true,
+            });
+          }
+          tubes.push({
+            id: p.id,
+            a: point(fr, long * 0.47, deckY, side * wide * 0.3),
+            b: point(fr, long * 0.54, deckY, side * wide * 0.3),
+            radius: 0.15,
+            fitting: true,
+          });
+        }
         break;
       }
       case "crate": {

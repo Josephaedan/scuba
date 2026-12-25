@@ -365,6 +365,17 @@ try {
         all[k] = floorAt(floor, u, v);
         mat[k] = 2;
       }
+    } else if (!slope) {
+      // Carry the flat/gentle floor seamlessly past the mapped square on non-slope wrecks.
+      for (let k = 0; k < ground.length; k++) {
+        if (ground[k] > -900) continue;
+        const [u, v] = [x0 + (k % w) * step, z0 + Math.floor(k / w) * step];
+        ground[k] = floorAt(floor, u, v);
+        if (all[k] < -900) {
+          all[k] = ground[k];
+          mat[k] = 2;
+        }
+      }
     }
 
     const q = (arr) => Array.from(arr, (n) => (n < -900 ? -40 : +n.toFixed(1)));
@@ -377,8 +388,9 @@ try {
       all: q(all),
       ground: q(ground),
       mat: Array.from(mat),
-      ...(!isWreck && { floor }),
+      ...((!isWreck || !slope) && { floor }),
       wreckless: !isWreck,
+      hasSlope: Boolean(slope),
       uc,
       cut: isWreck ? cut : [],
       north: R(0, -1).map((n) => +n.toFixed(4)),

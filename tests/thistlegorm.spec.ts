@@ -38,7 +38,7 @@ test("cargo part kinds generate solid geometry that stops divers", () => {
     "locomotive-starboard",
     "wagon-fore-port",
     "truck-h2-port-1",
-    "bike-h2-1",
+    "bike-h2-row-p1",
     "crate-h3-1",
   ]) {
     const part = site.terrain.pieces
