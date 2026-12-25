@@ -7,9 +7,9 @@
   "size": 0.36,
   "proportions": {
     "arms": 5,
-    "armWidth": 0.072,
+    "armWidth": 0.078,
     "cushion": 0.44,
-    "spines": 180,
+    "spines": 145,
     "spine": 0.042
   },
   "colours": {
@@ -18,25 +18,31 @@
   "pattern": {
     "name": "marks",
     "colours": {
-      "back": [0.26, 0.14, 0.1],
-      "flank": [0.34, 0.19, 0.14],
-      "belly": [0.58, 0.48, 0.38]
+      "back": [0.22, 0.16, 0.14],
+      "flank": [0.2, 0.22, 0.26],
+      "belly": [0.36, 0.32, 0.28]
     },
     "silver": 0,
     "gloss": 0.2,
     "bumps": 1.8,
     "marks": [
       {
-        "type": "dots",
-        "colour": [0.56, 0.68, 0.82],
-        "density": 85,
-        "radius": 0.22
+        "type": "mottle",
+        "colour": [0.16, 0.24, 0.32],
+        "scale": 16,
+        "cover": 0.34
       },
       {
-        "type": "mottle",
-        "colour": [0.18, 0.09, 0.14],
-        "scale": 20,
-        "cover": 0.28
+        "type": "dots",
+        "colour": [0.08, 0.36, 0.78],
+        "density": 75,
+        "radius": 0.26
+      },
+      {
+        "type": "dots",
+        "colour": [0.92, 0.92, 0.9],
+        "density": 75,
+        "radius": 0.15
       }
     ]
   },

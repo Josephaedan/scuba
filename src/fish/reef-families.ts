@@ -620,6 +620,28 @@ export class Scorpionfish extends Fish<"scorpionfish"> {
     pair(3, 0.33, -0.3, [0.14, 0.22, 0.23, 0.19, 0.11], [-1.1, 0.55], 0.75, 16),
     pair(4, 0.34, -0.88, [0.09, 0.15, 0.09], [-1.0, -0.45], 0.45, 6),
   ];
+  spiny = false;
+  override apply(t: Traits<"scorpionfish">): void {
+    super.apply(t);
+    if (!this.spiny) return;
+    // Leaf scorpionfish (Taenianotus): thin body with a continuous sail-high dorsal from eye to tail.
+    this.spikes = [0, 0];
+    this.fins = [
+      med(
+        5,
+        "top",
+        [0.16, 0.92],
+        [0.14, 0.24, 0.27, 0.26, 0.24, 0.2, 0.12],
+        0.32,
+        16,
+        { web: 0.86, wide: 0.01 },
+      ),
+      med(1, "bot", [0.6, 0.9], [0.1, 0.14, 0.12, 0.05], 0.55, 8),
+      tailfin([0.22, 0.25, 0.26, 0.25, 0.22], [-0.62, 0.62], 14),
+      pair(3, 0.34, -0.38, [0.1, 0.15, 0.15, 0.1], [-1.05, 0.25], 0.45, 12),
+      pair(4, 0.36, -0.9, [0.09, 0.14, 0.09], [-1.0, -0.5], 0.22, 6),
+    ];
+  }
 }
 
 /** Anglerfish (frogfish): a deep bag of a body, an upturned mouth, a lure, and paired fins it stands on. */

@@ -50,46 +50,51 @@
   "pattern": {
     "name": "marks",
     "colours": {
-      "back": [0.88, 0.88, 0.86],
-      "flank": [0.92, 0.92, 0.9],
-      "belly": [0.94, 0.94, 0.92]
+      "back": [0.92, 0.92, 0.9],
+      "flank": [0.94, 0.94, 0.92],
+      "belly": [0.96, 0.96, 0.94]
     },
-    "silver": 0.1,
+    "silver": 0.02,
     "gloss": 0.4,
     "marks": [
       {
-        "type": "stripe",
-        "colour": [0.04, 0.04, 0.045],
-        "width": 0.042,
-        "y": 0.52,
-        "from": 0.08,
+        "type": "lines",
+        "colour": [0.05, 0.035, 0.02],
+        "frequency": 102,
+        "angle": 0.78,
+        "width": 0.16,
+        "warp": 0.25,
+        "from": 0.18,
         "to": 0.96
       },
       {
-        "type": "stripe",
-        "colour": [0.04, 0.04, 0.045],
-        "width": 0.042,
-        "y": 0.2,
-        "from": 0.08,
-        "to": 0.96
+        "type": "area",
+        "colour": [0.96, 0.96, 0.94],
+        "from": 0.18,
+        "to": 0.98,
+        "low": -1,
+        "high": -0.26,
+        "soft": 0.06
       },
       {
-        "type": "stripe",
-        "colour": [0.04, 0.04, 0.045],
-        "width": 0.042,
-        "y": -0.12,
-        "from": 0.08,
-        "to": 0.96
+        "type": "area",
+        "colour": [0.98, 0.56, 0],
+        "from": 0,
+        "to": 0.22,
+        "low": -0.85,
+        "high": 0.85,
+        "soft": 0.04
       }
     ]
   },
   "fins": {
     "name": "painted",
     "colours": {
-      "base": [0.92, 0.72, 0.06],
-      "spots": [0.04, 0.04, 0.045]
+      "base": [0.98, 0.58, 0],
+      "spots": [0.04, 0.03, 0.02],
+      "edge": [0.06, 0.04, 0.02]
     },
-    "opacity": 0.92
+    "opacity": 0.98
   },
   "habitat": "ledge",
   "behaviour": {

@@ -19,49 +19,40 @@
       "flank": [0.92, 0.92, 0.9],
       "belly": [0.92, 0.92, 0.88]
     },
-    "silver": 0.2,
+    "silver": 0.04,
     "gloss": 0.42,
     "marks": [
       {
-        "type": "bar",
+        "type": "lines",
+        "colour": [0.44, 0.32, 0.19],
+        "frequency": 185,
+        "angle": 0.65,
+        "width": 0.1,
+        "warp": 0.25,
+        "from": 0.22,
+        "to": 0.9
+      },
+      {
+        "type": "spot",
         "colour": [0.02, 0.02, 0.025],
-        "at": 0.16,
-        "width": 0.068,
-        "slant": 0.12
+        "at": [0.16, 0.18],
+        "radius": 0.095
       },
       {
-        "type": "stripe",
-        "colour": [0.22, 0.2, 0.18],
-        "width": 0.014,
-        "from": 0.24,
-        "to": 0.82,
-        "y": 0.28
-      },
-      {
-        "type": "stripe",
-        "colour": [0.22, 0.2, 0.18],
-        "width": 0.014,
-        "from": 0.24,
-        "to": 0.82,
-        "y": 0.04
-      },
-      {
-        "type": "stripe",
-        "colour": [0.22, 0.2, 0.18],
-        "width": 0.014,
-        "from": 0.26,
-        "to": 0.8,
-        "y": -0.2
+        "type": "spot",
+        "colour": [0.02, 0.02, 0.025],
+        "at": [0.22, 0.56],
+        "radius": 0.036
       }
     ]
   },
   "fins": {
     "name": "painted",
     "colours": {
-      "base": [0.92, 0.72, 0.06],
+      "base": [0.98, 0.58, 0],
       "edge": [0.02, 0.02, 0.025]
     },
-    "opacity": 0.9
+    "opacity": 0.98
   },
   "habitat": "reef",
   "behaviour": {
