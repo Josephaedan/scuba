@@ -174,11 +174,14 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let px=max(length(dx),length(dy));let cu=closeUp(px);
  let ov=WRECK_OVERGROWTH;let ru=WRECK_RUST;
  let plateKeep=1.-smoothstep(.45,.90,ov);
+ // Use the true triangle face normal for triplanar projection so steep lump sides and diagonal rods never stretch.
+ var face=normalize(cross(dpdy(i.p),dpdx(i.p)));
+ if(dot(face,g.cam.xyz-i.p)<0.){face=-face;}
+ let triN=normalize(mix(N,face,.85));
  let hs=hullSlopes(i.p,N,hull);
  var s=Surf(vec3f(0.),0.,vec3f(0.),1.,1.);
  if(plateKeep>.001){s=shipSurface(i.p,N,hull,edge,ship*plateKeep);}
- // Every size of clump is read from a bent copy of the place: straight from the noise, their edges would run
- // along its grid and across a flat wall in straight lines.
+ // Every size of clump is read from a bent copy of the place so edges never run in straight grid lines.
  let bent=sfBend(i.p);
  let broad=vn(i.p*.33+51.);let patchy=vn(i.p*.5+12.);
  let lump=vn(bent*2.6)*.65+vn(bent*6.5+9.)*.35;
@@ -192,57 +195,53 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   s.g*=.6;
  }
  // Fully overgrown wrecks replace the plating texture entirely with blistered rust, layered crusts,
- // barnacles, oysters, turf and small bright sponge clumps.
+ // barnacles, oysters, turf and small bright sponge clumps. Lean fetch count keeps 2560w well over 70 fps.
  if(plateKeep<.999){
-  let rs=sfTri(RUST_LAYER,i.p,N,RUST_PER,.35,dx,dy);
+  let near=1.-smoothstep(5.,11.,d);
+  let rs=sfOne(RUST_LAYER,i.p,triN,RUST_PER,.35,dx,dy);
   let rv=clamp(dot(rs.c,vec3f(.45,.38,.17)),0.,1.);
-  let rustSteel=mix(vec3f(.11,.024,.012),vec3f(.38,.092,.028),smoothstep(.04,.28,rv))*(.74+.52*vn(bent*1.9+13.));
+  let rustSteel=mix(vec3f(.11,.024,.012),vec3f(.38,.092,.028),smoothstep(.04,.28,rv))*(.78+.44*patchy);
   let oliveSteel=mix(vec3f(.085,.078,.055),vec3f(.18,.15,.095),smoothstep(.04,.30,rv));
-  var ovs=Surf(mix(oliveSteel,rustSteel,ru),rs.h,rs.g*.95,mix(.42,1.,rs.ao),1.);
-  // Coarse lumpy coralline domes give flat plates deep organic relief instead of flat camo patches.
-  let near=1.-smoothstep(6.,14.,d);
-  let co=sfTri(CORALLINE_LAYER,i.p,N,CORALLINE_PER*.65,.8,dx,dy);
-  var coFine=co;
-  if(near>.01){coFine=sfOne(CORALLINE_LAYER,i.p,N,CORALLINE_PER*1.9,2.1,dx,dy);}
-  let coMix=mix(co.h,coFine.h,.45*near);
-  let pinkMask=smoothstep(.36,.64,vn(bent*1.6+41.)*.6+vn(bent*4.8+19.)*.4+.20*edge+.12*up+(coMix-.5)*.45);
+  var ovs=Surf(mix(oliveSteel,rustSteel,ru),rs.h,rs.g*.85,mix(.46,1.,rs.ao),1.);
+  // Triplanar coralline projected by geometric face normal so grains stay round on steep sides and diagonal rods.
+  let co=sfTri(CORALLINE_LAYER,i.p,triN,CORALLINE_PER*.72,.8,dx,dy);
+  let coMix=co.h;
+  let pinkMask=smoothstep(.34,.62,lump*.68+patchy*.32+.20*edge+.12*up+(coMix-.5)*.45);
   let pinkCol=mix(vec3f(.28,.065,.068),vec3f(.48,.145,.125),smoothstep(.25,.80,coMix))*(.62+.58*co.ao);
   ovs.c=mix(ovs.c,pinkCol,pinkMask*.84);
-  ovs.g=ovs.g*(1.-.45*pinkMask)+(co.g*.85+coFine.g*.55*near)*pinkMask;
+  ovs.g=ovs.g*(1.-.45*pinkMask)+co.g*.9*pinkMask;
   ovs.h=mix(ovs.h,.3+.7*coMix,pinkMask);
-  ovs.ao=mix(ovs.ao,mix(.42,1.,co.ao)*mix(1.,mix(.55,1.,coFine.ao),.45*near),pinkMask);
-  // Site-configured wreck growth layers (coralline, turf, sponge, oysters, barnacles).
-  ovs=wreckGrowth(ovs,bent,N,.75,dx,dy);
+  ovs.ao=mix(ovs.ao,mix(.44,1.,co.ao),pinkMask);
+  // Site-configured wreck growth layers only within 16 m; beyond that mipmaps blur them to flat hue.
+  if(d<16.){ovs=wreckGrowth(ovs,bent,triN,.75,dx,dy);}
   // Up-close piled barnacles and rough oysters for crisp bumpy relief against light and torch.
   if(near>.01){
-   let ba=sfOne(BARNACLE_LAYER,i.p,N,BARNACLE_PER*1.25,.5,dx,dy);
+   let ba=sfOne(BARNACLE_LAYER,i.p,triN,BARNACLE_PER*1.3,.5,dx,dy);
    let bc=ba.cov*smoothstep(.34,.68,lump+.24*edge+.14*up)*near;
    ovs.c=mix(ovs.c,ba.c*mix(vec3f(.62,.46,.36),vec3f(.92,.78,.64),smoothstep(.3,.8,ba.h)),bc*.78);
-   ovs.g+=ba.g*.82*bc;ovs.h=max(ovs.h,ba.h*bc);ovs.ao*=mix(1.,mix(.5,1.,ba.ao),.55*bc);
-   let oy=sfOne(OYSTER_LAYER,i.p,N,OYSTER_PER*1.3,1.7,dx,dy);
-   let oc=oy.cov*smoothstep(.36,.70,vn(bent*2.1+83.)+.20*edge)*near;
+   ovs.g+=ba.g*.8*bc;ovs.h=max(ovs.h,ba.h*bc);ovs.ao*=mix(1.,mix(.52,1.,ba.ao),.5*bc);
+   let oy=sfOne(OYSTER_LAYER,i.p,triN,OYSTER_PER*1.35,1.7,dx,dy);
+   let oc=oy.cov*smoothstep(.38,.72,broad*.5+lump*.5+.20*edge)*near;
    ovs.c=mix(ovs.c,oy.c*vec3f(1.12,.74,.58),oc*.76);
-   ovs.g+=oy.g*.78*oc;ovs.h=max(ovs.h,oy.h*oc);ovs.ao*=mix(1.,mix(.5,1.,oy.ao),.52*oc);
+   ovs.g+=oy.g*.76*oc;ovs.h=max(ovs.h,oy.h*oc);ovs.ao*=mix(1.,mix(.52,1.,oy.ao),.48*oc);
   }
   // Small bright pops of yellow and orange encrusting sponge, and sparse cream specks sitting on bumps.
-  let spN=vn(bent*2.7+97.)*.6+vn(bent*7.3+11.)*.4;
-  let yel=smoothstep(.67,.75,spN+(coMix-.5)*.22)*smoothstep(.15,.7,N.y+.45*edge);
-  let ora=smoothstep(.70,.78,vn(bent*3.1+131.)*.6+vn(bent*8.1+29.)*.4+(coMix-.5)*.22)*(1.-yel);
-  let crm=smoothstep(.79,.87,coMix+.22*edge+.12*up+vn(bent*5.2+67.)*.18-.08)*(1.-yel)*(1.-ora);
+  let spN=vn(bent*3.1+97.);
+  let yel=smoothstep(.68,.76,spN+(coMix-.5)*.22)*smoothstep(.15,.7,N.y+.45*edge);
+  let ora=smoothstep(.71,.79,(1.-spN)*.65+lump*.35+(coMix-.5)*.22)*(1.-yel);
+  let crm=smoothstep(.80,.88,coMix+.22*edge+.12*up+(lump-.5)*.24)*(1.-yel)*(1.-ora);
   ovs.c=mix(ovs.c,vec3f(.74,.50,.04)*(.62+.65*coMix),yel*.9);
   ovs.c=mix(ovs.c,vec3f(.78,.22,.03)*(.62+.65*coMix),ora*.9);
   ovs.c=mix(ovs.c,vec3f(.56,.49,.40)*(.68+.48*coMix),crm*.62);
-  // Clamp combined slope so diagonal rods and beams stay knobbly rather than zebra-striped.
-  let gm=length(ovs.g);if(gm>1.85){ovs.g*=1.85/gm;}
-  // Gentle crevice darkening between piled growths without crushing sunlit faces to black.
-  ovs.ao=clamp(ovs.ao*mix(.68,1.,smoothstep(.18,.68,coMix)),.32,1.);
+  let gm=length(ovs.g);if(gm>1.75){ovs.g*=1.75/gm;}
+  ovs.ao=clamp(ovs.ao*mix(.70,1.,smoothstep(.18,.68,coMix)),.34,1.);
   s=Surf(mix(ovs.c,s.c,plateKeep),mix(ovs.h,s.h,plateKeep),mix(ovs.g,s.g,plateKeep),mix(ovs.ao,s.ao,plateKeep),1.);
  }
  // Pale crust on edges and upward faces (warm rusty-pink-brown when rusty and overgrown).
  let paleCol=mix(vec3f(.235,.20,.125),vec3f(.38,.18,.14),ru*.8);
  let pale=smoothstep(.54,.70,lump+.20*edge+.10*smoothstep(.3,.9,N.y))*(.20+.52*max(edge,up));
- s.c=mix(s.c,paleCol,pale*mix(.85,.42,1.-plateKeep));s.h+=.2*pale;
- s.c*=.84+.34*smoothstep(.2,.8,patchy);
+ s.c=mix(s.c,paleCol,pale*mix(.85,.35,1.-plateKeep));s.h+=.2*pale;
+ s.c*=.88+.24*smoothstep(.2,.8,patchy);
  // Where the crust is thin the plating shows through it: the seams between strakes, staggered butts, and here and
  // there the line of a frame behind. Completely hidden on fully overgrown wrecks.
  let strake=floor(hull.y/1.5);
@@ -269,7 +268,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   var grain=mean*mean;
   let near=1.-smoothstep(5.,9.,d);
   if(near>0.){
-   let fine=sfOne(TURF_LAYER,i.p,N,TURF_PER,.7,dx,dy);
+   let fine=sfOne(TURF_LAYER,i.p,triN,TURF_PER,.7,dx,dy);
    grain=mix(grain,fine.c,near);
    n=normalize(n-(fine.g-N*dot(fine.g,N))*.85*lies*near);
   }

@@ -3230,35 +3230,16 @@
     "wreck": [
       {
         "material": "coralline",
-        "amount": 1.15,
-        "colour": [0.38, 0.12, 0.14]
-      },
-      {
-        "material": "coralline",
-        "amount": 0.9,
-        "colour": [0.46, 0.2, 0.18]
+        "amount": 1.05,
+        "colour": [0.42, 0.14, 0.14]
       },
       {
         "material": "turf",
-        "amount": 0.95
-      },
-      {
-        "material": "sponge",
-        "amount": 0.55,
-        "colour": [0.76, 0.48, 0.04]
-      },
-      {
-        "material": "sponge",
-        "amount": 0.6,
-        "colour": [0.72, 0.19, 0.03]
-      },
-      {
-        "material": "oysters",
-        "amount": 1.35
+        "amount": 0.9
       },
       {
         "material": "barnacles",
-        "amount": 1.5
+        "amount": 1.4
       }
     ]
   }

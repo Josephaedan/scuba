@@ -34,8 +34,10 @@ interface Kind {
   size: [number, number];
   /** How far its colour is turned to the olive and tan round it. */
   mute: number;
-  /** A sheet that lies along the face. Sheets may overlap the things that stand up. */
+  /** A sheet or mound that lies along the face. May overlap the things that stand up. */
   sheet?: boolean;
+  /** Sunk slightly into the surface so crust mounds fuse onto rods and rims. */
+  sink?: number;
   /** Not drawn from farther off than this, m. */
   within?: number;
 }
@@ -46,12 +48,30 @@ interface Kind {
  */
 const KINDS: Kind[] = [
   {
+    id: "porites",
+    want: { hull: 2400, plate: 3200, rod: 3600 },
+    size: [0.07, 0.21],
+    mute: 0.88,
+    sheet: true,
+    sink: 0.035,
+    within: 24,
+  },
+  {
+    id: "dipsastraea",
+    want: { hull: 1600, plate: 2200, rod: 2800 },
+    size: [0.06, 0.18],
+    mute: 0.88,
+    sheet: true,
+    sink: 0.03,
+    within: 22,
+  },
+  {
     id: "turf",
     want: { hull: 5500, plate: 6000, rod: 1800 },
     size: [0.3, 0.7],
     mute: 0.55,
     sheet: true,
-    within: 30,
+    within: 26,
   },
   {
     id: "encrusting-coral",
@@ -59,23 +79,23 @@ const KINDS: Kind[] = [
     size: [0.3, 0.8],
     mute: 0.8,
     sheet: true,
-    within: 45,
+    within: 34,
   },
   {
     id: "monanchora-clathrata",
-    want: { hull: 320, plate: 300 },
-    size: [0.25, 0.65],
-    mute: 0.85,
+    want: { hull: 380, plate: 420, rod: 260 },
+    size: [0.22, 0.55],
+    mute: 0.65,
     sheet: true,
-    within: 40,
+    within: 32,
   },
   {
     id: "hydroid",
-    want: { hull: 1500, plate: 1500, rod: 900 },
-    size: [0.35, 0.8],
+    want: { hull: 1600, plate: 2200, rod: 1500 },
+    size: [0.32, 0.72],
     mute: 0.35,
     sheet: true,
-    within: 36,
+    within: 30,
   },
   {
     id: "xestospongia-testudinaria",
@@ -85,36 +105,40 @@ const KINDS: Kind[] = [
   },
   {
     id: "tube-sponge",
-    want: { hull: 220, plate: 220 },
-    size: [0.28, 0.65],
-    mute: 0.65,
-    within: 40,
+    want: { hull: 240, plate: 280, rod: 140 },
+    size: [0.22, 0.55],
+    mute: 0.55,
+    within: 32,
   },
   {
     id: "acanthella-cavernosa",
-    want: { hull: 110, plate: 60 },
-    size: [0.2, 0.42],
-    mute: 0.75,
-    within: 40,
+    want: { hull: 240, plate: 320, rod: 260 },
+    size: [0.1, 0.28],
+    mute: 0.45,
+    sheet: true,
+    sink: 0.03,
+    within: 26,
   },
   {
     id: "anthogorgia-caerulea",
-    want: { hull: 200, plate: 110, rod: 80 },
-    size: [0.45, 1],
-    mute: 0.5,
+    want: { hull: 220, plate: 240, rod: 160 },
+    size: [0.4, 0.92],
+    mute: 0.45,
+    within: 38,
   },
   {
     id: "junceella",
-    want: { hull: 160, plate: 60, rod: 90 },
-    size: [0.6, 1.3],
+    want: { hull: 160, plate: 90, rod: 110 },
+    size: [0.55, 1.2],
     mute: 0.45,
-    within: 45,
+    within: 36,
   },
   {
     id: "antipathes",
-    want: { hull: 180, plate: 60 },
-    size: [0.55, 1.2],
+    want: { hull: 220, plate: 220, rod: 160 },
+    size: [0.48, 1.1],
     mute: 0.25,
+    within: 36,
   },
 ];
 
@@ -180,10 +204,10 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
     n: number[],
     rim = false,
   ) =>
-    n[1] > (rim ? -0.75 : -0.2) &&
+    n[1] > (rim ? -0.95 : -0.2) &&
     p[1] < -1 &&
     p[1] - floorHeight(p[0], p[2]) > 0.4 &&
-    ship.daylight(p) > (rim ? 0.6 : 0.9);
+    ship.daylight(p) > (rim ? 0.55 : 0.9);
   for (let i = 0; i < T.reefN; i++) {
     const v = T.V.subarray(i * 8, i * 8 + 8),
       long = Math.hypot(v[3], v[4], v[5]);
@@ -256,16 +280,17 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
       }
     }
     for (const t of ship.tubes) {
-      // rails and wires are too slight to bear anything
-      if (!t.grown && t.radius < 0.06) continue;
+      const ov = ship.overgrowth > 0.5;
+      // rails and wires are too slight to bear anything unless the wreck is heavily overgrown
+      if (!t.grown && t.radius < (ov ? 0.04 : 0.06)) continue;
       const run = sub(t.b, t.a),
         along = norm(run),
-        count = Math.floor(len(run) * 3 + R.next());
+        count = Math.floor(len(run) * (ov ? 8 : 3) + R.next());
       for (let k = 0; k < count; k++) {
-        // Up from the rod, a little to one side or the other.
+        // Wrap all the way round overgrown rods so both silhouetted edges against the water are lumpy.
         const side = norm(cross(along, [0, 1, 0])),
           over = norm(cross(side, along)),
-          turn = R.range(-0.9, 0.9);
+          turn = ov ? R.range(-Math.PI, Math.PI) : R.range(-0.9, 0.9);
         const n = norm(
             add(
               over.map((x) => x * Math.cos(turn)) as Vec3,
@@ -273,14 +298,14 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
               Math.sin(turn),
             ),
           ),
-          p = add(add(t.a, run, R.next()), n, t.radius * 0.7);
-        if (open("rod", ship, p, n, ship.overgrowth > 0.5))
+          p = add(add(t.a, run, R.next()), n, t.radius * (ov ? 0.55 : 0.7));
+        if (open("rod", ship, p, n, ov))
           out.rod.push({
             on: "rod",
             ship,
             p,
             n,
-            most: Math.max(0.3, 4 * t.radius),
+            most: Math.max(0.16, 2.2 * t.radius),
           });
       }
     }
@@ -332,8 +357,12 @@ export function placeWreckGrowth(
       k: 6,
       sp,
       morph,
-      // what stands up is sunk a little; a sheet lies just proud of the face, or the plating hides it
-      p: add(seat.p as Vec3, n, sheet ? 0.02 : -0.03),
+      // what stands up or is a mound is sunk a little; a flat sheet lies just proud of the face, or the plating hides it
+      p: add(
+        seat.p as Vec3,
+        n,
+        kind.sink !== undefined ? -kind.sink : sheet ? 0.02 : -0.03,
+      ),
       r,
       s,
       // what stands up turns to the light; a sheet lies as the face does
@@ -383,7 +412,11 @@ export function placeWreckGrowth(
         kind.id === "antipathes" ||
         kind.id === "anthogorgia-caerulea" ||
         kind.id === "junceella",
-      scale = ov > 0.5 ? (bushy ? 1.45 : 1.18) : 1,
+      mound =
+        kind.id === "porites" ||
+        kind.id === "dipsastraea" ||
+        kind.id === "acanthella-cavernosa",
+      scale = ov > 0.5 ? (bushy ? 1.45 : mound ? 1.25 : 1.18) : 1,
       much = Math.min(amount(site, sp) * scale, 2.2);
     if (!grows(site, sp)) continue;
     for (const on of ["hull", "plate", "rod"] as const) {
@@ -393,7 +426,10 @@ export function placeWreckGrowth(
       for (let t = 0; t < want * 40 && made < want && from.length; t++) {
         const seat = from[Math.floor(R.next() * from.length)],
           { p, n } = seat;
-        const lowN = seat.ship.overgrowth > 0.5 && bushy ? -0.75 : h.normalY[0];
+        const lowN =
+          seat.ship.overgrowth > 0.5 && (bushy || (mound && on === "rod"))
+            ? -1.01
+            : h.normalY[0];
         if (n[1] <= lowN || n[1] >= h.normalY[1] || p[1] > -h.minDepth)
           continue;
         // Thickest where light and current reach: on what faces up, along edges, and in patches.
