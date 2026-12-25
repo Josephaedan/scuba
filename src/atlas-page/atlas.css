@@ -1248,8 +1248,9 @@ svg text {
     background: var(--shell);
   }
   .site-stamp {
-    left: 16px;
-    bottom: 16px;
+    position: static;
+    margin: 0 20px 16px;
+    width: fit-content;
     font-size: 12px;
   }
   .site-strip {
@@ -1290,6 +1291,11 @@ svg text {
   .animals-left {
     padding: 20px 16px;
     max-height: 460px;
+  }
+  .animals-panel-top .kind {
+    position: static;
+    margin-top: 8px;
+    font-size: 16px;
   }
   .animals-panel-lists {
     grid-template-columns: 1fr;

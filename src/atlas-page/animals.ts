@@ -166,4 +166,9 @@ export function renderAnimalsPage(
   renderList();
   page.append(left, right);
   container.replaceChildren(page);
+  requestAnimationFrame(() => {
+    tbody
+      .querySelector<HTMLTableRowElement>("tr.on")
+      ?.scrollIntoView({ block: "center" });
+  });
 }

@@ -99,9 +99,10 @@ const offset = offsetArg ? Number(offsetArg.slice(8)) : 0;
 const limit = limitArg ? Number(limitArg.slice(8)) : targets.length;
 targets = targets.slice(offset, offset + limit);
 
-// 6 s loop at 24 fps = 144 frames (+ 10 crossfade overlap frames)
-const FRAMES = 154;
-const CROSSFADE = 10;
+// 6 s seamless loop at 12 fps = 72 frames (+ 8 crossfade overlap frames)
+const FPS = 12;
+const FRAMES = 80;
+const CROSSFADE = 8;
 const MAX_TOTAL_BYTES = 40 * 1024 * 1024;
 
 function totalLoopBytes() {
@@ -118,6 +119,14 @@ const browser = await chromium.launch({
   headless: true,
   args: ["--enable-unsafe-webgpu", "--force-high-performance-gpu"],
 });
+// Hard safety timeout so this script can never hang holding the GPU.
+const watchdog = setTimeout(async () => {
+  console.error("record-loops watchdog timeout; closing browser");
+  await browser.close().catch(() => {});
+  server.close();
+  process.exit(124);
+}, 9 * 60 * 1000);
+watchdog.unref?.();
 
 try {
   for (const { id, site, camQuery } of targets) {
@@ -170,54 +179,49 @@ try {
         continue;
       }
       console.log(`[${id}] loaded, capturing ${FRAMES} frames…`);
-      await page.waitForTimeout(1600);
+      await page.waitForTimeout(1800);
+      await page.evaluate(() => {
+        window.__hold = true;
+      });
+      await page.waitForTimeout(150);
 
-      // Capture directly from the WebGPU canvas inside the page (much faster than 154 Playwright screenshots).
+      const firstDir = path.join(root, "test-output", "compare", "first-frames");
+      fs.mkdirSync(firstDir, { recursive: true });
+      const frames = [];
+      for (let i = 0; i < FRAMES; i++) {
+        await page.evaluate(
+          ([i, n, fps]) => {
+            window.__show.ang = 0.08 * Math.sin((2 * Math.PI * i) / n);
+            window.__step(1000 / fps);
+          },
+          [i, FRAMES, FPS],
+        );
+        const buf = await page.screenshot({
+          clip: { x: 255, y: 140, width: 520, height: 330 },
+          type: "jpeg",
+          quality: 84,
+          animations: "disabled",
+          timeout: 15_000,
+        });
+        if (i === 0) fs.writeFileSync(path.join(firstDir, `${id}.jpg`), buf);
+        if ((i + 1) % 20 === 0) console.log(`[${id}] frame ${i + 1}/${FRAMES}`);
+        frames.push("data:image/jpeg;base64," + buf.toString("base64"));
+      }
+
       const b64 = await page.evaluate(
-        async ([framesCount, K]) => {
-          const src =
-            document
-              .querySelector("scuba-dive")
-              ?.shadowRoot?.querySelector("canvas") ??
-            document.querySelector("canvas");
-          if (!src) throw new Error("No WebGPU canvas found");
-          const cx = 255,
-            cy = 140,
-            cw = 520,
-            ch = 330;
+        async ([F, K, fps]) => {
+          const imgs = await Promise.all(
+            F.map(async (u) =>
+              createImageBitmap(await (await fetch(u)).blob()),
+            ),
+          );
           const out = document.createElement("canvas");
-          out.width = cw;
-          out.height = ch;
+          out.width = imgs[0].width;
+          out.height = imgs[0].height;
           const ctx = out.getContext("2d");
-
-          // Grab cropped ImageBitmaps using a held clock stepped 1/24 s per frame
-          window.__hold = true;
-          const imgs = [];
-          for (let i = 0; i < framesCount; i++) {
-            window.__show.ang =
-              0.08 * Math.sin((2 * Math.PI * i) / framesCount);
-            window.__step(1000 / 24);
-            // Draw immediately after stepping so WebGPU frame is still current
-            const scaleX = src.width / 1040;
-            const scaleY = src.height / 620;
-            ctx.drawImage(
-              src,
-              cx * scaleX,
-              cy * scaleY,
-              cw * scaleX,
-              ch * scaleY,
-              0,
-              0,
-              cw,
-              ch,
-            );
-            imgs.push(await createImageBitmap(out));
-          }
-          window.__hold = false;
-
           const N = imgs.length - K;
           ctx.drawImage(imgs[K], 0, 0);
-          const rec = new MediaRecorder(out.captureStream(24), {
+          const rec = new MediaRecorder(out.captureStream(fps), {
             mimeType: "video/webm;codecs=vp9",
             videoBitsPerSecond: 600_000,
           });
@@ -234,7 +238,7 @@ try {
               ctx.globalAlpha = (a + 1) / (K + 1);
               ctx.drawImage(imgs[a], 0, 0);
             }
-            while (performance.now() - t0 < ((i + 1) * 1000) / 24) {
+            while (performance.now() - t0 < ((i + 1) * 1000) / fps) {
               await new Promise(requestAnimationFrame);
             }
           }
@@ -248,7 +252,7 @@ try {
           }
           return btoa(s);
         },
-        [FRAMES, CROSSFADE],
+        [frames, CROSSFADE, FPS],
       );
       fs.writeFileSync(outPath, Buffer.from(b64, "base64"));
       console.log(
@@ -264,6 +268,7 @@ try {
     }
   }
 } finally {
+  clearTimeout(watchdog);
   await browser.close();
   server.close();
 }
