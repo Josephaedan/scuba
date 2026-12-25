@@ -1,0 +1,81 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "cancer-pagurus",
+  "family": "crab",
+  "name": "Edible Crab",
+  "scientificName": "Cancer pagurus",
+  "size": 0.2,
+  "shape": {
+    "carapace": {
+      "length": 0.3,
+      "width": 0.46,
+      "height": 0.12,
+      "widest": 0.55,
+      "teeth": 9,
+      "paint": {
+        "base": [0.44, 0.19, 0.09],
+        "marks": [
+          {
+            "type": "mottle",
+            "colour": [0.3, 0.14, 0.07],
+            "scale": 10,
+            "cover": 0.35
+          }
+        ]
+      }
+    },
+    "rostrum": 0,
+    "claws": {
+      "length": 0.42,
+      "size": 0.14,
+      "paint": {
+        "base": [0.46, 0.2, 0.1],
+        "marks": [
+          {
+            "type": "mottle",
+            "colour": [0.32, 0.14, 0.07],
+            "scale": 8,
+            "cover": 0.3
+          }
+        ]
+      },
+      "fingers": [0.025, 0.025, 0.03]
+    },
+    "legs": {
+      "reach": 0.36,
+      "radius": 0.026,
+      "paint": {
+        "base": [0.42, 0.18, 0.09],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.04, 0.03, 0.03],
+            "at": [[0.96, 0.05]]
+          }
+        ]
+      }
+    },
+    "eyes": {
+      "radius": 0.02,
+      "stalk": 0.025,
+      "colour": [0.22, 0.14, 0.09],
+      "cap": [0.015, 0.015, 0.02]
+    },
+    "antennae": {
+      "length": 0.16,
+      "radius": 0.004,
+      "colour": [0.48, 0.3, 0.18]
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "perch",
+    "count": 4,
+    "speed": 0.01,
+    "group": 1
+  },
+  "activity": {
+    "pattern": "nocturnal",
+    "guess": true
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "trisopterus-luscus",
+  "family": "snapper",
+  "name": "Pouting",
+  "scientificName": "Trisopterus luscus",
+  "size": 0.28,
+  "proportions": {
+    "body": 0.81,
+    "top": [
+      [0, 0.025],
+      [0.12, 0.095],
+      [0.32, 0.145],
+      [0.54, 0.125],
+      [0.76, 0.068],
+      [0.92, 0.032],
+      [1, 0.03]
+    ],
+    "bot": [
+      [0, -0.04],
+      [0.14, -0.088],
+      [0.34, -0.132],
+      [0.56, -0.115],
+      [0.78, -0.064],
+      [0.92, -0.03],
+      [1, -0.03]
+    ],
+    "wid": [
+      [0, 0.03],
+      [0.14, 0.056],
+      [0.32, 0.072],
+      [0.56, 0.062],
+      [0.8, 0.03],
+      [1, 0.008]
+    ],
+    "eye": {
+      "s": 0.125,
+      "y": 0.3,
+      "r": 0.032,
+      "pupil": 0.58
+    },
+    "mouth": {
+      "len": 0.095,
+      "y": -0.26
+    }
+  },
+  "colours": {
+    "iris": "#c9b38c"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.34, 0.23, 0.12],
+      "flank": [0.58, 0.44, 0.26],
+      "belly": [0.74, 0.72, 0.68]
+    },
+    "silver": 0.32,
+    "gloss": 0.42,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.76, 0.7, 0.58],
+        "at": 0.36,
+        "width": 0.055,
+        "soft": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.76, 0.7, 0.58],
+        "at": 0.55,
+        "width": 0.055,
+        "soft": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.76, 0.7, 0.58],
+        "at": 0.73,
+        "width": 0.05,
+        "soft": 0.03
+      },
+      {
+        "type": "spot",
+        "colour": [0.02, 0.02, 0.025],
+        "at": [0.24, -0.14],
+        "radius": 0.034
+      }
+    ]
+  },
+  "fins": {
+    "name": "plain",
+    "colours": {
+      "base": [0.44, 0.35, 0.22]
+    },
+    "opacity": 0.62
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "school",
+    "count": 220,
+    "speed": [0.18, 0.55],
+    "spread": 6.5,
+    "steering": [0.35, 1.4, 0.45, 0.32]
+  }
+}
