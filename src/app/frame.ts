@@ -555,10 +555,17 @@ export function createFrame(sc: Scene): (now: number) => void {
       // Emit deflate bubbles directly from the raised top white exhaust nozzle.
       ventPos = add(add(fpOrigin, fY, 0.078), fZ, 0.008);
     }
+    const speed = Math.hypot(me.v[0], me.v[1], me.v[2]);
+    const effort = held ? 0 : clamp((me.kick ? 0.85 : 0) + speed * 0.65, 0, 1);
+    const breath = sc.sound.step(dt, effort, diver.inf, diver.def);
+    const packedVent =
+      Math.round(clamp(diver.def, 0, 1) * 1000) +
+      0.0005 +
+      clamp(breath.breathAge / 8, 0, 0.999) * 0.999;
     dev.queue.writeBuffer(
       ventBuf,
       0,
-      new Float32Array([ventPos[0], ventPos[1], ventPos[2], diver.def]),
+      new Float32Array([ventPos[0], ventPos[1], ventPos[2], packedVent]),
     );
     if (!isCutout) {
       corals.draw(p);
