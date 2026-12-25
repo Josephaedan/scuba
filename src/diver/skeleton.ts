@@ -18,9 +18,9 @@ export const sd = (s: number, v: Vec): Vec3 => [s * v[0], v[1], v[2]],
     p[1] + d[1] * l,
     p[2] + d[2] * l,
   ],
-  SHO = [0.152, 0.455, 0.004],
-  HIP = [0.064, -0.03, 0],
-  KNE = [0.068, -0.5, -0.01];
+  SHO = [0.168, 0.455, 0.004],
+  HIP = [0.072, -0.03, 0],
+  KNE = [0.078, -0.5, -0.01];
 export const BN: Vec3[] = [
   [0, 0, 0],
   [0, 0.22, 0],
@@ -32,7 +32,7 @@ export const BN: Vec3[] = [
   ]),
   ...[-1, 1].flatMap((s) => [sd(s, SHO), off3(sd(s, SHO), sd(s, UA), 0.295)]),
   // 13: BCD power inflator head (clipped on front-left chest at rest).
-  [-0.105, 0.34, -0.122],
+  [-0.12, 0.34, -0.136],
 ];
 // colours above 1 are slots filled per diver: 1.5 tank, 1.8 accent
 export const DARK = [0.018, 0.015, 0.045],

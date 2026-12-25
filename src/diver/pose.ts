@@ -270,9 +270,9 @@ export function makeDiver(
     // so hand and inflator always meet seamlessly in both third-person and first-person views.
     const infChest = add(J[1], mv(R[1], sub(BN[13], BN[1])));
     const leftWristRest = off3(BN[10], sd(-1, FA), 0.265);
-    const leftGripLocal = off3(leftWristRest, sd(-1, FA), 0.02);
+    const leftGripLocal = off3(leftWristRest, sd(-1, FA), 0.015);
     const leftGrip = add(J[10], mv(R[10], sub(leftGripLocal, BN[10])));
-    const holdAmt = clamp(Math.max(zu, zd) * 2.0, 0, 1);
+    const holdAmt = clamp(Math.max(zu, zd) * 2.6, 0, 1);
     const infRot = rotTo(
       [0, 1, 0],
       mx(

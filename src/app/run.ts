@@ -257,6 +257,7 @@ export function buildScene(o: BuildOptions): {
     );
   diver.tip = dm.tip;
   const dbn = buf(dev, diver.out, ST);
+  const fpbn = buf(dev, new Float32Array(15 * 16), ST);
   const buddies = createBuddies(dev, dm.tip);
 
   // Fish skins, painted once per species.
@@ -443,6 +444,7 @@ export function buildScene(o: BuildOptions): {
     dvn,
     dm,
     dbn,
+    fpbn,
     ventBuf,
     buddies,
     schools,
@@ -606,6 +608,7 @@ export function buildScene(o: BuildOptions): {
     scene.bind = {
       bT: reef ? ground(tv) : lg(sp.pT, B(gu), ...surfaces.bindings),
       bD: lg(pD, B(gu), B(dbn)),
+      bFP: lg(pD, B(gu), B(fpbn)),
       bX: buddies.map((b) => lg(pD, B(gu), B(b.b))),
       bS: bg(dev, sp.pS, B(gu)),
       bN: bg(dev, sp.pN, B(gu), B(ventBuf)),

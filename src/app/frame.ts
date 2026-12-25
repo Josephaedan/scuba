@@ -70,9 +70,9 @@ export function createFrame(sc: Scene): (now: number) => void {
     pipes,
     diver,
     dvb,
-    dvn,
     dm,
     dbn,
+    fpbn,
     ventBuf,
     buddies,
     bind,
@@ -242,11 +242,6 @@ export function createFrame(sc: Scene): (now: number) => void {
     const aim = len(ob) > 0.05 ? add(body, SF, 12) : add(e, own, 13);
     diver.pose(body, me, SF, aim, dt, t);
     dev.queue.writeBuffer(dbn, 0, diver.out);
-    dev.queue.writeBuffer(
-      ventBuf,
-      0,
-      new Float32Array([diver.vent[0], diver.vent[1], diver.vent[2], diver.def]),
-    );
     updateBuddies(dev, buddies, T.field, {
       cam,
       me,
@@ -493,23 +488,39 @@ export function createFrame(sc: Scene): (now: number) => void {
       },
     });
     corals.draw(p);
+    const fpShow = clamp(Math.max(diver.inf, diver.def), 0, 1);
+    let ventPos = diver.vent;
+    if (!settings.third && zoomed < 0.35 && fpShow > 0.02) {
+      // Camera-space basis (+x right, +y up, +z forward) sliding up into the lower-left corner.
+      // At z = 0.44 with tn = 0.66, bottom edge is y = -0.29; +0.13 U places hand+inflator cleanly in view
+      // while the forearm runs continuously off the bottom-left screen edge.
+      const lift = 0.13 + (1 - fpShow) * -0.32 + diver.def * 0.05;
+      const fpOrigin = add(add(e, Rt, 0), U, lift);
+      const fpOut = new Float32Array(15 * 16);
+      fpOut.set([...Rt, 0, ...U, 0, ...F, 0, ...fpOrigin, 1], 16);
+      // Copy player's colour slots (slot 14) so accent cuff and inflate button match the player's suit.
+      fpOut.set(diver.out.subarray(14 * 16, 15 * 16), 14 * 16);
+      dev.queue.writeBuffer(fpbn, 0, fpOut);
+      // Emit deflate bubbles directly from the first-person inflator nozzle.
+      ventPos = add(add(add(fpOrigin, Rt, -0.252), U, -0.155), F, 0.455);
+    }
+    dev.queue.writeBuffer(
+      ventBuf,
+      0,
+      new Float32Array([ventPos[0], ventPos[1], ventPos[2], diver.def]),
+    );
     // the diver is behind the lens, and must not stand in its way
     if (settings.third && zoomed < 0.35) {
       p.setPipeline(pD);
       p.setBindGroup(0, bind.bD);
       p.setVertexBuffer(0, dvb);
-      p.draw(dvn);
-    } else if (
-      !settings.third &&
-      zoomed < 0.35 &&
-      (diver.inf > 0.02 || diver.def > 0.02)
-    ) {
-      // First-person view: show left hand, corrugated hose and inflator when adjusting buoyancy.
+      p.draw(dm.fpViewAt);
+    } else if (!settings.third && zoomed < 0.35 && fpShow > 0.02) {
+      // First-person view: dedicated lower-left forearm, hand, inflator and small ribbed hose.
       p.setPipeline(pD);
-      p.setBindGroup(0, bind.bD);
+      p.setBindGroup(0, bind.bFP);
       p.setVertexBuffer(0, dvb);
-      p.draw(dm.fpEnd - dm.fpAt, 1, dm.fpAt);
-      p.draw(dm.leftHandEnd - dm.leftHandAt, 1, dm.leftHandAt);
+      p.draw(dm.fpViewEnd - dm.fpViewAt, 1, dm.fpViewAt);
     }
     p.setPipeline(pD);
     p.setVertexBuffer(0, dvb);

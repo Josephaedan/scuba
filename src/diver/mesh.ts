@@ -135,26 +135,33 @@ export function diverMesh() {
       m = Math.hypot(v[0] / r[0] ** 2, v[1] / r[1] ** 2, v[2] / r[2] ** 2);
     return (k * (k - 1)) / (m || 1);
   };
-  // Slim, long-limbed torso: broad shoulders tapering to a trim waist and narrow hips.
-  // From side, back and above the shoulders/chest are clearly wider and fuller than the pelvis.
+  // Fuller, athletic, clean-silhouette torso inspired by ABZU's graceful swimmer proportions:
+  // broad rounded shoulders tapering to a trim waist and slim hips (hips ~62% of shoulder width).
   const TW = [
-      0.089, 0.097, 0.095, 0.09, 0.092, 0.106, 0.125, 0.138, 0.132, 0.096,
+      0.108, 0.118, 0.116, 0.114, 0.116, 0.132, 0.154, 0.168, 0.158, 0.116,
     ],
-    TB = [-0.002, -0.001, -0.002, -0.003, -0.002, 0.001, 0.005, 0.008, 0.009, 0.008];
+    TB = [
+      -0.01, -0.008, -0.006, -0.004, -0.002, 0.001, 0.005, 0.008, 0.01, 0.009,
+    ];
   const torso = (q: Vec) => {
     const t = clamp((q[1] + 0.065) / 0.545, 0, 1),
       w = cub(TW, t),
-      // Sleeker pelvis depth so the lower back flows straight into the hips from the side.
-      depth = 1.62 - 0.22 * ss(0.12, 0.72, t),
+      // Sleek pelvis depth in Z so the buttocks stay flat and flow smoothly into the back & thighs.
+      depth = 1.72 - 0.34 * ss(0.12, 0.72, t),
       z = (q[2] - cub(TB, t)) * depth,
       y = q[1] - clamp(q[1], -0.065, 0.48);
     return (Math.hypot(q[0], y * 1.15, z) - w) * 0.8;
   };
-  const skull = ell([0, 0.678, 0.006], [0.064, 0.086, 0.086]),
-    jaw = ell([0, 0.624, -0.026], [0.044, 0.044, 0.05]),
-    visor = ell([0, 0.684, -0.052], [0.061, 0.036, 0.044]),
-    crest = limb([0, 0.706, 0.02], [0, 0.724, 0.082], [0.046, 0.039, 0.028]),
-    neck = limb([0, 0.44, 0.01], [0, 0.635, 0.01], [0.058, 0.039, 0.035, 0.038]);
+  const skull = ell([0, 0.678, 0.006], [0.072, 0.092, 0.092]),
+    jaw = ell([0, 0.622, -0.028], [0.05, 0.048, 0.056]),
+    visor = ell([0, 0.684, -0.058], [0.068, 0.04, 0.048]),
+    crest = limb([0, 0.706, 0.022], [0, 0.726, 0.088], [0.052, 0.044, 0.032]),
+    neck = limb(
+      [0, 0.44, 0.01],
+      [0, 0.635, 0.01],
+      [0.068, 0.048, 0.044, 0.046],
+    );
+  // Fuller, sculpted legs: strong thigh -> soft rounded knee -> distinct calf curve -> solid ankle.
   const legs = [-1, 1].map((s) => {
     const h = sd(s, HIP),
       k = sd(s, KNE),
@@ -168,19 +175,20 @@ export function diverMesh() {
       th: limb(
         h,
         k,
-        [0.062, 0.061, 0.057, 0.051, 0.045, 0.04, 0.038],
-        [0, -0.002, -0.005, -0.005, -0.002, 0, 0],
+        [0.068, 0.08, 0.082, 0.074, 0.064, 0.057, 0.055],
+        [-0.014, -0.01, -0.008, -0.006, -0.003, 0, 0],
         [0, 0, 1],
       ),
       sh: limb(
         k,
         a,
-        [0.038, 0.04, 0.042, 0.039, 0.033, 0.027, 0.023, 0.021],
-        [0, 0.004, 0.009, 0.008, 0.004, 0.001, 0, 0],
+        [0.053, 0.058, 0.063, 0.056, 0.046, 0.038, 0.035, 0.033],
+        [0, 0.007, 0.014, 0.012, 0.006, 0.002, 0, 0],
         B,
       ),
     };
   });
+  // Fuller, sculpted arms: rounded deltoid shoulder -> bicep -> soft elbow -> tapered forearm -> wrist.
   const arms = [-1, 1].map((s) => {
     const h = sd(s, SHO),
       e = off3(h, sd(s, UA), 0.295),
@@ -190,28 +198,28 @@ export function diverMesh() {
       h,
       e,
       w,
-      up: limb(h, e, [0.045, 0.043, 0.039, 0.035, 0.032, 0.03]),
-      fo: limb(e, w, [0.03, 0.032, 0.03, 0.026, 0.021, 0.019]),
+      up: limb(h, e, [0.06, 0.058, 0.054, 0.05, 0.046, 0.044]),
+      fo: limb(e, w, [0.044, 0.048, 0.044, 0.038, 0.032, 0.028]),
     };
   });
   const core = (q: Vec) => {
-    let d = sm(torso(q), neck(q), 0.048);
+    let d = sm(torso(q), neck(q), 0.055);
     if (q[1] > 0.46)
       d = sm(
         d,
-        sm(sm(sm(skull(q), jaw(q), 0.048), crest(q), 0.046), visor(q), 0.012),
-        0.028,
+        sm(sm(sm(skull(q), jaw(q), 0.05), crest(q), 0.048), visor(q), 0.014),
+        0.032,
       );
     return d;
   };
-  const leg = (l: Leg, q: Vec) => sm(l.th(q), l.sh(q), 0.018),
-    arm = (a: Arm, q: Vec) => sm(a.up(q), a.fo(q), 0.022);
+  const leg = (l: Leg, q: Vec) => sm(l.th(q), l.sh(q), 0.034),
+    arm = (a: Arm, q: Vec) => sm(a.up(q), a.fo(q), 0.034);
   const body = (q: Vec) => {
     let d = core(q);
-    if (q[1] < 0.12)
-      d = sm(d, sm(leg(legs[0], q), leg(legs[1], q), 0.01), 0.042);
-    if (q[1] > 0.26 && q[1] < 0.84 && Math.abs(q[0]) > 0.04)
-      d = sm(d, arm(arms[q[0] < 0 ? 0 : 1], q), 0.048);
+    if (q[1] < 0.14)
+      d = sm(d, sm(leg(legs[0], q), leg(legs[1], q), 0.014), 0.046);
+    if (q[1] > 0.24 && q[1] < 0.86 && Math.abs(q[0]) > 0.04)
+      d = sm(d, arm(arms[q[0] < 0 ? 0 : 1], q), 0.062);
     return d;
   };
   // smooth polygoniser: surface nets, then every vertex is pulled onto the true surface
@@ -324,7 +332,7 @@ export function diverMesh() {
     }
   };
   {
-    const M = poly(body, [-0.46, -0.98, -0.62], [115, 228, 120], 0.008),
+    const M = poly(body, [-0.52, -0.98, -0.64], [130, 228, 124], 0.008),
       n = M.pos.length,
       near = M.pos.map(() => new Set<number>());
     for (const [a, b, c, d] of M.Q)
@@ -364,8 +372,8 @@ export function diverMesh() {
       } else if (da < dc - 0.004 && q[1] > 0.2) {
         const a = arms[s],
           t = ss(
-            -0.06,
-            0.06,
+            -0.08,
+            0.08,
             dot(sub(q, a.e), nrm(add(sd(a.s, UA), sd(a.s, FA)))),
           );
         w(9 + s * 2, 1 - t);
@@ -459,13 +467,13 @@ export function diverMesh() {
       at = (d: number, u: number, n: number): Vec3 =>
         add(add(add(a.w, D, d), U, u), N, n),
       fl = dot(N, [0, -0.7, -0.7]) > 0 ? 1 : -1;
-    const wr = limb(at(-0.035, 0, 0), at(0.02, 0, 0), [0.0205, 0.02, 0.019]),
+    const wr = limb(at(-0.04, 0, 0), at(0.022, 0, 0), [0.0285, 0.027, 0.025]),
       pm = (q: Vec) => {
-        const v = sub(q, at(0.052, 0, 0)),
+        const v = sub(q, at(0.055, 0, 0)),
           x = dot(v, D),
           y = dot(v, U),
           z = dot(v, N);
-        return (Math.hypot(x / 0.04, y / 0.031, z / 0.0145) - 1) * 0.0145;
+        return (Math.hypot(x / 0.044, y / 0.036, z / 0.0175) - 1) * 0.0175;
       },
       th = s * Math.sign(U[0] || 1) * -1;
     const fg = [-1.5, -0.5, 0.5, 1.5].map((i) => {
@@ -722,17 +730,17 @@ export function diverMesh() {
         [-0.038, 0.011, 0.012],
         [-0.03, 0.021, 0.023],
         [-0.016, 0.0285, 0.031],
-        [0.006, 0.0325, 0.0345, 0.001],
-        [0.045, 0.034, 0.031, 0.003],
-        [0.095, 0.039, 0.023, -0.003],
-        [0.15, 0.043, 0.0145, -0.006],
-        [0.215, 0.05, 0.0085, -0.007],
-        [0.3, 0.06, 0.0055, -0.007],
-        [0.4, 0.069, 0.0042, -0.007],
-        [0.5, 0.077, 0.0034, -0.007],
-        [0.58, 0.08, 0.0028, -0.007],
-        [0.625, 0.074, 0.0022, -0.007],
-        [0.65, 0.052, 0.0018, -0.007],
+        [0.006, 0.04, 0.042, 0.001],
+        [0.045, 0.042, 0.036, 0.003],
+        [0.095, 0.046, 0.027, -0.003],
+        [0.15, 0.05, 0.016, -0.006],
+        [0.215, 0.057, 0.0095, -0.007],
+        [0.3, 0.068, 0.006, -0.007],
+        [0.4, 0.078, 0.0046, -0.007],
+        [0.5, 0.086, 0.0036, -0.007],
+        [0.58, 0.09, 0.003, -0.007],
+        [0.625, 0.082, 0.0024, -0.007],
+        [0.65, 0.058, 0.002, -0.007],
         [0.66, 0.0, 0.001, -0.007],
       ],
       {
@@ -745,86 +753,103 @@ export function diverMesh() {
       },
     );
   }
-  // Step 2: Jacket BCD fitted directly onto the finished body.
-  const BCD = [0.022, 0.025, 0.036],
-    BCD_SOFT = [0.036, 0.04, 0.056];
-  // Contoured hard backpack cradle against upper/mid back (ready for full-size tank at TZ ~ 0.195).
+  // Step 2: Jacket BCD fitted cleanly onto the fuller body-v2 torso.
+  // Higher-contrast slate-charcoal so the jacket clearly separates from the dark navy wetsuit.
+  const BCD = [0.068, 0.078, 0.102],
+    BCD_SOFT = [0.095, 0.108, 0.136];
+  // Contoured hard backpack cradle against upper/mid back (cylinder sits flush at TZ = 0.214).
   loft(
-    [0, 0.045, 0.088],
+    [0, 0.02, 0.104],
     EY,
     EX,
     EZ,
     [
       [0, 0, 0],
-      [0.014, 0.055, 0.016],
-      [0.06, 0.092, 0.024],
-      [0.18, 0.105, 0.026],
-      [0.3, 0.102, 0.026],
-      [0.37, 0.086, 0.024],
-      [0.405, 0.052, 0.016],
+      [0.014, 0.07, 0.018],
+      [0.06, 0.114, 0.026],
+      [0.18, 0.126, 0.028],
+      [0.3, 0.122, 0.028],
+      [0.37, 0.102, 0.024],
+      [0.405, 0.062, 0.016],
       [0.418, 0, 0],
     ],
     { n: 32, sub: 4, col: BCD, b: 1, mat: "cloth" },
   );
   // Soft neoprene neck roll at top of backpack.
   loft(
-    [0, 0.448, 0.078],
+    [0, 0.422, 0.092],
     EY,
     EX,
     EZ,
     [
       [0, 0, 0],
-      [0.01, 0.062, 0.024],
-      [0.024, 0.072, 0.026],
-      [0.034, 0.058, 0.018],
+      [0.01, 0.07, 0.024],
+      [0.024, 0.082, 0.026],
+      [0.034, 0.066, 0.018],
       [0.04, 0, 0],
     ],
     { n: 24, sub: 3, col: BCD_SOFT, b: 1, mat: "cloth" },
   );
-  // Wrap-around inflatable air cell lobes (left & right + rear saddle).
+  // Wrap-around inflatable air cell lobes (left & right).
   // Tagged MAT.cell so the vertex shader visibly inflates/deflates them from real buoyancy state.
   for (const s of [-1, 1]) {
     loft(
-      [s * 0.096, 0.055, 0.048],
+      [s * 0.116, 0.04, 0.048],
       EY,
       EX,
       EZ,
       [
         [0, 0, 0],
-        [0.018, 0.032, 0.034, -0.008],
-        [0.075, 0.044, 0.056, -0.022],
-        [0.16, 0.048, 0.062, -0.03],
-        [0.24, 0.044, 0.056, -0.022],
-        [0.31, 0.034, 0.042, -0.008],
-        [0.35, 0.02, 0.022, 0.006],
+        [0.018, 0.036, 0.038, -0.008],
+        [0.075, 0.048, 0.06, -0.022],
+        [0.16, 0.052, 0.066, -0.03],
+        [0.24, 0.048, 0.06, -0.022],
+        [0.31, 0.038, 0.046, -0.008],
+        [0.35, 0.024, 0.026, 0.006],
         [0.365, 0, 0],
       ],
       { n: 24, sub: 4, col: BCD_SOFT, b: 1, mat: "cell" },
     );
-    // Low-profile side cargo pocket / weight pouch integrated on each lobe.
+    // One flat accent colour block on each side lobe (follows diver's own ACC colour).
     loft(
-      [s * 0.122, 0.085, 0.01],
+      [s * 0.15, 0.11, 0.03],
       EY,
       EX,
       EZ,
       [
         [0, 0, 0],
-        [0.012, 0.018, 0.038],
-        [0.045, 0.023, 0.05],
-        [0.115, 0.023, 0.05],
-        [0.145, 0.016, 0.034],
+        [0.01, 0.017, 0.036],
+        [0.045, 0.022, 0.048],
+        [0.135, 0.022, 0.048],
+        [0.17, 0.017, 0.036],
+        [0.18, 0, 0],
+      ],
+      { n: 20, sub: 2, col: ACC, b: 1, mat: "cell" },
+    );
+    // Low-profile side cargo pocket / weight pouch integrated on each lobe.
+    loft(
+      [s * 0.146, 0.07, 0.01],
+      EY,
+      EX,
+      EZ,
+      [
+        [0, 0, 0],
+        [0.012, 0.02, 0.04],
+        [0.045, 0.025, 0.054],
+        [0.115, 0.025, 0.054],
+        [0.145, 0.018, 0.036],
         [0.155, 0, 0],
       ],
       { n: 20, sub: 3, col: BCD, b: 1, mat: "cloth" },
     );
-    // Subtle accent piping tab on pocket edge.
+    // Crisp dark jacket welt / edge trim on pocket.
     tube(
       Array.from({ length: 12 }, (_, i) => {
         const t = i / 11;
-        return [s * 0.145, 0.105 + t * 0.11, -0.02 + t * 0.01];
+        return [s * 0.171, 0.088 + t * 0.115, -0.02 + t * 0.01];
       }),
-      0.0035,
-      ACC,
+      0.0044,
+      DARK,
       () => [1, 1, 1, 0, 0],
       8,
     );
@@ -832,94 +857,121 @@ export function diverMesh() {
     const spPts = Array.from({ length: 24 }, (_, i) =>
       cr(
         [
-          [s * 0.072, 0.445, 0.088],
-          [s * 0.086, 0.495, 0.036],
-          [s * 0.096, 0.468, -0.048],
-          [s * 0.086, 0.365, -0.094],
-          [s * 0.088, 0.23, -0.084],
-          [s * 0.092, 0.115, -0.068],
+          [s * 0.082, 0.43, 0.104],
+          [s * 0.098, 0.494, 0.04],
+          [s * 0.108, 0.468, -0.058],
+          [s * 0.098, 0.365, -0.114],
+          [s * 0.098, 0.23, -0.106],
+          [s * 0.102, 0.105, -0.084],
         ],
         i / 23,
       ),
     );
-    strap(spPts, 0.026, 0.008, BCD, (t) => [
+    strap(spPts, 0.03, 0.01, BCD, (t) => [
       1,
       0,
       ss(0.1, 0.85, 1 - t * 0.2),
       0,
       0,
     ]);
-    // Simple metal D-ring on upper chest shoulder strap.
+    // Quick-release shoulder strap buckle at mid-chest.
+    loft(
+      [s * 0.098, 0.245, -0.114],
+      EY,
+      EX,
+      EZ,
+      [
+        [0, 0, 0],
+        [0.004, 0.026, 0.01],
+        [0.034, 0.026, 0.01],
+        [0.038, 0, 0],
+      ],
+      { n: 12, sub: 2, col: METAL, b: 1, mat: "gloss" },
+    );
+    // Prominent metal D-ring on upper chest shoulder strap (two total).
     const dy = 0.355,
-      dz = -0.098,
-      dx = s * 0.088;
+      dz = -0.122,
+      dx = s * 0.098;
     tube(
       Array.from({ length: 13 }, (_, i) => {
         const a = (i / 12) * Math.PI * 2;
-        return [dx + Math.cos(a) * 0.012, dy + Math.sin(a) * 0.012, dz - 0.004];
+        return [dx + Math.cos(a) * 0.016, dy + Math.sin(a) * 0.016, dz - 0.005];
       }),
-      0.0028,
+      0.004,
       METAL,
       () => [1, 1, 1, 0, 0],
       8,
       "gloss",
     );
   }
-  // Broad wrap-around waist cummerbund + front buckle.
+  // Broad wrap-around waist cummerbund + bright framed front buckle.
   const beltPts = Array.from({ length: 33 }, (_, i) => {
     const a = (i / 32) * Math.PI * 2;
-    const x = Math.sin(a) * 0.106;
-    const z = Math.cos(a) * 0.072 + 0.008;
-    return [x, 0.098, z] as Vec3;
+    const x = Math.sin(a) * 0.128;
+    const z = Math.cos(a) * 0.084 + 0.008;
+    return [x, 0.092, z] as Vec3;
   });
-  strap(beltPts, 0.036, 0.009, BCD, () => [0, 1, 0.55, 0, 0]);
-  // Front waist buckle.
+  strap(beltPts, 0.042, 0.011, BCD, () => [0, 1, 0.55, 0, 0]);
+  // Dark upper/lower cummerbund edge trim for clear jacket separation.
+  for (const dy of [-0.04, 0.04]) {
+    const trimPts = Array.from({ length: 33 }, (_, i) => {
+      const a = (i / 32) * Math.PI * 2;
+      return [
+        Math.sin(a) * 0.132,
+        0.092 + dy,
+        Math.cos(a) * 0.088 + 0.008,
+      ] as Vec3;
+    });
+    tube(trimPts, 0.0038, DARK, () => [0, 1, 0.55, 0, 0], 6);
+  }
+  // Front waist buckle with metal latch.
   loft(
-    [-0.032, 0.098, -0.072],
+    [-0.038, 0.092, -0.084],
     EX,
     EY,
     EZ,
     [
       [0, 0, 0],
-      [0.006, 0.022, 0.009],
-      [0.032, 0.024, 0.01],
-      [0.058, 0.022, 0.009],
-      [0.064, 0, 0],
+      [0.006, 0.026, 0.011],
+      [0.038, 0.028, 0.012],
+      [0.07, 0.026, 0.011],
+      [0.076, 0, 0],
     ],
-    { n: 16, sub: 2, col: DARK, b: 0, mat: "gloss" },
+    { n: 16, sub: 2, col: METAL, b: 0, mat: "gloss" },
   );
   // Slim horizontal chest strap across sternum.
   const chestPts = Array.from({ length: 13 }, (_, i) =>
     cr(
       [
-        [-0.088, 0.34, -0.096],
-        [-0.03, 0.34, -0.108],
-        [0.03, 0.34, -0.108],
-        [0.088, 0.34, -0.096],
+        [-0.098, 0.335, -0.118],
+        [-0.034, 0.335, -0.13],
+        [0.034, 0.335, -0.13],
+        [0.098, 0.335, -0.118],
       ],
       i / 12,
     ),
   );
-  strap(chestPts, 0.012, 0.005, BCD_SOFT, () => [1, 1, 1, 0, 0]);
+  strap(chestPts, 0.014, 0.006, BCD_SOFT, () => [1, 1, 1, 0, 0]);
   // Sternum clip buckle.
   loft(
-    [-0.016, 0.34, -0.112],
+    [-0.02, 0.335, -0.135],
     EX,
     EY,
     EZ,
     [
       [0, 0, 0],
-      [0.004, 0.013, 0.006],
-      [0.028, 0.013, 0.006],
-      [0.032, 0, 0],
+      [0.004, 0.015, 0.007],
+      [0.036, 0.015, 0.007],
+      [0.04, 0, 0],
     ],
     { n: 12, sub: 2, col: METAL, b: 1, mat: "gloss" },
   );
   // Step 3: Full-size 11 L (AL80) aluminium cylinder (~0.64 m long x 0.18 m diameter),
-  // seated flush against the BCD backpack with zero gap and full head clearance.
-  const TZ = 0.2,
+  // shifted ~7 cm toward the hips so the valve clears the back of the head completely
+  // and seated flush against the BCD backpack with zero gap.
+  const TZ = 0.214,
     TR = 0.09,
-    TY0 = -0.12,
+    TY0 = -0.19,
     TL = 0.64;
   loft([0, TY0, TZ], EY, EX, EZ, cap(TL, TR, 0.82), {
     n: 40,
@@ -946,7 +998,7 @@ export function diverMesh() {
   );
   // Wide BCD cam band wrapping the cylinder and anchoring to the backpack.
   loft(
-    [0, 0.215, TZ],
+    [0, 0.145, TZ],
     EY,
     EX,
     EZ,
@@ -962,7 +1014,7 @@ export function diverMesh() {
   );
   // Cam band buckle on the back face of the cylinder.
   loft(
-    [-0.028, 0.245, TZ + TR + 0.003],
+    [-0.028, 0.175, TZ + TR + 0.003],
     EX,
     EY,
     EZ,
@@ -1063,15 +1115,15 @@ export function diverMesh() {
   );
   // Octopus (spare second-stage regulator) clipped cleanly on right chest D-ring.
   loft(
-    [0.096, 0.275, -0.096],
+    [0.108, 0.275, -0.118],
     [0, 0, -1],
     EX,
     EY,
     [
       [0, 0, 0],
-      [0.008, 0.024, 0.024],
-      [0.022, 0.028, 0.028],
-      [0.032, 0.022, 0.022],
+      [0.008, 0.025, 0.025],
+      [0.022, 0.029, 0.029],
+      [0.032, 0.023, 0.023],
       [0.036, 0, 0],
     ],
     { n: 20, sub: 2, col: YELLOW, b: 1, mat: "gloss" },
@@ -1082,22 +1134,22 @@ export function diverMesh() {
       cr(
         [
           [0.022, firstStageY - 0.008, firstStageZ],
-          [0.11, 0.51, 0.135],
-          [0.175, 0.405, 0.02],
-          [0.16, 0.285, -0.075],
-          [0.105, 0.275, -0.105],
+          [0.125, 0.45, 0.145],
+          [0.198, 0.36, 0.02],
+          [0.18, 0.285, -0.09],
+          [0.118, 0.275, -0.126],
         ],
         i / 27,
       ),
     ),
-    0.0058,
+    0.006,
     YELLOW,
     () => [1, 1, 1, 0, 0],
     10,
   );
   // SPG / pressure gauge console clipped at lower left pocket.
   loft(
-    [-0.145, 0.155, -0.052],
+    [-0.17, 0.155, -0.056],
     [0, 1, 0],
     EX,
     EZ,
@@ -1112,7 +1164,7 @@ export function diverMesh() {
   );
   // Bright pale-cyan gauge dial face.
   loft(
-    [-0.145, 0.188, -0.064],
+    [-0.17, 0.188, -0.068],
     [0, 0, -1],
     EX,
     EY,
@@ -1129,15 +1181,15 @@ export function diverMesh() {
       cr(
         [
           [-0.02, firstStageY - 0.01, firstStageZ],
-          [-0.11, 0.51, 0.13],
-          [-0.182, 0.36, 0.05],
-          [-0.178, 0.21, -0.015],
-          [-0.148, 0.155, -0.052],
+          [-0.125, 0.45, 0.145],
+          [-0.205, 0.33, 0.05],
+          [-0.2, 0.21, -0.015],
+          [-0.174, 0.155, -0.056],
         ],
         i / 27,
       ),
     ),
-    0.0046,
+    0.0048,
     DARK,
     () => [1, 1, 1, 0, 0],
     8,
@@ -1152,16 +1204,16 @@ export function diverMesh() {
     Array.from({ length: 73 }, (_, i) =>
       cr(
         [
-          [-0.088, 0.47, 0.055],
-          [-0.105, 0.505, 0.005],
-          [-0.118, 0.465, -0.075],
-          [-0.112, 0.405, -0.118],
+          [-0.098, 0.468, 0.064],
+          [-0.118, 0.505, 0.008],
+          [-0.132, 0.465, -0.088],
+          [-0.126, 0.405, -0.132],
           [infAt[0], infAt[1] + 0.025, infAt[2]],
         ],
         i / 72,
       ),
     ),
-    0.014,
+    0.0145,
     DARK,
     (t) => [1, 13, 1 - ss(0.18, 0.92, t), 0, 0],
     16,
@@ -1171,7 +1223,7 @@ export function diverMesh() {
   );
   // Shoulder dump valve collar where corrugated hose attaches to BCD left shoulder.
   loft(
-    [-0.088, 0.47, 0.055],
+    [-0.098, 0.468, 0.064],
     [0, 1, -0.4],
     EX,
     EZ,
@@ -1183,19 +1235,19 @@ export function diverMesh() {
     ],
     { n: 16, sub: 2, col: BCD_SOFT, b: 1, mat: "cloth" },
   );
-  // Power inflator head body (bone 13).
+  // Power inflator head body (bone 13), centered right at infAt so the left hand closes around it.
   loft(
-    [infAt[0], infAt[1] + 0.028, infAt[2]],
+    [infAt[0], infAt[1] + 0.044, infAt[2]],
     [0, -1, 0],
     EX,
     EZ,
     [
       [0, 0, 0],
-      [0.008, 0.016, 0.016],
-      [0.024, 0.019, 0.022],
-      [0.058, 0.019, 0.022],
-      [0.072, 0.015, 0.015],
-      [0.076, 0, 0],
+      [0.01, 0.018, 0.018],
+      [0.026, 0.025, 0.026],
+      [0.066, 0.025, 0.026],
+      [0.082, 0.018, 0.018],
+      [0.088, 0, 0],
     ],
     { n: 18, sub: 2, col: GREY, b: 13, mat: "gloss" },
   );
@@ -1284,6 +1336,153 @@ export function diverMesh() {
     ],
     { n: 24, sub: 2, col: [3, 3, 3], b: 12 },
   );
+  // Dedicated camera-local first-person forearm + hand + inflator + corrugated hose.
+  // Positioned in view space (+x right, +y up, +z forward) after torchAt so third-person
+  // draws (player: 0..fpViewAt, buddies: 0..torchAt) never include it.
+  const fpViewAt = V.length / 15;
+  {
+    const suitBase = [0.036, 0.028, 0.095];
+    const handPos: Vec3 = [-0.27, -0.21, 0.44];
+    const wristPos: Vec3 = [-0.34, -0.28, 0.37];
+    const elbowOff: Vec3 = [-0.49, -0.58, 0.14];
+    // Forearm running off bottom-left edge of the viewport into the wrist.
+    tube(
+      Array.from({ length: 14 }, (_, i) => {
+        const t = i / 13;
+        return cr([elbowOff, [-0.41, -0.43, 0.25], wristPos], t);
+      }),
+      0.032,
+      suitBase,
+      () => [1, 1, 1, 0, 0],
+      14,
+      "cloth",
+    );
+    // Accent cuff band at wrist.
+    tube(
+      [
+        [-0.355, -0.305, 0.348],
+        [-0.335, -0.278, 0.372],
+      ],
+      0.0335,
+      ACC,
+      () => [1, 1, 1, 0, 0],
+      14,
+      "cloth",
+    );
+    // Compact hand wrapped snugly around the power inflator body.
+    loft(
+      [-0.325, -0.265, 0.382],
+      norm(sub(handPos, [-0.325, -0.265, 0.382])),
+      norm([0.7, 0.2, -0.68]),
+      norm([-0.2, 0.96, 0.15]),
+      [
+        [0, 0, 0],
+        [0.015, 0.028, 0.024],
+        [0.048, 0.034, 0.026],
+        [0.078, 0.031, 0.024],
+        [0.092, 0.018, 0.016],
+        [0.098, 0, 0],
+      ],
+      { n: 18, sub: 2, col: GREY, b: 1, mat: "cloth" },
+    );
+    // Thumb resting cleanly on the inflate/deflate button face.
+    tube(
+      [
+        [-0.295, -0.23, 0.405],
+        [-0.272, -0.205, 0.422],
+        [-0.258, -0.195, 0.442],
+      ],
+      0.0115,
+      GREY,
+      () => [1, 1, 1, 0, 0],
+      10,
+      "cloth",
+    );
+    // Power inflator head held directly inside the palm.
+    loft(
+      [-0.262, -0.228, 0.452],
+      norm([0.12, 0.95, 0.28]),
+      EX,
+      EZ,
+      [
+        [0, 0, 0],
+        [0.006, 0.015, 0.015],
+        [0.022, 0.019, 0.021],
+        [0.056, 0.019, 0.021],
+        [0.068, 0.014, 0.014],
+        [0.072, 0, 0],
+      ],
+      { n: 18, sub: 2, col: DARK, b: 1, mat: "gloss" },
+    );
+    // Inflate button (accent colour) and deflate button (metal) clearly visible beside thumb.
+    loft(
+      [-0.25, -0.192, 0.436],
+      [0, 0, -1],
+      EX,
+      EY,
+      [
+        [0, 0, 0],
+        [0.004, 0.0085, 0.0085],
+        [0.01, 0.008, 0.008],
+        [0.012, 0, 0],
+      ],
+      { n: 12, sub: 1, col: ACC, b: 1, mat: "gloss" },
+    );
+    loft(
+      [-0.252, -0.172, 0.448],
+      [0, 0, -1],
+      EX,
+      EY,
+      [
+        [0, 0, 0],
+        [0.004, 0.009, 0.009],
+        [0.01, 0.0085, 0.0085],
+        [0.012, 0, 0],
+      ],
+      { n: 12, sub: 1, col: METAL, b: 1, mat: "gloss" },
+    );
+    // Small, neatly ribbed corrugated hose curving off the left-bottom edge of the screen.
+    tube(
+      Array.from({ length: 49 }, (_, i) =>
+        cr(
+          [
+            [-0.264, -0.228, 0.452],
+            [-0.31, -0.255, 0.415],
+            [-0.39, -0.31, 0.34],
+            [-0.5, -0.4, 0.24],
+          ],
+          i / 48,
+        ),
+      ),
+      0.012,
+      DARK,
+      () => [1, 1, 1, 0, 0],
+      14,
+      "cloth",
+      () => 0,
+      20,
+    );
+    // Thin LP hose running alongside corrugated hose off the left-bottom edge.
+    tube(
+      Array.from({ length: 24 }, (_, i) =>
+        cr(
+          [
+            [-0.248, -0.205, 0.448],
+            [-0.29, -0.24, 0.405],
+            [-0.37, -0.3, 0.33],
+            [-0.48, -0.39, 0.23],
+          ],
+          i / 23,
+        ),
+      ),
+      0.0042,
+      DARK,
+      () => [1, 1, 1, 0, 0],
+      8,
+    );
+  }
+  const fpViewEnd = V.length / 15;
+
   return {
     v: new Float32Array(V),
     tip: add(h0, D, 0.16),
@@ -1292,5 +1491,7 @@ export function diverMesh() {
     fpEnd,
     leftHandAt,
     leftHandEnd,
+    fpViewAt,
+    fpViewEnd,
   };
 }
