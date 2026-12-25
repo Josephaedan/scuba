@@ -35,6 +35,7 @@ test("SS James Eagan Layne schema has Channel water, upright forward hull, rolle
   expect(wreck.breaks?.[0].lean).toBe(0);
   expect(wreck.overgrowth).toBeGreaterThanOrEqual(0.85);
   expect(wreck.rust).toBeGreaterThanOrEqual(0.85);
+  expect(wreck.growthKind).toBe("algae");
 });
 
 test("the built SS James Eagan Layne matches researched size, heading, depth and routes", () => {

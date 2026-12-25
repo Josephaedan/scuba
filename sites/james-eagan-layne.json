@@ -36,10 +36,10 @@
     "whip-coral": 0,
     "sea-fan": 0,
     "soft-coral": 0,
-    "anemone": 1.4,
+    "anemone": 0.3,
     "sponge": 0,
-    "hydroid": 1.65,
-    "turf": 1.45,
+    "hydroid": 0,
+    "turf": 0,
     "source": "Temperate English Channel wreck growth: no tropical corals, sponges or pink coralline spots; shaggy olive-tan turf, hydroids and silt dominate, matching natural-light photos and Liberty 70 / Divernet descriptions",
     "guess": true
   },
