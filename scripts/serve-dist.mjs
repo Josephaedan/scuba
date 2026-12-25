@@ -4,6 +4,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { testPort } from "./test-port.mjs";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -58,7 +59,7 @@ export function startDistServer(
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const port = Number(process.env.PORT || 4173);
+  const port = Number(process.env.PORT || testPort);
   const srv = await startDistServer(undefined, port);
   console.log(`Serving dist/ at ${srv.url}`);
 }
