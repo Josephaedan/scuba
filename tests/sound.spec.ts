@@ -62,6 +62,40 @@ test("breath model has pauses, per-breath variation, and rises with effort", () 
   const avgKickPause =
     kickPauses.reduce((s, e) => s + e.duration, 0) / kickPauses.length;
   expect(avgKickPause).toBeLessThan(avgRestPause);
+  // Verify hard kicking keeps every bubble younger than 3 s alive across exhale starts.
+  const k2 = createBreathModel(42);
+  let prevAges: readonly [number, number] = [0, 5.11];
+  let sawOverlap = false;
+  for (let i = 0; i < 60 * 30; i++) {
+    const snap = k2.step(1 / 60, 1);
+    const hasExhale = snap.events.some((e) => e.phase === "exhale");
+    if (hasExhale) {
+      const otherSlot = snap.activeSlot === 0 ? 1 : 0;
+      const otherAgeBefore = prevAges[otherSlot];
+      // Previous breath is still rising (< 4.35 s) when the new exhale starts at kicking pace.
+      if (otherAgeBefore < 4.35) sawOverlap = true;
+      // Every bubble (j = 0..44) younger than 3 s in the previous slot must advance cleanly, never reset.
+      for (let j = 0; j < 45; j++) {
+        const before = prevAges[otherSlot] - j * 0.03;
+        const after = snap.ages[otherSlot] - j * 0.03;
+        if (before > 0 && before < 3) {
+          expect(after).toBeGreaterThan(before);
+        }
+      }
+      // Verify 24-bit float32 vent.w packing round-trips exactly.
+      const defQ = Math.round(0.65 * 63);
+      const a0Q = Math.round(Math.min(5.11, snap.ages[0]) * 100);
+      const a1Q = Math.round(Math.min(5.11, snap.ages[1]) * 100);
+      const packed = defQ + a0Q * 64 + a1Q * 32768;
+      expect(packed).toBeLessThan(16777216);
+      expect(packed & 63).toBe(defQ);
+      expect((packed >> 6) & 511).toBe(a0Q);
+      expect((packed >> 15) & 511).toBe(a1Q);
+    }
+    prevAges = snap.ages;
+  }
+  expect(sawOverlap).toBe(true);
+
   expect(MUSIC_TRACKS.length).toBe(0);
   expect(MUSIC_HEADROOM).toBeLessThan(0.5);
 });
@@ -105,10 +139,14 @@ test("silence before click, M mute, remembered volume, hidden music controls whi
   await expect(page.locator("#music-box")).toHaveClass(/off/);
   await expect(page.locator("#music-box")).toBeHidden();
 
-  // Scroll the menu drawer to show the sound controls, then save screenshot for the PR.
+  // Scroll the menu drawer to show the sound controls, then save 1440-wide screenshots.
   await page.locator("#sound-box").scrollIntoViewIfNeeded();
   mkdirSync(capturesDir, { recursive: true });
+  mkdirSync(KEPT_SOUND_DIR, { recursive: true });
   await page.screenshot({ path: resolve(capturesDir, "dive-menu-sound.png") });
+  await page.screenshot({
+    path: resolve(KEPT_SOUND_DIR, "dive-menu-1440.png"),
+  });
 
   // Adjust dive volume and confirm it is remembered across reload.
   await page.locator("#vol-dive").fill("42");
@@ -556,4 +594,69 @@ test("music player lazy-loads and crossfades between generated tones", async ({
   expect(ok.len).toBeGreaterThan(22050);
   expect(ok.maxAbs).toBeLessThan(0.9);
   expect(ok.midCrossfade).toBeGreaterThan(0);
+});
+
+test("captures 6 frames across an exhale start while kicking hard", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const orig = GPUQueue.prototype.writeBuffer;
+    (window as unknown as { __ventAges: [number, number] }).__ventAges = [
+      0, 5.11,
+    ];
+    GPUQueue.prototype.writeBuffer = function (...args) {
+      const data = args[2];
+      if (data instanceof Float32Array && data.length === 4) {
+        const pk = Math.round(data[3]);
+        const a0 = ((pk >> 6) & 511) * 0.01;
+        const a1 = ((pk >> 15) & 511) * 0.01;
+        (window as unknown as { __ventAges: [number, number] }).__ventAges = [
+          a0,
+          a1,
+        ];
+      }
+      return Reflect.apply(orig, this, args);
+    };
+  });
+
+  const g = guard(page);
+  await openDive(page, target);
+  // Hold W to kick hard and raise the breathing rate into overlapping-breath range.
+  await page.keyboard.down("KeyW");
+  mkdirSync(KEPT_SOUND_DIR, { recursive: true });
+
+  let captured = false;
+  let lastMin = 0;
+  // Wait for an exhale transition while kicking (first happens around ~5 s, subsequent ~2.8-3.5 s).
+  for (let step = 0; step < 90; step++) {
+    await busy(page, 120);
+    const [a0, a1] = await page.evaluate(
+      () => (window as unknown as { __ventAges: [number, number] }).__ventAges,
+    );
+    const curMin = Math.min(a0, a1);
+    const otherMax = Math.max(a0, a1);
+    if (lastMin > 1.8 && otherMax < 4.5) {
+      // Right near the end of inhale / start of next exhale: capture 6 frames spanning the swap.
+      for (let f = 1; f <= 6; f++) {
+        await page.screenshot({
+          path: resolve(KEPT_SOUND_DIR, `exhale-kick-${f}.png`),
+        });
+        await busy(page, 120);
+      }
+      captured = true;
+      break;
+    }
+    lastMin = curMin;
+  }
+  await page.keyboard.up("KeyW");
+  // Fallback if the dive opened in a phase window that just passed 1.8 s.
+  if (!captured) {
+    for (let f = 1; f <= 6; f++) {
+      await page.screenshot({
+        path: resolve(KEPT_SOUND_DIR, `exhale-kick-${f}.png`),
+      });
+      await busy(page, 120);
+    }
+  }
+  expect(g.problems, "page or GPU errors").toEqual([]);
 });

@@ -28,6 +28,10 @@ export interface BreathSnapshot {
   phase: BreathPhase;
   /** Seconds since the start of the most recent exhale (advances continuously until the next exhale). */
   breathAge: number;
+  /** Ages of the two alternating breath slots so a new exhale never cuts off rising bubbles. */
+  ages: readonly [number, number];
+  /** Which alternating slot (0 or 1) holds the most recent exhale. */
+  activeSlot: 0 | 1;
   /** Seconds elapsed inside the current phase. */
   phaseTime: number;
   /** Duration of the current phase. */
@@ -74,6 +78,8 @@ export function createBreathModel(initialSeed = 1337): BreathModel {
   let phase: BreathPhase = "exhale";
   let phaseTime = 0;
   let breathAge = 0;
+  let activeSlot: 0 | 1 = 0;
+  const ages: [number, number] = [0, 5.11];
   let count = 1;
   let nextSeed = (rng() * 0xffffffff) >>> 0;
 
@@ -114,6 +120,9 @@ export function createBreathModel(initialSeed = 1337): BreathModel {
       phase = "exhale";
       phaseTime = 0;
       breathAge = 0;
+      activeSlot = 0;
+      ages[0] = 0;
+      ages[1] = 5.11;
       count = 1;
       phaseDuration = durationFor("exhale", 0);
     },
@@ -128,6 +137,8 @@ export function createBreathModel(initialSeed = 1337): BreathModel {
       simTime += clampedDt;
       phaseTime += clampedDt;
       breathAge += clampedDt;
+      ages[0] = Math.min(5.11, ages[0] + clampedDt);
+      ages[1] = Math.min(5.11, ages[1] + clampedDt);
 
       while (phaseTime >= phaseDuration) {
         const overflow = phaseTime - phaseDuration;
@@ -141,6 +152,8 @@ export function createBreathModel(initialSeed = 1337): BreathModel {
         } else {
           phase = "exhale";
           breathAge = overflow;
+          activeSlot = activeSlot === 0 ? 1 : 0;
+          ages[activeSlot] = overflow;
           count++;
         }
 
@@ -159,6 +172,8 @@ export function createBreathModel(initialSeed = 1337): BreathModel {
       return {
         phase,
         breathAge,
+        ages: [ages[0], ages[1]],
+        activeSlot,
         phaseTime,
         phaseDuration,
         effort,

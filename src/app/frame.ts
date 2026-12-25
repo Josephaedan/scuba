@@ -570,10 +570,10 @@ export function createFrame(sc: Scene): (now: number) => void {
     const speed = Math.hypot(me.v[0], me.v[1], me.v[2]);
     const effort = held ? 0 : clamp((me.kick ? 0.85 : 0) + speed * 0.65, 0, 1);
     const breath = sc.sound.step(dt, effort, diver.inf, diver.def);
-    const packedVent =
-      Math.round(clamp(diver.def, 0, 1) * 1000) +
-      0.0005 +
-      clamp(breath.breathAge / 8, 0, 0.999) * 0.999;
+    const defQ = Math.round(clamp(diver.def, 0, 1) * 63);
+    const a0Q = Math.round(clamp(breath.ages[0], 0, 5.11) * 100);
+    const a1Q = Math.round(clamp(breath.ages[1], 0, 5.11) * 100);
+    const packedVent = defQ + a0Q * 64 + a1Q * 32768;
     dev.queue.writeBuffer(
       ventBuf,
       0,
@@ -677,9 +677,9 @@ export function createFrame(sc: Scene): (now: number) => void {
       if (!isBgOnly) {
         p.setPipeline(pN);
         p.setBindGroup(0, bind.bN);
-        // no bubbles across the lens: 45 are the diver's breath, 30 are the BCD deflate vent
+        // no bubbles across the lens: 90 are two alternating diver breaths (45 each), 30 are the BCD deflate vent
         // and the marine snow goes with them: so near the lens it would break up into dots
-        p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2675);
+        p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2720);
       }
     }
     p.end();
