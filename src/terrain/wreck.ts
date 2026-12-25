@@ -11,6 +11,7 @@ import { clamp, ss } from "../maths/util";
 import { add, cross, dot, len, norm, sub } from "../maths/vec";
 import type { Vec3 } from "../maths/types";
 import { slabBlocksXYZ, slabDistance, type Slab } from "./slab";
+import { CRISP_KINDS, crispPart, type Crisp } from "./wreck-crisp";
 import { hullPlates } from "./wreck-plates";
 
 type Part = NonNullable<Wreck["parts"]>[number];
@@ -440,7 +441,14 @@ export function createWreck(
       if (-q > d - 0.4)
         d = Math.max(
           d,
-          -(q + (hole.rim ? 0 : 0.55 * vn(a * 0.9, s * 0.9, h * 0.9))),
+          -(
+            q +
+            (hole.rim ? 0 : 0.55 * vn(a * 0.9, s * 0.9, h * 0.9)) +
+            // a blast leaves a far rougher edge than rust does
+            (hole.torn
+              ? 0.7 * vn(a * 1.9, h * 1.9, 3) + 0.35 * vn(h * 4.3, a * 4.3, 8)
+              : 0)
+          ),
         );
     }
     return d;
@@ -522,6 +530,10 @@ export function createWreck(
   const tubes: Tube[] = [];
   const slabs: Slab[] = [];
   const openings: Opening[] = [];
+  /** Sheets and rods drawn as they are: see wreck-crisp.ts. */
+  const crisp: Crisp[] = [];
+  /** Where a little light is left in a hold, so that what lies there can be made out. */
+  const glows: { c: Vec3; r: number }[] = [];
   /** Spheres where nothing grows, so that the ways through stay open. */
   const clearings: { c: Vec3; r: number }[] = [];
   /** For each wall with doorways or windows: true where a ball of radius r round p would stand across one. */
@@ -696,6 +708,16 @@ export function createWreck(
     /** How far x is from the middle of the nearest of a row of openings, `every` metres apart. */
     const row = (x: number, every: number) =>
       Math.abs((((x % every) + every) % every) - every / 2);
+    /** One of a row of tall openings with a round head, along a wall `high` metres up. */
+    const arch = (u: number, w: number, span: number, high: number) => {
+      const x = row(u + span, 1.7) / 0.56,
+        head = Math.max(0, w - (high / 2 - 0.95)) / 0.56;
+      return (
+        Math.abs(u) < span - 0.7 &&
+        w > -high / 2 + 0.8 &&
+        Math.hypot(x, head) < 1
+      );
+    };
 
     /** A plate in the house's frame: its middle, which of the frame's axes it spans, and its half sizes. */
     function plate(
@@ -835,7 +857,9 @@ export function createWreck(
           "side",
           long / 2,
           high / 2,
-          openings(long / 2),
+          windows === "openings"
+            ? (u, w) => arch(u, w, long / 2, high)
+            : openings(long / 2),
         );
       }
       // The deck over it.
@@ -854,6 +878,20 @@ export function createWreck(
       );
       const top = k === storeys.length - 1,
         y = over / 2 - 0.12;
+      // The stanchions that hold the deck up over the walk past the openings.
+      if (windows === "openings")
+        for (const side of [-y + 0.1, y - 0.1])
+          for (let l = forward - x + 0.5; l < forward + x; l += 3.4) {
+            if (lost(l, base + high, side)) continue;
+            tubes.push({
+              id: p.id,
+              a: point(fr, l, base, side),
+              b: point(fr, l, base + high, side),
+              radius: 0.13,
+              solid: 0.3,
+              grown: true,
+            });
+          }
       for (const side of [-y, y])
         rail(
           [forward - x, side],
@@ -1463,6 +1501,12 @@ export function createWreck(
   for (const p of w.parts ?? []) {
     if (p.only === "as-built") continue;
     const fr = frameAt(p);
+    if ((CRISP_KINDS as readonly string[]).includes(p.kind)) {
+      // a part on the floor has its heading in its frame already
+      crisp.push(crispPart("aft" in p.at ? p : { ...p, heading: 0 }, fr));
+      glows.push({ c: fr.o, r: 6 });
+      continue;
+    }
     switch (p.kind) {
       case "bulkhead":
         bulkhead(p);
@@ -2197,183 +2241,6 @@ export function createWreck(
         );
         break;
       }
-      case "aircraft": {
-        // Broken-apart A6M Zero fighter pieces in Hold 2 (matching dive photos 8, 9, 12, 14, 21):
-        //   - upright hollow forward/cockpit fuselage section with open cockpit and side frame holes
-        //   - detached flat wing section lying nearby with recessed rib slots
-        //   - broken aft tailcone section with a tall rounded vertical fin and horizontal tailplane
-        //   - scattered 200 L fuel drums (upright and tipped)
-        const [long, span, tall] = p.size ?? [7.8, 4.4, 2.2];
-        const halfL = long / 2,
-          fusR = Math.min(0.76, tall * 0.38),
-          axisY = fusR + 0.42;
-        local(p.id, fr, halfL + span + 2.8, (l, up, v) => {
-          const dy = up - axisY;
-          // 1) Open upright forward/cockpit fuselage shell (l in [-1.5, +1.8])
-          const cockLen = 1.75;
-          let cock = Math.max(
-            cylinder(l - 0.15, Math.hypot(dy, v), cockLen, fusR),
-            -cylinder(l - 0.15, Math.hypot(dy, v), cockLen + 0.2, fusR - 0.13),
-          );
-          // Open cockpit cutout along the top
-          cock = Math.max(
-            cock,
-            -box(l - 0.15, dy - fusR * 0.65, v, 1.15, 0.55, fusR * 0.72),
-          );
-          // Rectangular lightening/inspection openings along both sides
-          for (const sx of [-0.75, -0.05, 0.65])
-            cock = Math.max(
-              cock,
-              -box(l - sx, dy + 0.05, v, 0.22, 0.2, fusR + 0.25),
-            );
-          // Pilot seat backrest inside the hollow cockpit
-          cock = Math.min(cock, box(l + 0.45, dy + 0.05, v, 0.1, 0.42, 0.3));
-
-          // 2) Broken aft tailcone + tall rounded vertical tail fin (offset slightly aft & angled)
-          const tl = l + halfL * 0.78,
-            tv = v - 0.55;
-          const tailT = clamp((-tl + 1.5) / 3.2, 0, 1);
-          const tailR = fusR * (0.86 - 0.52 * tailT);
-          let tail = Math.max(
-            cylinder(tl, Math.hypot(dy + 0.08, tv), 1.65, tailR),
-            -cylinder(tl - 1.35, Math.hypot(dy + 0.08, tv), 0.75, tailR - 0.11),
-          );
-          // Tall rounded vertical tail fin (distinctive A6M Zero silhouette)
-          const finBox = box(tl + 0.95, dy - fusR * 1.15, tv, 0.52, 0.95, 0.09);
-          const finTop =
-            Math.hypot((tl + 0.95) * 1.15, dy - fusR * 2.1, tv * 2.5) - 0.52;
-          tail = Math.min(tail, Math.min(finBox, finTop));
-          // Horizontal tailplane
-          tail = Math.min(
-            tail,
-            box(tl + 0.92, dy - fusR * 0.18, tv, 0.46, 0.09, 1.55) - 0.04,
-          );
-
-          // 3) Detached long flat wing lying low beside the fuselage with exposed rib slots
-          const wl = l - 0.35,
-            wv = v + Math.max(1.8, span * 0.42);
-          let wing = box(wl, up - 0.42, wv, 3.1, 0.15, 1.15) - 0.05;
-          for (let rx = -2.2; rx <= 2.2; rx += 0.72)
-            for (const rz of [-0.45, 0.45])
-              wing = Math.max(
-                wing,
-                -box(wl - rx, up - 0.55, wv - rz, 0.24, 0.16, 0.3),
-              );
-
-          // 4) Scattered 200 L fuel drums (upright and lying on their sides)
-          const drums = Math.min(
-            cylinder(up - 0.48, Math.hypot(l - 2.35, v + 0.95), 0.48, 0.34),
-            cylinder(up - 0.48, Math.hypot(l - 2.5, v - 0.25), 0.48, 0.34),
-            cylinder(v - 1.35, Math.hypot(l - 1.7, up - 0.36), 0.48, 0.34),
-            cylinder(l + 0.6, Math.hypot(v + 1.05, up - 0.36), 0.48, 0.34),
-          );
-          return Math.min(cock, tail, wing, drums);
-        });
-        // Cockpit windscreen/canopy roll-bar hoop and internal fuselage stringers
-        tubes.push(
-          {
-            id: p.id,
-            a: point(fr, 1.15, axisY + fusR * 0.35, -fusR * 0.72),
-            b: point(fr, 1.15, axisY + fusR * 1.1, 0),
-            radius: 0.045,
-            fitting: true,
-            crisp: true,
-            surface: "cargo",
-          },
-          {
-            id: p.id,
-            a: point(fr, 1.15, axisY + fusR * 0.35, fusR * 0.72),
-            b: point(fr, 1.15, axisY + fusR * 1.1, 0),
-            radius: 0.045,
-            fitting: true,
-            crisp: true,
-            surface: "cargo",
-          },
-          {
-            id: p.id,
-            a: point(fr, 0.15, axisY + fusR * 0.42, -fusR * 0.7),
-            b: point(fr, 1.15, axisY + fusR * 0.42, -fusR * 0.7),
-            radius: 0.04,
-            fitting: true,
-            crisp: true,
-            surface: "cargo",
-          },
-          {
-            id: p.id,
-            a: point(fr, 0.15, axisY + fusR * 0.42, fusR * 0.7),
-            b: point(fr, 1.15, axisY + fusR * 0.42, fusR * 0.7),
-            radius: 0.04,
-            fitting: true,
-            crisp: true,
-            surface: "cargo",
-          },
-        );
-        break;
-      }
-      case "telegraph": {
-        // Ship's engine/anchor telegraph pedestal on deck (Fujikawa Maru forecastle, photos 15 & 20).
-        const tall = p.size?.[2] ?? 1.45;
-        local(p.id, fr, 2.0, (l, up, v) =>
-          Math.min(
-            cylinder(up - 0.12, Math.hypot(l, v), 0.12, 0.28),
-            cylinder(up - tall * 0.45, Math.hypot(l, v), tall * 0.4, 0.14),
-            cylinder(l, Math.hypot(up - tall * 0.9, v), 0.14, 0.32),
-          ),
-        );
-        tubes.push({
-          id: p.id,
-          a: point(fr, 0, tall * 0.9, 0),
-          b: point(fr, 0, tall * 1.24, 0.12),
-          radius: 0.045,
-          fitting: true,
-          crisp: true,
-          surface: "cargo",
-        });
-        break;
-      }
-      case "r2d2": {
-        // Engine room air compressor nicknamed "R2-D2" (photo 22): domed cylinder, twin circular gauge rings, side pipe.
-        const tall = p.size?.[2] ?? 1.9;
-        local(p.id, fr, 2.6, (l, up, v) =>
-          Math.min(
-            cylinder(up - tall * 0.42, Math.hypot(l, v), tall * 0.42, 0.54),
-            Math.hypot(l, up - tall * 0.84, v) - 0.52,
-            cylinder(
-              l - 0.48,
-              Math.hypot(up - tall * 0.72, v - 0.18),
-              0.14,
-              0.14,
-            ),
-            cylinder(
-              l - 0.48,
-              Math.hypot(up - tall * 0.72, v + 0.18),
-              0.14,
-              0.14,
-            ),
-          ),
-        );
-        tubes.push(
-          {
-            id: p.id,
-            a: point(fr, 0.48, tall * 0.42, -0.22),
-            b: point(fr, 0.62, tall * 0.22, -0.1),
-            radius: 0.055,
-            fitting: true,
-            crisp: true,
-            surface: "cargo",
-          },
-          {
-            id: p.id,
-            a: point(fr, 0.48, tall * 0.42, 0.22),
-            b: point(fr, 0.62, tall * 0.22, 0.1),
-            radius: 0.055,
-            fitting: true,
-            crisp: true,
-            surface: "cargo",
-          },
-        );
-        break;
-      }
     }
   }
 
@@ -2413,7 +2280,10 @@ export function createWreck(
     };
   }
 
-  const stops = tubes.filter((t) => t.solid),
+  const stops = [
+      ...tubes.filter((t) => t.solid),
+      ...crisp.flatMap((c) => c.stops),
+    ],
     walls = slabs.filter((s) => s.solid),
     wallR2 = walls.map((s) => s.hx * s.hx + s.hz * s.hz);
   // Flat BVH over solid walls so ray shading tests only nearby walls (exact same result as scanning all).
@@ -2575,6 +2445,7 @@ export function createWreck(
     [
       ...solids.flatMap((s) => [s.lo, s.hi]),
       ...tubes.flatMap((t) => [t.a, t.b]),
+      ...crisp.flatMap((c) => c.stops.flatMap((t) => [t.a, t.b])),
       ...slabs.map((s) => s.o),
     ],
     CRUST + 0.5,
@@ -2755,9 +2626,7 @@ export function createWreck(
   }
 
   /** Returns 2 for truck body metal (cargo surface) at p, or 0 for ordinary hull/terrain. */
-  const truckParts = (w.parts ?? []).filter(
-    (p) => p.kind === "truck" || p.kind === "aircraft",
-  );
+  const truckParts = (w.parts ?? []).filter((p) => p.kind === "truck");
   const truckSolids = truckParts.length
     ? solids.filter((s) => truckParts.some((p) => p.id === s.id))
     : [];
@@ -2794,6 +2663,8 @@ export function createWreck(
     stops,
     slabs,
     walls,
+    crisp: crisp.flatMap((c) => c.v),
+    glows,
     openings,
     routes,
     clearings,
@@ -2817,6 +2688,8 @@ export function createWreck(
     onShip,
     /** How thickly marine growth covers the hull (0..1). */
     overgrowth: w.overgrowth ?? 0.35,
+    /** Share of the sunlit upper faces that large corals cover (0..1). */
+    coralCover: w.coralCover ?? 0,
     /** How rusty red the exposed steel is (0..1). */
     rust: w.rust ?? 0.25,
     /** Which part of the wreck is nearest to p, and how far it is. */

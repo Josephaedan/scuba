@@ -217,7 +217,15 @@ export function hullPlates(h: HullFrame): Slab[] {
   // Torn plate: ragged tongues and teeth left round the edges of the tears in the upper side and the deck, and at
   // the broken ends of the hull.
   /** A jagged tongue of plate from p, reaching `into` the tear and bent toward `out` by some amount of its own. */
-  function tooth(p: Vec3, into: Vec3, edge: Vec3, outward: Vec3, seed: number) {
+  function tooth(
+    p: Vec3,
+    into: Vec3,
+    edge: Vec3,
+    outward: Vec3,
+    seed: number,
+    // torn blast plate has its own name: an opening marked `clear` keeps framing out, not this
+    id = "framing",
+  ) {
     const noise = (k: number) =>
       vn(p[0] * 1.3 + seed + k * 7.1, p[1] * 1.3 + k * 3.7, p[2] * 1.3);
     if (noise(0) > 0.3) return;
@@ -234,7 +242,7 @@ export function hullPlates(h: HullFrame): Slab[] {
       w * half + 0.25 * noise(k + 1),
     ];
     out.push({
-      id: "framing",
+      id,
       o: add(p, ex, long / 2 - 0.3),
       ex,
       ez,
@@ -258,8 +266,46 @@ export function hullPlates(h: HullFrame): Slab[] {
       ],
     });
   }
+  // Round a blast hole, tongues of torn plate curl inwards from every side of the rim that is left.
   for (const hole of holes) {
-    if (hole.rim || Math.min(...hole.size) < 1.5) continue;
+    if (!hole.torn) continue;
+    const { aft, starboard, above } = hole.at,
+      [along, , tall] = hole.size,
+      sec = sectionAt(aft),
+      way = Math.sign(starboard) || 1,
+      at = (a: number, y: number) => onShip(a, way * (halfAt(a, y) - 0.25), y);
+    for (let k = 0; k < 28; k++) {
+      const turn = (k / 28) * 6.2832,
+        // on the rim of the box, not of a circle
+        out_ = 1 / Math.max(Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn))),
+        a = aft + (along / 2) * Math.cos(turn) * out_,
+        y = above + (tall / 2) * Math.sin(turn) * out_;
+      // where another part of the same tear has taken the plate, there is nothing to hang from
+      if (
+        holes.some(
+          (o) =>
+            o !== hole &&
+            o.torn &&
+            Math.abs(a - o.at.aft) < o.size[0] / 2 - 0.2 &&
+            Math.abs(y - o.at.above) < o.size[2] / 2 - 0.2,
+        )
+      )
+        continue;
+      const into = norm(
+        add(scale(sec.f, Math.cos(turn)), sec.u, -Math.sin(turn)),
+      );
+      tooth(
+        at(a, y),
+        into,
+        norm(add(scale(sec.f, Math.sin(turn)), sec.u, Math.cos(turn))),
+        scale(sec.r, -way * 1.3),
+        17 + k,
+        "torn",
+      );
+    }
+  }
+  for (const hole of holes) {
+    if (hole.rim || hole.torn || Math.min(...hole.size) < 1.5) continue;
     const { aft, starboard, above } = hole.at,
       [along, across, tall] = hole.size,
       sec = sectionAt(aft),

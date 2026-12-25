@@ -30,7 +30,7 @@
       },
       {
         "material": "oysters",
-        "amount": 1.0
+        "amount": 1
       },
       {
         "material": "sponge",
@@ -40,7 +40,7 @@
     ]
   },
   "growth": {
-    "soft-coral": 4.0,
+    "soft-coral": 4,
     "hard-coral": 4.5,
     "sponge": 2.6,
     "sea-fan": 2.2,
@@ -114,7 +114,7 @@
         "plate": 1,
         "collapse": 0.22,
         "overgrowth": 0.92,
-        "rust": 0.95,
+        "rust": 0.5,
         "source": "Wikipedia & McFadyen (132.6-133.3 m x 17.8 m, upright on keel, one piece, 1938 Mitsubishi Nagasaki cargo ship converted to aircraft ferry). Heading 340 deg (NNW) and hullDepth 14.5 m (to place main deck near 19 m) are guesses.",
         "form": {
           "deck": [
@@ -207,7 +207,7 @@
               "starboard": 0,
               "above": 14.5
             },
-            "size": [8.5, 6.0, 4.5],
+            "size": [8.5, 6, 4.5],
             "rim": true,
             "source": "McFadyen: open cargo hatch into hold 3 (size guessed)"
           },
@@ -218,7 +218,7 @@
               "starboard": 0,
               "above": 16.3
             },
-            "size": [6.0, 4.8, 4.0],
+            "size": [6, 4.8, 4],
             "source": "McFadyen: engine-room skylights over diesel engine casing (size guessed)"
           },
           {
@@ -228,7 +228,7 @@
               "starboard": 0,
               "above": 14.5
             },
-            "size": [8.5, 6.0, 4.5],
+            "size": [8.5, 6, 4.5],
             "rim": true,
             "source": "McFadyen: open cargo hatch into hold 4 (size guessed)"
           },
@@ -239,7 +239,7 @@
               "starboard": 0,
               "above": 14.5
             },
-            "size": [8.5, 6.0, 4.5],
+            "size": [8.5, 6, 4.5],
             "rim": true,
             "source": "McFadyen: open cargo hatch into hold 5 (size guessed)"
           },
@@ -252,7 +252,8 @@
             },
             "size": [7.2, 6.5, 5.2],
             "clear": true,
-            "source": "McFadyen: torpedo hole on starboard side between holds 4 and 5 (~5 m wide x 3-4 m high reported; irregular multi-lobe blast shape, slightly enlarged for swim-through)"
+            "source": "McFadyen: torpedo hole on starboard side between holds 4 and 5 (~5 m wide x 3-4 m high reported; irregular multi-lobe blast shape, slightly enlarged for swim-through)",
+            "torn": true
           },
           {
             "id": "torpedo-hole-lobe-a",
@@ -263,7 +264,8 @@
             },
             "size": [4.2, 6.5, 4.2],
             "clear": true,
-            "guess": true
+            "guess": true,
+            "torn": true
           },
           {
             "id": "torpedo-hole-lobe-b",
@@ -274,7 +276,8 @@
             },
             "size": [4.6, 6.5, 3.6],
             "clear": true,
-            "guess": true
+            "guess": true,
+            "torn": true
           }
         ],
         "routes": [
@@ -333,7 +336,7 @@
             "points": [
               {
                 "aft": 93.5,
-                "starboard": 14.0,
+                "starboard": 14,
                 "above": 5.5
               },
               {
@@ -364,7 +367,7 @@
               "starboard": 0,
               "above": 17.7
             },
-            "size": [5.0, 2.6, 2.8],
+            "size": [5, 2.6, 2.8],
             "radius": 0.32,
             "encrusted": true,
             "source": "Wikipedia, Master Liveaboards & Commons photos 4/16/23: 1899 Elswick 6-inch/40 naval gun heavily encrusted on forecastle"
@@ -377,7 +380,7 @@
               "starboard": -3.2,
               "above": 17.5
             },
-            "size": [0.7, 0.7, 1.5],
+            "size": [0.7, 0.7, 1.55],
             "source": "Commons photos 15 & 20: ship's telegraph standing on forecastle deck"
           },
           {
@@ -404,7 +407,7 @@
               "starboard": -4.2,
               "above": 17.8
             },
-            "size": [1.0, 2.0, 1.2],
+            "size": [1, 2, 1.2],
             "guess": true
           },
           {
@@ -415,7 +418,7 @@
               "starboard": 4.2,
               "above": 17.8
             },
-            "size": [1.0, 2.0, 1.2],
+            "size": [1, 2, 1.2],
             "guess": true
           },
           {
@@ -471,7 +474,7 @@
             "kind": "boom",
             "at": {
               "aft": 30.5,
-              "starboard": -3.0,
+              "starboard": -3,
               "above": 16.2
             },
             "to": {
@@ -487,7 +490,7 @@
             "kind": "boom",
             "at": {
               "aft": 30.5,
-              "starboard": 3.0,
+              "starboard": 3,
               "above": 16.2
             },
             "to": {
@@ -511,19 +514,20 @@
                 "length": 15,
                 "width": 13.2,
                 "height": 2.8,
-                "windows": "ports"
+                "windows": "openings",
+                "deck": 16.8
               },
               {
                 "length": 8.5,
                 "width": 9.2,
                 "height": 2.2,
                 "windows": "panes",
-                "forward": 1.0
+                "forward": 1
               }
             ],
             "wings": 9.2,
             "broken": true,
-            "source": "Scuba Diving (2017): bridge collapsed in 2014 typhoon ('a crumpled heap'); lower deckhouse retained with broken upper storey"
+            "source": "Scuba Diving (2017): bridge collapsed in 2014 typhoon ('a crumpled heap'); lower deckhouse retained with broken upper storey; a row of tall openings along the walk beside it (Commons photo 11)"
           },
           {
             "id": "bridge-rubble",
@@ -533,7 +537,7 @@
               "starboard": -2.8,
               "above": 16.3
             },
-            "size": [7.5, 6.0, 2.0],
+            "size": [7.5, 6, 2],
             "source": "Scuba Diving (2017): collapsed bridge debris"
           },
           {
@@ -558,7 +562,7 @@
             "to": {
               "aft": 96.5,
               "starboard": -3.2,
-              "above": 28.0
+              "above": 28
             },
             "radius": 0.44,
             "source": "McFadyen & Blue Rides: aft kingpost mast pair rising to ~5 m depth"
@@ -574,7 +578,7 @@
             "to": {
               "aft": 96.5,
               "starboard": 3.2,
-              "above": 28.0
+              "above": 28
             },
             "radius": 0.44,
             "source": "McFadyen & Blue Rides: aft kingpost mast pair rising to ~5 m depth"
@@ -585,12 +589,12 @@
             "at": {
               "aft": 96.5,
               "starboard": -3.6,
-              "above": 24.0
+              "above": 24
             },
             "to": {
               "aft": 96.5,
               "starboard": 3.6,
-              "above": 24.0
+              "above": 24
             },
             "radius": 0.3,
             "guess": true
@@ -605,7 +609,7 @@
             },
             "storeys": [
               {
-                "length": 8.0,
+                "length": 8,
                 "width": 7.6,
                 "height": 2.4,
                 "windows": "ports"
@@ -632,9 +636,9 @@
             "at": {
               "aft": 131.5,
               "starboard": 0,
-              "above": 5.0
+              "above": 5
             },
-            "size": [2.8, 1.0, 6.8],
+            "size": [2.8, 1, 6.8],
             "source": "McFadyen: rudder and propeller at ~34 m"
           },
           {
@@ -657,14 +661,14 @@
             "id": "bulkhead-h2-h3",
             "kind": "bulkhead",
             "at": {
-              "aft": 48.0,
+              "aft": 48,
               "starboard": 0,
               "above": 6.5
             },
             "size": [1, 22, 14.8],
             "door": {
-              "width": 4.0,
-              "height": 4.0
+              "width": 4,
+              "height": 4
             },
             "portholes": false,
             "guess": true
@@ -686,28 +690,6 @@
             "guess": true
           },
           {
-            "id": "zero-h2-port",
-            "kind": "aircraft",
-            "at": {
-              "aft": 39.5,
-              "starboard": -4.0,
-              "above": 1.0
-            },
-            "size": [7.8, 4.4, 2.2],
-            "source": "McFadyen, Wikipedia & Commons photos 8/9/12/14/21: broken-apart A6M Zero fighter sections (cockpit shell, flat wing, rounded tail fin, drums) in Hold 2; layout guessed"
-          },
-          {
-            "id": "zero-h2-stbd",
-            "kind": "aircraft",
-            "at": {
-              "aft": 41.2,
-              "starboard": 3.8,
-              "above": 1.0
-            },
-            "size": [7.8, 4.4, 2.2],
-            "source": "McFadyen, Wikipedia & Commons photos 8/9/12/14/21: broken-apart A6M Zero fighter sections in Hold 2; layout guessed"
-          },
-          {
             "id": "ladder-h2",
             "kind": "ladder",
             "at": {
@@ -723,15 +705,318 @@
             "guess": true
           },
           {
-            "id": "debris-h2",
-            "kind": "debris",
+            "id": "silt-h2",
+            "kind": "silt",
             "at": {
-              "aft": 42.5,
+              "aft": 39.8,
               "starboard": 0,
-              "above": 1.0
+              "above": 1.15
             },
-            "size": [6.5, 6.0, 1.4],
-            "source": "Commons photos 8/9/12: silt-covered drums and loose aircraft plates in Hold 2"
+            "size": [15.4, 15, 0.34],
+            "source": "Commons photos 8/9/12: deep silt, drums and loose plates on the floor of Hold 2"
+          },
+          {
+            "id": "zero-fuselage-1",
+            "kind": "fuselage",
+            "at": {
+              "aft": 39.3,
+              "starboard": -1,
+              "above": 1.42
+            },
+            "size": [3.5, 1.25, 1.5],
+            "heading": 72,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-wing-1",
+            "kind": "wing",
+            "at": {
+              "aft": 41.9,
+              "starboard": 1.6,
+              "above": 2.02
+            },
+            "size": [5.6, 2.2, 0.28],
+            "heading": 14,
+            "tilt": -14,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-tail-1",
+            "kind": "tailplane",
+            "at": {
+              "aft": 43.4,
+              "starboard": -3.7,
+              "above": 1.37
+            },
+            "size": [3.3, 3.4, 2.1],
+            "heading": 96,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-fuselage-2",
+            "kind": "fuselage",
+            "at": {
+              "aft": 36,
+              "starboard": 2.9,
+              "above": 1.42
+            },
+            "size": [2.8, 1.15, 1.35],
+            "heading": -48,
+            "tilt": 38,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-wing-2",
+            "kind": "wing",
+            "at": {
+              "aft": 45.6,
+              "starboard": 2.4,
+              "above": 1.47
+            },
+            "size": [4.6, 1.9, 0.24],
+            "heading": 96,
+            "tilt": 6,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-engine-1",
+            "kind": "aero-engine",
+            "at": {
+              "aft": 36.8,
+              "starboard": -3.4,
+              "above": 1.32
+            },
+            "size": [1.25, 1.25, 1.25],
+            "heading": -20,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-drum-1",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 37.4,
+              "starboard": 0.9,
+              "above": 1.32
+            },
+            "size": [0.6, 0.6, 0.9],
+            "tilt": 80,
+            "heading": 20,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-drum-2",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 38.2,
+              "starboard": -4.2,
+              "above": 1.32
+            },
+            "size": [0.6, 0.6, 0.9],
+            "tilt": 0,
+            "heading": 0,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-drum-3",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 38.9,
+              "starboard": -4.6,
+              "above": 1.32
+            },
+            "size": [0.6, 0.6, 0.9],
+            "tilt": 0,
+            "heading": 0,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-drum-4",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 40.9,
+              "starboard": -3.4,
+              "above": 1.32
+            },
+            "size": [0.6, 0.6, 0.9],
+            "tilt": 80,
+            "heading": 70,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-drum-5",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 41.3,
+              "starboard": -1.9,
+              "above": 1.32
+            },
+            "size": [0.6, 0.6, 0.9],
+            "tilt": 0,
+            "heading": 0,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-drum-6",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 42,
+              "starboard": 4.6,
+              "above": 1.32
+            },
+            "size": [0.6, 0.6, 0.9],
+            "tilt": 80,
+            "heading": -35,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-drum-7",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 42.7,
+              "starboard": 4.1,
+              "above": 1.32
+            },
+            "size": [0.6, 0.6, 0.9],
+            "tilt": 0,
+            "heading": 0,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-drum-8",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 44.8,
+              "starboard": -1.2,
+              "above": 1.32
+            },
+            "size": [0.6, 0.6, 0.9],
+            "tilt": 80,
+            "heading": 110,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-drum-9",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 34.9,
+              "starboard": -1.6,
+              "above": 1.32
+            },
+            "size": [0.6, 0.6, 0.9],
+            "tilt": 0,
+            "heading": 0,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-drum-10",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 34.6,
+              "starboard": -2.4,
+              "above": 1.32
+            },
+            "size": [0.6, 0.6, 0.9],
+            "tilt": 0,
+            "heading": 0,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-drum-11",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 40.2,
+              "starboard": 3.9,
+              "above": 1.32
+            },
+            "size": [0.6, 0.6, 0.9],
+            "tilt": 0,
+            "heading": 0,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-drum-12",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 46.2,
+              "starboard": -2.6,
+              "above": 1.32
+            },
+            "size": [0.6, 0.6, 0.9],
+            "tilt": 70,
+            "heading": 40,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-panel-1",
+            "kind": "panel",
+            "at": {
+              "aft": 37.8,
+              "starboard": -2.2,
+              "above": 1.37
+            },
+            "size": [1.6, 1, 0.1],
+            "heading": 20,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-panel-2",
+            "kind": "panel",
+            "at": {
+              "aft": 40.6,
+              "starboard": 0.4,
+              "above": 1.37
+            },
+            "size": [1.6, 1, 0.1],
+            "heading": 130,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-panel-3",
+            "kind": "panel",
+            "at": {
+              "aft": 43.6,
+              "starboard": -0.8,
+              "above": 1.37
+            },
+            "size": [1.6, 1, 0.1],
+            "heading": 65,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-panel-4",
+            "kind": "panel",
+            "at": {
+              "aft": 35.2,
+              "starboard": 0.6,
+              "above": 1.37
+            },
+            "size": [1.6, 1, 0.1],
+            "heading": 100,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-panel-5",
+            "kind": "panel",
+            "at": {
+              "aft": 44.4,
+              "starboard": 4.2,
+              "above": 1.37
+            },
+            "size": [1.6, 1, 0.1],
+            "heading": 10,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
+          },
+          {
+            "id": "zero-panel-6",
+            "kind": "panel",
+            "at": {
+              "aft": 38.4,
+              "starboard": 4.4,
+              "above": 1.37
+            },
+            "size": [1.6, 1, 0.1],
+            "heading": 150,
+            "source": "Commons photos 8/9/12/14/21: A6M Zero fighters stored in pieces in Hold 2; which piece lies where is a guess"
           },
           {
             "id": "drum-h1-1",
@@ -748,7 +1033,7 @@
             "id": "drum-h1-2",
             "kind": "drum",
             "at": {
-              "aft": 25.0,
+              "aft": 25,
               "starboard": 4.5,
               "above": 1.4
             },
@@ -761,7 +1046,7 @@
             "at": {
               "aft": 22.5,
               "starboard": 4.5,
-              "above": 1.0
+              "above": 1
             },
             "size": [2.8, 1.8, 1.4],
             "source": "McFadyen: water tanks and aircraft cowlings/spares in hold 1"
@@ -781,9 +1066,9 @@
             "id": "crate-h3-1",
             "kind": "crate",
             "at": {
-              "aft": 56.0,
+              "aft": 56,
               "starboard": 4.2,
-              "above": 1.0
+              "above": 1
             },
             "size": [2.6, 1.8, 1.3],
             "source": "McFadyen: timber and spare parts in hold 3"
@@ -792,9 +1077,9 @@
             "id": "engine-block",
             "kind": "crate",
             "at": {
-              "aft": 74.0,
+              "aft": 74,
               "starboard": 0,
-              "above": 1.0
+              "above": 1
             },
             "size": [8.2, 3.8, 5.2],
             "source": "McFadyen: 6-cylinder diesel engine in midships engine room"
@@ -803,26 +1088,15 @@
             "id": "compressor",
             "kind": "r2d2",
             "at": {
-              "aft": 70.0,
-              "starboard": -4.0,
+              "aft": 70,
+              "starboard": -4,
               "above": 1.2
             },
             "size": [1.4, 1.4, 1.9],
             "source": "Master Liveaboards, McFadyen & Commons photo 22: air compressor nicknamed 'R2-D2' in engine room"
-          },
-          {
-            "id": "torpedo-plate-bent",
-            "kind": "plate",
-            "at": {
-              "aft": 93.2,
-              "starboard": 7.6,
-              "above": 1.3
-            },
-            "size": [4.0, 2.0, 0.7],
-            "tilt": 32,
-            "guess": true
           }
-        ]
+        ],
+        "coralCover": 0.92
       }
     ]
   },
@@ -854,7 +1128,7 @@
     {
       "id": "torpedo-hole",
       "name": "Torpedo hole",
-      "x": 18.0,
+      "x": 18,
       "z": 23.8,
       "depth": 28.5,
       "piece": "Fujikawa Maru"
@@ -874,7 +1148,10 @@
       "records": 2,
       "abundance": 1.6,
       "stream": "own",
-      "depth": { "shallow": 8, "deep": 24 },
+      "depth": {
+        "shallow": 8,
+        "deep": 24
+      },
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
     {
@@ -882,7 +1159,10 @@
       "records": 2,
       "abundance": 1.4,
       "stream": "own",
-      "depth": { "shallow": 10, "deep": 28 },
+      "depth": {
+        "shallow": 10,
+        "deep": 28
+      },
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
     {
@@ -890,7 +1170,10 @@
       "records": 2,
       "abundance": 1.3,
       "stream": "own",
-      "depth": { "shallow": 8, "deep": 26 },
+      "depth": {
+        "shallow": 8,
+        "deep": 26
+      },
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
     {
@@ -899,7 +1182,11 @@
       "abundance": 1.2,
       "stream": "own",
       "station": {
-        "school": { "x": -16, "depth": 13, "z": -56 }
+        "school": {
+          "x": -16,
+          "depth": 13,
+          "z": -56
+        }
       },
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
@@ -908,7 +1195,10 @@
       "records": 1,
       "abundance": 1.2,
       "stream": "own",
-      "depth": { "shallow": 10, "deep": 28 },
+      "depth": {
+        "shallow": 10,
+        "deep": 28
+      },
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
     {
@@ -916,7 +1206,10 @@
       "records": 1,
       "abundance": 1.4,
       "stream": "own",
-      "depth": { "shallow": 8, "deep": 26 },
+      "depth": {
+        "shallow": 8,
+        "deep": 26
+      },
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
     {
@@ -924,7 +1217,10 @@
       "records": 1,
       "abundance": 1.4,
       "stream": "own",
-      "depth": { "shallow": 9, "deep": 26 },
+      "depth": {
+        "shallow": 9,
+        "deep": 26
+      },
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
     {
@@ -932,7 +1228,10 @@
       "records": 1,
       "abundance": 1.3,
       "stream": "own",
-      "depth": { "shallow": 9, "deep": 26 },
+      "depth": {
+        "shallow": 9,
+        "deep": 26
+      },
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
     {
@@ -940,7 +1239,10 @@
       "records": 1,
       "abundance": 1.2,
       "stream": "own",
-      "depth": { "shallow": 8, "deep": 24 },
+      "depth": {
+        "shallow": 8,
+        "deep": 24
+      },
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
     {
@@ -949,7 +1251,11 @@
       "abundance": 1.2,
       "stream": "own",
       "station": {
-        "school": { "x": -10, "depth": 12, "z": -46 }
+        "school": {
+          "x": -10,
+          "depth": 12,
+          "z": -46
+        }
       },
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
@@ -959,7 +1265,11 @@
       "abundance": 1.2,
       "stream": "own",
       "station": {
-        "school": { "x": -14, "depth": 15, "z": -38 }
+        "school": {
+          "x": -14,
+          "depth": 15,
+          "z": -38
+        }
       },
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
@@ -968,13 +1278,16 @@
       "records": 1,
       "abundance": 1.2,
       "stream": "own",
-      "depth": { "shallow": 12, "deep": 28 },
+      "depth": {
+        "shallow": 12,
+        "deep": 28
+      },
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
     {
       "id": "pteraeolidia-semperi",
       "records": 1,
-      "abundance": 1.0,
+      "abundance": 1,
       "stream": "own",
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
@@ -988,7 +1301,10 @@
           "x": -6,
           "depth": 16,
           "z": -42,
-          "radius": { "x": 22, "z": 18 },
+          "radius": {
+            "x": 22,
+            "z": 18
+          },
           "rise": 1.5
         }
       },

@@ -337,6 +337,33 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
   cav=mix(cav,mix(.55,1.,grain),cargo);
   gloss=mix(gloss,mix(.08,.01,rubber),cargo);
  }
+ // Wrecked aircraft skin (corroded light alloy, silted and crusted) and old brass, past the cargo tones.
+ let alloy=smoothstep(6.2,6.8,m);
+ if(alloy>.001){
+  let brass=smoothstep(7.2,7.8,m);
+  let grain=vn(i.p*11.+17.)*.5+vn(i.p*29.+4.)*.5;
+  let blotch=vn(i.p*3.1+23.);
+  var metal=mix(vec3f(.16,.19,.14),vec3f(.30,.31,.22),smoothstep(.35,.7,blotch));
+  metal=mix(metal,vec3f(.30,.13,.05),smoothstep(.56,.72,vn(i.p*2.2+61.)));
+  metal=mix(metal,mix(vec3f(.34,.09,.02),vec3f(.60,.30,.05),grain),brass*smoothstep(.1,.45,blotch));
+  metal=mix(metal,vec3f(.32,.12,.15),smoothstep(.70,.80,vn(i.p*5.3+9.))*.8*(1.-brass));
+  metal=mix(metal,vec3f(.50,.48,.36),smoothstep(.66,.82,grain)*mix(.7,.3,brass));
+  metal=mix(metal,vec3f(.36,.33,.22),smoothstep(.45,.95,N.y)*.45);
+  alb=mix(alb,metal*(.7+.6*smoothstep(.2,.8,grain)),alloy);
+  cav=mix(cav,mix(.7,1.,grain),alloy);
+  gloss=mix(gloss,.04,alloy);
+ }
+ // Silt on the floor of a hold: pale olive-grey, speckled with flakes and shell.
+ let silt=smoothstep(8.2,8.8,m);
+ if(silt>.001){
+  let fine=vn(i.p*17.+5.)*.5+vn(i.p*41.+13.)*.5;
+  var mud=mix(vec3f(.17,.17,.10),vec3f(.31,.29,.18),smoothstep(.3,.7,vn(i.p*1.3+31.)));
+  mud=mix(mud,vec3f(.21,.11,.05),smoothstep(.62,.76,vn(i.p*2.9+2.))*.7);
+  mud=mix(mud,vec3f(.52,.50,.40),smoothstep(.72,.86,fine)*.6);
+  alb=mix(alb,mud*(.6+.8*smoothstep(.2,.8,fine)),silt);
+  cav=mix(cav,mix(.7,1.,fine),silt);
+  gloss=mix(gloss,.0,silt);
+ }
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(.10,.55,i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks.

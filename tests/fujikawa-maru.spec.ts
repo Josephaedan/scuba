@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
+import { placeWreckGrowth } from "../src/growth/wreck";
+import { SPECIES } from "../src/growth/zoo";
 import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
@@ -19,26 +21,36 @@ test("fujikawa-maru schema accepts aircraft cargo parts and upright hull", () =>
   expect(wreck.lean).toBe(0);
   expect(wreck.breaks).toBeUndefined();
   const kinds = new Set(wreck.parts?.map((p) => p.kind));
-  expect(kinds.has("aircraft")).toBe(true);
+  expect(kinds.has("fuselage")).toBe(true);
+  expect(kinds.has("wing")).toBe(true);
+  expect(kinds.has("tailplane")).toBe(true);
   expect(kinds.has("gun")).toBe(true);
   expect(kinds.has("house")).toBe(true);
   expect(kinds.has("funnel")).toBe(true);
 });
 
-test("aircraft parts in Hold 2 generate solid geometry", () => {
-  const site = parseSite(fujikawaJson());
-  const field = createField(site);
-  const ship = field.ships[0];
-  for (const id of ["zero-h2-port", "zero-h2-stbd"]) {
-    const part = site.terrain.pieces
-      .find((p) => p.type === "wreck")!
-      .parts!.find((p) => p.id === id)!;
-    const p = ship.place(part.at);
-    const probe: [number, number, number] = [p[0], p[1] + 0.9, p[2]];
-    const [nearest, dist] = ship.nearest(probe);
-    expect(nearest, `${id} nearest part`).toBe(id);
-    expect(dist, `${id} is solid near its centre`).toBeLessThan(1.2);
+test("aircraft pieces in Hold 2 are drawn thin and still stop a diver", () => {
+  const ship = createField(parseSite(fujikawaJson())).ships[0];
+  for (const id of ["zero-fuselage-1", "zero-wing-1", "zero-tail-1"]) {
+    const stops = ship.stops.filter((t) => t.id === id);
+    expect(stops.length, `${id} has a stand-in`).toBeGreaterThan(0);
   }
+  // thousands of sheet and rod triangles of their own, apart from the coarse skin
+  expect(ship.crisp.length / 7).toBeGreaterThan(50_000);
+});
+
+test("large corals cover the Fujikawa Maru's foredeck, and no other wreck's", () => {
+  const covered = (id: string) => {
+    const site = parseSite(
+      JSON.parse(readFileSync(resolve(root, `sites/${id}.json`), "utf8")),
+    );
+    const T = buildTerrain(site);
+    return placeWreckGrowth(T, site, [], []).filter((o) =>
+      ["sarcophyton", "acropora-staghorn"].includes(SPECIES[o.sp!].data.id),
+    ).length;
+  };
+  expect(covered("fujikawa-maru")).toBeGreaterThan(400);
+  expect(covered("usat-liberty")).toBe(0);
 });
 
 test("the built Fujikawa Maru matches researched dimensions and has clear swim-through routes", () => {
@@ -54,7 +66,6 @@ test("the built Fujikawa Maru matches researched dimensions and has clear swim-t
   expect(m.shallowest).toBeLessThanOrEqual(9.5);
   expect(m.parts["bow-gun"]).toBeDefined();
   expect(m.parts["bridge-house"]).toBeDefined();
-  expect(m.parts["zero-h2-port"]).toBeDefined();
   expect(m.parts["stern-gun"]).toBeDefined();
   for (const [name, width] of Object.entries(m.clearances))
     expect(width, `clearance of ${name}`).toBeGreaterThanOrEqual(2.5);
