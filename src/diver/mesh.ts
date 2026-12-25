@@ -1552,9 +1552,9 @@ export function diverMesh() {
       );
       // Closed curled finger wrapping cleanly OUTSIDE the 0.0205 m inflator barrel (rad = 0.0205 + r).
       const wrapR = 0.0208 + r;
-      const fPts = Array.from({ length: 16 }, (_, i) => {
-        const t = i / 15;
-        const ang = 2.48 - t * 3.55;
+      const fPts = Array.from({ length: 20 }, (_, i) => {
+        const t = i / 19;
+        const ang = 2.48 - t * 4.05;
         return P(
           Math.cos(ang) * wrapR,
           fy + Math.sin(t * Math.PI) * 0.0015,
@@ -1569,9 +1569,9 @@ export function diverMesh() {
       cr(
         [
           P(-0.028, -0.042, -0.014),
-          P(-0.02, -0.01, -0.027),
-          P(-0.004, 0.016, -0.03),
-          P(0.01, 0.024, -0.028),
+          P(-0.024, -0.008, -0.034),
+          P(-0.007, 0.018, -0.04),
+          P(0.007, 0.028, -0.038),
         ],
         i / 13,
       ),
