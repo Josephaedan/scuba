@@ -360,7 +360,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       ...tintOf(p, sp, morph),
       data.sway,
       // 2 more marks growth on a wreck, which keeps its own colour as the plating does
-      p.l[0] + (p.mute !== undefined && sp >= SOFT.length ? 2 : 0),
+      p.l[0] + (p.mute !== undefined ? 2 : 0),
       p.l[1],
       1,
       trunk,

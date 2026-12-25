@@ -3230,8 +3230,8 @@
     "wreck": [
       {
         "material": "coralline",
-        "amount": 1.05,
-        "colour": [0.42, 0.14, 0.14]
+        "amount": 0.7,
+        "colour": [0.34, 0.1, 0.06]
       },
       {
         "material": "turf",
