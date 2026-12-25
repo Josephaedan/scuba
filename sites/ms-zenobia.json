@@ -1,0 +1,1088 @@
+{
+  "$schema": "../schema/site.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ms-zenobia",
+  "name": "MS Zenobia",
+  "disclaimer": "An approximate reconstruction from published particulars, dive-site descriptions and Wikimedia Commons photographs, not an exact replica of the wreck. No casualties occurred in the 1980 sinking; penetration fatalities have been reported over the years — treat the interior with respect.",
+  "waterColour": "turquoise",
+  "location": {
+    "country": "Cyprus",
+    "region": "Larnaca Bay",
+    "latitude": 34.8894,
+    "longitude": 33.6508,
+    "source": "Wikipedia (34°53'22\"N 33°39'03\"E; sinking position 34°53.5'N 33°39.1'E)"
+  },
+  "surfaces": {
+    "wreck": [
+      {
+        "material": "turf",
+        "colour": [0.2, 0.27, 0.19],
+        "amount": 1.4
+      },
+      {
+        "material": "barnacles",
+        "amount": 0.3
+      }
+    ]
+  },
+  "growth": {
+    "hard-coral": 0,
+    "sun-coral": 0,
+    "black-coral": 0,
+    "whip-coral": 0,
+    "sea-fan": 0,
+    "soft-coral": 0,
+    "anemone": 0,
+    "sponge": 0.04,
+    "hydroid": 2,
+    "turf": 1.8,
+    "source": "Levantine Mediterranean wreck growth observed in Wikimedia Commons photos (Zenobia_2003_1..15.jpg): fuzzy olive-green to brown filamentous algae/turf mat with shaggy tufts on rails, davits, lifeboats and propellers; no tropical corals",
+    "guess": true
+  },
+  "conditions": {
+    "visibility": {
+      "metres": [20, 18, 20, 22, 24, 26, 26, 26, 26, 24, 22, 20],
+      "source": "Estimated from Cyprus Spirit (15-30 m), Scuba Diver Life (~20 m typical), Larnaca Region / Dive in Our Islands (20-30 m). Monthly breakdown is a guess.",
+      "guess": true
+    },
+    "temperature": {
+      "celsius": [
+        18.8, 17.6, 17.6, 18.8, 21.2, 23.9, 26.9, 28.1, 27.7, 26.1, 23.6, 20.8
+      ],
+      "source": "NOAA OISST v2 AVHRR sea surface temperature 2020-03 to 2025-12, box 34.69-35.09 N, 33.45-33.85 E (cited in issue #30); water at depth can be cooler with thermoclines"
+    },
+    "current": {
+      "speed": 0.12,
+      "bearing": 90,
+      "swing": 25,
+      "vary": 0.35,
+      "surge": 0.08,
+      "surgeDepth": 6,
+      "depthFalloff": 0.15,
+      "source": "GoToDive, Larnaca Region, DiveJourney (very low to mild current in sheltered Larnaca Bay). Exact speed, bearing, swing and surge values are guesses.",
+      "guess": true
+    }
+  },
+  "start": {
+    "x": -36,
+    "z": -48,
+    "depth": 20,
+    "yaw": -2.55,
+    "pitch": -0.18,
+    "guess": true
+  },
+  "boundary": {
+    "radius": 110,
+    "guess": true
+  },
+  "terrain": {
+    "source": "Wikipedia, Divernet, GoToDive, Dive-In Cyprus, Tanked Up Magazine, HHV Ferry (Challenger class particulars), Wikimedia Commons photos (CC BY-SA 3.0); see docs/accuracy/ms-zenobia.md",
+    "sand": {
+      "depth": 42,
+      "source": "Wikipedia, PADI, GoToDive, DiveNavigator (42 m sandy seabed)"
+    },
+    "pieces": [
+      {
+        "type": "wreck",
+        "name": "MS Zenobia",
+        "position": {
+          "x": 0,
+          "z": 0,
+          "guess": true
+        },
+        "heading": 0,
+        "lean": -90,
+        "trim": 0,
+        "length": 172.2,
+        "beam": 28,
+        "hullDepth": 19.5,
+        "bottom": 43,
+        "plate": 1.15,
+        "collapse": 0.12,
+        "overgrowth": 0.95,
+        "rust": 0.1,
+        "growthKind": "algae",
+        "source": "Wikipedia (172.2 x 28.0 m, 13.01 m draught, rolled ~90 deg onto port side, seabed 42 m, starboard top ~16 m). hullDepth 19.5 m is a guess for keel-to-upper-deck height. bottom 43 m embeds port side 1 m cleanly into the 42 m sand floor. Heading 0 is a placeholder (orientation varies across dive guides; bow roughly north/parallel to shore).",
+        "form": {
+          "deck": [
+            [0, 0],
+            [6, 5.2],
+            [18, 10.8],
+            [32, 13.6],
+            [148, 14],
+            [164, 13.6],
+            [172.2, 12.2]
+          ],
+          "bottom": [
+            [0, 0],
+            [8, 4.2],
+            [22, 10.2],
+            [36, 13.4],
+            [144, 13.6],
+            [162, 12.2],
+            [172.2, 9.5]
+          ],
+          "sheer": [
+            [0, 21],
+            [24, 19.5],
+            [152, 19.5],
+            [172.2, 19.8]
+          ],
+          "islands": [
+            {
+              "from": 0,
+              "to": 18,
+              "rise": 1.4
+            }
+          ],
+          "stem": [
+            [0, 7.5],
+            [4.5, 1.8],
+            [8, 0.2],
+            [13.5, 2.2],
+            [21, 0]
+          ],
+          "stern": [
+            [0, 166],
+            [6, 169.8],
+            [19.8, 172.2]
+          ],
+          "bulwarks": [[18, 168]],
+          "source": "Approximate Kockums Challenger-class ro-ro ferry lines from Wikipedia dimensions (172.2 x 28 m), twin-skeg boxy stern (Zenobia_2003_5.jpg) and bulbous bow (Zenobia_2003_15.jpg); builder's general arrangement not publicly online",
+          "guess": true
+        },
+        "holes": [
+          {
+            "id": "stern-door-starboard",
+            "at": {
+              "aft": 171,
+              "starboard": 5.5,
+              "above": 10.5
+            },
+            "size": [6.5, 6.5, 8],
+            "rim": true,
+            "source": "Tanked Up Magazine: two huge stern vehicle doors with swim gap around 28 m (size guessed)"
+          },
+          {
+            "id": "stern-door-port",
+            "at": {
+              "aft": 171,
+              "starboard": -5.5,
+              "above": 10.5
+            },
+            "size": [6.5, 6.5, 8],
+            "rim": true,
+            "source": "Tanked Up Magazine: second huge stern vehicle door (size guessed)"
+          },
+          {
+            "id": "upper-car-deck-entry",
+            "at": {
+              "aft": 78,
+              "starboard": 0,
+              "above": 19.5
+            },
+            "size": [14, 7.5, 5.5],
+            "rim": true,
+            "source": "Divernet / Dive-In: upper car deck open entry (size guessed)"
+          },
+          {
+            "id": "car-deck-window-1",
+            "at": {
+              "aft": 96,
+              "starboard": 13.8,
+              "above": 12.5
+            },
+            "size": [3.8, 4.2, 3.6],
+            "source": "Zenobia_2003_13.jpg: row of three bright rectangular daylight windows in starboard hull ceiling above car deck (size guessed)"
+          },
+          {
+            "id": "car-deck-window-2",
+            "at": {
+              "aft": 108,
+              "starboard": 13.8,
+              "above": 12.5
+            },
+            "size": [3.8, 4.2, 3.6],
+            "source": "Zenobia_2003_13.jpg: second bright rectangular window in starboard hull (size guessed)"
+          },
+          {
+            "id": "car-deck-window-3",
+            "at": {
+              "aft": 120,
+              "starboard": 13.8,
+              "above": 12.5
+            },
+            "size": [3.8, 4.2, 3.6],
+            "source": "Zenobia_2003_13.jpg: third bright rectangular window in starboard hull (size guessed)"
+          },
+          {
+            "id": "upper-car-deck-aft-exit",
+            "at": {
+              "aft": 136,
+              "starboard": 0,
+              "above": 19.5
+            },
+            "size": [12, 7.5, 5.5],
+            "rim": true,
+            "source": "Upper car deck exit toward stern doors (size guessed)"
+          },
+          {
+            "id": "middle-deck-hatch",
+            "at": {
+              "aft": 60,
+              "starboard": 4,
+              "above": 19.5
+            },
+            "size": [6.5, 5, 4.5],
+            "rim": true,
+            "source": "Zenobia_2003_11.jpg / Divernet: hinged cargo hatchway (size guessed)"
+          },
+          {
+            "id": "arch-opening-mid",
+            "at": {
+              "aft": 112,
+              "starboard": 0,
+              "above": 19.5
+            },
+            "size": [9, 6.5, 5],
+            "rim": true,
+            "source": "Zenobia_2003_8.jpg: bright rounded opening looking out from dark interior (size guessed)"
+          }
+        ],
+        "routes": [
+          {
+            "id": "upper-car-deck",
+            "name": "Upper car deck swim-through",
+            "points": [
+              {
+                "aft": 78,
+                "starboard": 0,
+                "above": 24
+              },
+              {
+                "aft": 78,
+                "starboard": 0,
+                "above": 12
+              },
+              {
+                "aft": 112,
+                "starboard": 0,
+                "above": 12
+              },
+              {
+                "aft": 136,
+                "starboard": 0,
+                "above": 12
+              },
+              {
+                "aft": 136,
+                "starboard": 0,
+                "above": 24
+              }
+            ],
+            "source": "Divernet / GoToDive: recreational upper car deck swim-through"
+          },
+          {
+            "id": "stern-doors-pass",
+            "name": "Stern vehicle doors",
+            "points": [
+              {
+                "aft": 182,
+                "starboard": 5.5,
+                "above": 10.5
+              },
+              {
+                "aft": 164,
+                "starboard": 5.5,
+                "above": 10.5
+              }
+            ],
+            "source": "Tanked Up Magazine: swim between huge stern vehicle doors around 28 m"
+          }
+        ],
+        "parts": [
+          {
+            "id": "propeller-starboard",
+            "kind": "propeller",
+            "at": {
+              "aft": 174.5,
+              "starboard": 8.2,
+              "above": 4.6
+            },
+            "size": [9, 5, 2.1],
+            "source": "Zenobia_2003_3.jpg, Zenobia_2003_4.jpg; GoToDive (upper starboard propeller at 24-26 m). Exact diameter and blade width are guesses."
+          },
+          {
+            "id": "propeller-port",
+            "kind": "propeller",
+            "at": {
+              "aft": 174.5,
+              "starboard": -8.2,
+              "above": 4.6
+            },
+            "size": [9, 5, 2.1],
+            "source": "GoToDive (lower port propeller at 34-36 m). Exact diameter and blade width are guesses."
+          },
+          {
+            "id": "forward-superstructure",
+            "kind": "house",
+            "at": {
+              "aft": 36,
+              "starboard": 0,
+              "above": 19.5
+            },
+            "storeys": [
+              {
+                "length": 34,
+                "width": 25.5,
+                "height": 3.4,
+                "windows": "panes"
+              },
+              {
+                "length": 28,
+                "width": 24,
+                "height": 3.2,
+                "windows": "panes"
+              },
+              {
+                "length": 20,
+                "width": 22,
+                "height": 3,
+                "windows": "panes",
+                "forward": 2.5
+              },
+              {
+                "length": 11,
+                "width": 24,
+                "height": 2.8,
+                "windows": "panes",
+                "forward": 3.8
+              }
+            ],
+            "wings": 14.2,
+            "source": "HHV Ferry (Challenger-class tall white forward accommodation block with driver cabins and bridge); GoToDive (bridge 21-28 m, dining room 21-30 m, cabins 21-36 m); Zenobia_2003_14.jpg (square framed windows and walkway railing)"
+          },
+          {
+            "id": "funnel-aft",
+            "kind": "funnel",
+            "at": {
+              "aft": 134,
+              "starboard": 5,
+              "above": 19.5
+            },
+            "size": [6.5, 4.2, 7.5],
+            "source": "Challenger-class ro-ro ferry funnel aft of midships; dive guides report funnel around 28 m (exact position and size guessed)",
+            "guess": true
+          },
+          {
+            "id": "lifeboat-starboard",
+            "kind": "boat",
+            "at": {
+              "x": -12,
+              "z": -32.099999999999994,
+              "above": 23
+            },
+            "size": [8.6, 2.9, 1.5],
+            "source": "Zenobia_2003_9.jpg: open-compartment lifeboat resting in cradle/davits with fuzzy algae; Scuba Diver Life (lifeboats still in place)",
+            "heading": 0
+          },
+          {
+            "id": "rail-starboard-fwd",
+            "kind": "railing",
+            "at": {
+              "aft": 24,
+              "starboard": 13.4,
+              "above": 19.8
+            },
+            "to": {
+              "aft": 72,
+              "starboard": 13.4,
+              "above": 19.8
+            },
+            "size": [1.2, 0.14, 1.3],
+            "source": "Zenobia_2003_10.jpg: starboard deck edge stanchions and railings heavily coated in algae"
+          },
+          {
+            "id": "rail-starboard-aft",
+            "kind": "railing",
+            "at": {
+              "aft": 84,
+              "starboard": 13.4,
+              "above": 19.8
+            },
+            "to": {
+              "aft": 162,
+              "starboard": 13.4,
+              "above": 19.8
+            },
+            "size": [1.2, 0.14, 1.3],
+            "source": "Zenobia_2003_10.jpg: aft starboard deck edge railing line"
+          },
+          {
+            "id": "bulkhead-car-fwd",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 64,
+              "starboard": 0,
+              "above": 10.5
+            },
+            "size": [1, 28, 19.5],
+            "door": {
+              "width": 6.5,
+              "height": 6.5
+            },
+            "portholes": false,
+            "guess": true
+          },
+          {
+            "id": "anchor-starboard",
+            "kind": "anchor",
+            "at": {
+              "aft": 8,
+              "starboard": 9.8,
+              "above": 16.5
+            },
+            "source": "Anchor at bow (issue #30 research note); exact placement guessed",
+            "guess": true
+          },
+          {
+            "id": "truck-sand-1",
+            "kind": "lorry",
+            "at": {
+              "x": -16.5,
+              "z": 6,
+              "above": 1.25
+            },
+            "heading": 96,
+            "tilt": 80,
+            "size": [11.5, 2.5, 3.5],
+            "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
+            "guess": true
+          },
+          {
+            "id": "truck-sand-2",
+            "kind": "lorry",
+            "at": {
+              "x": -17,
+              "z": 12.5,
+              "above": 1.25
+            },
+            "heading": 84,
+            "tilt": -80,
+            "size": [11.5, 2.5, 3.5],
+            "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
+            "guess": true,
+            "broken": true
+          },
+          {
+            "id": "truck-sand-3",
+            "kind": "lorry",
+            "at": {
+              "x": -18,
+              "z": 19,
+              "above": 0.1
+            },
+            "heading": 108,
+            "tilt": 0,
+            "size": [11.5, 2.5, 3.5],
+            "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
+            "guess": true
+          },
+          {
+            "id": "truck-sand-4",
+            "kind": "lorry",
+            "at": {
+              "x": -24,
+              "z": -2,
+              "above": 1.25
+            },
+            "heading": 40,
+            "tilt": 80,
+            "size": [11.5, 2.5, 3.5],
+            "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
+            "guess": true,
+            "broken": true
+          },
+          {
+            "id": "truck-sand-5",
+            "kind": "lorry",
+            "at": {
+              "x": -15,
+              "z": 27,
+              "above": 1.25
+            },
+            "heading": 70,
+            "tilt": -80,
+            "size": [11.5, 2.5, 3.5],
+            "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
+            "guess": true
+          },
+          {
+            "id": "truck-hanging-1",
+            "kind": "lorry",
+            "at": {
+              "x": -12,
+              "z": 38,
+              "above": 17
+            },
+            "heading": 4,
+            "tilt": 12,
+            "size": [10, 2.5, 3.4],
+            "source": "Dive-In and Scuba Diver Life: some lorries still hang on their chains; which ones and where is guessed",
+            "guess": true
+          },
+          {
+            "id": "truck-hanging-2",
+            "kind": "lorry",
+            "at": {
+              "x": -12.4,
+              "z": 50,
+              "above": 14
+            },
+            "heading": 176,
+            "tilt": -16,
+            "size": [10, 2.5, 3.4],
+            "source": "Dive-In and Scuba Diver Life: some lorries still hang on their chains; which ones and where is guessed",
+            "guess": true,
+            "broken": true
+          },
+          {
+            "id": "chain-1-fore",
+            "kind": "chain",
+            "at": {
+              "aft": 120.6,
+              "starboard": 5,
+              "above": 19.4
+            },
+            "to": {
+              "x": -12.2,
+              "z": 34.5,
+              "above": 18
+            },
+            "source": "A lashing chain holding a hanging lorry; guessed",
+            "guess": true
+          },
+          {
+            "id": "chain-1-aft",
+            "kind": "chain",
+            "at": {
+              "aft": 127.6,
+              "starboard": 5,
+              "above": 19.4
+            },
+            "to": {
+              "x": -12.2,
+              "z": 41.5,
+              "above": 18
+            },
+            "source": "A lashing chain holding a hanging lorry; guessed",
+            "guess": true
+          },
+          {
+            "id": "chain-2-fore",
+            "kind": "chain",
+            "at": {
+              "aft": 132.6,
+              "starboard": 8,
+              "above": 19.4
+            },
+            "to": {
+              "x": -12.2,
+              "z": 46.5,
+              "above": 15
+            },
+            "source": "A lashing chain holding a hanging lorry; guessed",
+            "guess": true
+          },
+          {
+            "id": "chain-2-aft",
+            "kind": "chain",
+            "at": {
+              "aft": 139.6,
+              "starboard": 8,
+              "above": 19.4
+            },
+            "to": {
+              "x": -12.2,
+              "z": 53.5,
+              "above": 15
+            },
+            "source": "A lashing chain holding a hanging lorry; guessed",
+            "guess": true
+          },
+          {
+            "id": "davit-fwd",
+            "kind": "davit",
+            "at": {
+              "aft": 49,
+              "starboard": 9,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 49,
+              "starboard": 11.2,
+              "above": 22.4
+            },
+            "size": [1, 0.4, 3.6],
+            "radius": 0.24,
+            "source": "Zenobia_2003_9.jpg: davit arm beside the boat; size and place guessed"
+          },
+          {
+            "id": "davit-aft",
+            "kind": "davit",
+            "at": {
+              "aft": 59.5,
+              "starboard": 9,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 59.5,
+              "starboard": 11.2,
+              "above": 22.4
+            },
+            "size": [1, 0.4, 3.6],
+            "radius": 0.24,
+            "source": "Zenobia_2003_9.jpg: davit arm beside the boat; size and place guessed"
+          },
+          {
+            "id": "davit-bent",
+            "kind": "davit",
+            "at": {
+              "aft": 103,
+              "starboard": 13.6,
+              "above": 19
+            },
+            "to": {
+              "aft": 103.8,
+              "starboard": 18.6,
+              "above": 20.4
+            },
+            "size": [1, 0.4, 1.2],
+            "radius": 0.2,
+            "source": "Zenobia_2003_1.jpg: a bent post with growth standing over the edge; place and size guessed"
+          },
+          {
+            "id": "post-0",
+            "kind": "column",
+            "at": {
+              "aft": 90,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 89,
+              "starboard": 13.6,
+              "above": 20.8
+            },
+            "radius": 0.16,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-1",
+            "kind": "column",
+            "at": {
+              "aft": 94,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 94,
+              "starboard": 13.6,
+              "above": 21.3
+            },
+            "radius": 0.23,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-2",
+            "kind": "column",
+            "at": {
+              "aft": 98,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 99,
+              "starboard": 13.6,
+              "above": 21.8
+            },
+            "radius": 0.16,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-3",
+            "kind": "column",
+            "at": {
+              "aft": 102,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 101,
+              "starboard": 13.6,
+              "above": 20.8
+            },
+            "radius": 0.23,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-4",
+            "kind": "column",
+            "at": {
+              "aft": 106,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 106,
+              "starboard": 13.6,
+              "above": 21.3
+            },
+            "radius": 0.16,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-5",
+            "kind": "column",
+            "at": {
+              "aft": 110,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 111,
+              "starboard": 13.6,
+              "above": 21.8
+            },
+            "radius": 0.23,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-6",
+            "kind": "column",
+            "at": {
+              "aft": 114,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 113,
+              "starboard": 13.6,
+              "above": 20.8
+            },
+            "radius": 0.16,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-7",
+            "kind": "column",
+            "at": {
+              "aft": 118,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 118,
+              "starboard": 13.6,
+              "above": 21.3
+            },
+            "radius": 0.23,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-8",
+            "kind": "column",
+            "at": {
+              "aft": 122,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 123,
+              "starboard": 13.6,
+              "above": 21.8
+            },
+            "radius": 0.16,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-9",
+            "kind": "column",
+            "at": {
+              "aft": 126,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 125,
+              "starboard": 13.6,
+              "above": 20.8
+            },
+            "radius": 0.23,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-10",
+            "kind": "column",
+            "at": {
+              "aft": 130,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 130,
+              "starboard": 13.6,
+              "above": 21.3
+            },
+            "radius": 0.16,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-11",
+            "kind": "column",
+            "at": {
+              "aft": 134,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 135,
+              "starboard": 13.6,
+              "above": 21.8
+            },
+            "radius": 0.23,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-12",
+            "kind": "column",
+            "at": {
+              "aft": 138,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 137,
+              "starboard": 13.6,
+              "above": 20.8
+            },
+            "radius": 0.16,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-13",
+            "kind": "column",
+            "at": {
+              "aft": 142,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 142,
+              "starboard": 13.6,
+              "above": 21.3
+            },
+            "radius": 0.23,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-14",
+            "kind": "column",
+            "at": {
+              "aft": 146,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 147,
+              "starboard": 13.6,
+              "above": 21.8
+            },
+            "radius": 0.16,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "post-15",
+            "kind": "column",
+            "at": {
+              "aft": 150,
+              "starboard": 13.2,
+              "above": 19.3
+            },
+            "to": {
+              "aft": 149,
+              "starboard": 13.6,
+              "above": 20.8
+            },
+            "radius": 0.23,
+            "source": "Zenobia_2003_10.jpg: overgrown posts along the deck edge; spacing guessed",
+            "guess": true
+          },
+          {
+            "id": "bollard-1",
+            "kind": "bollard",
+            "at": {
+              "aft": 18,
+              "starboard": 12.4,
+              "above": 19.6
+            },
+            "source": "Zenobia_2003_2.jpg: fittings along the deck edge; place guessed",
+            "guess": true
+          },
+          {
+            "id": "bollard-2",
+            "kind": "bollard",
+            "at": {
+              "aft": 20.5,
+              "starboard": 12.4,
+              "above": 19.6
+            },
+            "source": "Zenobia_2003_2.jpg: fittings along the deck edge; place guessed",
+            "guess": true
+          },
+          {
+            "id": "bollard-3",
+            "kind": "bollard",
+            "at": {
+              "aft": 152,
+              "starboard": 12.4,
+              "above": 19.6
+            },
+            "source": "Zenobia_2003_2.jpg: fittings along the deck edge; place guessed",
+            "guess": true
+          },
+          {
+            "id": "bollard-4",
+            "kind": "bollard",
+            "at": {
+              "aft": 154.5,
+              "starboard": 12.4,
+              "above": 19.6
+            },
+            "source": "Zenobia_2003_2.jpg: fittings along the deck edge; place guessed",
+            "guess": true
+          },
+          {
+            "id": "bilge-keel-1",
+            "kind": "column",
+            "at": {
+              "aft": 28,
+              "starboard": 13.9,
+              "above": 3.4
+            },
+            "to": {
+              "aft": 66,
+              "starboard": 13.9,
+              "above": 3.4
+            },
+            "radius": 0.9,
+            "source": "Zenobia_2003_2.jpg: a long overgrown ridge along the upper side, taken to be the bilge keel; size guessed",
+            "guess": true
+          },
+          {
+            "id": "bilge-keel-2",
+            "kind": "column",
+            "at": {
+              "aft": 66,
+              "starboard": 13.9,
+              "above": 3.4
+            },
+            "to": {
+              "aft": 104,
+              "starboard": 13.9,
+              "above": 3.4
+            },
+            "radius": 0.9,
+            "source": "Zenobia_2003_2.jpg: a long overgrown ridge along the upper side, taken to be the bilge keel; size guessed",
+            "guess": true
+          },
+          {
+            "id": "bilge-keel-3",
+            "kind": "column",
+            "at": {
+              "aft": 104,
+              "starboard": 13.9,
+              "above": 3.4
+            },
+            "to": {
+              "aft": 146,
+              "starboard": 13.9,
+              "above": 3.4
+            },
+            "radius": 0.9,
+            "source": "Zenobia_2003_2.jpg: a long overgrown ridge along the upper side, taken to be the bilge keel; size guessed",
+            "guess": true
+          }
+        ]
+      }
+    ]
+  },
+  "species": [
+    {
+      "id": "indian-lionfish",
+      "stream": "own"
+    },
+    {
+      "id": "green-turtle",
+      "stream": "own"
+    },
+    {
+      "id": "chromis-chromis",
+      "stream": "own"
+    },
+    {
+      "id": "mediterranean-barracuda",
+      "name": "Mediterranean Barracuda",
+      "scientificName": "Sphyraena sphyraena",
+      "family": "barracuda",
+      "stream": "own"
+    },
+    {
+      "id": "dusky-grouper",
+      "name": "Dusky Grouper",
+      "scientificName": "Epinephelus marginatus",
+      "family": "grouper",
+      "stream": "own"
+    },
+    {
+      "id": "greater-amberjack",
+      "name": "Greater Amberjack",
+      "scientificName": "Seriola dumerili",
+      "family": "jack",
+      "stream": "own"
+    },
+    {
+      "id": "mediterranean-moray",
+      "name": "Mediterranean Moray",
+      "scientificName": "Muraena helena",
+      "family": "moray",
+      "stream": "own"
+    },
+    {
+      "id": "common-octopus",
+      "name": "Common Octopus",
+      "scientificName": "Octopus vulgaris",
+      "family": "octopus",
+      "stream": "own"
+    },
+    {
+      "id": "diplodus-vulgaris",
+      "stream": "own"
+    }
+  ]
+}

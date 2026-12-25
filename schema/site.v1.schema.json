@@ -29,7 +29,8 @@
       "enum": [
         "green",
         "blue",
-        "kelp"
+        "kelp",
+        "turquoise"
       ]
     },
     "growth": {
@@ -142,7 +143,7 @@
             "depth": {
               "type": "number",
               "minimum": 8,
-              "maximum": 35,
+              "maximum": 60,
               "description": "Depth of the sand floor, m."
             },
             "source": {
@@ -695,6 +696,14 @@
                     "minimum": 0,
                     "maximum": 1
                   },
+                  "growthKind": {
+                    "description": "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
+                    "type": "string",
+                    "enum": [
+                      "coral",
+                      "algae"
+                    ]
+                  },
                   "breaks": {
                     "maxItems": 4,
                     "type": "array",
@@ -858,6 +867,7 @@
                             "gun",
                             "ladder",
                             "railing",
+                            "propeller",
                             "rudder",
                             "winch",
                             "drum",
@@ -868,6 +878,7 @@
                             "davit",
                             "boat",
                             "truck",
+                            "lorry",
                             "motorcycle",
                             "locomotive",
                             "wagon",
@@ -1045,11 +1056,11 @@
                           "exclusiveMinimum": 0
                         },
                         "broken": {
-                          "description": "The upper forward corner to port of a house has fallen away.",
+                          "description": "The upper forward corner to port of a house has fallen away; or a lorry's trailer is down to its frame.",
                           "type": "boolean"
                         },
                         "tilt": {
-                          "description": "Degrees a fallen plate is raised at its left-hand edge, looking along it.",
+                          "description": "Degrees a fallen plate is raised at its left-hand edge, looking along it; or a lorry is rolled.",
                           "type": "number",
                           "minimum": -80,
                           "maximum": 80

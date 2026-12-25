@@ -1088,6 +1088,176 @@ export function createWreck(
     });
   }
 
+  /**
+   * A ship's screw on the end of its bare shaft, which runs forward from `at`: a boss and four broad rounded blades,
+   * each set at a pitch. size is [shaft length, diameter, blade width].
+   */
+  function propeller(p: Part, fr: Frame) {
+    const [shaft, across, wide] = p.size ?? [7.5, 4.6, 1.9],
+      r = across / 2;
+    bar(p, point(fr, 0.6, 0, 0), point(fr, shaft, 0, 0), r * 0.22);
+    bar(p, point(fr, -0.7, 0, 0), point(fr, 0.8, 0, 0), r * 0.3);
+    bar(p, point(fr, -1.15, 0, 0), point(fr, -0.7, 0, 0), r * 0.2);
+    for (let i = 0; i < 4; i++) {
+      const turn = (i + 0.2) * (Math.PI / 2),
+        out = add(scale(fr.ey, Math.cos(turn)), fr.ez, Math.sin(turn)),
+        side = add(scale(fr.ez, Math.cos(turn)), fr.ey, -Math.sin(turn)),
+        chord = add(scale(side, 0.8), fr.ex, 0.6);
+      slabs.push({
+        id: p.id,
+        o: add(add(o0(fr), fr.ex, 0.05), out, r * 0.57),
+        ex: out,
+        ey: norm(cross(chord, out)),
+        ez: chord,
+        hx: r * 0.45,
+        hy: 0.11,
+        hz: wide / 2,
+        poly: wheel(1, 0, 14).map(([u, w]) => [
+          u * r * 0.45,
+          w * (wide / 2) * (0.85 + 0.15 * u),
+        ]),
+        solid: true,
+      });
+    }
+  }
+  const o0 = (fr: Frame) => fr.o;
+
+  /**
+   * A road tractor and its trailer, its wheels' lowest point on `at` and rolled about its length by `tilt`. size is
+   * [long, wide, tall]. With `broken` the trailer has lost its panels and only its frame of slats is left.
+   */
+  function lorry(p: Part, base: Frame) {
+    const [long, wide, tall] = p.size ?? [12, 2.5, 3.4],
+      roll = (p.tilt ?? 0) * RAD,
+      fr: Frame = {
+        o: base.o,
+        ex: base.ex,
+        ey: add(scale(base.ey, Math.cos(roll)), base.ez, Math.sin(roll)),
+        ez: add(scale(base.ez, Math.cos(roll)), base.ey, -Math.sin(roll)),
+      },
+      nose = long / 2,
+      cab = 2.5,
+      bed = 1.25,
+      half = wide / 2;
+    const panel = (
+      l: number,
+      up: number,
+      v: number,
+      flat: "floor" | "side" | "front",
+      hx: number,
+      hz: number,
+      hole?: (u: number, w: number) => boolean,
+    ) =>
+      slabs.push({
+        id: p.id,
+        o: point(fr, l, up, v),
+        ex: flat === "front" ? fr.ez : fr.ex,
+        ey: flat === "floor" ? fr.ey : flat === "side" ? fr.ez : fr.ex,
+        ez: flat === "floor" ? fr.ez : fr.ey,
+        hx,
+        hy: 0.08,
+        hz,
+        hole,
+        solid: true,
+        cell: 0.16,
+      });
+    // The cab: each side has its window and the arch over the front wheel.
+    const high = (tall - 0.7) / 2,
+      mid = 0.7 + high,
+      back = nose - cab / 2;
+    for (const v of [-half, half])
+      panel(back, mid, v, "side", cab / 2, high, (u, w) => {
+        const window = Math.abs(u - 0.35) < 0.55 && Math.abs(w - 0.45) < 0.38;
+        return window || Math.hypot(u + 0.15, w + high + 0.1) < 0.78;
+      });
+    panel(back, tall, 0, "floor", cab / 2, half);
+    panel(back, 0.75, 0, "floor", cab / 2, half);
+    panel(nose - cab, mid, 0, "front", half, high);
+    panel(nose, mid, 0, "front", half, high, (u, w) => {
+      return (
+        Math.abs(Math.abs(u) - half / 2) < half * 0.4 && w > 0.15 && w < 0.85
+      );
+    });
+    for (let up = 0.85; up < 1.5; up += 0.18)
+      bar(
+        p,
+        point(fr, nose + 0.1, up, -half * 0.7),
+        point(fr, nose + 0.1, up, half * 0.7),
+        0.045,
+      );
+    bar(
+      p,
+      point(fr, nose + 0.2, 0.6, -half),
+      point(fr, nose + 0.2, 0.6, half),
+      0.16,
+    );
+    // The chassis, its tank and the wheels.
+    for (const v of [-0.55, 0.55])
+      bar(p, point(fr, -nose, 0.85, v), point(fr, nose - 0.4, 0.85, v), 0.13);
+    bar(
+      p,
+      point(fr, nose - cab - 1.5, 0.75, 0.75),
+      point(fr, nose - cab - 0.2, 0.75, 0.75),
+      0.34,
+    );
+    for (const l of [
+      nose - cab / 2 - 0.15,
+      nose - cab - 0.9,
+      -nose + 3.3,
+      -nose + 2,
+      -nose + 0.7,
+    ])
+      for (const side of [-1, 1]) {
+        const at = (v: number) => point(fr, l, 0.55, side * v);
+        bar(p, at(half - 0.55), at(half + 0.02), 0.56);
+        bar(p, at(half), at(half + 0.14), 0.24);
+        for (let i = 0; i < 6; i++) {
+          const turn = i * (Math.PI / 3);
+          const stud = (v: number) =>
+            add(
+              add(at(v), fr.ex, 0.36 * Math.cos(turn)),
+              fr.ey,
+              0.36 * Math.sin(turn),
+            );
+          tubes.push({
+            id: p.id,
+            a: stud(half),
+            b: stud(half + 0.08),
+            radius: 0.06,
+            fitting: true,
+          });
+        }
+      }
+    // The trailer.
+    const front = nose - cab - 0.5,
+      middle = (front - nose) / 2,
+      reach = (front + nose) / 2;
+    panel(middle, bed, 0, "floor", reach, half);
+    if (p.broken) {
+      for (const v of [-half, half]) {
+        for (let l = -nose; l <= front + 0.01; l += reach / 3)
+          bar(p, point(fr, l, bed, v), point(fr, l, tall, v), 0.07);
+        for (const up of [bed + 0.55, bed + 1.25, tall])
+          bar(p, point(fr, -nose, up, v), point(fr, front, up, v), 0.06);
+      }
+      for (let l = -nose; l <= front + 0.01; l += reach / 3)
+        bar(p, point(fr, l, tall, -half), point(fr, l, tall, half), 0.06);
+    } else {
+      for (const v of [-half, half]) {
+        panel(middle, (bed + tall) / 2, v, "side", reach, (tall - bed) / 2);
+        for (let l = -nose + 0.4; l < front; l += 1.1)
+          bar(
+            p,
+            point(fr, l, bed, v * 1.05),
+            point(fr, l, tall, v * 1.05),
+            0.05,
+          );
+      }
+      panel(middle, tall, 0, "floor", reach, half);
+      panel(front, (bed + tall) / 2, 0, "front", half, (tall - bed) / 2);
+    }
+  }
+
   /** A short stout bar of a fitting: straight and even, unlike a fallen spar. */
   function bar(p: Part, a: Vec3, b: Vec3, radius: number) {
     tubes.push({ id: p.id, a, b, radius, solid: radius, fitting: true });
@@ -1423,6 +1593,12 @@ export function createWreck(
         break;
       case "rudder":
         rudder(p, fr);
+        break;
+      case "propeller":
+        propeller(p, fr);
+        break;
+      case "lorry":
+        lorry(p, fr);
         break;
       case "boom":
         thin(p, p.radius ?? 0.38, (p.radius ?? 0.38) + 0.12);

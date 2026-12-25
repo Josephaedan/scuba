@@ -8,6 +8,16 @@ const BLUE: [string, string][] = [
   ["vec3f(.12,.30,.25)", "vec3f(.20,.36,.42)"],
 ];
 
+/** Clear cyan eastern Mediterranean water over pale sand, sampled from photos of the MS Zenobia. */
+const TURQUOISE: [string, string][] = [
+  ["vec3f(.0015,.020,.027)", "vec3f(.003,.055,.100)"],
+  ["vec3f(.005,.070,.086)", "vec3f(.004,.215,.330)"],
+  ["vec3f(.050,.310,.315)", "vec3f(.055,.660,.760)"],
+  ["vec3f(.12,.30,.25)", "vec3f(.22,.56,.56)"],
+  ["exp(g.cam.y*.022)", "exp(g.cam.y*.008)"],
+  ["const KD=vec3f(.068,.031,.036);", "const KD=vec3f(.060,.017,.022);"],
+];
+
 /** Bright coastal California teal kelp-forest water so dark olive-brown kelp columns silhouette crisply against it. */
 const KELP: [string, string][] = [
   ["vec3f(.0015,.020,.027)", "vec3f(.004,.045,.050)"],
@@ -62,12 +72,13 @@ const WRECK: [string, string][] = [
 ];
 
 export function siteEdits(
-  water: "green" | "blue" | "kelp" = "green",
+  water: "green" | "blue" | "kelp" | "turquoise" = "green",
   wreck = false,
   canopy = false,
 ): [string, string][] {
   return [
     ...(water === "blue" ? BLUE : water === "kelp" ? KELP : []),
+    ...(water === "turquoise" ? TURQUOISE : []),
     ...(canopy ? CANOPY : []),
     ...(wreck ? WRECK : []),
   ];

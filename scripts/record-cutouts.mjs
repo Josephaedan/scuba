@@ -37,6 +37,7 @@ const FILL_RATIO = 0.75; // longest side fills ~75% of panel width (or height fo
 const SITE_LIST = [
   "usat-liberty",
   "ss-thistlegorm",
+  "ms-zenobia",
   "richelieu-rock",
   "darwin-arch",
   "whalers-cove",
@@ -86,6 +87,10 @@ try {
       [
         "ss-thistlegorm",
         "cam=22,-13,-12,-1.95,-0.12&vis=34&month=10&slot=afternoon",
+      ],
+      [
+        "ms-zenobia",
+        "cam=36,-18,-45,2.45,-0.15&vis=28&month=7&slot=afternoon",
       ],
     ].filter(([site]) => !bgOnly || bgOnly.includes(site));
     for (const [site, cam] of bgTargets) {

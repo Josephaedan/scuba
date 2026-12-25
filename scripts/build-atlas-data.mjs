@@ -237,6 +237,13 @@ try {
       cutU: 0,
       preview: { w: 262, h: 112, s: 1.5, u0: -87, v0: -37 },
     },
+    "ms-zenobia": {
+      box: [-105, -55, 105, 55],
+      step: 0.5,
+      rot: 90,
+      cutU: 0,
+      preview: { w: 262, h: 112, s: 1.25, u0: -105, v0: -45 },
+    },
     "richelieu-rock": {
       box: [-70, -60, 70, 60],
       step: 0.4,

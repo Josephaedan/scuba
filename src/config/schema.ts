@@ -29,7 +29,7 @@ const month = <S extends z.ZodType>(value: S) =>
   z.array(value).length(12).describe("One value per month, January first.");
 
 const Sand = fact({
-  depth: z.number().min(8).max(35).describe("Depth of the sand floor, m."),
+  depth: z.number().min(8).max(60).describe("Depth of the sand floor, m."),
 });
 
 const Pinnacle = fact({
@@ -124,6 +124,7 @@ export const PART_KINDS = [
   "gun",
   "ladder",
   "railing",
+  "propeller",
   "rudder",
   "winch",
   "drum",
@@ -134,6 +135,7 @@ export const PART_KINDS = [
   "davit",
   "boat",
   "truck",
+  "lorry",
   "motorcycle",
   "locomotive",
   "wagon",
@@ -194,14 +196,16 @@ const Part = fact({
   broken: z
     .boolean()
     .optional()
-    .describe("The upper forward corner to port of a house has fallen away."),
+    .describe(
+      "The upper forward corner to port of a house has fallen away; or a lorry's trailer is down to its frame.",
+    ),
   tilt: z
     .number()
     .min(-80)
     .max(80)
     .optional()
     .describe(
-      "Degrees a fallen plate is raised at its left-hand edge, looking along it.",
+      "Degrees a fallen plate is raised at its left-hand edge, looking along it; or a lorry is rolled.",
     ),
   heading: z
     .number()
@@ -814,7 +818,7 @@ export const SiteSchema = z.strictObject({
       "How true to the real site this is. Kept with the site's data; the dive shows its own short notice.",
     ),
   waterColour: z
-    .enum(["green", "blue", "kelp"])
+    .enum(["green", "blue", "kelp", "turquoise"])
     .optional()
     .describe("The open water's colour. Default green."),
   growth: fact({

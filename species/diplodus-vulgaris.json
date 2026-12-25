@@ -1,0 +1,91 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "diplodus-vulgaris",
+  "family": "snapper",
+  "name": "Two-banded Sea Bream",
+  "scientificName": "Diplodus vulgaris",
+  "size": 0.24,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.03],
+      [0.12, 0.13],
+      [0.3, 0.215],
+      [0.5, 0.205],
+      [0.75, 0.11],
+      [0.92, 0.046],
+      [1, 0.05]
+    ],
+    "bot": [
+      [0, -0.05],
+      [0.1, -0.11],
+      [0.3, -0.17],
+      [0.5, -0.17],
+      [0.75, -0.1],
+      [0.92, -0.045],
+      [1, -0.05]
+    ],
+    "wid": [
+      [0, 0.022],
+      [0.12, 0.045],
+      [0.3, 0.064],
+      [0.5, 0.058],
+      [0.75, 0.03],
+      [0.92, 0.012],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.14,
+      "y": 0.24,
+      "r": 0.027,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.06,
+      "y": -0.3
+    }
+  },
+  "colours": {
+    "iris": "#d8c070"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.3, 0.34, 0.24],
+      "flank": [0.6, 0.64, 0.6],
+      "belly": [0.74, 0.76, 0.74]
+    },
+    "silver": 0.6,
+    "gloss": 0.55,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.014, 0.012, 0.014],
+        "at": 0.27,
+        "width": 0.034
+      },
+      {
+        "type": "bar",
+        "colour": [0.014, 0.012, 0.014],
+        "at": 0.93,
+        "width": 0.042
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.22, 0.22, 0.2],
+      "tail": [0.36, 0.38, 0.32]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "school",
+    "count": 9,
+    "spread": 1.4,
+    "speed": [0.2, 0.5],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}
