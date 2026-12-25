@@ -327,14 +327,16 @@ export function createFrame(sc: Scene): (now: number) => void {
       t,
       ...F,
       settings.visR,
-      settings.torch,
+      sc.cutout ? 0 : settings.torch,
       // exposed for the subject, as a close photograph is, or its pale parts would bleach
-      1.62 *
-        Math.exp(-cam.p[1] * 0.021) *
-        (1 - (settings.torch ? 0.42 : 0) * zoomed),
+      sc.cutout
+        ? 1.95
+        : 1.62 *
+          Math.exp(-cam.p[1] * 0.021) *
+          (1 - (settings.torch ? 0.42 : 0) * zoomed),
       W,
       H,
-      ...lightNow.sunDir,
+      ...(sc.cutout ? [0.32, 0.86, 0.39] : lightNow.sunDir),
       1,
       ...lp,
       settings.third ? 1 - 0.7 * zoomed : 0.3,
@@ -344,10 +346,29 @@ export function createFrame(sc: Scene): (now: number) => void {
       wz,
       ...view.bv,
       open,
-      ...lightNow.sunCol,
-      lightNow.shafts,
-      ...lightNow.ambCol,
-      lightNow.caustics,
+      // Cancel water depth absorption down(p.y) in cut-out mode so every animal renders in neutral white daylight
+      ...(sc.cutout
+        ? (() => {
+            const dy = Math.max(0, -e[1]);
+            return [
+              Math.exp(0.068 * dy),
+              Math.exp(0.031 * dy),
+              Math.exp(0.036 * dy),
+            ];
+          })()
+        : lightNow.sunCol),
+      sc.cutout ? 0 : lightNow.shafts,
+      ...(sc.cutout
+        ? (() => {
+            const dy = Math.max(0, -e[1]);
+            return [
+              Math.exp(0.068 * dy) * 0.95,
+              Math.exp(0.031 * dy) * 0.97,
+              Math.exp(0.036 * dy) * 1.0,
+            ];
+          })()
+        : lightNow.ambCol),
+      sc.cutout ? 0 : lightNow.caustics,
       ...lightNow.watCol,
       lightNow.sky,
       ...lightNow.rayCol,
@@ -404,6 +425,24 @@ export function createFrame(sc: Scene): (now: number) => void {
       );
     }
     corals.end(e, F, t);
+    if (sc.vegetation.count > 0 || sc.vegetation.specimen) {
+      const pushers: [number[], number][] = [[body, 1.05]];
+      for (const b of buddies) pushers.push([b.p as number[], 0.95]);
+      for (const f of sc.pop.indiv) {
+        if (pushers.length >= 8) break;
+        if (f.sched?.state !== "hidden")
+          pushers.push([f.p, Math.max(0.55, f.z * 0.65)]);
+      }
+      sc.vegetation.update(
+        e,
+        F,
+        asp,
+        settings.visR,
+        t,
+        pushers,
+        qState.growthLodBias,
+      );
+    }
     swimFish(sc, dt, t, {
       fishFar: qState.fishFar * zoom,
       fishHi: qState.fishHi * zoom,
@@ -468,6 +507,8 @@ export function createFrame(sc: Scene): (now: number) => void {
     }
     cpz.end();
     const views = targets.views;
+    const isCutout = !!sc.cutout;
+    const isBgOnly = !!sc.noWorld;
     const tsWrites = sc.gpuTimer.begin();
     const p = en.beginRenderPass({
       ...(tsWrites ? { timestampWrites: tsWrites } : {}),
@@ -477,7 +518,7 @@ export function createFrame(sc: Scene): (now: number) => void {
           resolveTarget: views.hdr,
           loadOp: "clear",
           storeOp: "discard",
-          clearValue: [0, 0, 0, 1],
+          clearValue: isCutout ? [0, 0, 0, 0] : [0, 0, 0, 1],
         },
       ],
       depthStencilAttachment: {
@@ -487,7 +528,6 @@ export function createFrame(sc: Scene): (now: number) => void {
         depthClearValue: 1,
       },
     });
-    corals.draw(p);
     const fpShow = clamp(Math.max(diver.inf, diver.def), 0, 1);
     let ventPos = diver.vent;
     const drawFP = !settings.third && zoomed < 0.35 && fpShow > 0.05;
@@ -520,25 +560,31 @@ export function createFrame(sc: Scene): (now: number) => void {
       0,
       new Float32Array([ventPos[0], ventPos[1], ventPos[2], diver.def]),
     );
-    // the diver is behind the lens, and must not stand in its way
-    if (settings.third && zoomed < 0.35) {
-      p.setPipeline(pD);
-      p.setBindGroup(0, bind.bD);
-      p.setVertexBuffer(0, dvb);
-      p.draw(dm.fpViewAt);
-    } else if (drawFP) {
-      // First-person view: dedicated lower-left gloved hand, slim inflator and small ribbed hose.
-      p.setPipeline(pD);
-      p.setBindGroup(0, bind.bFP);
-      p.setVertexBuffer(0, dvb);
-      p.draw(dm.fpViewEnd - dm.fpViewAt, 1, dm.fpViewAt);
-    }
-    p.setPipeline(pD);
-    p.setVertexBuffer(0, dvb);
-    for (const [i, x] of bind.bX.entries()) {
-      if (len(sub(buddies[i].p as number[], from)) < 2.1) continue;
-      p.setBindGroup(0, x);
-      p.draw(dm.torchAt);
+    if (!isCutout) {
+      corals.draw(p);
+      sc.vegetation.draw(p);
+      if (!isBgOnly) {
+        // the diver is behind the lens, and must not stand in its way
+        if (settings.third && zoomed < 0.35) {
+          p.setPipeline(pD);
+          p.setBindGroup(0, bind.bD);
+          p.setVertexBuffer(0, dvb);
+          p.draw(dm.fpViewAt);
+        } else if (drawFP) {
+          // First-person view: dedicated lower-left gloved hand, slim inflator and small ribbed hose.
+          p.setPipeline(pD);
+          p.setBindGroup(0, bind.bFP);
+          p.setVertexBuffer(0, dvb);
+          p.draw(dm.fpViewEnd - dm.fpViewAt, 1, dm.fpViewAt);
+        }
+        p.setPipeline(pD);
+        p.setVertexBuffer(0, dvb);
+        for (const [i, x] of bind.bX.entries()) {
+          if (len(sub(buddies[i].p as number[], from)) < 2.1) continue;
+          p.setBindGroup(0, x);
+          p.draw(dm.torchAt);
+        }
+      }
     }
     // Fish, then the animals that move in other ways.
     let drawing: GPURenderPipeline | undefined;
@@ -546,87 +592,100 @@ export function createFrame(sc: Scene): (now: number) => void {
       const next = motion ? pA! : pF;
       if (next !== drawing) p.setPipeline((drawing = next));
     };
-    for (const q of groups) {
-      const passes: [number, GPUBindGroup, number][] = [
-        [q.nh, q.gh!, 0],
-        [q.nl, q.gl!, 1],
-      ];
-      for (const [n, g, k] of passes)
-        if (n) {
-          use(q.F.motion);
-          p.setBindGroup(0, g);
-          p.setVertexBuffer(0, FB[q.F.id][k].b);
-          p.draw(FB[q.F.id][k].n, n);
-        }
-    }
-    for (const s of schools)
-      for (const k of [0, 1]) {
-        const vk = qState.schoolLoOnly ? 1 : k;
-        use(s.fish.motion);
-        p.setBindGroup(0, s.rg[sc.flip][k]);
-        p.setVertexBuffer(0, FB[s.fish.id][vk].b);
-        p.drawIndirect(s.ar, k * 16);
+    if (!isBgOnly) {
+      for (const q of groups) {
+        if (isCutout && !q.l.some((f) => f.b === "show")) continue;
+        const passes: [number, GPUBindGroup, number][] = [
+          [q.nh, q.gh!, 0],
+          [q.nl, q.gl!, 1],
+        ];
+        for (const [n, g, k] of passes)
+          if (n) {
+            use(q.F.motion);
+            p.setBindGroup(0, g);
+            p.setVertexBuffer(0, FB[q.F.id][k].b);
+            p.draw(FB[q.F.id][k].n, n);
+          }
       }
-    sc.macro.draw(p);
-    // The rock is drawn after everything that stands in front of it: its pixels are by far the dearest to shade,
-    // and those already covered fail the depth test first.
-    p.setPipeline(pT);
-    p.setBindGroup(0, bind.bT);
-    if (reef) reef.draw(p);
-    else {
-      // A wreck or slope site's ground is drawn whole, but for the far sheet, which the seabed tiles replace.
-      p.setVertexBuffer(0, tv);
-      p.setVertexBuffer(1, th!);
-      p.setIndexBuffer(ti, "uint32");
-      p.drawIndexed(T.sheet.first);
-      const after = T.sheet.first + T.sheet.count;
-      p.drawIndexed(T.I.length - after, 1, after);
-      p.setPipeline(pSea!);
+      if (!isCutout) {
+        for (const s of schools)
+          for (const k of [0, 1]) {
+            const vk = qState.schoolLoOnly ? 1 : k;
+            use(s.fish.motion);
+            p.setBindGroup(0, s.rg[sc.flip][k]);
+            p.setVertexBuffer(0, FB[s.fish.id][vk].b);
+            p.drawIndirect(s.ar, k * 16);
+          }
+        sc.macro.draw(p);
+      }
     }
-    seabed.draw(p);
-    if (
-      sc.macroRock?.rock.hasMesh &&
-      sc.macroRock.pipe &&
-      sc.macroRock.bind &&
-      sc.macroRock.v &&
-      sc.macroRock.i
-    ) {
-      const mr = sc.macroRock;
-      p.setPipeline(mr.pipe!);
-      p.setBindGroup(0, mr.bind!);
-      p.setVertexBuffer(0, mr.v!);
-      if (mr.h) p.setVertexBuffer(1, mr.h);
-      p.setIndexBuffer(mr.i!, "uint32");
-      p.drawIndexed(mr.rock.I.length);
+    if (!isCutout) {
+      // The rock is drawn after everything that stands in front of it: its pixels are by far the dearest to shade,
+      // and those already covered fail the depth test first.
+      p.setPipeline(pT);
+      p.setBindGroup(0, bind.bT);
+      if (reef) reef.draw(p);
+      else {
+        // A wreck or slope site's ground is drawn whole, but for the far sheet, which the seabed tiles replace.
+        p.setVertexBuffer(0, tv);
+        p.setVertexBuffer(1, th!);
+        p.setIndexBuffer(ti, "uint32");
+        p.drawIndexed(T.sheet.first);
+        const after = T.sheet.first + T.sheet.count;
+        p.drawIndexed(T.I.length - after, 1, after);
+        p.setPipeline(pSea!);
+      }
+      seabed.draw(p);
+      if (
+        sc.macroRock?.rock.hasMesh &&
+        sc.macroRock.pipe &&
+        sc.macroRock.bind &&
+        sc.macroRock.v &&
+        sc.macroRock.i
+      ) {
+        const mr = sc.macroRock;
+        p.setPipeline(mr.pipe!);
+        p.setBindGroup(0, mr.bind!);
+        p.setVertexBuffer(0, mr.v!);
+        if (mr.h) p.setVertexBuffer(1, mr.h);
+        p.setIndexBuffer(mr.i!, "uint32");
+        p.drawIndexed(mr.rock.I.length);
+      }
+      sc.macro.drawShade(p);
+      p.setPipeline(pS);
+      p.setBindGroup(0, bind.bS);
+      p.draw(3);
+      if (!isBgOnly) {
+        p.setPipeline(pN);
+        p.setBindGroup(0, bind.bN);
+        // no bubbles across the lens: 45 are the diver's breath, 30 are the BCD deflate vent
+        // and the marine snow goes with them: so near the lens it would break up into dots
+        p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2675);
+      }
     }
-    sc.macro.drawShade(p);
-    p.setPipeline(pS);
-    p.setBindGroup(0, bind.bS);
-    p.draw(3);
-    p.setPipeline(pN);
-    p.setBindGroup(0, bind.bN);
-    // no bubbles across the lens: 45 are the diver's breath, 30 are the BCD deflate vent
-    // and the marine snow goes with them: so near the lens it would break up into dots
-    p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2675);
     p.end();
-    mag.probe(en, {
-      depth: views.dep,
-      W,
-      H,
-      camera: { eye: [...e], F, tn },
-      asp,
-      diver: cam.p,
-      sight: SF,
-      third: settings.third,
-      subjects: () =>
-        // every one that is here: seen from behind the diver, the smallest are too far off to be drawn yet
-        sc.macro.animals
-          .filter((a) => a.here !== false && !a.show)
-          .map(subjectOf),
-      distance: smp,
-      now: t,
-    });
-    const soft = mag.lens(en, views.hdr, views.dep, W, H);
+    if (!isCutout) {
+      mag.probe(en, {
+        depth: views.dep,
+        W,
+        H,
+        camera: { eye: [...e], F, tn },
+        asp,
+        diver: cam.p,
+        sight: SF,
+        third: settings.third,
+        subjects: () =>
+          // every one that is here: seen from behind the diver, the smallest are too far off to be drawn yet
+          sc.macro.animals
+            .filter((a) => a.here !== false && !a.show)
+            .map(subjectOf),
+        distance: smp,
+        now: t,
+      });
+    }
+    const soft = isCutout
+      ? views.hdr
+      : mag.lens(en, views.hdr, views.dep, W, H);
     sc.gpuTimer.resolve(en);
     const o = en.beginRenderPass({
       colorAttachments: [
@@ -634,13 +693,18 @@ export function createFrame(sc: Scene): (now: number) => void {
           view: sc.ctx.getCurrentTexture().createView(),
           loadOp: "clear",
           storeOp: "store",
+          ...(isCutout ? { clearValue: [0, 0, 0, 0] } : {}),
         },
       ],
     });
-    o.setPipeline(pP);
+    o.setPipeline(isCutout && sc.pCutout ? sc.pCutout : pP);
     o.setBindGroup(
       0,
-      soft === views.hdr ? targets.bP : sc.post(soft, views.dep),
+      isCutout && sc.pCutout
+        ? sc.post(views.hdr, views.dep)
+        : soft === views.hdr
+          ? targets.bP
+          : sc.post(soft, views.dep),
     );
     o.draw(3);
     o.end();
@@ -652,6 +716,7 @@ export function createFrame(sc: Scene): (now: number) => void {
         sc.macroRock.species.length === 0 ||
         sc.pop.sq !== "" ||
         !!sc.growth.corals.specimen ||
+        !!sc.vegetation.specimen ||
         sc.macro.animals.some((a) => a.show);
       const mp = sc.macroRock.rock.marker;
       const dist = len(sub(mp, e));
@@ -685,7 +750,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       hint();
       sc.hud?.turnBack(outside);
       labT = 0;
-      sc.hud?.readouts(-cam.p[1], clk.start, cam.yaw);
+      sc.hud?.readouts(-cam.p[1], clk.start, cam.yaw, cam.p[0], cam.p[2]);
     }
     if (clk.fr === 2) {
       sc.stage.hideMessage();

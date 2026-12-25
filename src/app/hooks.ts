@@ -11,6 +11,7 @@ import type { School } from "../fish/types";
 import type { Growth } from "../growth/place";
 import type { directGiant, giantState } from "../wildlife/giants";
 import type { Specimen } from "../growth/render";
+import type { PlantSpecimen } from "../growth/vegetation";
 import type { ReefHook } from "./reefhook";
 import type { DiveBundle } from "../species/bundle";
 import type { Site } from "../config/parse";
@@ -93,6 +94,14 @@ declare global {
     };
     /** The coral shown alone by ?coral=. */
     __coral?: Specimen;
+    /** The plant shown alone by ?plant=. */
+    __plant?: PlantSpecimen;
+    /** Vegetation diagnostics for tests. */
+    __vegetation?: {
+      count: number;
+      hasCanopy: boolean;
+      species: () => string[];
+    };
     /** The reef's chunks, the seabed's tiles and the floor, for the tests. */
     __stream: {
       mesh: { V: Float32Array; I: Uint32Array };
@@ -141,6 +150,8 @@ const HOOKS = [
   "__dive",
   "__t",
   "__coral",
+  "__plant",
+  "__vegetation",
   "__stream",
   "__reef",
   "__surfaces",

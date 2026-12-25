@@ -44,6 +44,8 @@ export interface DiveOptions {
   fish?: string;
   /** One soft coral or sea fan to show alone, by name or id. */
   coral?: string;
+  /** One plant, kelp, algae, or seagrass species to show alone, by name or id. */
+  plant?: string;
   /** Draws the ground as ship plating, to look at that material. */
   plating?: boolean;
   /** Leaves out the wildlife's month and time of day: every animal is out and swims as by day. */
@@ -52,6 +54,10 @@ export interface DiveOptions {
   time?: number;
   /** Which dive number rotates the macro rock's species selection. Default 0 (deterministic). */
   dive?: number;
+  /** Recording-only mode: draws only the ?fish= animal on a transparent background. */
+  cutout?: boolean;
+  /** Recording-only mode: draws the site background with no animals or divers. */
+  noWorld?: boolean;
 }
 
 export type DiveErrorCode =
@@ -406,6 +412,11 @@ export function createDive(
       // A listener to "ended" may have loaded or closed in the meantime.
       if (mine !== loads || closed) return null;
       const s = new Session(element);
+      if (options.cutout) {
+        element.style.background = "transparent";
+        s.stage.box.style.background = "transparent";
+        s.stage.outer.style.background = "transparent";
+      }
       session = s;
       const superseded = () => session !== s;
       try {
@@ -413,7 +424,10 @@ export function createDive(
         checkBundle(bundle);
         const site = parseSite(bundle.site);
         if (!monthChosen) month = clearestMonth(site) + 1;
-        const gpu = await openGpu(s.stage.canvas);
+        const gpu = await openGpu(
+          s.stage.canvas,
+          options.cutout ? "premultiplied" : "opaque",
+        );
         if (superseded()) {
           gpu?.dev.destroy();
           return null;
@@ -451,10 +465,13 @@ export function createDive(
           camera: options.camera,
           fish: options.fish ?? "",
           coral: options.coral ?? "",
+          plant: options.plant ?? "",
           plating: options.plating ?? false,
           unscheduled: options.unscheduled ?? false,
           time: options.time ?? 0,
           dive: options.dive ?? 0,
+          cutout: options.cutout ?? false,
+          noWorld: options.noWorld ?? false,
           magnifyHint,
           onMonth: (m) => {
             month = m + 1;

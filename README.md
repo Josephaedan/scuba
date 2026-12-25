@@ -1,8 +1,8 @@
 # Richelieu Rock dive
 
-A WebGPU dive over a reef described by a JSON configuration, written in TypeScript. Richelieu Rock is the default site. The build makes one HTML file. You can double-click it to run the demo. No server is needed.
+A WebGPU dive over a reef described by a JSON configuration, written in TypeScript, paired with a Dive Atlas home page. Richelieu Rock is the default site. The build writes two pages in `dist/`: `index.html` (the Dive Atlas, no WebGPU required) and `dive.html` (the 3D WebGPU dive). Old links with `?site=` on `index.html` redirect to `dive.html` with all query options kept.
 
-**Not for dive planning.** Parts of the reef shapes are guessed, not surveyed. Fish positions are random. Do not use this to plan a dive.
+**Not for dive planning or real diving.** Parts of the reef shapes are guessed, not surveyed. Fish positions are random. The dive computer's no-stop time is simulated with Bühlmann ZH-L16C (1995, air). Do not use this to plan a dive.
 
 The original single-file version is kept as `richelieu-rock.html`. It is the comparison baseline.
 
@@ -17,7 +17,8 @@ The original single-file version is kept as `richelieu-rock.html`. It is the com
 ```sh
 npm install          # once
 npm run dev          # development server, with reload
-npm run build        # writes dist/index.html, one file
+npm run build        # writes dist/index.html (atlas) and dist/dive.html (dive)
+npm run atlas:data   # rebuilds compact public/atlas-data/*.json from sites/ and catalogue/
 npm run typecheck    # TypeScript check, no output files
 npm run schema       # rewrites schema/*.json after a change to the site or species definition
 npm test             # builds, then runs the browser tests in Chrome and Edge
@@ -309,6 +310,15 @@ Every coral and anemone that iNaturalist records within 3 km of Richelieu Rock i
 - Turf has no label on the reef, or every other look at the rock would name it. `?coral=turf` shows and labels it.
 - Anemonefish sit at 0.45 of the anemone's size above its foot, and the tentacles reach past that.
 
+## Dive atlas
+
+`index.html` is the dive atlas (no WebGPU required) and `dive.html` is the 3D dive. Old links with `?site=` on `index.html` redirect to `dive.html` with all query options kept.
+
+- `src/atlas/` is the deep module (`openAtlas(source)`) with `createHttpAtlasSource` and `createMemoryAtlasSource`.
+- `npm run atlas:data` runs `scripts/build-atlas-data.mjs` to generate compact JSON files under `public/atlas-data/` from `sites/*.json`, `catalogue/` (preferring resolved CC0/CC BY/CC BY-NC records), and heavily smoothed GMRT ocean bathymetry (CC BY 4.0, not for navigation). Site depth maps are computed at 0.4 m resolution from the dive's own terrain code.
+- `scripts/record-cutouts.mjs` records 6 s animated WebP loops of our own 3D animals on a transparent background into `public/atlas-data/loops/` (`--ids=…`), and one still background picture per dive into `public/atlas-data/bg/` (`--bg`). A new dive needs its own background here and in `SITES_WITH_BG`. A still first frame is shown when `prefers-reduced-motion: reduce` is set.
+- `src/atlas/buhlmann.ts` computes simulated no-stop times (Bühlmann ZH-L16C, 1995, air, sea level, GF 100/100). Not for real diving.
+
 ## Map of `src/`
 
 - `main.ts`: the demo page. It uses only the public interface.
@@ -322,7 +332,7 @@ Every coral and anemone that iNaturalist records within 3 km of Richelieu Rock i
 - `wildlife/`: where fish are placed (`population.ts`), schools (`schools.ts`), fish behaviour (`behaviour.ts`), resting and crawling animals (`animals.ts`, `spots.ts`), the big ocean animals (`giants.ts`) and the species label (`identify.ts`).
 - `diver/`: the diver's skeleton, mesh, pose and the two buddy divers.
 - `swim/`: the swimming physics.
-- `growth/`: the growth placed on the reef (`place.ts`). Soft corals and sea fans: their species data (`species.ts`), families (`softcoral.ts`, `seafan.ts`), texture painting (`painter.ts`) and drawing (`render.ts`). Every other family is described above: `zoo.ts` is the roster, `builder.ts` the mesh builder, `anemone.ts`, `stony.ts`, `cup.ts`, `sponge.ts`, `feathery.ts` and `recorded.ts` the families, `feeding.ts` when each feeds, `extras.ts` the placement of added pieces, and `shapes.ts` keeps the prototype's random draws.
+- `growth/`: the growth placed on the reef (`place.ts`). Soft corals and sea fans: their species data (`species.ts`), families (`softcoral.ts`, `seafan.ts`), texture painting (`painter.ts`) and drawing (`render.ts`). Every other family is described above: `zoo.ts` is the roster, `builder.ts` the mesh builder, `anemone.ts`, `stony.ts`, `cup.ts`, `sponge.ts`, `feathery.ts` and `recorded.ts` the families, `feeding.ts` when each feeds, `extras.ts` the placement of added pieces, and `shapes.ts` keeps the prototype's random draws. Kelp, algae and seagrass: their species data (`plant-species.ts`), family classes (`plants.ts`) and placement, LOD and drawing (`vegetation.ts`, `shaders/vegetation.ts`).
 - `materials/`: the surface materials, what a site may choose, and the default choice.
 - `shaders/`: the WGSL shader text.
 - `render/`: WebGPU setup, pipelines, render targets and bind groups.
@@ -340,6 +350,7 @@ Add these to the end of the address. Several can be combined.
 - `cam=x,y,z,yaw,pitch`: start the camera here. Default: the site's start point.
 - `fish=name`: show one of the site's species alone, slowly turning, in front of the camera. A name, an ID or a family works, and part of one too, for example `fish=clown` or `fish=shark`. `fish=all` shows every species.
 - `coral=name`: show one of the site's corals alone, slowly turning, in front of the camera: `coral=carnation`, `coral=dendronephthya`, `coral=sea fan`, `coral=annella`, `coral=porites`, `coral=barrel` or `coral=turf`. An ID, part of a name or a family works.
+- `plant=name`: show one of the site's plants alone, slowly turning, in front of the camera: `plant=macrocystis-pyrifera`, `plant=bull`, `plant=stalked`, `plant=boa` or `plant=surfgrass`. An ID, part of a name or a family works.
 - `slot=earlyMorning`, `afternoon` or `night`: the time slot. Default `afternoon`.
 - `quality=auto`, `low`, `medium`, `high` or `full`: rendering quality level. Default `auto`, which adjusts resolution, terrain detail, growth density/distance and fish detail together from the time the graphics card takes, where the browser gives it, and the time between frames. The 30 fps target on an ordinary laptop is currently **unproven**: the test machine has an Intel UHD Graphics 770 listed by the OS alongside an NVIDIA GeForce RTX 3080, but Chrome WebGPU selects the RTX 3080 even with `powerPreference: "low-power"` and `--force-low-power-gpu`.
 - `hud=0`: hide the panel and the log.

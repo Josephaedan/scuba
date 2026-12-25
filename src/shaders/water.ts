@@ -8,6 +8,38 @@ const BLUE: [string, string][] = [
   ["vec3f(.12,.30,.25)", "vec3f(.20,.36,.42)"],
 ];
 
+/** Bright coastal California teal kelp-forest water so dark olive-brown kelp columns silhouette crisply against it. */
+const KELP: [string, string][] = [
+  ["vec3f(.0015,.020,.027)", "vec3f(.004,.045,.050)"],
+  ["vec3f(.005,.070,.086)", "vec3f(.018,.150,.155)"],
+  ["vec3f(.050,.310,.315)", "vec3f(.095,.460,.450)"],
+  ["vec3f(.12,.30,.25)", "vec3f(.24,.46,.42)"],
+  ["const KD=vec3f(.068,.031,.036);", "const KD=vec3f(.085,.036,.038);"],
+];
+
+/**
+ * Canopy light filtering for kelp forest sites: breaks surface light into bright sunlit openings and darker
+ * patches under the floating canopy, turning shafts and caustics golden-emerald.
+ */
+const CANOPY: [string, string][] = [
+  [
+    "fn sunCaus(p:vec3f)->f32{let q=p.xz-g.sun.xz/max(g.sun.y,.12)*p.y;return mix(1.,.45+1.7*caustic(q,g.cam.w*.6),exp(p.y*.055)*g.ambCol.w);}",
+    "fn canopyOpen(xz:vec2f)->f32{let s=xz+vec2f(sin(g.cam.w*.38+xz.y*.05),cos(g.cam.w*.34+xz.x*.05))*1.1;let p=vn(vec3f(s*.085,g.cam.w*.04))*.58+vn(vec3f(s*.21+11.,g.cam.w*.07))*.42;return mix(.12,1.0,smoothstep(.52,.78,p));}\nfn sunCaus(p:vec3f)->f32{let q=p.xz-g.sun.xz/max(g.sun.y,.12)*p.y;let gap=canopyOpen(q);return mix(1.,(.42+1.85*caustic(q,g.cam.w*.6))*gap,exp(p.y*.05)*g.ambCol.w);}",
+  ],
+  [
+    "let m=vn(vec3f(q*.42,g.cam.w*.16))*vn(vec3f(q*1.05+5.,g.cam.w*.24));s+=smoothstep(.27,.55,m)*exp(-t*2.2/g.fwd.w)*exp(p.y*.045)*st;",
+    "let m=vn(vec3f(q*.36,g.cam.w*.12))*vn(vec3f(q*.92+5.,g.cam.w*.18));let gap=canopyOpen(q);s+=smoothstep(.20,.50,m)*gap*gap*1.55*exp(-t*1.9/g.fwd.w)*exp(p.y*.035)*st;",
+  ],
+  [
+    "c+=vec3f(.16,.50,.44)*g.rayCol.rgb*g.sunCol.w*exp(g.cam.y*.02)*s*.060*(.5+1.3*pow(max(dot(d,g.sun.xyz),0.),2.));",
+    "c+=vec3f(.24,.50,.22)*g.rayCol.rgb*g.sunCol.w*exp(g.cam.y*.018)*s*.082*(.55+1.4*pow(max(dot(d,g.sun.xyz),0.),2.));",
+  ],
+  [
+    "c=mix(c,mix(water(vec3f(d.x,-d.y,d.z))*1.4,sky+vec3f(1.,.95,.85)*g.sunCol.rgb*sg,win),T*vec3f(.75,.95,1.));}",
+    "let co=canopyOpen(h.xz);c=mix(c,mix(water(vec3f(d.x,-d.y,d.z))*1.2,(sky*vec3f(.86,1.02,.76)+vec3f(1.,.96,.72)*g.sunCol.rgb*sg)*mix(.28,1.05,co),win),T*vec3f(.75,.95,1.));}",
+  ],
+];
+
 const AWAY = [".45,0.,0.", "0.,.45,0.", "0.,0.,.45"]
   .map((e) => `terrainDistance(p+vec3f(${e}))-terrainDistance(p-vec3f(${e}))`)
   .join(",");
@@ -30,8 +62,13 @@ const WRECK: [string, string][] = [
 ];
 
 export function siteEdits(
-  water: "green" | "blue" = "green",
+  water: "green" | "blue" | "kelp" = "green",
   wreck = false,
+  canopy = false,
 ): [string, string][] {
-  return [...(water === "blue" ? BLUE : []), ...(wreck ? WRECK : [])];
+  return [
+    ...(water === "blue" ? BLUE : water === "kelp" ? KELP : []),
+    ...(canopy ? CANOPY : []),
+    ...(wreck ? WRECK : []),
+  ];
 }

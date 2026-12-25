@@ -1,5 +1,6 @@
 // The demo page: dives the bundle the host page set, or the bundled site chosen by ?site=, using only the
 // public interface.
+import "@fontsource-variable/bricolage-grotesque";
 import { createDive, DiveError, type DiveOptions } from "./app/dive";
 import { parseQualityMode } from "./app/quality";
 import { DEFAULT_SITE, demoBundle } from "./demo/sites";
@@ -40,8 +41,11 @@ function options(): DiveOptions {
         : undefined,
     fish: q.get("fish") || "",
     coral: q.get("coral") || "",
+    plant: q.get("plant") || "",
     plating: q.get("surfaces") === "plating",
     unscheduled: q.get("schedule") === "off",
+    cutout: q.get("cutout") === "1",
+    noWorld: q.get("bg") === "1",
     time: +(q.get("t") || 0),
     dive: (() => {
       const d = q.get("dive");

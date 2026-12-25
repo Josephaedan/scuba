@@ -1016,6 +1016,19 @@
             "type": "string",
             "minLength": 1
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "kelp",
+              "algae",
+              "seagrass"
+            ]
+          },
+          "abundance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
           "records": {
             "type": "integer",
             "minimum": 0,
