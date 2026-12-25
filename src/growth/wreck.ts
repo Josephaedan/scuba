@@ -434,9 +434,13 @@ export function placeWreckGrowth(
 
   // Along the rims of the openings: sponges, mounds, and bushes that lean out into the water.
   const rimSeats = all.plate.filter((s) => s.rimLean);
-  // In the Channel the rims are left to the tufts of growth/shag.ts.
-  const isChannel = site.waterColour === "channel";
-  const rimKinds = isChannel
+  // In the Channel, and on any algae wreck, the rims are left to the tufts of growth/shag.ts.
+  const bareRims =
+    site.waterColour === "channel" ||
+    site.terrain.pieces.some(
+      (w) => w.type === "wreck" && w.growthKind === "algae",
+    );
+  const rimKinds = bareRims
     ? []
     : [
         {

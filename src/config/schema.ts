@@ -115,6 +115,7 @@ export const PART_KINDS = [
   "bollard",
   "boom",
   "bulkhead",
+  "capstan",
   "chain",
   "column",
   "debris",
@@ -123,8 +124,10 @@ export const PART_KINDS = [
   "girder",
   "gun",
   "ladder",
+  "propeller",
   "railing",
   "rudder",
+  "stairs",
   "winch",
   "drum",
   "plate",
@@ -147,6 +150,12 @@ const Part = fact({
   to: Place.optional().describe("The far end of a long part."),
   size: Size.optional(),
   radius: z.number().positive().optional(),
+  crisp: z
+    .boolean()
+    .optional()
+    .describe(
+      "Drawn with straight edges, kept out of the skin of growth that softens an overgrown wreck.",
+    ),
   only: z
     .enum(["as-built", "wreck"])
     .optional()
@@ -334,6 +343,14 @@ const Wreck = fact({
     .optional()
     .describe(
       "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
+    ),
+  tuftLength: z
+    .number()
+    .positive()
+    .max(2)
+    .optional()
+    .describe(
+      "Multiplies the length of the tufts on an algae wreck. Default 1.",
     ),
   breaks: z
     .array(
@@ -826,7 +843,7 @@ export const SiteSchema = z.strictObject({
       "How true to the real site this is. Kept with the site's data; the dive shows its own short notice.",
     ),
   waterColour: z
-    .enum(["green", "blue", "kelp", "channel", "turquoise"])
+    .enum(["green", "blue", "kelp", "malta", "channel", "turquoise"])
     .optional()
     .describe("The open water's colour. Default green."),
   growth: fact({

@@ -30,6 +30,7 @@
         "green",
         "blue",
         "kelp",
+        "malta",
         "channel",
         "turquoise"
       ]
@@ -709,6 +710,12 @@
                       "algae"
                     ]
                   },
+                  "tuftLength": {
+                    "description": "Multiplies the length of the tufts on an algae wreck. Default 1.",
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 2
+                  },
                   "breaks": {
                     "maxItems": 4,
                     "type": "array",
@@ -863,6 +870,7 @@
                             "bollard",
                             "boom",
                             "bulkhead",
+                            "capstan",
                             "chain",
                             "column",
                             "debris",
@@ -871,8 +879,10 @@
                             "girder",
                             "gun",
                             "ladder",
+                            "propeller",
                             "railing",
                             "rudder",
+                            "stairs",
                             "winch",
                             "drum",
                             "plate",
@@ -998,6 +1008,10 @@
                         "radius": {
                           "type": "number",
                           "exclusiveMinimum": 0
+                        },
+                        "crisp": {
+                          "description": "Drawn with straight edges, kept out of the skin of growth that softens an overgrown wreck.",
+                          "type": "boolean"
                         },
                         "only": {
                           "description": "A part that only the ship as built had, or only the wreck has. Without it, both.",
