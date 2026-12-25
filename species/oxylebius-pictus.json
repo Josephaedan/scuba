@@ -6,9 +6,17 @@
   "scientificName": "Oxylebius pictus",
   "size": 0.2,
   "proportions": {
-    "deep": 1,
-    "thick": 0.9,
-    "spiny": true
+    "deep": 0.96,
+    "thick": 0.86,
+    "spiny": true,
+    "top": [
+      [0, 0.015],
+      [0.12, 0.068],
+      [0.3, 0.098],
+      [0.55, 0.088],
+      [0.82, 0.055],
+      [1, 0.046]
+    ]
   },
   "colours": {
     "iris": "#b84422"
@@ -25,55 +33,56 @@
     "marks": [
       {
         "type": "bar",
-        "colour": [0.18, 0.07, 0.04],
-        "at": 0.22,
-        "width": 0.055,
-        "slant": 0.06
+        "colour": [0.36, 0.1, 0.045],
+        "at": 0.21,
+        "width": 0.058,
+        "slant": 0.09
       },
       {
         "type": "bar",
-        "colour": [0.18, 0.07, 0.04],
-        "at": 0.38,
-        "width": 0.058,
-        "slant": 0.05
+        "colour": [0.32, 0.085, 0.04],
+        "at": 0.37,
+        "width": 0.062,
+        "slant": -0.04
       },
       {
         "type": "bar",
-        "colour": [0.18, 0.07, 0.04],
-        "at": 0.54,
-        "width": 0.058,
+        "colour": [0.38, 0.11, 0.05],
+        "at": 0.53,
+        "width": 0.052,
+        "slant": 0.08
+      },
+      {
+        "type": "bar",
+        "colour": [0.3, 0.08, 0.035],
+        "at": 0.7,
+        "width": 0.064,
+        "slant": -0.05
+      },
+      {
+        "type": "bar",
+        "colour": [0.34, 0.095, 0.04],
+        "at": 0.86,
+        "width": 0.048,
         "slant": 0.04
       },
       {
-        "type": "bar",
-        "colour": [0.18, 0.07, 0.04],
-        "at": 0.7,
-        "width": 0.055,
-        "slant": 0.03
-      },
-      {
-        "type": "bar",
-        "colour": [0.18, 0.07, 0.04],
-        "at": 0.86,
-        "width": 0.05
-      },
-      {
         "type": "dots",
-        "colour": [0.78, 0.22, 0.08],
-        "density": 42,
-        "radius": 0.2,
+        "colour": [0.82, 0.22, 0.06],
+        "density": 48,
+        "radius": 0.22,
         "from": 0.05,
-        "to": 0.3
+        "to": 0.32
       }
     ]
   },
   "fins": {
     "name": "painted",
     "colours": {
-      "base": [0.58, 0.44, 0.3],
-      "spots": [0.2, 0.08, 0.04]
+      "base": [0.68, 0.28, 0.14],
+      "spots": [0.22, 0.06, 0.03]
     },
-    "opacity": 0.82
+    "opacity": 0.94
   },
   "habitat": "reef",
   "behaviour": {
