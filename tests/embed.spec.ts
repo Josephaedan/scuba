@@ -189,6 +189,7 @@ test("the host switches month and time slot", async ({ page }) => {
     "true",
   );
   // The diver's own choice on the panel is reported back.
+  await page.locator("#menu-btn").click();
   await page.locator('#bars button[data-m="10"]').click();
   expect(await state()).toEqual([11, "night"]);
 

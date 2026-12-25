@@ -309,6 +309,7 @@ test.describe("quality levels (browser)", () => {
     ).toHaveAttribute("aria-pressed", "true");
 
     // HUD control switches to low.
+    await page.locator("#menu-btn").click();
     await page.locator('#quality button[data-q="low"]').click();
     await expect(page.locator('#quality button[data-q="low"]')).toHaveAttribute(
       "aria-pressed",
