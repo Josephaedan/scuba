@@ -310,6 +310,15 @@ Every coral and anemone that iNaturalist records within 3 km of Richelieu Rock i
 - Turf has no label on the reef, or every other look at the rock would name it. `?coral=turf` shows and labels it.
 - Anemonefish sit at 0.45 of the anemone's size above its foot, and the tentacles reach past that.
 
+## Dive atlas
+
+`index.html` is the dive atlas (no WebGPU required) and `dive.html` is the 3D dive. Old links with `?site=` on `index.html` redirect to `dive.html` with all query options kept.
+
+- `src/atlas/` is the deep module (`openAtlas(source)`) with `createHttpAtlasSource` and `createMemoryAtlasSource`.
+- `npm run atlas:data` runs `scripts/build-atlas-data.mjs` to generate compact JSON files under `public/atlas-data/` from `sites/*.json`, `catalogue/` (preferring resolved CC0/CC BY/CC BY-NC records), and heavily smoothed GMRT ocean bathymetry (CC BY 4.0, not for navigation). Site depth maps are computed at 0.4 m resolution from the dive's own terrain code.
+- `scripts/record-loops.mjs` records short 6 s WebM loops of our own 3D animal models into `public/atlas-data/loops/` (always run through `gpu.sh 1`). Loops load lazily and stay paused when `prefers-reduced-motion: reduce` is set.
+- `src/atlas/buhlmann.ts` computes simulated no-stop times (Bühlmann ZH-L16C, 1995, air, sea level, GF 100/100). Not for real diving.
+
 ## Map of `src/`
 
 - `main.ts`: the demo page. It uses only the public interface.
