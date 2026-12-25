@@ -18,7 +18,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  if(m==5u&&b.w>0.){let f=bn[14][select(1,0,p.x<0.)].x;q.z+=f*b.w*b.w*.30;q.y+=abs(f)*b.w*b.w*.08;nn=normalize(n+vec3f(0.,f*b.w*1.1,0.)*n.z);}
  var col=col0;
  // BCD air cell (m == 6u): visibly expands/contracts along its normal with the real buoyancy fill (bn[14][1].y in 0..1).
- if(m==6u){let fill=bn[14][1].y;let puff=mix(-.012,.056,fill);q+=nn*puff;}
+ if(m==6u){let fill=bn[14][1].y;let puff=mix(-.012,.036,fill);q+=nn*puff;}
  if((m<4u||m==6u||m==8u||m==9u)&&col0.r>1.1&&col0.r<2.){col=select(bn[14][0].yzw,bn[14][3].rgb,col0.r<1.65);}
  let w=(M*vec4f(q,1.)).xyz;return O(g.vp*vec4f(w,1.),w,(M*vec4f(nn,0.)).xyz,col,p,m);}
 // anti-aliased mask: 1 where the field is positive

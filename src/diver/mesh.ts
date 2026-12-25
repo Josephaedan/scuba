@@ -1204,7 +1204,7 @@ export function diverMesh() {
   );
   // SPG / pressure gauge console clipped at lower left pocket.
   loft(
-    [-0.168, 0.155, -0.022],
+    [-0.182, 0.155, -0.034],
     [0, 1, 0],
     EX,
     EZ,
@@ -1219,7 +1219,7 @@ export function diverMesh() {
   );
   // Bright pale-cyan gauge dial face.
   loft(
-    [-0.168, 0.188, -0.034],
+    [-0.182, 0.188, -0.046],
     [0, 0, -1],
     EX,
     EY,
@@ -1237,9 +1237,9 @@ export function diverMesh() {
         [
           [-0.02, firstStageY - 0.01, firstStageZ],
           [-0.125, 0.45, 0.145],
-          [-0.205, 0.33, 0.05],
-          [-0.205, 0.22, 0.01],
-          [-0.172, 0.158, -0.022],
+          [-0.222, 0.33, 0.045],
+          [-0.226, 0.22, 0.0],
+          [-0.186, 0.158, -0.034],
         ],
         i / 27,
       ),

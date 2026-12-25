@@ -33,6 +33,9 @@
 //     order, by the build (which may make more);
 //   - every piece of the prototype's growth (all six kinds) must have the same kind, position, spacing, size, up
 //     vector, turn and baked light; colour and flex are compared for the last four kinds only;
+//   - the diver model was replaced on purpose, so its mesh, its bone matrices and the place its inflator vents
+//     are left out of the uploads, and its triangle count is not compared. In third person, neither are the
+//     torch and the bubbles, which start at its hand and mouth. How every diver swims still is;
 //   - growth instance rows are not compared, and the pieces the build adds are left out of the build line;
 //   - every shader module of the prototype must be unchanged, except the growth one, which is gone; added
 //     modules are listed. In `post`, the lines that step the light beams are left out (see withoutBeamSteps).
@@ -235,9 +238,14 @@ const syntheticFrames = () => {
     // The global lighting uniform grew from 56 floats (224 B) to 72 floats (288 B) for time-of-day slots (#13);
     // compare the first 56 floats exactly so every original field must still match byte for byte.
     const len = u.length === 288 ? 224 : u.length;
-    let h = 0x811c9dc5;
-    for (let i = 0; i < len; i++) h = Math.imul(h ^ u[i], 16777619) >>> 0;
-    return `${len}:${h}`;
+    // Torch position, torch direction and mouth (floats 40 to 51) get a hash of their own: see `bodyless`.
+    const onBody = (i) => len === 224 && i >= 160 && i < 208;
+    let h = 0x811c9dc5,
+      body = 0x811c9dc5;
+    for (let i = 0; i < len; i++)
+      if (onBody(i)) body = Math.imul(body ^ u[i], 16777619) >>> 0;
+      else h = Math.imul(h ^ u[i], 16777619) >>> 0;
+    return len === 224 ? `${len}:${h}:${body}` : `${len}:${h}`;
   };
   const wb = GPUQueue.prototype.writeBuffer;
   GPUQueue.prototype.writeBuffer = function (...a) {
@@ -487,6 +495,7 @@ const first = (r) => r["third-person"];
 // The load time in ms varies run to run, so it is removed before comparing, and so is the count of added pieces.
 const noMs = (s) =>
   s.replace(/built in \d+ ms, /, "built in <ms>, ").replace(/ \d+ added,/, "");
+const noDiver = (s) => s.replace(/diver \d+ tris/, "diver");
 const eq = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 // True if every item of `part` is found in `whole`, in the same order.
 const within = (part, whole) => {
@@ -496,15 +505,31 @@ const within = (part, whole) => {
 };
 // The prototype's uploads in order are the terrain's vertices and indices, then the growth meshes: soft coral near
 // and far, sea fan, anemone, hard coral, sun coral, turf. All seven are replaced.
-const keptUploads = (uploads) => uploads.filter((_, i) => i < 2 || i > 8);
+const keptUploads = (uploads) =>
+  notDiver(uploads.filter((_, i) => i < 2 || i > 8));
+// The diver model's own uploads, known by their size in bytes: the mesh (3 vertices of 15 floats a triangle), the
+// bone matrices (14 then, 15 now) and, in the build only, the place where the inflator vents (4 floats).
+const diverTris = (r) => +(/diver (\d+) tris/.exec(first(r).diver)?.[1] ?? 0);
+const diverSizes = new Set([
+  diverTris(a) * 180,
+  diverTris(c) * 180,
+  14 * 64,
+  15 * 64,
+  16,
+]);
+// In third person the torch and the bubbles start at the diver's hand and mouth, which the new body moved.
+const bodyless = (uploads) =>
+  uploads.map((u) => u.split(":").slice(0, 2).join(":"));
+const notDiver = (uploads) =>
+  uploads.filter((u) => !diverSizes.has(+u.split(":")[0]));
 check(
   "build statistics line (load time ignored)",
   noMs(first(a).built) === noMs(first(c).built),
   `${first(a).built}\n      vs ${first(c).built}`,
 );
 check(
-  "diver triangle line",
-  first(a).diver === first(c).diver,
+  "fish triangle line (the diver's own count left out)",
+  noDiver(first(a).diver) === noDiver(first(c).diver),
   `${first(a).diver}\n      vs ${first(c).diver}`,
 );
 for (const v of views) {
@@ -539,10 +564,12 @@ for (const v of views) {
     eq(x.end.fish, z.end.fish),
     `original-vs-original stable: ${eq(x.end.fish, y.end.fish)}`,
   );
-  const after = (r) => r.end.uploads.slice(r.setup.uploads.length);
+  const after = (r) => notDiver(r.end.uploads.slice(r.setup.uploads.length));
   check(
     `uploads during ${FRAMES} frames, other than growth instance rows` + tag,
-    eq(after(x), after(z)),
+    v.name === "third-person"
+      ? eq(bodyless(after(x)), bodyless(after(z)))
+      : eq(after(x), after(z)),
     `${after(x).length} uploads; original-vs-original stable: ${eq(after(x), after(y))}`,
   );
   check(
@@ -616,7 +643,7 @@ check(
 );
 check(
   "swim: the prototype's buffer uploads, less its growth meshes",
-  within(keptUploads(sa.end.uploads), sc.end.uploads),
+  within(bodyless(keptUploads(sa.end.uploads)), bodyless(sc.end.uploads)),
   `${sa.end.uploads.length} whole-buffer uploads; original-vs-original stable: ${eq(sa.end.uploads, sb.end.uploads)}`,
 );
 // Compare every single texel of the 3D SDF distance texture outside the macro rock's bounding box.

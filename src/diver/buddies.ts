@@ -79,7 +79,7 @@ export function updateBuddies(
       ah = to[0] * Math.sin(S.yaw) - to[2] * Math.cos(S.yaw);
     S.v = q.v;
     const sp = len(S.v);
-    // Small, staggered buoyancy trim adjustments so buddies occasionally use their BCD inflator.
+    // Now and then a buddy reaches for the inflator. Only the pose is told, so the swimming stays the same.
     const trim =
       Math.abs(to[1]) < 0.35
         ? Math.max(0, Math.sin(t * 0.23 + i * 2.7) - 0.86) * 2.8 -
@@ -89,7 +89,7 @@ export function updateBuddies(
       f: far && Math.abs(off) < 1 && ah > sp * 1.2,
       s: !far && ah < -0.8 && sp > 0.15,
       t: Math.abs(off) > 0.75 ? Math.sign(off) : 0,
-      z: clamp(to[1] * 0.8 - S.v[1] * 1.5 + trim, -0.5, 0.5),
+      z: clamp(to[1] * 0.8 - S.v[1] * 1.5, -0.5, 0.5),
       look: [ly, clamp(to[1] / Math.max(L, 2), -0.2, 0.2)],
       k: 1.55,
       boost: L > 3.2 ? 1.25 : 0,
@@ -104,7 +104,7 @@ export function updateBuddies(
     const fw = dirOf(S.yaw + clamp(wrap(me.yaw - S.yaw), -0.5, 0.5), S.pit);
     q.d.pose(
       add(q.p, [0, 0.05 * Math.sin(t * 1.1 + i * 2), 0]),
-      S,
+      { ...S, z: clamp(S.z + trim, -1, 1) },
       fw,
       add(q.p, fw, 5),
       dt,
