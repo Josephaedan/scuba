@@ -142,8 +142,10 @@ export function createIdentifier(
         best = inf;
       }
     };
+    // the one ?fish= holds before the eye is named whatever swims behind it
     for (const f of sc.pop.indiv)
-      if (f.sched?.state !== "hidden") chk(f.p, f.z * 0.6, f);
+      if (f.sched?.state !== "hidden")
+        chk(f.p, f.z * 0.6, f, f.b === "show" ? 0 : 1);
     for (const s of sc.schools) {
       const ss = schoolSchedule(s);
       if (ss?.absent && Math.hypot(...ss.offset) > 6) continue;
