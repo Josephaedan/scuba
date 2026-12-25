@@ -340,6 +340,7 @@ export function buildTerrain(site: Site, bare = false): Terrain {
     }
   };
   let crust: Terrain["crust"];
+  const fell: Vec3[] = [];
   /** Light on the skin of the thin parts. Out in the open even the back of a beam has the light of the water round it. */
   const litOutside = (p: number[], n: number[]) => {
     const [sky, sun] = lightOn(p, n);
@@ -419,8 +420,8 @@ export function buildTerrain(site: Site, bare = false): Terrain {
           ship.slabs,
           ship.tubes.filter(crusted),
           (p) =>
-            ship.distance(p[0], p[1], p[2]) < 0.4 ||
-            p[1] - floorHeight(p[0], p[2]) < 0.3,
+            // The field as drawn, without the scraps that were taken out of it. It has none of the thin parts yet.
+            field.distance([p[0], p[1], p[2]]) < 0,
         ),
         light = evened(
           skin.i,
@@ -447,6 +448,7 @@ export function buildTerrain(site: Site, bare = false): Terrain {
       }
       for (const k of skin.i) I.push(first + k);
       crust = { first, count: skin.v.length / 7 };
+      for (const p of skin.fell) fell.push(p);
       extra(
         detailMesh(
           ship.tubes.filter((t) => !crusted(t)),
@@ -462,7 +464,7 @@ export function buildTerrain(site: Site, bare = false): Terrain {
     for (const s of ship.slabs) slabMesh(s, plates);
     extra(plates);
   }
-  field.addStandIns();
+  field.addStandIns(fell);
   const vertices = new Float32Array(V);
   return {
     V: vertices,
