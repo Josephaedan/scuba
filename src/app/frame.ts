@@ -73,6 +73,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     dvn,
     dm,
     dbn,
+    ventBuf,
     buddies,
     bind,
   } = sc;
@@ -241,6 +242,11 @@ export function createFrame(sc: Scene): (now: number) => void {
     const aim = len(ob) > 0.05 ? add(body, SF, 12) : add(e, own, 13);
     diver.pose(body, me, SF, aim, dt, t);
     dev.queue.writeBuffer(dbn, 0, diver.out);
+    dev.queue.writeBuffer(
+      ventBuf,
+      0,
+      new Float32Array([diver.vent[0], diver.vent[1], diver.vent[2], diver.def]),
+    );
     updateBuddies(dev, buddies, T.field, {
       cam,
       me,
@@ -493,6 +499,17 @@ export function createFrame(sc: Scene): (now: number) => void {
       p.setBindGroup(0, bind.bD);
       p.setVertexBuffer(0, dvb);
       p.draw(dvn);
+    } else if (
+      !settings.third &&
+      zoomed < 0.35 &&
+      (diver.inf > 0.02 || diver.def > 0.02)
+    ) {
+      // First-person view: show left hand, corrugated hose and inflator when adjusting buoyancy.
+      p.setPipeline(pD);
+      p.setBindGroup(0, bind.bD);
+      p.setVertexBuffer(0, dvb);
+      p.draw(dm.fpEnd - dm.fpAt, 1, dm.fpAt);
+      p.draw(dm.leftHandEnd - dm.leftHandAt, 1, dm.leftHandAt);
     }
     p.setPipeline(pD);
     p.setVertexBuffer(0, dvb);
@@ -566,9 +583,9 @@ export function createFrame(sc: Scene): (now: number) => void {
     p.draw(3);
     p.setPipeline(pN);
     p.setBindGroup(0, bind.bN);
-    // no bubbles across the lens: the last 45 of them are the diver's breath
+    // no bubbles across the lens: 45 are the diver's breath, 30 are the BCD deflate vent
     // and the marine snow goes with them: so near the lens it would break up into dots
-    p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2645);
+    p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2675);
     p.end();
     mag.probe(en, {
       depth: views.dep,

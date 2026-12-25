@@ -31,10 +31,13 @@ export const BN: Vec3[] = [
     off3(sd(s, KNE), SD, 0.46),
   ]),
   ...[-1, 1].flatMap((s) => [sd(s, SHO), off3(sd(s, SHO), sd(s, UA), 0.295)]),
+  // 13: BCD power inflator head (clipped on front-left chest at rest).
+  [-0.105, 0.34, -0.122],
 ];
 // colours above 1 are slots filled per diver: 1.5 tank, 1.8 accent
 export const DARK = [0.018, 0.015, 0.045],
   GREY = [0.048, 0.042, 0.11],
   METAL = [0.34, 0.37, 0.38],
+  YELLOW = [0.88, 0.64, 0.06],
   TANK = [1.5, 0, 0],
   ACC = [1.8, 0, 0];

@@ -272,6 +272,7 @@ export function buildScene(o: BuildOptions): {
   });
   const gd = new Float32Array(72),
     gu = buf(dev, gd, GPUBufferUsage.UNIFORM);
+  const ventBuf = buf(dev, new Float32Array(4), GPUBufferUsage.UNIFORM);
   const corals = createCorals(dev, {
     globals: gu,
     pieces: [...inst, ...added],
@@ -442,6 +443,7 @@ export function buildScene(o: BuildOptions): {
     dvn,
     dm,
     dbn,
+    ventBuf,
     buddies,
     schools,
     gu,
@@ -606,7 +608,7 @@ export function buildScene(o: BuildOptions): {
       bD: lg(pD, B(gu), B(dbn)),
       bX: buddies.map((b) => lg(pD, B(gu), B(b.b))),
       bS: bg(dev, sp.pS, B(gu)),
-      bN: bg(dev, sp.pN, B(gu)),
+      bN: bg(dev, sp.pN, B(gu), B(ventBuf)),
     };
     post = (hdr, dep) => lg(sp.pP, B(gu), hdr, dep);
     if (pM) macro.use(pM, lg(pM.body, B(gu)), gu);

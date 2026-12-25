@@ -1,6 +1,6 @@
 // Diver pose: frog kick, rotation helpers and the per-frame bone pose.
 import type { Mat3, Vec, Vec3 } from "../maths/types";
-import { BN, FA, sd } from "./skeleton";
+import { BN, FA, off3, sd } from "./skeleton";
 import { clamp } from "../maths/util";
 import { add, cross, dot, norm, sub } from "../maths/vec";
 import type { SwimState } from "../swim/swim";
@@ -20,7 +20,11 @@ export interface DiverRig {
   go: number;
   lamp: number[];
   mouth: number[];
+  vent: number[];
   back: number[];
+  inf: number;
+  def: number;
+  fill: number;
   aim?: number[];
   feet?: number[];
   ldir?: number[];
@@ -130,7 +134,7 @@ export function makeDiver(
   suit: number[],
   lead = true,
 ): DiverRig {
-  const out = new Float32Array(14 * 16);
+  const out = new Float32Array(15 * 16);
   const st: DiverRig = {
     flex: [0, 0],
     lk: [],
@@ -142,7 +146,11 @@ export function makeDiver(
     go: 0,
     lamp: [...p],
     mouth: [...p],
+    vent: [...p],
     back: [0, 0, 1],
+    inf: 0,
+    def: 0,
+    fill: 0.32,
     tip: [],
     out,
     pose: () => {},
@@ -152,8 +160,9 @@ export function makeDiver(
     [0, 1, 0],
     [0, 0, 1],
   ];
-  out.set([0, ...suit], 13 * 16);
-  out.set([...fin, 0, ...tank, 0], 13 * 16 + 8);
+  out.set([0, ...suit], 14 * 16);
+  out.set([0, 0.32, 0, 0], 14 * 16 + 4);
+  out.set([...fin, 0, ...tank, 0], 14 * 16 + 8);
   st.pose = (p, q, F, aim, dt, t) => {
     st.go = q.go;
     st.yaw = q.yaw;
@@ -178,8 +187,8 @@ export function makeDiver(
       loc = (d: Vec): Vec3 => [dot(d, X), dot(d, Y), dot(d, Z)],
       org = sub(p, mv(W, [0, 0.3, 0]));
     st.back = Y;
-    const R: Mat3[] = new Array<Mat3>(13),
-      J: Vec3[] = new Array<Vec3>(13),
+    const R: Mat3[] = new Array<Mat3>(14),
+      J: Vec3[] = new Array<Vec3>(14),
       set = (b: number, rot: Mat3, par?: number) => {
         R[b] = rot;
         J[b] =
@@ -227,38 +236,58 @@ export function makeDiver(
       st.ft[h] = tp;
       st.flex[h] +=
         (clamp(-v * 0.42, -0.75, 0.75) - st.flex[h]) * (1 - Math.exp(-dt * 11));
-      out[13 * 16 + h * 4] = st.flex[h];
+      out[14 * 16 + h * 4] = st.flex[h];
     }
+
+    // Real buoyancy state from swim.ts drives the BCD air cell fill (0 = empty, 1 = full).
+    st.fill = clamp(0.32 + (q.b / 0.42) * 0.68, 0, 1);
+    out[14 * 16 + 5] = st.fill;
+
+    // Smooth inflate (Space: z > 0) and deflate (Ctrl: z < 0) reach transitions.
+    const wantInf = clamp(q.z, 0, 1);
+    const wantDef = clamp(-q.z, 0, 1);
+    const armK = 1 - Math.exp(-dt * 9);
+    st.inf += (wantInf - st.inf) * armK;
+    st.def += (wantDef - st.def) * armK;
 
     const mx = (a: Vec, b: Vec, t: number): Vec3 =>
         norm(a.map((v, i) => v + (b[i] - v) * t)),
-      zu = Math.max(q.z, 0),
-      zd = Math.max(-q.z, 0),
+      zu = st.inf,
+      zd = st.def,
       lh = (a: Vec, u: Vec, d: Vec): Vec3 => mx(mx(a, u, zu), d, zd);
-    set(
-      9,
-      rotTo(
-        rest(9, 10),
-        lh(
-          norm([-0.34, 0.3, -0.8 + 0.05 * surge]),
-          [-0.62, -0.3, -0.7],
-          [-0.55, 0.62, 0.5],
-        ),
+    // Left arm reaches to grip the power inflator on Space (held forward-left of chest),
+    // and raises it cleanly above the left shoulder on Ctrl.
+    const uaRest = norm([-0.34, 0.3, -0.8 + 0.05 * surge]);
+    const faRest = norm([0.3, 0.9, -0.1 + 0.1 * surge]);
+    const uaInf = norm([-0.42, 0.34, -0.84]);
+    const faInf = norm([0.3, 0.88, 0.36]);
+    const uaDef = norm([-0.46, 0.72, 0.52]);
+    const faDef = norm([0.14, 0.72, 0.68]);
+    set(9, rotTo(rest(9, 10), lh(uaRest, uaInf, uaDef)), 1);
+    set(10, rotTo(sd(-1, FA), lh(faRest, faInf, faDef)), 9);
+    // Bone 13: BCD power inflator head.
+    // Clipped at chest at rest; follows the EXACT left hand grip on inflate and deflate
+    // so hand and inflator always meet seamlessly in both third-person and first-person views.
+    const infChest = add(J[1], mv(R[1], sub(BN[13], BN[1])));
+    const leftWristRest = off3(BN[10], sd(-1, FA), 0.265);
+    const leftGripLocal = off3(leftWristRest, sd(-1, FA), 0.02);
+    const leftGrip = add(J[10], mv(R[10], sub(leftGripLocal, BN[10])));
+    const holdAmt = clamp(Math.max(zu, zd) * 2.0, 0, 1);
+    const infRot = rotTo(
+      [0, 1, 0],
+      mx(
+        mx([0, 1, 0], norm([-0.08, 0.88, 0.46]), zu),
+        norm([-0.15, 0.72, 0.68]),
+        zd,
       ),
-      1,
     );
-    set(
-      10,
-      rotTo(
-        sd(-1, FA),
-        lh(
-          norm([0.3, 0.9, -0.1 + 0.1 * surge]),
-          [0.72, 0.62, -0.25],
-          [0.1, 0.72, 0.68],
-        ),
-      ),
-      9,
-    );
+    R[13] = infRot;
+    J[13] = [
+      infChest[0] + (leftGrip[0] - infChest[0]) * holdAmt,
+      infChest[1] + (leftGrip[1] - infChest[1]) * holdAmt,
+      infChest[2] + (leftGrip[2] - infChest[2]) * holdAmt,
+    ];
+
     const ra = norm([0.42, 0.42, -0.66]);
     set(11, rotTo(rest(11, 12), ra), 1);
     const hand = add(add(J[1], mv(R[1], sub(BN[11], BN[1]))), ra, 0.295),
@@ -274,7 +303,7 @@ export function makeDiver(
       ? norm(add(st.aim, sub(ad, st.aim), 1 - Math.exp(-dt * 9)))
       : ad;
     set(12, rotTo(FA, st.aim), 11);
-    for (let b = 0; b < 13; b++) {
+    for (let b = 0; b < 14; b++) {
       const M = R[b].map((c: Vec) => mv(W, c)),
         T = add(org, mv(W, sub(J[b], mv(R[b], BN[b]))));
       out.set([...M[0], 0, ...M[1], 0, ...M[2], 0, ...T, 1], b * 16);
@@ -283,6 +312,7 @@ export function makeDiver(
       add(org, mv(W, add(J[b], mv(R[b], sub(q, BN[b])))));
     st.lamp = wp(12, st.tip);
     st.mouth = wp(2, [0, 0.624, -0.12]);
+    st.vent = wp(13, [BN[13][0], BN[13][1] + 0.025, BN[13][2]]);
     st.ldir = mv(W, st.aim);
     st.feet = add(org, mv(W, [0, -1.02, 0.05]));
   };

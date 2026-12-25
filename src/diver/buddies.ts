@@ -79,11 +79,17 @@ export function updateBuddies(
       ah = to[0] * Math.sin(S.yaw) - to[2] * Math.cos(S.yaw);
     S.v = q.v;
     const sp = len(S.v);
+    // Small, staggered buoyancy trim adjustments so buddies occasionally use their BCD inflator.
+    const trim =
+      Math.abs(to[1]) < 0.35
+        ? Math.max(0, Math.sin(t * 0.23 + i * 2.7) - 0.86) * 2.8 -
+          Math.max(0, Math.sin(t * 0.19 + i * 2.7 + 3.1) - 0.86) * 2.8
+        : 0;
     S.step(dt, {
       f: far && Math.abs(off) < 1 && ah > sp * 1.2,
       s: !far && ah < -0.8 && sp > 0.15,
       t: Math.abs(off) > 0.75 ? Math.sign(off) : 0,
-      z: clamp(to[1] * 0.8 - S.v[1] * 1.5, -0.5, 0.5),
+      z: clamp(to[1] * 0.8 - S.v[1] * 1.5 + trim, -0.5, 0.5),
       look: [ly, clamp(to[1] / Math.max(L, 2), -0.2, 0.2)],
       k: 1.55,
       boost: L > 3.2 ? 1.25 : 0,

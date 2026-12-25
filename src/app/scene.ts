@@ -104,8 +104,16 @@ export interface Scene {
   diver: DiverRig;
   dvb: GPUBuffer;
   dvn: number;
-  dm: { torchAt: number; tip: number[] };
+  dm: {
+    torchAt: number;
+    tip: number[];
+    fpAt: number;
+    fpEnd: number;
+    leftHandAt: number;
+    leftHandEnd: number;
+  };
   dbn: GPUBuffer;
+  ventBuf: GPUBuffer;
   buddies: Buddy[];
   bind: Binds;
   schools: School[];

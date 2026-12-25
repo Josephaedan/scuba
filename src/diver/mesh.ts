@@ -13,6 +13,7 @@ import {
   SHO,
   TANK,
   UA,
+  YELLOW,
   nrm,
   off3,
   sd,
@@ -446,7 +447,11 @@ export function diverMesh() {
     });
   }
   // hands: palm, four resting fingers and a thumb in one skin
+  // Track left hand (h == 0) range so first-person view can show hand + hose + inflator cleanly.
+  let leftHandAt = 0,
+    leftHandEnd = 0;
   arms.forEach((a, h) => {
+    if (h === 0) leftHandAt = V.length / 15;
     const s = a.s,
       D = sd(s, FA),
       U = norm(cross(D, [0, -0.62, -0.72])),
@@ -505,6 +510,7 @@ export function diverMesh() {
       w: on(10 + h * 2),
       m: 0,
     }));
+    if (h === 0) leftHandEnd = V.length / 15;
   });
   // round, smooth lofts for equipment: stations are [distance, half width, half depth, offset along v]
   const loft = (
@@ -627,6 +633,7 @@ export function diverMesh() {
       sg = 12,
       mat: keyof typeof MAT_IDS = "cloth",
       flex: (t: number) => number = () => 0,
+      rib = 0,
     ) => {
       let U: Vec3 | null = null;
       const F = P.map((p, i): [Vec3, Vec3] => {
@@ -650,12 +657,13 @@ export function diverMesh() {
           ]) {
             const g = (c / sg) * 6.28318,
               t = a / (P.length - 1),
+              r = rib ? rad * (1 + 0.16 * Math.sin(t * rib * Math.PI)) : rad,
               n = add(
                 F[a][0].map((x) => x * Math.cos(g)),
                 F[a][1],
                 Math.sin(g),
               );
-            vtx(add(P[a], n, rad), n, col, w(t), MAT[mat], flex(t));
+            vtx(add(P[a], n, r), n, col, w(t), MAT[mat], flex(t));
           }
     };
   // Ribbon strap following a 3D spline with rectangular cross-section (flat against torso).
@@ -1015,9 +1023,274 @@ export function diverMesh() {
     ],
     { n: 20, sub: 2, col: METAL, b: 1, mat: "gloss" },
   );
-  const D = FA,
+  // Step 4: Hoses, power inflator (with two buttons), primary regulator, octopus, gauge and torch.
+  const firstStageY = TY0 + TL + 0.032;
+  const firstStageZ = TZ - 0.042;
+  // Primary second-stage regulator at the mouth.
+  loft(
+    [0, 0.624, -0.068],
+    [0, 0, -1],
+    EX,
+    EY,
+    [
+      [0, 0.01, 0.009],
+      [0.012, 0.016, 0.013],
+      [0.022, 0.027, 0.021],
+      [0.034, 0.027, 0.021],
+      [0.043, 0.016, 0.012],
+      [0.046, 0, 0],
+    ],
+    { n: 24, sub: 3, col: GREY, b: 2, mat: "gloss" },
+  );
+  // Primary regulator hose: from first stage right port around right shoulder/neck to mouthpiece.
+  tube(
+    Array.from({ length: 33 }, (_, i) =>
+      cr(
+        [
+          [0.02, firstStageY, firstStageZ],
+          [0.095, 0.56, 0.12],
+          [0.145, 0.545, 0.03],
+          [0.12, 0.585, -0.055],
+          [0.024, 0.622, -0.092],
+        ],
+        i / 32,
+      ),
+    ),
+    0.0062,
+    DARK,
+    (t) => [1, 2, 1 - ss(0.35, 0.95, t), 0, 0],
+    12,
+  );
+  // Octopus (spare second-stage regulator) clipped cleanly on right chest D-ring.
+  loft(
+    [0.096, 0.275, -0.096],
+    [0, 0, -1],
+    EX,
+    EY,
+    [
+      [0, 0, 0],
+      [0.008, 0.024, 0.024],
+      [0.022, 0.028, 0.028],
+      [0.032, 0.022, 0.022],
+      [0.036, 0, 0],
+    ],
+    { n: 20, sub: 2, col: YELLOW, b: 1, mat: "gloss" },
+  );
+  // Octopus yellow hose routing from first stage down right side to clipped octo.
+  tube(
+    Array.from({ length: 28 }, (_, i) =>
+      cr(
+        [
+          [0.022, firstStageY - 0.008, firstStageZ],
+          [0.11, 0.51, 0.135],
+          [0.175, 0.405, 0.02],
+          [0.16, 0.285, -0.075],
+          [0.105, 0.275, -0.105],
+        ],
+        i / 27,
+      ),
+    ),
+    0.0058,
+    YELLOW,
+    () => [1, 1, 1, 0, 0],
+    10,
+  );
+  // SPG / pressure gauge console clipped at lower left pocket.
+  loft(
+    [-0.145, 0.155, -0.052],
+    [0, 1, 0],
+    EX,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.006, 0.021, 0.012],
+      [0.058, 0.022, 0.012],
+      [0.068, 0.016, 0.009],
+      [0.072, 0, 0],
+    ],
+    { n: 16, sub: 2, col: DARK, b: 1, mat: "gloss" },
+  );
+  // Bright pale-cyan gauge dial face.
+  loft(
+    [-0.145, 0.188, -0.064],
+    [0, 0, -1],
+    EX,
+    EY,
+    [
+      [0, 0, 0],
+      [0.002, 0.016, 0.016],
+      [0.004, 0, 0],
+    ],
+    { n: 16, sub: 2, col: [0.65, 0.88, 0.86], b: 1, mat: "cloth" },
+  );
+  // Thin HP hose from first stage left side down around waist to SPG console.
+  tube(
+    Array.from({ length: 28 }, (_, i) =>
+      cr(
+        [
+          [-0.02, firstStageY - 0.01, firstStageZ],
+          [-0.11, 0.51, 0.13],
+          [-0.182, 0.36, 0.05],
+          [-0.178, 0.21, -0.015],
+          [-0.148, 0.155, -0.052],
+        ],
+        i / 27,
+      ),
+    ),
+    0.0046,
+    DARK,
+    () => [1, 1, 1, 0, 0],
+    8,
+  );
+
+  // First-person slice: corrugated hose + power inflator + LP hose (bone 1 -> bone 13).
+  // Kept contiguous before torchAt so first-person view can draw it cleanly without head/chest clipping.
+  const fpAt = V.length / 15;
+  const infAt = BN[13];
+  // Ribbed corrugated inflator hose from left shoulder elbow to inflator head (bone 13).
+  tube(
+    Array.from({ length: 73 }, (_, i) =>
+      cr(
+        [
+          [-0.088, 0.47, 0.055],
+          [-0.105, 0.505, 0.005],
+          [-0.118, 0.465, -0.075],
+          [-0.112, 0.405, -0.118],
+          [infAt[0], infAt[1] + 0.025, infAt[2]],
+        ],
+        i / 72,
+      ),
+    ),
+    0.014,
+    DARK,
+    (t) => [1, 13, 1 - ss(0.18, 0.92, t), 0, 0],
+    16,
+    "cloth",
+    () => 0,
+    24,
+  );
+  // Shoulder dump valve collar where corrugated hose attaches to BCD left shoulder.
+  loft(
+    [-0.088, 0.47, 0.055],
+    [0, 1, -0.4],
+    EX,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.005, 0.021, 0.021],
+      [0.022, 0.021, 0.021],
+      [0.026, 0, 0],
+    ],
+    { n: 16, sub: 2, col: BCD_SOFT, b: 1, mat: "cloth" },
+  );
+  // Power inflator head body (bone 13).
+  loft(
+    [infAt[0], infAt[1] + 0.028, infAt[2]],
+    [0, -1, 0],
+    EX,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.008, 0.016, 0.016],
+      [0.024, 0.019, 0.022],
+      [0.058, 0.019, 0.022],
+      [0.072, 0.015, 0.015],
+      [0.076, 0, 0],
+    ],
+    { n: 18, sub: 2, col: GREY, b: 13, mat: "gloss" },
+  );
+  // Inflate button (accent-coloured button on outer side of inflator head).
+  loft(
+    [infAt[0] - 0.018, infAt[1] - 0.005, infAt[2] - 0.004],
+    [-1, 0, 0],
+    EY,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.004, 0.008, 0.008],
+      [0.01, 0.0075, 0.0075],
+      [0.012, 0, 0],
+    ],
+    { n: 12, sub: 1, col: ACC, b: 13, mat: "gloss" },
+  );
+  // Deflate / oral exhaust button (larger bright-metal button facing forward/up).
+  loft(
+    [infAt[0], infAt[1] - 0.01, infAt[2] - 0.02],
+    [0, 0, -1],
+    EX,
+    EY,
+    [
+      [0, 0, 0],
+      [0.004, 0.01, 0.01],
+      [0.01, 0.009, 0.009],
+      [0.012, 0, 0],
+    ],
+    { n: 12, sub: 1, col: METAL, b: 13, mat: "gloss" },
+  );
+  // Thin low-pressure (LP) hose from first stage left port to power inflator quick-disconnect.
+  tube(
+    Array.from({ length: 29 }, (_, i) =>
+      cr(
+        [
+          [-0.022, firstStageY + 0.004, firstStageZ],
+          [-0.095, 0.54, 0.115],
+          [-0.145, 0.5, 0.01],
+          [-0.135, 0.425, -0.088],
+          [infAt[0] + 0.008, infAt[1] + 0.012, infAt[2] + 0.012],
+        ],
+        i / 28,
+      ),
+    ),
+    0.0048,
+    DARK,
+    (t) => [1, 13, 1 - ss(0.35, 0.95, t), 0, 0],
+    8,
+  );
+  const fpEnd = V.length / 15;
+
+  // Torch, resting along the right hand (excluded for buddies, as before).
+  const torchAt = V.length / 15,
+    D = FA,
     a = arms[1],
-    h0 = add(add(a.w, D, 0.02), norm([0, -0.62, -0.72]), 0.024);
-  const torchAt = V.length / 15;
-  return { v: new Float32Array(V), tip: add(h0, D, 0.16), torchAt };
+    h0 = add(add(a.w, D, 0.02), norm([0, -0.62, -0.72]), 0.024),
+    u = norm(cross(D, EX)),
+    v = norm(cross(D, u));
+  loft(
+    h0,
+    D,
+    u,
+    v,
+    [
+      [0, 0, 0],
+      [0.002, 0.009, 0.009],
+      [0.01, 0.0125, 0.0125],
+      [0.06, 0.0125, 0.0125],
+      [0.105, 0.013, 0.013],
+      [0.12, 0.02, 0.02],
+      [0.14, 0.0225, 0.0225],
+      [0.146, 0.0215, 0.0215],
+    ],
+    { n: 24, col: GREY, b: 12, mat: "gloss" },
+  );
+  loft(
+    h0,
+    D,
+    u,
+    v,
+    [
+      [0.1455, 0.0205, 0.0205],
+      [0.147, 0.012, 0.012],
+      [0.1475, 0, 0],
+    ],
+    { n: 24, sub: 2, col: [3, 3, 3], b: 12 },
+  );
+  return {
+    v: new Float32Array(V),
+    tip: add(h0, D, 0.16),
+    torchAt,
+    fpAt,
+    fpEnd,
+    leftHandAt,
+    leftHandEnd,
+  };
 }

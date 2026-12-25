@@ -8,15 +8,15 @@ export const DIVER =
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)col:vec3f,@location(3)bp:vec3f,@location(4)@interpolate(flat)m:u32};
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)col0:vec3f,@location(3)b:vec4f,@location(4)e:vec2f)->O{let id=u32(b.x);
  let M=bn[id&15u]*b.z+bn[u32(b.y)]*(1.-b.z-e.y)+bn[u32(e.x)]*e.y;var q=p;var nn=n;
- if(b.w>0.){let f=bn[13][select(1,0,p.x<0.)].x;q.z+=f*b.w*b.w*.30;q.y+=abs(f)*b.w*b.w*.08;nn=normalize(n+vec3f(0.,f*b.w*1.1,0.)*n.z);} // fin blade flex
+ if(b.w>0.){let f=bn[14][select(1,0,p.x<0.)].x;q.z+=f*b.w*b.w*.30;q.y+=abs(f)*b.w*b.w*.08;nn=normalize(n+vec3f(0.,f*b.w*1.1,0.)*n.z);} // fin blade flex
  var col=col0;let m=id>>4u;
- // BCD air cell (m == 6u): visibly expands/contracts along its normal with the real buoyancy fill (bn[13][1].y in 0..1).
- if(m==6u){let fill=bn[13][1].y;let puff=mix(-.006,.038,fill);q+=nn*puff;}
- if((m<4u||m==0u)&&col0.r>1.1&&col0.r<2.){col=select(bn[13][0].yzw,bn[13][3].rgb,col0.r<1.65);}
+ // BCD air cell (m == 6u): visibly expands/contracts along its normal with the real buoyancy fill (bn[14][1].y in 0..1).
+ if(m==6u){let fill=bn[14][1].y;let puff=mix(-.008,.042,fill);q+=nn*puff;}
+ if((m<4u||m==0u)&&col0.r>1.1&&col0.r<2.){col=select(bn[14][0].yzw,bn[14][3].rgb,col0.r<1.65);}
  let w=(M*vec4f(q,1.)).xyz;return O(g.vp*vec4f(w,1.),w,(M*vec4f(nn,0.)).xyz,col,p,m);}
 // anti-aliased mask: 1 where the field is positive
 fn ins(f:f32)->f32{let w=max(fwidth(f),1e-5);return smoothstep(-w,w,f);}
-@fragment fn fs(i:O)->@location(0)vec4f{let V=normalize(g.cam.xyz-i.p);let N=normalize(i.n);let q=i.bp;let acc=bn[13][0].yzw;
+@fragment fn fs(i:O)->@location(0)vec4f{let V=normalize(g.cam.xyz-i.p);let N=normalize(i.n);let q=i.bp;let acc=bn[14][0].yzw;
  let hy=vec2f(q.x,q.y-.684);let vis=ins(1.-length(hy/vec2f(.054,.028)))*step(q.z,-.045);let rim=ins(1.-length(hy/vec2f(.0605,.0345)))*step(q.z,-.03);let face=ins(1.-length((hy+vec2f(0.,.036))/vec2f(.035,.046)))*step(q.z,-.03);
  let sx=abs(q.x);
  let band=ins(.0045-abs(q.y-.217))+ins(.0045-abs(q.y-.273));let ribs=ins(abs(abs(i.col.y)-.030-.02*smoothstep(.2,.6,i.col.x))-.0022);let foot=ins(.001-q.y);let line=ins(.009-abs(q.y-.405));let cuff=ins(.0035-abs(i.col.x-.078));let lane=ins(i.col.x);let edge=ins(i.col.x-.118-9.*i.col.y*i.col.y);
@@ -25,7 +25,7 @@ fn ins(f:f32)->f32{let w=max(fwidth(f),1e-5);return smoothstep(-w,w,f);}
  if(i.m==4u){a=mix(vec3f(.030,.022,.085),vec3f(.060,.046,.150),smoothstep(-.35,.50,q.y));sp=.16;
   let k=lane;a=mix(a,acc,k);glow=k;
   if(q.y>.56&&sx<.09){a=mix(a,vec3f(.50,.31,.21),face);a=mix(a,acc,rim);a=mix(a,vec3f(.010,.045,.055),vis);sp=mix(sp,1.1,vis);glow=max(glow,rim*(1.-vis));}}
- else if(i.m==5u){let fin=bn[13][2].rgb;let t=smoothstep(.12,.66,i.col.x);a=mix(vec3f(.026,.020,.070),mix(fin*.72,fin*1.1,t)*mix(.62,1.,ribs),edge);sp=.12;
+ else if(i.m==5u){let fin=bn[14][2].rgb;let t=smoothstep(.12,.66,i.col.x);a=mix(vec3f(.026,.020,.070),mix(fin*.72,fin*1.1,t)*mix(.62,1.,ribs),edge);sp=.12;
   a=mix(a,acc,cuff);glow=max(edge*.8,cuff);}
  else if(i.m==2u){a=mix(a,vec3f(.028,.022,.075),band);a=mix(a,vec3f(.028,.022,.075),foot);a=mix(a,acc,line);glow=line;sp=.35;}
  else if(i.m==3u){sp=.55;}
