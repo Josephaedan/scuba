@@ -190,7 +190,7 @@ export function makeDiver(
     const g = st.go,
       br = Math.sin(t * 1.256) * 0.02;
     set(0, I3);
-    set(1, rotTo([0, 1, 0], norm([0, 1, 0.1 + br])), 0);
+    set(1, rotTo([0, 1, 0], norm([0, 1, 0.06 + br])), 0);
     let l = norm(loc(F));
     l = norm([
       clamp(l[0], -0.75, 0.75),
@@ -261,7 +261,7 @@ export function makeDiver(
     );
     const ra = norm([0.42, 0.42, -0.66]);
     set(11, rotTo(rest(11, 12), ra), 1);
-    const hand = add(add(J[1], mv(R[1], sub(BN[11], BN[1]))), ra, 0.265),
+    const hand = add(add(J[1], mv(R[1], sub(BN[11], BN[1]))), ra, 0.295),
       wHand = add(org, mv(W, hand));
     if (!lead) {
       set(11, rotTo(rest(11, 12), norm([0.34, 0.3, -0.8 + 0.05 * surge])), 1);
@@ -282,9 +282,9 @@ export function makeDiver(
     const wp = (b: number, q: Vec) =>
       add(org, mv(W, add(J[b], mv(R[b], sub(q, BN[b])))));
     st.lamp = wp(12, st.tip);
-    st.mouth = wp(2, [0, 0.572, -0.12]);
+    st.mouth = wp(2, [0, 0.624, -0.12]);
     st.ldir = mv(W, st.aim);
-    st.feet = add(org, mv(W, [0, -0.95, 0.05]));
+    st.feet = add(org, mv(W, [0, -1.02, 0.05]));
   };
   return st;
 }

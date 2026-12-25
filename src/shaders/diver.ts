@@ -14,15 +14,14 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
 // anti-aliased mask: 1 where the field is positive
 fn ins(f:f32)->f32{let w=max(fwidth(f),1e-5);return smoothstep(-w,w,f);}
 @fragment fn fs(i:O)->@location(0)vec4f{let V=normalize(g.cam.xyz-i.p);let N=normalize(i.n);let q=i.bp;let acc=bn[13][0].yzw;
- let hy=vec2f(q.x,q.y-.630);let vis=ins(1.-length(hy/vec2f(.054,.029)))*step(q.z,-.045);let rim=ins(1.-length(hy/vec2f(.0605,.0355)))*step(q.z,-.03);let face=ins(1.-length((hy+vec2f(0.,.036))/vec2f(.036,.048)))*step(q.z,-.03);
- let sx=abs(q.x);let strap=ins(.0085-abs(sx-.062-.05*smoothstep(.40,.12,q.y)))*ins(q.y-.10)*ins(.47-q.y);let belt=ins(.011-abs(q.y-.095));
+ let hy=vec2f(q.x,q.y-.684);let vis=ins(1.-length(hy/vec2f(.054,.028)))*step(q.z,-.045);let rim=ins(1.-length(hy/vec2f(.0605,.0345)))*step(q.z,-.03);let face=ins(1.-length((hy+vec2f(0.,.036))/vec2f(.035,.046)))*step(q.z,-.03);
+ let sx=abs(q.x);
  let band=ins(.0045-abs(q.y-.150))+ins(.0045-abs(q.y-.330));let ribs=ins(abs(abs(i.col.y)-.030-.02*smoothstep(.2,.6,i.col.x))-.0022);let foot=ins(.075-q.y);let line=ins(.006-abs(q.y-.345));let cuff=ins(.0035-abs(i.col.x-.078));let lane=ins(i.col.x);let edge=ins(i.col.x-.118-9.*i.col.y*i.col.y);
  if(i.m==0u&&i.col.r>2.){return vec4f(vec3f(2.6,2.8,2.7)*g.misc.x+.03,1.);}
  var a=i.col;var sp=.10;var glow=0.;
- if(i.m==4u){a=mix(vec3f(.030,.022,.085),vec3f(.060,.046,.150),smoothstep(-.3,.45,q.y));sp=.16;
-  if(q.y<.5&&sx<.16){a=mix(a,vec3f(.012,.010,.030),max(strap,belt)*.9);}
+ if(i.m==4u){a=mix(vec3f(.030,.022,.085),vec3f(.060,.046,.150),smoothstep(-.35,.50,q.y));sp=.16;
   let k=lane;a=mix(a,acc,k);glow=k;
-  if(q.y>.52&&sx<.09){a=mix(a,vec3f(.50,.31,.21),face);a=mix(a,acc,rim);a=mix(a,vec3f(.010,.045,.055),vis);sp=mix(sp,1.1,vis);glow=max(glow,rim*(1.-vis));}}
+  if(q.y>.56&&sx<.09){a=mix(a,vec3f(.50,.31,.21),face);a=mix(a,acc,rim);a=mix(a,vec3f(.010,.045,.055),vis);sp=mix(sp,1.1,vis);glow=max(glow,rim*(1.-vis));}}
  else if(i.m==5u){let fin=bn[13][2].rgb;let t=smoothstep(.12,.66,i.col.x);a=mix(vec3f(.026,.020,.070),mix(fin*.72,fin*1.1,t)*mix(.62,1.,ribs),edge);sp=.12;
   a=mix(a,acc,cuff);glow=max(edge*.8,cuff);}
  else if(i.m==2u){a=mix(a,vec3f(.028,.022,.075),band);a=mix(a,vec3f(.028,.022,.075),foot);a=mix(a,acc,line);glow=line;sp=.35;}

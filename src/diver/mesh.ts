@@ -2,15 +2,12 @@
 import type { Vec3, Vec } from "../maths/types";
 import {
   BN,
-  DARK,
   FA,
   GREY,
   HIP,
   KNE,
-  METAL,
   SD,
   SHO,
-  TANK,
   UA,
   nrm,
   off3,
@@ -125,27 +122,31 @@ export function diverMesh() {
       m = Math.hypot(v[0] / r[0] ** 2, v[1] / r[1] ** 2, v[2] / r[2] ** 2);
     return (k * (k - 1)) / (m || 1);
   };
+  // Slim, long-limbed torso: broad shoulders tapering to a trim waist and narrow hips.
+  // From side, back and above the shoulders/chest are clearly wider and fuller than the pelvis.
   const TW = [
-      0.104, 0.121, 0.112, 0.092, 0.085, 0.094, 0.109, 0.117, 0.112, 0.09,
+      0.089, 0.097, 0.095, 0.09, 0.092, 0.106, 0.125, 0.138, 0.132, 0.096,
     ],
-    TB = [0.012, 0.016, 0.01, 0, -0.004, -0.004, 0, 0.006, 0.01, 0.01];
+    TB = [-0.002, -0.001, -0.002, -0.003, -0.002, 0.001, 0.005, 0.008, 0.009, 0.008];
   const torso = (q: Vec) => {
-    const t = clamp((q[1] + 0.075) / 0.5, 0, 1),
+    const t = clamp((q[1] + 0.065) / 0.545, 0, 1),
       w = cub(TW, t),
-      z = (q[2] - cub(TB, t)) * 1.42,
-      y = q[1] - clamp(q[1], -0.075, 0.425);
+      // Sleeker pelvis depth so the lower back flows straight into the hips from the side.
+      depth = 1.62 - 0.22 * ss(0.12, 0.72, t),
+      z = (q[2] - cub(TB, t)) * depth,
+      y = q[1] - clamp(q[1], -0.065, 0.48);
     return (Math.hypot(q[0], y * 1.15, z) - w) * 0.8;
   };
-  const skull = ell([0, 0.624, 0.008], [0.063, 0.083, 0.086]),
-    jaw = ell([0, 0.572, -0.026], [0.045, 0.044, 0.052]),
-    visor = ell([0, 0.63, -0.05], [0.061, 0.037, 0.046]),
-    crest = limb([0, 0.65, 0.025], [0, 0.672, 0.088], [0.054, 0.046, 0.034]),
-    neck = limb([0, 0.4, 0.012], [0, 0.58, 0.012], [0.06, 0.042, 0.037, 0.04]);
+  const skull = ell([0, 0.678, 0.006], [0.064, 0.086, 0.086]),
+    jaw = ell([0, 0.624, -0.026], [0.044, 0.044, 0.05]),
+    visor = ell([0, 0.684, -0.052], [0.061, 0.036, 0.044]),
+    crest = limb([0, 0.706, 0.02], [0, 0.724, 0.082], [0.046, 0.039, 0.028]),
+    neck = limb([0, 0.44, 0.01], [0, 0.635, 0.01], [0.058, 0.039, 0.035, 0.038]);
   const legs = [-1, 1].map((s) => {
     const h = sd(s, HIP),
       k = sd(s, KNE),
-      a = off3(k, SD, 0.402),
-      B = nrm([0, 0.5, 0.86]);
+      a = off3(k, SD, 0.442),
+      B = nrm([0, 0.49, 0.87]);
     return {
       s,
       h,
@@ -154,50 +155,50 @@ export function diverMesh() {
       th: limb(
         h,
         k,
-        [0.079, 0.077, 0.071, 0.062, 0.052, 0.045, 0.042],
-        [0, -0.004, -0.008, -0.008, -0.004, 0, 0],
+        [0.062, 0.061, 0.057, 0.051, 0.045, 0.04, 0.038],
+        [0, -0.002, -0.005, -0.005, -0.002, 0, 0],
         [0, 0, 1],
       ),
       sh: limb(
         k,
         a,
-        [0.042, 0.044, 0.047, 0.044, 0.037, 0.03, 0.026, 0.024],
-        [0, 0.006, 0.012, 0.011, 0.006, 0.002, 0, 0],
+        [0.038, 0.04, 0.042, 0.039, 0.033, 0.027, 0.023, 0.021],
+        [0, 0.004, 0.009, 0.008, 0.004, 0.001, 0, 0],
         B,
       ),
     };
   });
   const arms = [-1, 1].map((s) => {
     const h = sd(s, SHO),
-      e = off3(h, sd(s, UA), 0.265),
-      w = off3(e, sd(s, FA), 0.235);
+      e = off3(h, sd(s, UA), 0.295),
+      w = off3(e, sd(s, FA), 0.265);
     return {
       s,
       h,
       e,
       w,
-      up: limb(h, e, [0.047, 0.046, 0.042, 0.038, 0.034, 0.032]),
-      fo: limb(e, w, [0.032, 0.035, 0.033, 0.028, 0.023, 0.021]),
+      up: limb(h, e, [0.045, 0.043, 0.039, 0.035, 0.032, 0.03]),
+      fo: limb(e, w, [0.03, 0.032, 0.03, 0.026, 0.021, 0.019]),
     };
   });
   const core = (q: Vec) => {
-    let d = sm(torso(q), neck(q), 0.05);
-    if (q[1] > 0.42)
+    let d = sm(torso(q), neck(q), 0.048);
+    if (q[1] > 0.46)
       d = sm(
         d,
-        sm(sm(sm(skull(q), jaw(q), 0.05), crest(q), 0.05), visor(q), 0.014),
-        0.03,
+        sm(sm(sm(skull(q), jaw(q), 0.048), crest(q), 0.046), visor(q), 0.012),
+        0.028,
       );
     return d;
   };
   const leg = (l: Leg, q: Vec) => sm(l.th(q), l.sh(q), 0.018),
-    arm = (a: Arm, q: Vec) => sm(a.up(q), a.fo(q), 0.016);
+    arm = (a: Arm, q: Vec) => sm(a.up(q), a.fo(q), 0.022);
   const body = (q: Vec) => {
     let d = core(q);
     if (q[1] < 0.12)
-      d = sm(d, sm(leg(legs[0], q), leg(legs[1], q), 0.012), 0.055);
-    if (q[1] > 0.24 && q[1] < 0.8 && Math.abs(q[0]) > 0.03)
-      d = sm(d, arm(arms[q[0] < 0 ? 0 : 1], q), 0.05);
+      d = sm(d, sm(leg(legs[0], q), leg(legs[1], q), 0.01), 0.042);
+    if (q[1] > 0.26 && q[1] < 0.84 && Math.abs(q[0]) > 0.04)
+      d = sm(d, arm(arms[q[0] < 0 ? 0 : 1], q), 0.048);
     return d;
   };
   // smooth polygoniser: surface nets, then every vertex is pulled onto the true surface
@@ -310,7 +311,7 @@ export function diverMesh() {
     }
   };
   {
-    const M = poly(body, [-0.4, -0.9, -0.6], [101, 220, 120], 0.008),
+    const M = poly(body, [-0.46, -0.98, -0.62], [115, 228, 120], 0.008),
       n = M.pos.length,
       near = M.pos.map(() => new Set<number>());
     for (const [a, b, c, d] of M.Q)
@@ -350,15 +351,15 @@ export function diverMesh() {
       } else if (da < dc - 0.004 && q[1] > 0.2) {
         const a = arms[s],
           t = ss(
-            -0.045,
-            0.045,
+            -0.06,
+            0.06,
             dot(sub(q, a.e), nrm(add(sd(a.s, UA), sd(a.s, FA)))),
           );
         w(9 + s * 2, 1 - t);
         w(10 + s * 2, t);
       } else {
-        const h = ss(0.46, 0.56, q[1]),
-          u = ss(0.02, 0.24, q[1]);
+        const h = ss(0.5, 0.6, q[1]),
+          u = ss(0.03, 0.27, q[1]);
         w(2, h);
         w(1, (1 - h) * u);
         w(0, (1 - h) * (1 - u));
@@ -389,32 +390,32 @@ export function diverMesh() {
       let z = q[2],
         w,
         F;
-      if (y < -0.42) {
+      if (y < -0.45) {
         const v = sub(q, l.k);
-        z = dot(v, nrm([0, 0.5, 0.86]));
-        w = 0.0125 * (1 - ss(0, 0.34, dot(v, SD))) - 0.0035;
+        z = dot(v, nrm([0, 0.49, 0.87]));
+        w = 0.0125 * (1 - ss(0, 0.37, dot(v, SD))) - 0.0035;
       } else
         w =
-          y > 0.12
-            ? 0.008 + 0.016 * ss(0.12, 0.34, y)
-            : 0.008 + 0.009 * ss(0.12, -0.06, y) - 0.007 * ss(-0.1, -0.42, y);
+          y > 0.14
+            ? 0.008 + 0.016 * ss(0.14, 0.38, y)
+            : 0.008 + 0.008 * ss(0.14, -0.04, y) - 0.007 * ss(-0.08, -0.45, y);
       F =
         w -
-        Math.abs(z - 0.004 - (y > 0.12 ? 0.03 * ss(0.12, 0.36, y) : 0)) -
+        Math.abs(z - 0.002 - (y > 0.14 ? 0.028 * ss(0.14, 0.4, y) : 0)) -
         0.06 * Math.max(0, 0.45 - o);
-      if (y < 0.2) return F;
-      F -= Math.max(0, y - 0.4) * 1.2 + Math.max(0, core(q)) * 0.8;
+      if (y < 0.22) return F;
+      F -= Math.max(0, y - 0.44) * 1.2 + Math.max(0, core(q)) * 0.8;
       // over the shoulder and down the outer arm to a point at the elbow
       const t = dot(sub(q, a.h), sd(a.s, UA)),
         O = nrm([a.s * 0.8, 0.5, 0.42]),
         A =
-          (dot(N, O) - 0.42 - 0.62 * ss(-0.02, 0.25, t)) * 0.03 -
+          (dot(N, O) - 0.42 - 0.62 * ss(-0.02, 0.28, t)) * 0.03 -
           Math.max(
             0,
             len(sub(q, off3(a.h, sd(a.s, UA), Math.max(t, 0)))) - 0.05,
           ) *
             1.1 -
-          Math.max(0, t - 0.25) * 0.5,
+          Math.max(0, t - 0.28) * 0.5,
         k = 0.012,
         h = Math.max(k - Math.abs(A - F), 0) / k;
       return Math.max(A, F) + h * h * k * 0.25;
@@ -584,20 +585,7 @@ export function diverMesh() {
         }
   };
   const EX = [1, 0, 0],
-    EY = [0, 1, 0],
-    EZ = [0, 0, 1],
-    cap = (l: number, r: number, h = 0.5) => [
-      [0, 0.0, 0.0],
-      [r * h * 0.12, r * 0.45, r * 0.45],
-      [r * h * 0.45, r * 0.8, r * 0.8],
-      [r * h, r, r],
-      [l * 0.35, r, r],
-      [l * 0.65, r, r],
-      [l - r * h, r, r],
-      [l - r * h * 0.45, r * 0.8, r * 0.8],
-      [l - r * h * 0.12, r * 0.45, r * 0.45],
-      [l, 0, 0],
-    ];
+    EZ = [0, 0, 1];
   // foot and fin flow out of the ankle as a single shape
   for (const l of legs) {
     const s = l.s,
@@ -636,157 +624,10 @@ export function diverMesh() {
       },
     );
   }
-  // slim contoured pack and tank
-  loft(
-    [0, 0.045, 0.09],
-    EY,
-    EX,
-    EZ,
-    [
-      [0, 0, 0],
-      [0.012, 0.035, 0.012],
-      [0.05, 0.06, 0.024],
-      [0.14, 0.072, 0.031],
-      [0.25, 0.076, 0.034],
-      [0.33, 0.066, 0.031],
-      [0.375, 0.04, 0.018],
-      [0.39, 0, 0],
-    ],
-    { col: GREY, b: 1 },
-  );
-  const TZ = 0.152;
-  loft([0, 0.035, TZ], EY, EX, EZ, cap(0.415, 0.054, 0.95), {
-    n: 40,
-    col: TANK,
-    b: 1,
-    mat: "tank",
-  });
-  loft(
-    [0, 0.438, TZ],
-    EY,
-    EX,
-    EZ,
-    [
-      [0, 0.017, 0.017],
-      [0.02, 0.013, 0.013],
-      [0.035, 0.017, 0.017],
-      [0.048, 0.013, 0.013],
-      [0.052, 0, 0],
-    ],
-    { n: 20, col: METAL, b: 1, mat: "gloss" },
-  );
-  // regulator
-  loft(
-    [0, 0.572, -0.066],
-    [0, 0, -1],
-    EX,
-    EY,
-    [
-      [0, 0.01, 0.009],
-      [0.012, 0.016, 0.013],
-      [0.022, 0.027, 0.021],
-      [0.034, 0.027, 0.021],
-      [0.043, 0.016, 0.012],
-      [0.046, 0, 0],
-    ],
-    { col: GREY, b: 2, mat: "gloss" },
-  );
-  const cr = (p: readonly Vec[], t: number): Vec3 => {
-      const at3 = (a: number) =>
-        cub(
-          p.map((q) => q[a]),
-          t,
-        );
-      return [at3(0), at3(1), at3(2)];
-    },
-    tube = (
-      P: Vec3[],
-      rad: number,
-      col: Vec,
-      w: (t: number) => number[],
-      sg = 14,
-    ) => {
-      let U: Vec3 | null = null;
-      const F = P.map((p, i): [Vec3, Vec3] => {
-        const d = norm(
-          sub(P[Math.min(i + 1, P.length - 1)], P[Math.max(i - 1, 0)]),
-        );
-        let S = U || norm(cross(d, Math.abs(d[1]) < 0.8 ? EY : EX));
-        S = norm(add(S, d, -dot(S, d)));
-        U = S;
-        return [S, cross(d, S)];
-      });
-      for (let i = 0; i < P.length - 1; i++)
-        for (let j = 0; j < sg; j++)
-          for (const [a, c] of [
-            [i, j],
-            [i + 1, j],
-            [i + 1, j + 1],
-            [i, j],
-            [i + 1, j + 1],
-            [i, j + 1],
-          ]) {
-            const g = (c / sg) * 6.28318,
-              n = add(
-                F[a][0].map((x) => x * Math.cos(g)),
-                F[a][1],
-                Math.sin(g),
-              );
-            vtx(add(P[a], n, rad), n, col, w(a / (P.length - 1)), 0);
-          }
-    };
-  tube(
-    Array.from({ length: 33 }, (_, i) =>
-      cr(
-        [
-          [0.012, 0.468, TZ],
-          [0.075, 0.492, 0.118],
-          [0.112, 0.515, 0.04],
-          [0.09, 0.545, -0.04],
-          [0.022, 0.57, -0.092],
-        ],
-        i / 32,
-      ),
-    ),
-    0.0062,
-    DARK,
-    (t: number) => [1, 2, 1 - ss(0.3, 0.95, t), 0, 0],
-  );
-  // torch, resting along the right hand
-  const torchAt = V.length / 15,
-    D = FA,
+  // Step 1: body alone with mask and fins (no pack, tank, regulator, hose or torch yet).
+  const D = FA,
     a = arms[1],
-    h0 = add(add(a.w, D, 0.02), norm([0, -0.62, -0.72]), 0.024),
-    u = norm(cross(D, EX)),
-    v = norm(cross(D, u));
-  loft(
-    h0,
-    D,
-    u,
-    v,
-    [
-      [0, 0, 0],
-      [0.002, 0.009, 0.009],
-      [0.01, 0.0125, 0.0125],
-      [0.06, 0.0125, 0.0125],
-      [0.105, 0.013, 0.013],
-      [0.12, 0.02, 0.02],
-      [0.14, 0.0225, 0.0225],
-      [0.146, 0.0215, 0.0215],
-    ],
-    { n: 24, col: GREY, b: 12, mat: "gloss" },
-  );
-  loft(
-    h0,
-    D,
-    u,
-    v,
-    [
-      [0.1455, 0.0205, 0.0205],
-      [0.147, 0.012, 0.012],
-      [0.1475, 0, 0],
-    ],
-    { n: 24, sub: 2, col: [3, 3, 3], b: 12 },
-  );
+    h0 = add(add(a.w, D, 0.02), norm([0, -0.62, -0.72]), 0.024);
+  const torchAt = V.length / 15;
   return { v: new Float32Array(V), tip: add(h0, D, 0.16), torchAt };
 }
