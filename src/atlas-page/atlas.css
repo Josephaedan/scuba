@@ -581,6 +581,19 @@ svg text {
   line-height: 1.1;
 }
 
+/* The title and the figures share the top of the chart: keep them apart. */
+@media (min-width: 961px) and (max-width: 1420px) {
+  .site-hero-title {
+    max-width: calc(100% - 610px);
+  }
+  .site-hero-title h1 {
+    font-size: 5vw;
+  }
+  .site-hero-stats {
+    gap: 18px;
+  }
+}
+
 /* Deep water around the rock: dark, so the text on it is light. */
 @media (min-width: 961px) {
   .site-hero.deep .site-hero-title,
@@ -756,6 +769,26 @@ svg text {
 }
 
 .sun[data-slot="night"] input::-webkit-slider-thumb {
+  background-color: var(--shell);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2315244a'%3E%3Cpath d='M12.5 3.5a7 7 0 1 0 4 10.5 5.8 5.8 0 0 1-4-10.5Z'/%3E%3C/svg%3E");
+}
+
+.sun input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--amber)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2315244a' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 14h12M6.5 14a3.5 3.5 0 0 1 7 0M10 5v2.5M4.5 8l1.6 1.6M15.5 8l-1.6 1.6'/%3E%3C/svg%3E")
+    center / 18px no-repeat;
+}
+
+.sun[data-slot="afternoon"] input::-moz-range-thumb {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2315244a' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='3.5'/%3E%3Cpath d='M10 2v2.5M10 15.5V18M2 10h2.5M15.5 10H18M4.3 4.3l1.8 1.8M13.9 13.9l1.8 1.8M4.3 15.7l1.8-1.8M13.9 6.1l1.8-1.8'/%3E%3C/svg%3E");
+}
+
+.sun[data-slot="night"] input::-moz-range-thumb {
   background-color: var(--shell);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2315244a'%3E%3Cpath d='M12.5 3.5a7 7 0 1 0 4 10.5 5.8 5.8 0 0 1-4-10.5Z'/%3E%3C/svg%3E");
 }

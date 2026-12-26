@@ -62,7 +62,7 @@ export function monthAnimals(
 
 /**
  * For each month, the big animal that is special to it, or null. Null altogether
- * when no month differs. Special: at least 3 sightings in the month, at least a
+ * when fewer than three months have one: the row would be mostly empty. Special: at least 3 sightings in the month, at least a
  * fifth of all its sightings here, and half as many again as its share if it were
  * seen evenly with everything else (some months simply have more divers).
  */
@@ -84,5 +84,7 @@ export function specialByMonth(
       if (n * lift > best[m].score) best[m] = { name: s.name, score: n * lift };
     });
   }
-  return best.some((b) => b.name) ? best.map((b) => b.name) : null;
+  return best.filter((b) => b.name).length >= 3
+    ? best.map((b) => b.name)
+    : null;
 }

@@ -340,9 +340,9 @@ test("the month and time picker works by mouse, keyboard and on a phone, and the
     await expect(line).not.toContainText(/\d/);
     // Nothing differs from month to month here, so no big animals row.
     await expect(page.locator(".when-labels")).not.toContainText("Big animals");
-    await page.goto(`${server.base}/index.html#/site/richelieu-rock`);
+    await page.goto(`${server.base}/index.html#/site/ss-yongala`);
     await expect(page.locator(".when-labels")).toContainText("Big animals");
-    await expect(month("February")).toContainText("Giant Trevally");
+    await expect(month("April")).toContainText("Napoleon Wrasse");
 
     // Phone: no sideways scroll of the page, and the chosen month is in view.
     for (const width of [390, 360]) {

@@ -388,11 +388,10 @@ test("a month lists its animals, big ones apart, and names what is special in it
     const d = siteData(id);
     return specialByMonth(d.species, d.conditions.sightings);
   };
-  // 14 of the 20 giant trevally records at Richelieu Rock are from February.
-  expect(special("richelieu-rock")?.[1]).toBe("Giant Trevally");
-  expect(special("richelieu-rock")?.[2]).toBeNull();
-  // Half the sea lion records are from July.
-  expect(special("whalers-cove")?.[6]).toBe("California Sea Lion");
+  expect(special("ss-yongala")?.[3]).toBe("Napoleon Wrasse");
+  expect(special("ss-yongala")?.[11]).toBeNull();
+  // One month only stands out: a row that is nearly empty is left out.
+  expect(special("richelieu-rock")).toBeNull();
   // Nothing differs: no row.
   expect(special("darwin-arch")).toBeNull();
   expect(special("ss-thistlegorm")).toBeNull();
