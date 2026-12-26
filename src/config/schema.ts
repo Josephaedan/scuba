@@ -513,7 +513,7 @@ const Wreck = fact({
   without: z
     .array(id)
     .optional()
-    .describe("Growth species never placed on this wreck."),
+    .describe("Growth species left out of this wreck's crust and rim growth."),
   routes: z
     .array(
       fact({

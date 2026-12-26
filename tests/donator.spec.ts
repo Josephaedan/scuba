@@ -55,6 +55,14 @@ test("the port side of the forward hold is pierced by openings of differing size
   expect(new Set(slots.map((h) => `${h.size}`)).size).toBe(slots.length);
 });
 
+test("a gorgonian whose species the site does not list is refused by name", () => {
+  const site = json("donator");
+  site.corals = site.corals.filter(
+    (c: { id: string }) => c.id !== "acanthogorgia",
+  );
+  expect(() => parseSite(site)).toThrow(/acanthogorgia.*corals/);
+});
+
 test("gorgonians stand on the Donator, with a bush at the mast head, and no tropical corals or barrel sponge", () => {
   const s = site(),
     T = buildTerrain(s);

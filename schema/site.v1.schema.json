@@ -1312,7 +1312,7 @@
                     "maxItems": 3
                   },
                   "without": {
-                    "description": "Growth species never placed on this wreck.",
+                    "description": "Growth species left out of this wreck's crust and rim growth.",
                     "type": "array",
                     "items": {
                       "type": "string",
