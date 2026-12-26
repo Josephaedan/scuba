@@ -3351,6 +3351,18 @@ export function createWreck(
     return 0;
   }
 
+  let spheres: Float64Array | undefined;
+  /** The middle and reach of a sphere round each tube, then round each slab, for nearest(). */
+  const thinSpheres = (): Float64Array =>
+    Float64Array.from([
+      ...tubes.flatMap(({ a, b, radius }) => [
+        (a[0] + b[0]) / 2,
+        (a[1] + b[1]) / 2,
+        (a[2] + b[2]) / 2,
+        len(sub(b, a)) / 2 + radius,
+      ]),
+      ...slabs.flatMap((t) => [...t.o, t.hx + t.hz + 2 * Math.max(t.hy, 0.3)]),
+    ]);
   return {
     holes: named,
     cargoAt,
@@ -3420,30 +3432,19 @@ export function createWreck(
         if (q < d) [id, d] = [s.id, q];
       }
       // A thin part whose whole sphere is farther off than the best so far cannot be it.
-      const beyond = (x: number, y: number, z: number, reach: number) =>
-        (p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2 >
-        Math.max(0, d + reach) ** 2;
-      for (const t of tubes) {
-        const [a, b] = [t.a, t.b];
-        if (
-          beyond(
-            (a[0] + b[0]) / 2,
-            (a[1] + b[1]) / 2,
-            (a[2] + b[2]) / 2,
-            len(sub(b, a)) / 2 + t.radius,
-          )
-        )
-          continue;
-        const q = capsule(p[0], p[1], p[2], a, b, t.radius);
-        if (q < d) [id, d] = [t.id, q];
-      }
-      for (const t of slabs) {
-        if (
-          beyond(t.o[0], t.o[1], t.o[2], t.hx + t.hz + 2 * Math.max(t.hy, 0.3))
-        )
-          continue;
-        const q = slabDistance(t, p[0], p[1], p[2]) + 0.3 - t.hy;
-        if (q < d) [id, d] = [t.id, q];
+      const at = (spheres ??= thinSpheres());
+      for (let i = 0; i < at.length / 4; i++) {
+        const x = px - at[i * 4],
+          y = py - at[i * 4 + 1],
+          z = pz - at[i * 4 + 2],
+          far = Math.max(0, d + at[i * 4 + 3]);
+        if (x * x + y * y + z * z > far * far) continue;
+        const thin = i < tubes.length ? tubes[i] : slabs[i - tubes.length],
+          q =
+            "radius" in thin
+              ? capsule(px, py, pz, thin.a, thin.b, thin.radius)
+              : slabDistance(thin, px, py, pz) + 0.3 - thin.hy;
+        if (q < d) [id, d] = [thin.id, q];
       }
       return [id, d];
     },
