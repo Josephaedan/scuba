@@ -62,7 +62,7 @@ Wikimedia Commons, `File:Zenobia 2003 1.jpg` to `15.jpg` and `File:Zenobia Float
 
 The model draws the growth as algae (`growthKind: "algae"`), not coral, and the water with its own `turquoise` colour.
 `softGrowth` draws the growth as one mat of short brown-green algae and silt mottled at many sizes, as photos 1, 2 and 15 show, with rust, lumps and dim light inside. `tuftLength` is 1.5, judged by eye from photos 4 and 9 (guess).
-Torn edges of openings (`ragged`), the uneven bridge windows, the lorries' poses, the pale sand colour and the faint sun shafts are matched to the photos by eye (guesses).
+Torn edges of openings (`ragged`), the uneven bridge windows, the pale sand colour and the faint sun shafts are matched to the photos by eye (guesses).
 
 ## Conditions
 
