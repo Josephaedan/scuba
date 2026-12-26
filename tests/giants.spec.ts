@@ -148,9 +148,9 @@ test("a hundred hammerheads and more swim one way, clear of rock, surface and di
     for (const f of fish) {
       expect(f.p[1]).toBeLessThan(-f.size * 0.2);
       expect(f.room).toBeGreaterThan(f.size * 0.15);
-      expect(
-        Math.hypot(...f.p.map((x, i) => x - diver[i])),
-      ).toBeGreaterThan(0.6);
+      expect(Math.hypot(...f.p.map((x, i) => x - diver[i]))).toBeGreaterThan(
+        0.6,
+      );
     }
   }
 });
