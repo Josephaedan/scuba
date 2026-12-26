@@ -741,3 +741,9 @@ export const fishOutline = (zoo: Fish[]) =>
           ]).flat();
         }),
       );
+
+/** The near and the far mesh of a species. */
+export const speciesMeshes = (F: Fish): [Float32Array, Float32Array] => {
+  const make = (hi: boolean) => (F.build ? F.build(hi) : buildFish(F, hi));
+  return [make(true), make(false)];
+};

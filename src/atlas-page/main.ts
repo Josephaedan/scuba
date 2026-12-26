@@ -5,14 +5,14 @@ import { createHttpAtlasSource, openAtlas, type Atlas } from "../atlas/index";
 import { renderAnimalsPage } from "./animals";
 import { renderHomePage } from "./home";
 import { buildHeader } from "./shared";
-import { renderSitePage } from "./site";
+import { renderSitePage, type SiteTab } from "./site";
 
 const root = document.getElementById("atlas") as HTMLElement;
 
 function parseHash(raw: string): {
   view: "home" | "site" | "animals";
   id?: string;
-  tab?: "map" | "animals";
+  tab?: SiteTab;
   params: URLSearchParams;
 } {
   const hash = raw.replace(/^#/, "") || "/";
@@ -26,7 +26,7 @@ function parseHash(raw: string): {
     return {
       view: "site",
       id: decodeURIComponent(segs[1]),
-      tab: segs[2] === "animals" ? "animals" : "map",
+      tab: segs[2] === "animals" ? "animals" : "conditions",
       params,
     };
   }
@@ -48,8 +48,16 @@ async function boot(): Promise<void> {
     }
   }
 
+  /** The site page on screen: its other tab is shown without drawing the page again. */
+  let shown: { id: string; show: (tab: SiteTab) => void } | null = null;
+
   async function renderRoute(): Promise<void> {
     const route = parseHash(location.hash);
+    if (route.view === "site" && shown && shown.id === route.id) {
+      shown.show(route.tab!);
+      return;
+    }
+    shown = null;
     const active =
       route.view === "home"
         ? "atlas"
@@ -67,14 +75,25 @@ async function boot(): Promise<void> {
 
     if (route.view === "site" && route.id) {
       bodySlot.innerHTML = `<p style="padding:32px;font-weight:700">Loading site…</p>`;
+      const asked = location.hash;
       const detail = await atlas.site(route.id);
+      // The visitor may have gone elsewhere while it came.
+      if (location.hash !== asked) return;
       if (!detail) {
         document.title = "Site not found — Dive atlas";
         bodySlot.innerHTML = `<main style="padding:44px"><h1>No dive yet</h1><p style="margin-top:8px">That site has no interactive dive yet.</p><a class="atlas-btn" href="#/">Back to atlas</a></main>`;
         return;
       }
       document.title = `${detail.name} — Dive atlas`;
-      renderSitePage(detail, bodySlot, route.tab ?? "map", navigate);
+      shown = {
+        id: route.id,
+        show: renderSitePage(
+          detail,
+          bodySlot,
+          route.tab ?? "conditions",
+          navigate,
+        ),
+      };
       window.scrollTo(0, 0);
       return;
     }

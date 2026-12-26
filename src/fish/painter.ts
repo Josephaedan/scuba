@@ -37,8 +37,12 @@ fn skin(l:u32,s:f32,a:f32)->K{let w=at(s,a);let P=sp[l];let sd=vec3f(f32(l)*7.3,
  let nw=1.-ss_(.13,.22,distance(q.p.xy,ew.xy+vec2f(P.iris.w*1.75,P.iris.w*.35))/P.iris.w);if(P.look.z>0.){k.c*=1.-.75*nw;hh-=.001*nw;}
  k.h=hh;return k;}
 @compute @workgroup_size(8,8) fn body(@builtin(global_invocation_id)id:vec3u){let n=vec2f(L.yz);if(any(id.xy>=L.yz)){return;}let u=(vec2f(id.xy)+.5)/n;let l=L.x;let s=u.x;let a=u.y;
- let k=skin(l,s,a);let ds=.7/n.x;let da=.7/n.y;let p0=at(s-ds,a).xyz;let p1=at(s+ds,a).xyz;let q0=at(s,max(a-da,0.)).xyz;let q1=at(s,min(a+da,1.)).xyz;
- let sx=(skin(l,min(s+ds,1.),a).h-skin(l,max(s-ds,0.),a).h)/max(distance(p0,p1),2e-4);let sy=(skin(l,s,min(a+da,1.)).h-skin(l,s,max(a-da,0.)).h)/max(distance(q0,q1),2e-4)*ss_(.0,.10,s);
+ let ds=.7/n.x;let da=.7/n.y;
+ // Here, and a little to each side for the slope. In a loop: the compiler copies skin(), the longest part, for every call.
+ var k:K;var hs:array<f32,5>;let to=array<vec2f,5>(vec2f(s,a),vec2f(min(s+ds,1.),a),vec2f(max(s-ds,0.),a),vec2f(s,min(a+da,1.)),vec2f(s,max(a-da,0.)));
+ for(var i=0;i<5;i++){let r=skin(l,to[i].x,to[i].y);hs[i]=r.h;if(i==0){k=r;}}
+ let p0=at(s-ds,a).xyz;let p1=at(s+ds,a).xyz;let q0=at(s,max(a-da,0.)).xyz;let q1=at(s,min(a+da,1.)).xyz;
+ let sx=(hs[1]-hs[2])/max(distance(p0,p1),2e-4);let sy=(hs[3]-hs[4])/max(distance(q0,q1),2e-4)*ss_(.0,.10,s);
  textureStore(oc,id.xy,vec4f(sqrt(clamp(k.c,vec3f(0.),vec3f(1.))),clamp(k.sil,0.,1.)));textureStore(od,id.xy,vec4f(clamp(vec2f(sx,sy)*.5,vec2f(-1.),vec2f(1.))*.5+.5,clamp(k.gl,0.,1.),1.));}
 fn fin0(l:u32,k:u32,a:f32,b:f32)->vec4f{var c=vec3f(.5);var m=.6;switch(l){
 ${zoo.map((F) => `case ${F.layer}u:{${F.fin}}`).join("\n")}

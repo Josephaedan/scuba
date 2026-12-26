@@ -131,6 +131,7 @@ svg text {
 }
 
 .atlas-search-results {
+  color: var(--ink);
   position: absolute;
   top: 100%;
   left: 0;
@@ -319,42 +320,25 @@ svg text {
   fill: var(--shell);
 }
 
-.world-map-svg .pl {
-  font-size: 14px;
-  font-weight: 600;
-  fill: var(--ink);
-  paint-order: stroke;
-  stroke: #dcead8;
-  stroke-width: 3.5px;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-.world-map-svg .big-lbl text {
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  fill: var(--ink);
-  paint-order: stroke;
-  stroke: var(--shell);
-  stroke-width: 5px;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-.world-map-svg .big-lbl .sub {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.site-pin {
+/* The stage finds the pin nearest the pointer (pin-tooltip.ts). */
+.world-stage.near-pin .world-map-svg {
   cursor: pointer;
 }
 
-.site-pin:hover circle.hit,
-.site-pin:focus-visible circle.hit {
-  fill: rgba(255, 184, 28, 0.35);
+.site-pin:focus-visible {
+  outline: none;
+}
+
+.pin-ring {
+  fill: rgba(255, 184, 28, 0.3);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+
+.world-map-svg:has(.site-pin:focus-visible) .pin-ring {
+  stroke: var(--amber);
+  stroke-width: 4;
 }
 
 .atlas-legend-box {
@@ -424,49 +408,62 @@ svg text {
   position: absolute;
   border: 1.5px solid var(--ink);
   background: var(--amber);
-  width: 265px;
+  width: max-content;
+  min-width: 170px;
+  max-width: min(250px, calc(100vw - 16px));
   z-index: 20;
   box-shadow: 0 8px 24px rgba(21, 36, 74, 0.28);
 }
 
-.atlas-card-preview {
-  display: block;
-  width: 262px;
-  height: 112px;
-  border-bottom: 1.5px solid var(--ink);
+.atlas-card.dive {
+  cursor: pointer;
 }
 
 .atlas-card-body {
-  padding: 12px 18px 16px;
+  padding: 10px 14px 12px;
 }
 
 .atlas-card-body h2 {
-  font-size: 28px;
+  font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  line-height: 1.08;
-  margin-bottom: 4px;
+  line-height: 1.1;
+  margin-bottom: 3px;
 }
 
 .atlas-card-body p {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
 }
 
-.atlas-card-close {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 26px;
-  height: 26px;
-  border: 1.5px solid var(--ink);
+.atlas-card-near {
+  border-top: 1.5px solid var(--ink);
   background: var(--shell);
-  color: var(--ink);
+  padding: 6px 14px 9px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.atlas-card-near span {
+  width: 100%;
+  font-size: 11.5px;
   font-weight: 800;
-  line-height: 1;
+  text-transform: uppercase;
+}
+
+.atlas-card-near button {
+  border: 1.5px solid var(--ink);
+  background: none;
+  padding: 3px 8px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  display: grid;
-  place-items: center;
+}
+
+.atlas-card-near button:hover {
+  background: var(--amber);
 }
 
 .atlas-btn {
@@ -474,9 +471,9 @@ svg text {
   background: var(--ink);
   color: var(--shell);
   font-weight: 700;
-  font-size: 18px;
-  padding: 9px 22px;
-  margin-top: 10px;
+  font-size: 15px;
+  padding: 6px 16px;
+  margin-top: 8px;
   border: 0;
   cursor: pointer;
 }
@@ -487,8 +484,8 @@ svg text {
 
 .atlas-no-dive {
   display: inline-block;
-  margin-top: 10px;
-  padding: 5px 12px;
+  margin-top: 8px;
+  padding: 3px 10px;
   border: 1.5px solid var(--ink);
   background: var(--shell);
   font-weight: 700;
@@ -510,7 +507,7 @@ svg text {
 }
 
 .site-tabs {
-  height: 60px;
+  height: 52px;
   background: var(--ink);
   display: flex;
   padding: 0 44px;
@@ -541,6 +538,11 @@ svg text {
 .site-tabs small {
   font-size: 16px;
   opacity: 0.78;
+}
+
+/* Tall enough that a shorter tab does not pull the page down when it is chosen. */
+.site-panel {
+  min-height: calc(100vh - 52px);
 }
 
 .site-hero {
@@ -709,6 +711,28 @@ svg text {
   white-space: nowrap;
 }
 
+/* Under the site's name, on the chart's open water. */
+.site-hero .go-dive {
+  margin-top: 16px;
+  padding: 3px 0;
+  text-shadow: none;
+  pointer-events: auto;
+}
+
+.site-hero .go-dive b {
+  font-size: 26px;
+}
+
+.site-hero .go-dive svg {
+  width: 76px;
+  height: 58px;
+  align-self: center;
+}
+
+.site-hero .go-dive span {
+  padding: 0 18px 0 12px;
+}
+
 /* The light over the chart follows the time of the dive. */
 .site-chart {
   position: relative;
@@ -870,32 +894,15 @@ svg text {
 }
 
 /* ---------- The month table ---------- */
-.site-strip-go b {
-  font-size: 32px;
-}
-
-.site-strip-go svg {
-  width: 96px;
-  height: 72px;
-  align-self: center;
-}
-
-.site-strip-go {
-  padding: 8px 0;
-}
-
 .site-strip {
+  /* The chosen tab runs on into this rule, as it does into the light page of the animals. */
+  border-top: 8px solid var(--shell);
   background: var(--ink);
   color: var(--shell);
   padding: 14px 44px 20px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px 32px;
 }
 
 .when {
-  flex: 1 1 700px;
   max-width: 980px;
   min-width: 0;
 }
@@ -1115,27 +1122,6 @@ svg text {
 }
 
 /* ---------- Site Animals Tab ---------- */
-.site-animals-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 34px 58px 34px 44px;
-  gap: 24px;
-}
-
-.site-animals-head h1 {
-  font-size: clamp(42px, 6.2vw, 88px);
-  font-weight: 800;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-}
-
-.site-animals-head p {
-  font-size: 20px;
-  font-weight: 600;
-  margin-top: 6px;
-}
-
 .site-animals-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 520px;
@@ -1654,17 +1640,6 @@ svg text {
     margin: 10px 16px 12px;
     width: fit-content;
   }
-  .atlas-card {
-    position: relative;
-    left: auto !important;
-    top: auto !important;
-    width: auto;
-    margin: 12px 16px;
-  }
-  .atlas-card-preview {
-    width: 100%;
-    height: auto;
-  }
   .site-tabs {
     padding: 0 12px;
     overflow-x: auto;
@@ -1695,11 +1670,6 @@ svg text {
   }
   .site-strip {
     padding: 14px 16px 20px;
-    gap: 14px;
-  }
-  .site-strip-go {
-    display: flex;
-    width: 100%;
   }
   .when-table {
     --col: 48px;
@@ -1713,20 +1683,8 @@ svg text {
     width: auto;
     margin: 0 16px 16px;
   }
-  .go-dive b {
-    font-size: 28px;
-  }
-  .go-dive svg {
-    width: 84px;
-    height: 70px;
-  }
   .site-low {
     padding: 24px 16px;
-  }
-  .site-animals-head {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 20px 16px;
   }
   .site-animals-body {
     grid-template-columns: 1fr;
@@ -1756,6 +1714,29 @@ svg text {
   }
 }
 
+/* A narrower chart is shorter too, and a long name on one line leaves room for the button. */
+@media (min-width: 961px) and (max-width: 1280px) {
+  .site-hero-title.long h1 {
+    font-size: 3.5vw;
+  }
+}
+@media (min-width: 701px) and (max-width: 1280px) {
+  .site-hero .go-dive {
+    margin-top: 10px;
+  }
+  .site-hero .go-dive b {
+    font-size: 20px;
+  }
+  .site-hero .go-dive svg {
+    width: 56px;
+    height: 42px;
+    margin-left: 8px;
+  }
+  .site-hero .go-dive span {
+    padding: 0 12px 0 8px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .go-dive,
   .site-light,
@@ -1776,6 +1757,7 @@ svg text {
     display: flex;
     flex-direction: column;
   }
+  /* The name and the way in come before the chart. */
   .site-hero .site-hero-title {
     order: -1;
     position: static;

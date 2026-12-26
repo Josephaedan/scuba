@@ -1,8 +1,10 @@
 // Diver render shader.
+import { BEND, FIN_WGSL } from "../diver/fin";
 import { COMMON } from "./common";
 
 export const DIVER =
   COMMON +
+  FIN_WGSL +
   /*wgsl*/ `
 @group(0)@binding(1) var<storage,read> bn:array<mat4x4f>;
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)col:vec3f,@location(3)bp:vec3f,@location(4)@interpolate(flat)m:u32};
@@ -16,8 +18,9 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  if(m==12u&&bn[14][2].w>.5){return O(vec4f(0.,0.,-2.,1.),vec3f(0.),vec3f(0.,1.,0.),col0,p,m);}
  // Articulated thumb (9u): pivots smoothly from coral inflate button (def=0) up to white deflate button (def=1).
  if(m==9u&&b.w>0.){let t=defl*b.w;q+=vec3f(-.012,.038,.010)*t;}
- // Fin blade flex (5u): smooth arc shift identical on front and back faces so they never cross.
- if(m==5u&&b.w>0.){let f=bn[14][select(1,0,p.x<0.)].x;q.z+=f*b.w*b.w*.30;q.y+=abs(f)*b.w*b.w*.08;nn=normalize(n+vec3f(0.,f*b.w*1.1,0.)*n.z);}
+ // Fin blade flex (5u): the blade curls into an arc of its own length; see diver/fin.ts.
+ if(m==5u&&b.w>0.){// by the foot bone, not by p.x: a blade is wider than its foot is far from the middle, and would take both
+  let f=bn[14][select(1,0,(id&15u)==5u)].x;q=bend(p,b.w,f);nn=turn(n,f*${BEND}*b.w);}
  var col=col0;
  // BCD air cell (m == 6u): visibly expands/contracts along its normal with the real buoyancy fill (bn[14][1].y in 0..1).
  if(m==6u){let fill=bn[14][1].y;let puff=mix(-.012,.036,fill);q+=nn*puff;}

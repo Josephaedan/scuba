@@ -2566,7 +2566,170 @@
             [76.8, 107.5]
           ],
           "source": "EFC Design 1037 plans, US Shipping Board, about 1920, shipscribe.com/mckellar/pix/1037.html (a US government publication); measured by eye, about 1 m"
-        }
+        },
+        "garden": [
+          {
+            "species": "xestospongia-testudinaria",
+            "count": 70,
+            "size": [0.7, 1.5],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "anthogorgia-caerulea",
+            "count": 500,
+            "size": [0.4, 1.1],
+            "on": "side",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "sarcophyton",
+            "count": 1428,
+            "size": [0.35, 1.1],
+            "on": "top",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "acropora-table",
+            "count": 153,
+            "size": [0.5, 1.1],
+            "on": "top",
+            "morphs": [0, 1],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "pavona-explanulata",
+            "count": 1224,
+            "size": [0.4, 1],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "porites",
+            "count": 1428,
+            "size": [0.35, 1.1],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "dipsastraea",
+            "count": 1428,
+            "size": [0.25, 0.7],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "pocillopora",
+            "count": 2720,
+            "size": [0.25, 0.6],
+            "on": "top",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "dendronephthya",
+            "count": 5100,
+            "size": [0.35, 0.95],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "scleronephthya",
+            "count": 1700,
+            "size": [0.2, 0.5],
+            "on": "side",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "tube-sponge",
+            "count": 884,
+            "size": [0.3, 0.7],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "tubastraea-coccinea",
+            "count": 1428,
+            "size": [0.25, 0.6],
+            "on": "side",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "encrusting-coral",
+            "count": 3060,
+            "size": [0.5, 1.3],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "monanchora-clathrata",
+            "count": 1700,
+            "size": [0.4, 1],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "hydroid",
+            "count": 1700,
+            "size": [0.4, 0.9],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "dendronephthya",
+            "count": 2380,
+            "size": [0.3, 0.8],
+            "on": "shade",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "tubastraea-coccinea",
+            "count": 2380,
+            "size": [0.25, 0.6],
+            "on": "shade",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "monanchora-clathrata",
+            "count": 1700,
+            "size": [0.4, 1],
+            "on": "shade",
+            "mute": 0.5,
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "tube-sponge",
+            "count": 544,
+            "size": [0.25, 0.6],
+            "on": "shade",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "antipathes",
+            "count": 374,
+            "size": [0.6, 1.4],
+            "on": "shade",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "radianthus-magnifica",
+            "count": 60,
+            "size": [0.4, 0.8],
+            "on": "top",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          }
+        ]
       }
     ]
   },
@@ -2830,6 +2993,22 @@
       "scientificName": "Tubastraea diaphana",
       "records": 3,
       "source": "iNaturalist within 0.5 km, retrieved 2026-12-22 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "scleronephthya",
+      "kind": "soft-coral",
+      "name": "Orange Soft Coral",
+      "scientificName": "Scleronephthya sp.",
+      "records": 14,
+      "source": "iNaturalist, within a few km of the wreck, retrieved 2026-12-27"
+    },
+    {
+      "id": "sarcophyton",
+      "kind": "soft-coral",
+      "name": "Toadstool Leather Coral",
+      "scientificName": "Sarcophyton sp.",
+      "records": 15,
+      "source": "iNaturalist, within a few km of the wreck, retrieved 2026-12-27"
     }
   ],
   "species": [
@@ -4601,6 +4780,16 @@
         "material": "coralline",
         "amount": 0.7,
         "colour": [0.34, 0.1, 0.06]
+      },
+      {
+        "material": "coralline",
+        "amount": 0.5,
+        "colour": [0.3, 0.26, 0.1]
+      },
+      {
+        "material": "coralline",
+        "amount": 0.35,
+        "colour": [0.4, 0.2, 0.26]
       },
       {
         "material": "turf",

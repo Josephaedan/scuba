@@ -1,5 +1,6 @@
 // The surface a small animal stands on, as triangles. The reef's mesh is one; the macro rock will be another:
 // anything that can give points and the triangles round them can hold animals.
+import { hypot3 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import { add, cross, dot, len, norm, sub } from "../maths/vec";
 
@@ -57,7 +58,7 @@ export function meshSurface(
       if (!here) continue;
       for (const k of here) {
         const p = places[k];
-        if (Math.hypot(x - p[0], y - p[1], z - p[2]) > reach) continue;
+        if (hypot3(x - p[0], y - p[1], z - p[2]) > reach) continue;
         for (const v of [a, b, c]) found[k].push(V[v], V[v + 1], V[v + 2]);
       }
     }

@@ -1,5 +1,4 @@
 // Population: places every solitary fish at load, handles ?fish=, and builds the per-species GPU buffers.
-import { buildFish } from "../fish/mesh";
 import { add, dot, norm } from "../maths/vec";
 import { R, drawingFrom, namedStream } from "../maths/random";
 import { findSpots } from "./spots";
@@ -87,6 +86,8 @@ export function populate(
   floorY: (x: number, z: number) => number,
   fishParam: string,
   zoo: Fish[],
+  /** The near and the far mesh of each species. */
+  meshes: [Float32Array, Float32Array][],
 ): Population {
   const anem = inst.filter((o) => o.k === 2),
     indiv: Individual[] = [];
@@ -244,13 +245,8 @@ export function populate(
       nl: 0,
     };
   });
-  const FB = zoo.map((F) =>
-    [true, false]
-      .map((hi) => (F.build ? F.build(hi) : buildFish(F, hi)))
-      .map((v) => ({
-        b: buf(dev, v, VB),
-        n: v.length / 10,
-      })),
+  const FB = meshes.map((near) =>
+    near.map((v) => ({ b: buf(dev, v, VB), n: v.length / 10 })),
   );
   return { indiv, groups, FB, sq, show };
 }

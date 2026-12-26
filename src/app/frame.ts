@@ -1,4 +1,5 @@
 // Frame loop: steps the diver, the buddies, the fish and the schools, then draws one frame.
+import { hypot2, hypot3 } from "../maths/hypot";
 import type { Arrival } from "./arrival";
 import type { MacroAnimal } from "../macro/macro";
 import type { Fish } from "../fish/base";
@@ -235,7 +236,7 @@ export function createFrame(
       sc.bubbleCurrent[1] *= 1 - bk;
       sc.bubbleCurrent[2] *= 1 - bk;
     }
-    const bSp = Math.hypot(sc.bubbleCurrent[0], sc.bubbleCurrent[2]);
+    const bSp = hypot2(sc.bubbleCurrent[0], sc.bubbleCurrent[2]);
     const cd = sc.curData;
     const nextEnabled = curCfg ? 1 : 0;
     if (
@@ -311,7 +312,7 @@ export function createFrame(
     }
     cam.p[1] = clamp(cam.p[1], sand + 0.4, -0.8);
     // Nothing stops the diver at the site's boundary: beyond it they are asked to turn back.
-    const rad = Math.hypot(cam.p[0], cam.p[2]);
+    const rad = hypot2(cam.p[0], cam.p[2]);
     if (rad > reach) outside = true;
     else if (rad < reach - 2) outside = false;
     // no surge sways a diver who is looking closely
@@ -490,7 +491,7 @@ export function createFrame(
     ]);
     dev.queue.writeBuffer(gu, 0, gd);
     seabed.update(e, settings.visR, undefined, qState.seabedMinLevel);
-    reef?.select(e, F, Math.atan(tn * Math.hypot(asp, 1)), qState.reefMinSplit);
+    reef?.select(e, F, Math.atan(tn * hypot2(asp, 1)), qState.reefMinSplit);
 
     // no further than there is ground for it to stand on
     const far =
@@ -680,7 +681,7 @@ export function createFrame(
       // Emit deflate bubbles directly from the raised top white exhaust nozzle.
       ventPos = add(add(fpOrigin, fY, 0.078), fZ, 0.008);
     }
-    const speed = Math.hypot(me.v[0], me.v[1], me.v[2]);
+    const speed = hypot3(me.v[0], me.v[1], me.v[2]);
     const effort = held ? 0 : clamp((me.kick ? 0.85 : 0) + speed * 0.65, 0, 1);
     const breath = sc.sound.step(dt, effort, diver.inf, diver.def);
     dev.queue.writeBuffer(

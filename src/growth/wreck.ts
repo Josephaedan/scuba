@@ -1,8 +1,10 @@
 // What grows on a wreck: turf, encrusting coral and sponge, hydroids, barrel and tube sponges, sea fans, black
 // and whip corals, on the faces that see the light, on rails and on the guns. All of it from its own seeded
 // stream, so nothing else moves. Nothing reaches into a way through, over a hatch or into a doorway.
+import { hypot2, hypot3 } from "../maths/hypot";
 import type { Site } from "../config/parse";
 import { hex } from "../maths/colour";
+import { Crowd, cubeKey } from "../maths/cells";
 import { vn } from "../maths/noise";
 import { add, cross, len, norm, sub } from "../maths/vec";
 import type { Vec3 } from "../maths/types";
@@ -22,6 +24,9 @@ import {
   speciesOf,
   SPECIES,
 } from "./zoo";
+
+const apart = (a: number[], b: number[]): number =>
+  hypot3(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /** Where a piece can stand: the hull's own surface, a face of a thin plate, or the top of a rod. */
 type On = "hull" | "plate" | "rod";
@@ -44,6 +49,8 @@ interface Kind {
   tint?: number[];
   /** Placed even where something else already stands. */
   over?: boolean;
+  /** Keeps its own colour, where a mound otherwise takes the crust's. */
+  own?: boolean;
 }
 
 /**
@@ -146,6 +153,18 @@ const KINDS: Kind[] = [
   },
 ];
 
+/** The families that lie along the face they grow on. */
+const LIES = new Set([
+  "massive",
+  "crust",
+  "sponge",
+  "knobs",
+  "ridges",
+  "hillocks",
+  "mushroom",
+  "cupCluster",
+]);
+
 /** How far a species stands and spreads, in units of a piece's size. */
 const reaches: { top: number; radius: number }[] = [];
 export function reach(sp: number): { top: number; radius: number } {
@@ -160,19 +179,26 @@ export function reach(sp: number): { top: number; radius: number } {
     const m = SPECIES[sp].mesh(v, 2).v;
     for (let i = 0; i < m.length; i += stride) {
       r.top = Math.max(r.top, m[i + 1] * most);
-      r.radius = Math.max(r.radius, Math.hypot(m[i], m[i + 2]) * most);
+      r.radius = Math.max(r.radius, hypot2(m[i], m[i + 2]) * most);
     }
   }
   return r;
 }
 
 /** True where all of a piece keeps out of the ways through, the hatches and the doorways. */
-export function fits(ships: WreckShape[], o: Growth): boolean {
-  const { top, radius } = reach(speciesOf(o));
-  return [0, 0.5, 1].every((t) => {
+export function fits(ships: WreckShape[], o: Growth, seat?: Seat): boolean {
+  const { top, radius } = reach(speciesOf(o)),
+    r = radius * o.s,
+    // A seat is tried many times over, and most are far from any way through.
+    roomy =
+      !!seat &&
+      apart(o.p, seat.p) + top * o.s + r + 1e-6 <
+        (seat.room ??= Math.min(...ships.map((s) => s.roomAt(seat.p))));
+  for (let t = 0; t <= 1; t += 0.5) {
     const p = add(o.p, o.u as Vec3, top * o.s * t);
-    return ships.every((s) => s.keepsClear(p, radius * o.s));
-  });
+    for (const s of ships) if (!s.keepsClear(p, r, roomy)) return false;
+  }
+  return true;
 }
 
 interface Seat {
@@ -186,7 +212,17 @@ interface Seat {
   most?: number;
   /** Inward vector when seated on an opening contour, so hanging growth leans into the blue water. */
   rimLean?: Vec3;
+  /** ship.edge(p), once it has been asked for. */
+  edge?: number;
+  /** ship.roomAt(p), once it has been asked for. */
+  room?: number;
+  /** The smallest piece found not to fit beside what stands here, for what stands up and for sheets. */
+  full?: [number, number];
 }
+
+/** How near a seat is to an edge of its ship. A seat is tried many times over. */
+const edgeAt = (seat: Seat): number =>
+  (seat.edge ??= seat.ship.edge(seat.p as Vec3));
 
 /** True where (u, w) is inside the outline. */
 function within(outline: [number, number][], u: number, w: number): boolean {
@@ -199,37 +235,61 @@ function within(outline: [number, number][], u: number, w: number): boolean {
   return inside;
 }
 
+/** The least light by which growth in the shade is drawn. */
+const DIM = 0.35;
+
 /** Places on the skin of an old wreck's thin parts, about one in each quarter of a metre: faces, and rims. */
 function crustSeats(
   T: Terrain,
   { first, count }: NonNullable<Terrain["crust"]>,
   out: Seat[],
+  shade: Seat[],
 ): void {
   const { ships, floorHeight } = T.field,
     ship = ships.find((s) => s.overgrowth > 0.6)!,
-    taken = new Set<string>();
+    taken = new Set<number>(),
+    dark = new Set<number>();
   for (let i = first; i < first + count; i++) {
-    const v = T.V.subarray(i * 8, i * 8 + 8),
-      long = Math.hypot(v[3], v[4], v[5]),
-      p = [v[0], v[1], v[2]],
-      n = [v[3] / long, v[4] / long, v[5] / long],
-      rim = long - 3 > 0.6,
-      cell = `${p.map((x) => Math.floor(x / 0.25))}`;
-    // growth on a face needs the light; what hangs from a rim is fed by the current through the opening
-    if (n[1] < (rim ? -0.95 : -0.5) || v[6] < (rim ? 0.12 : 0.3)) continue;
-    if (p[1] > -1 || p[1] - floorHeight(p[0], p[2]) < 0.4) continue;
+    const at = i * 8,
+      { V } = T,
+      cell = cubeKey(V[at] / 0.25, V[at + 1] / 0.25, V[at + 2] / 0.25);
     if (taken.has(cell)) continue;
+    const long = hypot3(V[at + 3], V[at + 4], V[at + 5]),
+      p = [V[at], V[at + 1], V[at + 2]],
+      n = [V[at + 3] / long, V[at + 4] / long, V[at + 5] / long],
+      light = V[at + 6],
+      rim = long - 3 > 0.6;
+    // growth on a face needs the light; what hangs from a rim is fed by the current through the opening
+    const dim = n[1] < (rim ? -0.95 : -0.5) || light < (rim ? 0.12 : 0.3);
+    if (light < 0.04) continue;
+    if (p[1] > -1 || p[1] - floorHeight(p[0], p[2]) < 0.4) continue;
+    if (dim) {
+      // what grows there would otherwise be drawn black
+      const lit = Math.max(DIM, light);
+      if (dark.has(cell)) continue;
+      dark.add(cell);
+      shade.push({ on: "plate", ship, p, n, l: [lit, V[at + 7]] });
+      continue;
+    }
     taken.add(cell);
-    const seat: Seat = { on: "plate", ship, p, n, l: [v[6], v[7]] };
+    const seat: Seat = { on: "plate", ship, p, n, l: [light, V[at + 7]] };
     if (rim) Object.assign(seat, { most: 0.6, rimLean: n });
     out.push(seat);
   }
 }
 
-/** Every place on the wreck that faces up or out and sees the daylight. */
-function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
+/**
+ * Every place on the wreck that faces up or out and sees the daylight, and apart from those (`shade`) the walls
+ * and undersides that only a little light reaches.
+ */
+function seats(T: Terrain, R: Rng): Record<On | "shade", Seat[]> {
   const { ships, floorHeight } = T.field,
-    out: Record<On, Seat[]> = { hull: [], plate: [], rod: [] };
+    out: Record<On | "shade", Seat[]> = {
+      hull: [],
+      plate: [],
+      rod: [],
+      shade: [],
+    };
   const open = (on: On, ship: WreckShape, p: number[], n: number[]) =>
     n[1] > (ship.underGrowth ? -0.85 : -0.2) &&
     p[1] < -1 &&
@@ -241,17 +301,31 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
       (s) => s.daylight(p) < 0.9 && s.glows.some((g) => len(sub(p, g.c)) < g.r),
     );
   for (let i = 0; i < T.reefN; i++) {
-    const v = T.V.subarray(i * 8, i * 8 + 8),
-      long = Math.hypot(v[3], v[4], v[5]);
+    const at = i * 8,
+      { V } = T,
+      long = hypot3(V[at + 3], V[at + 4], V[at + 5]);
     if (long < 2.5) continue;
-    const p = [v[0], v[1], v[2]],
-      n = [v[3] / long, v[4] / long, v[5] / long];
+    const p = [V[at], V[at + 1], V[at + 2]],
+      n = [V[at + 3] / long, V[at + 4] / long, V[at + 5] / long];
     const ship = ships.find((s) => s.distance(p[0], p[1], p[2]) < 0.4);
     if (ship && open("hull", ship, p, n))
-      out.hull.push({ on: "hull", ship, p, n, l: [v[6], v[7]] });
+      out.hull.push({ on: "hull", ship, p, n, l: [V[at + 6], V[at + 7]] });
+    else if (
+      ship &&
+      V[at + 6] > 0.04 &&
+      p[1] < -1 &&
+      p[1] - floorHeight(p[0], p[2]) > 0.4
+    )
+      out.shade.push({
+        on: "hull",
+        ship,
+        p,
+        n,
+        l: [Math.max(DIM, V[at + 6]), V[at + 7]],
+      });
   }
   if (T.crust) {
-    crustSeats(T, T.crust, out.plate);
+    crustSeats(T, T.crust, out.plate, out.shade);
     out.plate = out.plate.filter((s) => !lamplit(s.p));
   }
   out.hull = out.hull.filter((s) => !lamplit(s.p));
@@ -345,7 +419,7 @@ function cover(
     { ships, bakeLight } = T.field,
     out: Growth[] = [];
   const cube = (p: number[], by: number) =>
-    `${Math.floor(p[0] / by)},${Math.floor(p[1] / by)},${Math.floor(p[2] / by)}`;
+    cubeKey(p[0] / by, p[1] / by, p[2] / by);
   const faces = [...all.hull, ...all.plate].filter(
     (s) => s.ship.coralCover > 0 && s.n[1] > 0.7,
   );
@@ -363,10 +437,42 @@ function cover(
       ),
     ).length >= 3;
   // nothing lies on these: they are to be seen
-  const bare = faces.map((s) => {
-    const [id, d] = s.ship.nearest(s.p);
-    return d < 0.6 && /gun|telegraph/.test(id);
-  });
+  const shy = /gun|telegraph/,
+    // The boxes round them, to leave out the faces that are nowhere near one.
+    boxes = ships.flatMap((s) => [
+      ...s.solids.filter((x) => shy.test(x.id)),
+      ...s.tubes
+        .filter((t) => shy.test(t.id))
+        .map((t) => ({
+          lo: t.a.map((a, i) => Math.min(a, t.b[i]) - t.radius),
+          hi: t.a.map((a, i) => Math.max(a, t.b[i]) + t.radius),
+        })),
+      ...s.slabs
+        .filter((t) => shy.test(t.id))
+        .map((t) => {
+          const reach = t.hx + t.hz + t.hy;
+          return {
+            lo: t.o.map((x) => x - reach),
+            hi: t.o.map((x) => x + reach),
+          };
+        }),
+    ]),
+    isBare: (boolean | undefined)[] = [],
+    bare = (i: number): boolean => {
+      if (isBare[i] === undefined) {
+        const { p, ship } = faces[i];
+        isBare[i] = false;
+        if (
+          boxes.some(({ lo, hi }) =>
+            p.every((x, k) => x > lo[k] - 0.7 && x < hi[k] + 0.7),
+          )
+        ) {
+          const [id, d] = ship.nearest(p);
+          isBare[i] = d < 0.6 && shy.test(id);
+        }
+      }
+      return isBare[i]!;
+    };
   const order = faces.map((_, i) => i);
   for (let i = order.length - 1; i > 0; i--) {
     const j = R.int(0, i);
@@ -375,24 +481,15 @@ function cover(
   const shown = ships.flatMap((s) =>
     s.crispStops.filter((t) => t.id.includes("telegraph")),
   );
-  const grid = new Map<string, Growth[]>();
-  const clear = (p: number[], r: number): boolean => {
-    for (let x = -1; x < 2; x++)
-      for (let y = -1; y < 2; y++)
-        for (let z = -1; z < 2; z++)
-          for (const o of grid.get(cube([p[0] + x, p[1] + y, p[2] + z], 1)) ??
-            [])
-            if (len(sub(o.p, p)) < (o.r + r) * 0.8) return false;
-    return (
-      avoid.every((a) => len(sub(a, p)) > r + 0.4) &&
-      shown.every((t) => len(sub(t.a, p)) > r + 1.1)
-    );
-  };
+  const crowd = new Crowd();
+  const clear = (p: number[], r: number): boolean =>
+    crowd.clear(p, r, 0.8, hypot3) &&
+    avoid.every((a) => apart(a, p) > r + 0.4) &&
+    shown.every((t) => apart(t.a, p) > r + 1.1);
   for (const [pass, scale] of [1, 0.68, 0.45].entries())
     for (const i of order) {
       const seat = faces[i],
         { p, n, ship } = seat;
-      if (bare[i] && pass < 1) continue;
       // none down a hatch
       if (ship.daylight(p) < 0.9) continue;
       // bare patches, in the share the site leaves uncovered
@@ -401,6 +498,7 @@ function cover(
         ship.coralCover
       )
         continue;
+      if (pass < 1 && bare(i)) continue;
       // one kind tends to hold a patch a couple of metres across
       let x =
         R.next() < 0.45
@@ -411,7 +509,7 @@ function cover(
         COVER.find((c) => (x -= c[1]) < 0) ?? COVER[0];
       const sp = speciesIndex(id),
         { data } = SPECIES[sp],
-        s = R.range(...size) * scale * (bare[i] ? 0.6 : 1),
+        s = R.range(...size) * scale * (bare(i) ? 0.6 : 1),
         r = s * 0.42;
       if (p[1] > -data.habitat.minDepth || !clear(p, r) || !held(p, r * 0.8))
         continue;
@@ -435,10 +533,9 @@ function cover(
           seated: true,
           mute: 0.25,
         };
-      if (!fits(ships, o)) continue;
+      if (!fits(ships, o, seat)) continue;
       out.push(o);
-      const key = cube(o.p, 1);
-      grid.get(key)?.push(o) ?? grid.set(key, [o]);
+      crowd.add(o.p, o.r);
     }
   return out;
 }
@@ -455,13 +552,8 @@ export function placeWreckGrowth(
     out: Growth[] = [],
     all = seats(T, R);
   // What stands up and what lies flat are kept apart from their own sort only.
-  const grid = [new Map<string, Growth[]>(), new Map<string, Growth[]>()],
-    key = (x: number, y: number, z: number) =>
-      `${Math.floor(x)},${Math.floor(y)},${Math.floor(z)}`,
-    note = (sheet: number, o: Growth) => {
-      const k = key(o.p[0], o.p[1], o.p[2]);
-      grid[sheet].get(k)?.push(o) ?? grid[sheet].set(k, [o]);
-    };
+  const crowds = [new Crowd(), new Crowd()],
+    note = (sheet: number, o: Growth) => crowds[sheet].add(o.p, o.r);
   for (const o of inst) if (o.k !== 5) note(0, o);
   // Large corals first, so that the small growth fills in round them.
   for (const o of cover(T, all, avoid)) {
@@ -470,13 +562,9 @@ export function placeWreckGrowth(
     note(1, o);
   }
   const clear = (sheet: number, p: number[], r: number): boolean => {
-    for (let x = -1; x < 2; x++)
-      for (let y = -1; y < 2; y++)
-        for (let z = -1; z < 2; z++)
-          for (const o of grid[sheet].get(key(p[0] + x, p[1] + y, p[2] + z)) ??
-            [])
-            if (len(sub(o.p, p)) < (o.r + r) * 0.62) return false;
-    return avoid.every((a) => len(sub(a, p)) > r + 0.4);
+    if (!crowds[sheet].clear(p, r, 0.62, hypot3)) return false;
+    for (const a of avoid) if (apart(a, p) <= r + 0.4) return false;
+    return true;
   };
   // Crust-matching colours for overgrown wreck mounds: mostly rusty red, maroon, pink-red, brown and dark olive.
   const CRUST_COLOURS =
@@ -524,14 +612,22 @@ export function placeWreckGrowth(
       sheet = kind.sheet ? 1 : 0,
       isMound = kind.id === "porites" || kind.id === "dipsastraea",
       r = s * (sheet ? 0.3 : 0.35);
-    if (!kind.over && !clear(sheet, seat.p, r)) return false;
+    if (!kind.over) {
+      // Growth is only ever added, so a seat too full for one piece stays too full for any as large.
+      const full = (seat.full ??= [Infinity, Infinity]);
+      if (r >= full[sheet]) return false;
+      if (!clear(sheet, seat.p, r)) {
+        full[sheet] = r;
+        return false;
+      }
+    }
     const listed = forms ?? siteCoral(site, sp)?.morphs,
       morph = listed
         ? listed[from.int(0, listed.length - 1)]
         : from.int(0, data.morphs.length - 1),
       n = seat.n as Vec3,
       col =
-        isMound && seat.ship.overgrowth > 0.5
+        isMound && !kind.own && seat.ship.overgrowth > 0.5
           ? hex(
               R.next() < 0.96
                 ? CRUST_COLOURS[R.int(0, CRUST_COLOURS.length - 1)]
@@ -565,7 +661,7 @@ export function placeWreckGrowth(
       // Turquoise water: the growth is dark blue-green, and yellow-green on what faces the surface.
       tint:
         kind.tint ??
-        (isMound && moundTint
+        (isMound && !kind.own && moundTint
           ? [...moundTint]
           : turquoise
             ? n[1] > 0.6
@@ -575,7 +671,7 @@ export function placeWreckGrowth(
       // here and there one keeps its own colour
       mute: from.next() < 0.06 ? kind.mute * 0.4 : kind.mute,
     };
-    if (!fits(ships, o)) return false;
+    if (!fits(ships, o, seat)) return false;
     o.l = seat.l ?? bakeLight(seat.p, seat.n);
     out.push(o);
     note(sheet, o);
@@ -616,9 +712,7 @@ export function placeWreckGrowth(
           // most on the highest parts and along edges, in patches
           chance =
             (0.08 + up * up) *
-            (seat.rimLean ||
-            seat.on === "rod" ||
-            seat.ship.edge(p as Vec3) > 0.6
+            (seat.rimLean || seat.on === "rod" || edgeAt(seat) > 0.6
               ? 1
               : 0.3) *
             Math.max(
@@ -639,9 +733,74 @@ export function placeWreckGrowth(
             ]),
             next = size * F.range(0.6, 0.95);
           const close = { ...kind, over: true };
-          if (stand(close, sp, { ...seat, p: beside }, next, F, fan.morphs))
+          if (
+            stand(
+              close,
+              sp,
+              {
+                ...seat,
+                p: beside,
+                edge: undefined,
+                room: undefined,
+                full: undefined,
+              },
+              next,
+              F,
+              fan.morphs,
+            )
+          )
             made++;
         }
+      }
+    }
+  }
+
+  // What makes a reef of the ship: larger pieces in their own colours, in patches over its decks and sides. Before
+  // the small growth, so that it fills in round them.
+  if (piece?.type === "wreck" && piece.garden) {
+    const G = rng("wreck garden"),
+      every = [...all.hull, ...all.plate, ...all.rod],
+      faces = {
+        all: every,
+        top: every.filter((s) => s.n[1] > 0.45),
+        side: every.filter((s) => s.n[1] <= 0.45),
+        shade: all.shade,
+      };
+    for (const bed of piece.garden) {
+      const sp = speciesIndex(bed.species),
+        { data } = SPECIES[sp],
+        family = "family" in data ? data.family : "",
+        from = faces[bed.on ?? "all"],
+        lies = LIES.has(family),
+        kind: Kind = {
+          id: bed.species,
+          want: {},
+          size: bed.size,
+          mute: bed.mute ?? 0.15,
+          sheet: lies,
+          own: true,
+        };
+      if (!grows(site, sp))
+        throw new Error(
+          `garden: "${bed.species}" must be listed in the site's corals`,
+        );
+      if (!from.length) continue;
+      for (let t = 0, made = 0; t < bed.count * 30 && made < bed.count; t++) {
+        const seat = from[Math.floor(G.next() * from.length)],
+          { p } = seat;
+        if (p[1] > -data.habitat.minDepth) continue;
+        // each kind holds patches a few metres across, and edges are the thickest grown
+        const patch =
+          0.45 + 1.5 * vn(p[0] * 0.3 + sp * 7, p[1] * 0.3, p[2] * 0.3);
+        if (G.next() > Math.max(0.06, patch) * (edgeAt(seat) > 0.6 ? 1.5 : 1))
+          continue;
+        // more small ones than large
+        const s = bed.size[0] + (bed.size[1] - bed.size[0]) * G.next() ** 1.7,
+          size = Math.min(s, seat.most ?? 1e3);
+        // the small ones are lost in the haze long before the large ones are
+        kind.within = 16 + 26 * size;
+        if (lies) kind.sink = family === "massive" ? 0.12 * size : -0.02;
+        if (stand(kind, sp, seat, size, G, bed.morphs)) made++;
       }
     }
   }
@@ -711,8 +870,14 @@ export function placeWreckGrowth(
     }
   }
 
-  for (const kind of KINDS) {
-    const sp = speciesIndex(kind.id),
+  // Among larger corals the smallest growth is not missed from as far off.
+  const planted = piece?.type === "wreck" && !!piece.garden;
+  for (const known of KINDS) {
+    const kind =
+        planted && known.within
+          ? { ...known, within: known.within * 0.62 }
+          : known,
+      sp = speciesIndex(kind.id),
       { data } = SPECIES[sp],
       h = data.habitat,
       ov = ships.length ? Math.max(...ships.map((s) => s.overgrowth)) : 0.35,
@@ -748,27 +913,37 @@ export function placeWreckGrowth(
             much,
         );
       let made = 0;
+      // How thickly this kind grows on each seat, once it has been asked for, or NOWHERE: a seat is tried many
+      // times over, and to look at the seat itself each time is slow.
+      const thickness = new Float64Array(from.length).fill(-1),
+        NOWHERE = -2;
       for (let t = 0; t < want * 40 && made < want && from.length; t++) {
-        const seat = from[Math.floor(R.next() * from.length)],
-          { p, n } = seat;
-        const lowN =
-          seat.ship.overgrowth > 0.5 && (bushy || (mound && on === "rod"))
-            ? -1.01
-            : low
-              ? -0.85
-              : h.normalY[0];
-        if (n[1] <= lowN || n[1] >= h.normalY[1] || p[1] > -h.minDepth)
-          continue;
-        // Thickest where light and current reach: on what faces up, along edges, and in patches.
-        const thick =
-          (0.35 + 0.65 * Math.max(0, n[1])) *
-          (seat.ship.edge(p as Vec3) > 0.6 ? 1.6 : 1) *
-          (seat.l ? 0.3 + 0.7 * seat.l[1] : 0.8) *
-          Math.max(
-            0.12,
-            0.6 + 1.3 * vn(p[0] * 0.35 + sp, p[1] * 0.35, p[2] * 0.35),
-          );
-        if (R.next() > thick) continue;
+        const which = Math.floor(R.next() * from.length);
+        if (thickness[which] === NOWHERE) continue;
+        const seat = from[which];
+        if (thickness[which] < 0) {
+          const { p, n } = seat,
+            lowN =
+              seat.ship.overgrowth > 0.5 && (bushy || (mound && on === "rod"))
+                ? -1.01
+                : low
+                  ? -0.85
+                  : h.normalY[0];
+          if (n[1] <= lowN || n[1] >= h.normalY[1] || p[1] > -h.minDepth) {
+            thickness[which] = NOWHERE;
+            continue;
+          }
+          // Thickest where light and current reach: on what faces up, along edges, and in patches.
+          thickness[which] =
+            (0.35 + 0.65 * Math.max(0, n[1])) *
+            (edgeAt(seat) > 0.6 ? 1.6 : 1) *
+            (seat.l ? 0.3 + 0.7 * seat.l[1] : 0.8) *
+            Math.max(
+              0.12,
+              0.6 + 1.3 * vn(p[0] * 0.35 + sp, p[1] * 0.35, p[2] * 0.35),
+            );
+        }
+        if (R.next() > thickness[which]) continue;
         const size = Math.min(R.range(...kind.size), seat.most ?? 1e3);
         if (stand(kind, sp, seat, size)) made++;
       }

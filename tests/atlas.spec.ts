@@ -1,5 +1,5 @@
 // Browser tests for the dive atlas home page, routing, site page, animals page and new dive screen HUD.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -72,7 +72,13 @@ test("atlas opens without WebGPU, supports search, site tabs, and animals page",
       "Pomacanthus imperator",
     );
 
-    // Site page Map and conditions + Animals tabs
+    // What was found can be read.
+    await expect(page.locator(".atlas-search-item").first()).toHaveCSS(
+      "color",
+      "rgb(21, 36, 74)",
+    );
+
+    // Site page Conditions + Animals tabs
     await page.goto(`${srv.base}/index.html#/site/usat-liberty`, {
       waitUntil: "networkidle",
     });
@@ -253,8 +259,8 @@ test("the world chart's sea moves slowly, rests out of sight, and stands still o
     expect(moving, "it moves").toBeGreaterThan(5);
     expect(moving, "at no more than its own rate").toBeLessThan(40);
 
-    // Names and pins stay on top of it.
-    await page.locator('.site-pin[data-site="darwin-arch"]').click();
+    // Pins and their tooltip stay on top of it.
+    await page.locator('.site-pin[data-site="darwin-arch"]').hover();
     await expect(page.locator(".atlas-card h2")).toHaveText(/Darwin/);
 
     // Scrolled away, it rests.
@@ -502,6 +508,7 @@ test("opening a site from the world map zooms in without holding up input; back 
             w.zooms++;
     }).observe(document, { childList: true, subtree: true });
   });
+  const liberty = page.locator('.site-pin[data-site="usat-liberty"]');
   const zooms = () =>
     page.evaluate(() => (window as unknown as { zooms: number }).zooms);
   const server = await startStaticServer();
@@ -514,7 +521,18 @@ test("opening a site from the world map zooms in without holding up input; back 
     await page.goto(`${server.base}/index.html#/`);
     // Once the site page is there under the zoom, a click on it lands.
     const under = await page.evaluate(async () => {
-      document.querySelector<HTMLElement>(".atlas-card .atlas-btn")!.click();
+      const pin = document.querySelector(
+        '.site-pin[data-site="usat-liberty"]',
+      )!;
+      const at = pin.getBoundingClientRect();
+      pin.dispatchEvent(
+        new PointerEvent("click", {
+          bubbles: true,
+          pointerType: "mouse",
+          clientX: at.x + at.width / 2,
+          clientY: at.y + at.height / 2,
+        }),
+      );
       let tab: HTMLElement | null = null;
       while (!(tab = document.querySelector('[data-tab="animals"]')))
         await new Promise(requestAnimationFrame);
@@ -541,7 +559,7 @@ test("opening a site from the world map zooms in without holding up input; back 
 
     // Back in the middle of the zoom clears it at once.
     await page.goBack();
-    await page.locator(".atlas-card .atlas-btn").click();
+    await liberty.click();
     await page.waitForURL(/#\/site\//);
     await page.evaluate(() => history.back());
     await expect(page.locator(".world-map-svg")).toHaveCount(1);
@@ -549,9 +567,235 @@ test("opening a site from the world map zooms in without holding up input; back 
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     const before = await zooms();
-    await page.locator(".atlas-card .atlas-btn").click();
+    await liberty.click();
     await expect(page.locator(".site-hero h1")).toHaveText("USAT Liberty");
     expect(await zooms(), "no zoom for reduced motion").toBe(before);
+  } finally {
+    server.close();
+  }
+});
+
+const catalogue = JSON.parse(
+  fs.readFileSync(path.join(root, "public/atlas-data/sites.json"), "utf8"),
+) as { id: string; name: string; hasDive: boolean }[];
+
+/** The middle of a site's pin, in the window. */
+async function pinAt(page: Page, id: string): Promise<[number, number]> {
+  const box = (await page
+    .locator(`.site-pin[data-site="${id}"]`)
+    .boundingBox())!;
+  return [box.x + box.width / 2, box.y + box.height / 2];
+}
+
+async function expectInWindow(page: Page, what: string): Promise<void> {
+  const box = (await page.locator(".atlas-card").boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  expect(box.x, what).toBeGreaterThanOrEqual(0);
+  expect(box.y, what).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width, what).toBeLessThanOrEqual(width);
+  expect(box.y + box.height, what).toBeLessThanOrEqual(height);
+}
+
+test("the world map names no site; a pin shows its tooltip on hover or focus and a click opens it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const server = await startStaticServer();
+  try {
+    await page.goto(`${server.base}/index.html`);
+    await expect(page.locator(".site-pin")).toHaveCount(catalogue.length);
+    // Only ocean names and degrees are written on the chart.
+    const written = await page
+      .locator(".world-map-svg text:not(.deg):not(.sea)")
+      .allTextContents();
+    expect(written.filter((t) => t.trim().length > 1)).toEqual([]);
+    const card = page.locator(".atlas-card");
+    await expect(card).toHaveCount(0);
+
+    await page.mouse.move(...(await pinAt(page, "silfra")));
+    await expect(card.locator("h2")).toHaveText("Silfra");
+    await expect(card).toContainText("Iceland");
+    await expect(card).toContainText("No dive yet");
+    await expect(page.locator('.site-pin[data-site="silfra"]')).toHaveClass(
+      /\bon\b/,
+    );
+    // The pointer can cross to the tooltip and rest there.
+    const box = (await card.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+      steps: 8,
+    });
+    await page.waitForTimeout(600);
+    await expect(card).toHaveCount(1);
+    await page.mouse.move(700, 800);
+    await expect(card).toHaveCount(0);
+
+    // Keyboard focus shows it too.
+    await page.locator('.site-pin[data-site="silfra"]').focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(card.locator("h2")).toHaveText("Silfra");
+    await page.keyboard.press("Escape");
+    await expect(card).toHaveCount(0);
+
+    // Every site can be reached from its own pin, if only as a neighbour of the nearest one.
+    for (const site of catalogue) {
+      await page.mouse.move(2, 880);
+      await expect(card).toHaveCount(0);
+      await page.mouse.move(...(await pinAt(page, site.id)));
+      await expect(card.getByText(site.name, { exact: true })).toHaveCount(1);
+      await expectInWindow(page, site.name);
+    }
+
+    await page.mouse.click(...(await pinAt(page, "usat-liberty")));
+    // USAT Liberty shares its spot with a neighbour: the dive site nearest the pointer opens.
+    await expect(page).toHaveURL(/#\/site\/usat-liberty$/);
+
+    await page.goto(`${server.base}/index.html#/?select=silfra`);
+    await expect(card.locator("h2")).toHaveText("Silfra");
+  } finally {
+    server.close();
+  }
+});
+
+test.describe("touch", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test("the first tap on a pin opens its tooltip and the second the site", async ({
+    page,
+  }) => {
+    const server = await startStaticServer();
+    try {
+      await page.goto(`${server.base}/index.html`);
+      const card = page.locator(".atlas-card");
+      await expect(card).toHaveCount(0);
+      const tap = async (id: string) =>
+        page.touchscreen.tap(...(await pinAt(page, id)));
+
+      await tap("poor-knights");
+      await expect(card.locator("h2")).toHaveText("Poor Knights Islands");
+      await expectInWindow(page, "poor-knights");
+      // Another pin moves it; bare sea closes it.
+      await tap("silfra");
+      await expect(card.locator("h2")).toHaveText("Silfra");
+      await page.touchscreen.tap(10, 800);
+      await expect(card).toHaveCount(0);
+
+      await tap("darwin-arch");
+      await expect(card.locator("h2")).toContainText("Darwin");
+      expect(new URL(page.url()).hash).toBe("");
+      await tap("darwin-arch");
+      await expect(page).toHaveURL(/#\/site\/darwin-arch$/);
+
+      // A tap on the tooltip opens it too.
+      await page.goto(`${server.base}/index.html#/`);
+      await tap("darwin-arch");
+      await card.locator("h2").tap();
+      await expect(page).toHaveURL(/#\/site\/darwin-arch$/);
+    } finally {
+      server.close();
+    }
+  });
+});
+
+test("the site's map stays put while the tabs under it change what follows", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const server = await startStaticServer();
+  try {
+    await page.goto(`${server.base}/index.html#/site/usat-liberty`);
+    const tab = (name: RegExp) => page.getByRole("tab", { name });
+    const conditions = tab(/^Conditions$/);
+    const animals = tab(/^Animals/);
+    await expect(conditions).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tabpanel")).toHaveCount(1);
+    for (const t of [conditions, animals]) {
+      const id = (await t.getAttribute("aria-controls"))!;
+      await expect(page.locator(`#${id}[role="tabpanel"]`)).toHaveCount(1);
+    }
+    // The tabs lie right under the map, with the top of what they hold in view.
+    const hero = (await page.locator(".site-hero").boundingBox())!;
+    const bar = (await page.getByRole("tablist").boundingBox())!;
+    expect(Math.abs(bar.y - (hero.y + hero.height))).toBeLessThanOrEqual(1);
+    const panel = (await page.getByRole("tabpanel").boundingBox())!;
+    expect(panel.y).toBeLessThan(860);
+
+    await page.getByRole("radio", { name: /^May\b/ }).click();
+    await page.evaluate(() => {
+      window.scrollTo(0, 120);
+      (window as unknown as { map: Element }).map =
+        document.querySelector(".site-hero")!;
+    });
+    const same = () =>
+      page.evaluate(
+        () =>
+          document.querySelector(".site-hero") ===
+          (window as unknown as { map: Element }).map,
+      );
+    const scrolled = () => page.evaluate(() => window.scrollY);
+
+    await animals.click();
+    await expect(page).toHaveURL(/#\/site\/usat-liberty\/animals$/);
+    await expect(page.locator(".species-table")).toBeVisible();
+    await expect(page.locator(".site-hero")).toBeVisible();
+    await expect(page.locator(".go-dive")).toHaveAttribute("href", /month=5&/);
+    await expect(page.locator(".when-table")).toBeHidden();
+    await expect(page.locator(".species-detail svg")).toHaveCount(0);
+    expect(await same()).toBe(true);
+    expect(await scrolled()).toBe(120);
+
+    // Arrow keys move between the tabs.
+    await animals.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(conditions).toBeFocused();
+    await expect(conditions).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("radio", { name: /^May\b/ })).toBeChecked();
+    expect(await same()).toBe(true);
+    expect(await scrolled()).toBe(120);
+
+    await page.goBack();
+    await expect(animals).toHaveAttribute("aria-selected", "true");
+    expect(await same(), "back keeps the map too").toBe(true);
+
+    // A deep link opens on its tab, under the same map.
+    await page.goto(`${server.base}/index.html#/site/zenobia/animals`);
+    await page.reload();
+    await expect(animals).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator(".site-hero")).toBeVisible();
+  } finally {
+    server.close();
+  }
+});
+
+test("a site left before its data has come does not draw over what followed", async ({
+  page,
+}) => {
+  const server = await startStaticServer();
+  try {
+    let send!: () => void;
+    const held = new Promise<void>((r) => (send = r));
+    await page.route("**/atlas-data/sites/darwin-arch.json", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(`${server.base}/index.html`);
+    const asked = page.waitForRequest("**/atlas-data/sites/darwin-arch.json");
+    await page.evaluate(() => (location.hash = "#/site/darwin-arch"));
+    await asked;
+    await page.evaluate(() => (location.hash = "#/"));
+    await expect(page.locator(".world-stage")).toBeVisible();
+    const arrived = page.waitForResponse(
+      "**/atlas-data/sites/darwin-arch.json",
+    );
+    send();
+    await (await arrived).finished();
+    await page.waitForTimeout(500);
+    await expect(page.locator(".world-stage")).toBeVisible();
+    await expect(page.locator(".site-page")).toHaveCount(0);
   } finally {
     server.close();
   }

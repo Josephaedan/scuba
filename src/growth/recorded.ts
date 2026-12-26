@@ -1,6 +1,7 @@
 // The shapes of the corals and anemones recorded at a site that no other family draws: bubble-tipped and
 // mushroom anemones, harp and candelabra sea fans, a finger-lobed leather coral, and three encrusting stony
 // corals told apart by their knobs, ridges and horns.
+import { hypot2 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
 import { rounded, curve, ReefMesh, SKIN, sphere } from "./builder";
@@ -390,7 +391,7 @@ export class Ridges extends Encrusting {
           h = turn + bend * (j / 4 - 0.5),
           x = start[0] + Math.cos(h) * s,
           z = start[2] + Math.sin(h) * s,
-          on = c.at(Math.atan2(z, x), Math.max(0, 1 - Math.hypot(x, z) / 0.48));
+          on = c.at(Math.atan2(z, x), Math.max(0, 1 - hypot2(x, z) / 0.48));
         path.push([x, on[1] + 0.012 + (j % 4 ? 0.012 : 0), z]);
       }
       if (level === 2) continue;

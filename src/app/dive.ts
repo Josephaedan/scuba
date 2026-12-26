@@ -8,7 +8,8 @@ import { trackResources } from "../render/resources";
 import { createStage, type Stage } from "../ui/stage";
 import { createFrame } from "./frame";
 import { claimHooks, dropHooks } from "./hooks";
-import { buildScene, type BuildOptions } from "./run";
+import { startGroundwork } from "./groundwork";
+import { buildScene, startScene, type BuildOptions } from "./run";
 import type { Scene } from "./scene";
 import type { DiveBundle } from "../species/bundle";
 import type { Notice } from "./run";
@@ -190,6 +191,8 @@ class Session {
   scene: Scene | null = null;
   released = false;
   lost = false;
+  /** Ends the work being done for this load away from the page. */
+  stopWork = () => {};
   private readonly abort = new AbortController();
   private raf = 0;
   private running = false;
@@ -270,6 +273,7 @@ class Session {
   release(): void {
     if (this.released) return;
     this.released = true;
+    this.stopWork();
     cancelAnimationFrame(this.raf);
     this.abort.abort();
     dropHooks(this);
@@ -439,6 +443,12 @@ export function createDive(
         checkBundle(bundle);
         const site = parseSite(bundle.site);
         if (!monthChosen) month = clearestMonth(site) + 1;
+        const groundwork = startGroundwork({
+          site,
+          entries: bundle.entries,
+          animals: options.animals ?? "graphic",
+        });
+        s.stopWork = groundwork.stop;
         const gpu = await openGpu(
           s.stage.canvas,
           options.cutout ? "premultiplied" : "opaque",
@@ -462,7 +472,7 @@ export function createDive(
         const initialVis = visPinned
           ? options.visibility!
           : resolveVisibility(site, month - 1, timeSlot);
-        const built = buildScene({
+        const build: BuildOptions = {
           site,
           entries: bundle.entries,
           gpu,
@@ -511,9 +521,15 @@ export function createDive(
               () => qualityMode === nextMode && qualityLevel === nextLevel,
             );
           },
-        });
+        };
         // Painting takes a while. A later load or a close ends it.
-        await built.finish(() => s.released || superseded());
+        const over = () => s.released || superseded(),
+          started = startScene(build, groundwork.plan, over),
+          ready = await groundwork.finish();
+        if (!ready || superseded()) return null;
+        if (s.lost) throw new DiveError("device-lost", LOST);
+        const built = buildScene(build, started, ready);
+        await built.finish(over);
         if (superseded()) return null;
         if (s.lost) throw new DiveError("device-lost", LOST);
         s.scene = built.scene;

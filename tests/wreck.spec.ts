@@ -9,6 +9,7 @@ import { measure } from "../src/terrain/measure";
 import { slabDistance } from "../src/terrain/slab";
 import { placeExtras } from "../src/growth/extras";
 import { placeGrowth } from "../src/growth/place";
+import { placeWreckGrowth } from "../src/growth/wreck";
 import { REEF_STRIDE } from "../src/growth/builder";
 import { STRIDE } from "../src/growth/geometry";
 import { SOFT, speciesOf, SPECIES } from "../src/growth/zoo";
@@ -1006,9 +1007,13 @@ test("growth on the wreck stands on it, muted, and leaves every way through open
   ])
     expect(kinds, "kinds grown").toContain(kind);
   expect(
-    added.filter((o) => (o.mute ?? 0) > 0.3).length / added.length,
-    "share muted toward olive and tan",
-  ).toBeGreaterThan(0.7);
+    added.filter((o) => (o.mute ?? 0) > 0.3).length,
+    "small growth muted toward olive and tan",
+  ).toBeGreaterThan(6000);
+  expect(
+    added.filter((o) => (o.mute ?? 0) < 0.2 && o.s > 0.25).length,
+    "larger corals in their own colours",
+  ).toBeGreaterThan(8000);
 
   // Every vertex of a species' shapes, as how far up the piece it is and how far out from its middle.
   const shapes = new Map<number, [number, number][]>();
@@ -1165,6 +1170,31 @@ test("growth on the wreck stands on it, muted, and leaves every way through open
   ).toEqual([]);
 });
 
+test("the coral gardens of the tropical wrecks are as large as asked for, and need their species listed", () => {
+  for (const id of ["ss-thistlegorm", "ss-yongala", "fujikawa-maru"]) {
+    const json = JSON.parse(
+        readFileSync(resolve(root, `sites/${id}.json`), "utf8"),
+      ),
+      site = parseSite(json),
+      wreck = site.terrain.pieces.find((p) => p.type === "wreck")!,
+      T = buildTerrain(site),
+      grown = placeWreckGrowth(T, site, [], []);
+    for (const species of ["dendronephthya", "sarcophyton", "porites"]) {
+      const asked = wreck
+        .garden!.filter((g) => g.species === species)
+        .reduce((n, g) => n + g.count, 0);
+      expect(
+        grown.filter((o) => SPECIES[speciesOf(o)].data.id === species).length,
+        `${species} on ${id}`,
+      ).toBeGreaterThan(asked * 0.8);
+    }
+    json.corals = [];
+    expect(() => placeWreckGrowth(T, parseSite(json), [], [])).toThrow(
+      /garden: .* must be listed/,
+    );
+  }
+});
+
 test("wreck overgrowth and rust settings are validated and drive the shader", () => {
   const withLook = (look: Record<string, unknown>) => {
     const site = siteJson() as unknown as {
@@ -1316,14 +1346,16 @@ test("no mound on the wreck floats away from the drawn surface", () => {
         }
     return best;
   };
-  // Each mound is sunk 0.05–0.06 m into the drawn surface; no mound's base may be farther than 0.065 m from it.
+  // Each small mound is sunk 0.05–0.06 m into the drawn surface, and a larger one by 0.12 of its size: no mound's
+  // base may be farther than that from it.
   const floating = mounds
     .map((o) => ({
       id: SPECIES[speciesOf(o)].data.id,
       p: o.p.map((x) => +x.toFixed(2)),
       d: distToDrawnSurface(o.p),
+      sunk: Math.max(0.065, 0.12 * o.s + 0.005),
     }))
-    .filter((m) => m.d > 0.065);
+    .filter((m) => m.d > m.sunk);
   expect(
     floating.slice(0, 8),
     `${floating.length} of ${mounds.length} mounds float off the drawn surface`,

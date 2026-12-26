@@ -202,6 +202,8 @@ export interface Display {
     posZ?: number,
     current?: CurrentSample,
   ): void;
+  /** Gives the map its picture, which takes longer to draw than the rest. */
+  setMap(map: MiniMapInfo): void;
   /** The label under the centre dot: the species in the crosshair, or nothing. */
   label(inf: Label | null | undefined): void;
   /** The quiet landmark caption, shown only when no species label is visible. */
@@ -239,7 +241,6 @@ export function createDisplay(
   onMonth: (month: number) => void,
   onTimeSlot?: (slot: TimeSlot) => void,
   onQuality?: (mode: QualityMode) => void,
-  miniMap?: MiniMapInfo,
   sound?: DiveSound,
 ): Display {
   const ui = document.createElement("div");
@@ -252,9 +253,7 @@ export function createDisplay(
     return e;
   };
 
-  if (miniMap) {
-    $("map-layer").innerHTML = miniMap.svgContent;
-  }
+  let miniMap: MiniMapInfo | undefined;
 
   const country = site.location?.country;
   (ui.querySelector("#title h1") as HTMLElement).textContent = country
@@ -525,6 +524,10 @@ export function createDisplay(
         const angle = yawToMapAngleDeg(miniMap.topo, yaw);
         $("me").setAttribute("transform", `rotate(${angle.toFixed(1)})`);
       }
+    },
+    setMap(map) {
+      miniMap = map;
+      $("map-layer").innerHTML = map.svgContent;
     },
     label(inf) {
       ($("label") as HTMLElement).style.opacity = inf ? "1" : "0";

@@ -1,4 +1,5 @@
 // The species roster of one dive: built from the bundle, in the order the site lists them.
+import { hypot2 } from "../maths/hypot";
 import { ENDS, STRIPED } from "./graphic";
 import { SUPPLE, SUPPLE_FROM } from "../wildlife/spine";
 import { FAMILY_CLASSES } from "./registry";
@@ -123,12 +124,10 @@ function anyStation(i: number, site: Site) {
   const rock = Math.max(
       12,
       ...pinnacles(site).map(
-        ({ position: p, radius }) => Math.hypot(p.x, p.z) + radius.base,
+        ({ position: p, radius }) => hypot2(p.x, p.z) + radius.base,
       ),
       // A wreck is long and narrow: go round its beam, not its ends.
-      ...wrecks(site).map(
-        ({ position: p, beam }) => Math.hypot(p.x, p.z) + beam,
-      ),
+      ...wrecks(site).map(({ position: p, beam }) => hypot2(p.x, p.z) + beam),
     ),
     out = Math.min(rock + 5 + (i % 3) * 1.5, site.boundary.radius - 4),
     x = out * Math.cos(i * 2.4),
