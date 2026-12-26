@@ -954,7 +954,8 @@ export function createWreck(
                   ) < 1,
               )) ||
             // Panes look forward.
-            (!(windows === "panes" && side < 0) && openings(wide / 2)(u, w)),
+            (!(side < 0 && (aft.length || windows === "panes")) &&
+              openings(wide / 2)(u, w)),
         );
         plate(
           forward,
@@ -2269,7 +2270,7 @@ export function createWreck(
         ey: fr.ez,
         ez: fr.ey,
         hx: r,
-        hy: 0.06,
+        hy: 0.085,
         hz: r,
         hole: (u, w) =>
           Math.hypot(u, w) > r ||
@@ -2319,18 +2320,7 @@ export function createWreck(
       fitting: true,
       crisp: true,
     });
-    for (const side of [-1, 1]) {
-      const v = side * (wide / 2 + 0.14);
-      tubes.push({
-        id: p.id,
-        a: point(fr, -r, 0.1, v),
-        b: point(fr, r * 0.55, r * 1.8, v),
-        radius: 0.12,
-        solid: 0.12,
-        fitting: true,
-        crisp: true,
-      });
-    }
+    crisp.push(crispPart(p, fr));
   }
 
   /**
@@ -2380,10 +2370,10 @@ export function createWreck(
 
   /**
    * An American flag on a grown pole standing on `at`, streaming forward with the current. size is [fly, hoist,
-   * pole]. Thirteen stripes and the starred field, in short lengths that wave.
+   * pole]. The cloth is drawn as it is, in wreck-crisp.
    */
   function flag(p: Part, fr: Frame) {
-    const [fly, hoist, pole] = p.size ?? [3, 1.8, 3.6];
+    const [, , pole] = p.size ?? [3, 1.8, 3.6];
     tubes.push({
       id: p.id,
       a: point(fr, 0, 0, 0),
@@ -2392,44 +2382,7 @@ export function createWreck(
       solid: 0.25,
       grown: true,
     });
-    const columns = 14,
-      high = hoist / 13;
-    const at = (i: number, up: number) => {
-      const t = i / columns,
-        // The free end hangs: lower, and drawn in at its foot.
-        low = (pole - up) / hoist;
-      return point(
-        fr,
-        t * fly * (1 - 0.1 * t * low),
-        up - t * t * (1 - 0.3 * low) - 0.22 * t * Math.sin(t * 8),
-        0.55 * t * Math.sin(t * 7.5 + low),
-      );
-    };
-    for (let row = 0; row < 13; row++)
-      for (let i = 0; i < columns; i++) {
-        const up = pole - (row + 0.5) * high,
-          a = at(i, up),
-          b = at(i + 1, up),
-          ex = norm(sub(b, a)),
-          ez = norm(add(fr.ey, ex, -dot(fr.ey, ex)));
-        slabs.push({
-          id: p.id,
-          o: scale(add(a, b), 0.5),
-          ex,
-          ey: norm(cross(ex, ez)),
-          ez,
-          hx: len(sub(b, a)) / 2 + 0.01,
-          hy: 0.012,
-          hz: high / 2 + 0.025,
-          crisp: true,
-          surface:
-            row < 7 && i < 4
-              ? "flag-union"
-              : row % 2
-                ? "flag-light"
-                : "flag-dark",
-        });
-      }
+    crisp.push(crispPart(p, fr));
   }
 
   /** A stern gate lying open: a thick ribbed plate from its hinge at `at` down to `to`. size[1] is its width. */
@@ -2499,7 +2452,9 @@ export function createWreck(
     if ((CRISP_KINDS as readonly string[]).includes(p.kind)) {
       // a part on the floor has its heading in its frame already
       crisp.push(crispPart("aft" in p.at ? p : { ...p, heading: 0 }, fr));
-      glows.push({ c: fr.o, r: 6 });
+      // a lit compartment is lit all through; a gun in the open needs no help
+      if (p.kind !== "gun-gear")
+        glows.push({ c: fr.o, r: p.kind === "bridge" ? 10 : 6 });
       continue;
     }
     const tubed = tubes.length,
@@ -3699,6 +3654,10 @@ export function createWreck(
     centre,
     bounds: all,
     bareFoot: !!w.bareFoot,
+    /** Where the growth is kept low and dull, so that the gear it would bury is made out. */
+    quiet: (w.parts ?? [])
+      .filter((p) => p.kind === "gun-gear")
+      .map((p) => place(p.at)),
     sections,
     solids,
     /** Boxes round the solid parts, when they are to stay though they stand only on thin decks. */

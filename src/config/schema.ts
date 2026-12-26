@@ -147,6 +147,8 @@ export const PART_KINDS = [
   "crane",
   "flag",
   "gate",
+  "bridge",
+  "gun-gear",
   "fuselage",
   "wing",
   "tailplane",

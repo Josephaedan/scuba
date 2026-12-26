@@ -135,6 +135,8 @@ export interface WreckLook {
   growthKind?: "coral" | "algae";
   /** A flag flies from the wreck: compile its colours in. */
   flag?: boolean;
+  /** A lit compartment has painted steel and pale silt: compile them in. */
+  paint?: boolean;
   /** See `fuzz` in the site schema. */
   fuzz?: number[];
   /** On an algae wreck: a soft mat instead of clumps, and rust and lumps inside. */
@@ -339,7 +341,9 @@ ${
     ? ` // A pale fuzz over most of the steel, with red and orange sponge showing through it in patches.
  if(ship>0.){
   let open_=smoothstep(.67,.75,vn(bent*3.3+31.)*.5+vn(bent*11.+7.)*.5);
-  let fur=vec3f(${look.fuzz.map(wgslNum).join(",")})*(.5+.85*smoothstep(.25,.75,lump))*(.72+.56*vn(i.p*9.))*(.75+.5*smoothstep(.2,.8,vn(bent*1.1+4.)));
+  var fur=vec3f(${look.fuzz.map(wgslNum).join(",")})*(.82+.24*smoothstep(.25,.75,lump))*(.8+.4*vn(i.p*13.))*(.92+.16*vn(bent*1.1+4.));
+  let algae=smoothstep(.44,.66,vn(i.p*4.3+71.)*.55+vn(i.p*11.+2.)*.45);
+  fur=mix(fur,vec3f(.15,.17,.08)*(.7+.6*vn(i.p*37.)),algae*.62)*(.86+.28*vn(i.p*31.+9.));
   let red=mix(vec3f(.24,.04,.028),vec3f(.40,.12,.045),smoothstep(.45,.62,vn(bent*2.3+3.)))*(.7+.6*lump);
   s.c=mix(s.c,mix(fur,red,open_*.8),ship*.9);
  }
@@ -451,11 +455,31 @@ ${
 }${
       look.flag
         ? ` // A flag's cloth, long in the sea: stripes and field dulled by a film of growth.
- if(m>9.5){
+ if(m>9.5&&m<12.5){
   var film=.8+.4*vn(i.p*9.);
   film*=.55+.75*smoothstep(.3,.75,vn(i.p*2.6+5.));
-  alb=select(select(vec3f(.009,.011,.009),vec3f(.052,.075,.055),m<10.5),vec3f(.007,.010,.022),m>11.5)*film;
+  let worn=smoothstep(.55,.75,vn(i.p*7.+13.));
+  alb=select(select(vec3f(.009,.011,.009),vec3f(.052,.075,.055),m<10.5),mix(vec3f(.010,.015,.018),vec3f(.028,.040,.030),worn),m>11.5)*film;
   cav=1.;gloss=0.;n=N;
+ }
+`
+        : ""
+    }${
+      look.paint
+        ? ` // Painted steel long under water, pale, chipped and filmed over; and fine pale silt.
+ if(m>12.5){
+  let soft=vn(i.p*2.3+7.);let fine=vn(i.p*19.+3.)*.5+vn(i.p*47.+11.)*.5;
+  if(m<13.5){
+   var c=mix(vec3f(.27,.37,.31),vec3f(.40,.47,.39),smoothstep(.35,.65,soft));
+   c=mix(c,vec3f(.17,.19,.12),smoothstep(.62,.74,vn(i.p*4.7+19.))*.55);
+   c=mix(c,vec3f(.27,.09,.045),smoothstep(.70,.76,vn(i.p*3.4+41.)*.7+fine*.3));
+   c=mix(c,vec3f(.56,.56,.46),smoothstep(.70,.80,vn(i.p*13.+5.))*.6);
+   alb=c*(.82+.36*fine);
+  }else{
+   alb=mix(vec3f(.36,.40,.31),vec3f(.44,.47,.37),soft)*(.9+.2*fine);
+   alb=mix(alb,vec3f(.22,.12,.07),smoothstep(.80,.86,vn(i.p*9.+57.))*.7);
+  }
+  cav=mix(.82,1.,fine);gloss=0.;
  }
 `
         : ""

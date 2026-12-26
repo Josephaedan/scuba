@@ -170,6 +170,9 @@ export function buildScene(o: BuildOptions): {
         ...(wrecks.some((w) => w.parts?.some((p) => p.kind === "flag"))
           ? { flag: true }
           : {}),
+        ...(wrecks.some((w) => w.parts?.some((p) => p.kind === "bridge"))
+          ? { paint: true }
+          : {}),
         solid: wrecks.some((w) => w.solidShading),
         tone: wrecks.find((w) => w.crustTone)?.crustTone,
         ...(wrecks.some((w) => w.growthKind === "algae")

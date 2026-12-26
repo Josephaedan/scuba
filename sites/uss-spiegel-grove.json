@@ -20,8 +20,8 @@
     "sun-coral": 0,
     "whip-coral": 0,
     "black-coral": 0.5,
-    "sponge": 0.9,
-    "hydroid": 1.2,
+    "sponge": 0.6,
+    "hydroid": 0.8,
     "turf": 1,
     "source": "Wikimedia Commons photos of the wreck: pale fuzz, red and orange sponge patches and a few dark bushes; no Indo-Pacific corals are placed"
   },
@@ -1004,9 +1004,10 @@
                 "forward": 8.5,
                 "windows": "ports",
                 "aft": [
-                  [2.2, 1.2, 1.3, 2.3],
-                  [-0.6, 1.9, 1.1, 1.1],
-                  [-2.8, 1.8, 1.1, 1.1]
+                  [-2.2, 1.2, 1.3, 2.3],
+                  [-0.1, 1.9, 1.1, 1.1],
+                  [1.7, 1.9, 1.1, 1],
+                  [3.6, 1.9, 1.2, 1.2]
                 ]
               }
             ],
@@ -1014,266 +1015,15 @@
             "source": "US Navy photos of her afloat, on Wikimedia Commons: a stepped block in the forward half with gun platforms and the bridge on top; Scuba Diving: wheelhouse top 60 to 65 ft (storey sizes guessed)"
           },
           {
-            "id": "bridge-silt",
-            "kind": "silt",
+            "id": "bridge-console",
+            "kind": "bridge",
             "at": {
               "aft": 49.5,
               "starboard": 0,
               "above": 19.93
             },
-            "size": [6.6, 8.6, 0.06],
-            "source": "Wikimedia Commons photos of the wreck (2.jpg): pale silt over the floor"
-          },
-          {
-            "id": "bridge-console",
-            "kind": "gate",
-            "at": {
-              "aft": 49.4,
-              "starboard": -0.6,
-              "above": 19.8
-            },
-            "to": {
-              "aft": 48.4,
-              "starboard": -0.6,
-              "above": 21
-            },
-            "size": [1.6, 1.9, 0.22],
-            "source": "Wikimedia Commons photos of the wreck (2.jpg): a console in the middle of the compartment (size and place guessed)"
-          },
-          {
-            "id": "bridge-console-front",
-            "kind": "gate",
-            "at": {
-              "aft": 48.4,
-              "starboard": -0.6,
-              "above": 19.6
-            },
-            "to": {
-              "aft": 48.45,
-              "starboard": -0.6,
-              "above": 21
-            },
-            "size": [1.6, 1.9, 0.12],
-            "guess": true
-          },
-          {
-            "id": "bridge-console-back",
-            "kind": "gate",
-            "at": {
-              "aft": 49.6,
-              "starboard": -0.6,
-              "above": 19.6
-            },
-            "to": {
-              "aft": 49.4,
-              "starboard": -0.6,
-              "above": 19.85
-            },
-            "size": [1.6, 1.9, 0.12],
-            "guess": true
-          },
-          {
-            "id": "bridge-console-rail",
-            "kind": "boom",
-            "at": {
-              "aft": 48.3,
-              "starboard": -1.5,
-              "above": 21.15
-            },
-            "to": {
-              "aft": 48.3,
-              "starboard": 0.3,
-              "above": 21.15
-            },
-            "radius": 0.07,
-            "guess": true
-          },
-          {
-            "id": "stool-leg-1",
-            "kind": "boom",
-            "at": {
-              "aft": 51.6,
-              "starboard": 3.9,
-              "above": 19.6
-            },
-            "to": {
-              "aft": 51.6,
-              "starboard": 3.9,
-              "above": 20.4
-            },
-            "radius": 0.06,
-            "guess": true
-          },
-          {
-            "id": "stool-leg-2",
-            "kind": "boom",
-            "at": {
-              "aft": 52.2,
-              "starboard": 3.9,
-              "above": 19.6
-            },
-            "to": {
-              "aft": 52.2,
-              "starboard": 3.9,
-              "above": 20.4
-            },
-            "radius": 0.06,
-            "guess": true
-          },
-          {
-            "id": "stool-leg-3",
-            "kind": "boom",
-            "at": {
-              "aft": 51.6,
-              "starboard": 4.5,
-              "above": 19.6
-            },
-            "to": {
-              "aft": 51.6,
-              "starboard": 4.5,
-              "above": 20.4
-            },
-            "radius": 0.06,
-            "guess": true
-          },
-          {
-            "id": "stool-leg-4",
-            "kind": "boom",
-            "at": {
-              "aft": 52.2,
-              "starboard": 4.5,
-              "above": 19.6
-            },
-            "to": {
-              "aft": 52.2,
-              "starboard": 4.5,
-              "above": 20.4
-            },
-            "radius": 0.06,
-            "guess": true
-          },
-          {
-            "id": "bridge-pipe-1",
-            "kind": "boom",
-            "at": {
-              "aft": 45,
-              "starboard": -4,
-              "above": 22.35
-            },
-            "to": {
-              "aft": 54,
-              "starboard": -4,
-              "above": 22.35
-            },
-            "radius": 0.16,
-            "guess": true
-          },
-          {
-            "id": "bridge-pipe-2",
-            "kind": "boom",
-            "at": {
-              "aft": 45,
-              "starboard": -1.5,
-              "above": 22.5
-            },
-            "to": {
-              "aft": 54,
-              "starboard": -1.5,
-              "above": 22.5
-            },
-            "radius": 0.09,
-            "guess": true
-          },
-          {
-            "id": "bridge-pipe-3",
-            "kind": "boom",
-            "at": {
-              "aft": 45,
-              "starboard": 3,
-              "above": 22.4
-            },
-            "to": {
-              "aft": 54,
-              "starboard": 3,
-              "above": 22.4
-            },
-            "radius": 0.16,
-            "guess": true
-          },
-          {
-            "id": "bridge-pipe-4",
-            "kind": "boom",
-            "at": {
-              "aft": 45,
-              "starboard": 4.3,
-              "above": 22.2
-            },
-            "to": {
-              "aft": 54,
-              "starboard": 4.3,
-              "above": 22.2
-            },
-            "radius": 0.09,
-            "guess": true
-          },
-          {
-            "id": "bridge-tray-1",
-            "kind": "boom",
-            "at": {
-              "aft": 46.5,
-              "starboard": -4.9,
-              "above": 22.45
-            },
-            "to": {
-              "aft": 46.5,
-              "starboard": 4.9,
-              "above": 22.45
-            },
-            "radius": 0.11,
-            "guess": true
-          },
-          {
-            "id": "bridge-tray-2",
-            "kind": "boom",
-            "at": {
-              "aft": 49.8,
-              "starboard": -4.9,
-              "above": 22.45
-            },
-            "to": {
-              "aft": 49.8,
-              "starboard": 4.9,
-              "above": 22.45
-            },
-            "radius": 0.11,
-            "guess": true
-          },
-          {
-            "id": "bridge-tray-3",
-            "kind": "boom",
-            "at": {
-              "aft": 53,
-              "starboard": -4.9,
-              "above": 22.45
-            },
-            "to": {
-              "aft": 53,
-              "starboard": 4.9,
-              "above": 22.45
-            },
-            "radius": 0.11,
-            "guess": true
-          },
-          {
-            "id": "bridge-stool",
-            "kind": "crate",
-            "at": {
-              "aft": 51.9,
-              "starboard": 4.2,
-              "above": 20.4
-            },
-            "size": [0.8, 0.8, 0.12],
-            "guess": true
+            "size": [7.8, 9.8, 2.85],
+            "source": "Wikimedia Commons photos of the wreck (2.jpg): the compartment's console, ports, doorway, cabinets, pipes and silt (sizes and places guessed)"
           },
           {
             "id": "funnel-forward",
@@ -1344,6 +1094,50 @@
             "size": [3.1, 1.25, 2.5],
             "tilt": 74,
             "source": "Wikimedia Commons photos of the wreck (4.jpg, 5.jpg): twin barrels in ribbed sleeves raised steeply; Scuba Diving: mounts on the forward superstructure and weather deck (places and elevation guessed)"
+          },
+          {
+            "id": "gun-forward-port-gear",
+            "kind": "gun-gear",
+            "at": {
+              "aft": 39,
+              "starboard": -7,
+              "above": 16.4
+            },
+            "size": [1.25, 72, 0],
+            "source": "Wikimedia Commons photos of the wreck (4.jpg, 5.jpg): breeches, boxes, handwheels and brackets about the carriage (shapes guessed)"
+          },
+          {
+            "id": "gun-forward-stbd-gear",
+            "kind": "gun-gear",
+            "at": {
+              "aft": 39,
+              "starboard": 7,
+              "above": 16.4
+            },
+            "size": [1.25, 72, 0],
+            "source": "Wikimedia Commons photos of the wreck (4.jpg, 5.jpg): breeches, boxes, handwheels and brackets about the carriage (shapes guessed)"
+          },
+          {
+            "id": "gun-aft-port-gear",
+            "kind": "gun-gear",
+            "at": {
+              "aft": 76,
+              "starboard": -7.5,
+              "above": 16.4
+            },
+            "size": [1.25, 68, 0],
+            "source": "Wikimedia Commons photos of the wreck (4.jpg, 5.jpg): breeches, boxes, handwheels and brackets about the carriage (shapes guessed)"
+          },
+          {
+            "id": "gun-aft-stbd-gear",
+            "kind": "gun-gear",
+            "at": {
+              "aft": 76,
+              "starboard": 7.5,
+              "above": 16.4
+            },
+            "size": [1.25, 74, 0],
+            "source": "Wikimedia Commons photos of the wreck (4.jpg, 5.jpg): breeches, boxes, handwheels and brackets about the carriage (shapes guessed)"
           },
           {
             "id": "flag-post-1",

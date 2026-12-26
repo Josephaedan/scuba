@@ -1007,6 +1007,8 @@
                             "crane",
                             "flag",
                             "gate",
+                            "bridge",
+                            "gun-gear",
                             "fuselage",
                             "wing",
                             "tailplane",

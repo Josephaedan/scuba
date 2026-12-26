@@ -15,7 +15,13 @@ type Part = NonNullable<Wreck["parts"]>[number];
 const DARK = 3,
   ALLOY = 4,
   BRASS = 5,
-  SILT = 6;
+  SILT = 6,
+  // A flag's cloth, painted steel long under water, and the pale silt of a lit compartment.
+  FLAG_LIGHT = 7,
+  FLAG_DARK = 8,
+  FLAG_UNION = 9,
+  PAINT = 10,
+  PALE_SILT = 11;
 
 export const CRISP_KINDS = [
   "fuselage",
@@ -27,6 +33,8 @@ export const CRISP_KINDS = [
   "silt",
   "telegraph",
   "r2d2",
+  "bridge",
+  "gun-gear",
 ] as const;
 
 export interface Frame {
@@ -178,7 +186,624 @@ export function crispPart(p: Part, base: Frame): Crisp {
   const stop = (a: Vec3, b: Vec3, radius: number) =>
     out.stops.push({ id: p.id, a, b, radius, solid: radius });
 
+  /** A four-cornered face, roughened and broken as asked. */
+  function face(
+    c: [Vec3, Vec3, Vec3, Vec3],
+    tone: number,
+    rough = 0.012,
+    hole: (u: number, v: number) => boolean = () => false,
+    thick = 0.03,
+  ) {
+    const long = len(sub(c[1], c[0])),
+      high = len(sub(c[3], c[0])),
+      out = norm(cross(sub(c[1], c[0]), sub(c[3], c[0])));
+    sheet(
+      Math.max(1, Math.ceil(long / 0.09)),
+      Math.max(1, Math.ceil(high / 0.09)),
+      (u, v) => {
+        const low = add(c[0], sub(c[1], c[0]), u),
+          top = add(c[3], sub(c[2], c[3]), u),
+          q = add(low, sub(top, low), v),
+          // none at the edges, so that faces still meet
+          inner = Math.min(1, 8 * Math.min(u, 1 - u, v, 1 - v));
+        return add(
+          q,
+          out,
+          rough * inner * (vn(q[0] * 9, q[1] * 9, q[2] * 9) - 0.5) * 3,
+        );
+      },
+      hole,
+      tone,
+      thick,
+    );
+  }
+
+  /** A closed box: its middle, three half edges. */
+  function block(c: Vec3, a: Vec3, b: Vec3, d: Vec3, tone: number) {
+    const q = (i: number, j: number, k: number) =>
+      add(add(add(c, a, i), b, j), d, k);
+    for (const s of [-1, 1]) {
+      face([q(s, -1, -1), q(s, 1, -1), q(s, 1, 1), q(s, -1, 1)], tone);
+      face([q(-1, s, -1), q(1, s, -1), q(1, s, 1), q(-1, s, 1)], tone);
+      face([q(-1, -1, s), q(1, -1, s), q(1, 1, s), q(-1, 1, s)], tone);
+    }
+  }
+  const half = (l: number, u: number, v: number): [Vec3, Vec3, Vec3] => [
+    add([0, 0, 0], fr.ex, l),
+    add([0, 0, 0], fr.ey, u),
+    add([0, 0, 0], fr.ez, v),
+  ];
+  const slabAt = (
+    l: number,
+    u: number,
+    v: number,
+    hl: number,
+    hu: number,
+    hv: number,
+    tone: number,
+  ) => block(at(l, u, v), ...half(hl, hu, hv), tone);
+  const pick = (i: number, k: number) =>
+    (((Math.sin(i * 127.1 + k * 311.7) * 43758.5453) % 1) + 1) % 1;
+
   switch (p.kind) {
+    case "flag": {
+      // The cloth of an ensign streaming forward from a pole of height size[2]: thirteen stripes and the field, cut
+      // from one surface, so that its hem is one curve. It folds deeply and its free end sags.
+      const [fly, hoist, pole] = p.size ?? [3, 1.8, 3.6];
+      const cloth = (u: number, v: number): Vec3 =>
+        at(
+          u * fly * (1 - 0.1 * u * v),
+          pole -
+            v * hoist * (1 - 0.14 * u * v) -
+            u * u * (0.75 + 0.35 * v) -
+            0.16 * u * Math.sin(u * 9 + v * 2.5),
+          u *
+            (0.34 * Math.sin(u * 10.5 + v * 3.4) +
+              0.13 * Math.sin(u * 22 - v * 5.5)),
+        );
+      const FIELD = 0.42;
+      for (let row = 0; row < 13; row++)
+        for (const [from, to, field] of [
+          [0, FIELD, row < 7],
+          [FIELD, 1, false],
+        ] as const)
+          sheet(
+            Math.ceil((to - from) * 60),
+            2,
+            (a, b) => cloth(from + a * (to - from), (row + b) / 13),
+            () => false,
+            field ? FLAG_UNION : row % 2 ? FLAG_LIGHT : FLAG_DARK,
+            0.03,
+          );
+      // Worn stars, standing just proud of both faces.
+      for (let j = 0; j < 5; j++)
+        for (let i = 0; i < 6 - (j % 2); i++) {
+          const u0 = (FIELD * (i + 0.5 + 0.5 * (j % 2))) / 6,
+            v0 = (7 / 13) * ((j + 0.5) / 5);
+          if (pick(i + j * 7, 3) < 0.18) continue;
+          sheet(
+            10,
+            10,
+            (a, b) =>
+              cloth(
+                u0 + ((a - 0.5) * 0.17) / fly,
+                v0 + ((b - 0.5) * 0.17) / hoist,
+              ),
+            (a, b) => {
+              const x = a - 0.5,
+                y = b - 0.5,
+                t = Math.atan2(x, -y);
+              return Math.hypot(x, y) > 0.27 + 0.2 * Math.cos(5 * t);
+            },
+            FLAG_LIGHT,
+            0.055,
+          );
+        }
+      break;
+    }
+    case "bridge": {
+      // The manoeuvring bridge as the photo of it shows it, about the middle of its floor: its steel lined pale,
+      // rims round its ports and doorway, a broken console, cabinets, pipes and hanging cables, silt underfoot.
+      // Its walls are size[0] / 2 ahead and astern and size[1] / 2 to each side.
+      const [long, wide, high] = p.size ?? [7.8, 9.8, 2.8],
+        aft = -long / 2,
+        side = wide / 2;
+      // The openings of the after wall: [to starboard, height, across, tall], as the storey's `aft` cuts them.
+      const openings = [
+        [-2.2, 0.87, 1.3, 2.3],
+        [-0.1, 1.57, 1.1, 1.1],
+        [1.7, 1.57, 1.1, 1],
+        [3.6, 1.57, 1.2, 1.2],
+      ];
+      const opened = (v: number, u: number, [c, h, across, tall]: number[]) =>
+        Math.hypot(
+          Math.max(0, Math.abs(v - c) - across * 0.2) / (across * 0.3),
+          Math.max(0, Math.abs(u - h) - tall * 0.2) / (tall * 0.3),
+        ) < 1.02;
+      sheet(
+        120,
+        40,
+        (a, b) => at(aft, b * high, (a - 0.5) * wide),
+        (a, b) => openings.some((o) => opened((a - 0.5) * wide, b * high, o)),
+        PAINT,
+        0.03,
+      );
+      // The side walls, with their three small ports.
+      const ports = [-2.9, -0.7, 1.5];
+      for (const s of [-1, 1])
+        sheet(
+          90,
+          32,
+          (a, b) => at((a - 0.5) * long, b * high, s * side),
+          (a, b) =>
+            ports.some(
+              (l) => Math.hypot((a - 0.5) * long - l, b * high - 1.52) < 0.28,
+            ),
+          PAINT,
+          0.03,
+        );
+      // Raised rims.
+      const rim = (
+        c: Vec3,
+        a: Vec3,
+        ra: number,
+        rb: number,
+        thick: number,
+        square = 1,
+      ) =>
+        rod(
+          Array.from({ length: 37 }, (_, i) => {
+            const t = (i / 36) * 6.2832,
+              x = Math.cos(t),
+              y = Math.sin(t);
+            return add(
+              add(c, a, ra * Math.sign(x) * Math.abs(x) ** square),
+              fr.ey,
+              rb * Math.sign(y) * Math.abs(y) ** square,
+            );
+          }),
+          thick,
+          PAINT,
+          8,
+        );
+      openings.forEach(([v, u, across, tall], i) => {
+        const c = at(aft + 0.06, u, v);
+        // the doorway a tall oval with its coaming, the first window square
+        rim(
+          c,
+          fr.ez,
+          across * 0.52,
+          tall * 0.52,
+          i ? 0.065 : 0.1,
+          i === 2 ? 0.45 : i ? 1 : 0.65,
+        );
+        if (i === 3) rim(at(aft + 0.05, u, v), fr.ez, 0.78, 0.78, 0.035);
+      });
+      for (const s of [-1, 1])
+        for (const l of ports)
+          rim(at(l, 1.52, s * (side - 0.06)), fr.ex, 0.3, 0.3, 0.05);
+      // A port's deadlight, dogged shut.
+      disc(at(aft + 0.08, 1.05, 2.68), fr.ez, fr.ey, 0.34, PAINT, 0, 0.09);
+      rim(at(aft + 0.12, 1.05, 2.68), fr.ez, 0.36, 0.36, 0.04);
+      for (let k = 0; k < 5; k++) {
+        const t = k * 1.26;
+        slabAt(
+          aft + 0.15,
+          1.05 + 0.36 * Math.sin(t),
+          2.68 + 0.36 * Math.cos(t),
+          0.04,
+          0.04,
+          0.04,
+          DARK,
+        );
+      }
+      // The console: a closed box with a sloped top.
+      const l0 = -0.35,
+        l1 = 0.45,
+        v0 = 0.05,
+        v1 = 1.35,
+        front = 0.82,
+        back = 1.16;
+      const c = (l: number, u: number, v: number) => at(l, u, v);
+      face(
+        [c(l1, 0, v0), c(l1, 0, v1), c(l1, front, v1), c(l1, front, v0)],
+        PAINT,
+        0.02,
+        (a, b) =>
+          a > 0.08 &&
+          a < 0.55 &&
+          b > 0.12 &&
+          b < 0.72 + 0.14 * Math.sin(a * 31),
+      );
+      face(
+        [c(l0, 0, v0), c(l0, 0, v1), c(l0, back, v1), c(l0, back, v0)],
+        PAINT,
+      );
+      for (const v of [v0, v1])
+        face(
+          [c(l0, 0, v), c(l1, 0, v), c(l1, front, v), c(l0, back, v)],
+          PAINT,
+          0.015,
+        );
+      face(
+        [
+          c(l1 + 0.06, front, v0 - 0.04),
+          c(l1 + 0.06, front, v1 + 0.04),
+          c(l0, back, v1 + 0.04),
+          c(l0, back, v0 - 0.04),
+        ],
+        PAINT,
+        0.02,
+      );
+      // Inside the broken front: a dark back, shelves of gear and loose wire.
+      face(
+        [
+          c(l0 + 0.3, 0.05, v0),
+          c(l0 + 0.3, 0.05, v1),
+          c(l0 + 0.3, 0.8, v1),
+          c(l0 + 0.3, 0.8, v0),
+        ],
+        DARK,
+      );
+      for (let i = 0; i < 9; i++)
+        slabAt(
+          0.2 + 0.12 * pick(i, 1),
+          0.14 + 0.5 * pick(i, 2),
+          v0 + 0.15 + 0.6 * pick(i, 3),
+          0.05 + 0.06 * pick(i, 4),
+          0.03 + 0.05 * pick(i, 5),
+          0.05 + 0.08 * pick(i, 6),
+          i % 3 ? ALLOY : PAINT,
+        );
+      for (let i = 0; i < 6; i++) {
+        const v = v0 + 0.15 + 0.12 * i;
+        rod(
+          [
+            at(0.25, 0.6, v),
+            at(0.55, 0.35 - 0.1 * pick(i, 7), v + 0.12 * (pick(i, 8) - 0.5)),
+            at(0.5 + 0.2 * pick(i, 9), 0.03, v + 0.2 * (pick(i, 10) - 0.5)),
+          ],
+          0.012,
+          DARK,
+          5,
+        );
+      }
+      // Its broken-off front panel, leaning against it.
+      face(
+        [
+          c(l1 + 0.3, 0, v1 - 0.22),
+          c(l1 + 0.34, 0, v1 + 0.16),
+          c(l1 + 0.08, 0.9, v1 + 0.1),
+          c(l1 + 0.06, 0.82, v1 - 0.18),
+        ],
+        PAINT,
+        0.025,
+        (a, b) => b > 0.86 + 0.14 * Math.sin(a * 17),
+        0.05,
+      );
+      // A grip bar along the front edge, dials and knobs on the slope.
+      rod(
+        [
+          at(l1 + 0.13, front + 0.08, v0 + 0.55),
+          at(l1 + 0.13, front + 0.08, v1 - 0.05),
+        ],
+        0.04,
+        DARK,
+        8,
+      );
+      for (const v of [v0 + 0.58, v1 - 0.08])
+        rod(
+          [at(l1, front, v), at(l1 + 0.13, front + 0.08, v)],
+          0.025,
+          PAINT,
+          6,
+        );
+      for (let i = 0; i < 12; i++) {
+        const t = 0.15 + 0.7 * pick(i, 11),
+          v = v0 + 0.12 + 1.05 * pick(i, 12),
+          q = at(l1 + (l0 - l1) * t, front + (back - front) * t + 0.035, v);
+        if (i % 4)
+          rod(
+            [q, add(q, fr.ey, 0.04)],
+            0.025 + 0.025 * pick(i, 13),
+            i % 2 ? DARK : ALLOY,
+            8,
+          );
+        else rod(ring(q, fr.ex, fr.ez, 0.09, 0.09, 16), 0.018, ALLOY, 6);
+      }
+      // Cabinets and junction boxes, each with its door's edge.
+      for (const [l, u, v, hl, hu, hv] of [
+        [-2.0, 1.25, -side + 0.18, 0.45, 0.7, 0.16],
+        [-0.3, 1.9, -side + 0.14, 0.3, 0.25, 0.12],
+        [aft + 0.14, 1.15, -3.85, 0.1, 0.8, 0.5],
+        [aft + 0.14, 2.3, 0.8, 0.1, 0.18, 0.28],
+        [aft + 0.12, 0.8, 0.8, 0.08, 0.24, 0.3],
+        [-1.6, 1.5, side - 0.16, 0.35, 0.45, 0.14],
+        [-2.7, 0.75, side - 0.2, 0.3, 0.4, 0.18],
+        [0.4, 2.15, side - 0.12, 0.25, 0.2, 0.1],
+      ]) {
+        slabAt(l, u, v, hl, hu, hv, PAINT);
+        const wall = Math.abs(v) > 4,
+          f = wall ? -Math.sign(v) : 1,
+          on = (a: number, b: number) =>
+            wall
+              ? at(l + a * hl * 0.8, u + b * hu * 0.85, v + f * (hv + 0.02))
+              : at(l + hl + 0.02, u + b * hu * 0.85, v + a * hv * 0.8);
+        rod(
+          [on(-1, -1), on(1, -1), on(1, 1), on(-1, 1), on(-1, -1)],
+          0.018,
+          ALLOY,
+          5,
+        );
+      }
+      // Loose plates and papers hanging from the starboard wall.
+      for (let i = 0; i < 16; i++) {
+        const l = -3.3 + 3.2 * pick(i, 14),
+          u = 0.45 + 1.2 * pick(i, 15),
+          v = side - 0.08 - 0.12 * pick(i, 16),
+          t = (pick(i, 17) - 0.5) * 1.4,
+          a = 0.1 + 0.16 * pick(i, 18),
+          q = (x: number, y: number) =>
+            at(
+              l + a * (x * Math.cos(t) - y * Math.sin(t)),
+              u + a * 0.7 * (x * Math.sin(t) + y * Math.cos(t)),
+              v + 0.03 * x,
+            );
+        face([q(-1, -1), q(1, -1), q(1, 1), q(-1, 1)], PAINT, 0.02);
+      }
+      // A white stool.
+      for (const [a, b] of [
+        [-1, -1],
+        [-1, 1],
+        [1, -1],
+        [1, 1],
+      ])
+        rod(
+          [
+            at(-1.9 + 0.22 * a, 0, -3.5 + 0.22 * b),
+            at(-1.9 + 0.17 * a, 0.72, -3.5 + 0.17 * b),
+          ],
+          0.03,
+          PALE_SILT,
+          8,
+        );
+      slabAt(-1.9, 0.74, -3.5, 0.22, 0.03, 0.22, PALE_SILT);
+      // Pipes and trunking under the deckhead.
+      for (const [v, u, r] of [
+        [-3.4, high - 0.28, 0.13],
+        [-3.0, high - 0.12, 0.05],
+        [-1.1, high - 0.14, 0.07],
+        [1.4, high - 0.1, 0.045],
+        [1.65, high - 0.1, 0.045],
+        [3.7, high - 0.2, 0.09],
+      ]) {
+        rod(
+          [at(long / 2, u, v), at(aft + 0.3, u, v), at(aft + 0.12, u - 0.3, v)],
+          r,
+          PAINT,
+          10,
+        );
+        for (let l = aft + 0.9; l < long / 2; l += 1.3)
+          rod(
+            ring(at(l, u, v), fr.ez, fr.ey, r + 0.015, r + 0.015, 14),
+            0.018,
+            ALLOY,
+            5,
+          );
+      }
+      rod(
+        [at(aft + 0.5, high - 0.35, -4.7), at(aft + 0.5, high - 0.35, 4.7)],
+        0.1,
+        PAINT,
+        10,
+      );
+      // Cables, sagging and hanging loose.
+      for (let i = 0; i < 14; i++) {
+        const l = aft + 0.4 + (long - 1.4) * pick(i, 19),
+          v = (pick(i, 20) - 0.5) * (wide - 1),
+          loose = i % 3 === 0,
+          drop = 0.25 + 0.55 * pick(i, 21),
+          dl = loose ? 0.1 : 1.1 * (pick(i, 22) - 0.5),
+          dv = loose ? 0.15 : 1.4 * (pick(i, 23) - 0.5);
+        rod(
+          Array.from({ length: 9 }, (_, k) => {
+            const t = k / 8,
+              sag = loose ? t : 4 * t * (1 - t) * 0.6;
+            return at(l + dl * t, high - 0.04 - drop * sag, v + dv * t);
+          }),
+          0.014 + 0.01 * pick(i, 24),
+          DARK,
+          5,
+        );
+      }
+      // Pale silt, nearly flat, with a few flakes of rust on it.
+      sheet(
+        Math.ceil(long / 0.25),
+        Math.ceil(wide / 0.25),
+        (u, v) => {
+          const l = (u - 0.5) * long,
+            z = (v - 0.5) * wide;
+          return at(l, 0.03 + 0.05 * vn(l * 0.7, z * 0.7, 2), z);
+        },
+        () => false,
+        PALE_SILT,
+        0.02,
+        [-1],
+      );
+      for (let i = 0; i < 40; i++)
+        slabAt(
+          (pick(i, 25) - 0.5) * (long - 0.6),
+          0.07,
+          (pick(i, 26) - 0.5) * (wide - 0.6),
+          0.02 + 0.05 * pick(i, 27),
+          0.008,
+          0.02 + 0.04 * pick(i, 28),
+          ALLOY,
+        );
+      stop(at(l1 - 0.4, 0.55, v0 + 0.3), at(l1 - 0.4, 0.55, v1 - 0.3), 0.45);
+      break;
+    }
+    case "gun-gear": {
+      // What crowds a twin mount's carriage: breech blocks, boxes, handwheels and brackets. size is [between the
+      // barrels, their elevation in degrees, _].
+      const [apart, lift] = p.size ?? [1.25, 70, 0],
+        e = (lift * Math.PI) / 180;
+      const along = (t: number, under: number, v: number): Vec3 =>
+        at(
+          0.1 + Math.cos(e) * t + Math.sin(e) * under,
+          1.7 + Math.sin(e) * t - Math.cos(e) * under,
+          v,
+        );
+      const axis = (t: number) => sub(along(t, 0, 0), along(0, 0, 0)),
+        under = (d: number) => sub(along(0, d, 0), along(0, 0, 0)),
+        across = (w: number) => add([0, 0, 0], fr.ez, w);
+      for (const v of [-apart / 2, apart / 2]) {
+        block(
+          along(-0.45, 0.02, v),
+          axis(0.5),
+          under(0.3),
+          across(0.27),
+          ALLOY,
+        );
+        block(
+          along(-0.95, 0.12, v),
+          axis(0.2),
+          under(0.2),
+          across(0.18),
+          ALLOY,
+        );
+        block(
+          along(0.35, 0.34, v),
+          axis(0.45),
+          under(0.12),
+          across(0.14),
+          ALLOY,
+        );
+        rod([along(-0.9, -0.34, v), along(0.9, -0.3, v)], 0.06, ALLOY, 8);
+        for (const t of [-0.75, -0.35, 0.05])
+          rod(
+            ring(along(t, 0, v), under(0.36), across(0.33), 1, 1, 20),
+            0.035,
+            ALLOY,
+            6,
+          );
+      }
+      for (const s of [-1, 1]) {
+        const out = s * (apart / 2 + 0.78);
+        slabAt(0.4, 1.15, out, 0.36, 0.3, 0.2, ALLOY);
+        slabAt(-0.55, 1.65, out, 0.24, 0.27, 0.16, ALLOY);
+        slabAt(-1.55, 1.15, s * 0.55, 0.26, 0.34, 0.38, ALLOY);
+        slabAt(1.02, 1.05, s * 0.42, 0.14, 0.26, 0.22, ALLOY);
+        slabAt(0.95, 1.6, s * 0.85, 0.16, 0.14, 0.16, ALLOY);
+        // the handwheel, on its shaft
+        const hub = at(0.55, 1.6, s * (apart / 2 + 1.14)),
+          wheel = ring(hub, fr.ex, fr.ey, 0.42, 0.42, 24);
+        rod(wheel, 0.05, ALLOY, 8);
+        for (let k = 0; k < 24; k += 6)
+          rod([hub, wheel[k + 3]], 0.028, ALLOY, 6);
+        rod(
+          [add(hub, fr.ez, s * 0.08), add(hub, fr.ez, -s * 0.4)],
+          0.075,
+          ALLOY,
+          8,
+        );
+        // brackets: a bent strap, a strut and a gusset plate
+        rod(
+          [
+            at(-1.1, 0.5, out),
+            at(-1.05, 1.9, out),
+            at(-0.55, 2.3, out * 0.9),
+            at(0.1, 2.35, out * 0.85),
+          ],
+          0.055,
+          ALLOY,
+          8,
+        );
+        rod([at(0.95, 0.55, out), at(0.2, 2.05, out * 0.88)], 0.045, ALLOY, 6);
+        face(
+          [
+            at(0.6, 0.55, out + s * 0.22),
+            at(1.25, 0.55, out + s * 0.22),
+            at(0.75, 1.3, out + s * 0.22),
+            at(0.6, 1.3, out + s * 0.22),
+          ],
+          ALLOY,
+          0.015,
+          () => false,
+          0.06,
+        );
+      }
+      for (let i = 0; i < 16; i++)
+        slabAt(
+          -1 + 2.1 * pick(i, 1),
+          0.75 + 1.1 * pick(i, 2),
+          (i % 2 ? 1 : -1) * (apart / 2 + 0.55 + 0.45 * pick(i, 3)),
+          0.05 + 0.1 * pick(i, 4),
+          0.04 + 0.1 * pick(i, 5),
+          0.05 + 0.08 * pick(i, 6),
+          ALLOY,
+        );
+      break;
+    }
+    case "reel": {
+      // The thick rough growth on a reel, and the flat bar across its near flange. size as for the reel itself.
+      const [across, wide] = p.size ?? [1.8, 1.4],
+        r = across / 2,
+        m = rods();
+      const holed = (x: number, y: number) =>
+        Array.from({ length: 10 }, (_, i) => (i / 10) * 6.2832 + 0.2).some(
+          (t) =>
+            Math.hypot(x - Math.cos(t) * r * 0.72, y - Math.sin(t) * r * 0.72) <
+            r * 0.17,
+        );
+      for (let i = 0; i < 900; i++) {
+        const t = pick(i, 1) * 6.2832,
+          size = 0.02 + 0.055 * pick(i, 3) ** 2,
+          s = pick(i, 4) < 0.5 ? -1 : 1,
+          where = i % 6;
+        let q: Vec3;
+        if (where < 3) {
+          // on the flanges, clear of their holes
+          const d = r * Math.sqrt(pick(i, 2)),
+            x = d * Math.cos(t),
+            y = d * Math.sin(t);
+          if (holed(x, y)) continue;
+          q = at(x, r + 0.05 + y, s * (wide / 2 + (i % 2 ? 0.09 : -0.09)));
+        } else if (where < 5) {
+          // round the rims
+          const d = r + 0.04;
+          q = at(
+            d * Math.cos(t),
+            r + 0.05 + d * Math.sin(t),
+            s * (wide / 2 + 0.08 * (pick(i, 2) - 0.5)),
+          );
+        } else {
+          const d = r * 0.46;
+          q = at(
+            d * Math.cos(t),
+            r + 0.05 + d * Math.sin(t),
+            (pick(i, 2) - 0.5) * wide,
+          );
+        }
+        m.ball(q, size, 0.7, i % 7 ? PAINT : ALLOY);
+      }
+      for (const x of m.v) out.v.push(x);
+      const v = wide / 2 + 0.2;
+      for (const s of [-1, 1])
+        face(
+          [
+            at(-r * 1.05, 0.0, s * v),
+            at(-r * 0.82, -0.02, s * v),
+            at(r * 0.45, r * 1.55, s * v),
+            at(r * 0.24, r * 1.66, s * v),
+          ],
+          PAINT,
+          0.02,
+          () => false,
+          0.07,
+        );
+      break;
+    }
     case "fuselage": {
       // The cockpit length of an A6M Zero's fuselage: oval, tapering aft, open at the front, torn off aft.
       const [long, wide, tall] = p.size ?? [3.4, 1.2, 1.45],
