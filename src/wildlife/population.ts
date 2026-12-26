@@ -50,6 +50,8 @@ export interface Show {
   d: number;
   /** How far a big ocean animal is tipped to show its back (radians), or its belly when negative. */
   tip?: number;
+  /** A bend to hold, [head, tail] in radians, to see how it looks in a turn. */
+  turn?: [number, number];
   id: number;
 }
 

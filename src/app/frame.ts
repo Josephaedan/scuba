@@ -2,6 +2,7 @@
 import { hypot2, hypot3 } from "../maths/hypot";
 import type { Arrival } from "./arrival";
 import type { MacroAnimal } from "../macro/macro";
+import type { Fish } from "../fish/base";
 import type { Subject } from "./magnify";
 import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
@@ -108,7 +109,7 @@ export function createFrame(
   // the added pieces are drawn after the prototype's, which keeps their order
   const pieces = [...inst, ...added];
   const schools = sc.schools;
-  const { pT, pSea, pF, pS, pN, pP, pB, pK, pD, pA, pBig } = pipes;
+  const { pT, pSea, pF, pS, pN, pP, pB, pK, pD, pA, pBig, pSupple } = pipes;
   const targets = sc.targets;
   let labT = 0,
     outside = false,
@@ -726,8 +727,8 @@ export function createFrame(
     }
     // Fish, then the animals that move in other ways.
     let drawing: GPURenderPipeline | undefined;
-    const use = (motion: number) => {
-      const next = motion ? pA! : pF;
+    const use = ({ motion, supple }: Fish) => {
+      const next = motion ? pA! : supple ? pSupple! : pF;
       if (next !== drawing) p.setPipeline((drawing = next));
     };
     if (!isBgOnly) {
@@ -739,7 +740,7 @@ export function createFrame(
         ];
         for (const [n, g, k] of passes)
           if (n) {
-            use(q.F.motion);
+            use(q.F);
             p.setBindGroup(0, g);
             p.setVertexBuffer(0, FB[q.F.id][k].b);
             p.draw(FB[q.F.id][k].n, n);
@@ -749,7 +750,7 @@ export function createFrame(
         for (const s of schools)
           for (const k of [0, 1]) {
             const vk = qState.schoolLoOnly ? 1 : k;
-            use(s.fish.motion);
+            use(s.fish);
             p.setBindGroup(0, s.rg[sc.flip][k]);
             p.setVertexBuffer(0, FB[s.fish.id][vk].b);
             p.drawIndirect(s.ar, k * 16);

@@ -1,5 +1,6 @@
 // Fish render and culling shaders, and the per-species parameter layout.
 import { COMMON } from "./common";
+import { SPINE } from "./spine";
 
 export const SPS = `struct Sp{swim:vec4f,mov:vec4f,look:vec4f,eye:vec4f,iris:vec4f,rays:vec4f,rays2:vec4f,ext:vec4f};`;
 export const FSTRUCT = `struct F{p:vec4f,d:vec4f,c1:vec4f,c2:vec4f};`;
@@ -44,6 +45,36 @@ export const SHADE = /*wgsl*/ `@fragment fn fs(i:O)->@location(0)vec4f{let V=nor
  var c=lit(al,i.p,N,1.,1.,.5,.10);c+=al*L*g.sunCol.rgb*sunCaus(i.p)*(.55+1.1*max(dot(-N,g.sun.xyz),0.));return vec4f(fog(c,i.p),Fn.a);}
 `;
 export const FISH = COMMON + FSTRUCT + SPS + BINDINGS + SWIM + SHADE;
+
+const swap = (code: string, from: string, to: string) => {
+  if (!code.includes(from)) throw new Error(`fish shader has no "${from}"`);
+  return code.replace(from, to);
+};
+// The big swimmers of the fish shader, sharks and the like: curved and banked into their turns (shaders/spine.ts).
+// Their rows carry the head's angle in c1.z and the tail's in c2.x, where the others have a tail bend and a puff.
+const SUPPLE_SWIM = (
+  [
+    [
+      "let Y=cross(Z,X);var q=p;",
+      "let Y0=cross(Z,X);let r=bankOf(f.c1.x,f.c1.z,f.c2.x);let Y=Y0*cos(r)+Z*sin(r);let Zr=Z*cos(r)-Y0*sin(r);var q=p;",
+    ],
+    ["if(f.c2.x>.001){", "if(false){"],
+    [
+      "P.swim,f.c1.z)-wave(q.x-e,ph,P.swim,f.c1.z))",
+      "P.swim,0.)-wave(q.x-e,ph,P.swim,0.))",
+    ],
+    ["q.z+=wave(q.x,ph,P.swim,f.c1.z);", "q.z+=wave(q.x,ph,P.swim,0.);"],
+    [
+      "nn=normalize(vec3f(nn.x-dz*nn.z,nn.y,nn.z+dz*nn.x));",
+      "nn=normalize(vec3f(nn.x-dz*nn.z,nn.y,nn.z+dz*nn.x));let sc=spine(q.x,f.c1.z,f.c2.x);q=curved(q,sc);nn=swung(nn,sc.z);",
+    ],
+    ["(X*q.x+Y*q.y+Z*q.z)", "(X*q.x+Y*q.y+Zr*q.z)"],
+    ["X*nn.x+Y*nn.y+Z*nn.z", "X*nn.x+Y*nn.y+Zr*nn.z"],
+    ["vec4f(f.c1.x,f.c1.y", "vec4f(floor(f.c1.x),f.c1.y"],
+  ] as [string, string][]
+).reduce((code, [from, to]) => swap(code, from, to), SWIM);
+export const SUPPLE_FISH =
+  COMMON + FSTRUCT + SPS + BINDINGS + SPINE + SUPPLE_SWIM + SHADE;
 // picks, per school and frame, which fish are on screen and which deserve the detailed mesh
 export const CULL =
   COMMON +

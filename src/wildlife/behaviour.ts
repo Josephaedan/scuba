@@ -18,6 +18,8 @@ import {
   updatePanicState,
   type PanicState,
 } from "./motion";
+import { packBend } from "./spine";
+import { bendOf, turnOnCourse } from "./turning";
 
 const panicStates = new WeakMap<Individual, PanicState>();
 /** Current panic level (0..1) of a solitary animal, for tests and hooks. */
@@ -240,7 +242,10 @@ export function swimFish(
     }
     f.q = f.p;
   };
-  for (const f of indiv) drawingFrom(f.rng, () => step(f));
+  for (const f of indiv) {
+    drawingFrom(f.rng, () => step(f));
+    if (f.F.supple && f.b !== "show") turnOnCourse(f, dt);
+  }
   for (const q of groups) {
     const hi: number[] = [],
       lo: number[] = [];
@@ -255,21 +260,30 @@ export function swimFish(
           (f.F.motion >= 5 && f.F.motion <= 8) ||
           f.F.motion === 10
             ? f.up || [0, 1, 0]
-            : null;
+            : null,
+        // The big swimmers: the head's angle and the tail's (wildlife/spine.ts). Those that move as fish keep them
+        // where the others have a tail bend and a puff, the rest in the place of their speed.
+        s = f.F.supple,
+        [head, tail] = !s
+          ? [0, 0]
+          : f.b === "show"
+            ? (show.turn ?? [0, f.bend * 4])
+            : bendOf(f),
+        asFish = s && !f.F.motion;
       q.d.set(
         [
           ...p,
           f.z,
           ...f.d,
           f.ph,
-          f.F.layer,
+          f.F.layer + (s?.bank ?? 0) / 8,
           f.tint,
-          up ? up[1] : f.bend,
+          up ? up[1] : asFish ? head : f.bend,
           f.sd,
-          f.inf,
+          asFish ? tail : f.inf,
           up ? up[0] : 0,
           up ? up[2] : 0,
-          f.sp || 0,
+          s && f.F.motion ? packBend(head, tail) : f.sp || 0,
         ],
         i * 16,
       );
