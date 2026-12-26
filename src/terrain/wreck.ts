@@ -1918,12 +1918,14 @@ export function createWreck(
     const columns = 14,
       high = hoist / 13;
     const at = (i: number, up: number) => {
-      const t = i / columns;
+      const t = i / columns,
+        // The free end hangs: lower, and drawn in at its foot.
+        low = (pole - up) / hoist;
       return point(
         fr,
-        t * fly,
-        up - 0.95 * t * t - 0.12 * t * Math.sin(t * 9 + up),
-        0.42 * t * Math.sin(t * 8 + up * 1.4),
+        t * fly * (1 - 0.1 * t * low),
+        up - t * t * (1 - 0.3 * low) - 0.22 * t * Math.sin(t * 8),
+        0.55 * t * Math.sin(t * 7.5 + low),
       );
     };
     for (let row = 0; row < 13; row++)

@@ -427,7 +427,7 @@ ${
  if(m>9.5){
   var film=.8+.4*vn(i.p*9.);
   film*=.55+.75*smoothstep(.3,.75,vn(i.p*2.6+5.));
-  alb=select(select(vec3f(.018,.011,.010),vec3f(.050,.064,.047),m<10.5),vec3f(.007,.010,.022),m>11.5)*film;
+  alb=select(select(vec3f(.009,.011,.009),vec3f(.052,.075,.055),m<10.5),vec3f(.007,.010,.022),m>11.5)*film;
   cav=1.;gloss=0.;n=N;
  }
 `

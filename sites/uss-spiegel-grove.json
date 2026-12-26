@@ -1013,6 +1013,17 @@
             "source": "US Navy photos of her afloat, on Wikimedia Commons: a stepped block in the forward half with gun platforms and the bridge on top; Scuba Diving: wheelhouse top 60 to 65 ft (storey sizes guessed)"
           },
           {
+            "id": "bridge-silt",
+            "kind": "silt",
+            "at": {
+              "aft": 49.5,
+              "starboard": 0,
+              "above": 19.93
+            },
+            "size": [6.6, 8.6, 0.06],
+            "source": "Wikimedia Commons photos of the wreck (2.jpg): pale silt over the floor"
+          },
+          {
             "id": "bridge-console",
             "kind": "gate",
             "at": {
