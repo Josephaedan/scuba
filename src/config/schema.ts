@@ -181,10 +181,10 @@ const Part = fact({
             "Width of the deck over it, where that overhangs its walls.",
           ),
         windows: z
-          .enum(["ports", "panes", "square"])
+          .enum(["ports", "panes", "square", "worn"])
           .optional()
           .describe(
-            "Round ports along its walls, square panes along its front and sides, or large square windows all round.",
+            "Round ports along its walls, square panes along its front and sides, large square windows all round, or the same eaten uneven.",
           ),
       }),
     )
@@ -341,6 +341,12 @@ const Wreck = fact({
     .describe(
       "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
     ),
+  softGrowth: z
+    .boolean()
+    .optional()
+    .describe(
+      "An algae wreck wears one unbroken mat mottled softly at many sizes instead of distinct clumps, and rust, lumps and turf show on the walls inside.",
+    ),
   tuftLength: z
     .number()
     .positive()
@@ -410,6 +416,14 @@ const Wreck = fact({
           .optional()
           .describe(
             "A hatch in the deck: clean edges, inside a raised rim that is broken in places.",
+          ),
+        ragged: z
+          .number()
+          .positive()
+          .max(2)
+          .optional()
+          .describe(
+            "How far the torn edge of a hole without a rim wanders, m. By default it is only eaten a little.",
           ),
       }),
     )

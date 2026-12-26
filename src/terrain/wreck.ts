@@ -438,12 +438,17 @@ export function createWreck(
         continue;
       const q = box(da, ds, dh, along / 2, across / 2, tall / 2);
       if (-q > d - 0.4)
-        d = Math.max(
-          d,
-          -(q + (hole.rim ? 0 : 0.55 * vn(a * 0.9, s * 0.9, h * 0.9))),
-        );
+        d = Math.max(d, -(q + (hole.rim ? 0 : torn(hole.ragged, a, s, h))));
     }
     return d;
+  }
+  /** How far the edge of a hole without a rim is moved inward at a place on the ship. */
+  function torn(ragged: number | undefined, a: number, s: number, h: number) {
+    if (!ragged) return 0.55 * vn(a * 0.9, s * 0.9, h * 0.9);
+    // One long wavy edge with a little bite to it: finer noise tears pieces off that hang in the water.
+    const broad = vn(a * 0.4, s * 0.4, h * 0.4) - 0.5,
+      fine = vn(a * 1.3 + 5, s * 1.3, h * 1.3) - 0.5;
+    return ragged * (1.6 * broad + 0.3 * fine);
   }
   const hatches = holes.filter((hole) => hole.rim);
   /** Where the deck and the upper (port) side have rusted through and fallen in. */
@@ -804,18 +809,33 @@ export function createWreck(
         } = s,
         base = floors[k],
         mid = base + high / 2;
+      /** Square windows whose edges have rotted: no two the same size, and none straight. */
+      const worn = (span: number) => (u: number, w: number) => {
+        const n = Math.floor((u + span) / 6.4),
+          size = vn(n * 2.7 + 0.4, k * 3.1, span),
+          eaten =
+            (vn(u * 1.6, w * 1.6 + k * 9, span) - 0.5) * 0.6 +
+            (vn(u * 4.3 + 7, w * 4.3, k) - 0.5) * 0.25;
+        return (
+          Math.abs(u) < span - 0.6 &&
+          row(u + span, 6.4) + eaten < 0.6 + 0.55 * size &&
+          Math.abs(w + 0.3 * (size - 0.5)) + eaten < 0.55 + 0.35 * size
+        );
+      };
       /** Round ports, or rounded-corner panes with posts between. */
       const openings = (span: number) => (u: number, w: number) =>
-        windows === "square"
-          ? Math.abs(u) < span - 0.6 &&
-            row(u + span, 6.4) < 0.9 &&
-            Math.abs(w) < 0.8
-          : windows === "ports"
-            ? Math.hypot(row(u + span, 2.2), w - 0.25) < 0.27 &&
-              Math.abs(u) < span - 0.6
-            : windows === "panes" &&
-              Math.abs(u) < span - 0.3 &&
-              Math.hypot(row(u + span, 1.05) / 0.36, (w - 0.35) / 0.4) < 1.08;
+        windows === "worn"
+          ? worn(span)(u, w)
+          : windows === "square"
+            ? Math.abs(u) < span - 0.6 &&
+              row(u + span, 6.4) < 0.9 &&
+              Math.abs(w) < 0.8
+            : windows === "ports"
+              ? Math.hypot(row(u + span, 2.2), w - 0.25) < 0.27 &&
+                Math.abs(u) < span - 0.6
+              : windows === "panes" &&
+                Math.abs(u) < span - 0.3 &&
+                Math.hypot(row(u + span, 1.05) / 0.36, (w - 0.35) / 0.4) < 1.08;
       for (const side of [1, -1]) {
         // The doorways a diver goes through, fore and aft in the lowest storey.
         const door = (u: number, w: number) =>

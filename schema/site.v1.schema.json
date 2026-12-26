@@ -706,6 +706,10 @@
                       "algae"
                     ]
                   },
+                  "softGrowth": {
+                    "description": "An algae wreck wears one unbroken mat mottled softly at many sizes instead of distinct clumps, and rust, lumps and turf show on the walls inside.",
+                    "type": "boolean"
+                  },
                   "tuftLength": {
                     "description": "Multiplies the length of the tufts on an algae wreck. Default 1.",
                     "type": "number",
@@ -831,6 +835,12 @@
                         "rim": {
                           "description": "A hatch in the deck: clean edges, inside a raised rim that is broken in places.",
                           "type": "boolean"
+                        },
+                        "ragged": {
+                          "description": "How far the torn edge of a hole without a rim wanders, m. By default it is only eaten a little.",
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 2
                         },
                         "source": {
                           "type": "string",
@@ -1048,12 +1058,13 @@
                                 "exclusiveMinimum": 0
                               },
                               "windows": {
-                                "description": "Round ports along its walls, square panes along its front and sides, or large square windows all round.",
+                                "description": "Round ports along its walls, square panes along its front and sides, large square windows all round, or the same eaten uneven.",
                                 "type": "string",
                                 "enum": [
                                   "ports",
                                   "panes",
-                                  "square"
+                                  "square",
+                                  "worn"
                                 ]
                               }
                             },

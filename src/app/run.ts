@@ -163,7 +163,10 @@ export function buildScene(o: BuildOptions): {
         overgrowth: Math.max(...wrecks.map((w) => w.overgrowth ?? 0.35)),
         rust: Math.max(...wrecks.map((w) => w.rust ?? 0.25)),
         ...(wrecks.some((w) => w.growthKind === "algae")
-          ? { growthKind: "algae" as const }
+          ? {
+              growthKind: "algae" as const,
+              softGrowth: wrecks.some((w) => w.softGrowth),
+            }
           : {}),
       }
     : undefined;
@@ -217,7 +220,9 @@ export function buildScene(o: BuildOptions): {
           useCurBoids ? bigBoidShaderWithCurrent : bigBoidShader,
         )
       : undefined,
-    wreckLook?.growthKind === "algae" ? shagPipeline(dev, lit) : undefined,
+    wreckLook?.growthKind === "algae"
+      ? shagPipeline(dev, lit, wreckLook.softGrowth)
+      : undefined,
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
 

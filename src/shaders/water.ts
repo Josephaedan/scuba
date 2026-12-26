@@ -10,14 +10,21 @@ const BLUE: [string, string][] = [
 
 /** Clear cyan eastern Mediterranean water over pale sand, sampled from photos of the MS Zenobia. */
 const TURQUOISE: [string, string][] = [
-  ["vec3f(.0015,.020,.027)", "vec3f(.003,.055,.100)"],
-  ["vec3f(.005,.070,.086)", "vec3f(.003,.165,.265)"],
-  ["vec3f(.050,.310,.315)", "vec3f(.045,.540,.650)"],
-  ["vec3f(.12,.30,.25)", "vec3f(.22,.56,.56)"],
+  ["vec3f(.0015,.020,.027)", "vec3f(.002,.032,.115)"],
+  ["vec3f(.005,.070,.086)", "vec3f(.002,.120,.315)"],
+  ["vec3f(.050,.310,.315)", "vec3f(.018,.480,.770)"],
+  ["vec3f(.12,.30,.25)", "vec3f(.18,.52,.66)"],
   ["exp(g.cam.y*.022)", "exp(g.cam.y*.008)"],
   ["const KD=vec3f(.068,.031,.036);", "const KD=vec3f(.115,.019,.030);"],
   // The growth takes the water's colour even close to, as it does in the photos.
   ["ship*.8*smoothstep(.04,.45", "ship*.3*smoothstep(.04,.45"],
+  // Its photos show no beams to speak of, and looking down from the sun they would fan out strongly.
+  ["*s*.060*", "*s*.024*"],
+  // Pale sand, not the dark grit of the other wrecks' seabed.
+  [
+    "var sc=vec3f(.34,.31,.27)*grain*",
+    "var sc=vec3f(.92,.86,.70)*(.55+.45*grain)*",
+  ],
 ];
 
 /** Bright coastal California teal kelp-forest water so dark olive-brown kelp columns silhouette crisply against it. */

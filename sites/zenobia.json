@@ -102,6 +102,8 @@
         "overgrowth": 0.95,
         "rust": 0.25,
         "growthKind": "algae",
+        "softGrowth": true,
+        "tuftLength": 1.5,
         "source": "Wikipedia (172.2 x 28.0 m, 13.01 m draught, rolled ~90 deg onto port side, seabed 42 m, starboard top ~16 m). hullDepth 19.5 m is a guess for keel-to-upper-deck height. bottom 43 m embeds port side 1 m cleanly into the 42 m sand floor. Heading 0 is a placeholder (orientation varies across dive guides; bow roughly north/parallel to shore).",
         "form": {
           "deck": [
@@ -161,6 +163,7 @@
             },
             "size": [6.5, 6.5, 8],
             "rim": false,
+            "ragged": 0.25,
             "source": "Tanked Up Magazine: two huge stern vehicle doors with swim gap around 28 m (size guessed)"
           },
           {
@@ -172,6 +175,7 @@
             },
             "size": [6.5, 6.5, 8],
             "rim": false,
+            "ragged": 0.25,
             "source": "Tanked Up Magazine: second huge stern vehicle door (size guessed)"
           },
           {
@@ -182,7 +186,8 @@
               "above": 19.5
             },
             "size": [14, 7.5, 5.5],
-            "rim": true,
+            "rim": false,
+            "ragged": 0.25,
             "source": "Divernet / Dive-In: upper car deck open entry (size guessed)"
           },
           {
@@ -193,6 +198,7 @@
               "above": 12.5
             },
             "size": [3.8, 4.2, 3.6],
+            "ragged": 0.3,
             "source": "Zenobia_2003_13.jpg: row of three bright rectangular daylight windows in starboard hull ceiling above car deck (size guessed)"
           },
           {
@@ -203,6 +209,7 @@
               "above": 12.5
             },
             "size": [3.8, 4.2, 3.6],
+            "ragged": 0.3,
             "source": "Zenobia_2003_13.jpg: second bright rectangular window in starboard hull (size guessed)"
           },
           {
@@ -213,6 +220,7 @@
               "above": 12.5
             },
             "size": [3.8, 4.2, 3.6],
+            "ragged": 0.3,
             "source": "Zenobia_2003_13.jpg: third bright rectangular window in starboard hull (size guessed)"
           },
           {
@@ -223,7 +231,8 @@
               "above": 19.5
             },
             "size": [12, 7.5, 5.5],
-            "rim": true,
+            "rim": false,
+            "ragged": 0.25,
             "source": "Upper car deck exit toward stern doors (size guessed)"
           },
           {
@@ -245,7 +254,8 @@
               "above": 19.5
             },
             "size": [9, 6.5, 5],
-            "rim": true,
+            "rim": false,
+            "ragged": 0.25,
             "source": "Zenobia_2003_8.jpg: bright rounded opening looking out from dark interior (size guessed)"
           },
           {
@@ -257,6 +267,7 @@
             },
             "size": [46, 4, 3],
             "rim": false,
+            "ragged": 0.25,
             "source": "Zenobia_2003_10.jpg: a long sunk gallery with posts below the hull's upper side; size and place guessed"
           },
           {
@@ -409,26 +420,26 @@
                 "length": 34,
                 "width": 25.5,
                 "height": 3.4,
-                "windows": "square"
+                "windows": "worn"
               },
               {
                 "length": 28,
                 "width": 24,
                 "height": 3.2,
-                "windows": "square"
+                "windows": "worn"
               },
               {
                 "length": 20,
                 "width": 22,
                 "height": 3,
-                "windows": "square",
+                "windows": "worn",
                 "forward": 2.5
               },
               {
                 "length": 11,
                 "width": 24,
                 "height": 2.8,
-                "windows": "square",
+                "windows": "worn",
                 "forward": 3.8
               }
             ],
@@ -523,11 +534,11 @@
             "id": "truck-sand-1",
             "kind": "lorry",
             "at": {
-              "x": -16.5,
-              "z": 6,
+              "x": -14.5,
+              "z": 6.5,
               "above": 1.25
             },
-            "heading": 96,
+            "heading": 100,
             "tilt": 80,
             "size": [11.5, 2.5, 3.5],
             "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
@@ -538,11 +549,11 @@
             "id": "truck-sand-2",
             "kind": "lorry",
             "at": {
-              "x": -17,
-              "z": 12.5,
+              "x": -16.5,
+              "z": 9.5,
               "above": 1.25
             },
-            "heading": 84,
+            "heading": 72,
             "tilt": -80,
             "size": [11.5, 2.5, 3.5],
             "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
@@ -554,11 +565,11 @@
             "id": "truck-sand-3",
             "kind": "lorry",
             "at": {
-              "x": -18,
-              "z": 19,
+              "x": -18.5,
+              "z": 13.5,
               "above": 0.1
             },
-            "heading": 108,
+            "heading": 122,
             "tilt": 0,
             "size": [11.5, 2.5, 3.5],
             "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
@@ -2368,13 +2379,13 @@
       "stream": "own",
       "station": {
         "school": {
-          "x": -19.5,
-          "depth": 13.5,
-          "z": -43
+          "x": -21,
+          "depth": 14,
+          "z": -45
         },
         "guess": true
       },
-      "abundance": 0.14,
+      "abundance": 0.6,
       "records": 1
     },
     {
@@ -2408,14 +2419,14 @@
       "stream": "own",
       "station": {
         "school": {
-          "x": -14,
-          "depth": 18,
-          "z": -26
+          "x": -19,
+          "depth": 16,
+          "z": -44
         },
         "guess": true
       },
       "records": 5,
-      "abundance": 0.1
+      "abundance": 0.3
     },
     {
       "id": "grey-triggerfish",
