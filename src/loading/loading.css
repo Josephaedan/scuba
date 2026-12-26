@@ -1,6 +1,10 @@
 /* The dive page's loading screen. Its sky and sea show until the boat is drawn, or instead of it. */
 .loading {
   --words: #15244a;
+  --sea1: #7dbcab;
+  --sea2: #66b3a0;
+  --sea3: #4fa392;
+  --sea4: #3a8e80;
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -16,34 +20,44 @@
     #fbd8b8 0 18%,
     #fbe6d3 18% 30%,
     #fff1e2 30% 40%,
-    #7dbcab 40% 48%,
-    #66b3a0 48% 62%,
-    #4fa392 62% 82%,
-    #3a8e80 82%
+    var(--sea1) 40% 48%,
+    var(--sea2) 48% 62%,
+    var(--sea3) 62% 82%,
+    var(--sea4) 82%
   );
   transition: opacity 0.6s;
+}
+.loading.blue {
+  --sea1: #46a2cb;
+  --sea2: #3a98c4;
+  --sea3: #2f8ab8;
+  --sea4: #256f9f;
 }
 .loading[data-slot="afternoon"] {
   background: linear-gradient(
     #bbe0db 0 18%,
     #d9ede4 18% 30%,
     #f3f5e9 30% 40%,
-    #7dbcab 40% 48%,
-    #66b3a0 48% 62%,
-    #4fa392 62% 82%,
-    #3a8e80 82%
+    var(--sea1) 40% 48%,
+    var(--sea2) 48% 62%,
+    var(--sea3) 62% 82%,
+    var(--sea4) 82%
   );
 }
 .loading[data-slot="night"] {
   --words: #f7e3da;
+  --sea1: #355f7a;
+  --sea2: #2a5a73;
+  --sea3: #215469;
+  --sea4: #18495c;
   background: linear-gradient(
     #263a66 0 18%,
     #354b77 18% 30%,
     #4a6187 30% 40%,
-    #355f7a 40% 48%,
-    #2a5a73 48% 62%,
-    #215469 62% 82%,
-    #18495c 82%
+    var(--sea1) 40% 48%,
+    var(--sea2) 48% 62%,
+    var(--sea3) 62% 82%,
+    var(--sea4) 82%
   );
 }
 .loading.out {

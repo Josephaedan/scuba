@@ -39,6 +39,7 @@ export function showLoading(
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const outer = document.createElement("div");
   outer.className = "loading";
+  outer.classList.toggle("blue", blue);
   outer.dataset.slot = slot;
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");

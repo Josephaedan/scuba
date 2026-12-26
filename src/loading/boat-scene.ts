@@ -105,7 +105,7 @@ export interface BoatScene {
 export function createBoatScene(
   canvas: OffscreenCanvas,
   slot: TimeSlot,
-  /** On the way down the water takes the colour it has at the site: blue, or else green. */
+  /** The colour of the water at the site: blue, or else green. */
   blue: boolean,
 ): BoatScene | null {
   const g = canvas.getContext("webgl2", {
@@ -312,7 +312,7 @@ export function createBoatScene(
         slot === "night" ? mix(1, 0.3, ease(1.5, 5, down)) : 1,
       );
       g!.uniform1f(of("uNear"), near);
-      g!.uniform1f(of("uBlue"), blue ? ease(1.1, 2.6, down) : 0);
+      g!.uniform1f(of("uBlue"), blue ? 1 : 0);
       return of;
     };
     g!.viewport(0, 0, canvas.width, canvas.height);
