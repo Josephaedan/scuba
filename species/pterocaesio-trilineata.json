@@ -1,0 +1,65 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "pterocaesio-trilineata",
+  "family": "fusilier",
+  "name": "Threestripe Fusilier",
+  "scientificName": "Pterocaesio trilineata",
+  "size": 0.18,
+  "proportions": {},
+  "colours": {
+    "iris": "#cfd2c8"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.16, 0.22, 0.18],
+      "flank": [0.46, 0.58, 0.64],
+      "belly": [0.76, 0.8, 0.82]
+    },
+    "silver": 0.5,
+    "gloss": 0.75,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.68, 0.76, 0.8],
+        "y": 0.52,
+        "width": 0.06,
+        "from": 0.08,
+        "to": 0.94
+      },
+      {
+        "type": "stripe",
+        "colour": [0.22, 0.2, 0.12],
+        "y": 0.3,
+        "width": 0.075,
+        "from": 0.06,
+        "to": 0.95
+      },
+      {
+        "type": "stripe",
+        "colour": [0.68, 0.78, 0.84],
+        "y": 0.12,
+        "width": 0.065,
+        "from": 0.08,
+        "to": 0.94
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.58, 0.62, 0.6],
+      "tail": [0.48, 0.54, 0.56],
+      "tailEdge": [0.04, 0.04, 0.05]
+    },
+    "opacity": 0.82
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 38,
+    "spread": 1.8,
+    "speed": [0.7, 1.7],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}
