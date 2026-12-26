@@ -1648,7 +1648,7 @@ export function createWreck(
       const l = -0.9 + 2.3 * pick(1),
         y = 0.7 + 1.6 * pick(2),
         v = (pick(3) < 0.5 ? -1 : 1) * (0.45 + 0.75 * pick(4)),
-        out = 0.2 + 0.35 * pick(5);
+        out = 0.3 + 0.5 * pick(5);
       tubes.push({
         id: p.id,
         a: point(fr, l, y, v),
@@ -1658,7 +1658,7 @@ export function createWreck(
           y + (i % 3 === 1 ? out : 0),
           v + (i % 3 === 2 ? Math.sign(v) * out : 0),
         ),
-        radius: 0.05 + 0.11 * pick(6),
+        radius: 0.035 + 0.055 * pick(6),
         fitting: true,
         crisp: true,
       });
