@@ -279,20 +279,24 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
     fish.push(F);
   }
   const hasSchool = (l: Life): l is SchoolLife => l.school !== undefined;
-  const schools = fish.flatMap((f): SchoolEntry[] =>
-    hasSchool(f.life) && f.life.school.k
-      ? [
-          {
-            fish: f,
-            n: f.name,
-            s: f.sci,
-            o: f.seen,
-            z: f.life.size,
-            ...f.life.school,
-          },
-        ]
-      : [],
-  );
+  const also = new Map(site.species?.map((s) => [s.id, s.alsoAt ?? []]));
+  const schools = fish.flatMap((f): SchoolEntry[] => {
+    if (!hasSchool(f.life) || !f.life.school.k) return [];
+    const one = {
+        fish: f,
+        n: f.name,
+        s: f.sci,
+        o: f.seen,
+        z: f.life.size,
+        ...f.life.school,
+      },
+      more = also.get(f.key)!,
+      k = Math.max(1, Math.round(one.k / (more.length + 1)));
+    return [
+      { ...one, k: more.length ? k : one.k },
+      ...more.map((at) => ({ ...one, k, a: centre(at) })),
+    ];
+  });
   thin(schools, problems);
   setTiers(fish);
   return { fish, schools, macro, problems, rejected };

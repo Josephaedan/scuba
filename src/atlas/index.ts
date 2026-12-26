@@ -34,6 +34,12 @@ export {
 } from "./buhlmann";
 export { CLEAR, floorAt, prepareReef, sampleFloor } from "./reef-map";
 export {
+  isBigAnimal,
+  monthAnimals,
+  specialByMonth,
+  type MonthAnimal,
+} from "./when";
+export {
   boxBlur,
   DEPTH_RAMP,
   depthTint,
@@ -111,6 +117,7 @@ export const SITES_WITH_BG: ReadonlySet<string> = new Set([
   "um-el-faroud",
   "james-eagan-layne",
   "fujikawa-maru",
+  "zenobia",
   "richelieu-rock",
   "darwin-arch",
   "whalers-cove",

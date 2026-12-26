@@ -1,0 +1,5410 @@
+{
+  "schemaVersion": 1,
+  "id": "donator",
+  "name": "Donator",
+  "disclaimer": "A reconstruction for practice dives, not a survey. Heading, shape and positions are estimates from dive accounts, photos and scan renders. People died when she sank in 1945: treat the wreck with respect. Not for navigation.",
+  "waterColour": "azure",
+  "location": {
+    "country": "France",
+    "region": "Hyères, off Porquerolles",
+    "latitude": 42.994117,
+    "longitude": 6.278333,
+    "source": "catalogue/donator/odbl.json; published positions differ by up to about 800 m."
+  },
+  "surfaces": {
+    "wreck": [
+      {
+        "material": "coralline",
+        "colour": [0.1, 0.085, 0.06],
+        "amount": 0.8
+      },
+      {
+        "material": "turf",
+        "colour": [0.09, 0.115, 0.065],
+        "amount": 1.1
+      },
+      {
+        "material": "barnacles",
+        "colour": [0.17, 0.15, 0.11],
+        "amount": 0.45
+      },
+      {
+        "material": "oysters",
+        "colour": [0.15, 0.11, 0.07],
+        "amount": 1.0
+      },
+      {
+        "material": "sponge",
+        "colour": [0.6, 0.3, 0.06],
+        "amount": 0.3
+      }
+    ]
+  },
+  "growth": {
+    "soft-coral": 0,
+    "sea-fan": 1,
+    "anemone": 0,
+    "hard-coral": 0.4,
+    "sun-coral": 0,
+    "black-coral": 0,
+    "whip-coral": 0,
+    "sponge": 0.4,
+    "hydroid": 0.35,
+    "turf": 0.45,
+    "source": "Red and yellow gorgonians, sponges and a lumpy dark crust (photos). Tropical shapes are switched off."
+  },
+  "conditions": {
+    "visibility": {
+      "metres": [24, 24, 26, 26, 26, 28, 30, 30, 30, 28, 26, 24],
+      "source": "Dive accounts give 20-30 m on the wreck (cpom.fr); how it varies by month is a guess.",
+      "guess": true
+    },
+    "temperature": {
+      "celsius": [
+        14.6, 13.9, 13.9, 14.8, 17.3, 22.2, 24.8, 25.0, 23.7, 20.8, 18.2, 16.1
+      ],
+      "source": "NOAA Coral Reef Watch, surface (catalogue/donator/open.json, public domain). At 45 m it is colder in summer."
+    },
+    "records": {
+      "counts": [0, 1, 0, 0, 31, 12, 0, 3, 1, 1, 9, 0],
+      "source": "iNaturalist observations by month within 0.7 km (catalogue/donator/cc-by-nc.json, CC BY-NC 4.0)"
+    },
+    "current": {
+      "speed": 0.3,
+      "bearing": 250,
+      "swing": 20,
+      "vary": 0.35,
+      "surge": 0.05,
+      "surgeDepth": 6,
+      "depthFalloff": 0.2,
+      "source": "Dive centres say the current can be strong (Ligurian current, westward). Speed and bearing are guesses.",
+      "guess": true
+    }
+  },
+  "start": {
+    "x": -0.1,
+    "z": 21.1,
+    "depth": 36.5,
+    "yaw": 0.11,
+    "pitch": -0.2,
+    "guess": true
+  },
+  "boundary": {
+    "radius": 62,
+    "guess": true
+  },
+  "terrain": {
+    "sand": {
+      "depth": 50,
+      "guess": true
+    },
+    "pieces": [
+      {
+        "type": "wreck",
+        "name": "Donator",
+        "position": {
+          "x": 0,
+          "z": 0,
+          "guess": true
+        },
+        "heading": 315,
+        "lean": 0,
+        "trim": 0,
+        "length": 78.3,
+        "beam": 11.9,
+        "hullDepth": 6.3,
+        "bottom": 50.3,
+        "plate": 1,
+        "collapse": 0.3,
+        "overgrowth": 0.95,
+        "rust": 1.0,
+        "solidShading": false,
+        "underGrowth": false,
+        "closeSchools": true,
+        "growthKind": "coral",
+        "source": "French Wikipedia and frenchdiver (78.28 x 11.94 m; sunk 1945, upright on sand, bow almost torn off; stern towards the south-east, hence heading 315). Depths from Neptune and Aqualonde (35-52 m, propeller 51 m, main deck about 40-44 m). Lines, hull depth and lean are estimates.",
+        "form": {
+          "deck": [
+            [0, 0.4],
+            [4, 2.9],
+            [10, 4.9],
+            [18, 5.9],
+            [60, 5.95],
+            [71, 5.7],
+            [75, 5.0],
+            [77, 3.9],
+            [78.3, 2.4]
+          ],
+          "bottom": [
+            [0, 0],
+            [6, 1.6],
+            [16, 4.7],
+            [28, 5.6],
+            [56, 5.6],
+            [66, 4.0],
+            [73, 1.2],
+            [78.3, 0]
+          ],
+          "sheer": [
+            [0, 7.5],
+            [12, 6.6],
+            [22, 6.3],
+            [52, 6.3],
+            [66, 6.3],
+            [78.3, 6.6]
+          ],
+          "islands": [
+            {
+              "from": 0,
+              "to": 9,
+              "rise": 0.8
+            },
+            {
+              "from": 30.8,
+              "to": 50,
+              "rise": 2.6
+            },
+            {
+              "from": 66,
+              "to": 78.3,
+              "rise": 1.2
+            }
+          ],
+          "stem": [
+            [0, 1.8],
+            [3, 0.6],
+            [7.5, 0]
+          ],
+          "stern": [
+            [0, 70],
+            [2.5, 72.5],
+            [4.8, 76.4],
+            [7.8, 78.3]
+          ],
+          "bulwarks": [
+            [10, 30.8],
+            [50, 66]
+          ],
+          "source": "Read from the afloat photo and the scan; no builder's plans were found."
+        },
+        "breaks": [
+          {
+            "aft": 13.6,
+            "gap": 1.6,
+            "swing": 42,
+            "shift": 4,
+            "drop": 0,
+            "lean": -72,
+            "collapse": 0.5,
+            "crust": 0.15,
+            "source": "Bow broken off by the mine, lying to starboard of the line of the hull and rolled onto its port side (scan). Angles estimated."
+          }
+        ],
+        "holes": [
+          {
+            "id": "hatch-forward",
+            "at": {
+              "aft": 25.6,
+              "starboard": 0,
+              "above": 6.3
+            },
+            "size": [8.8, 6.6, 4.6],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "hatch-aft-1",
+            "at": {
+              "aft": 52.6,
+              "starboard": 0,
+              "above": 6.3
+            },
+            "size": [5.6, 5.8, 4.6],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "hatch-aft-2",
+            "at": {
+              "aft": 65.4,
+              "starboard": 0,
+              "above": 6.3
+            },
+            "size": [8.0, 6.8, 4.6],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "house-forward",
+            "at": {
+              "aft": 34.2,
+              "starboard": 0.3,
+              "above": 8.9
+            },
+            "size": [4.6, 7.6, 5.0],
+            "clear": true,
+            "source": "The midship house is open from above (scan)."
+          },
+          {
+            "id": "house-aft",
+            "at": {
+              "aft": 42.8,
+              "starboard": -0.4,
+              "above": 8.9
+            },
+            "size": [5.0, 7.0, 5.2],
+            "clear": true,
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "engine-skylight",
+            "at": {
+              "aft": 47.8,
+              "starboard": 0.2,
+              "above": 8.9
+            },
+            "size": [2.6, 3.4, 5.4],
+            "source": "Way down to the engine (scan, dive-centre accounts)."
+          },
+          {
+            "at": {
+              "aft": 38.4,
+              "starboard": -3.6,
+              "above": 8.9
+            },
+            "size": [2.2, 2.6, 2.6],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 40.2,
+              "starboard": 3.8,
+              "above": 8.9
+            },
+            "size": [1.7, 2.0, 2.4],
+            "guess": true
+          },
+          {
+            "id": "passage-forward",
+            "at": {
+              "aft": 31.3,
+              "starboard": -2.6,
+              "above": 7.55
+            },
+            "size": [1.8, 2.2, 2.3],
+            "source": "Passages through the superstructure at about 41 m (dive-centre accounts)."
+          },
+          {
+            "id": "passage-aft",
+            "at": {
+              "aft": 49.8,
+              "starboard": -2.6,
+              "above": 7.55
+            },
+            "size": [1.8, 2.2, 2.3],
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "at": {
+              "aft": 32.6,
+              "starboard": -4.9,
+              "above": 7.6
+            },
+            "size": [0.8, 3.6, 1.0],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 34.7,
+              "starboard": -4.9,
+              "above": 7.5
+            },
+            "size": [1.3, 3.6, 1.5],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 37.3,
+              "starboard": -4.9,
+              "above": 7.9
+            },
+            "size": [0.6, 3.6, 0.7],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 39.6,
+              "starboard": -4.9,
+              "above": 7.3
+            },
+            "size": [1.0, 3.6, 1.9],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 42.0,
+              "starboard": -4.9,
+              "above": 7.8
+            },
+            "size": [0.7, 3.6, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 45.3,
+              "starboard": -4.9,
+              "above": 7.4
+            },
+            "size": [1.5, 3.6, 1.3],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 48.0,
+              "starboard": -4.9,
+              "above": 7.7
+            },
+            "size": [0.6, 3.6, 0.9],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 33.4,
+              "starboard": 4.9,
+              "above": 7.8
+            },
+            "size": [0.7, 3.6, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 36.9,
+              "starboard": 4.9,
+              "above": 7.4
+            },
+            "size": [1.1, 3.6, 1.7],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 41.3,
+              "starboard": 4.9,
+              "above": 7.9
+            },
+            "size": [0.6, 3.6, 0.7],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 47,
+              "starboard": 4.9,
+              "above": 7.6
+            },
+            "size": [0.9, 3.6, 1.0],
+            "guess": true
+          },
+          {
+            "id": "galley-hole",
+            "at": {
+              "aft": 44.4,
+              "starboard": 4.8,
+              "above": 6.2
+            },
+            "size": [2.6, 3.8, 2.4],
+            "torn": true,
+            "clear": true,
+            "source": "Hole in the starboard side by the galley (dive-centre accounts)."
+          },
+          {
+            "id": "port-slots",
+            "at": {
+              "aft": 22.6,
+              "starboard": -4.8,
+              "above": 3.5
+            },
+            "size": [14.2, 3.8, 2.7],
+            "source": "Regular row of narrow upright openings between the frames in the port side of the forward hold (scan, dive-centre schematic and photo)."
+          },
+          {
+            "at": {
+              "aft": 55.5,
+              "starboard": -4.8,
+              "above": 2.6
+            },
+            "size": [1.6, 3.8, 1.1],
+            "torn": true,
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 68,
+              "starboard": 4.2,
+              "above": 3.4
+            },
+            "size": [2.1, 3.8, 1.6],
+            "torn": true,
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 20,
+              "starboard": 4.9,
+              "above": 2.4
+            },
+            "size": [1.4, 3.8, 1.0],
+            "torn": true,
+            "guess": true
+          }
+        ],
+        "parts": [
+          {
+            "id": "stern-house",
+            "kind": "deckhouse",
+            "at": {
+              "aft": 71.9,
+              "starboard": -1.2,
+              "above": 7.5
+            },
+            "size": [2.8, 5.2, 2.3],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "wheel-casing",
+            "kind": "boiler",
+            "at": {
+              "aft": 73.2,
+              "starboard": -1.2,
+              "above": 8.5
+            },
+            "size": [2.4, 1.7, 1.7],
+            "source": "Rounded, broken casing behind the steering wheel (photo); shape estimated.",
+            "crisp": true
+          },
+          {
+            "id": "casing-lump-0",
+            "kind": "column",
+            "at": {
+              "aft": 73.6,
+              "starboard": -2.1,
+              "above": 9.2
+            },
+            "to": {
+              "aft": 74.1,
+              "starboard": -1.85,
+              "above": 9.05
+            },
+            "radius": 0.3,
+            "guess": true
+          },
+          {
+            "id": "casing-lump-1",
+            "kind": "column",
+            "at": {
+              "aft": 73.2,
+              "starboard": -0.4,
+              "above": 9.35
+            },
+            "to": {
+              "aft": 73.7,
+              "starboard": -0.15,
+              "above": 9.2
+            },
+            "radius": 0.36,
+            "guess": true
+          },
+          {
+            "id": "casing-lump-2",
+            "kind": "column",
+            "at": {
+              "aft": 74.0,
+              "starboard": -0.3,
+              "above": 8.8
+            },
+            "to": {
+              "aft": 74.5,
+              "starboard": -0.05,
+              "above": 8.65
+            },
+            "radius": 0.24,
+            "guess": true
+          },
+          {
+            "id": "wheel-rim-0",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -1.2,
+              "above": 9.97
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -0.64,
+              "above": 9.82
+            },
+            "radius": 0.12,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
+            "crisp": true
+          },
+          {
+            "id": "wheel-rim-1",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -0.64,
+              "above": 9.82
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -0.23,
+              "above": 9.41
+            },
+            "radius": 0.12,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
+            "crisp": true
+          },
+          {
+            "id": "wheel-rim-2",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -0.23,
+              "above": 9.41
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -0.08,
+              "above": 8.85
+            },
+            "radius": 0.12,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
+            "crisp": true
+          },
+          {
+            "id": "wheel-rim-3",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -0.08,
+              "above": 8.85
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -0.23,
+              "above": 8.29
+            },
+            "radius": 0.12,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
+            "crisp": true
+          },
+          {
+            "id": "wheel-rim-4",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -0.23,
+              "above": 8.29
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -0.64,
+              "above": 7.88
+            },
+            "radius": 0.12,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
+            "crisp": true
+          },
+          {
+            "id": "wheel-rim-5",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -0.64,
+              "above": 7.88
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -1.2,
+              "above": 7.73
+            },
+            "radius": 0.12,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
+            "crisp": true
+          },
+          {
+            "id": "wheel-rim-6",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -1.2,
+              "above": 7.73
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -1.76,
+              "above": 7.88
+            },
+            "radius": 0.12,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
+            "crisp": true
+          },
+          {
+            "id": "wheel-rim-7",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -1.76,
+              "above": 7.88
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -2.17,
+              "above": 8.29
+            },
+            "radius": 0.12,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
+            "crisp": true
+          },
+          {
+            "id": "wheel-rim-8",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -2.17,
+              "above": 8.29
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -2.32,
+              "above": 8.85
+            },
+            "radius": 0.12,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
+            "crisp": true
+          },
+          {
+            "id": "wheel-rim-9",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -2.32,
+              "above": 8.85
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -2.17,
+              "above": 9.41
+            },
+            "radius": 0.12,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
+            "crisp": true
+          },
+          {
+            "id": "wheel-rim-10",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -2.17,
+              "above": 9.41
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -1.76,
+              "above": 9.82
+            },
+            "radius": 0.12,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
+            "crisp": true
+          },
+          {
+            "id": "wheel-rim-11",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -1.76,
+              "above": 9.82
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -1.2,
+              "above": 9.97
+            },
+            "radius": 0.12,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
+            "crisp": true
+          },
+          {
+            "id": "wheel-spoke-0",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -1.2,
+              "above": 9.97
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -1.2,
+              "above": 7.73
+            },
+            "radius": 0.085,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-spoke-1",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -0.64,
+              "above": 9.82
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -1.76,
+              "above": 7.88
+            },
+            "radius": 0.085,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-spoke-2",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -0.23,
+              "above": 9.41
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -2.17,
+              "above": 8.29
+            },
+            "radius": 0.085,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-spoke-3",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -0.08,
+              "above": 8.85
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -2.32,
+              "above": 8.85
+            },
+            "radius": 0.085,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-spoke-4",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -0.23,
+              "above": 8.29
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -2.17,
+              "above": 9.41
+            },
+            "radius": 0.085,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-spoke-5",
+            "kind": "boom",
+            "at": {
+              "aft": 74.85,
+              "starboard": -0.64,
+              "above": 7.88
+            },
+            "to": {
+              "aft": 74.85,
+              "starboard": -1.76,
+              "above": 9.82
+            },
+            "radius": 0.085,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-0",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -0.87,
+              "above": 7.78
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -0.89,
+              "above": 7.69
+            },
+            "radius": 0.16,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-1",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.49,
+              "above": 8.85
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.58,
+              "above": 8.85
+            },
+            "radius": 0.09,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-2",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -0.84,
+              "above": 9.48
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -0.89,
+              "above": 9.49
+            },
+            "radius": 0.09,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-3",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -2.3,
+              "above": 8.64
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -2.36,
+              "above": 8.67
+            },
+            "radius": 0.17,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-4",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.2,
+              "above": 7.94
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.29,
+              "above": 7.88
+            },
+            "radius": 0.13,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-5",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.2,
+              "above": 8.51
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.27,
+              "above": 8.43
+            },
+            "radius": 0.11,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-6",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -2.25,
+              "above": 9.25
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -2.23,
+              "above": 9.28
+            },
+            "radius": 0.12,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-7",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -0.76,
+              "above": 9.61
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -0.75,
+              "above": 9.63
+            },
+            "radius": 0.13,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-8",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -0.77,
+              "above": 8.11
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -0.78,
+              "above": 8.2
+            },
+            "radius": 0.12,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-9",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -0.09,
+              "above": 8.69
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -0.05,
+              "above": 8.63
+            },
+            "radius": 0.14,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-10",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -0.78,
+              "above": 8.12
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -0.73,
+              "above": 8.08
+            },
+            "radius": 0.17,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-11",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.2,
+              "above": 8.53
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.27,
+              "above": 8.5
+            },
+            "radius": 0.16,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-12",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -0.94,
+              "above": 7.76
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -0.91,
+              "above": 7.81
+            },
+            "radius": 0.14,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-13",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -0.55,
+              "above": 7.73
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -0.58,
+              "above": 7.7
+            },
+            "radius": 0.13,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-14",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -0.6,
+              "above": 9.88
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -0.53,
+              "above": 9.97
+            },
+            "radius": 0.13,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-15",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -2.27,
+              "above": 9.19
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -2.22,
+              "above": 9.15
+            },
+            "radius": 0.14,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-16",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.72,
+              "above": 7.94
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.77,
+              "above": 7.92
+            },
+            "radius": 0.14,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-17",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.3,
+              "above": 8.68
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.33,
+              "above": 8.7
+            },
+            "radius": 0.13,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-18",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -0.09,
+              "above": 8.7
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -0.16,
+              "above": 8.65
+            },
+            "radius": 0.12,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-19",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -0.55,
+              "above": 9.97
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -0.62,
+              "above": 9.95
+            },
+            "radius": 0.11,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-20",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.2,
+              "above": 8.51
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.13,
+              "above": 8.46
+            },
+            "radius": 0.12,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-21",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -0.73,
+              "above": 7.83
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -0.75,
+              "above": 7.78
+            },
+            "radius": 0.1,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-22",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.51,
+              "above": 9.03
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.57,
+              "above": 9.03
+            },
+            "radius": 0.14,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-23",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.2,
+              "above": 9.36
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.27,
+              "above": 9.36
+            },
+            "radius": 0.14,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-24",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -0.87,
+              "above": 7.78
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -0.83,
+              "above": 7.78
+            },
+            "radius": 0.14,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-25",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.2,
+              "above": 9.89
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.21,
+              "above": 9.96
+            },
+            "radius": 0.17,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-26",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -2.1,
+              "above": 8.33
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -2.13,
+              "above": 8.31
+            },
+            "radius": 0.1,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-27",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -2.2,
+              "above": 9.36
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -2.26,
+              "above": 9.46
+            },
+            "radius": 0.13,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-28",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.51,
+              "above": 8.85
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.6,
+              "above": 8.75
+            },
+            "radius": 0.1,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-29",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.05,
+              "above": 8.59
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.03,
+              "above": 8.51
+            },
+            "radius": 0.11,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-30",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.0,
+              "above": 7.75
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.05,
+              "above": 7.72
+            },
+            "radius": 0.12,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-31",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.36,
+              "above": 8.57
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.26,
+              "above": 8.56
+            },
+            "radius": 0.13,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-32",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.06,
+              "above": 9.09
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -1.01,
+              "above": 9.14
+            },
+            "radius": 0.13,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-knob-33",
+            "kind": "boom",
+            "at": {
+              "aft": 74.81,
+              "starboard": -1.92,
+              "above": 9.71
+            },
+            "to": {
+              "aft": 74.89,
+              "starboard": -2.01,
+              "above": 9.8
+            },
+            "radius": 0.13,
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "wheel-hub",
+            "kind": "column",
+            "at": {
+              "aft": 74.5,
+              "starboard": -1.2,
+              "above": 8.85
+            },
+            "to": {
+              "aft": 74.9,
+              "starboard": -1.2,
+              "above": 8.85
+            },
+            "radius": 0.22,
+            "guess": true
+          },
+          {
+            "id": "counter-rail-0",
+            "kind": "railing",
+            "at": {
+              "aft": 73.5,
+              "starboard": -4.9,
+              "above": 7.5
+            },
+            "to": {
+              "aft": 76.2,
+              "starboard": -3.9,
+              "above": 7.5
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "counter-rail-1",
+            "kind": "railing",
+            "at": {
+              "aft": 76.2,
+              "starboard": -3.9,
+              "above": 7.5
+            },
+            "to": {
+              "aft": 77.9,
+              "starboard": -1.8,
+              "above": 7.5
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "counter-rail-2",
+            "kind": "railing",
+            "at": {
+              "aft": 77.9,
+              "starboard": -1.8,
+              "above": 7.5
+            },
+            "to": {
+              "aft": 77.9,
+              "starboard": 1.8,
+              "above": 7.5
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "counter-rail-3",
+            "kind": "railing",
+            "at": {
+              "aft": 77.9,
+              "starboard": 1.8,
+              "above": 7.5
+            },
+            "to": {
+              "aft": 76.2,
+              "starboard": 3.9,
+              "above": 7.5
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "counter-rail-4",
+            "kind": "railing",
+            "at": {
+              "aft": 76.2,
+              "starboard": 3.9,
+              "above": 7.5
+            },
+            "to": {
+              "aft": 73.5,
+              "starboard": 4.9,
+              "above": 7.5
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "spare-propeller",
+            "kind": "propeller",
+            "at": {
+              "aft": 70.3,
+              "starboard": -1.2,
+              "above": 8.8
+            },
+            "size": [2.3, 0.4, 0.22],
+            "crisp": true,
+            "source": "Spare propeller on the forward face of the stern castle (dive-centre accounts). One account says it has since fallen into the hold."
+          },
+          {
+            "id": "propeller",
+            "kind": "propeller",
+            "at": {
+              "aft": 74.8,
+              "starboard": 0,
+              "above": 2.1
+            },
+            "size": [3.7, 0.65, 0.3],
+            "crisp": true,
+            "source": "Large propeller under the stern at about 51 m (all accounts)."
+          },
+          {
+            "id": "rudder",
+            "kind": "rudder",
+            "at": {
+              "aft": 78.2,
+              "starboard": 0,
+              "above": 2.4
+            },
+            "size": [1.7, 0.4, 3.8],
+            "source": "Rudder behind the propeller (scan)."
+          },
+          {
+            "id": "poop-rail-p",
+            "kind": "railing",
+            "at": {
+              "aft": 66.2,
+              "starboard": -5.5,
+              "above": 7.5
+            },
+            "to": {
+              "aft": 73.5,
+              "starboard": -4.9,
+              "above": 7.5
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "poop-bollard-p",
+            "kind": "bollard",
+            "at": {
+              "aft": 68.5,
+              "starboard": -4.4,
+              "above": 7.5
+            },
+            "size": [0.7, 1.4, 0.9],
+            "guess": true
+          },
+          {
+            "id": "poop-rail-s",
+            "kind": "railing",
+            "at": {
+              "aft": 66.2,
+              "starboard": 5.5,
+              "above": 7.5
+            },
+            "to": {
+              "aft": 73.5,
+              "starboard": 4.9,
+              "above": 7.5
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "poop-bollard-s",
+            "kind": "bollard",
+            "at": {
+              "aft": 68.5,
+              "starboard": 4.4,
+              "above": 7.5
+            },
+            "size": [0.7, 1.4, 0.9],
+            "guess": true
+          },
+          {
+            "id": "beams-aft-1",
+            "kind": "girder",
+            "at": {
+              "aft": 49.9,
+              "starboard": 0,
+              "above": 6.15
+            },
+            "to": {
+              "aft": 55.4,
+              "starboard": 0,
+              "above": 6.15
+            },
+            "size": [6.2, 0.24, 1.7],
+            "source": "Deck plating gone, beams left across the holds (scan and photos)."
+          },
+          {
+            "id": "beams-aft-2",
+            "kind": "girder",
+            "at": {
+              "aft": 61.4,
+              "starboard": 0,
+              "above": 6.15
+            },
+            "to": {
+              "aft": 69.4,
+              "starboard": 0,
+              "above": 6.15
+            },
+            "size": [7.6, 0.24, 2.1],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "mainmast",
+            "kind": "boom",
+            "at": {
+              "aft": 58.6,
+              "starboard": 0,
+              "above": 6.3
+            },
+            "to": {
+              "aft": 58.6,
+              "starboard": 0.25,
+              "above": 12.9
+            },
+            "radius": 0.34,
+            "source": "Stub of the mainmast; the mast fell about 2000 (dive-centre accounts)."
+          },
+          {
+            "id": "mast-head",
+            "kind": "gear",
+            "at": {
+              "aft": 58.6,
+              "starboard": 0.25,
+              "above": 12.6
+            },
+            "size": [0.9, 0.9, 0.5],
+            "source": "The head of the stub carries a thick clump of growth (dive video)."
+          },
+          {
+            "id": "derrick-aft-1",
+            "kind": "boom",
+            "at": {
+              "aft": 59.2,
+              "starboard": 0.4,
+              "above": 6.9
+            },
+            "to": {
+              "aft": 68.2,
+              "starboard": 3.1,
+              "above": 6.65
+            },
+            "radius": 0.2,
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "derrick-aft-2",
+            "kind": "boom",
+            "at": {
+              "aft": 58.2,
+              "starboard": -0.4,
+              "above": 7.1
+            },
+            "to": {
+              "aft": 49.8,
+              "starboard": -4.1,
+              "above": 6.7
+            },
+            "radius": 0.2,
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "tank-aft-port",
+            "kind": "boiler",
+            "at": {
+              "aft": 64,
+              "starboard": -4.0,
+              "above": 7.2
+            },
+            "size": [5.6, 2.1, 2.1],
+            "source": "Cylindrical tank on the deck (scan); wine tanks were fitted in 1939."
+          },
+          {
+            "id": "tank-aft-stbd",
+            "kind": "boiler",
+            "at": {
+              "aft": 59,
+              "starboard": 3.6,
+              "above": 7.2
+            },
+            "size": [4.8, 2.0, 2.0],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "aft-winch-0",
+            "kind": "winch",
+            "at": {
+              "aft": 57.3,
+              "starboard": -1.6,
+              "above": 6.3
+            },
+            "size": [1.2, 1.5, 1.0],
+            "guess": true
+          },
+          {
+            "id": "aft-winch-1",
+            "kind": "winch",
+            "at": {
+              "aft": 57.3,
+              "starboard": 1.6,
+              "above": 6.3
+            },
+            "size": [1.2, 1.5, 1.0],
+            "guess": true
+          },
+          {
+            "id": "aft-winch-2",
+            "kind": "winch",
+            "at": {
+              "aft": 60.2,
+              "starboard": -1.4,
+              "above": 6.3
+            },
+            "size": [1.2, 1.5, 1.0],
+            "guess": true
+          },
+          {
+            "id": "engine-1",
+            "kind": "boiler",
+            "at": {
+              "aft": 47,
+              "starboard": -1.2,
+              "above": 2.6
+            },
+            "size": [5.2, 2.6, 2.6],
+            "source": "Engine aft of amidships at about 44 m (dive-centre accounts); its shape here is a stand-in."
+          },
+          {
+            "id": "engine-head",
+            "kind": "gear",
+            "at": {
+              "aft": 45.5,
+              "starboard": 1.6,
+              "above": 3.4
+            },
+            "size": [2, 2, 1],
+            "guess": true
+          },
+          {
+            "id": "barrel-0",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 62.5,
+              "starboard": 2.2,
+              "above": 1.3
+            },
+            "size": [0.9, 0.9, 1.3],
+            "tilt": 37,
+            "heading": 98,
+            "source": "Remains of wine barrels and tanks in the after hold (dive-centre accounts)."
+          },
+          {
+            "id": "barrel-1",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 63.8,
+              "starboard": 1.4,
+              "above": 1.3
+            },
+            "size": [0.9, 0.9, 1.3],
+            "tilt": 31,
+            "heading": 95,
+            "source": "Remains of wine barrels and tanks in the after hold (dive-centre accounts)."
+          },
+          {
+            "id": "barrel-2",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 65.6,
+              "starboard": -2.3,
+              "above": 1.3
+            },
+            "size": [0.9, 0.9, 1.3],
+            "tilt": 79,
+            "heading": 155,
+            "source": "Remains of wine barrels and tanks in the after hold (dive-centre accounts)."
+          },
+          {
+            "id": "barrel-3",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 53,
+              "starboard": 1.8,
+              "above": 1.3
+            },
+            "size": [0.9, 0.9, 1.3],
+            "tilt": 65,
+            "heading": 47,
+            "source": "Remains of wine barrels and tanks in the after hold (dive-centre accounts)."
+          },
+          {
+            "id": "frame-31",
+            "kind": "girder",
+            "at": {
+              "aft": 31.6,
+              "starboard": 0,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 36.6,
+              "starboard": 0,
+              "above": 11.2
+            },
+            "size": [8.6, 0.2, 1.7],
+            "source": "Superstructure left as an open frame, roof and plating mostly gone (scan)."
+          },
+          {
+            "id": "frame-31-rail-5",
+            "kind": "boom",
+            "at": {
+              "aft": 31.6,
+              "starboard": -4.3,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 36.6,
+              "starboard": -4.3,
+              "above": 11.2
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-31-5-0",
+            "kind": "boom",
+            "at": {
+              "aft": 31.8,
+              "starboard": -4.4,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 31.8,
+              "starboard": -4.3,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-31-5-1",
+            "kind": "boom",
+            "at": {
+              "aft": 34.1,
+              "starboard": -4.29,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 34.1,
+              "starboard": -4.3,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-31-5-2",
+            "kind": "boom",
+            "at": {
+              "aft": 36.4,
+              "starboard": -4.35,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 36.4,
+              "starboard": -4.3,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-31-rail-8",
+            "kind": "boom",
+            "at": {
+              "aft": 31.6,
+              "starboard": -1.43,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 36.6,
+              "starboard": -1.43,
+              "above": 11.2
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-31-8-0",
+            "kind": "boom",
+            "at": {
+              "aft": 31.8,
+              "starboard": -1.34,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 31.8,
+              "starboard": -1.43,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-31-rail-13",
+            "kind": "boom",
+            "at": {
+              "aft": 31.6,
+              "starboard": 4.3,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 36.6,
+              "starboard": 4.3,
+              "above": 11.2
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-31-13-0",
+            "kind": "boom",
+            "at": {
+              "aft": 31.8,
+              "starboard": 4.4,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 31.8,
+              "starboard": 4.3,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-31-13-1",
+            "kind": "boom",
+            "at": {
+              "aft": 34.1,
+              "starboard": 4.22,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 34.1,
+              "starboard": 4.3,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-31-13-2",
+            "kind": "boom",
+            "at": {
+              "aft": 36.4,
+              "starboard": 4.26,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 36.4,
+              "starboard": 4.3,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-40",
+            "kind": "girder",
+            "at": {
+              "aft": 40,
+              "starboard": 0,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 45.5,
+              "starboard": 0,
+              "above": 11.2
+            },
+            "size": [8.2, 0.2, 1.7],
+            "source": "Superstructure left as an open frame, roof and plating mostly gone (scan)."
+          },
+          {
+            "id": "frame-40-rail-5",
+            "kind": "boom",
+            "at": {
+              "aft": 40,
+              "starboard": -4.1,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 45.5,
+              "starboard": -4.1,
+              "above": 11.2
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-40-5-0",
+            "kind": "boom",
+            "at": {
+              "aft": 40.2,
+              "starboard": -4.24,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 40.2,
+              "starboard": -4.1,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-40-5-1",
+            "kind": "boom",
+            "at": {
+              "aft": 42.75,
+              "starboard": -4.17,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 42.75,
+              "starboard": -4.1,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-40-5-2",
+            "kind": "boom",
+            "at": {
+              "aft": 45.3,
+              "starboard": -3.96,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 45.3,
+              "starboard": -4.1,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-40-rail-8",
+            "kind": "boom",
+            "at": {
+              "aft": 40,
+              "starboard": -1.37,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 45.5,
+              "starboard": -1.37,
+              "above": 11.2
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-40-8-0",
+            "kind": "boom",
+            "at": {
+              "aft": 40.2,
+              "starboard": -1.24,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 40.2,
+              "starboard": -1.37,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-40-rail-13",
+            "kind": "boom",
+            "at": {
+              "aft": 40,
+              "starboard": 4.1,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 45.5,
+              "starboard": 4.1,
+              "above": 11.2
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-40-13-0",
+            "kind": "boom",
+            "at": {
+              "aft": 40.2,
+              "starboard": 4.02,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 40.2,
+              "starboard": 4.1,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-40-13-1",
+            "kind": "boom",
+            "at": {
+              "aft": 42.75,
+              "starboard": 4.01,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 42.75,
+              "starboard": 4.1,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-40-13-2",
+            "kind": "boom",
+            "at": {
+              "aft": 45.3,
+              "starboard": 4.14,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 45.3,
+              "starboard": 4.1,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-45",
+            "kind": "girder",
+            "at": {
+              "aft": 45.8,
+              "starboard": 0,
+              "above": 10.5
+            },
+            "to": {
+              "aft": 49.6,
+              "starboard": 0,
+              "above": 10.5
+            },
+            "size": [6.0, 0.2, 1.7],
+            "source": "Superstructure left as an open frame, roof and plating mostly gone (scan)."
+          },
+          {
+            "id": "frame-45-rail-6",
+            "kind": "boom",
+            "at": {
+              "aft": 45.8,
+              "starboard": -3.0,
+              "above": 10.5
+            },
+            "to": {
+              "aft": 49.6,
+              "starboard": -3.0,
+              "above": 10.5
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-45-6-1",
+            "kind": "boom",
+            "at": {
+              "aft": 47.7,
+              "starboard": -3.01,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 47.7,
+              "starboard": -3.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-45-6-2",
+            "kind": "boom",
+            "at": {
+              "aft": 49.4,
+              "starboard": -2.91,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 49.4,
+              "starboard": -3.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-45-rail-8",
+            "kind": "boom",
+            "at": {
+              "aft": 45.8,
+              "starboard": -1.0,
+              "above": 10.5
+            },
+            "to": {
+              "aft": 49.6,
+              "starboard": -1.0,
+              "above": 10.5
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-45-8-0",
+            "kind": "boom",
+            "at": {
+              "aft": 46.0,
+              "starboard": -0.95,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 46.0,
+              "starboard": -1.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-45-8-2",
+            "kind": "boom",
+            "at": {
+              "aft": 49.4,
+              "starboard": -0.92,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 49.4,
+              "starboard": -1.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-45-rail-12",
+            "kind": "boom",
+            "at": {
+              "aft": 45.8,
+              "starboard": 3.0,
+              "above": 10.5
+            },
+            "to": {
+              "aft": 49.6,
+              "starboard": 3.0,
+              "above": 10.5
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-45-12-0",
+            "kind": "boom",
+            "at": {
+              "aft": 46.0,
+              "starboard": 2.9,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 46.0,
+              "starboard": 3.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-45-12-1",
+            "kind": "boom",
+            "at": {
+              "aft": 47.7,
+              "starboard": 2.95,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 47.7,
+              "starboard": 3.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-45-12-2",
+            "kind": "boom",
+            "at": {
+              "aft": 49.4,
+              "starboard": 3.14,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 49.4,
+              "starboard": 3.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "funnel-base",
+            "kind": "funnel",
+            "at": {
+              "aft": 38.2,
+              "starboard": 0,
+              "above": 8.9
+            },
+            "size": [2.7, 2.5, 1.3],
+            "source": "Funnel gone, its base remains (scan, dive-centre accounts)."
+          },
+          {
+            "id": "davit-0",
+            "kind": "davit",
+            "at": {
+              "aft": 33.5,
+              "starboard": -5.4,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 33.5,
+              "starboard": -6.32,
+              "above": 11.0
+            },
+            "size": [1, 1, 2.1],
+            "source": "Davits stand along both sides (photos and scan)."
+          },
+          {
+            "id": "davit-1",
+            "kind": "davit",
+            "at": {
+              "aft": 39,
+              "starboard": -5.5,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 39,
+              "starboard": -6.43,
+              "above": 11.0
+            },
+            "size": [1, 1, 2.1],
+            "source": "Davits stand along both sides (photos and scan)."
+          },
+          {
+            "id": "davit-2",
+            "kind": "davit",
+            "at": {
+              "aft": 46,
+              "starboard": -5.4,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 46,
+              "starboard": -6.32,
+              "above": 11.0
+            },
+            "size": [1, 1, 2.1],
+            "source": "Davits stand along both sides (photos and scan)."
+          },
+          {
+            "id": "davit-3",
+            "kind": "davit",
+            "at": {
+              "aft": 33.5,
+              "starboard": 5.4,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 33.5,
+              "starboard": 6.32,
+              "above": 11.0
+            },
+            "size": [1, 1, 2.1],
+            "source": "Davits stand along both sides (photos and scan)."
+          },
+          {
+            "id": "davit-4",
+            "kind": "davit",
+            "at": {
+              "aft": 41,
+              "starboard": 5.5,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 41,
+              "starboard": 6.43,
+              "above": 11.0
+            },
+            "size": [1, 1, 2.1],
+            "source": "Davits stand along both sides (photos and scan)."
+          },
+          {
+            "id": "davit-5",
+            "kind": "davit",
+            "at": {
+              "aft": 47.5,
+              "starboard": 5.3,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 47.5,
+              "starboard": 6.2,
+              "above": 11.0
+            },
+            "size": [1, 1, 2.1],
+            "source": "Davits stand along both sides (photos and scan)."
+          },
+          {
+            "id": "mid-rail-0",
+            "kind": "railing",
+            "at": {
+              "aft": 31.4,
+              "starboard": -5.75,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 37,
+              "starboard": -5.75,
+              "above": 8.9
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "mid-rail-1",
+            "kind": "railing",
+            "at": {
+              "aft": 41,
+              "starboard": -5.75,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 49.4,
+              "starboard": -5.75,
+              "above": 8.9
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "mid-rail-2",
+            "kind": "railing",
+            "at": {
+              "aft": 31.4,
+              "starboard": 5.75,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 44,
+              "starboard": 5.75,
+              "above": 8.9
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "galley-stove",
+            "kind": "crate",
+            "at": {
+              "aft": 44.3,
+              "starboard": 2.6,
+              "above": 6.6
+            },
+            "size": [1.3, 0.9, 0.9],
+            "source": "Galley with its stove on the starboard side (dive-centre accounts)."
+          },
+          {
+            "id": "bathtub",
+            "kind": "crate",
+            "at": {
+              "aft": 36.5,
+              "starboard": -3.4,
+              "above": 6.4
+            },
+            "size": [1.6, 0.8, 0.6],
+            "source": "Crew quarters with a bath and a lavatory on the port side (one dive-centre account)."
+          },
+          {
+            "id": "beams-fwd",
+            "kind": "girder",
+            "at": {
+              "aft": 21.4,
+              "starboard": 0,
+              "above": 6.15
+            },
+            "to": {
+              "aft": 29.8,
+              "starboard": 0,
+              "above": 6.15
+            },
+            "size": [7, 0.24, 2.8],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "tank-fwd-port",
+            "kind": "boiler",
+            "at": {
+              "aft": 21.5,
+              "starboard": -4.2,
+              "above": 7.1
+            },
+            "size": [4.6, 1.8, 1.8],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "tank-fwd-stbd-1",
+            "kind": "boiler",
+            "at": {
+              "aft": 19.5,
+              "starboard": 4.2,
+              "above": 7.1
+            },
+            "size": [6, 1.9, 1.9],
+            "source": "Long block of tank along the starboard side (scan)."
+          },
+          {
+            "id": "tank-fwd-stbd-2",
+            "kind": "boiler",
+            "at": {
+              "aft": 26.5,
+              "starboard": 4.2,
+              "above": 7.1
+            },
+            "size": [6.5, 1.9, 1.9],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "foremast",
+            "kind": "boom",
+            "at": {
+              "aft": 16.7,
+              "starboard": 0,
+              "above": 6.3
+            },
+            "to": {
+              "aft": 16.5,
+              "starboard": -0.2,
+              "above": 8.8
+            },
+            "radius": 0.34,
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "derrick-fwd-1",
+            "kind": "boom",
+            "at": {
+              "aft": 17.4,
+              "starboard": -0.5,
+              "above": 7.2
+            },
+            "to": {
+              "aft": 27,
+              "starboard": -7.6,
+              "above": 4.7
+            },
+            "radius": 0.2,
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "derrick-fwd-2",
+            "kind": "boom",
+            "at": {
+              "aft": 17,
+              "starboard": 0.4,
+              "above": 7.4
+            },
+            "to": {
+              "aft": 29.5,
+              "starboard": 3,
+              "above": 6.7
+            },
+            "radius": 0.2,
+            "guess": true
+          },
+          {
+            "id": "fallen-mast",
+            "kind": "boom",
+            "at": {
+              "aft": 15.6,
+              "starboard": -0.6,
+              "above": 6.8
+            },
+            "to": {
+              "aft": 3.5,
+              "starboard": 1.5,
+              "above": 7.5
+            },
+            "radius": 0.28,
+            "source": "Fallen spar pointing forward into the broken bow (scan)."
+          },
+          {
+            "id": "fwd-winch-0",
+            "kind": "winch",
+            "at": {
+              "aft": 18.4,
+              "starboard": -1.7,
+              "above": 6.3
+            },
+            "size": [1.2, 1.5, 1.0],
+            "guess": true
+          },
+          {
+            "id": "fwd-winch-1",
+            "kind": "winch",
+            "at": {
+              "aft": 18.4,
+              "starboard": 1.7,
+              "above": 6.3
+            },
+            "size": [1.2, 1.5, 1.0],
+            "guess": true
+          },
+          {
+            "id": "fwd-winch-2",
+            "kind": "winch",
+            "at": {
+              "aft": 31,
+              "starboard": -1.5,
+              "above": 6.3
+            },
+            "size": [1.2, 1.5, 1.0],
+            "guess": true
+          },
+          {
+            "id": "well-rail-fwd-p",
+            "kind": "railing",
+            "at": {
+              "aft": 22,
+              "starboard": -5.85,
+              "above": 6.3
+            },
+            "to": {
+              "aft": 30.5,
+              "starboard": -5.85,
+              "above": 6.3
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "well-rail-fwd-s",
+            "kind": "railing",
+            "at": {
+              "aft": 15,
+              "starboard": 5.8,
+              "above": 6.3
+            },
+            "to": {
+              "aft": 30,
+              "starboard": 5.85,
+              "above": 6.3
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "break-of-deck-0",
+            "kind": "column",
+            "at": {
+              "aft": 30.25,
+              "starboard": -4.6,
+              "above": 5.15
+            },
+            "to": {
+              "aft": 30.25,
+              "starboard": 3.8,
+              "above": 5.15
+            },
+            "radius": 0.5,
+            "source": "The front of the midship deck (scan)."
+          },
+          {
+            "id": "break-of-deck-1",
+            "kind": "column",
+            "at": {
+              "aft": 30.25,
+              "starboard": -4.6,
+              "above": 5.85
+            },
+            "to": {
+              "aft": 30.25,
+              "starboard": 3.8,
+              "above": 5.85
+            },
+            "radius": 0.5,
+            "source": "The front of the midship deck (scan)."
+          },
+          {
+            "id": "anchor-windlass",
+            "kind": "winch",
+            "at": {
+              "aft": 4.6,
+              "starboard": 0,
+              "above": 7.9
+            },
+            "size": [1.6, 2.4, 1.3],
+            "guess": true
+          },
+          {
+            "id": "bow-bollard-p",
+            "kind": "bollard",
+            "at": {
+              "aft": 6.5,
+              "starboard": -3,
+              "above": 7.9
+            },
+            "size": [0.7, 1.4, 0.9],
+            "guess": true
+          },
+          {
+            "id": "bow-bollard-s",
+            "kind": "bollard",
+            "at": {
+              "aft": 6.5,
+              "starboard": 3,
+              "above": 7.9
+            },
+            "size": [0.7, 1.4, 0.9],
+            "guess": true
+          },
+          {
+            "id": "bow-rail-p",
+            "kind": "railing",
+            "at": {
+              "aft": 1.4,
+              "starboard": -1.3,
+              "above": 7.9
+            },
+            "to": {
+              "aft": 8,
+              "starboard": -4.1,
+              "above": 7.9
+            },
+            "guess": true
+          },
+          {
+            "id": "bow-rail-s",
+            "kind": "railing",
+            "at": {
+              "aft": 1.4,
+              "starboard": 1.3,
+              "above": 7.9
+            },
+            "to": {
+              "aft": 8,
+              "starboard": 4.1,
+              "above": 7.9
+            },
+            "guess": true
+          },
+          {
+            "id": "break-debris-1",
+            "kind": "debris",
+            "at": {
+              "aft": 14.5,
+              "starboard": -2,
+              "above": 1
+            },
+            "size": [5, 4, 1.6],
+            "source": "Twisted metal at the break (all accounts)."
+          },
+          {
+            "id": "break-debris-2",
+            "kind": "debris",
+            "at": {
+              "aft": 12.5,
+              "starboard": 3,
+              "above": 0.6
+            },
+            "size": [5, 4, 1.2],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "plate-port",
+            "kind": "plate",
+            "at": {
+              "x": -10.4,
+              "z": 7.3,
+              "above": 0.25
+            },
+            "size": [8, 2.6, 0.5],
+            "heading": 130,
+            "tilt": 8,
+            "source": "Fallen plate on the sand (scan); place estimated."
+          },
+          {
+            "id": "plate-bow",
+            "kind": "plate",
+            "at": {
+              "x": -27.7,
+              "z": -15.0,
+              "above": 0.25
+            },
+            "size": [5, 3.5, 0.5],
+            "heading": 20,
+            "tilt": 25,
+            "source": "Fallen plate on the sand (scan); place estimated."
+          },
+          {
+            "id": "plate-stbd",
+            "kind": "plate",
+            "at": {
+              "x": -9.3,
+              "z": -23.4,
+              "above": 0.25
+            },
+            "size": [3.5, 2.5, 0.4],
+            "heading": 75,
+            "tilt": 12,
+            "source": "Fallen plate on the sand (scan); place estimated."
+          },
+          {
+            "id": "scrap-0",
+            "kind": "debris",
+            "at": {
+              "x": -31.2,
+              "z": -21.3,
+              "above": 0.3
+            },
+            "size": [3.5, 3, 0.8],
+            "guess": true
+          },
+          {
+            "id": "scrap-1",
+            "kind": "debris",
+            "at": {
+              "x": -11.4,
+              "z": -28.4,
+              "above": 0.3
+            },
+            "size": [3.5, 3, 0.8],
+            "guess": true
+          },
+          {
+            "id": "scrap-2",
+            "kind": "debris",
+            "at": {
+              "x": -19.6,
+              "z": -7.5,
+              "above": 0.3
+            },
+            "size": [3.5, 3, 0.8],
+            "guess": true
+          },
+          {
+            "id": "scrap-3",
+            "kind": "debris",
+            "at": {
+              "x": 19.0,
+              "z": 6.3,
+              "above": 0.3
+            },
+            "size": [3.5, 3, 0.8],
+            "guess": true
+          },
+          {
+            "id": "scrap-4",
+            "kind": "debris",
+            "at": {
+              "x": 19.0,
+              "z": 30.3,
+              "above": 0.3
+            },
+            "size": [3.5, 3, 0.8],
+            "guess": true
+          },
+          {
+            "id": "port-frame-0",
+            "kind": "boom",
+            "at": {
+              "aft": 16.4,
+              "starboard": -5.5,
+              "above": 1.7
+            },
+            "to": {
+              "aft": 16.39,
+              "starboard": -5.75,
+              "above": 5.2
+            },
+            "radius": 0.102,
+            "source": "Frames between the port slots (photo)."
+          },
+          {
+            "id": "port-frame-1",
+            "kind": "boom",
+            "at": {
+              "aft": 17.49,
+              "starboard": -5.5,
+              "above": 1.7
+            },
+            "to": {
+              "aft": 17.52,
+              "starboard": -5.75,
+              "above": 5.2
+            },
+            "radius": 0.095,
+            "source": "Frames between the port slots (photo)."
+          },
+          {
+            "id": "port-frame-2",
+            "kind": "boom",
+            "at": {
+              "aft": 18.49,
+              "starboard": -5.5,
+              "above": 1.7
+            },
+            "to": {
+              "aft": 18.45,
+              "starboard": -5.75,
+              "above": 5.2
+            },
+            "radius": 0.117,
+            "source": "Frames between the port slots (photo)."
+          },
+          {
+            "id": "port-frame-3",
+            "kind": "boom",
+            "at": {
+              "aft": 19.57,
+              "starboard": -5.5,
+              "above": 1.7
+            },
+            "to": {
+              "aft": 19.53,
+              "starboard": -5.75,
+              "above": 5.2
+            },
+            "radius": 0.115,
+            "source": "Frames between the port slots (photo)."
+          },
+          {
+            "id": "port-frame-4",
+            "kind": "boom",
+            "at": {
+              "aft": 20.66,
+              "starboard": -5.5,
+              "above": 1.7
+            },
+            "to": {
+              "aft": 20.68,
+              "starboard": -5.75,
+              "above": 5.2
+            },
+            "radius": 0.101,
+            "source": "Frames between the port slots (photo)."
+          },
+          {
+            "id": "port-frame-5",
+            "kind": "boom",
+            "at": {
+              "aft": 21.71,
+              "starboard": -5.5,
+              "above": 1.7
+            },
+            "to": {
+              "aft": 21.67,
+              "starboard": -5.75,
+              "above": 5.2
+            },
+            "radius": 0.09,
+            "source": "Frames between the port slots (photo)."
+          },
+          {
+            "id": "port-frame-6",
+            "kind": "boom",
+            "at": {
+              "aft": 22.81,
+              "starboard": -5.5,
+              "above": 1.7
+            },
+            "to": {
+              "aft": 22.82,
+              "starboard": -5.75,
+              "above": 5.2
+            },
+            "radius": 0.106,
+            "source": "Frames between the port slots (photo)."
+          },
+          {
+            "id": "port-frame-7",
+            "kind": "boom",
+            "at": {
+              "aft": 23.9,
+              "starboard": -5.5,
+              "above": 1.7
+            },
+            "to": {
+              "aft": 23.89,
+              "starboard": -5.75,
+              "above": 5.2
+            },
+            "radius": 0.116,
+            "source": "Frames between the port slots (photo)."
+          },
+          {
+            "id": "port-frame-8",
+            "kind": "boom",
+            "at": {
+              "aft": 24.98,
+              "starboard": -5.5,
+              "above": 1.7
+            },
+            "to": {
+              "aft": 24.95,
+              "starboard": -5.75,
+              "above": 5.2
+            },
+            "radius": 0.098,
+            "source": "Frames between the port slots (photo)."
+          },
+          {
+            "id": "port-frame-9",
+            "kind": "boom",
+            "at": {
+              "aft": 25.99,
+              "starboard": -5.5,
+              "above": 1.7
+            },
+            "to": {
+              "aft": 25.97,
+              "starboard": -5.75,
+              "above": 5.2
+            },
+            "radius": 0.108,
+            "source": "Frames between the port slots (photo)."
+          },
+          {
+            "id": "port-frame-10",
+            "kind": "boom",
+            "at": {
+              "aft": 27.0,
+              "starboard": -5.5,
+              "above": 1.7
+            },
+            "to": {
+              "aft": 26.99,
+              "starboard": -5.75,
+              "above": 5.2
+            },
+            "radius": 0.094,
+            "source": "Frames between the port slots (photo)."
+          },
+          {
+            "id": "port-frame-11",
+            "kind": "boom",
+            "at": {
+              "aft": 28.09,
+              "starboard": -5.5,
+              "above": 1.7
+            },
+            "to": {
+              "aft": 28.08,
+              "starboard": -5.75,
+              "above": 5.2
+            },
+            "radius": 0.104,
+            "source": "Frames between the port slots (photo)."
+          },
+          {
+            "id": "port-frame-12",
+            "kind": "boom",
+            "at": {
+              "aft": 29.14,
+              "starboard": -5.5,
+              "above": 1.7
+            },
+            "to": {
+              "aft": 29.18,
+              "starboard": -5.75,
+              "above": 5.2
+            },
+            "radius": 0.103,
+            "source": "Frames between the port slots (photo)."
+          }
+        ],
+        "gorgonians": [
+          {
+            "species": "paramuricea-clavata",
+            "count": 16,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": -8.4,
+              "z": -2.3,
+              "depth": 39.1,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -7.7,
+              "z": -1.6,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 14,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": -5.0,
+              "z": 1.1,
+              "depth": 39.1,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -4.3,
+              "z": 1.8,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 16,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": -2.1,
+              "z": 3.7,
+              "depth": 39.1,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -1.4,
+              "z": 4.4,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 14,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": 1.4,
+              "z": 7.2,
+              "depth": 39.1,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 2.2,
+              "z": 8.0,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": -8.4,
+              "z": -0.3,
+              "depth": 41.4,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -7.7,
+              "z": 0.4,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": -1.3,
+              "z": 6.8,
+              "depth": 41.4,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -0.6,
+              "z": 7.5,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 16,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": 2.2,
+              "z": 10.3,
+              "depth": 41.4,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 2.9,
+              "z": 11.0,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 10,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": -0.6,
+              "z": -6.7,
+              "depth": 39.1,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 0.1,
+              "z": -6.0,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 10,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": 5.6,
+              "z": -0.2,
+              "depth": 39.1,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 6.3,
+              "z": 0.5,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 14,
+            "size": [0.8, 1.1],
+            "morphs": [0],
+            "clump": 3,
+            "near": {
+              "x": 13.8,
+              "z": 13.7,
+              "depth": 37.7,
+              "radius": 1.4
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -9.5,
+              "z": -1.4,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -9.5,
+              "z": -1.4,
+              "depth": 41.4,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -8.3,
+              "z": -0.1,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -7.0,
+              "z": 1.1,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -5.7,
+              "z": 2.4,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -5.7,
+              "z": 2.4,
+              "depth": 41.4,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -4.5,
+              "z": 3.7,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -3.2,
+              "z": 4.9,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -1.9,
+              "z": 6.2,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -1.9,
+              "z": 6.2,
+              "depth": 41.4,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -0.6,
+              "z": 7.5,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 0.6,
+              "z": 8.8,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 1.9,
+              "z": 10.0,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 1.9,
+              "z": 10.0,
+              "depth": 41.4,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 3.2,
+              "z": 11.3,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 13,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -1.4,
+              "z": -9.5,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -1.4,
+              "z": -9.5,
+              "depth": 41.4,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 13,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -0.1,
+              "z": -8.3,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 13,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 1.1,
+              "z": -7.0,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 13,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 2.4,
+              "z": -5.7,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 2.4,
+              "z": -5.7,
+              "depth": 41.4,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 13,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 3.7,
+              "z": -4.5,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 13,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 4.9,
+              "z": -3.2,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 13,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 6.2,
+              "z": -1.9,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 6.2,
+              "z": -1.9,
+              "depth": 41.4,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 13,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 7.5,
+              "z": -0.6,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 13,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 8.8,
+              "z": 0.6,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 13,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 10.0,
+              "z": 1.9,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 10.0,
+              "z": 1.9,
+              "depth": 41.4,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 13,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 11.3,
+              "z": 3.2,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -8.4,
+              "z": -2.3,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -8.4,
+              "z": -2.3,
+              "depth": 39.1,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -7.5,
+              "z": -1.4,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -6.6,
+              "z": -0.5,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -6.6,
+              "z": -0.5,
+              "depth": 39.1,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -5.7,
+              "z": 0.4,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -4.8,
+              "z": 1.2,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -4.8,
+              "z": 1.2,
+              "depth": 39.1,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -2.3,
+              "z": -8.4,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -2.3,
+              "z": -8.4,
+              "depth": 39.1,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -1.1,
+              "z": -7.2,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 0.1,
+              "z": -6.0,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 1.2,
+              "z": -4.8,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 1.2,
+              "z": -4.8,
+              "depth": 39.1,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 6,
+            "size": [0.8, 1.3],
+            "morphs": [0, 2],
+            "clump": 3,
+            "near": {
+              "x": -5.3,
+              "z": -5.3,
+              "depth": 39.1,
+              "radius": 1.6
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -2.3,
+              "z": 3.5,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -2.3,
+              "z": 3.5,
+              "depth": 39.1,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -1.3,
+              "z": 4.5,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -0.4,
+              "z": 5.4,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -0.4,
+              "z": 5.4,
+              "depth": 39.1,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 0.6,
+              "z": 6.4,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 1.6,
+              "z": 7.4,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 1.6,
+              "z": 7.4,
+              "depth": 39.1,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 3.5,
+              "z": -2.3,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 3.5,
+              "z": -2.3,
+              "depth": 39.1,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 4.8,
+              "z": -1.0,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 6.1,
+              "z": 0.3,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 7.4,
+              "z": 1.6,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 7.4,
+              "z": 1.6,
+              "depth": 39.1,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 6,
+            "size": [0.8, 1.3],
+            "morphs": [0, 2],
+            "clump": 3,
+            "near": {
+              "x": 0.6,
+              "z": 0.6,
+              "depth": 39.1,
+              "radius": 1.6
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 2.6,
+              "z": 6.8,
+              "depth": 39.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 2.6,
+              "z": 6.8,
+              "depth": 39.8,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 3.5,
+              "z": 7.7,
+              "depth": 39.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 4.4,
+              "z": 8.6,
+              "depth": 39.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 4.4,
+              "z": 8.6,
+              "depth": 39.8,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 15,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 5.3,
+              "z": 9.5,
+              "depth": 39.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 6.8,
+              "z": 2.6,
+              "depth": 39.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 6.8,
+              "z": 2.6,
+              "depth": 39.8,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 8.2,
+              "z": 3.9,
+              "depth": 39.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 9.5,
+              "z": 5.3,
+              "depth": 39.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 6,
+            "size": [0.8, 1.3],
+            "morphs": [0, 2],
+            "clump": 3,
+            "near": {
+              "x": 4.7,
+              "z": 4.7,
+              "depth": 39.8,
+              "radius": 1.6
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 15.5,
+              "z": 23.2,
+              "depth": 42.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 15.5,
+              "z": 23.2,
+              "depth": 42.8,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 16.8,
+              "z": 24.3,
+              "depth": 42.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 18.2,
+              "z": 25.5,
+              "depth": 42.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 19.5,
+              "z": 26.6,
+              "depth": 42.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 19.5,
+              "z": 26.6,
+              "depth": 42.8,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 20.8,
+              "z": 27.8,
+              "depth": 42.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -21.9,
+              "z": -13.7,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -21.9,
+              "z": -13.7,
+              "depth": 43.9,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -20.3,
+              "z": -12.1,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -18.7,
+              "z": -10.4,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -17.1,
+              "z": -8.8,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -15.4,
+              "z": -7.2,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -15.4,
+              "z": -7.2,
+              "depth": 43.9,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -13.8,
+              "z": -5.6,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -12.2,
+              "z": -4.0,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -10.6,
+              "z": -2.3,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 4.2,
+              "z": 12.6,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 4.2,
+              "z": 12.6,
+              "depth": 43.9,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 6.2,
+              "z": 14.5,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 8.2,
+              "z": 16.5,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 10.1,
+              "z": 18.5,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 12.1,
+              "z": 20.5,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 12.1,
+              "z": 20.5,
+              "depth": 43.9,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 14.1,
+              "z": 22.5,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 23.2,
+              "z": 15.5,
+              "depth": 42.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 23.2,
+              "z": 15.5,
+              "depth": 42.8,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 24.3,
+              "z": 16.8,
+              "depth": 42.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 25.5,
+              "z": 18.2,
+              "depth": 42.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 26.6,
+              "z": 19.5,
+              "depth": 42.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 26.6,
+              "z": 19.5,
+              "depth": 42.8,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 27.8,
+              "z": 20.8,
+              "depth": 42.8,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -13.7,
+              "z": -21.9,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -13.7,
+              "z": -21.9,
+              "depth": 43.9,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -12.1,
+              "z": -20.3,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -10.4,
+              "z": -18.7,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -8.8,
+              "z": -17.1,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -7.2,
+              "z": -15.4,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -7.2,
+              "z": -15.4,
+              "depth": 43.9,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -5.6,
+              "z": -13.8,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -4.0,
+              "z": -12.2,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": -2.3,
+              "z": -10.6,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 12.6,
+              "z": 4.2,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 12.6,
+              "z": 4.2,
+              "depth": 43.9,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 14.5,
+              "z": 6.2,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 16.5,
+              "z": 8.2,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 18.5,
+              "z": 10.1,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 20.5,
+              "z": 12.1,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 20.5,
+              "z": 12.1,
+              "depth": 43.9,
+              "radius": 1.1
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 11,
+            "size": [0.85, 1.5],
+            "morphs": [0, 0, 0, 2, 1],
+            "clump": 3,
+            "near": {
+              "x": 22.5,
+              "z": 14.1,
+              "depth": 43.9,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 8,
+            "size": [0.45, 0.7],
+            "morphs": [0, 2],
+            "clump": 3,
+            "near": {
+              "x": 21.1,
+              "z": 26.8,
+              "depth": 42.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 6,
+            "size": [0.6, 0.95],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 24.6,
+              "z": 21.8,
+              "depth": 40.2,
+              "radius": 1.6
+            }
+          },
+          {
+            "species": "acanthella-cavernosa",
+            "count": 12,
+            "size": [0.2, 0.36],
+            "morphs": [0],
+            "clump": 1,
+            "near": {
+              "x": 24.1,
+              "z": 25.8,
+              "depth": 40.9,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "acanthella-cavernosa",
+            "count": 6,
+            "size": [0.18, 0.3],
+            "morphs": [0],
+            "clump": 1,
+            "near": {
+              "x": 22.9,
+              "z": 24.6,
+              "depth": 40.1,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 28,
+            "size": [0.8, 1.4],
+            "morphs": [0, 0, 1],
+            "clump": 3,
+            "near": {
+              "x": -7.9,
+              "z": -3.6,
+              "depth": 41.1,
+              "radius": 2.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 30,
+            "size": [0.8, 1.4],
+            "morphs": [0, 2],
+            "clump": 3,
+            "near": {
+              "x": 4.1,
+              "z": 9.1,
+              "depth": 41.1,
+              "radius": 2.4
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 8,
+            "size": [0.5, 0.8],
+            "morphs": [1, 2],
+            "clump": 3,
+            "near": {
+              "x": 23.9,
+              "z": 27.5,
+              "depth": 42.5,
+              "radius": 1.6
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 160,
+            "size": [0.7, 1.3],
+            "morphs": [0, 0, 2],
+            "clump": 3
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 50,
+            "size": [0.45, 0.8],
+            "morphs": [0, 1],
+            "clump": 2
+          }
+        ],
+        "looseCorals": false,
+        "moundTint": [0.36, 0.33, 0.22],
+        "crustTone": [0.66, 0.78, 0.6],
+        "without": [
+          "xestospongia-testudinaria",
+          "encrusting-coral",
+          "tube-sponge",
+          "hydroid",
+          "antipathes",
+          "porites",
+          "acanthella-cavernosa",
+          "dipsastraea",
+          "monanchora-clathrata"
+        ],
+        "routes": [
+          {
+            "id": "forward-hold",
+            "name": "Forward hold",
+            "source": "The forward hold, entered by its great hatch (all accounts).",
+            "points": [
+              {
+                "aft": 23.5,
+                "starboard": 0,
+                "above": 9.2
+              },
+              {
+                "aft": 24,
+                "starboard": 0,
+                "above": 2.6
+              },
+              {
+                "aft": 28,
+                "starboard": 0,
+                "above": 2.6
+              },
+              {
+                "aft": 27.5,
+                "starboard": 0,
+                "above": 9.2
+              }
+            ]
+          },
+          {
+            "id": "aft-hold",
+            "name": "After hold",
+            "source": "The after hold, entered from above (dive-centre accounts).",
+            "points": [
+              {
+                "aft": 65.4,
+                "starboard": 0,
+                "above": 9.6
+              },
+              {
+                "aft": 65.4,
+                "starboard": 0,
+                "above": 2.6
+              },
+              {
+                "aft": 63,
+                "starboard": 0,
+                "above": 2.6
+              },
+              {
+                "aft": 63,
+                "starboard": 0,
+                "above": 9.6
+              }
+            ]
+          },
+          {
+            "id": "house",
+            "name": "Through the superstructure",
+            "source": "Passages of the superstructure (dive-centre accounts and photos).",
+            "points": [
+              {
+                "aft": 28,
+                "starboard": -2.6,
+                "above": 7.55
+              },
+              {
+                "aft": 34,
+                "starboard": -2.6,
+                "above": 7.55
+              },
+              {
+                "aft": 34,
+                "starboard": -2.6,
+                "above": 12.6
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "bow",
+      "name": "Broken bow",
+      "x": -19.2,
+      "z": -30.5,
+      "depth": 47.3,
+      "piece": "Donator"
+    },
+    {
+      "id": "foremast",
+      "name": "Foremast stub",
+      "x": -15.7,
+      "z": -15.7,
+      "depth": 41.3,
+      "piece": "Donator"
+    },
+    {
+      "id": "forward-hold",
+      "name": "Forward hold",
+      "x": -9.6,
+      "z": -9.6,
+      "depth": 43.3,
+      "piece": "Donator"
+    },
+    {
+      "id": "funnel",
+      "name": "Funnel base",
+      "x": -0.7,
+      "z": -0.7,
+      "depth": 39.3,
+      "piece": "Donator"
+    },
+    {
+      "id": "mainmast",
+      "name": "Mainmast stub",
+      "x": 13.8,
+      "z": 13.8,
+      "depth": 38.3,
+      "piece": "Donator"
+    },
+    {
+      "id": "wheel",
+      "name": "Steering wheel",
+      "x": 24.4,
+      "z": 26.1,
+      "depth": 41.3,
+      "piece": "Donator"
+    },
+    {
+      "id": "propeller",
+      "name": "Propeller",
+      "x": 26.8,
+      "z": 26.8,
+      "depth": 48.3,
+      "piece": "Donator"
+    }
+  ],
+  "species": [
+    {
+      "id": "anthias-anthias",
+      "records": 2,
+      "abundance": 2.6,
+      "spread": 1.5,
+      "size": 0.17,
+      "station": {
+        "school": {
+          "x": 2.7,
+          "depth": 39,
+          "z": 12.6
+        },
+        "source": "Where divers describe the shoals; exact place guessed."
+      },
+      "alsoAt": [
+        {
+          "x": 23.6,
+          "depth": 40.2,
+          "z": 27.8
+        },
+        {
+          "x": -4.0,
+          "depth": 38.4,
+          "z": 5.2
+        },
+        {
+          "x": 0.2,
+          "depth": 38.6,
+          "z": -7.5
+        },
+        {
+          "x": 12.8,
+          "depth": 37,
+          "z": 15.0
+        },
+        {
+          "x": 5.6,
+          "depth": 38,
+          "z": 5.6
+        }
+      ],
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/); shoals of anthias are in every account"
+    },
+    {
+      "id": "chromis-chromis",
+      "abundance": 0.45,
+      "station": {
+        "school": {
+          "x": 0.6,
+          "depth": 37,
+          "z": 17.6
+        },
+        "source": "Where divers describe the shoals; exact place guessed."
+      },
+      "stream": "own",
+      "source": "Named by dive centres for this wreck"
+    },
+    {
+      "id": "diplodus-vulgaris",
+      "records": 3,
+      "abundance": 0.35,
+      "station": {
+        "school": {
+          "x": -0.1,
+          "depth": 41.5,
+          "z": 12.6
+        },
+        "source": "Where divers describe the shoals; exact place guessed."
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    },
+    {
+      "id": "dentex-dentex",
+      "nearbyOnly": true,
+      "station": {
+        "school": {
+          "x": -4.3,
+          "depth": 36.5,
+          "z": 9.8
+        },
+        "source": "Where divers describe the shoals; exact place guessed."
+      },
+      "stream": "own",
+      "source": "Named by dive centres for this wreck; recorded near the site"
+    },
+    {
+      "id": "epinephelus-marginatus",
+      "nearbyOnly": true,
+      "depth": {
+        "shallow": 40,
+        "deep": 46
+      },
+      "station": {
+        "loop": {
+          "x": -3.6,
+          "depth": 39.6,
+          "z": 2.0,
+          "radius": {
+            "x": 2,
+            "z": 2
+          },
+          "rise": 0.3
+        }
+      },
+      "stream": "own",
+      "source": "Named by dive centres for this wreck; recorded near the site"
+    },
+    {
+      "id": "sphyraena-viridensis",
+      "abundance": 0.4,
+      "station": {
+        "school": {
+          "x": -12.8,
+          "depth": 35,
+          "z": -2.9
+        },
+        "source": "Where divers describe the shoals; exact place guessed."
+      },
+      "stream": "own",
+      "source": "Named by dive centres for this wreck"
+    },
+    {
+      "id": "conger-conger",
+      "records": 1,
+      "depth": {
+        "shallow": 42,
+        "deep": 49
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    },
+    {
+      "id": "muraena-helena",
+      "records": 3,
+      "depth": {
+        "shallow": 41,
+        "deep": 49
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    },
+    {
+      "id": "apogon-imberbis",
+      "records": 1,
+      "name": "Mediterranean Cardinalfish",
+      "scientificName": "Apogon imberbis",
+      "family": "cardinalfish",
+      "depth": {
+        "shallow": 41,
+        "deep": 48
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    },
+    {
+      "id": "scorpaena-scrofa",
+      "records": 1,
+      "name": "Red Scorpionfish",
+      "scientificName": "Scorpaena scrofa",
+      "family": "scorpionfish",
+      "depth": {
+        "shallow": 40,
+        "deep": 49
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    },
+    {
+      "id": "scorpaena-notata",
+      "records": 3,
+      "name": "Small Red Scorpionfish",
+      "scientificName": "Scorpaena notata",
+      "family": "scorpionfish",
+      "depth": {
+        "shallow": 40,
+        "deep": 49
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    },
+    {
+      "id": "cratena-peregrina",
+      "records": 1,
+      "name": "Cratena Slug",
+      "scientificName": "Cratena peregrina",
+      "family": "nudibranch",
+      "depth": {
+        "shallow": 39,
+        "deep": 46
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    }
+  ],
+  "corals": [
+    {
+      "id": "paramuricea-clavata",
+      "kind": "sea-fan",
+      "name": "Red Gorgonian",
+      "scientificName": "Paramuricea clavata",
+      "records": 7,
+      "morphs": [0, 1, 2]
+    },
+    {
+      "id": "eunicella-cavolini",
+      "kind": "sea-fan",
+      "name": "Yellow Gorgonian",
+      "scientificName": "Eunicella cavolini",
+      "records": 1,
+      "morphs": [0, 1]
+    },
+    {
+      "id": "acanthella-cavernosa",
+      "kind": "sponge",
+      "name": "Orange Sponge",
+      "scientificName": "Agelas oroides",
+      "morphs": [0]
+    }
+  ]
+}

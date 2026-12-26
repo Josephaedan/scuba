@@ -1,0 +1,137 @@
+{
+  "title": "Donator (Prosper Schiaffino), off Porquerolles, France",
+  "site": "donator",
+  "gathered": "for issue #30, retrieved 2026-12-26",
+  "basis": [
+    "**Sources:** [French Wikipedia](https://fr.wikipedia.org/wiki/Donator), [Neptune project / Port-Cros park dive sheet](https://www.neptuneproject.eu/fr/pnpc-fr/le-donator-le-prosper-schiaffino/), [Aqualonde schematic](https://aqualonde-plongee.com/sites-de-plongee/epaves/donator/), [Aquabormes](https://aquabormes.fr/sites-de-plongee/epaves-sous-marine-mediterranee/donator/), [dive3d.eu photogrammetry](https://dive3d.eu/models/france/donator/) ([model](https://sketchfab.com/3d-models/wreck-of-ss-donator-ss-prosper-schiaffino-caecb9b6e520497ea0f479502ffa0bcf)), [Septentrion Environnement photogrammetry](https://www.septentrion-env.com/en/projet/landscape-scale-photogrammetry-wrecks/), and dive-centre accounts: [frenchdiver](https://frenchdiver-wim-csr.jimdofree.com/epaves-m%C3%A9diterran%C3%A9e/donator/), [Hyères Plongée](https://www.hyeres-plongee.com/les-plong%C3%A9es-d-exploration/les-plus-belles-epaves/le-donator/), [EPI Lavandou](https://lavandou.epi-plongee.fr/le-donator/), [Ulysse Plongée](https://www.ulysseplongee.fr/blog/le-donator/), [CPOM](https://www.cpom.fr/site-de-plongee-epave-du-donator/). Read 2026-12-26, in French and English.",
+    "**The ship:** a small refrigerated cargo ship built at Bergen, Norway, in 1931 (Bergen Mekaniske Verksted), later the banana carrier Petite Terre and, from 1939, the Schiaffino wine carrier Prosper Schiaffino with deck tanks. Struck a mine and sank on 10 November 1945.",
+    "**No builder's plans found.** The lines are read from a photograph of the ship afloat and from the two photogrammetry surveys; reference pictures were looked at only and none is in this repository.",
+    "**Deaths and protection:** people died in the sinking; the accounts differ on how many (see below). The wreck is not a designated war grave. French law protects wrecks and underwater cultural heritage: take nothing. It lies beside the waters managed by Port-Cros National Park, in the Rade d'Hyères Natura 2000 area; the park dive sheet asks for no permit."
+  ],
+  "rows": [
+    {
+      "label": "Length",
+      "researched": "78.28 m",
+      "measure": "hullLength",
+      "unit": "m",
+      "sources": "[French Wikipedia](https://fr.wikipedia.org/wiki/Donator)",
+      "value": 78.28
+    },
+    {
+      "label": "Beam",
+      "researched": "11.94 m",
+      "measure": "beam",
+      "unit": "m",
+      "sources": "[French Wikipedia](https://fr.wikipedia.org/wiki/Donator)",
+      "value": 11.94
+    },
+    {
+      "label": "Bow heading",
+      "researched": "stern towards the south-east (one account), so about 315°",
+      "measure": "heading",
+      "unit": "°",
+      "sources": "[frenchdiver](https://frenchdiver-wim-csr.jimdofree.com/epaves-m%C3%A9diterran%C3%A9e/donator/)",
+      "value": 315
+    },
+    {
+      "label": "Lie",
+      "researched": "upright on a sand floor",
+      "measure": "lean",
+      "unit": "°",
+      "sources": "[Neptune project / Port-Cros park dive sheet](https://www.neptuneproject.eu/fr/pnpc-fr/le-donator-le-prosper-schiaffino/)",
+      "value": 0
+    },
+    {
+      "label": "Shallowest point",
+      "researched": "35 m (mast stub, davits and superstructure tops at about 36-37 m)",
+      "measure": "shallowest",
+      "unit": "m",
+      "sources": "[Neptune project / Port-Cros park dive sheet](https://www.neptuneproject.eu/fr/pnpc-fr/le-donator-le-prosper-schiaffino/); [Aqualonde schematic](https://aqualonde-plongee.com/sites-de-plongee/epaves/donator/)",
+      "value": [35, 38]
+    },
+    {
+      "label": "Deepest point",
+      "researched": "51-52 m",
+      "measure": "deepest",
+      "unit": "m",
+      "sources": "[Neptune project / Port-Cros park dive sheet](https://www.neptuneproject.eu/fr/pnpc-fr/le-donator-le-prosper-schiaffino/); catalogue/donator/corrections.json",
+      "value": [50, 52]
+    },
+    {
+      "label": "Propeller",
+      "researched": "about 51 m",
+      "measure": "part:propeller",
+      "unit": "m",
+      "sources": "[Aqualonde schematic](https://aqualonde-plongee.com/sites-de-plongee/epaves/donator/)",
+      "value": 51
+    },
+    {
+      "label": "Spare propeller",
+      "researched": "on the forward face of the stern castle",
+      "measure": "part:spare-propeller",
+      "unit": "m",
+      "sources": "[Hyères Plongée](https://www.hyeres-plongee.com/les-plong%C3%A9es-d-exploration/les-plus-belles-epaves/le-donator/)"
+    },
+    {
+      "label": "Steering wheel",
+      "researched": "large wheel on the after face of the stern castle",
+      "measure": "part:wheel-hub",
+      "unit": "m",
+      "sources": "[Aquabormes](https://aquabormes.fr/sites-de-plongee/epaves-sous-marine-mediterranee/donator/); park photographs"
+    },
+    {
+      "label": "Mainmast",
+      "researched": "fell about 2000; a stub remains",
+      "measure": "part:mainmast",
+      "unit": "m",
+      "sources": "[EPI Lavandou](https://lavandou.epi-plongee.fr/le-donator/); [dive3d.eu photogrammetry](https://dive3d.eu/models/france/donator/) ([model](https://sketchfab.com/3d-models/wreck-of-ss-donator-ss-prosper-schiaffino-caecb9b6e520497ea0f479502ffa0bcf))"
+    },
+    {
+      "label": "Funnel",
+      "researched": "gone, its base remains",
+      "measure": "part:funnel-base",
+      "unit": "m",
+      "sources": "[dive3d.eu photogrammetry](https://dive3d.eu/models/france/donator/) ([model](https://sketchfab.com/3d-models/wreck-of-ss-donator-ss-prosper-schiaffino-caecb9b6e520497ea0f479502ffa0bcf))"
+    },
+    {
+      "label": "Engine",
+      "researched": "aft of amidships, about 44 m",
+      "measure": "part:engine-1",
+      "unit": "m",
+      "sources": "[EPI Lavandou](https://lavandou.epi-plongee.fr/le-donator/)",
+      "value": 44
+    }
+  ],
+  "disagreements": [
+    "**Position:** 42.99917 N 6.27861 E (French Wikipedia and dive centres), 42°59.592 N 6°16.436 E (Neptune), 42.99248 N 6.27463 E (another guide), 42.994117 N 6.278333 E (catalogue). Up to about 800 m apart; the catalogue point is used.",
+    "**Deaths:** 5 (Wikipedia, EPI), 3 (Ulysse), 2 missing (Aqualonde, Aquabormes), 1 at once and 4 later (frenchdiver).",
+    "**Build:** 1931 (Wikipedia) or 1933 (dive3d).",
+    "**Main deck depth:** about 35 m (one guide) to 40 m (Aquabormes); the hull side amidships is 42 m on the Aqualonde schematic, which is followed.",
+    "**Mast:** fell in January 2000, in the winter of 1999-2000 or in 2002, by account.",
+    "**Spare propeller:** one dive centre says it has since slid flat into the hold; it is shown on the forward face of the stern castle, as most accounts and the older photographs have it."
+  ],
+  "open": [
+    "Builder's plans.",
+    "Temperature at 35-52 m (only surface figures found) and any measured current.",
+    "The Port-Cros park geotrek sheet was not read (its robots file refuses automated reading) and the Septentrion 3D viewer no longer answers.",
+    "Which part of the superstructure can be passed through, and how wide."
+  ],
+  "guesses": [
+    "Hull lines, hull depth (6.3 m), deck heights and the collapse of the superstructure.",
+    "The angle of the broken bow: swung 42°, 4 m to starboard, rolled 72° to port.",
+    "Sizes of all openings and exact places of every part.",
+    "The month by month visibility, the current's speed and bearing.",
+    "Where the schools gather, their numbers, and the number and place of the gorgonians."
+  ],
+  "weak": [
+    "The gorgonians (Paramuricea clavata, Eunicella cavolini) are drawn as bushes of bare twigs: they lack the fur of polyps the real ones have close to, are thinner than the walls in the photos, and their size, number and places are estimates.",
+    "The port slots are one long opening with frames across it: the frames are lumpier and the row shorter than it looks in the photos, and their number is an estimate.",
+    "Sponges and small crust use tropical growth shapes, recoloured.",
+    "Cylindrical tanks use a boiler shape and the galley stove and bath are plain boxes."
+  ],
+  "credits": [
+    "Ship, sinking and wreck facts: [French Wikipedia](https://fr.wikipedia.org/wiki/Donator), [Neptune project / Port-Cros park dive sheet](https://www.neptuneproject.eu/fr/pnpc-fr/le-donator-le-prosper-schiaffino/), [Aqualonde schematic](https://aqualonde-plongee.com/sites-de-plongee/epaves/donator/), [Aquabormes](https://aquabormes.fr/sites-de-plongee/epaves-sous-marine-mediterranee/donator/), [frenchdiver](https://frenchdiver-wim-csr.jimdofree.com/epaves-m%C3%A9diterran%C3%A9e/donator/), [Hyères Plongée](https://www.hyeres-plongee.com/les-plong%C3%A9es-d-exploration/les-plus-belles-epaves/le-donator/), [EPI Lavandou](https://lavandou.epi-plongee.fr/le-donator/), [Ulysse Plongée](https://www.ulysseplongee.fr/blog/le-donator/), [CPOM](https://www.cpom.fr/site-de-plongee-epave-du-donator/).",
+    "Layout estimated from renders of: [dive3d.eu photogrammetry](https://dive3d.eu/models/france/donator/) ([model](https://sketchfab.com/3d-models/wreck-of-ss-donator-ss-prosper-schiaffino-caecb9b6e520497ea0f479502ffa0bcf)) and [Septentrion Environnement photogrammetry](https://www.septentrion-env.com/en/projet/landscape-scale-photogrammetry-wrecks/).",
+    "Species and temperature: catalogue/donator/ (iNaturalist, CC BY-NC 4.0; NOAA Coral Reef Watch, public domain)."
+  ]
+}

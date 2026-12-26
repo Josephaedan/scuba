@@ -370,7 +370,7 @@ export function buildTerrain(site: Site, bare = false): Terrain {
     return l;
   };
   /** Adds triangles given as position, normal and how much of an edge each corner is. */
-  const extra = (d: number[], clear = 0) => {
+  const extra = (d: number[], clear = 0, lit = false) => {
     for (let i = 0; i < d.length; i += 7) {
       const p = d.slice(i, i + 3),
         n = d.slice(i + 3, i + 6);
@@ -379,13 +379,19 @@ export function buildTerrain(site: Site, bare = false): Terrain {
         ...p,
         ...n.map((x) => x * (MATERIAL.wreck + d[i + 6])),
         // A lump lies against the plate: its light is that of the water just over it.
-        ...lightOn(
-          p.map((x, k) => x + n[k] * clear),
-          n,
+        ...openly(
+          lightOn(
+            p.map((x, k) => x + n[k] * clear),
+            n,
+          ),
+          lit,
         ),
       );
     }
   };
+  /** A thing lit as though nothing hung over it: its sides do not fall into the dark under the hull. */
+  const openly = ([sky, sun]: number[], lit: boolean) =>
+    lit ? [Math.max(sky, 0.75), sun] : [sky, sun];
   let crust: Terrain["crust"];
   const fell: Vec3[] = [];
   /** Light on the skin of the thin parts. Out in the open even the back of a beam has the light of the water round it. */
@@ -505,15 +511,21 @@ export function buildTerrain(site: Site, bare = false): Terrain {
       for (let k = 0; k < skin.i.length; k++) I.push(first + skin.i[k]);
       crust = { first, count: skin.v.length / 7 };
       for (const p of skin.fell) fell.push(p);
-      extra(
-        detailMesh(
-          ship.tubes.filter((t) => !crusted(t)),
-          bare,
-        ),
-      );
-      const straight: number[] = [];
-      for (const s of ship.slabs) if (s.crisp) slabMesh(s, straight);
-      extra(straight);
+      for (const lit of [false, true])
+        extra(
+          detailMesh(
+            ship.tubes.filter((t) => !crusted(t) && !!t.lit === lit),
+            bare,
+          ),
+          0,
+          lit,
+        );
+      for (const lit of [false, true]) {
+        const straight: number[] = [];
+        for (const s of ship.slabs)
+          if (s.crisp && !!s.lit === lit) slabMesh(s, straight);
+        extra(straight, 0, lit);
+      }
       extra(ship.crisp);
       continue;
     }

@@ -14,6 +14,7 @@ import {
   Ridges,
 } from "./recorded";
 import { CupCluster, CupTree } from "./cup";
+import { Gorgonian } from "./gorgonian";
 import type { ReefFamily } from "./family";
 import { BlackCoral, Hydroid, Turf, Whip } from "./feathery";
 import type { Growth } from "./place";
@@ -59,6 +60,7 @@ const FAMILIES: Record<Family, new (data: ReefData) => ReefFamily> = {
   knobs: Knobs,
   ridges: Ridges,
   hillocks: Hillocks,
+  gorgonian: Gorgonian,
 };
 
 /** Soft corals and sea fans, drawn with painted textures. */

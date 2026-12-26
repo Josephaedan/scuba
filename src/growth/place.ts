@@ -89,6 +89,13 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
   if (ships.length) {
     amount[2] = amount[4] = 0;
     amount[5] *= 0.3;
+    // A temperate wreck may want none of the loose tropical corals.
+    if (
+      site.terrain.pieces.some(
+        (w) => w.type === "wreck" && w.looseCorals === false,
+      )
+    )
+      amount[3] = 0;
   }
   const [soft, seaFan] = SOFT,
     purple = soft.data.morphs.map((m) => hex(m.polyp)),

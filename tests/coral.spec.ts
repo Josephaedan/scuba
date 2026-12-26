@@ -156,8 +156,8 @@ for (const [alias, name, sci, seen] of [
 // One species of every family: each can be shown alone, by its id, and is named and logged.
 const families = [...new Map(SPECIES.map((s) => [s.family, s.data])).values()];
 
-test("the corals have 26 families", () => {
-  expect(families).toHaveLength(26);
+test("the corals have 27 families", () => {
+  expect(families).toHaveLength(27);
 });
 
 // In parts, so that they can run side by side.

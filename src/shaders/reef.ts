@@ -187,6 +187,17 @@ fn cells(q:vec3f)->V{
   if(near>0.){let v=cells(i.q/.009);let dot_=1.-smoothstep(.18,.38,v.a);
    alb=mix(alb,i.col*1.1,dot_*near*.55);n=normalize(n-(v.to-n*dot(v.to,n))*near*.9);}
   glow=.35;wet=.02;
+ }else if(part==10){
+  // a gorgonian's twig, knobbly with polyps; only its ends are the light colour
+  if(dot(n,V_)<0.){n=-n;}
+  let x=abs(i.u.x);
+  if(x>1.-(1.-smoothstep(.0015,.004,foot))*.75*vn(i.q*190.)){discard;}
+  alb=mix(i.trunk,i.col,smoothstep(.62,.95,i.u.y));
+  alb*=(.75+.5*vn(i.q*150.))*(1.-.25*x*x);
+  // the water takes the red first: a few metres off, a bush is a dark blue-violet and only its tips still show
+  let far=distance(i.p,g.cam.xyz);
+  alb=mix(alb,alb*vec3f(.02,.04,.045)+vec3f(.001,.002,.003),smoothstep(1.4,5.,far));
+  glow=.25;wet=.006;
  }else{
   // a feather: a stem with two rows of side hairs, cut from a flat strip
   if(dot(n,V_)<0.){n=-n;}
@@ -214,6 +225,6 @@ fn cells(q:vec3f)->V{
   col=mix(col,c*exp(-beam()*far)*.7+water(normalize(i.p-g.cam.xyz))*(1.-exp(-beam()*max(far-9.*gone,0.)))*.28,dark);}
  // on a wreck, close to, it keeps its olive and tan as the plating round it does (see the layered terrain shader)
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
- col=mix(col,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*distance(i.p,g.cam.xyz))));
+ col=mix(col,own,select(ship,0.,part==10)*.8*smoothstep(.04,.45,exp(-beam().y*distance(i.p,g.cam.xyz))));
  return vec4f(col,alpha);}
 `;

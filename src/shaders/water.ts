@@ -16,6 +16,25 @@ const TURQUOISE: [string, string][] = [
   ["vec3f(.12,.30,.25)", "vec3f(.16,.54,.60)"],
 ];
 
+/** Clear cyan eastern Mediterranean water over pale sand, sampled from photos of the MS Zenobia. */
+const LEVANT: [string, string][] = [
+  ["vec3f(.0015,.020,.027)", "vec3f(.002,.032,.115)"],
+  ["vec3f(.005,.070,.086)", "vec3f(.002,.120,.315)"],
+  ["vec3f(.050,.310,.315)", "vec3f(.018,.480,.770)"],
+  ["vec3f(.12,.30,.25)", "vec3f(.18,.52,.66)"],
+  ["exp(g.cam.y*.022)", "exp(g.cam.y*.008)"],
+  ["const KD=vec3f(.068,.031,.036);", "const KD=vec3f(.115,.019,.030);"],
+  // The growth takes the water's colour even close to, as it does in the photos.
+  ["ship*.8*smoothstep(.04,.45", "ship*.3*smoothstep(.04,.45"],
+  // Its photos show no beams to speak of, and looking down from the sun they would fan out strongly.
+  ["*s*.060*", "*s*.024*"],
+  // Pale sand, not the dark grit of the other wrecks' seabed.
+  [
+    "var sc=vec3f(.34,.31,.27)*grain*",
+    "var sc=vec3f(.92,.86,.70)*(.55+.45*grain)*",
+  ],
+];
+
 /** Bright coastal California teal kelp-forest water so dark olive-brown kelp columns silhouette crisply against it. */
 const KELP: [string, string][] = [
   ["vec3f(.0015,.020,.027)", "vec3f(.004,.045,.050)"],
@@ -67,6 +86,25 @@ const CHANNEL: [string, string][] = [
   ["const KD=vec3f(.068,.031,.036);", "const KD=vec3f(.052,.024,.034);"],
 ];
 
+/** Deep clear Mediterranean blue, for a wreck 35 to 50 m down: more of the daylight gets to the bottom. */
+const AZURE: [string, string][] = [
+  ["vec3f(.0015,.020,.027)", "vec3f(.002,.020,.075)"],
+  ["vec3f(.005,.070,.086)", "vec3f(.005,.058,.205)"],
+  ["vec3f(.050,.310,.315)", "vec3f(.030,.200,.540)"],
+  ["vec3f(.12,.30,.25)", "vec3f(.07,.20,.34)"],
+  // Little of the sun gets down there as shafts: at full strength they lay a milky veil over the ship.
+  ["s*.060*", "s*.018*"],
+  // And the ship turns blue with distance as the photos do, instead of holding its own colour far off.
+  ["col=mix(col,own,ship*.8*", "col=mix(col,own,ship*.35*"],
+  ["exp(g.cam.y*.022)", "exp(g.cam.y*.007)"],
+  ["const KD=vec3f(.068,.031,.036);", "const KD=vec3f(.019,.015,.017);"],
+  // Daylight is all blue down there, which turns rust navy: nearer grey, so that the wreck keeps its red-brown.
+  [
+    "*.62*g.ambCol.rgb",
+    "*.62*mix(g.ambCol.rgb,vec3f(dot(g.ambCol.rgb,vec3f(.4,.4,.2))),.65)*vec3f(.78,.68,.62)",
+  ],
+];
+
 const AWAY = [".45,0.,0.", "0.,.45,0.", "0.,0.,.45"]
   .map((e) => `terrainDistance(p+vec3f(${e}))-terrainDistance(p-vec3f(${e}))`)
   .join(",");
@@ -106,7 +144,14 @@ const SHADED: [string, string][] = [
 
 export function siteEdits(
   water:
-    "green" | "blue" | "kelp" | "malta" | "channel" | "turquoise" = "green",
+    | "green"
+    | "blue"
+    | "kelp"
+    | "malta"
+    | "channel"
+    | "turquoise"
+    | "azure"
+    | "levant" = "green",
   wreck = false,
   canopy = false,
   close = false,
@@ -123,7 +168,10 @@ export function siteEdits(
             ? CHANNEL
             : water === "turquoise"
               ? TURQUOISE
-              : []),
+              : water === "azure"
+                ? AZURE
+                : []),
+    ...(water === "levant" ? LEVANT : []),
     ...(canopy ? CANOPY : []),
     ...(wreck ? WRECK : []),
     ...(close ? CLOSE : []),

@@ -124,8 +124,8 @@ export const PART_KINDS = [
   "girder",
   "gun",
   "ladder",
-  "propeller",
   "railing",
+  "propeller",
   "rudder",
   "stairs",
   "winch",
@@ -137,6 +137,7 @@ export const PART_KINDS = [
   "davit",
   "boat",
   "truck",
+  "lorry",
   "motorcycle",
   "locomotive",
   "wagon",
@@ -191,10 +192,10 @@ const Part = fact({
             "Width of the deck over it, where that overhangs its walls.",
           ),
         windows: z
-          .enum(["ports", "panes", "openings", "posts"])
+          .enum(["ports", "panes", "square", "worn", "openings", "posts"])
           .optional()
           .describe(
-            "Round ports along its walls, square panes along its front and sides, a row of tall arched openings along its sides with stanchions before them, or posts: the sides eaten away to thin uneven posts, some leaning or broken, with a few window frames left.",
+            "Round ports along its walls, square panes along its front and sides, large square windows all round, the same eaten uneven, a row of tall arched openings along its sides with stanchions before them, or posts: the sides eaten away to thin uneven posts, some leaning or broken, with a few window frames left.",
           ),
       }),
     )
@@ -214,14 +215,16 @@ const Part = fact({
   broken: z
     .boolean()
     .optional()
-    .describe("The upper forward corner to port of a house has fallen away."),
+    .describe(
+      "The upper forward corner to port of a house has fallen away; or a lorry's trailer is down to its frame.",
+    ),
   tilt: z
     .number()
-    .min(-80)
-    .max(80)
+    .min(-180)
+    .max(180)
     .optional()
     .describe(
-      "Degrees a fallen plate is raised at its left-hand edge, looking along it.",
+      "Degrees a fallen plate is raised at its left-hand edge, looking along it; or a lorry is rolled.",
     ),
   heading: z
     .number()
@@ -387,6 +390,12 @@ const Wreck = fact({
     .describe(
       "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks) or silt (the same colours with dark crust and small rusty patches, and no tufts).",
     ),
+  softGrowth: z
+    .boolean()
+    .optional()
+    .describe(
+      "An algae wreck wears one unbroken mat mottled softly at many sizes instead of distinct clumps, and rust, lumps and turf show on the walls inside.",
+    ),
   tuftLength: z
     .number()
     .positive()
@@ -457,11 +466,29 @@ const Wreck = fact({
           .describe(
             "A hatch in the deck: clean edges, inside a raised rim that is broken in places.",
           ),
+        ragged: z
+          .number()
+          .positive()
+          .max(2)
+          .optional()
+          .describe(
+            "How far the torn edge of a hole without a rim wanders, m. By default it is only eaten a little.",
+          ),
         clear: z
           .boolean()
           .optional()
           .describe(
             "Leave hull framing out of this opening so no severed beam stubs hang in mid-water.",
+          ),
+        lid: z
+          .boolean()
+          .optional()
+          .describe("A hatch in the deck that keeps its lid, standing open."),
+        smooth: z
+          .boolean()
+          .optional()
+          .describe(
+            "No clumps of growth round the edge, so that it reads as one long uneven line.",
           ),
         torn: z
           .boolean()
@@ -481,6 +508,63 @@ const Wreck = fact({
     .describe(
       "Share of the upward, sunlit surfaces covered edge to edge with large hard and leather corals, 0.3 to 1 m across. Placed from its own random stream. Without it, none.",
     ),
+  gorgonians: z
+    .array(
+      fact({
+        species: id,
+        count: z.number().int().min(1).max(2000),
+        size: z.tuple([z.number().positive(), z.number().positive()]),
+        morphs: z.array(z.number().int().min(0)).min(1),
+        tint: z
+          .tuple([
+            z.number().min(0).max(3),
+            z.number().min(0).max(3),
+            z.number().min(0).max(3),
+          ])
+          .optional(),
+        clump: z.number().int().min(1).max(6).optional(),
+        near: fact({
+          x: metres,
+          z: metres,
+          depth,
+          radius: z.number().positive(),
+        }).optional(),
+      }),
+    )
+    .optional()
+    .describe(
+      "Sea fans set on the high parts of the wreck: rails, superstructure and edges. species is a growth species listed in the site's corals, size the range of heights in m, morphs its colour forms, tint multiplies its colour, clump grows that many at each place, turned different ways, so that they read as a bush, and near keeps them within radius metres of a spot (all of them then go there, however low). Placed from a random stream of their own. Without it, none.",
+    ),
+  crustTone: z
+    .tuple([
+      z.number().min(0).max(1),
+      z.number().min(0).max(1),
+      z.number().min(0).max(1),
+    ])
+    .optional()
+    .describe(
+      "Drabs the crust of the hull for a deep wreck in natural light: its brightness is kept, held down where it is pale, and coloured by this; only a little of its own colour is left. Without it, the crust's own colours.",
+    ),
+  looseCorals: z
+    .boolean()
+    .optional()
+    .describe(
+      "Whether loose tropical hard corals are dotted over the wreck besides its crust. Default true.",
+    ),
+  moundTint: z
+    .tuple([
+      z.number().min(0).max(3),
+      z.number().min(0).max(3),
+      z.number().min(0).max(3),
+    ])
+    .optional()
+    .describe(
+      "Multiplies the colour of the small mounds of the crust, which are otherwise olive and tan.",
+    ),
+  without: z
+    .array(id)
+    .optional()
+    .describe("Growth species left out of this wreck's crust and rim growth."),
   routes: z
     .array(
       fact({
@@ -825,6 +909,13 @@ const Species = fact({
     .strictObject({ shallow: depth, deep: depth })
     .refine((d) => d.shallow <= d.deep, "shallow must not be below deep")
     .optional(),
+  /**
+   * Further places where this species' school gathers: its fish are shared evenly between these and its station.
+   */
+  alsoAt: z
+    .array(z.strictObject({ x: Axis, depth: Axis, z: Axis }))
+    .max(8)
+    .optional(),
   /** How far from its station's centre a school here keeps, m, in place of the entry's. */
   spread: z.number().positive().max(40).optional(),
   /** Placed from a random stream of its own, so that listing it moves no other animal. */
@@ -908,7 +999,16 @@ export const SiteSchema = z.strictObject({
       "How true to the real site this is. Kept with the site's data; the dive shows its own short notice.",
     ),
   waterColour: z
-    .enum(["green", "blue", "kelp", "malta", "channel", "turquoise"])
+    .enum([
+      "green",
+      "blue",
+      "kelp",
+      "malta",
+      "channel",
+      "turquoise",
+      "azure",
+      "levant",
+    ])
     .optional()
     .describe("The open water's colour. Default green."),
   growth: fact({

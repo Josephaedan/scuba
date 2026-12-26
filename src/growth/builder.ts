@@ -17,6 +17,8 @@ export const SKIN = {
   frond: 8,
   /** The mat of turf on the rock, with a ragged edge. */
   mat: 9,
+  /** A twig of a Mediterranean gorgonian: its own colour only close to. */
+  gorgonian: 10,
 } as const;
 export type Skin = (typeof SKIN)[keyof typeof SKIN];
 

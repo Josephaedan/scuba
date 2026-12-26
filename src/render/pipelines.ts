@@ -11,7 +11,7 @@ import { MACRO_ROCK_VS } from "../macro/rock";
 import { STRIDE } from "../macro/mesh";
 import { POST } from "../shaders/post";
 import { SKY } from "../shaders/sky";
-import { SHAG } from "../shaders/shag";
+import { shag } from "../shaders/shag";
 import { SNOW } from "../shaders/snow";
 import { DF, HF, mod } from "./gpu";
 
@@ -169,8 +169,9 @@ export function vegetationPipeline(
 export function shagPipeline(
   dev: GPUDevice,
   query: string,
+  soft = false,
 ): Promise<GPURenderPipeline> {
-  return pipe(dev, SHAG + query, "shag", [
+  return pipe(dev, shag(soft) + query, "shag", [
     {
       arrayStride: 48,
       stepMode: "instance",
