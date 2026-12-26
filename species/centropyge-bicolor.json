@@ -1,0 +1,104 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "centropyge-bicolor",
+  "family": "damselfish",
+  "name": "Bicolor Angelfish",
+  "scientificName": "Centropyge bicolor",
+  "size": 0.14,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.028],
+      [0.09, 0.11],
+      [0.22, 0.195],
+      [0.42, 0.24],
+      [0.65, 0.205],
+      [0.86, 0.1],
+      [1, 0.05]
+    ],
+    "bot": [
+      [0, -0.05],
+      [0.09, -0.115],
+      [0.22, -0.185],
+      [0.42, -0.225],
+      [0.65, -0.195],
+      [0.86, -0.095],
+      [1, -0.05]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.052],
+      [0.32, 0.072],
+      [0.6, 0.048],
+      [0.88, 0.018],
+      [1, 0.01]
+    ],
+    "eye": {
+      "s": 0.155,
+      "y": 0.28,
+      "r": 0.022,
+      "pupil": 0.56
+    },
+    "mouth": {
+      "len": 0.04,
+      "y": -0.2
+    }
+  },
+  "colours": {
+    "iris": "#2442a8"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.92, 0.72, 0.06],
+      "flank": [0.95, 0.78, 0.08],
+      "belly": [0.94, 0.76, 0.08]
+    },
+    "silver": 0.05,
+    "gloss": 0.5,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.03, 0.08, 0.42],
+        "from": 0.46,
+        "to": 0.92,
+        "low": -1.0,
+        "high": 1.0,
+        "soft": 0.04
+      },
+      {
+        "type": "area",
+        "colour": [0.04, 0.1, 0.46],
+        "from": 0.1,
+        "to": 0.22,
+        "low": 0.15,
+        "high": 1.0,
+        "soft": 0.04
+      },
+      {
+        "type": "area",
+        "colour": [0.95, 0.78, 0.08],
+        "from": 0.9,
+        "to": 1.0,
+        "low": -1.0,
+        "high": 1.0,
+        "soft": 0.03
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.04, 0.1, 0.46],
+      "tail": [0.95, 0.78, 0.08],
+      "pectoral": [0.9, 0.74, 0.1]
+    },
+    "opacity": 0.94
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 4,
+    "speed": 0.35
+  }
+}

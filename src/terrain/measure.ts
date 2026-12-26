@@ -253,6 +253,8 @@ export function measure(T: Terrain): Measurements {
     const [id, d] = ship.nearest(p);
     if (id !== "hull" && d < 0.6) (parts[id] ||= []).push(depth);
   }
+  // parts that are sheets and rods of their own are not solids: measured by what stops a diver
+  for (const t of ship.crispStops) (parts[t.id] ||= []).push(-t.a[1], -t.b[1]);
   // Openings in the hull that have a name: the rim round each.
   for (const hole of ship.holes) {
     const rim = hull.filter(hole.rim).map((p) => -p[1]);
