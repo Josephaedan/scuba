@@ -218,8 +218,8 @@ const Part = fact({
     ),
   tilt: z
     .number()
-    .min(-80)
-    .max(80)
+    .min(-180)
+    .max(180)
     .optional()
     .describe(
       "Degrees a fallen plate is raised at its left-hand edge, looking along it; or a lorry is rolled.",

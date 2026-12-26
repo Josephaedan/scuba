@@ -1119,8 +1119,8 @@
                         "tilt": {
                           "description": "Degrees a fallen plate is raised at its left-hand edge, looking along it; or a lorry is rolled.",
                           "type": "number",
-                          "minimum": -80,
-                          "maximum": 80
+                          "minimum": -180,
+                          "maximum": 180
                         },
                         "heading": {
                           "description": "Compass direction of a part on the floor, degrees. On a crisp part placed on the ship, how far it is turned from the ship's own line.",

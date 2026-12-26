@@ -36,7 +36,9 @@ export interface Tube {
   /** Fine machinery or vehicle part kept out of the coarse 0.17 m crust field so its silhouette stays crisp. */
   crisp?: boolean;
   /** Distinct material tone for cargo vehicles and tyres so they read clearly against rusty hold walls and floor. */
-  surface?: "cargo" | "tyre";
+  surface?: "cargo" | "tyre" | "alloy";
+  /** Lit as a thing out in the open whatever overhangs it. */
+  lit?: boolean;
   /** Growth builds up thickly along it. */
   grown?: boolean;
   id: string;
@@ -1326,9 +1328,13 @@ export function createWreck(
     });
   }
 
+  /** The pale silted skin of the lorries, as a surface tone: see shaders/terrain. */
+  const SILTED = 4;
+
   /**
    * A road tractor and its trailer, its wheels' lowest point on `at` and rolled about its length by `tilt`. size is
-   * [long, wide, tall]. With `broken` the trailer has lost its panels and only its frame of slats is left.
+   * [long, wide, tall]. The trailer's plates sag, are dented and are torn open; with `broken` it has lost most of
+   * them and its frame of slats is left.
    */
   function lorry(p: Part, base: Frame) {
     const [long, wide, tall] = p.size ?? [12, 2.5, 3.4],
@@ -1342,7 +1348,27 @@ export function createWreck(
       nose = long / 2,
       cab = 2.5,
       bed = 1.25,
-      half = wide / 2;
+      half = wide / 2,
+      front = nose - cab - 0.5,
+      seed = fr.o[0] * 3.1 + fr.o[2] * 1.7;
+    // Sag along the trailer's upper parts, dents a metre or so across and the roughness of what has grown on it.
+    const bend = (q: Vec3): Vec3 => {
+      const d = sub(q, fr.o),
+        l = dot(d, fr.ex),
+        high = clamp((dot(d, fr.ey) - bed) / (tall - bed), 0, 1),
+        t = clamp((l + nose) / (front + nose), 0, 1),
+        sag = 0.45 * Math.sin(Math.PI * t) * high,
+        // The cab is of stouter stuff than the trailer's skin, and keeps its shape.
+        stout = clamp((l - front) / 0.5, 0, 1),
+        dent = (k: number) =>
+          (0.34 - 0.24 * stout) * vn(q[0] * 0.8 + k, q[1] * 0.8, q[2] * 0.8 + seed) +
+          0.07 * vn(q[0] * 4.3, q[1] * 4.3 + k, q[2] * 4.3);
+      return add(
+        [q[0] + dent(11), q[1] + dent(37), q[2] + dent(71)],
+        fr.ey,
+        -sag,
+      );
+    };
     const panel = (
       l: number,
       up: number,
@@ -1364,63 +1390,182 @@ export function createWreck(
         hole,
         solid: true,
         cell: 0.16,
+        rag: 0.05,
+        bend,
+        lit: true,
+        tone: SILTED,
       });
-    // The cab: each side has its window and the arch over the front wheel.
-    const high = (tall - 0.7) / 2,
-      mid = 0.7 + high,
-      back = nose - cab / 2;
-    for (const v of [-half, half])
-      panel(back, mid, v, "side", cab / 2, high, (u, w) => {
-        const window = Math.abs(u - 0.35) < 0.55 && Math.abs(w - 0.45) < 0.38;
-        return window || Math.hypot(u + 0.15, w + high + 0.1) < 0.78;
+    /** A rod that follows the bent plates, in short lengths. */
+    const rod = (a: Vec3, b: Vec3, radius: number) => {
+      const parts = Math.max(1, Math.round(len(sub(b, a)) / 1.2));
+      let from = bend(a);
+      for (let i = 1; i <= parts; i++) {
+        const to = bend(add(a, sub(b, a), i / parts));
+        tubes.push({
+          id: p.id,
+          a: from,
+          b: to,
+          radius,
+          // Only the stout ones stop a diver; the plates stop the diver elsewhere.
+          solid: radius > 0.12 ? radius : undefined,
+          fitting: true,
+          lit: true,
+        });
+        from = to;
+      }
+    };
+    const at = (l: number, up: number, v: number) => point(fr, l, up, v);
+
+    // The cab, rounded at its corners: its outline seen from the side, as [along, up].
+    const back = nose - cab,
+      floor = 0.7,
+      outline: [number, number][] = [
+        [back, floor],
+        [back, tall - 0.4],
+        [back + 0.12, tall - 0.12],
+        [back + 0.4, tall],
+        [nose - 0.85, tall],
+        [nose - 0.5, tall - 0.1],
+        [nose - 0.28, tall - 0.42],
+        [nose, 1.95],
+        [nose + 0.06, 1.6],
+        [nose + 0.06, floor],
+      ];
+    const within = (l: number, up: number) => {
+      let inside = false;
+      outline.forEach(([a, b], i) => {
+        const [c, d] = outline[(i + 1) % outline.length];
+        if (b > up !== d > up && l < a + ((up - b) / (d - b)) * (c - a))
+          inside = !inside;
       });
-    panel(back, tall, 0, "floor", cab / 2, half);
-    panel(back, 0.75, 0, "floor", cab / 2, half);
-    panel(nose - cab, mid, 0, "front", half, high);
-    panel(nose, mid, 0, "front", half, high, (u, w) => {
-      return (
-        Math.abs(Math.abs(u) - half / 2) < half * 0.4 && w > 0.15 && w < 0.85
-      );
+      return inside;
+    };
+    // Each side has its window, the arch over the front wheel and a place where it is rusted through.
+    const wheelAt = nose - cab / 2 - 0.15,
+      mid = (floor + tall) / 2;
+    for (const v of [-half, half]) {
+      panel(back + cab / 2, mid, v, "side", cab / 2 + 0.1, (tall - floor) / 2, (
+        u,
+        w,
+      ) => {
+        const l = back + cab / 2 + u,
+          up = mid + w;
+        return (
+          !within(l, up) ||
+          (Math.abs(l - (nose - 1.05)) < 0.55 &&
+            Math.abs(up - (tall - 0.8)) < 0.4) ||
+          Math.hypot(l - wheelAt, up - 0.9) < 0.9 ||
+          Math.hypot(l - back - 0.55, (up - 1.7) * 1.5) <
+            0.25 + 0.3 * vn(l * 3, up * 3, seed + v)
+        );
+      });
+      // Its rounded edge, and the lip of the arch.
+      outline.forEach(([a, b], i) => {
+        const [c, d] = outline[(i + 1) % outline.length];
+        if (i < outline.length - 1) rod(at(a, b, v), at(c, d, v), 0.08);
+      });
+      for (let i = 0; i < 8; i++) {
+        const lip = (k: number) =>
+          at(
+            wheelAt + 0.96 * Math.cos((k * Math.PI) / 8),
+            0.9 + 0.96 * Math.sin((k * Math.PI) / 8),
+            v * 1.02,
+          );
+        rod(lip(i), lip(i + 1), 0.085);
+      }
+      // The door's seam.
+      rod(at(nose - 1.75, 1.0, v * 1.05), at(nose - 1.75, tall - 0.3, v * 1.05), 0.04);
+    }
+    outline.forEach(([a, b], i) => {
+      const [c, d] = outline[(i + 1) % outline.length],
+        dl = c - a,
+        du = d - b,
+        span = Math.hypot(dl, du),
+        ex = norm(add(scale(fr.ex, dl), fr.ey, du));
+      if (i === outline.length - 1) return;
+      slabs.push({
+        id: p.id,
+        o: at((a + c) / 2, (b + d) / 2, 0),
+        ex,
+        ey: norm(cross(fr.ez, ex)),
+        ez: fr.ez,
+        hx: span / 2 + 0.04,
+        hy: 0.07,
+        hz: half,
+        // The windscreen, gone.
+        hole:
+          i === 6
+            ? (u, w) => Math.abs(Math.abs(w) - half / 2) < half * 0.38
+            : undefined,
+        solid: true,
+        cell: 0.16,
+        rag: 0.04,
+        bend,
+        lit: true,
+        tone: SILTED,
+      });
     });
-    for (let up = 0.85; up < 1.5; up += 0.18)
-      bar(
-        p,
-        point(fr, nose + 0.1, up, -half * 0.7),
-        point(fr, nose + 0.1, up, half * 0.7),
+    panel(back + cab / 2, floor, 0, "floor", cab / 2, half);
+    panel(back + cab / 2, 1.5, 0, "side", cab / 2 - 0.15, 0.75);
+    rod(at(nose - 0.9, 1.0, 0), at(nose - 0.3, 1.0, 0), 0.45);
+    for (let up = 0.95; up < 1.6; up += 0.16)
+      rod(
+        at(nose + 0.14, up, -half * 0.65),
+        at(nose + 0.14, up, half * 0.65),
         0.045,
       );
-    bar(
-      p,
-      point(fr, nose + 0.2, 0.6, -half),
-      point(fr, nose + 0.2, 0.6, half),
-      0.16,
-    );
-    // The chassis, its tank and the wheels.
-    for (const v of [-0.55, 0.55])
-      bar(p, point(fr, -nose, 0.85, v), point(fr, nose - 0.4, 0.85, v), 0.13);
-    bar(
-      p,
-      point(fr, nose - cab - 1.5, 0.75, 0.75),
-      point(fr, nose - cab - 0.2, 0.75, 0.75),
-      0.34,
-    );
+    rod(at(nose + 0.2, 0.62, -half), at(nose + 0.2, 0.62, half), 0.17);
+    for (const side of [-1, 1]) {
+      rod(
+        at(nose + 0.1, 0.9, side * half * 0.82),
+        at(nose + 0.22, 0.9, side * half * 0.82),
+        0.17,
+      );
+      // The mirror on its arm, bent.
+      rod(
+        at(nose - 0.15, 1.9, side * half),
+        at(nose + 0.2, 2.1, side * (half + 0.45)),
+        0.04,
+      );
+      rod(
+        at(nose + 0.2, 2.1, side * (half + 0.45)),
+        at(nose + 0.2, 2.55, side * (half + 0.45)),
+        0.1,
+      );
+    }
+    // The chassis, its tanks, the coupling and the wheels.
+    for (const v of [-0.55, 0.55]) {
+      rod(at(-nose, 0.85, v), at(nose - 0.4, 0.85, v), 0.13);
+      rod(at(back - 1.6, 0.72, v * 1.55), at(back - 0.3, 0.72, v * 1.55), 0.36);
+    }
+    for (let l = -nose + 0.3; l < nose - 1; l += 1.4)
+      rod(at(l, 0.85, -0.55), at(l + (l % 2.8 > 1.4 ? 0.7 : 0), 0.85, 0.55), 0.07);
+    rod(at(back - 0.9, 1.05, -0.3), at(back - 0.9, 1.05, 0.3), 0.22);
     for (const l of [
-      nose - cab / 2 - 0.15,
-      nose - cab - 0.9,
+      wheelAt,
+      back - 0.9,
       -nose + 3.3,
       -nose + 2,
       -nose + 0.7,
     ])
       for (const side of [-1, 1]) {
-        const at = (v: number) => point(fr, l, 0.55, side * v);
-        // Flat-faced discs: the tyre, and the hub standing out of it.
+        const out = (v: number) => at(l, 0.8, side * v),
+          ring = (v: number, radius: number, i: number) => {
+            const turn = (i / 10) * 6.2832;
+            return add(
+              add(out(v), fr.ex, radius * Math.cos(turn)),
+              fr.ey,
+              radius * Math.sin(turn),
+            );
+          };
+        // A fat tyre with a sunk disc and the hub standing in it.
         for (const [v, radius, thick] of [
-          [half - 0.25, 0.56, 0.25],
-          [half + 0.08, 0.24, 0.07],
+          [half - 0.3, 0.55, 0.16],
+          [half - 0.05, 0.24, 0.1],
         ])
           slabs.push({
             id: p.id,
-            o: at(v),
+            o: out(v),
             ex: fr.ex,
             ey: fr.ez,
             ez: fr.ey,
@@ -1429,52 +1574,92 @@ export function createWreck(
             hz: radius,
             poly: wheel(radius, 0, 18),
             solid: true,
+            lit: true,
+        tone: SILTED,
           });
-        for (let i = 0; i < 6; i++) {
-          const turn = i * (Math.PI / 3);
-          const stud = (v: number) =>
-            add(
-              add(at(v), fr.ex, 0.36 * Math.cos(turn)),
-              fr.ey,
-              0.36 * Math.sin(turn),
-            );
+        for (let i = 0; i < 10; i++)
+          for (const v of [half - 0.3, half - 0.04])
+            tubes.push({
+              id: p.id,
+              a: ring(v, 0.54, i),
+              b: ring(v, 0.54, i + 1),
+              radius: 0.19,
+              fitting: true,
+              surface: "alloy",
+              lit: true,
+            });
+        for (let i = 0; i < 6; i++)
           tubes.push({
             id: p.id,
-            a: stud(half),
-            b: stud(half + 0.08),
+            a: ring(half - 0.14, 0.36, i * (10 / 6)),
+            b: ring(half - 0.02, 0.36, i * (10 / 6)),
             radius: 0.06,
             fitting: true,
+            surface: "alloy",
+            lit: true,
           });
-        }
       }
-    // The trailer.
-    const front = nose - cab - 0.5,
-      middle = (front - nose) / 2,
-      reach = (front + nose) / 2;
+    // The trailer: its bed, then its sides, roof and ends over a frame of slats.
+    const middle = (front - nose) / 2,
+      reach = (front + nose) / 2,
+      deep = (tall - bed) / 2;
+    /** A rent with a ragged edge, `a` long and `b` across about (l, up). */
+    const rent =
+      (l: number, up: number, a: number, b: number) =>
+      (x: number, y: number) =>
+        Math.hypot((x - l) / a, (y - up) / b) +
+          0.55 * vn(x * 1.7, y * 1.7, seed) +
+          0.3 * vn(x * 5, y * 5, seed) <
+        1;
+    const lost = p.broken;
     panel(middle, bed, 0, "floor", reach, half);
-    if (p.broken) {
-      for (const v of [-half, half]) {
-        for (let l = -nose; l <= front + 0.01; l += reach / 3)
-          bar(p, point(fr, l, bed, v), point(fr, l, tall, v), 0.07);
-        for (const up of [bed + 0.55, bed + 1.25, tall])
-          bar(p, point(fr, -nose, up, v), point(fr, front, up, v), 0.06);
-      }
-      for (let l = -nose; l <= front + 0.01; l += reach / 3)
-        bar(p, point(fr, l, tall, -half), point(fr, l, tall, half), 0.06);
-    } else {
-      for (const v of [-half, half]) {
-        panel(middle, (bed + tall) / 2, v, "side", reach, (tall - bed) / 2);
-        for (let l = -nose + 0.4; l < front; l += 1.1)
-          bar(
-            p,
-            point(fr, l, bed, v * 1.05),
-            point(fr, l, tall, v * 1.05),
-            0.05,
-          );
-      }
-      panel(middle, tall, 0, "floor", reach, half);
-      panel(front, (bed + tall) / 2, 0, "front", half, (tall - bed) / 2);
+    if (!lost)
+      panel(middle, bed + deep * 0.5, 0, "side", reach - 0.2, deep * 0.5, (u, w) =>
+        w > 0.8 * vn(u * 0.9, seed, 7),
+      );
+    for (const v of [-half, half]) {
+      const holes = [
+        rent(reach * (v < 0 ? 0.35 : -0.4), deep * 0.3, reach * 0.3, deep),
+        rent(-reach * (v < 0 ? 0.7 : -0.6), -deep * 0.4, 0.9, 0.7),
+      ];
+      // A broken trailer keeps only scraps of its sides, low down.
+      if (!lost || v > 0)
+        panel(middle, bed + deep, v, "side", reach, deep, (u, w) =>
+          lost
+            ? w > deep * 1.1 * vn(u * 0.7, seed, 3) - deep * 0.35
+            : holes.some((h) => h(u, w)),
+        );
+      for (let l = -nose; l <= front + 0.01; l += reach / 4)
+        rod(at(l, bed, v * 1.05), at(l, tall, v * 1.05), 0.065);
+      for (const up of [bed, tall]) rod(at(-nose, up, v), at(front, up, v), 0.08);
+      if (lost) rod(at(-nose, bed + deep, v), at(front, bed + deep, v), 0.05);
     }
+    for (let l = -nose; l <= front + 0.01; l += reach / 6)
+      rod(at(l, tall, -half), at(l, tall, half), 0.055);
+    if (lost)
+      rod(at(-nose, tall, -half * 0.3), at(front, tall, half * 0.3), 0.055);
+    else {
+      const torn = rent(-reach * 0.15, half * 0.3, reach * 0.34, half);
+      panel(middle, tall, 0, "floor", reach, half, torn);
+    }
+    panel(front, bed + deep, 0, "front", half, deep);
+    // Its rear doors, one of them hanging.
+    panel(-nose, bed + deep, -half / 2, "front", half / 2, deep);
+    slabs.push({
+      id: p.id,
+      o: at(-nose - 0.35, bed + deep * 0.75, half * 0.95),
+      ex: norm(add(scale(fr.ez, 0.6), fr.ex, -0.8)),
+      ey: norm(add(scale(fr.ex, 0.6), fr.ez, 0.8)),
+      ez: fr.ey,
+      hx: half / 2,
+      hy: 0.06,
+      hz: deep * 0.95,
+      cell: 0.16,
+      rag: 0.08,
+      bend,
+      lit: true,
+        tone: SILTED,
+    });
   }
 
   /** A short stout bar of a fitting: straight and even, unlike a fallen spar. */

@@ -534,12 +534,12 @@
             "id": "truck-sand-1",
             "kind": "lorry",
             "at": {
-              "x": -16.5,
-              "z": 6,
-              "above": 1.25
+              "x": -15.4,
+              "z": 16.5,
+              "above": 0.6
             },
-            "heading": 96,
-            "tilt": 80,
+            "heading": 170,
+            "tilt": 88,
             "size": [11.5, 2.5, 3.5],
             "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
             "guess": true,
@@ -549,12 +549,27 @@
             "id": "truck-sand-2",
             "kind": "lorry",
             "at": {
-              "x": -17,
-              "z": 12.5,
-              "above": 1.25
+              "x": -14.9,
+              "z": 17.8,
+              "above": 0.6
             },
-            "heading": 84,
-            "tilt": -80,
+            "heading": 191,
+            "tilt": -84,
+            "size": [11.5, 2.5, 3.5],
+            "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "truck-sand-3",
+            "kind": "lorry",
+            "at": {
+              "x": -16,
+              "z": 6,
+              "above": 0.8
+            },
+            "heading": 160,
+            "tilt": 78,
             "size": [11.5, 2.5, 3.5],
             "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
             "guess": true,
@@ -562,30 +577,15 @@
             "crisp": true
           },
           {
-            "id": "truck-sand-3",
-            "kind": "lorry",
-            "at": {
-              "x": -18,
-              "z": 19,
-              "above": 0.1
-            },
-            "heading": 108,
-            "tilt": 0,
-            "size": [11.5, 2.5, 3.5],
-            "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
-            "guess": true,
-            "crisp": true
-          },
-          {
             "id": "truck-sand-4",
             "kind": "lorry",
             "at": {
-              "x": -24,
-              "z": -2,
-              "above": 1.25
+              "x": -19.8,
+              "z": 13,
+              "above": 2.3
             },
-            "heading": 40,
-            "tilt": 80,
+            "heading": 218,
+            "tilt": 160,
             "size": [11.5, 2.5, 3.5],
             "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
             "guess": true,
@@ -596,12 +596,27 @@
             "id": "truck-sand-5",
             "kind": "lorry",
             "at": {
-              "x": -15,
-              "z": 27,
-              "above": 1.25
+              "x": -13.4,
+              "z": 6,
+              "above": 0.9
             },
-            "heading": 70,
-            "tilt": -80,
+            "heading": 196,
+            "tilt": -62,
+            "size": [11.5, 2.5, 3.5],
+            "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "truck-sand-6",
+            "kind": "lorry",
+            "at": {
+              "x": -15,
+              "z": 11.5,
+              "above": 3.1
+            },
+            "heading": 128,
+            "tilt": 34,
             "size": [11.5, 2.5, 3.5],
             "source": "Zenobia_2003_6.jpg, Zenobia_2003_7.jpg: lorries spilled on the sand beside the deck; this lorry's pose and place are guessed",
             "guess": true,
