@@ -2,6 +2,8 @@
 
 A WebGPU dive over a reef described by a JSON configuration, written in TypeScript, paired with a Dive Atlas home page. Richelieu Rock is the default site. The build writes two pages in `dist/`: `index.html` (the Dive Atlas, no WebGPU required) and `dive.html` (the 3D WebGPU dive). Old links with `?site=` on `index.html` redirect to `dive.html` with all query options kept.
 
+The atlas moves a little: soft light and faint animal shadows on the world map and on each site's map, a pulse where a dive starts, and a short zoom from the map into a site. All of it stands still or is left out for visitors who ask for reduced motion, and rests in a hidden tab or out of view. On a site's map the shadow is of an animal recorded at that site, or a small school of fish.
+
 **Not for dive planning or real diving.** Parts of the reef shapes are guessed, not surveyed. Fish positions are random. The dive computer's no-stop time is simulated with Bühlmann ZH-L16C (1995, air). Do not use this to plan a dive.
 
 The original single-file version is kept as `richelieu-rock.html`. It is the comparison baseline.
