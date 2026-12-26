@@ -135,6 +135,8 @@ export interface WreckLook {
   growthKind?: "coral" | "algae";
   /** See `solidShading` in the site schema. */
   solid?: boolean;
+  /** See `solidTint` in the site schema. */
+  tint?: boolean;
 }
 
 const DEFAULT_WRECK_LOOK: WreckLook = { overgrowth: 0.35, rust: 0.25 };
@@ -152,6 +154,7 @@ export const terrainLayered = (
   // Algae and solid-shaded wrecks carry the material apart from the normal: where the corners of a triangle face
   // different ways, the normal between them is shorter, and a plate of the hull would pass for sand or rock.
   const carried = isAlgae || !!look.solid;
+  const tinted = !!look.solid && look.tint !== false;
   return (
     COMMON +
     surfaceWgsl(choice) +
@@ -416,7 +419,7 @@ ${
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(${isAlgae ? ".02,.85" : ".10,.55"},i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks (softer on algae/Channel wrecks).
- let underDark=ship*ov*${look.solid ? "0." : isAlgae ? ".09" : ".25"}*smoothstep(.0,-.65,N.y)*(1.-inside);
+ let underDark=ship*ov*${tinted ? "0." : isAlgae ? ".09" : ".25"}*smoothstep(.0,-.65,N.y)*(1.-inside);
  // Sand in the bottom of a hold has only the little light baked for it taken away by the day it sees, not by the
  // plating overhead as the steel round it has: without this it shows through a hatch as a pale band.
  alb*=1.-.6*inside*(1.-ship);
@@ -436,7 +439,7 @@ ${
  let cargoFill=1.+cargo*0.75*(.55+.45*max(N.y,0.));
  let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95*cargoFill;let away=(i.p-g.cam.xyz)/max(d,.001);
 ${
-  look.solid
+  tinted
     ? ` // The crust is dark blue-green, yellow-green where it faces the surface, and the hull's underside stands in its
  // own shade, darker than the water behind it, so that the ship's outline reads from far off.
  alb*=mix(vec3f(1.),mix(vec3f(.28,.5,.52),vec3f(.44,.66,.36),smoothstep(.45,.9,N.y)),ship);

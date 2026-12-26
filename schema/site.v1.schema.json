@@ -698,6 +698,10 @@
                     "minimum": 0,
                     "maximum": 1
                   },
+                  "solidTint": {
+                    "description": "With solidShading: false keeps the crust its own colours, without the dark blue-green tint. Default true.",
+                    "type": "boolean"
+                  },
                   "solidShading": {
                     "description": "Shade the hull as solid steel where faces of different kinds meet, so that no crease or sand line reads as sand, water or black teeth. Default false.",
                     "type": "boolean"

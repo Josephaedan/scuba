@@ -351,6 +351,12 @@ const Wreck = fact({
     .describe(
       "How rusty red the exposed steel is, 0 (dull grey-olive steel) to 1 (deep rusty red-brown). Default 0.25.",
     ),
+  solidTint: z
+    .boolean()
+    .optional()
+    .describe(
+      "With solidShading: false keeps the crust its own colours, without the dark blue-green tint. Default true.",
+    ),
   solidShading: z
     .boolean()
     .optional()
