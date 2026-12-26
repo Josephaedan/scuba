@@ -56,7 +56,7 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 | Opening       | Width |
 | ------------- | ----- |
 | rudder        | 0.5 m |
-| bulkhead-1    | 0.7 m |
+| bulkhead-1    | 4.1 m |
 | bulkhead-2    | 4.1 m |
 | bulkhead-3    | 3.5 m |
 | forward-holds | 3.1 m |
