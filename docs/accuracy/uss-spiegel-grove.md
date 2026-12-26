@@ -93,7 +93,7 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 - Inside the bridge the steel is darker and lumpier than in the photo, with no hatches, dogs, cable runs or signs on the walls.
 - The gun mounts' carriages are smoother than in the photos, which show many separate, angular pieces.
 - The flag is cleaner and stiffer than the real one, and the steps of its short lengths show at its edge.
-- Small dark bumps remain where the hull meets the sand.
+- Seen from far off and low down, the sand just before the hull catches blue light and can read as water under it.
 - Most fish but the commonest are drawn as their families.
 
 ## Credits
