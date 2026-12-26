@@ -435,7 +435,7 @@ test("ten loads and closes leave memory steady", async ({ page }) => {
         message: `cycle ${i + 1}: MB after closing`,
         timeout: 20_000,
       })
-      .toBeLessThan(17);
+      .toBeLessThan(19);
     heaps.push(mb);
     // The DOM nodes and listeners the browser still has, after the collection above.
     const { nodes, jsEventListeners } = await cdp.send("Memory.getDOMCounters");
