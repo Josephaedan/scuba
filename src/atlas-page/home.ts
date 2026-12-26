@@ -7,6 +7,7 @@ import {
   type Atlas,
   type AtlasSiteSummary,
 } from "../atlas/index";
+import { startSea } from "./sea-motion";
 import { dotIcon, esc, fmtCount, fmtDepth, shipIcon } from "./shared";
 
 const AW = 1440;
@@ -83,7 +84,7 @@ export function renderHomePage(
 
   const oceans = [
     ["South Pacific Ocean", 252, 700],
-    ["Atlantic Ocean", 548, 372],
+    ["Atlantic Ocean", 530, 412],
     ["Pacific Ocean", 1335, 420],
   ]
     .map(
@@ -94,6 +95,7 @@ export function renderHomePage(
 
   let pinsSvg = "";
   let labelsSvg = "";
+  let pulsesSvg = "";
   const liveSites: AtlasSiteSummary[] = [];
 
   for (const s of sites) {
@@ -120,21 +122,32 @@ export function renderHomePage(
   }
 
   // Draw dive-ready sites prominently on top with coral beacons
+  let pulse = 0;
   for (const s of liveSites) {
     const [x, y] = projectLatLon(s.latitude, s.longitude);
+    pulsesSvg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18" style="animation-delay:${(-0.85 * (pulse++ % 6)).toFixed(2)}s"/>`;
     const wreckOverlay = s.isWreck
       ? shipIcon(x, y + 1, 1.15, PALETTE.ink, "none")
       : "";
     pinsSvg += `<g class="site-pin" data-site="${esc(s.id)}" role="button" tabindex="0" aria-label="${esc(s.name)} — dive now">${renderReadyMarker(x, y, 13)}${wreckOverlay}</g>`;
-    const dy = s.id === "darwin-arch" ? 20 : s.id === "usat-liberty" ? -1 : 2;
+    const dy =
+      (
+        { "darwin-arch": 20, "usat-liberty": -1, "um-el-faroud": -9 } as Record<
+          string,
+          number
+        >
+      )[s.id] ?? 2;
     const sub =
       s.id === "usat-liberty"
         ? ""
         : s.depthM != null && s.id === "richelieu-rock"
           ? `Dive now, ${Math.round(s.depthM)} m`
           : "Dive now";
-    const dx = s.id === "darwin-arch" ? -20 : -26;
-    labelsSvg += `<g class="big-lbl"><text x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="end">${esc(s.name)}</text>${sub ? `<text class="sub" x="${(x + dx).toFixed(1)}" y="${(y + dy + 19).toFixed(1)}" text-anchor="end">${esc(sub)}</text>` : ""}</g>`;
+    // Yongala's name stands east of it, clear of the card that opens beside Bali.
+    const east = s.id === "ss-yongala";
+    const dx = east ? 26 : s.id === "darwin-arch" ? -20 : -26;
+    const anchor = east ? "start" : "end";
+    labelsSvg += `<g class="big-lbl"><text x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}">${esc(s.name)}</text>${sub ? `<text class="sub" x="${(x + dx).toFixed(1)}" y="${(y + dy + 19).toFixed(1)}" text-anchor="${anchor}">${esc(sub)}</text>` : ""}</g>`;
   }
 
   const swatches = [...world.bands]
@@ -143,17 +156,24 @@ export function renderHomePage(
     .join("");
 
   stage.innerHTML = `
+    <svg class="world-sea-svg" viewBox="0 0 ${AW} ${AH}" aria-hidden="true">
+      <defs><clipPath id="atlas-sea-clip"><rect x="${PAD}" y="${PAD}" width="${AW - PAD * 2}" height="${AH - PAD * 2}"/></clipPath></defs>
+      <g clip-path="url(#atlas-sea-clip)">
+        ${bandsSvg}
+        <g stroke="${PALETTE.ink}" stroke-opacity=".22" stroke-width="1">${graticule}</g>
+      </g>
+    </svg>
+    <canvas class="world-sea" aria-hidden="true"></canvas>
     <svg class="world-map-svg" viewBox="0 0 ${AW} ${AH}" role="img" aria-label="World nautical chart of dive sites">
       <defs>
         <clipPath id="atlas-clip"><rect x="${PAD}" y="${PAD}" width="${AW - PAD * 2}" height="${AH - PAD * 2}"/></clipPath>
         <g id="atlas-land"><path d="${world.landPath}"/><path d="${world.landPath}" transform="translate(${(720 * SC).toFixed(1)} 0)"/></g>
       </defs>
       <g clip-path="url(#atlas-clip)">
-        ${bandsSvg}
-        <g stroke="${PALETTE.ink}" stroke-opacity=".22" stroke-width="1">${graticule}</g>
         <use href="#atlas-land" fill="${PALETTE.shell}" stroke="${PALETTE.ink}" stroke-width="1.1" stroke-linejoin="round"/>
         ${degLabels}
         ${oceans}
+        <g class="site-pulses">${pulsesSvg}</g>
         ${pinsSvg}
         ${labelsSvg}
       </g>
@@ -250,4 +270,11 @@ export function renderHomePage(
   }
 
   container.replaceChildren(stage, credit);
+  startSea(stage, stage.querySelector<HTMLCanvasElement>(".world-sea")!, {
+    width: AW,
+    height: AH,
+    landPath: world.landPath,
+    landRepeat: 720 * SC,
+    project: projectLatLon,
+  });
 }

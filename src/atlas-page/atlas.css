@@ -208,6 +208,58 @@ svg text {
   aspect-ratio: 1440 / 828;
 }
 
+/* The depth bands and the moving sea lie under the land, names and pins, all at the same size. */
+.world-sea-svg,
+.world-sea {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1440 / 828;
+  pointer-events: none;
+}
+.world-map-svg {
+  position: relative;
+}
+/* Only within the chart's frame */
+.world-sea {
+  clip-path: inset(1.93% 1.11%);
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+.world-sea.ready {
+  opacity: 1;
+}
+.site-pulses circle {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: site-pulse 5s ease-out infinite;
+  pointer-events: none;
+}
+.sea-rest .site-pulses circle {
+  animation-play-state: paused;
+}
+@keyframes site-pulse {
+  from {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world-sea {
+    transition: none;
+  }
+  .site-pulses circle {
+    display: none;
+  }
+}
 .world-map-svg .deg {
   font-size: 13px;
   font-weight: 600;
