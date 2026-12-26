@@ -11,10 +11,14 @@ const swap = (code: string, from: string, to: string) => {
 const bigEdits: [string, string][] = [
   // keep large schools swimming strongly in one direction even at higher speeds
   ["(al/c-v)*s.b.y", "(al/c-v)*s.b.y*2.4"],
-  // firmer return pull past the school's core so faster sharks stay within sight of the drop-off
-  ["max(td-s.an.w*.55,0.)*.55;", "max(td-s.an.w*.4,0.)*1.6;"],
+  // the school fills a wide, flat space round its station, and turns back gently at the edge of it
+  ["let td=length(ta);", "let td=length(ta*vec3f(1.,2.5,1.));"],
+  ["max(td-s.an.w*.55,0.)*.55;", "min(max(td-s.an.w*.3,0.)*.6,3.);"],
   // turn away from the diver sooner
   ["max(2.4-cl,0.)*5.", "max(2.2+f.p.w*1.2-cl,0.)*5."],
+  // they quicken as the diver comes within a few body lengths, those next to them a little, the far ones not at all
+  ["let flight=.7+.8*shy+f.p.w*.5;", "let flight=.7+.8*shy+f.p.w*2.;"],
+  ["alarm=max(alarm,neighAlarm*.90);", "alarm=max(alarm,neighAlarm*.5);"],
   // keep large aligned schools more cohesive during a panic burst
   [
     "(away*1.4+side*bias*.95)*alarm*(10.+s.a.w*2.)",

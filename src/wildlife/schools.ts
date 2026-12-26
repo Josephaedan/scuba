@@ -44,9 +44,12 @@ export function setupSchools(
       norm(way ? [way[0] + x * 0.25, 0, way[2] + z * 0.25] : [x, 0, z]);
     const place = (i: number) => {
       const q = norm([rr(-1, 1), rr(-0.5, 0.5), rr(-1, 1)]);
+      // Big animals start evenly through the wide, flat space they will keep to, not beyond it in the rock.
+      const out = s.fish.giant ? s.h * 0.5 * Math.cbrt(rr(0, 1)) : rr(0, s.h);
+      if (s.fish.giant) q[1] *= 0.5;
       d.set(
         [
-          ...clear(add(a, q, rr(0, s.h))),
+          ...clear(add(a, q, out)),
           s.z * rr(0.8, 1.15),
           ...heading(rr(-1, 1), rr(-1, 1)),
           R() * 6,
