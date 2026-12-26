@@ -7,10 +7,13 @@ import { BACKGROUND, BOAT, BUBBLES, DIVER, LENS, SEA } from "./boat-shaders";
 
 type V3 = readonly [number, number, number];
 
-/** The way down, in seconds: under the surface, down to the diver, and round them to where the dive starts. */
-const DOWN = { find: 1.5, met: 4, turn: 4.4, end: 8.8 };
+/**
+ * The way down, in seconds: under the surface to the diver by `met`, and half round them, to where the dive
+ * starts, from `turn` to `end`. Each eases in and out, and the turn begins before the sinking has stopped.
+ */
+export const DOWN = { met: 1.6, turn: 1.3, end: 2.9 };
 /** Without a diver to go to, as in the first person view, the way ends in open water. */
-const DOWN_ALONE = 3.4;
+const DOWN_ALONE = DOWN.met;
 /** Where the diver waits: metres under the surface, and in front of the view as it goes down. */
 const DIVER_DEPTH = 9.5;
 const DIVER_AHEAD = 6;
@@ -223,7 +226,7 @@ export function createBoatScene(
 
   function draw(): void {
     const aspect = canvas.width / canvas.height;
-    const speed = down < 0 ? 1 : 1 - ease(0, 1.5, down);
+    const speed = down < 0 ? 1 : 1 - ease(0, 0.6, down);
     let near = NEAR;
     let span = 0.376;
     const turn = 0.62 + 0.36 * Math.cos(time * 0.13);
@@ -231,30 +234,35 @@ export function createBoatScene(
     const back =
       (13.5 - 2 * ease(0, 6, time)) * Math.min(2.2, Math.max(1, 1.45 / aspect));
     const t = Math.max(0, down);
-    // Faster and faster under the surface, and then at an even rate.
-    const fall = Math.min(t, 3);
-    const height =
-      mix(3.1, 2.1, ease(0, 7, time)) -
-      0.35 * t -
-      0.68 * fall * fall -
-      4 * (t - fall);
-    let eye: V3 = [Math.cos(turn) * back + 0.5, height, Math.sin(turn) * back];
+    /** How far the way down to the diver has come. */
+    const u = ease(0, DOWN.met, t);
+    const cruise = mix(3.1, 2.1, ease(0, 7, time));
+    const above: V3 = [
+      Math.cos(turn) * back + 0.5,
+      cruise,
+      Math.sin(turn) * back,
+    ];
+    let eye: V3 = [above[0], mix(cruise, -DIVER_DEPTH, u), above[2]];
     // The view stays on the hull until it is overhead, then tips towards the deep.
     const lookAt: V3 = [
       0.4,
-      mix(mix(1.35, 0.1, ease(0.3, 1.5, t)), height - 1.6, ease(1.7, 3.3, t)),
+      mix(
+        mix(1.35, 0.1, ease(0.1, 0.55, t)),
+        eye[1] - 1.6,
+        ease(0.65, 1.35, t),
+      ),
       0,
     ];
     let ahead = unit(sub(lookAt, eye));
     if (seen && diverArray && t > 0) {
-      if (!place) meet(eye, ahead);
+      if (!place) meet(above, unit(sub(lookAt, above)));
       const round = ease(DOWN.turn, DOWN.end, t);
       const goal = startView(Math.PI * (1 - round));
-      const u = ease(DOWN.find, DOWN.met, t);
+      // From the open water's way down over to the diver's, and all the way there when `u` is 1.
       eye = [
-        mix(eye[0], goal.eye[0], u),
-        mix(eye[1], goal.eye[1], u),
-        mix(eye[2], goal.eye[2], u),
+        eye[0] + (goal.eye[0] - above[0]) * u,
+        eye[1] + (goal.eye[1] + DIVER_DEPTH) * u,
+        eye[2] + (goal.eye[2] - above[2]) * u,
       ];
       ahead = unit([
         mix(ahead[0], goal.ahead[0], u),
@@ -262,7 +270,8 @@ export function createBoatScene(
         mix(ahead[2], goal.ahead[2], u),
       ]);
       span = mix(span, goal.span, u);
-      near = mix(NEAR, NEAR_BELOW, ease(2.2, 3, t));
+      // Only once the whole lens is under water, or the water line would jump.
+      near = mix(NEAR, NEAR_BELOW, ease(0.55, 0.85, u));
     }
     const right = unit(cross(ahead, [0, 1, 0]));
     const up = cross(right, ahead);
@@ -309,7 +318,7 @@ export function createBoatScene(
       // By night there is hardly any light where the dive starts.
       g!.uniform1f(
         of("uDim"),
-        slot === "night" ? mix(1, 0.3, ease(1.5, 5, down)) : 1,
+        slot === "night" ? mix(1, 0.3, ease(0.5, 1.8, down)) : 1,
       );
       g!.uniform1f(of("uNear"), near);
       g!.uniform1f(of("uBlue"), blue ? 1 : 0);
@@ -358,7 +367,7 @@ export function createBoatScene(
       g!.drawArrays(g!.TRIANGLES, mesh.boat, mesh.islands);
     }
 
-    if (place && t > 1) {
+    if (place && t > 0.35) {
       const { from, to, cos, sin } = place;
       const at = use(diver);
       g!.uniformMatrix4fv(at("uBones"), false, seen!.bones);
@@ -393,8 +402,9 @@ export function createBoatScene(
     },
     step(dt) {
       time += dt;
-      if (down >= 0) down += dt;
-      dist += dt * CRUISE * (down < 0 ? 1 : 1 - ease(0, 1.5, down));
+      // The diver's mesh comes before the first word of how they are. The way down waits for both.
+      if (down >= 0 && (seen || !diverArray)) down += dt;
+      dist += dt * CRUISE * (down < 0 ? 1 : 1 - ease(0, 0.6, down));
       draw();
     },
     sink() {

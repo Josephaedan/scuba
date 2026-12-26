@@ -53,6 +53,41 @@ test("the boat leads down to the diver, and the dive starts where it always does
   expect(g.problems).toEqual([]);
 });
 
+test("the way down to the diver takes about three seconds", async ({
+  page,
+}) => {
+  // The words leave as the way down begins, and the screen starts to fade as it ends.
+  await page.addInitScript(() => {
+    const at = ((window as unknown as { __down: number[] }).__down = [0, 0]);
+    new MutationObserver((changes) => {
+      for (const { target } of changes) {
+        const { classList } = target as Element;
+        if (!classList.contains("out")) continue;
+        const i = classList.contains("loading-words") ? 0 : 1;
+        at[i] ||= performance.now();
+      }
+    }).observe(document, { subtree: true, attributeFilter: ["class"] });
+  });
+  await page.goto(`${target}?site=minimal&quality=full`);
+  await ready(page);
+  await expect
+    .poll(
+      async () => {
+        await busy(page, 200);
+        return screen(page).count();
+      },
+      { timeout: 20_000 },
+    )
+    .toBe(0);
+  const [from, to] = await page.evaluate(
+    () => (window as unknown as { __down: number[] }).__down,
+  );
+  const seconds = (to! - from!) / 1000;
+  expect(seconds).toBeGreaterThan(2.5);
+  // Slow frames stretch the way down a little, as none counts for more than a twentieth of a second.
+  expect(seconds).toBeLessThan(5);
+});
+
 test("a key goes straight to the dive", async ({ page }) => {
   await page.goto(`${target}?site=minimal&quality=full`);
   await ready(page);

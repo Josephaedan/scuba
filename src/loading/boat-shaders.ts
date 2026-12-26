@@ -164,19 +164,24 @@ void main() {
 in vec3 c, w;
 in float flag;
 uniform float uFar;
+uniform mat4 uModel;
 void main() {
   /* The islands stand in the water, but are too far to see through it. */
   if (uFar > .5 && (w.y < 0. || overWater() < 0.)) discard;
   vec3 n = normalize(cross(dFdx(w), dFdy(w)));
   if (dot(n, uEye - w) < 0.) n = -n;
-  float l = dot(n, normalize(vec3(.35, .8, .55)));
-  float s = l > .72 ? 1.06 : l > .38 ? .97 : l > .02 ? .82 : .68;
+  /* The light goes with the boat: a face keeps its tone however the boat rolls and pitches. */
+  float l = dot(n * mat3(uModel), normalize(vec3(.35, .8, .55)));
+  float s = .68 + .14 * smoothstep(-.01, .05, l) + .15 * smoothstep(.35, .41, l) + .09 * smoothstep(.69, .75, l);
+  /* The flag's cloth bends all the time, so its tone only drifts. */
+  if (flag > .5) s = mix(.86, 1.04, smoothstep(-.4, .9, l));
+  float lit = smoothstep(.82, .97, s);
   vec3 k = flag > .5 ? (abs(c.x) < .17 ? vec3(1) : vec3(.88, .2, .1)) : c;
   bool glass = distance(k, vec3(.227, .557, .502)) < .02;
-  k *= mix(vec3(.86, .9, 1.08), vec3(1), step(.9, s)) * mix(s, 1. + (s - 1.) * .35, uFar);
+  k *= mix(vec3(.86, .9, 1.08), vec3(1), lit) * mix(s, 1. + (s - 1.) * .35, uFar);
   k *= uBoatTint;
   /* The cabin is lit at night. */
-  if (glass && uNight > .5) k = vec3(1, .76, .3) * (s > .9 ? 1. : .9);
+  if (glass && uNight > .5) k = vec3(1, .76, .3) * mix(.9, 1., lit);
   if (overWater() < 0.) k = mix(k, deep(w.y - 4.), .5);
   o = vec4(k, 1);
 }`,
