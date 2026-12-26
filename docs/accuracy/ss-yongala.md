@@ -60,6 +60,8 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 - Exact hullDepth (9.2 m), collapse factor (0.42), and lean (65° starboard).
 - Exact positions and dimensions of fallen masts, collapsed superstructure remnants, boilers, and debris scatter.
 - No penetration routes are defined; divers remain outside the wreck per Australian heritage law.
+- Where the schools gather along the upper side, their numbers and how close they swim (after photos of the wreck, not a count).
+- The dark soft-coral bushes along the upper side (identified only to a likely genus), the colour of the growth, and the start of the dive beside the crest.
 
 ## Where the reconstruction is weak
 
