@@ -50,7 +50,7 @@ for (const t of [original, candidate, candidate, original, wreck, wreck]) {
     // full quality throughout, so that a slow run is measured and not answered with less detail
     t.url +
       (t.url.includes("?") ? "&" : "?") +
-      ["quality=full", query].filter(Boolean).join("&"),
+      ["quality=full", "loading=off", query].filter(Boolean).join("&"),
   );
   await page.waitForFunction(() => window.__ready === 1, null, {
     timeout: 90_000,

@@ -1,4 +1,5 @@
 // Frame loop: steps the diver, the buddies, the fish and the schools, then draws one frame.
+import type { Arrival } from "./arrival";
 import type { MacroAnimal } from "../macro/macro";
 import type { Subject } from "./magnify";
 import { updateBuddies } from "../diver/buddies";
@@ -31,22 +32,6 @@ import { concat } from "../maths/util";
 import type { Scene } from "./scene";
 import type { Vec3 } from "../maths/types";
 
-/** The keys that move the diver. */
-const SWIM_KEYS = [
-  "KeyW",
-  "KeyS",
-  "KeyA",
-  "KeyD",
-  "KeyC",
-  "Space",
-  "ControlLeft",
-  "ControlRight",
-  "ArrowUp",
-  "ArrowDown",
-  "ArrowLeft",
-  "ArrowRight",
-];
-
 /** Returns the per-frame function: one call steps the dive and draws it. The caller drives it with requestAnimationFrame. */
 /** A small animal as the magnified view picks it out. */
 function subjectOf(a: MacroAnimal): Subject {
@@ -65,7 +50,27 @@ function subjectOf(a: MacroAnimal): Subject {
   return { p: middle(), z: a.z, host: { now: middle, open } };
 }
 
-export function createFrame(sc: Scene): (now: number) => void {
+/** The keys that move the diver. */
+const SWIM_KEYS = [
+  "KeyW",
+  "KeyS",
+  "KeyA",
+  "KeyD",
+  "KeyC",
+  "Space",
+  "ControlLeft",
+  "ControlRight",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+];
+
+/** `arrival` is what leads up to the dive, if anything does. */
+export function createFrame(
+  sc: Scene,
+  arrival: Arrival | null = null,
+): (now: number) => void {
   const {
     dev,
     cam,
@@ -137,12 +142,15 @@ export function createFrame(sc: Scene): (now: number) => void {
     wasMagnified = mag.open;
   }
 
+  /** The way the diver faces while they wait. */
+  const first: [number, number] = [cam.yaw, cam.pit];
+
   function frame(now: number): void {
     const raw = Math.max(0, now - clk.last), // the first frame can be stamped before the build finished
       dt = Math.min(0.05, raw / 1000);
     clk.last = now;
     clk.t += dt;
-    clk.start += dt;
+    if (!arrival?.active) clk.start += dt; // the dive time begins with the dive
     clk.fr++;
     clk.ema += (raw - clk.ema) * 0.05;
     const qState = sc.quality.state;
@@ -153,7 +161,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       source: hasGpuTiming ? "gpu" : "frame",
       frameMs: raw,
       hidden: document.hidden,
-      loading: clk.fr < 2,
+      loading: clk.fr < 2 || arrival?.active,
       dt,
     });
     // looking closely costs more a pixel, and most of that picture is soft, so fewer are drawn
@@ -178,7 +186,9 @@ export function createFrame(sc: Scene): (now: number) => void {
         (dn("ControlLeft", "ControlRight", "KeyC") ? 1 : 0),
       look: [cam.yaw, cam.pit],
     };
-    if (held) {
+    const waiting = arrival?.active ?? false;
+    if (waiting) [cam.yaw, cam.pit] = first;
+    if (held || waiting) {
       // the diver holds where they are: no glide, no lift and no turn
       me.v = cam.v = [0, 0, 0];
       me.w = me.b = 0;
@@ -204,7 +214,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     // Ease diver drift while a species is under the crosshair so visitors can hold steady to identify it.
     const wantEase = identify.identifying ? 0.15 : 1;
     idEase += (wantEase - idEase) * (1 - Math.exp(-dt * 4));
-    if (curCfg && !held && localCur.speed > 0) {
+    if (curCfg && !held && !waiting && localCur.speed > 0) {
       const drift = diverCurrentVelocity(localCur.v);
       cam.p = add(cam.p, drift, dt * idEase);
     }
@@ -256,7 +266,8 @@ export function createFrame(sc: Scene): (now: number) => void {
       dev.queue.writeBuffer(sc.curBuf, 0, cd);
     }
     const orb = K.KeyR && settings.third && !held;
-    if (!orb && !held) {
+    if (waiting) ob[0] = ob[1] = 0;
+    else if (!orb && !held) {
       const e = Math.exp(-dt * 5);
       ob[0] = wrap(ob[0]) * e;
       ob[1] *= e;
@@ -362,6 +373,14 @@ export function createFrame(sc: Scene): (now: number) => void {
     e = shown.eye;
     view.eye = e;
     view.VF = F;
+    if (waiting)
+      arrival!.frame({
+        bones: diver.out,
+        at: body,
+        eye: e,
+        ahead: F,
+        span: tn,
+      });
     let lp = settings.third ? diver.lamp : add(add(body, Rt, 0.35), U, -0.3),
       ld = settings.third ? diver.ldir! : norm(sub(aim, lp)); // diver.pose sets ldir earlier in each frame
     const mo = settings.third
@@ -862,7 +881,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       } else sc.hud.macroMarker(0, 0, 0);
     }
 
-    if ((labT += dt) > 0.12) {
+    if (!waiting && (labT += dt) > 0.12) {
       identify.update(F, labT, view.eye, zoom);
       sc.hud?.magnified(mag.open);
       hint();

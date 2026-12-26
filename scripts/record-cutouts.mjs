@@ -111,7 +111,7 @@ try {
       });
       try {
         await page.goto(
-          `${distSrv.url}/dive.html?site=${site}&bg=1&hud=0&view=first&quality=full&t=20&${cam}`,
+          `${distSrv.url}/dive.html?loading=off&site=${site}&bg=1&hud=0&view=first&quality=full&t=20&${cam}`,
           { waitUntil: "domcontentloaded" },
         );
         await page.waitForFunction(() => window.__ready === 1, null, {
@@ -170,7 +170,7 @@ try {
           };
         });
         await page.goto(
-          `${distSrv.url}/dive.html?site=${site}&fish=${id}&cutout=1&hud=0&view=first&quality=full&schedule=off&vis=500&t=20`,
+          `${distSrv.url}/dive.html?loading=off&site=${site}&fish=${id}&cutout=1&hud=0&view=first&quality=full&schedule=off&vis=500&t=20`,
           { waitUntil: "domcontentloaded" },
         );
         await page.waitForFunction(() => window.__ready === 1, null, {

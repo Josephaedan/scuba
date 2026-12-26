@@ -41,6 +41,14 @@ canvas {
     0 0 10px #06122a88;
 }
 
+/* The display comes in once the view has come round to the start of the dive. */
+.hud {
+  transition: opacity 0.6s;
+}
+.box.arriving .hud {
+  opacity: 0 !important;
+}
+
 /* ---------- Top left: species found (plain white text, no panel) ---------- */
 #log {
   left: 16px;
