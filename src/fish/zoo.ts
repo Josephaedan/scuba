@@ -1,4 +1,5 @@
 // The species roster of one dive: built from the bundle, in the order the site lists them.
+import { ENDS, STRIPED } from "./graphic";
 import { FAMILY_CLASSES } from "./registry";
 import type { Fish } from "./base";
 import type { Life, Path, SchoolEntry, SchoolLife } from "./types";
@@ -44,6 +45,9 @@ export interface MacroSpecies {
   /** When it is out, from its entry or its family. */
   activity: ReturnType<typeof resolveActivity>;
 }
+
+/** "graphic": clear strips of colour and slightly shaped fins. "natural": photographic hides. */
+export type AnimalLook = "graphic" | "natural";
 
 export interface Zoo {
   fish: Fish[];
@@ -222,7 +226,11 @@ function setTiers(fish: Fish[]): void {
 }
 
 /** The site is already checked, so only what its species list cannot know is reported here. */
-export function buildZoo(site: Site, entries: unknown[]): Zoo {
+export function buildZoo(
+  site: Site,
+  entries: unknown[],
+  look: AnimalLook,
+): Zoo {
   const problems: string[] = [],
     fish: Fish[] = [],
     macro: MacroSpecies[] = [],
@@ -252,6 +260,10 @@ export function buildZoo(site: Site, entries: unknown[]): Zoo {
     }
     const F = new FAMILY_CLASSES[family]();
     F.apply(traits as Traits<FishFamily>);
+    if (look === "graphic") {
+      F.ends = ENDS[family];
+      F.strips = STRIPED.has(family);
+    }
     const i = fish.length;
     Object.assign(F, names, {
       id: i,
