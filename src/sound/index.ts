@@ -3,6 +3,7 @@
 
 import { createBreathModel, type BreathSnapshot } from "./breath";
 import { createMusicPlayer, type MusicPlayer } from "./music";
+import { loadBreaths } from "./recorded";
 import { loadSoundPrefs, saveSoundPrefs, type SoundPrefs } from "./storage";
 import { createDiveSynth, type DiveSynth } from "./synth";
 import { MUSIC_TRACKS, type MusicTrack } from "./tracks";
@@ -91,7 +92,7 @@ export function createDiveSound(options: DiveSoundOptions = {}): DiveSound {
     diveGain.gain.value = prefs.diveVolume;
     diveGain.connect(masterGain);
 
-    synth = createDiveSynth(ac, diveGain);
+    synth = createDiveSynth(ac, diveGain, loadBreaths(ac));
     music = createMusicPlayer(ac, masterGain, tracks, options.crossfadeSec);
     music.setVolume(prefs.musicVolume);
     if (prefs.musicEnabled && tracks.length > 0) {

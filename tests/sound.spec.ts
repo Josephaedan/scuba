@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createBreathModel, MUSIC_HEADROOM, MUSIC_TRACKS } from "../src/sound";
+import { EXHALES, INHALES } from "../src/sound/clips";
 import {
   busy,
   capturesDir,
@@ -178,6 +179,43 @@ test("silence before click, M mute, remembered volume, hidden music controls whi
 
   expect(g.problems, "page or GPU errors").toEqual([]);
   expectNoExtraRequests(g.requests);
+});
+
+test("the recorded breathing loads on the first click, not before, and each clip starts and ends quietly", async ({
+  page,
+}) => {
+  const g = guard(page);
+  const asked = () => g.requests.filter((u) => /breath.*\.mp3/.test(u));
+  await openDive(page, target);
+  await busy(page, 250);
+  expect(asked(), "before a click").toEqual([]);
+  await page.mouse.click(720, 405);
+  await expect.poll(() => asked().length, "after a click").toBe(1);
+
+  const levels = await page.evaluate(
+    async ({ url, clips }) => {
+      const sr = 32000;
+      const ctx = new OfflineAudioContext(1, 1, sr);
+      const got = await fetch(url).then((r) => r.arrayBuffer());
+      const d = (await ctx.decodeAudioData(got)).getChannelData(0);
+      const rms = (from: number, secs: number) => {
+        const x = d.subarray(from * sr, (from + secs) * sr);
+        return Math.sqrt(x.reduce((e, v) => e + v * v, 0) / x.length);
+      };
+      return clips.map(({ at, secs }) => ({
+        before: rms(at - 0.1, 0.08),
+        body: rms(at + 0.3, 0.6),
+        after: rms(at + secs + 0.06, 0.08),
+      }));
+    },
+    { url: asked()[0], clips: [...EXHALES, ...INHALES] },
+  );
+  for (const [i, l] of levels.entries()) {
+    expect(l.body, `clip ${i}: heard`).toBeGreaterThan(0.04);
+    expect(l.before, `clip ${i}: silence before`).toBeLessThan(0.01);
+    expect(l.after, `clip ${i}: silence after`).toBeLessThan(0.01);
+  }
+  expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
 test("offline render verifies envelope, spectrum, loop joins, clipping, and saves 30s WAVs", async ({
