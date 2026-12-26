@@ -165,7 +165,10 @@ export function buildScene(o: BuildOptions): {
         solid: wrecks.some((w) => w.solidShading),
         tone: wrecks.find((w) => w.crustTone)?.crustTone,
         ...(wrecks.some((w) => w.growthKind === "algae")
-          ? { growthKind: "algae" as const }
+          ? {
+              growthKind: "algae" as const,
+              softGrowth: wrecks.some((w) => w.softGrowth),
+            }
           : {}),
       }
     : undefined;
@@ -228,7 +231,9 @@ export function buildScene(o: BuildOptions): {
           useCurBoids ? bigBoidShaderWithCurrent : bigBoidShader,
         )
       : undefined,
-    wreckLook?.growthKind === "algae" ? shagPipeline(dev, lit) : undefined,
+    wreckLook?.growthKind === "algae"
+      ? shagPipeline(dev, lit, wreckLook.softGrowth)
+      : undefined,
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
 

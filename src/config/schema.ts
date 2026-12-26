@@ -124,8 +124,8 @@ export const PART_KINDS = [
   "girder",
   "gun",
   "ladder",
-  "propeller",
   "railing",
+  "propeller",
   "rudder",
   "stairs",
   "winch",
@@ -137,6 +137,7 @@ export const PART_KINDS = [
   "davit",
   "boat",
   "truck",
+  "lorry",
   "motorcycle",
   "locomotive",
   "wagon",
@@ -189,10 +190,10 @@ const Part = fact({
             "Width of the deck over it, where that overhangs its walls.",
           ),
         windows: z
-          .enum(["ports", "panes", "openings"])
+          .enum(["ports", "panes", "square", "worn", "openings"])
           .optional()
           .describe(
-            "Round ports along its walls, square panes along its front and sides, or a row of tall arched openings along its sides with stanchions before them.",
+            "Round ports along its walls, square panes along its front and sides, large square windows all round, the same eaten uneven, or a row of tall arched openings along its sides with stanchions before them.",
           ),
       }),
     )
@@ -212,14 +213,16 @@ const Part = fact({
   broken: z
     .boolean()
     .optional()
-    .describe("The upper forward corner to port of a house has fallen away."),
+    .describe(
+      "The upper forward corner to port of a house has fallen away; or a lorry's trailer is down to its frame.",
+    ),
   tilt: z
     .number()
-    .min(-80)
-    .max(80)
+    .min(-180)
+    .max(180)
     .optional()
     .describe(
-      "Degrees a fallen plate is raised at its left-hand edge, looking along it.",
+      "Degrees a fallen plate is raised at its left-hand edge, looking along it; or a lorry is rolled.",
     ),
   heading: z
     .number()
@@ -373,6 +376,12 @@ const Wreck = fact({
     .describe(
       "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
     ),
+  softGrowth: z
+    .boolean()
+    .optional()
+    .describe(
+      "An algae wreck wears one unbroken mat mottled softly at many sizes instead of distinct clumps, and rust, lumps and turf show on the walls inside.",
+    ),
   tuftLength: z
     .number()
     .positive()
@@ -443,11 +452,29 @@ const Wreck = fact({
           .describe(
             "A hatch in the deck: clean edges, inside a raised rim that is broken in places.",
           ),
+        ragged: z
+          .number()
+          .positive()
+          .max(2)
+          .optional()
+          .describe(
+            "How far the torn edge of a hole without a rim wanders, m. By default it is only eaten a little.",
+          ),
         clear: z
           .boolean()
           .optional()
           .describe(
             "Leave hull framing out of this opening so no severed beam stubs hang in mid-water.",
+          ),
+        lid: z
+          .boolean()
+          .optional()
+          .describe("A hatch in the deck that keeps its lid, standing open."),
+        smooth: z
+          .boolean()
+          .optional()
+          .describe(
+            "No clumps of growth round the edge, so that it reads as one long uneven line.",
           ),
         torn: z
           .boolean()
@@ -458,7 +485,7 @@ const Wreck = fact({
       }),
     )
     .optional(),
-  parts: z.array(Part).max(200).optional(),
+  parts: z.array(Part).max(400).optional(),
   coralCover: z
     .number()
     .min(0)
@@ -958,7 +985,16 @@ export const SiteSchema = z.strictObject({
       "How true to the real site this is. Kept with the site's data; the dive shows its own short notice.",
     ),
   waterColour: z
-    .enum(["green", "blue", "kelp", "malta", "channel", "turquoise", "azure"])
+    .enum([
+      "green",
+      "blue",
+      "kelp",
+      "malta",
+      "channel",
+      "turquoise",
+      "azure",
+      "levant",
+    ])
     .optional()
     .describe("The open water's colour. Default green."),
   growth: fact({

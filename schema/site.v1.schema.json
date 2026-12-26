@@ -33,7 +33,8 @@
         "malta",
         "channel",
         "turquoise",
-        "azure"
+        "azure",
+        "levant"
       ]
     },
     "growth": {
@@ -719,6 +720,10 @@
                       "algae"
                     ]
                   },
+                  "softGrowth": {
+                    "description": "An algae wreck wears one unbroken mat mottled softly at many sizes instead of distinct clumps, and rust, lumps and turf show on the walls inside.",
+                    "type": "boolean"
+                  },
                   "tuftLength": {
                     "description": "Multiplies the length of the tufts on an algae wreck. Default 1.",
                     "type": "number",
@@ -845,8 +850,22 @@
                           "description": "A hatch in the deck: clean edges, inside a raised rim that is broken in places.",
                           "type": "boolean"
                         },
+                        "ragged": {
+                          "description": "How far the torn edge of a hole without a rim wanders, m. By default it is only eaten a little.",
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 2
+                        },
                         "clear": {
                           "description": "Leave hull framing out of this opening so no severed beam stubs hang in mid-water.",
+                          "type": "boolean"
+                        },
+                        "lid": {
+                          "description": "A hatch in the deck that keeps its lid, standing open.",
+                          "type": "boolean"
+                        },
+                        "smooth": {
+                          "description": "No clumps of growth round the edge, so that it reads as one long uneven line.",
                           "type": "boolean"
                         },
                         "torn": {
@@ -870,7 +889,7 @@
                     }
                   },
                   "parts": {
-                    "maxItems": 200,
+                    "maxItems": 400,
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -896,8 +915,8 @@
                             "girder",
                             "gun",
                             "ladder",
-                            "propeller",
                             "railing",
+                            "propeller",
                             "rudder",
                             "stairs",
                             "winch",
@@ -909,6 +928,7 @@
                             "davit",
                             "boat",
                             "truck",
+                            "lorry",
                             "motorcycle",
                             "locomotive",
                             "wagon",
@@ -1077,11 +1097,13 @@
                                 "exclusiveMinimum": 0
                               },
                               "windows": {
-                                "description": "Round ports along its walls, square panes along its front and sides, or a row of tall arched openings along its sides with stanchions before them.",
+                                "description": "Round ports along its walls, square panes along its front and sides, large square windows all round, the same eaten uneven, or a row of tall arched openings along its sides with stanchions before them.",
                                 "type": "string",
                                 "enum": [
                                   "ports",
                                   "panes",
+                                  "square",
+                                  "worn",
                                   "openings"
                                 ]
                               }
@@ -1100,14 +1122,14 @@
                           "exclusiveMinimum": 0
                         },
                         "broken": {
-                          "description": "The upper forward corner to port of a house has fallen away.",
+                          "description": "The upper forward corner to port of a house has fallen away; or a lorry's trailer is down to its frame.",
                           "type": "boolean"
                         },
                         "tilt": {
-                          "description": "Degrees a fallen plate is raised at its left-hand edge, looking along it.",
+                          "description": "Degrees a fallen plate is raised at its left-hand edge, looking along it; or a lorry is rolled.",
                           "type": "number",
-                          "minimum": -80,
-                          "maximum": 80
+                          "minimum": -180,
+                          "maximum": 180
                         },
                         "heading": {
                           "description": "Compass direction of a part on the floor, degrees. On a crisp part placed on the ship, how far it is turned from the ship's own line.",

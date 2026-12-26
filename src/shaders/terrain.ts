@@ -133,6 +133,8 @@ export interface WreckLook {
   rust: number;
   /** Compile-time choice of overgrowth look: default coral keeps every existing site's shader byte-for-byte identical. */
   growthKind?: "coral" | "algae";
+  /** On an algae wreck: a soft mat instead of clumps, and rust and lumps inside. */
+  softGrowth?: boolean;
   /** See `solidShading` in the site schema. */
   solid?: boolean;
   /** See `crustTone` in the site schema. */
@@ -151,6 +153,7 @@ export const terrainLayered = (
   look: WreckLook = DEFAULT_WRECK_LOOK,
 ) => {
   const isAlgae = look.growthKind === "algae";
+  const isSoft = isAlgae && !!look.softGrowth;
   // Algae and solid-shaded wrecks carry the material apart from the normal: where the corners of a triangle face
   // different ways, the normal between them is shorter, and a plate of the hull would pass for sand or rock.
   const carried = isAlgae || !!look.solid;
@@ -327,7 +330,22 @@ ${
   turf*=clamp(.35+dot(grain,vec3f(.3,.55,.15))*5.5,.45,1.75)*(.74+.36*smoothstep(.40,.70,lump));
   s.c=mix(s.c,turf,lies*mix(.86,.58,1.-plateKeep));
  }
- // Seams and rivets last, so that they show through the thinner growth: hidden completely when plateKeep == 0.
+${
+  isSoft
+    ? ` // One unbroken mat of short algae and silt, mottled at many sizes, with no edge to any patch.
+ if(ship>0.){
+  let near=1.-smoothstep(7.,16.,d);
+  let w1=vn(bent*.4+3.);let w2=vn(bent*1.3+17.);let w3=vn(bent*3.9+29.);let w4=mix(.5,vn(i.p*12.+41.),near);
+  let tone=w1*.28+w2*.3+w3*.26+w4*.16;
+  var mat=mix(vec3f(.034,.052,.028),vec3f(.094,.118,.062),smoothstep(.26,.62,tone));
+  mat=mix(mat,vec3f(.160,.190,.125),smoothstep(.44,.82,tone)*(.45+.55*up)*.8);
+  mat=mix(mat,vec3f(.112,.078,.040),smoothstep(.38,.80,vn(bent*.8+77.)*.7+w3*.3)*.55);
+  mat*=mix(1.,.62+.76*vn(i.p*27.+5.),near);
+  s.c=mix(s.c,mat,ship*.9);
+ }
+`
+    : ""
+} // Seams and rivets last, so that they show through the thinner growth: hidden completely when plateKeep == 0.
  let show=thin*(1.-.55*lies)*(1.-.5*pale);
  s.c*=1.-show*(.62*seam-.26*lip-.26*frame);
  let beside=max(smoothstep(.60,.73,across),smoothstep(2.55,2.68,butt))*ship*plateKeep;
@@ -416,7 +434,7 @@ ${
 `
     : ""
 } // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
- let inside=max(min(1.,ship*12.)*(1.-smoothstep(${isAlgae ? ".02,.85" : ".10,.55"},i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
+ let inside=max(min(1.,ship*12.)*(1.-smoothstep(${isSoft ? ".06,.72" : isAlgae ? ".02,.85" : ".10,.55"},i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks (softer on algae/Channel wrecks).
  let underDark=ship*ov*${look.solid ? "0." : isAlgae ? ".09" : ".25"}*smoothstep(.0,-.65,N.y)*(1.-inside);
  // Sand in the bottom of a hold has only the little light baked for it taken away by the day it sees, not by the
@@ -438,8 +456,24 @@ ${
  let cargoFill=1.+cargo*0.75*(.55+.45*max(N.y,0.));
  let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95*cargoFill;let away=(i.p-g.cam.xyz)/max(d,.001);
 ${
-  look.solid
-    ? ` // The crust is dark blue-green, yellow-green where it faces the surface, and the hull's underside stands in its
+  isSoft
+    ? `// The steel inside is rusted, lumpy and furred, never a smooth wall.
+ let within=ship*inside;
+ if(within>0.){
+  let rusty=smoothstep(.36,.66,vn(i.p*1.1+61.)*.6+vn(i.p*3.7)*.4);
+  let fur=smoothstep(.50,.72,vn(i.p*2.3+19.)*.65+vn(i.p*8.)*.35);
+  var wall=mix(alb,vec3f(.21,.085,.030),rusty*.8);
+  wall=mix(wall,vec3f(.10,.125,.052),fur*.7)*(.45+1.1*vn(i.p*.8+33.))*(.6+.8*vn(i.p*17.));
+  alb=mix(alb,wall,within);
+  let q=i.p*3.3;let q2=i.p*9.;
+  let lumps=vec3f(vn(q+11.),vn(q+23.),vn(q+37.))-.5+(vec3f(vn(q2+43.),vn(q2+53.),vn(q2+67.))-.5)*.6;
+  n=normalize(n+lumps*1.9*within*(1.-smoothstep(12.,22.,d)));
+ }
+ `
+    : ""
+}${
+      look.solid
+        ? ` // The crust is dark blue-green, yellow-green where it faces the surface, and the hull's underside stands in its
  // own shade, darker than the water behind it, so that the ship's outline reads from far off.
  alb*=mix(vec3f(1.),mix(vec3f(.28,.5,.52),vec3f(.44,.66,.36),smoothstep(.45,.9,N.y)),ship);
  let shade=mix(1.,mix(.3,1.,smoothstep(-.3,.6,N.y)),ship);
@@ -451,12 +485,12 @@ ${
  let lee=${LEE};
  var col=mix(surf,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)))+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)))*lee;
 `
-    : ` var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-${isAlgae ? ".38" : ".78"}*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-${isAlgae ? "2." : "9."}*dark,0.)))*(1.-${isAlgae ? ".32" : ".72"}*dark*(1.-smoothstep(11.,17.,d)));
+        : ` var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-${isSoft ? ".80" : isAlgae ? ".38" : ".78"}*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-${isSoft ? "30." : isAlgae ? "2." : "9."}*dark,0.)))*(1.-${isSoft ? ".90" : isAlgae ? ".32" : ".72"}*dark*(1.-smoothstep(${isSoft ? "40.,60." : "11.,17."},d)))${isSoft ? "*(1.-.45*ship*smoothstep(4.,13.,d)*(1.-smoothstep(28.,50.,d)))" : ""};
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
  col=mix(col,own,ship*${isAlgae ? ".3" : ".8"}*smoothstep(.04,.45,exp(-beam().y*d)));
 `
-} // where one could see as far as the ground is made, it goes into the water
+    } // where one could see as far as the ground is made, it goes into the water
  if(g.fwd.w*1.25+8.>${REACH}.){col=mix(col,water(away),smoothstep(${REACH - 16}.,${REACH - 2}.,distance(i.p.xz,g.cam.xz)));}
  return vec4f(col,1.);}
 `
