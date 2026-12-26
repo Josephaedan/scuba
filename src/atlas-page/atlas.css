@@ -689,6 +689,8 @@ svg text {
 
 /* On a narrow screen only the title lies on the chart. */
 @media (max-width: 960px) {
+  .site-hero.deep .site-hero-title,
+  .site-hero.deep .site-hero-title h1,
   .site-hero[data-slot="night"] .site-hero-title,
   .site-hero[data-slot="night"] .site-hero-title h1 {
     color: var(--shell);
