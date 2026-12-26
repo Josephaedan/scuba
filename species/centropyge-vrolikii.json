@@ -1,0 +1,101 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "centropyge-vrolikii",
+  "family": "damselfish",
+  "name": "Pearlscale Angelfish",
+  "scientificName": "Centropyge vrolikii",
+  "size": 0.12,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.028],
+      [0.09, 0.11],
+      [0.22, 0.195],
+      [0.42, 0.24],
+      [0.65, 0.205],
+      [0.86, 0.1],
+      [1, 0.05]
+    ],
+    "bot": [
+      [0, -0.05],
+      [0.09, -0.115],
+      [0.22, -0.185],
+      [0.42, -0.225],
+      [0.65, -0.195],
+      [0.86, -0.095],
+      [1, -0.05]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.052],
+      [0.32, 0.072],
+      [0.6, 0.048],
+      [0.88, 0.018],
+      [1, 0.01]
+    ],
+    "eye": {
+      "s": 0.155,
+      "y": 0.28,
+      "r": 0.022,
+      "pupil": 0.56
+    },
+    "mouth": {
+      "len": 0.04,
+      "y": -0.2
+    }
+  },
+  "colours": {
+    "iris": "#8a6840"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.52, 0.5, 0.42],
+      "flank": [0.68, 0.65, 0.56],
+      "belly": [0.72, 0.68, 0.58]
+    },
+    "silver": 0.08,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "dots",
+        "colour": [0.85, 0.83, 0.76],
+        "density": 46,
+        "radius": 0.28,
+        "from": 0.22,
+        "to": 0.62
+      },
+      {
+        "type": "bar",
+        "colour": [0.76, 0.34, 0.08],
+        "at": 0.27,
+        "width": 0.025,
+        "soft": 0.02
+      },
+      {
+        "type": "area",
+        "colour": [0.03, 0.03, 0.04],
+        "from": 0.62,
+        "to": 1.0,
+        "low": -1.0,
+        "high": 1.0,
+        "soft": 0.09
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.05, 0.05, 0.06],
+      "tail": [0.03, 0.03, 0.04],
+      "pectoral": [0.74, 0.36, 0.1]
+    },
+    "opacity": 0.94
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 4,
+    "speed": 0.34
+  }
+}

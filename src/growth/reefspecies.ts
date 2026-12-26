@@ -220,6 +220,26 @@ export const REEF: ReefData[] = [
     ),
     form: { lump: 0.1, height: 0.38, sharp: 12, lobes: 11 },
   }),
+  // Placed only where a wreck asks for coral cover (growth/wreck). Ahead of the species that stands for its
+  // family, and named only where a site lists it.
+  species({
+    id: "sarcophyton",
+    listedOnly: true,
+    approximate: true,
+    name: "Toadstool Leather Coral",
+    scientificName: "Sarcophyton sp.",
+    kind: "soft-coral",
+    family: "table",
+    feeds: BY_GUESS.any,
+    variants: 3,
+    sway: 0.012,
+    morphs: morphs(
+      ["#dcc48a", "#8a7440"],
+      ["#c8b46c", "#6c602c"],
+      ["#d4ccae", "#807456"],
+    ),
+    form: { folds: 6 },
+  }),
   species({
     id: "acropora-table",
     approximate: true,
@@ -235,6 +255,23 @@ export const REEF: ReefData[] = [
       ["#c4d2ac", "#526430"],
       ["#d4bccc", "#6c4a56"],
     ),
+  }),
+  species({
+    id: "acropora-staghorn",
+    listedOnly: true,
+    approximate: true,
+    name: "Staghorn Coral",
+    scientificName: "Acropora sp.",
+    kind: "hard-coral",
+    family: "branching",
+    feeds: ACROPORA,
+    variants: 3,
+    morphs: morphs(
+      ["#e4d8ac", "#7a6432"],
+      ["#d0d098", "#5c6430"],
+      ["#c8b8a8", "#665250"],
+    ),
+    form: { thicket: 1 },
   }),
   species({
     id: "pocillopora",

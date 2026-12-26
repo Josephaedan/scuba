@@ -1,0 +1,92 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "amphiprion-perideraion",
+  "family": "clownfish",
+  "name": "Pink Skunk Anemonefish",
+  "scientificName": "Amphiprion perideraion",
+  "size": 0.1,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.055],
+      [0.08, 0.112],
+      [0.25, 0.16],
+      [0.45, 0.172],
+      [0.7, 0.118],
+      [0.9, 0.062],
+      [1, 0.06]
+    ],
+    "bot": [
+      [0, -0.066],
+      [0.08, -0.108],
+      [0.25, -0.15],
+      [0.45, -0.158],
+      [0.7, -0.11],
+      [0.9, -0.06],
+      [1, -0.06]
+    ],
+    "wid": [
+      [0, 0.045],
+      [0.1, 0.068],
+      [0.3, 0.084],
+      [0.5, 0.074],
+      [0.8, 0.034],
+      [1, 0.014]
+    ],
+    "eye": {
+      "s": 0.135,
+      "y": 0.25,
+      "r": 0.026,
+      "pupil": 0.62
+    },
+    "mouth": {
+      "len": 0.055,
+      "y": -0.24
+    }
+  },
+  "colours": {
+    "iris": "#e07a18"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.84, 0.44, 0.28],
+      "flank": [0.92, 0.56, 0.4],
+      "belly": [0.94, 0.66, 0.5]
+    },
+    "silver": 0.05,
+    "gloss": 0.35,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.96, 0.95, 0.92],
+        "y": 0.9,
+        "width": 0.14,
+        "from": 0.02,
+        "to": 0.98,
+        "soft": 0.05
+      },
+      {
+        "type": "bar",
+        "colour": [0.96, 0.95, 0.92],
+        "at": 0.25,
+        "width": 0.024,
+        "soft": 0.012
+      }
+    ]
+  },
+  "fins": {
+    "name": "plain",
+    "colours": {
+      "base": [0.94, 0.72, 0.56],
+      "dorsal": [0.96, 0.94, 0.9]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "anemone",
+  "behaviour": {
+    "movement": "stay",
+    "count": 8,
+    "speed": 0.35
+  }
+}

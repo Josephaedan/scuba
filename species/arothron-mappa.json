@@ -1,0 +1,107 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "arothron-mappa",
+  "family": "pufferfish",
+  "name": "Map Puffer",
+  "scientificName": "Arothron mappa",
+  "size": 0.5,
+  "proportions": {
+    "body": 0.81,
+    "top": [
+      [0, 0.05],
+      [0.07, 0.092],
+      [0.2, 0.128],
+      [0.4, 0.152],
+      [0.62, 0.125],
+      [0.85, 0.06],
+      [1, 0.044]
+    ],
+    "bot": [
+      [0, -0.056],
+      [0.07, -0.098],
+      [0.2, -0.14],
+      [0.42, -0.178],
+      [0.62, -0.14],
+      [0.85, -0.056],
+      [1, -0.044]
+    ],
+    "wid": [
+      [0, 0.056],
+      [0.08, 0.096],
+      [0.22, 0.128],
+      [0.42, 0.14],
+      [0.62, 0.106],
+      [0.85, 0.04],
+      [1, 0.018]
+    ],
+    "eye": {
+      "s": 0.175,
+      "y": 0.62,
+      "r": 0.024,
+      "pupil": 0.42
+    },
+    "mouth": {
+      "len": 0.028,
+      "y": -0.05,
+      "beak": 1
+    }
+  },
+  "colours": {
+    "iris": "#c9a558"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.58, 0.55, 0.48],
+      "flank": [0.76, 0.74, 0.66],
+      "belly": [0.84, 0.81, 0.72]
+    },
+    "silver": 0.05,
+    "gloss": 0.3,
+    "marks": [
+      {
+        "type": "net",
+        "colour": [0.06, 0.05, 0.04],
+        "density": 22,
+        "width": 0.22
+      },
+      {
+        "type": "lines",
+        "colour": [0.05, 0.045, 0.04],
+        "frequency": 52,
+        "angle": 1.1,
+        "width": 0.14,
+        "warp": 2.4,
+        "from": 0.05,
+        "to": 0.95
+      },
+      {
+        "type": "mottle",
+        "colour": [0.12, 0.1, 0.08],
+        "scale": 10,
+        "cover": 0.28
+      },
+      {
+        "type": "spot",
+        "colour": [0.05, 0.04, 0.035],
+        "at": [0.175, 0.58],
+        "radius": 0.055
+      }
+    ]
+  },
+  "fins": {
+    "name": "shaded",
+    "colours": {
+      "inner": [0.68, 0.64, 0.52],
+      "outer": [0.78, 0.72, 0.58],
+      "root": [0.08, 0.07, 0.06]
+    },
+    "opacity": 0.68
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 3,
+    "speed": 0.22
+  }
+}
