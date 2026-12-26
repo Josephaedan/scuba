@@ -480,6 +480,23 @@ export function createWreck(
         h = dx * sec.u[0] + dy * sec.u[1] + dz * sec.u[2] + H / 2;
       const o = outline(a, s, h);
       let d = Math.min(Math.max(o, -(o + T)), bulwark(a, s, h));
+      const well = w.well;
+      if (well && a > well.from - 1) {
+        // Solid wing walls and floor, then the dock cut out of them, rough-faced.
+        d = Math.min(d, Math.max(o, well.from - a));
+        const rough = d < 1.5 ? 0.22 * vn(a * 1.3, s * 1.3, h * 1.3) : 0;
+        d = Math.max(
+          d,
+          -(
+            Math.max(
+              Math.abs(s) - well.width / 2,
+              well.floor - h,
+              well.from - a,
+              a < well.open ? h - (deck(a) - T) : -1e3,
+            ) + rough
+          ),
+        );
+      }
       if (d > 2) return d;
       if (sec.collapse > 0) {
         const top = deck(a) - T - 0.6 - h,
@@ -882,6 +899,7 @@ export function createWreck(
           height: high,
           forward = 0,
           windows,
+          aft = [],
         } = s,
         base = floors[k],
         mid = base + high / 2;
@@ -925,6 +943,16 @@ export function createWreck(
           high / 2,
           (u, w) =>
             door(u, w) ||
+            (side < 0 &&
+              aft.some(
+                ([v, up, across, tall]) =>
+                  Math.hypot(
+                    Math.max(0, Math.abs(u - v) - across * 0.2) /
+                      (across * 0.3),
+                    Math.max(0, Math.abs(w + high / 2 - up) - tall * 0.2) /
+                      (tall * 0.3),
+                  ) < 1,
+              )) ||
             // Panes look forward.
             (!(windows === "panes" && side < 0) && openings(wide / 2)(u, w)),
         );
@@ -1229,8 +1257,9 @@ export function createWreck(
       [0.96, 0.18],
       [1, 0.05],
     ];
-    for (let i = 0; i < 4; i++) {
-      const turn = (i * Math.PI) / 2 + 0.12,
+    const blades = p.blades ?? 4;
+    for (let i = 0; i < blades; i++) {
+      const turn = (i * 2 * Math.PI) / blades + 0.12,
         out = add(scale(fr.ey, Math.cos(turn)), fr.ez, Math.sin(turn)),
         round = add(scale(fr.ez, Math.cos(turn)), fr.ey, -Math.sin(turn));
       for (let k = 1; k < outline.length; k++) {
@@ -2119,6 +2148,321 @@ export function createWreck(
     );
   }
 
+  /**
+   * A twin anti-aircraft mount in its round splinter tub: a chunky carriage with two raised barrels, each inside a
+   * ribbed recoil spring. size is [barrel length, between the barrels, tub radius]; tilt is their elevation.
+   */
+  function twinGun(p: Part, fr: Frame) {
+    const [long, apart, tub] = p.size ?? [3, 1.2, 2.4],
+      up = (p.tilt ?? 70) * RAD;
+    local(p.id, fr, tub + 3, (l, y, v) => {
+      const out = Math.hypot(l, v);
+      return Math.min(
+        cylinder(y - 0.35, out, 0.35, 1.25),
+        // The carriage, its side cheeks and the loaders' boxes behind.
+        box(l, y - 1.05, v, 0.8, 0.5, 0.75),
+        box(l + 0.2, y - 1.55, Math.abs(v) - apart / 2 - 0.4, 0.55, 0.75, 0.18),
+        box(l + 1.05, y - 1.2, v, 0.3, 0.45, 0.95),
+        // Seats, sights and ammunition boxes stuck about it.
+        box(l - 0.75, y - 1.45, Math.abs(v) - 0.95, 0.22, 0.2, 0.2),
+        box(l + 0.6, y - 2, Math.abs(v) - 0.7, 0.18, 0.3, 0.14),
+        box(l - 0.1, y - 0.95, Math.abs(v) - 1.55, 0.35, 0.25, 0.22),
+        box(l + 1.45, y - 0.8, v - 0.5, 0.22, 0.35, 0.3),
+        // The tub, open aft.
+        Math.max(Math.abs(out - tub) - 0.14, y - 1, -y, -l - tub * 0.75),
+      );
+    });
+    const along = (t: number, v: number) =>
+      point(fr, 0.1 + Math.cos(up) * t, 1.7 + Math.sin(up) * t, v);
+    for (const v of [-apart / 2, apart / 2]) {
+      tubes.push({
+        id: p.id,
+        a: along(-0.7, v),
+        b: along(0.3, v),
+        radius: 0.3,
+        solid: 0.45,
+        fitting: true,
+        crisp: true,
+      });
+      bar(p, along(0, v), along(long, v), 0.11);
+      tubes.push({
+        id: p.id,
+        a: along(0.3, v),
+        b: along(long * 0.8, v),
+        radius: 0.17,
+        fitting: true,
+        crisp: true,
+      });
+      for (let t = 0.45; t < long * 0.8; t += 0.22)
+        tubes.push({
+          id: p.id,
+          a: along(t, v),
+          b: along(t + 0.1, v),
+          radius: 0.27,
+          fitting: true,
+          crisp: true,
+        });
+      bar(p, along(long - 0.12, v), along(long + 0.1, v), 0.17);
+    }
+    bar(p, along(0, -apart / 2 - 0.5), along(0, apart / 2 + 0.5), 0.12);
+    // The boxes, levers and pipe ends crowding the carriage: a fixed scatter.
+    for (let i = 0; i < 34; i++) {
+      const pick = (k: number) =>
+        (((Math.sin(i * 127.1 + k * 311.7) * 43758.5453) % 1) + 1) % 1;
+      const l = -0.9 + 2.3 * pick(1),
+        y = 0.7 + 1.6 * pick(2),
+        v = (pick(3) < 0.5 ? -1 : 1) * (0.45 + 0.75 * pick(4)),
+        out = 0.3 + 0.5 * pick(5);
+      tubes.push({
+        id: p.id,
+        a: point(fr, l, y, v),
+        b: point(
+          fr,
+          l + (i % 3 === 0 ? out : 0),
+          y + (i % 3 === 1 ? out : 0),
+          v + (i % 3 === 2 ? Math.sign(v) * out : 0),
+        ),
+        radius: 0.035 + 0.055 * pick(6),
+        fitting: true,
+        crisp: true,
+      });
+    }
+    // A handwheel on each side, and the crooked rods and brackets of the gear.
+    for (const side of [-1, 1]) {
+      const v = side * (apart / 2 + 0.85);
+      const rim = (i: number) => {
+        const turn = (i / 12) * 6.2832;
+        return point(
+          fr,
+          0.2 + Math.cos(turn) * 0.4,
+          1.35 + Math.sin(turn) * 0.4,
+          v,
+        );
+      };
+      for (let i = 0; i < 12; i++) bar(p, rim(i), rim(i + 1), 0.045);
+      for (let i = 0; i < 12; i += 4) bar(p, rim(i), rim(i + 6), 0.03);
+      bar(p, point(fr, 0.2, 1.35, v), point(fr, 0.2, 1.35, v * 0.55), 0.07);
+      bar(p, point(fr, -0.9, 1.9, v * 0.8), point(fr, 0.5, 2.3, v * 0.7), 0.06);
+      bar(
+        p,
+        point(fr, -1.1, 0.6, v * 0.9),
+        point(fr, -0.9, 1.9, v * 0.8),
+        0.06,
+      );
+      bar(p, point(fr, 0.9, 0.5, v * 0.7), point(fr, 0.5, 2.3, v * 0.7), 0.05);
+    }
+  }
+
+  /** A hose or cable reel on deck: two holed flanges on a drum, braced across. size is [across, wide, _]. */
+  function reel(p: Part, fr: Frame) {
+    const [across, wide] = p.size ?? [1.8, 1.4, 1.8],
+      r = across / 2;
+    const holes = Array.from({ length: 10 }, (_, i) => {
+      const turn = (i / 10) * 6.2832 + 0.2;
+      return [Math.cos(turn) * r * 0.72, Math.sin(turn) * r * 0.72];
+    });
+    for (const side of [-1, 1])
+      slabs.push({
+        id: p.id,
+        o: point(fr, 0, r + 0.05, (side * wide) / 2),
+        ex: fr.ex,
+        ey: fr.ez,
+        ez: fr.ey,
+        hx: r,
+        hy: 0.06,
+        hz: r,
+        hole: (u, w) =>
+          Math.hypot(u, w) > r ||
+          holes.some(([x, y]) => Math.hypot(u - x, w - y) < r * 0.13),
+        solid: true,
+        cell: 0.035,
+        crisp: true,
+      });
+    // Round bars on the rims and in the holes, so that neither reads as cut from squares.
+    const ring = (
+      side: number,
+      x: number,
+      y: number,
+      radius: number,
+      thick: number,
+      sides: number,
+    ) => {
+      const on = (i: number) => {
+        const turn = (i / sides) * 6.2832;
+        return point(
+          fr,
+          x + Math.cos(turn) * radius,
+          r + 0.05 + y + Math.sin(turn) * radius,
+          (side * wide) / 2,
+        );
+      };
+      for (let i = 0; i < sides; i++)
+        tubes.push({
+          id: p.id,
+          a: on(i),
+          b: on(i + 1),
+          radius: thick,
+          fitting: true,
+          crisp: true,
+        });
+    };
+    for (const side of [-1, 1]) {
+      ring(side, 0, 0, r, 0.075, 28);
+      for (const [x, y] of holes) ring(side, x, y, r * 0.13, 0.04, 10);
+    }
+    tubes.push({
+      id: p.id,
+      a: point(fr, 0, r + 0.05, -wide / 2),
+      b: point(fr, 0, r + 0.05, wide / 2),
+      radius: r * 0.45,
+      solid: r * 0.45,
+      fitting: true,
+      crisp: true,
+    });
+    for (const side of [-1, 1]) {
+      const v = side * (wide / 2 + 0.14);
+      tubes.push({
+        id: p.id,
+        a: point(fr, -r, 0.1, v),
+        b: point(fr, r * 0.55, r * 1.8, v),
+        radius: 0.12,
+        solid: 0.12,
+        fitting: true,
+        crisp: true,
+      });
+    }
+  }
+
+  /**
+   * A deck crane: a round house on `at` and a lattice jib from its head to `to`, with a hoist wire hanging.
+   * size is [house width, house height, jib width].
+   */
+  function crane(p: Part, fr: Frame) {
+    const [across, tall, wide] = p.size ?? [4.2, 5, 1.6];
+    local(p.id, fr, across + tall, (l, y, v) => {
+      const out = Math.hypot(l, v);
+      return Math.min(
+        cylinder(y - tall / 2, out, tall / 2, across / 2),
+        cylinder(y - tall * 0.72, out, 0.15, across / 2 + 0.3),
+        box(l, y - tall - 0.4, v, across * 0.28, 0.55, across * 0.28),
+      );
+    });
+    const a = point(fr, 0, tall + 0.6, 0),
+      b = place(p.to ?? p.at),
+      d = norm(sub(b, a)),
+      side = norm(cross(d, fr.ey)),
+      top = norm(cross(side, d)),
+      bays = Math.max(2, Math.round(len(sub(b, a)) / (wide * 0.9)));
+    const chord = (i: number, x: number, y: number) => {
+      // Narrowing to its foot and its head.
+      const t = i / bays,
+        w = (wide / 2) * Math.min(1, 0.35 + 3 * t, 0.45 + 1.6 * (1 - t));
+      return add(add(add(a, sub(b, a), t), side, x * w), top, y * w);
+    };
+    const corners = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ];
+    const rod = (from: Vec3, to: Vec3, radius: number) =>
+      tubes.push({ id: p.id, a: from, b: to, radius, solid: 0.2, crisp: true });
+    for (let i = 0; i < bays; i++)
+      corners.forEach(([x, y], k) => {
+        const [x1, y1] = corners[(k + 1) % 4];
+        rod(chord(i, x, y), chord(i + 1, x, y), 0.12);
+        rod(chord(i + (i % 2), x, y), chord(i + 1 - (i % 2), x1, y1), 0.07);
+        rod(chord(i + 1, x, y), chord(i + 1, x1, y1), 0.06);
+      });
+    rod(b, add(b, UP, -3.5), 0.03);
+    rod(point(fr, -across / 2, tall + 0.6, 0), b, 0.035);
+  }
+
+  /**
+   * An American flag on a grown pole standing on `at`, streaming forward with the current. size is [fly, hoist,
+   * pole]. Thirteen stripes and the starred field, in short lengths that wave.
+   */
+  function flag(p: Part, fr: Frame) {
+    const [fly, hoist, pole] = p.size ?? [3, 1.8, 3.6];
+    tubes.push({
+      id: p.id,
+      a: point(fr, 0, 0, 0),
+      b: point(fr, 0, pole, 0),
+      radius: 0.2,
+      solid: 0.25,
+      grown: true,
+    });
+    const columns = 14,
+      high = hoist / 13;
+    const at = (i: number, up: number) => {
+      const t = i / columns,
+        // The free end hangs: lower, and drawn in at its foot.
+        low = (pole - up) / hoist;
+      return point(
+        fr,
+        t * fly * (1 - 0.1 * t * low),
+        up - t * t * (1 - 0.3 * low) - 0.22 * t * Math.sin(t * 8),
+        0.55 * t * Math.sin(t * 7.5 + low),
+      );
+    };
+    for (let row = 0; row < 13; row++)
+      for (let i = 0; i < columns; i++) {
+        const up = pole - (row + 0.5) * high,
+          a = at(i, up),
+          b = at(i + 1, up),
+          ex = norm(sub(b, a)),
+          ez = norm(add(fr.ey, ex, -dot(fr.ey, ex)));
+        slabs.push({
+          id: p.id,
+          o: scale(add(a, b), 0.5),
+          ex,
+          ey: norm(cross(ex, ez)),
+          ez,
+          hx: len(sub(b, a)) / 2 + 0.01,
+          hy: 0.012,
+          hz: high / 2 + 0.025,
+          crisp: true,
+          surface:
+            row < 7 && i < 4
+              ? "flag-union"
+              : row % 2
+                ? "flag-light"
+                : "flag-dark",
+        });
+      }
+  }
+
+  /** A stern gate lying open: a thick ribbed plate from its hinge at `at` down to `to`. size[1] is its width. */
+  function gate(p: Part, fr: Frame) {
+    const [, wide, thick] = p.size ?? [6, 14, 0.5],
+      a = place(p.at),
+      b = place(p.to ?? p.at),
+      ex = norm(sub(b, a)),
+      ey = norm(cross(fr.ez, ex));
+    slabs.push({
+      id: p.id,
+      o: scale(add(a, b), 0.5),
+      ex,
+      ey,
+      ez: fr.ez,
+      hx: len(sub(b, a)) / 2,
+      hy: thick / 2,
+      hz: wide / 2,
+      solid: true,
+      cell: 0.45,
+      crisp: true,
+    });
+    for (let v = -wide / 2; v <= wide / 2; v += wide / 5)
+      tubes.push({
+        id: p.id,
+        a: add(a, fr.ez, v),
+        b: add(b, fr.ez, v),
+        radius: Math.min(0.22, thick * 0.4),
+        grown: thick > 0.4,
+        crisp: thick <= 0.4,
+      });
+  }
+
   function debris(p: Part, fr: Frame) {
     const spread = (p.size?.[0] ?? 10) / 2,
       count = 11;
@@ -2218,6 +2562,21 @@ export function createWreck(
         break;
       case "debris":
         debris(p, fr);
+        break;
+      case "twin-gun":
+        twinGun(p, fr);
+        break;
+      case "reel":
+        reel(p, fr);
+        break;
+      case "crane":
+        crane(p, fr);
+        break;
+      case "flag":
+        flag(p, fr);
+        break;
+      case "gate":
+        gate(p, fr);
         break;
       case "boiler": {
         const [long, wide] = p.size ?? [6, 4.4],
@@ -3254,10 +3613,17 @@ export function createWreck(
       : [];
   });
 
+  /** True in the open part of a dock, or on one of its faces. */
+  const inDock = (a: number, s: number, h: number) =>
+    !!w.well &&
+    a > w.well.open &&
+    Math.abs(s) < w.well.width / 2 + 0.6 &&
+    h > w.well.floor - 0.6;
+
   /** The share of the daylight that reaches p: less inside the hull, unless the deck there has fallen in. */
   function daylight(p: number[]): number {
     const [a, s, h] = coords(p);
-    if (outline(a, s, h) > -0.5) return 1;
+    if (outline(a, s, h) > -0.5 || inDock(a, s, h)) return 1;
     return 0.3 + 0.6 * Math.min(1, sectionAt(a).collapse);
   }
 
@@ -3266,7 +3632,10 @@ export function createWreck(
     const [a, s, h] = coords(p),
       o = outline(a, s, h);
     // A solid-shaded hull counts its bottom too: rolled over, it is in plain view.
-    return o > -0.45 && o < 0.7 && (!!w.solidShading || h > 0.8);
+    return (
+      (o > -0.45 && o < 0.7 && (!!w.solidShading || h > 0.8)) ||
+      (o < 0 && inDock(a, s, h))
+    );
   }
 
   /** True when the surface normal at p faces outward from the hull (not inward into a hold). */
@@ -3329,8 +3698,11 @@ export function createWreck(
     edge,
     centre,
     bounds: all,
+    bareFoot: !!w.bareFoot,
     sections,
     solids,
+    /** Boxes round the solid parts, when they are to stay though they stand only on thin decks. */
+    fittings: w.keepFittings ? solids.slice(sections.length) : [],
     tubes,
     stops,
     slabs,

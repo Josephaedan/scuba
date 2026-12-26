@@ -102,7 +102,7 @@ export function createFrame(sc: Scene): (now: number) => void {
   // the added pieces are drawn after the prototype's, which keeps their order
   const pieces = [...inst, ...added];
   const schools = sc.schools;
-  const { pT, pSea, pF, pS, pN, pP, pB, pK, pD, pA, pBig } = pipes;
+  const { pT, pZ, pSea, pF, pS, pN, pP, pB, pK, pD, pA, pBig } = pipes;
   const targets = sc.targets;
   let labT = 0,
     outside = false,
@@ -678,6 +678,16 @@ export function createFrame(sc: Scene): (now: number) => void {
       ]),
     );
     if (!isCutout) {
+      if (pZ) {
+        // The ground's depth alone, so that no layer behind another is shaded, of the ground or anything else.
+        const after = T.sheet.first + T.sheet.count;
+        p.setPipeline(pZ);
+        p.setBindGroup(0, bind.bZ!);
+        p.setVertexBuffer(0, tv);
+        p.setIndexBuffer(ti, "uint32");
+        p.drawIndexed(T.sheet.first);
+        p.drawIndexed(T.I.length - after, 1, after);
+      }
       corals.draw(p);
       sc.vegetation.draw(p);
       sc.shag?.draw(p, e, F, settings.visR, qState.growthFar);

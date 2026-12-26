@@ -164,6 +164,12 @@ export function buildScene(o: BuildOptions): {
     ? {
         overgrowth: Math.max(...wrecks.map((w) => w.overgrowth ?? 0.35)),
         rust: Math.max(...wrecks.map((w) => w.rust ?? 0.25)),
+        ...(wrecks.some((w) => w.fuzz)
+          ? { fuzz: wrecks.find((w) => w.fuzz)!.fuzz }
+          : {}),
+        ...(wrecks.some((w) => w.parts?.some((p) => p.kind === "flag"))
+          ? { flag: true }
+          : {}),
         solid: wrecks.some((w) => w.solidShading),
         tone: wrecks.find((w) => w.crustTone)?.crustTone,
         ...(wrecks.some((w) => w.growthKind === "algae")
@@ -205,6 +211,7 @@ export function buildScene(o: BuildOptions): {
       T.field.layered ? surfaces.layered : surfaces.shader,
       T.field.layered,
       o.animals === "graphic",
+      wrecks.some((w) => w.depthFirst),
     ),
     boidsPipeline(
       dev,
@@ -744,6 +751,7 @@ export function buildScene(o: BuildOptions): {
     scene.pipes = { ...sp, pB, pK, pD, pA, pBig };
     scene.bind = {
       bT: reef ? ground(tv) : lg(sp.pT, B(gu), ...surfaces.bindings),
+      ...(sp.pZ ? { bZ: bg(dev, sp.pZ, B(gu)) } : {}),
       bD: lg(pD, B(gu), B(dbn)),
       bFP: lg(pD, B(gu), B(fpbn)),
       bX: buddies.map((b) => lg(pD, B(gu), B(b.b))),

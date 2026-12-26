@@ -39,7 +39,11 @@ const SCRAP = 1000;
  * Takes away what hangs in open water: the torn holes of a wreck cut scraps right out of its plating. Everything
  * that does not join the floor becomes water, in the block that is drawn, bumped into and grown on alike.
  */
-function dropLoose(D: Float32Array, N: number[]): void {
+function dropLoose(
+  D: Float32Array,
+  N: number[],
+  stands: (cell: number) => boolean,
+): void {
   const NX = N[0],
     NXY = N[0] * N[1],
     /** 1 for what stands on the floor, 2 for a scrap. */
@@ -75,7 +79,7 @@ function dropLoose(D: Float32Array, N: number[]): void {
     if (D[i] >= 0 || seen[i]) continue;
     const scrap = flood([i], 2);
     // A ship that stands clear of the floor is no scrap.
-    if (scrap.length > SCRAP) {
+    if (scrap.length > SCRAP || scrap.some(stands)) {
       for (const c of scrap) seen[c] = 1;
       continue;
     }
@@ -254,7 +258,18 @@ export function createField(site: Site) {
       }
     }
 
-  if (ships.length) dropLoose(D, N);
+  // A fitting stands on a deck that is a thin plate, which is not in the field yet: it is no scrap.
+  const fittings = ships.flatMap((s) => s.fittings);
+  if (ships.length)
+    dropLoose(D, N, (c) => {
+      if (!fittings.length) return false;
+      const p = [c % NX, ((c % NXY) / NX) | 0, (c / NXY) | 0].map(
+        (g, i) => O[i] + g * CELL,
+      );
+      return fittings.some(({ lo, hi }) =>
+        p.every((x, i) => x >= lo[i] && x <= hi[i]),
+      );
+    });
 
   /** Trilinear sample of the block at grid coordinates inside it. */
   function sample(x: number, y: number, z: number) {

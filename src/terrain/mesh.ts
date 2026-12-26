@@ -276,9 +276,13 @@ export function buildTerrain(site: Site, bare = false): Terrain {
             L[1] = Math.max(L[1], 0.4);
           }
         }
-        // Sand under the overhang of a solid-shaded hull is not left black: it showed as teeth along the hull.
+        // Sand under the overhang of a solid-shaded or bare-footed hull is not left black: it showed as teeth.
         else if (
-          ships.some((s) => s.solidShading && s.distance(P[0], P[1], P[2]) < 2)
+          ships.some(
+            (s) =>
+              (s.solidShading || s.bareFoot) &&
+              s.distance(P[0], P[1], P[2]) < 2,
+          )
         ) {
           L[0] = Math.max(L[0], 0.55);
           L[1] = Math.max(L[1], 0.35);
@@ -420,6 +424,9 @@ export function buildTerrain(site: Site, bare = false): Terrain {
         light: [V[i * 8 + 6], V[i * 8 + 7]],
       };
       if (seat.n[1] < -0.2 || !ship.skin(seat.p)) continue;
+      // No clumps standing out just over the sand, where they read as a saw edge along a bedded hull.
+      const [x, y, z] = seat.p;
+      if (ship.bareFoot && y < floorHeight(x, z) + 0.9) continue;
       all.push(seat);
       if (seat.n[1] > 0.55) up.push(seat);
       if (ship.edge(seat.p as Vec3) > 0.6) rim.push(seat);

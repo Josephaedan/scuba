@@ -30,6 +30,8 @@ export interface Slab {
   crisp?: boolean;
   /** Size of the pieces it is drawn in, m. */
   cell?: number;
+  /** A colour of its own in place of the wreck's surface: a stripe or the starred field of a flag. */
+  surface?: "flag-light" | "flag-dark" | "flag-union";
   /** Where each point drawn is moved to: sag and dents that the flat plate does not have. */
   bend?: (p: Vec3) => Vec3;
   /** Lit as a thing out in the open whatever overhangs it. */
@@ -37,6 +39,9 @@ export interface Slab {
   /** Drawn in this surface tone all over, as the edge number of a corner: see shaders/terrain. */
   tone?: number;
 }
+
+/** The edge number that stands for each of those colours in the mesh. */
+const SURFACE = { "flag-light": 7, "flag-dark": 8, "flag-union": 9 } as const;
 
 export const slabPoint = (s: Slab, u: number, t: number, w: number): Vec3 =>
   add(add(add(s.o, s.ex, u), s.ey, t), s.ez, w);
@@ -141,7 +146,10 @@ export function slabMesh(s: Slab, out: number[]): void {
     return { u, w, edge: free ? 0.85 : 0.15 };
   };
   const push = (p: Vec3, n: Vec3, edge: number) =>
-    out.push(p[0], p[1], p[2], n[0], n[1], n[2], s.tone ?? edge);
+    out.push(
+      ...[p[0], p[1], p[2], n[0], n[1], n[2]],
+      s.surface ? SURFACE[s.surface] : (s.tone ?? edge),
+    );
   const neg = (v: Vec3): Vec3 => [-v[0], -v[1], -v[2]];
   for (let j = 0; j < nz; j++)
     for (let i = 0; i < nx; i++) {

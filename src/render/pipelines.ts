@@ -82,6 +82,8 @@ export function pipe(
 
 export interface Pipelines {
   pT: GPURenderPipeline;
+  /** Lays the ground's depth down before anything is shaded, where a wreck asks for it. */
+  pZ?: GPURenderPipeline;
   pSea?: GPURenderPipeline;
   pF: GPURenderPipeline;
   pS: GPURenderPipeline;
@@ -179,6 +181,11 @@ export function shagPipeline(
   ]);
 }
 
+const DEPTH_ONLY = `
+@vertex fn vsDepth(@location(0)p:vec3f)->@invariant @builtin(position) vec4f{return g.vp*vec4f(p,1.);}
+@fragment fn fsDepth()->@location(0)vec4f{return vec4f(0.);}
+`;
+
 /** Terrain, fish, sky, snow and post, in the prototype's order. `query` is the terrain's WGSL. */
 export function scenePipelines(
   dev: GPUDevice,
@@ -188,11 +195,19 @@ export function scenePipelines(
   layered: boolean,
   /** The animals in the graphic look. */
   drawn: boolean,
+  depthFirst = false,
 ) {
+  // Both pipelines must put a vertex at exactly the same place.
+  const ground = depthFirst
+    ? terrain.replace(
+        "@builtin(position)c:vec4f",
+        "@invariant @builtin(position)c:vec4f",
+      )
+    : terrain;
   // The ground, reef and seabed alike. Each instance is a triangle of the reef mesh, or marks a seabed tile.
   const pT = pipe(
     dev,
-    terrain + query,
+    ground + query,
     "terrain",
     [
       ...(layered
@@ -214,8 +229,35 @@ export function scenePipelines(
   );
   // Where the ground is drawn from vertex buffers, the seabed tiles, which are not, have a pipeline of their own.
   const pSea = layered
-    ? pipe(dev, terrain + query, "terrain", [], { vs: "vsSea" })
+    ? pipe(dev, ground + query, "terrain", [], { vs: "vsSea" })
     : undefined;
+  let pZ: Promise<GPURenderPipeline> | undefined;
+  if (depthFirst && layered) {
+    const m = mod(dev, ground + query + DEPTH_ONLY, "terrain depth");
+    pZ = quiet(
+      dev.createRenderPipelineAsync({
+        label: "terrain depth",
+        layout: "auto",
+        vertex: {
+          module: m,
+          entryPoint: "vsDepth",
+          buffers: [{ arrayStride: 32, attributes: fl([0, 3]) }],
+        },
+        fragment: {
+          module: m,
+          entryPoint: "fsDepth",
+          targets: [{ format: HF, writeMask: 0 }],
+        },
+        primitive: { topology: "triangle-list", cullMode: "none" },
+        depthStencil: {
+          format: DF,
+          depthWriteEnabled: true,
+          depthCompare: "less-equal",
+        },
+        multisample: { count: 4 },
+      }),
+    );
+  }
   const pF = pipe(
     dev,
     (drawn ? graphic(FISH) : FISH) + query,
@@ -234,9 +276,10 @@ export function scenePipelines(
   });
   const pP = pipe(dev, POST + query, "post", [], { post: 1, fmt });
   return quiet(
-    Promise.all([pT, pF, pS, pN, pP, pSea]).then(
-      ([pT, pF, pS, pN, pP, pSea]) => ({
+    Promise.all([pT, pF, pS, pN, pP, pSea, pZ]).then(
+      ([pT, pF, pS, pN, pP, pSea, pZ]) => ({
         pT,
+        pZ,
         pSea,
         pF,
         pS,

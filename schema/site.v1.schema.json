@@ -730,6 +730,75 @@
                     "exclusiveMinimum": 0,
                     "maximum": 2
                   },
+                  "bareFoot": {
+                    "description": "No clumps of growth on the hull within a metre of the floor. Default false.",
+                    "type": "boolean"
+                  },
+                  "depthFirst": {
+                    "description": "Draw the depth of the ground and wreck before shading them, so that hidden layers of growth are not shaded. Changes no pixel. Default false.",
+                    "type": "boolean"
+                  },
+                  "keepFittings": {
+                    "description": "Keep small solid parts that stand on a thin upper deck, which are otherwise taken for torn scraps. Default false.",
+                    "type": "boolean"
+                  },
+                  "fuzz": {
+                    "description": "Colour of a pale fuzz over most of the steel of a coral wreck, with red sponge patches showing through.",
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "well": {
+                    "description": "The well deck of a dock landing ship: a trough between solid wing walls, open through the stern.",
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "number",
+                        "description": "Where the dock begins, m aft of the bow."
+                      },
+                      "open": {
+                        "type": "number",
+                        "description": "Aft of here the deck over it is gone, m aft of the bow."
+                      },
+                      "width": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": "Width between the dock walls, m."
+                      },
+                      "floor": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": "Height of its floor over the keel, m."
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "open",
+                      "width",
+                      "floor"
+                    ],
+                    "additionalProperties": false
+                  },
                   "breaks": {
                     "maxItems": 4,
                     "type": "array",
@@ -933,6 +1002,11 @@
                             "locomotive",
                             "wagon",
                             "crate",
+                            "twin-gun",
+                            "reel",
+                            "crane",
+                            "flag",
+                            "gate",
                             "fuselage",
                             "wing",
                             "tailplane",
@@ -1106,6 +1180,32 @@
                                   "worn",
                                   "openings"
                                 ]
+                              },
+                              "aft": {
+                                "description": "Round-cornered openings in its after wall, each: to starboard of the middle, height of its centre above the floor, width, height, m.",
+                                "type": "array",
+                                "items": {
+                                  "type": "array",
+                                  "prefixItems": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "number",
+                                      "exclusiveMinimum": 0
+                                    },
+                                    {
+                                      "type": "number",
+                                      "exclusiveMinimum": 0
+                                    }
+                                  ],
+                                  "items": false,
+                                  "minItems": 4,
+                                  "maxItems": 4
+                                }
                               }
                             },
                             "required": [
@@ -1153,6 +1253,12 @@
                             "height"
                           ],
                           "additionalProperties": false
+                        },
+                        "blades": {
+                          "description": "How many blades a propeller has. Default 4.",
+                          "type": "integer",
+                          "minimum": 3,
+                          "maximum": 6
                         },
                         "portholes": {
                           "description": "Whether a bulkhead has small round portholes beside its doorway. Default true.",

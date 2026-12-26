@@ -133,6 +133,10 @@ export interface WreckLook {
   rust: number;
   /** Compile-time choice of overgrowth look: default coral keeps every existing site's shader byte-for-byte identical. */
   growthKind?: "coral" | "algae";
+  /** A flag flies from the wreck: compile its colours in. */
+  flag?: boolean;
+  /** See `fuzz` in the site schema. */
+  fuzz?: number[];
   /** On an algae wreck: a soft mat instead of clumps, and rust and lumps inside. */
   softGrowth?: boolean;
   /** See `solidShading` in the site schema. */
@@ -331,8 +335,19 @@ ${
   s.c=mix(s.c,turf,lies*mix(.86,.58,1.-plateKeep));
  }
 ${
-  isSoft
-    ? ` // One unbroken mat of short algae and silt, mottled at many sizes, with no edge to any patch.
+  look.fuzz
+    ? ` // A pale fuzz over most of the steel, with red and orange sponge showing through it in patches.
+ if(ship>0.){
+  let open_=smoothstep(.67,.75,vn(bent*3.3+31.)*.5+vn(bent*11.+7.)*.5);
+  let fur=vec3f(${look.fuzz.map(wgslNum).join(",")})*(.5+.85*smoothstep(.25,.75,lump))*(.72+.56*vn(i.p*9.))*(.75+.5*smoothstep(.2,.8,vn(bent*1.1+4.)));
+  let red=mix(vec3f(.24,.04,.028),vec3f(.40,.12,.045),smoothstep(.45,.62,vn(bent*2.3+3.)))*(.7+.6*lump);
+  s.c=mix(s.c,mix(fur,red,open_*.8),ship*.9);
+ }
+`
+    : ""
+}${
+      isSoft
+        ? ` // One unbroken mat of short algae and silt, mottled at many sizes, with no edge to any patch.
  if(ship>0.){
   let near=1.-smoothstep(7.,16.,d);
   let w1=vn(bent*.4+3.);let w2=vn(bent*1.3+17.);let w3=vn(bent*3.9+29.);let w4=mix(.5,vn(i.p*12.+41.),near);
@@ -344,8 +359,8 @@ ${
   s.c=mix(s.c,mat,ship*.9);
  }
 `
-    : ""
-} // Seams and rivets last, so that they show through the thinner growth: hidden completely when plateKeep == 0.
+        : ""
+    } // Seams and rivets last, so that they show through the thinner growth: hidden completely when plateKeep == 0.
  let show=thin*(1.-.55*lies)*(1.-.5*pale);
  s.c*=1.-show*(.62*seam-.26*lip-.26*frame);
  let beside=max(smoothstep(.60,.73,across),smoothstep(2.55,2.68,butt))*ship*plateKeep;
@@ -433,7 +448,18 @@ ${
  alb=mix(alb,(min(lum,.1)+max(lum-.1,0.)*.18)*vec3f(${look.tone.map(wgslNum).join(",")}),ship*.86);
 `
     : ""
-} // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
+}${
+      look.flag
+        ? ` // A flag's cloth, long in the sea: stripes and field dulled by a film of growth.
+ if(m>9.5){
+  var film=.8+.4*vn(i.p*9.);
+  film*=.55+.75*smoothstep(.3,.75,vn(i.p*2.6+5.));
+  alb=select(select(vec3f(.009,.011,.009),vec3f(.052,.075,.055),m<10.5),vec3f(.007,.010,.022),m>11.5)*film;
+  cav=1.;gloss=0.;n=N;
+ }
+`
+        : ""
+    } // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(${isSoft ? ".06,.72" : isAlgae ? ".02,.85" : ".10,.55"},i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks (softer on algae/Channel wrecks).
  let underDark=ship*ov*${look.solid ? "0." : isAlgae ? ".09" : ".25"}*smoothstep(.0,-.65,N.y)*(1.-inside);
