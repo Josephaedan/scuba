@@ -1,0 +1,1084 @@
+{
+  "$schema": "../schema/site.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "um-el-faroud",
+  "name": "MV Um El Faroud",
+  "disclaimer": "An approximate reconstruction from historical particulars and written dive descriptions, not an exact replica of the wreck. Nine Maltese shipyard workers died in the 1995 dry-dock explosion before the ship was scuttled in 1998 as an artificial reef and memorial; treat the site with respect.",
+  "waterColour": "malta",
+  "growth": {
+    "soft-coral": 0,
+    "sea-fan": 0,
+    "anemone": 0,
+    "hard-coral": 0,
+    "sun-coral": 0,
+    "black-coral": 0,
+    "whip-coral": 0,
+    "sponge": 0,
+    "turf": 0,
+    "hydroid": 0,
+    "source": "Wikimedia Commons photos 1.jpg-9.jpg: a short fuzzy olive-tan mat, thicker on rails and steps, drawn as the tufts of an algae wreck; no placed corals, sponges, turf sheets or hydroids"
+  },
+  "location": {
+    "country": "Malta",
+    "region": "Wied iż-Żurrieq",
+    "latitude": 35.818437,
+    "longitude": 14.4504,
+    "source": "UKHO wreck 38022 via EMODnet (35.818437 N, 14.4504 E); MaltaDives gives 35.8188 N, 14.4492 E; Wikipedia gives 35.82209 N, 14.44959 E"
+  },
+  "surfaces": {
+    "rock": [
+      {
+        "material": "turf",
+        "colour": [0.24, 0.23, 0.14],
+        "amount": 0.9
+      },
+      {
+        "material": "coralline",
+        "colour": [0.36, 0.24, 0.24],
+        "amount": 0.45
+      },
+      {
+        "material": "sponge",
+        "colour": [0.48, 0.28, 0.12],
+        "amount": 0.25
+      },
+      {
+        "material": "barnacles",
+        "amount": 0.35
+      }
+    ],
+    "wreck": [
+      {
+        "material": "turf",
+        "colour": [0.22, 0.23, 0.13],
+        "amount": 1.35
+      },
+      {
+        "material": "turf",
+        "colour": [0.3, 0.28, 0.17],
+        "amount": 0.9
+      },
+      {
+        "material": "sponge",
+        "colour": [0.34, 0.28, 0.16],
+        "amount": 0.22
+      },
+      {
+        "material": "barnacles",
+        "amount": 0.3
+      }
+    ]
+  },
+  "conditions": {
+    "visibility": {
+      "metres": [18, 18, 20, 22, 24, 26, 28, 28, 26, 24, 20, 18],
+      "source": "Estimated seasonal values (no published monthly table): Alert Diver reports regularly over 30 m, Duikersgids 10-30 m, Malta Info Guide ~18 m; winter swell reduces visibility vs calm summer months.",
+      "guess": true
+    },
+    "temperature": {
+      "celsius": [
+        17.1, 15.9, 15.8, 16.4, 19.1, 23.8, 27.2, 27.7, 27.1, 24.7, 22.6, 19
+      ],
+      "source": "NOAA Coral Reef Watch 2021-2025 (catalogue/um-el-faroud/open.json, public domain)"
+    },
+    "records": {
+      "counts": [8, 1, 0, 0, 3, 2, 1, 48, 1, 1, 0, 0],
+      "source": "iNaturalist observations by month within 0.7 km (catalogue/um-el-faroud/cc-by-nc.json, CC BY-NC 4.0)"
+    },
+    "current": {
+      "speed": 0.12,
+      "bearing": 225,
+      "swing": 15,
+      "vary": 0.25,
+      "surge": 0.22,
+      "surgeDepth": 6,
+      "depthFalloff": 0.2,
+      "source": "No published current table found; Wied iz-Zurrieq is exposed to southerly and westerly swell with generally light coastal drift parallel to West Reef. Numeric speed, bearing and surge are guesses.",
+      "guess": true
+    }
+  },
+  "start": {
+    "x": 48,
+    "z": -16,
+    "depth": 20,
+    "yaw": -1.176,
+    "pitch": -0.1,
+    "guess": true
+  },
+  "boundary": {
+    "radius": 75,
+    "guess": true
+  },
+  "terrain": {
+    "source": "Wikipedia, MaltaDives, Alert Diver, Wrecksite, Tyneside BSAC; see docs/accuracy/um-el-faroud.md",
+    "sand": {
+      "depth": 35,
+      "source": "Between Alert Diver / Malta Info Guide (34 m) and Wikipedia / MaltaDives (36 m); UKHO 38022 (33 m); clamped to schema max 35 m"
+    },
+    "pieces": [
+      {
+        "type": "wreck",
+        "name": "MV Um El Faroud",
+        "position": {
+          "x": 4,
+          "z": -2,
+          "guess": true
+        },
+        "heading": 225,
+        "lean": 0,
+        "trim": 0,
+        "length": 110,
+        "beam": 15.5,
+        "hullDepth": 10,
+        "bottom": 35.65,
+        "plate": 1,
+        "collapse": 0.02,
+        "overgrowth": 0.88,
+        "rust": 0.1,
+        "growthKind": "algae",
+        "tuftLength": 0.6,
+        "source": "Smith's Dock Yard No. 1297 (1969, originally Seafalcon): 109.5-110 m x 15.5 m, upright on keel at 36 m, main deck ~25-26 m, bridge ~18 m, funnel ~15 m. Heading 225 deg estimated from West Reef parallel alignment and 240 deg swim-out bearing.",
+        "form": {
+          "deck": [
+            [0, 0],
+            [7, 4.1],
+            [16, 7.1],
+            [26, 7.75],
+            [86, 7.75],
+            [100, 6.8],
+            [107, 4.4],
+            [110, 2.4]
+          ],
+          "bottom": [
+            [0, 0],
+            [10, 2.8],
+            [22, 6.4],
+            [32, 7.4],
+            [82, 7.4],
+            [96, 6],
+            [105, 2.4],
+            [110, 0]
+          ],
+          "sheer": [
+            [0, 10.6],
+            [18, 9.5],
+            [84, 9.5],
+            [110, 10.2]
+          ],
+          "islands": [
+            {
+              "from": 0,
+              "to": 13,
+              "rise": 1.8
+            },
+            {
+              "from": 80,
+              "to": 110,
+              "rise": 1.5
+            }
+          ],
+          "stem": [
+            [0, 3.8],
+            [5, 0.9],
+            [10.6, 0]
+          ],
+          "stern": [
+            [0, 104],
+            [5.8, 105.2],
+            [10.2, 110]
+          ],
+          "bulwarks": [[13, 80]],
+          "source": "Approximate 1969 short-sea motor tanker lines (Smith's Dock Yard No. 1297 plans not publicly online)",
+          "guess": true
+        },
+        "breaks": [
+          {
+            "aft": 60,
+            "gap": 4.5,
+            "swing": 0,
+            "drop": 0.4,
+            "shift": 12.5,
+            "lean": 0,
+            "collapse": 0.15,
+            "crust": 0.05,
+            "source": "MaltaDives: broke in winter 2005-06 storm along 1995 explosion crack; port side of bow nearly aligns with starboard side of stern (~1 beam offset), small gap, bow tilted slightly forward. Exact station, gap, shift and drop are guessed."
+          }
+        ],
+        "holes": [
+          {
+            "id": "tank-hatch-1",
+            "at": {
+              "aft": 24,
+              "starboard": 0,
+              "above": 9.5
+            },
+            "size": [7, 5, 4],
+            "rim": true,
+            "guess": true
+          },
+          {
+            "id": "tank-hatch-2",
+            "at": {
+              "aft": 38,
+              "starboard": 0,
+              "above": 9.5
+            },
+            "size": [7, 5, 4],
+            "rim": true,
+            "guess": true
+          },
+          {
+            "id": "tank-hatch-3",
+            "at": {
+              "aft": 51,
+              "starboard": 0,
+              "above": 9.5
+            },
+            "size": [8, 6, 4.5],
+            "source": "Wikipedia & Divernet: mid/forward tank spaces open from explosion and pre-scuttling cuts (size guessed)"
+          },
+          {
+            "id": "tank-cut-port-1",
+            "at": {
+              "aft": 28,
+              "starboard": -7.75,
+              "above": 5.2
+            },
+            "size": [4.5, 4, 4.2],
+            "source": "MaltaDives: diver entry and exit holes cut prior to scuttling (size and exact place guessed)"
+          },
+          {
+            "id": "tank-cut-stbd-1",
+            "at": {
+              "aft": 34,
+              "starboard": 7.75,
+              "above": 5.2
+            },
+            "size": [4.5, 4, 4.2],
+            "source": "MaltaDives: diver entry and exit holes cut prior to scuttling (size and exact place guessed)"
+          },
+          {
+            "id": "engine-cut-port",
+            "at": {
+              "aft": 71,
+              "starboard": -7.75,
+              "above": 5.2
+            },
+            "size": [4.8, 4.5, 4.5],
+            "source": "MaltaDives & Malta Info Guide: pre-scuttling diver entry and exit holes for stern/engine room access (size and exact place guessed)"
+          },
+          {
+            "id": "engine-cut-stbd",
+            "at": {
+              "aft": 71,
+              "starboard": 7.75,
+              "above": 5.2
+            },
+            "size": [4.8, 4.5, 4.5],
+            "source": "MaltaDives & Malta Info Guide: pre-scuttling diver entry and exit holes for stern/engine room access (size and exact place guessed)"
+          },
+          {
+            "id": "engine-deck-open",
+            "at": {
+              "aft": 72,
+              "starboard": 0,
+              "above": 9.5
+            },
+            "size": [7, 5, 4.5],
+            "rim": true,
+            "source": "Malta Info Guide & Wikipedia: engine room open for penetration behind/below aft superstructure (size and exact place guessed)"
+          },
+          {
+            "id": "forecastle-door",
+            "at": {
+              "aft": 13,
+              "starboard": 0,
+              "above": 9.5
+            },
+            "size": [3.5, 4, 3.8],
+            "guess": true
+          }
+        ],
+        "routes": [
+          {
+            "id": "tanks-forward",
+            "name": "Forward cargo tanks",
+            "points": [
+              {
+                "aft": 24,
+                "starboard": 0,
+                "above": 12
+              },
+              {
+                "aft": 24,
+                "starboard": 0,
+                "above": 5.2
+              },
+              {
+                "aft": 54,
+                "starboard": 0,
+                "above": 5.2
+              },
+              {
+                "aft": 62,
+                "starboard": 0,
+                "above": 5.2
+              }
+            ],
+            "source": "Wikipedia & Divernet: open mid/forward tank spaces through the break"
+          },
+          {
+            "id": "engine-room-cross",
+            "name": "Stern engine space",
+            "points": [
+              {
+                "aft": 71,
+                "starboard": -10,
+                "above": 5.2
+              },
+              {
+                "aft": 71,
+                "starboard": 0,
+                "above": 5.2
+              },
+              {
+                "aft": 71,
+                "starboard": 10,
+                "above": 5.2
+              }
+            ],
+            "source": "Malta Info Guide & Wikipedia: stern engine room penetration"
+          },
+          {
+            "id": "engine-room-up",
+            "name": "Engine deck shaft",
+            "points": [
+              {
+                "aft": 72,
+                "starboard": 0,
+                "above": 5.2
+              },
+              {
+                "aft": 72,
+                "starboard": 0,
+                "above": 12.5
+              }
+            ],
+            "source": "Malta Info Guide: vertical entry behind the funnel/superstructure"
+          },
+          {
+            "id": "rudder-arch",
+            "name": "Rudder and propeller arch",
+            "points": [
+              {
+                "aft": 114.6,
+                "starboard": -7,
+                "above": 3
+              },
+              {
+                "aft": 114.6,
+                "starboard": 7,
+                "above": 3
+              }
+            ],
+            "source": "Alert Diver & Divernet: propeller and rudder standing on white sand"
+          }
+        ],
+        "parts": [
+          {
+            "id": "bridge-house",
+            "kind": "house",
+            "at": {
+              "aft": 90,
+              "starboard": 0,
+              "above": 9.5
+            },
+            "wings": 7.4,
+            "storeys": [
+              {
+                "length": 20.6,
+                "width": 14.6,
+                "height": 3.9,
+                "deck": 15,
+                "forward": 0.7
+              },
+              {
+                "length": 14.5,
+                "width": 11.4,
+                "height": 2.2,
+                "deck": 12.4,
+                "windows": "ports"
+              },
+              {
+                "length": 7.8,
+                "width": 9.2,
+                "height": 2.2,
+                "forward": 2.4,
+                "windows": "panes"
+              }
+            ],
+            "source": "Wikipedia & MaltaDives: aft tanker bridge and accommodation, top around 18 m, doors and windows removed; Wikimedia photo 7.jpg: a solid block with straight edges. Storey sizes are guesses.",
+            "crisp": true
+          },
+          {
+            "id": "funnel",
+            "kind": "funnel",
+            "at": {
+              "aft": 95,
+              "starboard": 0,
+              "above": 15.5
+            },
+            "size": [3.2, 2.5, 6.2],
+            "source": "MaltaDives & Wikimedia photo 6.jpg: tall, smooth, slightly tapered funnel aft of wheelhouse (top ~14 m)",
+            "crisp": true
+          },
+          {
+            "id": "funnel-stump",
+            "kind": "funnel",
+            "at": {
+              "aft": 98,
+              "starboard": 2.6,
+              "above": 13.4
+            },
+            "size": [1.5, 1.4, 1.8],
+            "source": "Wikimedia photo 6.jpg: a short round casing beside the funnel (size and place guessed)",
+            "crisp": true
+          },
+          {
+            "id": "propeller",
+            "kind": "propeller",
+            "at": {
+              "aft": 106.4,
+              "starboard": 0,
+              "above": 2.8
+            },
+            "size": [4.1, 0.52, 0.14],
+            "source": "Alert Diver, MaltaDives & Wikimedia photo 3.jpg: large four-bladed propeller inside stern aperture",
+            "crisp": true
+          },
+          {
+            "id": "rudder",
+            "kind": "rudder",
+            "at": {
+              "aft": 110.1,
+              "starboard": 0,
+              "above": 1
+            },
+            "size": [2.8, 0.55, 5.2],
+            "source": "Alert Diver, MaltaDives & Wikimedia photo 3.jpg: rudder behind four-bladed propeller on white sand"
+          },
+          {
+            "id": "fore-mast",
+            "kind": "column",
+            "at": {
+              "aft": 10.5,
+              "starboard": 0,
+              "above": 11.3
+            },
+            "to": {
+              "aft": 10.5,
+              "starboard": 0,
+              "above": 19.5
+            },
+            "radius": 0.28,
+            "guess": true
+          },
+          {
+            "id": "fore-winch",
+            "kind": "winch",
+            "at": {
+              "aft": 7,
+              "starboard": 0,
+              "above": 11.95
+            },
+            "size": [2.4, 3.6, 1.4],
+            "guess": true
+          },
+          {
+            "id": "anchor-port",
+            "kind": "anchor",
+            "at": {
+              "aft": 5.5,
+              "starboard": -2.8,
+              "above": 9.2
+            },
+            "radius": 0.75,
+            "guess": true
+          },
+          {
+            "id": "anchor-starboard",
+            "kind": "anchor",
+            "at": {
+              "aft": 5.5,
+              "starboard": 2.8,
+              "above": 9.2
+            },
+            "radius": 0.75,
+            "guess": true
+          },
+          {
+            "id": "bollard-bow-port",
+            "kind": "bollard",
+            "at": {
+              "aft": 4,
+              "starboard": -3.2,
+              "above": 12.15
+            },
+            "guess": true
+          },
+          {
+            "id": "bollard-bow-stbd",
+            "kind": "bollard",
+            "at": {
+              "aft": 4,
+              "starboard": 3.2,
+              "above": 12.15
+            },
+            "guess": true
+          },
+          {
+            "id": "pipe-port-fwd",
+            "kind": "boom",
+            "at": {
+              "aft": 14,
+              "starboard": -3.8,
+              "above": 10.1
+            },
+            "to": {
+              "aft": 58,
+              "starboard": -3.8,
+              "above": 10.1
+            },
+            "radius": 0.22,
+            "source": "Alert Diver: cargo pipes along the main tank deck (exact layout guessed)"
+          },
+          {
+            "id": "pipe-stbd-fwd",
+            "kind": "boom",
+            "at": {
+              "aft": 14,
+              "starboard": 3.8,
+              "above": 10.1
+            },
+            "to": {
+              "aft": 58,
+              "starboard": 3.8,
+              "above": 10.1
+            },
+            "radius": 0.22,
+            "source": "Alert Diver: cargo pipes along the main tank deck (exact layout guessed)"
+          },
+          {
+            "id": "pipe-centre-aft",
+            "kind": "boom",
+            "at": {
+              "aft": 64,
+              "starboard": -3.6,
+              "above": 10.1
+            },
+            "to": {
+              "aft": 79,
+              "starboard": -3.6,
+              "above": 10.1
+            },
+            "radius": 0.22,
+            "source": "Alert Diver: cargo pipes leading aft to the pump/engine area (exact layout guessed)"
+          },
+          {
+            "id": "pipe-stbd-aft",
+            "kind": "boom",
+            "at": {
+              "aft": 64,
+              "starboard": 3.6,
+              "above": 10.1
+            },
+            "to": {
+              "aft": 79,
+              "starboard": 3.6,
+              "above": 10.1
+            },
+            "radius": 0.22,
+            "source": "Alert Diver: cargo pipes leading aft to the pump/engine area (exact layout guessed)"
+          },
+          {
+            "id": "bulkhead-tank-break",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 44.5,
+              "starboard": 0,
+              "above": 5
+            },
+            "size": [0.8, 13.5, 8.8],
+            "door": {
+              "width": 3.8,
+              "height": 4.2
+            },
+            "portholes": false,
+            "guess": true
+          },
+          {
+            "id": "bulkhead-engine-fwd",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 66.5,
+              "starboard": 0,
+              "above": 5
+            },
+            "size": [0.8, 13.5, 8.8],
+            "door": {
+              "width": 3.8,
+              "height": 4.2
+            },
+            "portholes": false,
+            "guess": true
+          },
+          {
+            "id": "vent-port",
+            "kind": "ventilator",
+            "at": {
+              "aft": 92.5,
+              "starboard": -4.4,
+              "above": 15.6
+            },
+            "size": [1, 1, 2.2],
+            "guess": true
+          },
+          {
+            "id": "vent-stbd",
+            "kind": "ventilator",
+            "at": {
+              "aft": 92.5,
+              "starboard": 4.4,
+              "above": 15.6
+            },
+            "size": [1, 1, 2.2],
+            "guess": true
+          },
+          {
+            "id": "break-debris-1",
+            "kind": "debris",
+            "at": {
+              "aft": 59.5,
+              "starboard": 2.5,
+              "above": 0.8
+            },
+            "size": [3.5, 4, 1.6],
+            "guess": true
+          },
+          {
+            "id": "break-debris-2",
+            "kind": "debris",
+            "at": {
+              "aft": 62,
+              "starboard": 7,
+              "above": 0.8
+            },
+            "size": [3.2, 3.6, 1.5],
+            "guess": true
+          },
+          {
+            "id": "bridge-ladder",
+            "kind": "ladder",
+            "at": {
+              "aft": 78.9,
+              "starboard": 0,
+              "above": 9.5
+            },
+            "to": {
+              "aft": 78.9,
+              "starboard": 0,
+              "above": 13.4
+            },
+            "guess": true,
+            "crisp": true
+          },
+          {
+            "id": "bridge-stairs-stbd",
+            "kind": "stairs",
+            "at": {
+              "aft": 74.9,
+              "starboard": 4.6,
+              "above": 9.5
+            },
+            "to": {
+              "aft": 78.7,
+              "starboard": 4.6,
+              "above": 13.4
+            },
+            "source": "Wikimedia photos 4.jpg, 8.jpg, 9.jpg: steep companionway stairs beside the bridge",
+            "size": [1, 1.3, 1],
+            "crisp": true
+          },
+          {
+            "id": "bridge-stairs-port",
+            "kind": "stairs",
+            "at": {
+              "aft": 74.9,
+              "starboard": -4.6,
+              "above": 9.5
+            },
+            "to": {
+              "aft": 78.7,
+              "starboard": -4.6,
+              "above": 13.4
+            },
+            "source": "Wikimedia photos 4.jpg, 8.jpg, 9.jpg: steep companionway stairs beside the bridge",
+            "size": [1, 1.3, 1],
+            "crisp": true
+          },
+          {
+            "id": "hold-ladder-1",
+            "kind": "ladder",
+            "at": {
+              "aft": 24.5,
+              "starboard": 1.8,
+              "above": 1
+            },
+            "to": {
+              "aft": 24.5,
+              "starboard": 1.8,
+              "above": 9.8
+            },
+            "source": "Wikimedia photo 5.jpg: long vertical ladder into hold/tank hatch",
+            "crisp": true
+          },
+          {
+            "id": "capstan-aft",
+            "kind": "capstan",
+            "at": {
+              "aft": 103.8,
+              "starboard": -4,
+              "above": 11.55
+            },
+            "size": [2, 2, 2.3],
+            "source": "Wikimedia photo 2.jpg: two pairs of flanged mooring posts and a capstan on the aft deck (places guessed)",
+            "crisp": true
+          },
+          {
+            "id": "bollard-aft-port",
+            "kind": "bollard",
+            "at": {
+              "aft": 102.2,
+              "starboard": -1.3,
+              "above": 11.5
+            },
+            "size": [1, 1.8, 1.15],
+            "source": "Wikimedia photo 2.jpg: two pairs of flanged mooring posts and a capstan on the aft deck (places guessed)",
+            "radius": 0.34,
+            "crisp": true
+          },
+          {
+            "id": "bollard-aft-stbd",
+            "kind": "bollard",
+            "at": {
+              "aft": 104.6,
+              "starboard": -0.7,
+              "above": 11.55
+            },
+            "size": [1, 1.8, 1.15],
+            "source": "Wikimedia photo 2.jpg: two pairs of flanged mooring posts and a capstan on the aft deck (places guessed)",
+            "radius": 0.34,
+            "crisp": true
+          },
+          {
+            "id": "rail-stern-port",
+            "kind": "railing",
+            "at": {
+              "aft": 100,
+              "starboard": -6.6,
+              "above": 11.45
+            },
+            "to": {
+              "aft": 107,
+              "starboard": -4.2,
+              "above": 11.6
+            },
+            "source": "Wikimedia photo 2.jpg: open railings around aft deck",
+            "crisp": true
+          },
+          {
+            "id": "rail-stern-stbd",
+            "kind": "railing",
+            "at": {
+              "aft": 100,
+              "starboard": 6.6,
+              "above": 11.45
+            },
+            "to": {
+              "aft": 107,
+              "starboard": 4.2,
+              "above": 11.6
+            },
+            "source": "Wikimedia photo 2.jpg: open railings around aft deck",
+            "crisp": true
+          },
+          {
+            "id": "rail-stern-aft",
+            "kind": "railing",
+            "at": {
+              "aft": 107,
+              "starboard": -4.2,
+              "above": 11.6
+            },
+            "to": {
+              "aft": 107,
+              "starboard": 4.2,
+              "above": 11.6
+            },
+            "source": "Wikimedia photo 2.jpg: open railings around aft deck",
+            "crisp": true
+          }
+        ]
+      },
+      {
+        "type": "wall",
+        "name": "West Reef",
+        "position": {
+          "x": -23,
+          "z": -25,
+          "guess": true
+        },
+        "length": 80,
+        "thickness": 12,
+        "crest": {
+          "depth": 10,
+          "guess": true
+        },
+        "bottom": {
+          "depth": 35,
+          "guess": true
+        },
+        "bearing": 135,
+        "batter": 12,
+        "source": "MaltaDives: wreck lies parallel to the limestone West Reef with its starboard side facing the reef (exact distance and dimensions guessed)"
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "bow",
+      "name": "Bow",
+      "x": -45,
+      "z": 31,
+      "depth": 24,
+      "piece": "MV Um El Faroud",
+      "source": "MaltaDives",
+      "labelOffset": [-28, 18]
+    },
+    {
+      "id": "break",
+      "name": "2005–06 break",
+      "x": -8,
+      "z": -4,
+      "depth": 26,
+      "piece": "MV Um El Faroud",
+      "source": "MaltaDives & Wikipedia",
+      "labelOffset": [18, 22]
+    },
+    {
+      "id": "bridge",
+      "name": "Bridge",
+      "x": 29,
+      "z": -27,
+      "depth": 18,
+      "piece": "MV Um El Faroud",
+      "source": "Wikipedia & MaltaDives",
+      "labelOffset": [-18, -22]
+    },
+    {
+      "id": "funnel",
+      "name": "Funnel",
+      "x": 35,
+      "z": -33,
+      "depth": 15,
+      "piece": "MV Um El Faroud",
+      "source": "MaltaDives",
+      "labelOffset": [20, -18]
+    },
+    {
+      "id": "stern",
+      "name": "Stern & rudder",
+      "x": 42,
+      "z": -40,
+      "depth": 34,
+      "piece": "MV Um El Faroud",
+      "source": "Alert Diver & MaltaDives",
+      "labelOffset": [26, 8]
+    },
+    {
+      "id": "west-reef",
+      "name": "West Reef",
+      "x": -22,
+      "z": -26,
+      "depth": 18,
+      "piece": "West Reef",
+      "source": "MaltaDives",
+      "labelOffset": [-24, -18]
+    }
+  ],
+  "species": [
+    {
+      "id": "cratena-peregrina",
+      "name": "Cratena Slug",
+      "scientificName": "Cratena peregrina",
+      "family": "nudibranch",
+      "records": 19,
+      "stream": "own"
+    },
+    {
+      "id": "flabellina-affinis",
+      "name": "Mediterranean Violet Aeolid",
+      "scientificName": "Flabellina affinis",
+      "family": "nudibranch",
+      "records": 5,
+      "stream": "own"
+    },
+    {
+      "id": "felimida-binza",
+      "name": "Harlequin Sea Goddess",
+      "scientificName": "Felimida binza",
+      "family": "nudibranch",
+      "records": 4,
+      "stream": "own"
+    },
+    {
+      "id": "caranx-crysos",
+      "records": 3,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": 38,
+          "depth": 13,
+          "z": -32
+        },
+        "source": "Wikimedia photos 1.jpg, 8.jpg and 9.jpg: shoals over the bridge and funnel (exact place guessed)"
+      }
+    },
+    {
+      "id": "muraena-helena",
+      "records": 3,
+      "stream": "own"
+    },
+    {
+      "id": "sarpa-salpa",
+      "records": 3,
+      "stream": "own"
+    },
+    {
+      "id": "octopus-vulgaris",
+      "name": "Common Octopus",
+      "scientificName": "Octopus vulgaris",
+      "family": "octopus",
+      "records": 2,
+      "stream": "own"
+    },
+    {
+      "id": "sparisoma-cretense",
+      "records": 2,
+      "stream": "own"
+    },
+    {
+      "id": "coscinasterias-tenuispina",
+      "name": "White Sea Star",
+      "scientificName": "Coscinasterias tenuispina",
+      "family": "sea-star",
+      "records": 2,
+      "stream": "own"
+    },
+    {
+      "id": "scorpaena-maderensis",
+      "name": "Madeira Scorpionfish",
+      "scientificName": "Scorpaena maderensis",
+      "family": "scorpionfish",
+      "records": 2,
+      "stream": "own"
+    },
+    {
+      "id": "sphyraena-viridensis",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "paracentrotus-lividus",
+      "name": "Atlantic Purple Sea Urchin",
+      "scientificName": "Paracentrotus lividus",
+      "family": "urchin",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "trachinotus-ovatus",
+      "name": "Pompano",
+      "scientificName": "Trachinotus ovatus",
+      "family": "jack",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "symphodus-tinca",
+      "name": "East Atlantic Peacock Wrasse",
+      "scientificName": "Symphodus tinca",
+      "family": "wrasse",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "scorpaena-scrofa",
+      "name": "Red Scorpionfish",
+      "scientificName": "Scorpaena scrofa",
+      "family": "scorpionfish",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "apogon-imberbis",
+      "name": "Mediterranean Cardinalfish",
+      "scientificName": "Apogon imberbis",
+      "family": "cardinalfish",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "diplodus-vulgaris",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "serranus-scriba",
+      "name": "Painted Comber",
+      "scientificName": "Serranus scriba",
+      "family": "grouper",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "chromis-chromis",
+      "records": 1,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": 37,
+          "depth": 14.5,
+          "z": -33
+        },
+        "source": "Wikimedia photos 1.jpg, 8.jpg and 9.jpg: shoals over the bridge and funnel (exact place guessed)"
+      }
+    },
+    {
+      "id": "sepia-officinalis",
+      "name": "European Common Cuttlefish",
+      "scientificName": "Sepia officinalis",
+      "family": "cuttlefish",
+      "records": 1,
+      "stream": "own"
+    },
+    {
+      "id": "dardanus-calidus",
+      "name": "Red Hermit Crab",
+      "scientificName": "Dardanus calidus",
+      "family": "crab",
+      "records": 1,
+      "stream": "own"
+    }
+  ]
+}

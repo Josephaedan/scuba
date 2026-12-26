@@ -108,6 +108,7 @@ export function createHttpAtlasSource(baseUrl = "./atlas-data"): AtlasSource {
 export const SITES_WITH_BG: ReadonlySet<string> = new Set([
   "usat-liberty",
   "ss-thistlegorm",
+  "um-el-faroud",
   "james-eagan-layne",
   "fujikawa-maru",
   "richelieu-rock",

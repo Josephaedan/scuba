@@ -918,11 +918,63 @@ export function createWreck(
     }
   }
 
-  /** A funnel standing on `at`: a thin round casing with a band round its open top. size is [across, _, tall]. */
+  /** A funnel standing on `at`: a thin round casing with a band round its open top. size is [across, topAcross, tall]. */
   function funnel(p: Part, fr: Frame) {
-    const [across, , tall] = p.size ?? [3.6, 3.6, 8],
+    const [across, topAcross, tall] = p.size ?? [3.6, 3.6, 8],
       radius = across / 2,
+      taper = topAcross > 0 && topAcross < across,
+      topRadius = taper ? topAcross / 2 : radius,
       sides = 16;
+    if (taper) {
+      // A tankship's funnel, narrowing to a domed cap. Thin plates, so that it keeps its smooth outline, and
+      // stands on a house whose plates are not part of the hull's field.
+      const round = 24,
+        lean = radius - topRadius,
+        half = Math.hypot(tall, lean) / 2,
+        wide = Math.tan(Math.PI / round);
+      for (let i = 0; i < round; i++) {
+        const turn = (i / round) * 6.2832,
+          out = add(scale(fr.ex, Math.cos(turn)), fr.ez, Math.sin(turn)),
+          ex = add(scale(fr.ez, Math.cos(turn)), fr.ex, -Math.sin(turn)),
+          ez = norm(add(scale(fr.ey, tall), out, -lean));
+        slabs.push({
+          id: p.id,
+          o: add(point(fr, 0, tall / 2, 0), out, (radius + topRadius) / 2),
+          ex,
+          ey: norm(cross(ez, ex)),
+          ez,
+          hx: radius * wide,
+          hy: 0.08,
+          hz: half,
+          poly: [
+            [-radius * wide, -half],
+            [radius * wide, -half],
+            [topRadius * wide, half],
+            [-topRadius * wide, half],
+          ],
+          solid: true,
+        });
+      }
+      // The band round its top, and the cap.
+      for (const [up, r] of [
+        [tall - 0.3, topRadius + 0.14],
+        [tall, topRadius + 0.14],
+        [tall + 0.18, topRadius * 0.7],
+      ])
+        slabs.push({
+          id: p.id,
+          o: point(fr, 0, up, 0),
+          ex: fr.ex,
+          ey: fr.ey,
+          ez: fr.ez,
+          hx: r,
+          hy: 0.1,
+          hz: r,
+          poly: wheel(r, 0, round),
+          solid: true,
+        });
+      return;
+    }
     for (let i = 0; i < sides; i++) {
       const turn = ((i + 0.5) / sides) * 6.2832,
         c = Math.cos(turn),
@@ -1080,6 +1132,127 @@ export function createWreck(
   }
 
   /**
+   * A four-bladed propeller: a boss, the tailshaft running forward into the hull and broad rounded blades, each
+   * built of thin plates twisted more steeply towards the boss. size is [diameter, hubRadius, bladeThickness].
+   */
+  function propeller(p: Part, fr: Frame) {
+    const [diam, hubR, thick] = p.size ?? [3.8, 0.5, 0.14],
+      R = diam / 2;
+    bar(p, point(fr, -0.55, 0, 0), point(fr, 0.65, 0, 0), hubR);
+    bar(p, point(fr, 0.65, 0, 0), point(fr, 2.8, 0, 0), hubR * 0.52);
+    // How far out and half as wide, both as shares of the radius.
+    const outline = [
+      [0.16, 0.12],
+      [0.3, 0.2],
+      [0.45, 0.31],
+      [0.62, 0.37],
+      [0.77, 0.36],
+      [0.89, 0.28],
+      [0.96, 0.18],
+      [1, 0.05],
+    ];
+    for (let i = 0; i < 4; i++) {
+      const turn = (i * Math.PI) / 2 + 0.12,
+        out = add(scale(fr.ey, Math.cos(turn)), fr.ez, Math.sin(turn)),
+        round = add(scale(fr.ez, Math.cos(turn)), fr.ey, -Math.sin(turn));
+      for (let k = 1; k < outline.length; k++) {
+        const [r0, w0] = outline[k - 1],
+          [r1, w1] = outline[k],
+          pitch = (52 - 30 * ((r0 + r1) / 2)) * RAD,
+          chord = add(scale(round, Math.cos(pitch)), fr.ex, Math.sin(pitch)),
+          half = ((r1 - r0) / 2) * R + 0.01;
+        slabs.push({
+          id: p.id,
+          o: add(fr.o, out, ((r0 + r1) / 2) * R),
+          ex: out,
+          ey: norm(cross(chord, out)),
+          ez: chord,
+          hx: half,
+          hy: thick / 2,
+          hz: Math.max(w0, w1) * R,
+          poly: [
+            [-half, -w0 * R],
+            [half, -w1 * R],
+            [half, w1 * R],
+            [-half, w0 * R],
+          ],
+          solid: true,
+        });
+      }
+    }
+  }
+
+  /**
+   * A steep ship's stairway from its foot at `at` to its head at `to`, forward or aft of it: two side plates, flat
+   * steps between them and a handrail over each side. size[1] is its width.
+   */
+  function stairs(p: Part, fr: Frame) {
+    const a = place(p.at),
+      b = place(p.to ?? p.at),
+      wide = p.size?.[1] ?? 1.2,
+      run = sub(b, a),
+      long = len(run),
+      up = norm(run),
+      steps = Math.max(2, Math.round(dot(run, fr.ey) / 0.36));
+    for (const side of [-1, 1]) {
+      const v = (side * wide) / 2,
+        foot = add(a, fr.ez, v),
+        head = add(b, fr.ez, v);
+      slabs.push({
+        id: p.id,
+        o: add(foot, run, 0.5),
+        ex: up,
+        ey: fr.ez,
+        ez: norm(cross(fr.ez, up)),
+        hx: long / 2,
+        hy: 0.05,
+        hz: 0.17,
+        solid: true,
+        cell: 0.17,
+      });
+      const rail = (x: Vec3) => add(x, fr.ey, 1);
+      tubes.push({
+        id: p.id,
+        a: rail(foot),
+        b: rail(head),
+        radius: 0.09,
+        grown: true,
+      });
+      for (const t of [0, 0.5, 1]) {
+        const at = add(foot, run, t);
+        tubes.push({ id: p.id, a: at, b: rail(at), radius: 0.085 });
+      }
+    }
+    for (let i = 1; i <= steps; i++)
+      slabs.push({
+        id: p.id,
+        o: add(a, run, (i - 0.5) / steps),
+        ex: fr.ex,
+        ey: fr.ey,
+        ez: fr.ez,
+        hx: 0.17,
+        hy: 0.05,
+        hz: wide / 2,
+        solid: true,
+        cell: 0.17,
+      });
+  }
+
+  /** A mooring capstan: a base ring, a broad step, the waisted drum and its flanged head. size is [across, _, tall]. */
+  function capstan(p: Part, fr: Frame) {
+    const [across, , tall] = p.size ?? [2, 2, 2],
+      r = across / 2;
+    for (const [from, to, radius] of [
+      [0, 0.16, r],
+      [0.16, 0.42, r * 0.82],
+      [0.42, 0.52, r * 0.9],
+      [0.52, 0.9, r * 0.42],
+      [0.9, 1, r * 0.62],
+    ])
+      bar(p, point(fr, 0, from * tall, 0), point(fr, 0, to * tall, 0), radius);
+  }
+
+  /**
    * A blade close behind its post under the counter, and the heel of the keel running forward from the post's
    * foot to the hull. `at` is the middle of the blade. The gap is between the post and the hull.
    */
@@ -1207,11 +1380,12 @@ export function createWreck(
 
   /** A pair of mooring posts on their plate. */
   function bollard(p: Part, fr: Frame) {
-    const tall = p.size?.[2] ?? 1.2;
-    sheet(p, fr, [0, 0.1, 0], plate(0.45, 0.95), 0.2, true);
-    for (const v of [-0.48, 0.48]) {
-      bar(p, point(fr, 0, 0, v), point(fr, 0, tall, v), 0.2);
-      bar(p, point(fr, 0, tall, v), point(fr, 0, tall + 0.14, v), 0.29);
+    const tall = p.size?.[2] ?? 1.2,
+      r = p.radius ?? 0.2;
+    sheet(p, fr, [0, 0.1, 0], plate(r * 2.25, r * 4.75), 0.2, true);
+    for (const v of [-r * 2.4, r * 2.4]) {
+      bar(p, point(fr, 0, 0, v), point(fr, 0, tall, v), r);
+      bar(p, point(fr, 0, tall, v), point(fr, 0, tall + 0.14, v), r + 0.09);
     }
   }
 
@@ -1507,6 +1681,8 @@ export function createWreck(
       glows.push({ c: fr.o, r: 6 });
       continue;
     }
+    const tubed = tubes.length,
+      slabbed = slabs.length;
     switch (p.kind) {
       case "bulkhead":
         bulkhead(p);
@@ -1516,6 +1692,15 @@ export function createWreck(
         break;
       case "rudder":
         rudder(p, fr);
+        break;
+      case "propeller":
+        propeller(p, fr);
+        break;
+      case "stairs":
+        stairs(p, fr);
+        break;
+      case "capstan":
+        capstan(p, fr);
         break;
       case "boom":
         thin(p, p.radius ?? 0.38, (p.radius ?? 0.38) + 0.12);
@@ -2242,6 +2427,9 @@ export function createWreck(
         break;
       }
     }
+    if (p.crisp)
+      for (const made of [...tubes.slice(tubed), ...slabs.slice(slabbed)])
+        made.crisp = true;
   }
 
   const shell = sections.map((_, i) => solids[i]);
