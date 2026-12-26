@@ -1,4 +1,5 @@
 // Builds a compact top-down bathymetry map SVG from the dive's own Terrain mesh (no network requests).
+import { hypot3 } from "../maths/hypot";
 import type { Site } from "../config/parse";
 import type { Terrain } from "../terrain/mesh";
 import { floorAt, sampleFloor } from "../atlas/reef-map";
@@ -22,7 +23,12 @@ const MH = 196;
  * Samples the built terrain mesh into a compact top-down SiteTopo and renders its solid bathymetry SVG.
  * Runs once during dive setup (~10 ms) and works for any site, including embedded dives and file:// URLs.
  */
-export function buildMiniMap(site: Site, terrain: Terrain): MiniMapInfo {
+export function buildMiniMap(
+  site: Site,
+  terrain: Pick<Terrain, "V" | "I"> & {
+    field: Pick<Terrain["field"], "floorHeight">;
+  },
+): MiniMapInfo {
   const isWreck = site.terrain.pieces.some((p) => p.type === "wreck");
   const slope = site.terrain.pieces.find((p) => p.type === "slope");
   const rot = site.id === "usat-liberty" ? 67 : slope ? slope.bearing : 180;
@@ -59,9 +65,9 @@ export function buildMiniMap(site: Site, terrain: Terrain): MiniMapInfo {
     const by = V[i1 + 1];
     const cy = V[i2 + 1];
     const m = Math.max(
-      Math.round(Math.hypot(V[i0 + 3], V[i0 + 4], V[i0 + 5])),
-      Math.round(Math.hypot(V[i1 + 3], V[i1 + 4], V[i1 + 5])),
-      Math.round(Math.hypot(V[i2 + 3], V[i2 + 4], V[i2 + 5])),
+      Math.round(hypot3(V[i0 + 3], V[i0 + 4], V[i0 + 5])),
+      Math.round(hypot3(V[i1 + 3], V[i1 + 4], V[i1 + 5])),
+      Math.round(hypot3(V[i2 + 3], V[i2 + 4], V[i2 + 5])),
     );
 
     const denom = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);

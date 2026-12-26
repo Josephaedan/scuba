@@ -5,6 +5,7 @@
 // The ship is described upright, in its own coordinates: `aft` metres back from the bow, `starboard` metres to the
 // right of the centreline and `above` metres over the keel. It is then turned to its heading, rolled by its lean
 // and set down with its lowest side at `bottom`.
+import { hypot2, hypot3 } from "../maths/hypot";
 import type { Wreck } from "../config/parse";
 import { vn } from "../maths/noise";
 import { clamp, ss } from "../maths/util";
@@ -112,7 +113,7 @@ function box(
     qy = Math.abs(y) - hy,
     qz = Math.abs(z) - hz;
   return (
-    Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) +
+    hypot3(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) +
     Math.min(Math.max(qx, qy, qz), 0)
   );
 }
@@ -126,7 +127,7 @@ function cylinder(
   const qa = Math.abs(along) - half,
     qr = out - radius;
   return (
-    Math.hypot(Math.max(qa, 0), Math.max(qr, 0)) + Math.min(Math.max(qa, qr), 0)
+    hypot2(Math.max(qa, 0), Math.max(qr, 0)) + Math.min(Math.max(qa, qr), 0)
   );
 }
 function capsule(
@@ -148,10 +149,10 @@ function capsule(
     0,
     1,
   );
-  return Math.hypot(px - bx * t, py - by * t, pz - bz * t) - r;
+  return hypot3(px - bx * t, py - by * t, pz - bz * t) - r;
 }
 const toBox = (lo: Vec3, hi: Vec3, x: number, y: number, z: number) =>
-  Math.hypot(
+  hypot3(
     Math.max(lo[0] - x, 0, x - hi[0]),
     Math.max(lo[1] - y, 0, y - hi[1]),
     Math.max(lo[2] - z, 0, z - hi[2]),
@@ -241,6 +242,8 @@ function plainForm(
 export function createWreck(
   w: Wreck,
   floorY: (x: number, z: number) => number,
+  /** False for a ship that is only asked about, whose fine parts need no triangles. */
+  drawn = true,
 ) {
   const L = w.length,
     B = w.beam,
@@ -377,7 +380,7 @@ export function createWreck(
     const qs = Math.abs(s) - half + bilge,
       qh = Math.abs(h - mid) - mid + bilge;
     const across =
-      Math.hypot(Math.max(qs, 0), Math.max(qh, 0)) +
+      hypot2(Math.max(qs, 0), Math.max(qh, 0)) +
       Math.min(Math.max(qs, qh), 0) -
       bilge;
     const tapers = a < 32 || a > L - 28;
@@ -512,17 +515,35 @@ export function createWreck(
     name: r.name,
     points: r.points.map((p) => onShip(p.aft, p.starboard, p.above)),
   }));
+  /** Every leg of the routes: where it starts, and the way and the length squared to its end. */
+  const legs = routes.flatMap((r) =>
+    r.points.slice(1).map((b, i) => {
+      const a = r.points[i],
+        run = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      return [
+        ...a,
+        ...run,
+        run[0] * run[0] + run[1] * run[1] + run[2] * run[2] || 1,
+      ];
+    }),
+  );
   /** Distance to the nearest route's centre line. */
-  const toRoute = (x: number, y: number, z: number) =>
-    routes.reduce(
-      (d, r) =>
-        r.points.reduce(
-          (e, b, i) =>
-            i ? Math.min(e, capsule(x, y, z, r.points[i - 1], b, 0)) : e,
-          d,
-        ),
-      1e3,
-    );
+  const toRoute = (x: number, y: number, z: number) => {
+    let d = 1e3;
+    for (const [ax, ay, az, bx, by, bz, long] of legs) {
+      const px = x - ax,
+        py = y - ay,
+        pz = z - az,
+        t = clamp((px * bx + py * by + pz * bz) / long, 0, 1),
+        qx = px - bx * t,
+        qy = py - by * t,
+        qz = pz - bz * t;
+      // Most legs are farther than the nearest so far, which their squares tell without a root.
+      if (qx * qx + qy * qy + qz * qz > d * d * 1.000001) continue;
+      d = Math.min(d, hypot3(qx, qy, qz));
+    }
+    return d;
+  };
   /** How far from a route's centre line the hull is broken back, so that it swims 2.5 m wide or more. */
   const PASSAGE = 1.85;
 
@@ -546,8 +567,11 @@ export function createWreck(
   const glows: { c: Vec3; r: number }[] = [];
   /** Spheres where nothing grows, so that the ways through stay open. */
   const clearings: { c: Vec3; r: number }[] = [];
-  /** For each wall with doorways or windows: true where a ball of radius r round p would stand across one. */
-  const doorways: ((p: number[], r: number) => boolean)[] = [];
+  /**
+   * For each wall with doorways or windows: true where a ball of radius r round p would stand across one. `on` is
+   * coords(p).
+   */
+  const doorways: ((p: number[], r: number, on: number[]) => boolean)[] = [];
 
   for (const { at, size } of hatches)
     clearings.push({
@@ -560,7 +584,7 @@ export function createWreck(
     if (smooth)
       clearings.push({
         c: onShip(at.aft, at.starboard, at.above),
-        r: Math.hypot(size[0], size[1], size[2]) / 2 + 1,
+        r: hypot3(size[0], size[1], size[2]) / 2 + 1,
       });
 
   // The lid of a hatch in the deck, hinged along its upper edge and left standing open, with its stiffeners.
@@ -675,7 +699,7 @@ export function createWreck(
         d = Math.max(
           d,
           0.55 -
-            Math.hypot(
+            hypot2(
               s - (at.starboard - door.width / 2 + ds),
               h - (at.above + dh),
             ),
@@ -690,15 +714,14 @@ export function createWreck(
       to: onShip(at.aft + 5, at.starboard, at.above),
     });
     // The doorway and the three round ports beside it.
-    doorways.push((q, r) => {
-      const [a, s, h] = coords(q);
+    doorways.push((_, r, [a, s, h]) => {
       if (Math.abs(a - at.aft) > T / 2 + 0.5 + r) return false;
       return (
         (Math.abs(s - at.starboard) < door.width / 2 + r &&
           Math.abs(h - at.above) < door.height / 2 + r) ||
         ports.some(
           ([ds, dh]) =>
-            Math.hypot(
+            hypot2(
               s - (at.starboard - door.width / 2 + ds),
               h - (at.above + dh),
             ) <
@@ -712,7 +735,7 @@ export function createWreck(
   function deckhouse(p: Part, fr: Frame) {
     const [along, across, tall] = p.size ?? [10, 10, 3];
     const at = "aft" in p.at ? p.at : undefined;
-    local(p.id, fr, Math.hypot(along, across, tall * 2) / 2 + 2, (l, up, v) => {
+    local(p.id, fr, hypot3(along, across, tall * 2) / 2 + 2, (l, up, v) => {
       const o = box(l, up - tall / 2, v, along / 2, tall / 2, across / 2);
       let d = Math.max(o, -(o + 0.95));
       if (d > 2) return d;
@@ -772,9 +795,7 @@ export function createWreck(
       const x = row(u + span, 1.7) / 0.56,
         head = Math.max(0, w - (high / 2 - 0.95)) / 0.56;
       return (
-        Math.abs(u) < span - 0.7 &&
-        w > -high / 2 + 0.8 &&
-        Math.hypot(x, head) < 1
+        Math.abs(u) < span - 0.7 && w > -high / 2 + 0.8 && hypot2(x, head) < 1
       );
     };
 
@@ -806,10 +827,15 @@ export function createWreck(
       // What is cut here by design is a doorway or a window: nothing grows across it.
       if (hole)
         doorways.push((q, r) => {
-          const d = sub(q, o);
-          if (Math.abs(dot(d, ey)) > r + 0.5) return false;
-          const u = dot(d, ex),
-            w = dot(d, ez);
+          const x = q[0] - o[0],
+            y = q[1] - o[1],
+            z = q[2] - o[2];
+          if (Math.abs(x * ey[0] + y * ey[1] + z * ey[2]) > r + 0.5)
+            return false;
+          const u = x * ex[0] + y * ex[1] + z * ex[2],
+            w = x * ez[0] + y * ez[1] + z * ez[2];
+          if (Math.abs(u) > hx + r + 1e-6 || Math.abs(w) > hz + r + 1e-6)
+            return false;
           return [-r, 0, r].some((du) =>
             [-r, 0, r].some(
               (dw) =>
@@ -907,11 +933,11 @@ export function createWreck(
               row(u + span, 6.4) < 0.9 &&
               Math.abs(w) < 0.8
             : windows === "ports"
-              ? Math.hypot(row(u + span, 2.2), w - 0.25) < 0.27 &&
+              ? hypot2(row(u + span, 2.2), w - 0.25) < 0.27 &&
                 Math.abs(u) < span - 0.6
               : windows === "panes" &&
                 Math.abs(u) < span - 0.3 &&
-                Math.hypot(row(u + span, 1.05) / 0.36, (w - 0.35) / 0.4) < 1.08;
+                hypot2(row(u + span, 1.05) / 0.36, (w - 0.35) / 0.4) < 1.08;
       for (const side of [1, -1]) {
         // The doorways a diver goes through, fore and aft in the lowest storey.
         const door = (u: number, w: number) =>
@@ -1008,7 +1034,7 @@ export function createWreck(
       // stands on a house whose plates are not part of the hull's field.
       const round = 24,
         lean = radius - topRadius,
-        half = Math.hypot(tall, lean) / 2,
+        half = hypot2(tall, lean) / 2,
         wide = Math.tan(Math.PI / round);
       for (let i = 0; i < round; i++) {
         const turn = (i / round) * 6.2832,
@@ -1344,7 +1370,7 @@ export function createWreck(
       Math.min(
         box(l, up, v, long / 2, tall / 2, thick / 2),
         // The post runs up into the hull, and the pintles hold the blade to it.
-        cylinder(up - 1.2, Math.hypot(l - post, v), tall / 2 + 1.4, 0.42),
+        cylinder(up - 1.2, hypot2(l - post, v), tall / 2 + 1.4, 0.42),
         box(l - long / 2, Math.abs(up) - tall * 0.32, v, 0.4, 0.22, 0.3),
         box(l - post - reach / 2, up - heel, v, reach / 2 + 0.2, 0.42, 0.42),
       ),
@@ -1508,8 +1534,8 @@ export function createWreck(
             !within(l, up) ||
             (Math.abs(l - (nose - 1.05)) < 0.55 &&
               Math.abs(up - (tall - 0.8)) < 0.4) ||
-            Math.hypot(l - wheelAt, up - 0.9) < 0.9 ||
-            Math.hypot(l - back - 0.55, (up - 1.7) * 1.5) <
+            hypot2(l - wheelAt, up - 0.9) < 0.9 ||
+            hypot2(l - back - 0.55, (up - 1.7) * 1.5) <
               0.25 + 0.3 * vn(l * 3, up * 3, seed + v)
           );
         },
@@ -1539,7 +1565,7 @@ export function createWreck(
       const [c, d] = outline[(i + 1) % outline.length],
         dl = c - a,
         du = d - b,
-        span = Math.hypot(dl, du),
+        span = hypot2(dl, du),
         ex = norm(add(scale(fr.ex, dl), fr.ey, du));
       if (i === outline.length - 1) return;
       slabs.push({
@@ -1663,7 +1689,7 @@ export function createWreck(
     /** A rent with a ragged edge, `a` long and `b` across about (l, up). */
     const rent =
       (l: number, up: number, a: number, b: number) => (x: number, y: number) =>
-        Math.hypot((x - l) / a, (y - up) / b) +
+        hypot2((x - l) / a, (y - up) / b) +
           0.55 * vn(x * 1.7, y * 1.7, seed) +
           0.3 * vn(x * 5, y * 5, seed) <
         1;
@@ -1965,7 +1991,7 @@ export function createWreck(
   function chain(p: Part) {
     const a = place(p.at),
       b = place(p.to ?? p.at),
-      length = Math.hypot(b[0] - a[0], b[2] - a[2]) + Math.abs(b[1] - a[1]),
+      length = hypot2(b[0] - a[0], b[2] - a[2]) + Math.abs(b[1] - a[1]),
       links = Math.ceil(length / 0.55);
     const along = (t: number): Vec3 => {
       const x = a[0] + (b[0] - a[0]) * t,
@@ -2008,10 +2034,10 @@ export function createWreck(
           0.08 * vn(l * 4.7, up * 4.3 + 7, v * 4.7);
         let d = Math.min(
           // Wide overgrown pedestal + gun shield/carriage mount
-          cylinder(up - 0.85, Math.hypot(l, v), 0.85, 1.2),
+          cylinder(up - 0.85, hypot2(l, v), 0.85, 1.2),
           box(l + 0.15, up - 1.75, v, 0.95, 0.85, 1.15) - 0.15,
           // Rounded upper shield hood
-          cylinder(v, Math.hypot(l + 0.05, up - 2.15), 1.05, 0.88),
+          cylinder(v, hypot2(l + 0.05, up - 2.15), 1.05, 0.88),
           // Thick lumpy barrel merged right into the mount (no floating gap)
           capsule(
             l,
@@ -2022,7 +2048,7 @@ export function createWreck(
             rad * 1.38 + lump,
           ),
           // Bulbous encrusted muzzle cluster
-          Math.hypot(l - long * 0.88, up - 2.22, v) - (rad * 1.65 + lump),
+          hypot3(l - long * 0.88, up - 2.22, v) - (rad * 1.65 + lump),
           // Hanging coral/hydroid mass underneath mid-barrel and muzzle
           capsule(
             l,
@@ -2051,9 +2077,9 @@ export function createWreck(
     local(p.id, fr, Math.max(4, long), (l, up, v) =>
       Math.min(
         // Heavy conical pedestal bolted to the deck
-        cylinder(up - 0.65, Math.hypot(l, v), 0.65, 1.05),
+        cylinder(up - 0.65, hypot2(l, v), 0.65, 1.05),
         // Turntable flange ring
-        cylinder(up - 1.32, Math.hypot(l, v), 0.16, 1.25),
+        cylinder(up - 1.32, hypot2(l, v), 0.16, 1.25),
         // Carriage cheeks / side trunnion brackets
         box(l - 0.1, up - 1.75, Math.abs(v) - 0.55, 0.45, 0.48, 0.22),
         // Breech block behind trunnions
@@ -2154,7 +2180,9 @@ export function createWreck(
     const fr = frameAt(p);
     if ((CRISP_KINDS as readonly string[]).includes(p.kind)) {
       // a part on the floor has its heading in its frame already
-      crisp.push(crispPart("aft" in p.at ? p : { ...p, heading: 0 }, fr));
+      crisp.push(
+        crispPart("aft" in p.at ? p : { ...p, heading: 0 }, fr, drawn),
+      );
       glows.push({ c: fr.o, r: 6 });
       continue;
     }
@@ -2223,7 +2251,7 @@ export function createWreck(
         const [long, wide] = p.size ?? [6, 4.4],
           radius = wide / 2;
         local(p.id, fr, long / 2 + radius + 1, (l, up, v) => {
-          const out = Math.hypot(up, v);
+          const out = hypot2(up, v);
           let d = cylinder(l, out, long / 2, radius);
           // Furnace mouths in the forward end, and valves on top.
           for (const x of [-radius * 0.45, radius * 0.45])
@@ -2231,13 +2259,13 @@ export function createWreck(
               d,
               -cylinder(
                 l - long / 2,
-                Math.hypot(up + radius * 0.3, v - x),
+                hypot2(up + radius * 0.3, v - x),
                 1.2,
                 0.6,
               ),
             );
           for (const x of [-long * 0.25, long * 0.2])
-            d = Math.min(d, Math.hypot(l - x, up - radius - 0.2, v) - 0.55);
+            d = Math.min(d, hypot3(l - x, up - radius - 0.2, v) - 0.55);
           // Riveted bands.
           return Math.min(
             d,
@@ -2269,7 +2297,7 @@ export function createWreck(
         const [wide, , tall] = p.size ?? [4, 4, 3.6],
           radius = tall / 2;
         local(p.id, fr, wide + tall, (l, up, v) => {
-          const out = Math.hypot(l, up);
+          const out = hypot2(l, up);
           let d = cylinder(v, out, wide / 2, radius * 0.55);
           for (const k of [-0.5, -0.17, 0.17, 0.5])
             d = Math.min(
@@ -2333,10 +2361,10 @@ export function createWreck(
       case "gear": {
         const radius = (p.size?.[0] ?? 3.4) / 2;
         local(p.id, fr, radius + 2, (l, up, v) => {
-          const out = Math.hypot(l, v),
+          const out = hypot2(l, v),
             teeth = 0.18 * Math.max(0, Math.cos(Math.atan2(v, l) * 16));
           return Math.min(
-            Math.hypot(out - radius + 0.3, up - 0.5) - 0.5 - teeth,
+            hypot2(out - radius + 0.3, up - 0.5) - 0.5 - teeth,
             cylinder(up - 0.5, out, 0.55, radius * 0.3),
             box(l, up - 0.5, v, radius - 0.3, 0.45, 0.45),
             box(l, up - 0.5, v, 0.45, 0.45, radius - 0.3),
@@ -2425,13 +2453,13 @@ export function createWreck(
             // Four stout wheels (solid discs thick enough for the grid)
             cylinder(
               Math.abs(v) - wide * 0.42,
-              Math.hypot(l - long * 0.32, up - wR),
+              hypot2(l - long * 0.32, up - wR),
               0.28,
               wR,
             ),
             cylinder(
               Math.abs(v) - wide * 0.42,
-              Math.hypot(l + long * 0.28, up - wR),
+              hypot2(l + long * 0.28, up - wR),
               0.28,
               wR,
             ),
@@ -2749,23 +2777,18 @@ export function createWreck(
             // Running plate / deck along full length
             box(l, up - deckY, v, long * 0.49, 0.2, wide * 0.48),
             // Long cylindrical boiler standing proud of the running plate
-            cylinder(
-              l - long * 0.07,
-              Math.hypot(up - boilerY, v),
-              long * 0.36,
-              bR,
-            ),
+            cylinder(l - long * 0.07, hypot2(up - boilerY, v), long * 0.36, bR),
             // Slightly wider smokebox collar at front
             cylinder(
               l - long * 0.34,
-              Math.hypot(up - boilerY, v),
+              hypot2(up - boilerY, v),
               long * 0.11,
               bR * 1.09,
             ),
             // Domed smokebox door on the front face
             cylinder(
               l - long * 0.455,
-              Math.hypot(up - boilerY, v),
+              hypot2(up - boilerY, v),
               0.18,
               bR * 0.72,
             ),
@@ -3179,15 +3202,17 @@ export function createWreck(
       y,
       z,
     );
-    if (d < 1.2)
+    if (d < 1.2) {
+      const lump = Math.max(0, vn(x * 1.3, y * 1.3, z * 1.3));
       d =
         (d -
           // Lumps along the edges.
-          0.08 * edge([x, y, z]) * Math.max(0, vn(x * 1.3, y * 1.3, z * 1.3)) -
+          (lump ? 0.08 * edge([x, y, z]) * lump : 0) -
           0.11 -
           0.025 * vn(x * 0.9, y * 0.9, z * 0.9) -
           0.04 * vn(x * 2.3, y * 2.3, z * 2.3)) *
         0.9;
+    }
     return d;
   }
 
@@ -3203,7 +3228,7 @@ export function createWreck(
         s = dot(d, sec.r),
         h = dot(d, sec.u) + H / 2;
       if (a < sec.a0 - 2 || a > sec.a1 + 2) continue;
-      const off = Math.hypot(Math.abs(s) - halfBeam(a), h - deck(a));
+      const off = hypot2(Math.abs(s) - halfBeam(a), h - deck(a));
       best = Math.max(best, 1 - ss(0.7, 1.9, off));
     }
     return best;
@@ -3217,12 +3242,19 @@ export function createWreck(
     let best: Vec3 = [0, 0, 0],
       least = Infinity;
     for (const sec of sections) {
-      const d = sub(p, sec.c),
-        a = L / 2 - dot(d, sec.f),
+      const { c, f, r, u } = sec,
+        x = p[0] - c[0],
+        y = p[1] - c[1],
+        z = p[2] - c[2],
+        a = L / 2 - (x * f[0] + y * f[1] + z * f[2]),
         outside = Math.max(sec.a0 - a, a - Math.min(sec.a1, L), 0);
       if (outside < least) {
         least = outside;
-        best = [a, dot(d, sec.r), dot(d, sec.u) + H / 2];
+        best = [
+          a,
+          x * r[0] + y * r[1] + z * r[2],
+          x * u[0] + y * u[1] + z * u[2] + H / 2,
+        ];
       }
     }
     return best;
@@ -3319,6 +3351,18 @@ export function createWreck(
     return 0;
   }
 
+  let spheres: Float64Array | undefined;
+  /** The middle and reach of a sphere round each tube, then round each slab, for nearest(). */
+  const thinSpheres = (): Float64Array =>
+    Float64Array.from([
+      ...tubes.flatMap(({ a, b, radius }) => [
+        (a[0] + b[0]) / 2,
+        (a[1] + b[1]) / 2,
+        (a[2] + b[2]) / 2,
+        len(sub(b, a)) / 2 + radius,
+      ]),
+      ...slabs.flatMap((t) => [...t.o, t.hx + t.hz + 2 * Math.max(t.hy, 0.3)]),
+    ]);
   return {
     holes: named,
     cargoAt,
@@ -3388,30 +3432,19 @@ export function createWreck(
         if (q < d) [id, d] = [s.id, q];
       }
       // A thin part whose whole sphere is farther off than the best so far cannot be it.
-      const beyond = (x: number, y: number, z: number, reach: number) =>
-        (p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2 >
-        Math.max(0, d + reach) ** 2;
-      for (const t of tubes) {
-        const [a, b] = [t.a, t.b];
-        if (
-          beyond(
-            (a[0] + b[0]) / 2,
-            (a[1] + b[1]) / 2,
-            (a[2] + b[2]) / 2,
-            len(sub(b, a)) / 2 + t.radius,
-          )
-        )
-          continue;
-        const q = capsule(p[0], p[1], p[2], a, b, t.radius);
-        if (q < d) [id, d] = [t.id, q];
-      }
-      for (const t of slabs) {
-        if (
-          beyond(t.o[0], t.o[1], t.o[2], t.hx + t.hz + 2 * Math.max(t.hy, 0.3))
-        )
-          continue;
-        const q = slabDistance(t, p[0], p[1], p[2]) + 0.3 - t.hy;
-        if (q < d) [id, d] = [t.id, q];
+      const at = (spheres ??= thinSpheres());
+      for (let i = 0; i < at.length / 4; i++) {
+        const x = px - at[i * 4],
+          y = py - at[i * 4 + 1],
+          z = pz - at[i * 4 + 2],
+          far = Math.max(0, d + at[i * 4 + 3]);
+        if (x * x + y * y + z * z > far * far) continue;
+        const thin = i < tubes.length ? tubes[i] : slabs[i - tubes.length],
+          q =
+            "radius" in thin
+              ? capsule(px, py, pz, thin.a, thin.b, thin.radius)
+              : slabDistance(thin, px, py, pz) + 0.3 - thin.hy;
+        if (q < d) [id, d] = [thin.id, q];
       }
       return [id, d];
     },
@@ -3419,9 +3452,26 @@ export function createWreck(
      * True where a ball of radius `r` round p stays out of the 2.5 m a diver swims through, from over every
      * hatch, and out of every doorway.
      */
-    keepsClear(p: number[], r: number): boolean {
-      if (toRoute(p[0], p[1], p[2]) < 1.25 + r) return false;
-      const [a, s, h] = coords(p);
+    /**
+     * How far round p there is neither a way through nor a clearing but those of the hatches. Less than 0 inside
+     * one.
+     */
+    roomAt(p: number[]): number {
+      let room = toRoute(p[0], p[1], p[2]) - 1.25;
+      for (let i = hatches.length; i < clearings.length; i++) {
+        const { c, r } = clearings[i];
+        room = Math.min(
+          room,
+          hypot3(p[0] - c[0], p[1] - c[1], p[2] - c[2]) - r,
+        );
+      }
+      return room;
+    },
+    /** With `roomy`, the ball is known to lie within what roomAt() gives. */
+    keepsClear(p: number[], r: number, roomy = false): boolean {
+      if (!roomy && toRoute(p[0], p[1], p[2]) < 1.25 + r) return false;
+      const on = coords(p),
+        [a, s, h] = on;
       for (const { at, size } of hatches)
         if (
           Math.abs(a - at.aft) < size[0] / 2 + r &&
@@ -3430,17 +3480,23 @@ export function createWreck(
         )
           return false;
       // The first of the clearings are the wide ones round the hatches, which the test above is closer about.
-      return !(
-        clearings
-          .slice(hatches.length)
-          .some((c) => dot(sub(p, c.c), sub(p, c.c)) < (c.r + r) ** 2) ||
-        doorways.some((across) => across(p, r))
-      );
+      for (let i = hatches.length; !roomy && i < clearings.length; i++) {
+        const c = clearings[i],
+          off = sub(p, c.c);
+        if (dot(off, off) < (c.r + r) ** 2) return false;
+      }
+      for (const across of doorways) if (across(p, r, on)) return false;
+      return true;
     },
     /** True where a point of the ship is exposed enough to bear growth. */
-    mayGrow: (p: number[]) =>
-      toRoute(p[0], p[1], p[2]) > 2 &&
-      !clearings.some((c) => dot(sub(p, c.c), sub(p, c.c)) < c.r * c.r) &&
-      !doorways.some((across) => across(p, 0.35)),
+    mayGrow(p: number[]): boolean {
+      if (toRoute(p[0], p[1], p[2]) <= 2) return false;
+      for (const c of clearings) {
+        const off = sub(p, c.c);
+        if (dot(off, off) < c.r * c.r) return false;
+      }
+      const on = coords(p);
+      return !doorways.some((across) => across(p, 0.35, on));
+    },
   };
 }

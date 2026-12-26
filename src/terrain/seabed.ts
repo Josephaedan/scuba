@@ -3,6 +3,7 @@
 // Its growth comes from a random stream of its own, seeded by where the tile is.
 //
 // The work is done on the main thread in small slices: a tile takes a fraction of a millisecond.
+import { hypot2 } from "../maths/hypot";
 import type { Field } from "./field";
 import { moundHeight } from "./mounds";
 import { filled } from "./reef-chunks";
@@ -221,7 +222,7 @@ export function createSeabed(
         grown = r(),
         colour = r(),
         turn = r();
-      if (Math.hypot(x, z) < field.moundsFrom) continue;
+      if (hypot2(x, z) < field.moundsFrom) continue;
       const rocky = moundHeight(x, z, field.moundsFrom) > 0.25;
       if (!rocky && pick > 0.04) continue;
       const k = !rocky
@@ -314,7 +315,7 @@ export function createSeabed(
     let changed = false;
     // from the whole of the eye's tile, so that nothing here depends on where in it the eye is
     const distance = (ix: number, iz: number) =>
-      Math.hypot(
+      hypot2(
         Math.max(Math.abs(ix * TILE - x) - TILE, 0),
         Math.max(Math.abs(iz * TILE - z) - TILE, 0),
       );

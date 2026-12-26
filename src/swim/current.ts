@@ -1,5 +1,6 @@
 // Shared ocean current and surge model: velocity as a function of place, depth, time and terrain shelter.
 // Diver, particles, bubbles, plants, fish and the dive computer all read this module so they agree on direction.
+import { hypot2 } from "../maths/hypot";
 import { clamp, ss } from "../maths/util";
 import type { Vec3 } from "../maths/types";
 import type { Site } from "../config/parse";
@@ -147,7 +148,7 @@ export function sampleCurrent(
 
   const vx = base[0] + sx;
   const vz = base[2] + sz;
-  const speed = Math.hypot(vx, vz);
+  const speed = hypot2(vx, vz);
   return {
     v: [vx, 0, vz],
     base,
@@ -168,7 +169,7 @@ export const wrapSnow = (x: number, size = SNOW_BOX): number =>
  * Caps a current vector for applying drift to the diver so a normal kick always makes headway back to start.
  */
 export function diverCurrentVelocity(v: readonly number[]): Vec3 {
-  const sp = Math.hypot(v[0], v[2]);
+  const sp = hypot2(v[0], v[2]);
   if (sp <= DIVER_MAX_CURRENT) return [v[0], 0, v[2]];
   const k = DIVER_MAX_CURRENT / sp;
   return [v[0] * k, 0, v[2] * k];

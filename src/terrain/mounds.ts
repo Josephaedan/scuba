@@ -1,6 +1,7 @@
 // Low rocky outcrops on the seabed beyond the boundary of a site, so that the floor there is not bare forever.
 // They are part of the floor height, so the CPU and GPU terrain queries, the diver and the mesh all agree on them.
 // Which outcrop is where depends only on the position. Nothing is drawn from the random stream.
+import { hypot2 } from "../maths/hypot";
 import { h3, vn } from "../maths/noise";
 
 /** Side of the square that holds at most one outcrop, m. */
@@ -19,7 +20,7 @@ export function moundHeight(x: number, z: number, from: number): number {
     cz = (k + 0.3 + 0.4 * h3(i, 3, k)) * SQUARE,
     r = 2 + 2.2 * h3(i, 4, k);
   // The whole outcrop lies beyond the limit.
-  if (Math.hypot(cx, cz) - r < from) return 0;
+  if (hypot2(cx, cz) - r < from) return 0;
   const q = 1 - ((x - cx) ** 2 + (z - cz) ** 2) / (r * r);
   if (q <= 0) return 0;
   return (
