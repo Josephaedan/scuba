@@ -59,7 +59,8 @@ export type Family =
   | "fingers"
   | "knobs"
   | "ridges"
-  | "hillocks";
+  | "hillocks"
+  | "gorgonian";
 
 const near: ReefData["lods"] = [
   [2.85, 3.15],
@@ -821,5 +822,48 @@ export const REEF: ReefData[] = [
       ["#dc7016", "#a8480e"],
     ),
     form: { height: 0.62, lobes: 11, width: 0.42 },
+  }),
+  // ---- the Mediterranean gorgonians: `polyp` is the colour of the tips, `trunk` of the rest ----
+  species({
+    id: "paramuricea-clavata",
+    listedOnly: true,
+    approximate: true,
+    name: "Red Gorgonian",
+    scientificName: "Paramuricea clavata",
+    kind: "sea-fan",
+    family: "gorgonian",
+    feeds: BY_GUESS.any,
+    size: [0.35, 0.9],
+    sway: 0.035,
+    lods: [
+      [2.85, 3.15],
+      [9.7, 10.3],
+    ],
+    habitat: { minDepth: 10, normalY: [-0.6, 1.01], sunShade: [1, 1] },
+    morphs: morphs(
+      ["#a02c5c", "#57153a"],
+      ["#e0c23a", "#5c163c"],
+      ["#a82c46", "#65162c"],
+    ),
+    form: { planes: 3, mains: 6, width: 0.0064 },
+  }),
+  species({
+    id: "eunicella-cavolini",
+    listedOnly: true,
+    approximate: true,
+    name: "Yellow Gorgonian",
+    scientificName: "Eunicella cavolini",
+    kind: "sea-fan",
+    family: "gorgonian",
+    feeds: BY_GUESS.any,
+    size: [0.25, 0.6],
+    sway: 0.045,
+    lods: [
+      [2.85, 3.15],
+      [9.7, 10.3],
+    ],
+    habitat: { minDepth: 8, normalY: [-0.6, 1.01], sunShade: [1, 1] },
+    morphs: morphs(["#ecd458", "#b89024"], ["#e8c440", "#a87c1c"]),
+    form: { planes: 2, mains: 5, width: 0.0054 },
   }),
 ];

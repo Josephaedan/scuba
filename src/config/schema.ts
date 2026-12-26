@@ -494,6 +494,16 @@ const Wreck = fact({
     .describe(
       "Sea fans set on the high parts of the wreck: rails, superstructure and edges. species is a growth species listed in the site's corals, size the range of heights in m, morphs its colour forms, tint multiplies its colour, clump grows that many at each place, turned different ways, so that they read as a bush, and near keeps them within radius metres of a spot (all of them then go there, however low). Placed from a random stream of their own. Without it, none.",
     ),
+  crustTone: z
+    .tuple([
+      z.number().min(0).max(1),
+      z.number().min(0).max(1),
+      z.number().min(0).max(1),
+    ])
+    .optional()
+    .describe(
+      "Drabs the crust of the hull for a deep wreck in natural light: its brightness is kept, held down where it is pale, and coloured by this; only a little of its own colour is left. Without it, the crust's own colours.",
+    ),
   looseCorals: z
     .boolean()
     .optional()
@@ -857,6 +867,13 @@ const Species = fact({
   depth: z
     .strictObject({ shallow: depth, deep: depth })
     .refine((d) => d.shallow <= d.deep, "shallow must not be below deep")
+    .optional(),
+  /**
+   * Further places where this species' school gathers: its fish are shared evenly between these and its station.
+   */
+  alsoAt: z
+    .array(z.strictObject({ x: Axis, depth: Axis, z: Axis }))
+    .max(8)
     .optional(),
   /** How far from its station's centre a school here keeps, m, in place of the entry's. */
   spread: z.number().positive().max(40).optional(),

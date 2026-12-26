@@ -158,9 +158,7 @@
               "const": true
             }
           },
-          "required": [
-            "depth"
-          ],
+          "required": ["depth"],
           "additionalProperties": false
         },
         "pieces": {
@@ -196,10 +194,7 @@
                         "const": true
                       }
                     },
-                    "required": [
-                      "x",
-                      "z"
-                    ],
+                    "required": ["x", "z"],
                     "additionalProperties": false
                   },
                   "crest": {
@@ -218,9 +213,7 @@
                         "const": true
                       }
                     },
-                    "required": [
-                      "depth"
-                    ],
+                    "required": ["depth"],
                     "additionalProperties": false
                   },
                   "radius": {
@@ -243,10 +236,7 @@
                         "const": true
                       }
                     },
-                    "required": [
-                      "top",
-                      "base"
-                    ],
+                    "required": ["top", "base"],
                     "additionalProperties": false
                   },
                   "source": {
@@ -258,12 +248,7 @@
                     "const": true
                   }
                 },
-                "required": [
-                  "type",
-                  "position",
-                  "crest",
-                  "radius"
-                ],
+                "required": ["type", "position", "crest", "radius"],
                 "additionalProperties": false
               },
               {
@@ -304,13 +289,7 @@
                     "const": true
                   }
                 },
-                "required": [
-                  "type",
-                  "x",
-                  "z",
-                  "radius",
-                  "rise"
-                ],
+                "required": ["type", "x", "z", "radius", "rise"],
                 "additionalProperties": false
               },
               {
@@ -379,11 +358,7 @@
                               "minimum": 0
                             }
                           },
-                          "required": [
-                            "x",
-                            "z",
-                            "depth"
-                          ],
+                          "required": ["x", "z", "depth"],
                           "additionalProperties": false
                         },
                         "to": {
@@ -400,11 +375,7 @@
                               "minimum": 0
                             }
                           },
-                          "required": [
-                            "x",
-                            "z",
-                            "depth"
-                          ],
+                          "required": ["x", "z", "depth"],
                           "additionalProperties": false
                         },
                         "width": {
@@ -412,11 +383,7 @@
                           "exclusiveMinimum": 0
                         }
                       },
-                      "required": [
-                        "from",
-                        "to",
-                        "width"
-                      ],
+                      "required": ["from", "to", "width"],
                       "additionalProperties": false
                     }
                   },
@@ -429,14 +396,7 @@
                     "const": true
                   }
                 },
-                "required": [
-                  "type",
-                  "x",
-                  "z",
-                  "depth",
-                  "angle",
-                  "bearing"
-                ],
+                "required": ["type", "x", "z", "depth", "angle", "bearing"],
                 "additionalProperties": false
               },
               {
@@ -468,10 +428,7 @@
                         "const": true
                       }
                     },
-                    "required": [
-                      "x",
-                      "z"
-                    ],
+                    "required": ["x", "z"],
                     "additionalProperties": false,
                     "description": "The middle of the hull: half its length, on the centre of its cross-section."
                   },
@@ -590,11 +547,7 @@
                               "exclusiveMinimum": 0
                             }
                           },
-                          "required": [
-                            "from",
-                            "to",
-                            "rise"
-                          ],
+                          "required": ["from", "to", "rise"],
                           "additionalProperties": false
                         },
                         "description": "Lengths where the deck is raised: forecastle, bridge, poop."
@@ -714,10 +667,7 @@
                   "growthKind": {
                     "description": "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
                     "type": "string",
-                    "enum": [
-                      "coral",
-                      "algae"
-                    ]
+                    "enum": ["coral", "algae"]
                   },
                   "tuftLength": {
                     "description": "Multiplies the length of the tufts on an algae wreck. Default 1.",
@@ -783,10 +733,7 @@
                           "const": true
                         }
                       },
-                      "required": [
-                        "aft",
-                        "gap"
-                      ],
+                      "required": ["aft", "gap"],
                       "additionalProperties": false
                     }
                   },
@@ -813,11 +760,7 @@
                               "type": "number"
                             }
                           },
-                          "required": [
-                            "aft",
-                            "starboard",
-                            "above"
-                          ],
+                          "required": ["aft", "starboard", "above"],
                           "additionalProperties": false
                         },
                         "size": {
@@ -862,10 +805,7 @@
                           "const": true
                         }
                       },
-                      "required": [
-                        "at",
-                        "size"
-                      ],
+                      "required": ["at", "size"],
                       "additionalProperties": false
                     }
                   },
@@ -939,11 +879,7 @@
                                   "type": "number"
                                 }
                               },
-                              "required": [
-                                "aft",
-                                "starboard",
-                                "above"
-                              ],
+                              "required": ["aft", "starboard", "above"],
                               "additionalProperties": false
                             },
                             {
@@ -959,10 +895,7 @@
                                   "type": "number"
                                 }
                               },
-                              "required": [
-                                "x",
-                                "z"
-                              ],
+                              "required": ["x", "z"],
                               "additionalProperties": false
                             }
                           ]
@@ -983,11 +916,7 @@
                                   "type": "number"
                                 }
                               },
-                              "required": [
-                                "aft",
-                                "starboard",
-                                "above"
-                              ],
+                              "required": ["aft", "starboard", "above"],
                               "additionalProperties": false
                             },
                             {
@@ -1003,10 +932,7 @@
                                   "type": "number"
                                 }
                               },
-                              "required": [
-                                "x",
-                                "z"
-                              ],
+                              "required": ["x", "z"],
                               "additionalProperties": false
                             }
                           ]
@@ -1042,10 +968,7 @@
                         "only": {
                           "description": "A part that only the ship as built had, or only the wreck has. Without it, both.",
                           "type": "string",
-                          "enum": [
-                            "as-built",
-                            "wreck"
-                          ]
+                          "enum": ["as-built", "wreck"]
                         },
                         "storeys": {
                           "description": "The storeys of a house on deck, from the lowest, which stands on `at`.",
@@ -1079,18 +1002,10 @@
                               "windows": {
                                 "description": "Round ports along its walls, square panes along its front and sides, or a row of tall arched openings along its sides with stanchions before them.",
                                 "type": "string",
-                                "enum": [
-                                  "ports",
-                                  "panes",
-                                  "openings"
-                                ]
+                                "enum": ["ports", "panes", "openings"]
                               }
                             },
-                            "required": [
-                              "length",
-                              "width",
-                              "height"
-                            ],
+                            "required": ["length", "width", "height"],
                             "additionalProperties": false
                           }
                         },
@@ -1126,10 +1041,7 @@
                               "exclusiveMinimum": 0
                             }
                           },
-                          "required": [
-                            "width",
-                            "height"
-                          ],
+                          "required": ["width", "height"],
                           "additionalProperties": false
                         },
                         "portholes": {
@@ -1149,11 +1061,7 @@
                           "const": true
                         }
                       },
-                      "required": [
-                        "id",
-                        "kind",
-                        "at"
-                      ],
+                      "required": ["id", "kind", "at"],
                       "additionalProperties": false
                     }
                   },
@@ -1257,12 +1165,7 @@
                               "const": true
                             }
                           },
-                          "required": [
-                            "x",
-                            "z",
-                            "depth",
-                            "radius"
-                          ],
+                          "required": ["x", "z", "depth", "radius"],
                           "additionalProperties": false
                         },
                         "source": {
@@ -1274,14 +1177,33 @@
                           "const": true
                         }
                       },
-                      "required": [
-                        "species",
-                        "count",
-                        "size",
-                        "morphs"
-                      ],
+                      "required": ["species", "count", "size", "morphs"],
                       "additionalProperties": false
                     }
+                  },
+                  "crustTone": {
+                    "description": "Drabs the crust of the hull for a deep wreck in natural light: its brightness is kept, held down where it is pale, and coloured by this; only a little of its own colour is left. Without it, the crust's own colours.",
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
                   },
                   "looseCorals": {
                     "description": "Whether loose tropical hard corals are dotted over the wreck besides its crust. Default true.",
@@ -1350,11 +1272,7 @@
                                 "type": "number"
                               }
                             },
-                            "required": [
-                              "aft",
-                              "starboard",
-                              "above"
-                            ],
+                            "required": ["aft", "starboard", "above"],
                             "additionalProperties": false
                           },
                           "description": "Swum in straight lines. Both ends are in open water."
@@ -1368,11 +1286,7 @@
                           "const": true
                         }
                       },
-                      "required": [
-                        "id",
-                        "name",
-                        "points"
-                      ],
+                      "required": ["id", "name", "points"],
                       "additionalProperties": false
                     }
                   },
@@ -1426,10 +1340,7 @@
                         "const": true
                       }
                     },
-                    "required": [
-                      "x",
-                      "z"
-                    ],
+                    "required": ["x", "z"],
                     "additionalProperties": false,
                     "description": "Middle of the wall face at its base."
                   },
@@ -1460,9 +1371,7 @@
                         "const": true
                       }
                     },
-                    "required": [
-                      "depth"
-                    ],
+                    "required": ["depth"],
                     "additionalProperties": false
                   },
                   "bottom": {
@@ -1482,9 +1391,7 @@
                         "const": true
                       }
                     },
-                    "required": [
-                      "depth"
-                    ],
+                    "required": ["depth"],
                     "additionalProperties": false
                   },
                   "bearing": {
@@ -1547,10 +1454,7 @@
                         "const": true
                       }
                     },
-                    "required": [
-                      "x",
-                      "z"
-                    ],
+                    "required": ["x", "z"],
                     "additionalProperties": false,
                     "description": "Centre of the reef flat."
                   },
@@ -1590,13 +1494,7 @@
                     "const": true
                   }
                 },
-                "required": [
-                  "type",
-                  "position",
-                  "width",
-                  "length",
-                  "depth"
-                ],
+                "required": ["type", "position", "width", "length", "depth"],
                 "additionalProperties": false
               },
               {
@@ -1628,10 +1526,7 @@
                         "const": true
                       }
                     },
-                    "required": [
-                      "x",
-                      "z"
-                    ],
+                    "required": ["x", "z"],
                     "additionalProperties": false,
                     "description": "Centre of the channel floor."
                   },
@@ -1715,10 +1610,7 @@
                         "const": true
                       }
                     },
-                    "required": [
-                      "x",
-                      "z"
-                    ],
+                    "required": ["x", "z"],
                     "additionalProperties": false,
                     "description": "Centre of the cave tunnel."
                   },
@@ -1802,10 +1694,7 @@
                         "const": true
                       }
                     },
-                    "required": [
-                      "x",
-                      "z"
-                    ],
+                    "required": ["x", "z"],
                     "additionalProperties": false,
                     "description": "Middle of the overhang base."
                   },
@@ -1836,9 +1725,7 @@
                         "const": true
                       }
                     },
-                    "required": [
-                      "depth"
-                    ],
+                    "required": ["depth"],
                     "additionalProperties": false
                   },
                   "floorDepth": {
@@ -1912,10 +1799,7 @@
                         "const": true
                       }
                     },
-                    "required": [
-                      "x",
-                      "z"
-                    ],
+                    "required": ["x", "z"],
                     "additionalProperties": false,
                     "description": "Centre of the sandy patch."
                   },
@@ -1954,13 +1838,7 @@
                     "const": true
                   }
                 },
-                "required": [
-                  "type",
-                  "position",
-                  "width",
-                  "length",
-                  "depth"
-                ],
+                "required": ["type", "position", "width", "length", "depth"],
                 "additionalProperties": false
               }
             ]
@@ -1975,10 +1853,7 @@
           "const": true
         }
       },
-      "required": [
-        "sand",
-        "pieces"
-      ],
+      "required": ["sand", "pieces"],
       "additionalProperties": false
     },
     "surfaces": {
@@ -1994,13 +1869,7 @@
             "properties": {
               "material": {
                 "type": "string",
-                "enum": [
-                  "turf",
-                  "coralline",
-                  "sponge",
-                  "barnacles",
-                  "oysters"
-                ]
+                "enum": ["turf", "coralline", "sponge", "barnacles", "oysters"]
               },
               "amount": {
                 "description": "How much of the surface it takes. Default 1.",
@@ -2020,9 +1889,7 @@
                 }
               }
             },
-            "required": [
-              "material"
-            ],
+            "required": ["material"],
             "additionalProperties": false
           }
         },
@@ -2035,13 +1902,7 @@
             "properties": {
               "material": {
                 "type": "string",
-                "enum": [
-                  "turf",
-                  "coralline",
-                  "sponge",
-                  "barnacles",
-                  "oysters"
-                ]
+                "enum": ["turf", "coralline", "sponge", "barnacles", "oysters"]
               },
               "amount": {
                 "description": "How much of the surface it takes. Default 1.",
@@ -2061,9 +1922,7 @@
                 }
               }
             },
-            "required": [
-              "material"
-            ],
+            "required": ["material"],
             "additionalProperties": false
           }
         }
@@ -2094,9 +1953,7 @@
               "const": true
             }
           },
-          "required": [
-            "celsius"
-          ],
+          "required": ["celsius"],
           "additionalProperties": false
         },
         "records": {
@@ -2122,9 +1979,7 @@
               "const": true
             }
           },
-          "required": [
-            "counts"
-          ],
+          "required": ["counts"],
           "additionalProperties": false
         },
         "visibility": {
@@ -2149,9 +2004,7 @@
               "const": true
             }
           },
-          "required": [
-            "metres"
-          ],
+          "required": ["metres"],
           "additionalProperties": false
         },
         "season": {
@@ -2175,9 +2028,7 @@
               "const": true
             }
           },
-          "required": [
-            "notes"
-          ],
+          "required": ["notes"],
           "additionalProperties": false
         },
         "current": {
@@ -2233,10 +2084,7 @@
               "const": true
             }
           },
-          "required": [
-            "speed",
-            "bearing"
-          ],
+          "required": ["speed", "bearing"],
           "additionalProperties": false
         }
       },
@@ -2387,12 +2235,7 @@
             "const": true
           }
         },
-        "required": [
-          "id",
-          "name",
-          "x",
-          "z"
-        ],
+        "required": ["id", "name", "x", "z"],
         "additionalProperties": false
       }
     },
@@ -2445,11 +2288,103 @@
                 "minimum": 0
               }
             },
-            "required": [
-              "shallow",
-              "deep"
-            ],
+            "required": ["shallow", "deep"],
             "additionalProperties": false
+          },
+          "alsoAt": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "middle": {
+                          "type": "number"
+                        },
+                        "swing": {
+                          "type": "number"
+                        },
+                        "wave": {
+                          "type": "string",
+                          "enum": ["sin", "cos"]
+                        },
+                        "rate": {
+                          "type": "number",
+                          "description": "Radians per second."
+                        }
+                      },
+                      "required": ["middle", "swing", "wave", "rate"],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "depth": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "middle": {
+                          "type": "number"
+                        },
+                        "swing": {
+                          "type": "number"
+                        },
+                        "wave": {
+                          "type": "string",
+                          "enum": ["sin", "cos"]
+                        },
+                        "rate": {
+                          "type": "number",
+                          "description": "Radians per second."
+                        }
+                      },
+                      "required": ["middle", "swing", "wave", "rate"],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "z": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "middle": {
+                          "type": "number"
+                        },
+                        "swing": {
+                          "type": "number"
+                        },
+                        "wave": {
+                          "type": "string",
+                          "enum": ["sin", "cos"]
+                        },
+                        "rate": {
+                          "type": "number",
+                          "description": "Radians per second."
+                        }
+                      },
+                      "required": ["middle", "swing", "wave", "rate"],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": ["x", "depth", "z"],
+              "additionalProperties": false
+            }
           },
           "spread": {
             "type": "number",
@@ -2482,22 +2417,14 @@
                           },
                           "wave": {
                             "type": "string",
-                            "enum": [
-                              "sin",
-                              "cos"
-                            ]
+                            "enum": ["sin", "cos"]
                           },
                           "rate": {
                             "type": "number",
                             "description": "Radians per second."
                           }
                         },
-                        "required": [
-                          "middle",
-                          "swing",
-                          "wave",
-                          "rate"
-                        ],
+                        "required": ["middle", "swing", "wave", "rate"],
                         "additionalProperties": false
                       }
                     ]
@@ -2518,22 +2445,14 @@
                           },
                           "wave": {
                             "type": "string",
-                            "enum": [
-                              "sin",
-                              "cos"
-                            ]
+                            "enum": ["sin", "cos"]
                           },
                           "rate": {
                             "type": "number",
                             "description": "Radians per second."
                           }
                         },
-                        "required": [
-                          "middle",
-                          "swing",
-                          "wave",
-                          "rate"
-                        ],
+                        "required": ["middle", "swing", "wave", "rate"],
                         "additionalProperties": false
                       }
                     ]
@@ -2554,32 +2473,20 @@
                           },
                           "wave": {
                             "type": "string",
-                            "enum": [
-                              "sin",
-                              "cos"
-                            ]
+                            "enum": ["sin", "cos"]
                           },
                           "rate": {
                             "type": "number",
                             "description": "Radians per second."
                           }
                         },
-                        "required": [
-                          "middle",
-                          "swing",
-                          "wave",
-                          "rate"
-                        ],
+                        "required": ["middle", "swing", "wave", "rate"],
                         "additionalProperties": false
                       }
                     ]
                   }
                 },
-                "required": [
-                  "x",
-                  "depth",
-                  "z"
-                ],
+                "required": ["x", "depth", "z"],
                 "additionalProperties": false
               },
               "loop": {
@@ -2607,10 +2514,7 @@
                         "exclusiveMinimum": 0
                       }
                     },
-                    "required": [
-                      "x",
-                      "z"
-                    ],
+                    "required": ["x", "z"],
                     "additionalProperties": false
                   },
                   "rise": {
@@ -2618,13 +2522,7 @@
                     "description": "How far it climbs and sinks on the way, m."
                   }
                 },
-                "required": [
-                  "x",
-                  "depth",
-                  "z",
-                  "radius",
-                  "rise"
-                ],
+                "required": ["x", "depth", "z", "radius", "rise"],
                 "additionalProperties": false
               },
               "source": {
@@ -2664,10 +2562,7 @@
                 "const": true
               }
             },
-            "required": [
-              "everyMinutes",
-              "staysMinutes"
-            ],
+            "required": ["everyMinutes", "staysMinutes"],
             "additionalProperties": false
           },
           "monthlyRecords": {
@@ -2705,9 +2600,7 @@
                 "const": true
               }
             },
-            "required": [
-              "counts"
-            ],
+            "required": ["counts"],
             "additionalProperties": false
           },
           "source": {
@@ -2719,9 +2612,7 @@
             "const": true
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "description": "Each one is a texture layer, and 256 is what every GPU allows."
@@ -2780,12 +2671,7 @@
             "const": true
           }
         },
-        "required": [
-          "id",
-          "kind",
-          "name",
-          "scientificName"
-        ],
+        "required": ["id", "kind", "name", "scientificName"],
         "additionalProperties": false
       }
     },
@@ -2808,11 +2694,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": [
-              "kelp",
-              "algae",
-              "seagrass"
-            ]
+            "enum": ["kelp", "algae", "seagrass"]
           },
           "abundance": {
             "type": "number",
@@ -2833,10 +2715,7 @@
             "const": true
           }
         },
-        "required": [
-          "id",
-          "name"
-        ],
+        "required": ["id", "name"],
         "additionalProperties": false
       }
     },
@@ -2871,13 +2750,7 @@
           "const": true
         }
       },
-      "required": [
-        "x",
-        "z",
-        "depth",
-        "yaw",
-        "pitch"
-      ],
+      "required": ["x", "z", "depth", "yaw", "pitch"],
       "additionalProperties": false
     },
     "macroRock": {
@@ -2904,10 +2777,7 @@
           "const": true
         }
       },
-      "required": [
-        "x",
-        "z"
-      ],
+      "required": ["x", "z"],
       "additionalProperties": false
     },
     "boundary": {
@@ -2928,17 +2798,10 @@
           "const": true
         }
       },
-      "required": [
-        "radius"
-      ],
+      "required": ["radius"],
       "additionalProperties": false
     }
   },
-  "required": [
-    "schemaVersion",
-    "id",
-    "name",
-    "terrain"
-  ],
+  "required": ["schemaVersion", "id", "name", "terrain"],
   "additionalProperties": false
 }

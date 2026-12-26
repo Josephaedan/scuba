@@ -135,6 +135,8 @@ export interface WreckLook {
   growthKind?: "coral" | "algae";
   /** See `solidShading` in the site schema. */
   solid?: boolean;
+  /** See `crustTone` in the site schema. */
+  tone?: [number, number, number];
 }
 
 const DEFAULT_WRECK_LOOK: WreckLook = { overgrowth: 0.35, rust: 0.25 };
@@ -406,7 +408,14 @@ ${
   cav=mix(cav,mix(.7,1.,fine),silt);
   gloss=mix(gloss,.0,silt);
  }
- // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
+${
+  look.tone
+    ? ` // A deep wreck in natural light: no purple, and no pale tops.
+ let lum=dot(alb,vec3f(.3,.55,.15));
+ alb=mix(alb,(min(lum,.1)+max(lum-.1,0.)*.18)*vec3f(${look.tone.map(wgslNum).join(",")}),ship*.86);
+`
+    : ""
+} // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(${isAlgae ? ".02,.85" : ".10,.55"},i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks (softer on algae/Channel wrecks).
  let underDark=ship*ov*${look.solid ? "0." : isAlgae ? ".09" : ".25"}*smoothstep(.0,-.65,N.y)*(1.-inside);
