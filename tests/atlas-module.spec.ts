@@ -18,6 +18,9 @@ import {
   formatLatLon,
   formatSiteWatermark,
   pickAnimalBgSite,
+  isBigAnimal,
+  monthAnimals,
+  specialByMonth,
   SITES_WITH_BG,
   type AtlasSiteDetail,
   type AtlasSiteSummary,
@@ -355,4 +358,42 @@ test("a rock site's map shows golden rock on a floor that reaches past the mappe
   const svg = renderTopoSvg(topo, 400, 400, 5, -40, -40);
   expect(svg).toContain('fill="#B06A0E"');
   expect(svg).not.toContain("NaN");
+});
+
+const siteData = (id: string): AtlasSiteDetail =>
+  JSON.parse(
+    fs.readFileSync(path.join(dataDir, "sites", `${id}.json`), "utf8"),
+  ) as AtlasSiteDetail;
+
+test("big animals are the large groups only, never long thin fish", () => {
+  const lib = siteData("usat-liberty");
+  const big = (id: string) =>
+    isBigAnimal(lib.species.find((s) => s.id === id)!);
+  expect(big("sphyraena-barracuda")).toBe(true);
+  expect(big("triaenodon-obesus")).toBe(true); // whitetip reef shark
+  expect(big("bolbometopon-muricatum")).toBe(true);
+  expect(big("fistularia-commersonii")).toBe(false); // 160 cm, but thin
+  expect(big("rhinomuraena-quaesita")).toBe(false); // ribbon eel
+  expect(big("taeniura-lymma")).toBe(false); // a 35 cm ray
+});
+
+test("a month lists its animals, big ones apart, and names what is special in it", () => {
+  const lib = siteData("usat-liberty");
+  const november = monthAnimals(lib.species, 10);
+  expect(november.big[0]).toMatchObject({ name: "Great Barracuda", count: 5 });
+  expect(november.big.map((a) => a.name)).not.toContain("Ribbon Eel");
+  expect(november.other.map((a) => a.name)).toContain("Ribbon Eel");
+
+  const special = (id: string) => {
+    const d = siteData(id);
+    return specialByMonth(d.species, d.conditions.sightings);
+  };
+  // 14 of the 20 giant trevally records at Richelieu Rock are from February.
+  expect(special("richelieu-rock")?.[1]).toBe("Giant Trevally");
+  expect(special("richelieu-rock")?.[2]).toBeNull();
+  // Half the sea lion records are from July.
+  expect(special("whalers-cove")?.[6]).toBe("California Sea Lion");
+  // Nothing differs: no row.
+  expect(special("darwin-arch")).toBeNull();
+  expect(special("ss-thistlegorm")).toBeNull();
 });

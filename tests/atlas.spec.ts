@@ -273,3 +273,116 @@ test("the world chart's sea moves slowly, rests out of sight, and stands still o
     server.close();
   }
 });
+
+test("the month and time picker works by mouse, keyboard and on a phone, and the dive link follows it", async ({
+  page,
+}) => {
+  const server = await startStaticServer();
+  try {
+    await page.goto(`${server.base}/index.html#/site/usat-liberty`);
+    const month = (name: string) =>
+      page.getByRole("radio", { name: new RegExp(`^${name}\\b`) });
+    const time = (name: string) =>
+      page.getByRole("radio", { name, exact: true });
+    const go = page.locator(".go-dive");
+    const line = page.locator(".when-line");
+    await expect(
+      page.getByRole("radiogroup", { name: "Month" }).getByRole("radio"),
+    ).toHaveCount(12);
+    await expect(month("November")).toBeChecked();
+    await expect(line).toContainText("1,111 sightings");
+    await expect(line).toContainText(/Big animals\s*Great Barracuda\s*5/);
+    await expect(line).toContainText(/Animals\s*Green Barrel Sea Squirt/);
+    await expect(page.locator("main")).not.toContainText(/fauna/i);
+    await expect(page.locator("main")).not.toContainText("Conditions by month");
+
+    // Mouse: anywhere in a month's column picks it.
+    await month("May").click({ position: { x: 20, y: 90 } });
+    await expect(month("May")).toBeChecked();
+    await expect(month("November")).not.toBeChecked();
+    await expect(line).toContainText("685 sightings");
+    await expect(page.locator(".site-hero-stats")).toContainText("in May");
+    await expect(go).toContainText("May, morning");
+    await expect(go).toHaveAttribute("href", /month=5&slot=earlyMorning$/);
+
+    // Keyboard: arrows move between months, wrapping round, and focus follows.
+    await page.keyboard.press("ArrowRight");
+    await expect(month("June")).toBeFocused();
+    await expect(month("June")).toBeChecked();
+    await page.keyboard.press("End");
+    await page.keyboard.press("ArrowRight");
+    await expect(month("January")).toBeFocused();
+    // One tab stop for the months.
+    await expect(
+      page.locator('[role="radio"][data-m][tabindex="0"]'),
+    ).toHaveCount(1);
+
+    // Times of day: buttons, arrows and the sun slider; the map's light follows.
+    const hero = page.locator(".site-hero");
+    await time("Night").click();
+    await expect(go).toHaveAttribute("href", /month=1&slot=night$/);
+    await expect(hero).toHaveAttribute("data-slot", "night");
+    await page.keyboard.press("ArrowLeft");
+    await expect(time("Afternoon")).toBeFocused();
+    await expect(hero).toHaveAttribute("data-slot", "afternoon");
+    await page.locator(".sun input").fill("0");
+    await expect(time("Morning")).toBeChecked();
+    await expect(go).toContainText("January, morning");
+
+    // The choice survives a visit to the Animals tab.
+    await page.getByRole("tab", { name: /Animals/ }).click();
+    await expect(go).toHaveAttribute("href", /month=1&slot=earlyMorning$/);
+
+    // A month without records says so.
+    await page.goto(`${server.base}/index.html#/site/darwin-arch`);
+    await month("January").click();
+    await expect(line).toContainText("No records");
+    await expect(line).not.toContainText(/\d/);
+    // Nothing differs from month to month here, so no big animals row.
+    await expect(page.locator(".when-labels")).not.toContainText("Big animals");
+    await page.goto(`${server.base}/index.html#/site/richelieu-rock`);
+    await expect(page.locator(".when-labels")).toContainText("Big animals");
+    await expect(month("February")).toContainText("Giant Trevally");
+
+    // Phone: no sideways scroll of the page, and the chosen month is in view.
+    for (const width of [390, 360]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`${server.base}/index.html#/site/usat-liberty`);
+      await page.reload();
+      for (const name of ["November", "January"]) {
+        if (name === "January") {
+          await month("November").focus();
+          await page.keyboard.press("ArrowRight");
+          await page.keyboard.press("ArrowRight");
+        }
+        await expect(month(name)).toBeChecked();
+        await expect
+          .poll(
+            () =>
+              month(name).evaluate((el) => {
+                const b = el.getBoundingClientRect();
+                const view = el
+                  .closest(".when-scroll")!
+                  .getBoundingClientRect();
+                const labels = document
+                  .querySelector(".when-labels")!
+                  .getBoundingClientRect();
+                return b.left >= labels.right - 1 && b.right <= view.right + 1;
+              }),
+            { message: `${name} in view at ${width}` },
+          )
+          .toBe(true);
+      }
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        ),
+        `no sideways scroll at ${width}`,
+      ).toBeLessThanOrEqual(0);
+    }
+  } finally {
+    server.close();
+  }
+});

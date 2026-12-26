@@ -646,109 +646,364 @@ svg text {
   white-space: nowrap;
 }
 
-.site-strip {
+/* The light over the chart follows the time of the dive. */
+.site-chart {
   position: relative;
+}
+
+.site-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: transparent;
+  transition: background-color 0.5s;
+}
+
+.site-hero[data-slot="afternoon"] .site-light {
+  background-color: rgba(255, 138, 30, 0.22);
+}
+
+.site-hero[data-slot="night"] .site-light {
+  background-color: rgba(12, 16, 52, 0.62);
+}
+
+/* Deep water is dark already. */
+.site-hero.deep[data-slot="night"] .site-light {
+  background-color: rgba(12, 16, 52, 0.4);
+}
+
+.site-hero-title,
+.site-hero-title h1,
+.site-hero-stats {
+  transition: color 0.5s;
+}
+
+@media (min-width: 961px) {
+  .site-hero[data-slot="night"] .site-hero-title,
+  .site-hero[data-slot="night"] .site-hero-title h1,
+  .site-hero[data-slot="night"] .site-hero-stats {
+    color: var(--shell);
+    text-shadow: 0 2px 10px rgba(12, 16, 52, 0.7);
+  }
+}
+
+/* On a narrow screen only the title lies on the chart. */
+@media (max-width: 960px) {
+  .site-hero[data-slot="night"] .site-hero-title,
+  .site-hero[data-slot="night"] .site-hero-title h1 {
+    color: var(--shell);
+    text-shadow: 0 2px 10px rgba(12, 16, 52, 0.7);
+  }
+}
+
+/* ---------- Sun slider: time of day ---------- */
+.sun {
+  position: absolute;
+  right: 44px;
+  top: 112px;
+  width: 280px;
   background: var(--ink);
   color: var(--shell);
-  padding: 20px 44px 22px;
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: flex-start;
-  gap: 52px;
-  min-height: 178px;
+  border: 2px solid var(--shell);
+  padding: 8px 12px 10px;
+  box-shadow: 0 6px 18px rgba(21, 36, 74, 0.3);
 }
 
-.site-strip-go {
+.sun-track {
+  position: relative;
+  height: 24px;
+  margin-bottom: 6px;
+}
+
+.sun-track::before {
+  content: "";
   position: absolute;
-  right: 58px;
-  top: -46px;
+  left: 0;
+  right: 0;
+  top: 7px;
+  height: 10px;
+  border: 1px solid rgba(247, 227, 218, 0.55);
+  background: linear-gradient(90deg, #f7a95c, #ffdf8a 50%, #15244a 88%);
 }
 
-.site-months {
-  width: 650px;
-  max-width: 100%;
+/* The sun stops over the middle of each of the three buttons. */
+.sun input {
+  position: absolute;
+  left: calc(100% / 6 - 12px);
+  width: calc(200% / 3 + 24px);
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
 }
 
-.site-months h3 {
-  font-size: 19px;
-  font-weight: 700;
-  margin-bottom: 10px;
+.sun input::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--amber)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2315244a' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 14h12M6.5 14a3.5 3.5 0 0 1 7 0M10 5v2.5M4.5 8l1.6 1.6M15.5 8l-1.6 1.6'/%3E%3C/svg%3E")
+    center / 18px no-repeat;
 }
 
-.month-bars {
-  display: flex;
+.sun[data-slot="afternoon"] input::-webkit-slider-thumb {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2315244a' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='3.5'/%3E%3Cpath d='M10 2v2.5M10 15.5V18M2 10h2.5M15.5 10H18M4.3 4.3l1.8 1.8M13.9 13.9l1.8 1.8M4.3 15.7l1.8-1.8M13.9 6.1l1.8-1.8'/%3E%3C/svg%3E");
+}
+
+.sun[data-slot="night"] input::-webkit-slider-thumb {
+  background-color: var(--shell);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2315244a'%3E%3Cpath d='M12.5 3.5a7 7 0 1 0 4 10.5 5.8 5.8 0 0 1-4-10.5Z'/%3E%3C/svg%3E");
+}
+
+.sun-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
-  align-items: flex-end;
-  height: 112px;
 }
 
-.month-bar {
-  flex: 1;
+.sun-slots button {
+  border: 1.5px solid rgba(247, 227, 218, 0.45);
   background: none;
-  border: 0;
-  padding: 0;
   color: var(--shell);
+  padding: 4px 0 5px;
   font-size: 14px;
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  height: 100%;
-}
-
-.month-bar i {
-  display: block;
-  background: var(--sea);
-  margin-bottom: 4px;
-}
-
-.month-bar.on i {
-  background: var(--amber);
-}
-
-.month-bar.on {
-  color: var(--amber);
-}
-
-.site-when h3 {
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--amber);
-  letter-spacing: -0.02em;
-}
-
-.site-when p {
-  font-size: 16px;
-  margin-top: 2px;
-}
-
-.slot-seg {
-  display: flex;
-  margin-top: 16px;
-}
-
-.slot-seg button {
-  border: 1.5px solid var(--shell);
-  margin-right: -1.5px;
-  padding: 10px 16px;
   font-weight: 700;
-  background: none;
-  color: var(--shell);
   cursor: pointer;
 }
 
-.slot-seg .on {
-  background: var(--shell);
+.sun-slots button:hover {
+  border-color: var(--shell);
+}
+
+.sun-slots button[aria-checked="true"] {
+  background: var(--amber);
+  border-color: var(--amber);
   color: var(--ink);
 }
 
-.site-low {
-  padding: 40px 44px 48px;
+/* ---------- The month table ---------- */
+.site-strip-go b {
+  font-size: 32px;
+}
+
+.site-strip-go svg {
+  width: 96px;
+  height: 72px;
+  align-self: center;
+}
+
+.site-strip-go {
+  padding: 8px 0;
+}
+
+.site-strip {
+  background: var(--ink);
+  color: var(--shell);
+  padding: 14px 44px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 32px;
+}
+
+.when {
+  flex: 1 1 700px;
+  max-width: 980px;
+  min-width: 0;
+}
+
+.when-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(247, 227, 218, 0.4) transparent;
+}
+
+.when-table {
+  --col: 48px;
+  --labels: 92px;
   display: grid;
-  grid-template-columns: minmax(0, 960px) minmax(280px, 1fr);
-  gap: 44px;
+  grid-template-columns: var(--labels) repeat(12, minmax(var(--col), 1fr));
+  grid-template-rows: 30px 50px 24px 24px;
+  /* As wide as its columns, so the row labels can stay put while it scrolls. */
+  min-width: calc(var(--labels) + 12 * var(--col));
+}
+
+.when-table.has-big {
+  grid-template-rows: 30px 50px 24px 24px auto;
+}
+
+.when-labels,
+.when-months,
+.when-month {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+}
+
+.when-labels {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.when-labels span {
+  display: flex;
+  align-items: center;
+  color: rgba(247, 227, 218, 0.75);
+}
+
+.when-months {
+  grid-column: 2 / -1;
+  grid-template-columns: subgrid;
+}
+
+.when-month {
+  cursor: pointer;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.when-labels span,
+.when-month > span {
+  border-bottom: 1px solid rgba(247, 227, 218, 0.16);
+}
+
+.when-month > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.when-month > .when-head {
+  padding: 0 3px 4px;
+}
+
+/* A quiet box round each month name says it can be picked. */
+.when-head b {
+  align-self: stretch;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  border: 1px solid rgba(247, 227, 218, 0.28);
+  background: rgba(247, 227, 218, 0.07);
+}
+
+.when-month > .when-bar {
+  align-items: flex-end;
+  padding: 0 14%;
+}
+
+.when-bar i {
+  flex: 1;
+  background: var(--sea);
+}
+
+.when-bar i.none {
+  flex: 0 0 10px;
+  height: 2px;
+  margin-bottom: 8px;
+  background: rgba(247, 227, 218, 0.4);
+}
+
+.when-month > .when-big {
+  font-size: 11px;
+  line-height: 1.15;
+  padding: 3px 2px 4px;
+  color: var(--coral);
+}
+
+.when-month:hover {
+  background: rgba(247, 227, 218, 0.1);
+}
+
+.when-month:hover .when-head b {
+  border-color: var(--shell);
+}
+
+.when-month:focus-visible {
+  outline-offset: -3px;
+}
+
+.when-month[aria-checked="true"] {
+  background: rgba(255, 184, 28, 0.22);
+  color: var(--amber);
+}
+
+.when-month[aria-checked="true"] .when-head b {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--ink);
+}
+
+.when-month[aria-checked="true"] .when-bar i {
+  background: var(--amber);
+}
+
+.when-month[aria-checked="true"] .when-big {
+  color: var(--amber);
+}
+
+.when-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 10px;
+  min-height: 26px;
+  font-size: 14px;
+}
+
+.when-line > b {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--amber);
+}
+
+.when-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.when-group em {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: rgba(247, 227, 218, 0.75);
+}
+
+.when-animal {
+  border: 1px solid rgba(247, 227, 218, 0.3);
+  background: rgba(247, 227, 218, 0.1);
+  padding: 2px 8px;
+  font-size: 13px;
+}
+
+.when-animal b {
+  color: var(--amber);
+  margin-left: 3px;
+}
+
+.site-low {
+  max-width: 1048px;
+  padding: 40px 44px 48px;
 }
 
 .site-low h2 {
@@ -772,33 +1027,6 @@ svg text {
 .site-section-svg .sc {
   font-size: 14px;
   font-weight: 600;
-}
-
-.cond-line {
-  border-top: 1.5px solid var(--ink);
-  padding: 10px 0 14px;
-}
-
-.cond-line-head {
-  display: flex;
-  justify-content: space-between;
-  font-size: 19px;
-}
-
-.cond-line-head span {
-  font-size: 24px;
-  font-weight: 800;
-}
-
-.cond-line svg {
-  display: block;
-  width: 100%;
-  max-width: 350px;
-  height: auto;
-}
-
-.cond-range {
-  font-size: 14px;
 }
 
 /* ---------- Site Animals Tab ---------- */
@@ -1381,14 +1609,24 @@ svg text {
     font-size: 12px;
   }
   .site-strip {
-    padding: 20px 16px;
-    flex-wrap: wrap;
-    gap: 20px;
+    padding: 14px 16px 20px;
+    gap: 14px;
   }
   .site-strip-go {
+    display: flex;
+    width: 100%;
+  }
+  .when-table {
+    --col: 48px;
+    --labels: 90px;
+  }
+  .when-table.has-big {
+    --col: 66px;
+  }
+  .sun {
     position: static;
-    margin-left: 0;
-    margin-top: 0;
+    width: auto;
+    margin: 0 16px 16px;
   }
   .go-dive b {
     font-size: 28px;
@@ -1398,7 +1636,6 @@ svg text {
     height: 70px;
   }
   .site-low {
-    grid-template-columns: 1fr;
     padding: 24px 16px;
   }
   .site-animals-head {
@@ -1435,7 +1672,11 @@ svg text {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .go-dive {
+  .go-dive,
+  .site-light,
+  .site-hero-title,
+  .site-hero-title h1,
+  .site-hero-stats {
     transition: none;
   }
 }
