@@ -198,7 +198,8 @@ test("drawing the depth first changes no pixel", async ({ browser }) => {
       { site, entries },
     );
     await openDive(page, `${url}&bg=1&hud=0&quality=full&cam=${cam}`);
-    await page.waitForTimeout(500);
+    // long enough for the scene to settle: sooner, a few pixels still change from one load to the next
+    await page.waitForTimeout(1500);
     const shot = await page.screenshot();
     expect(g.problems, "page or GPU errors").toEqual([]);
     return { page, shot };
