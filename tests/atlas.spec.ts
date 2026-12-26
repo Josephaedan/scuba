@@ -233,3 +233,43 @@ test("dive screen compass tape, arrow, heading, coordinates and depth follow the
     0.5,
   );
 });
+
+test("the world chart's sea moves slowly, rests out of sight, and stands still on request", async ({
+  page,
+}) => {
+  const server = await startStaticServer();
+  try {
+    await page.goto(`${server.base}/`);
+    const sea = page.locator(".world-sea.ready");
+    await expect(sea).toHaveCount(1);
+    const pictures = async () =>
+      Number(await sea.getAttribute("data-pictures"));
+    const shown = async (ms: number) => {
+      const before = await pictures();
+      await page.waitForTimeout(ms);
+      return (await pictures()) - before;
+    };
+    const moving = await shown(1000);
+    expect(moving, "it moves").toBeGreaterThan(5);
+    expect(moving, "at no more than its own rate").toBeLessThan(40);
+
+    // Names and pins stay on top of it.
+    await page.locator('.site-pin[data-site="darwin-arch"]').click();
+    await expect(page.locator(".atlas-card h2")).toHaveText(/Darwin/);
+
+    // Scrolled away, it rests.
+    await page.addStyleTag({ content: "body{padding-bottom:4000px}" });
+    await page.evaluate(() => window.scrollTo(0, 3500));
+    await expect(page.locator(".world-stage")).toHaveClass(/sea-rest/);
+    expect(await shown(500), "it rests out of sight").toBe(0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.locator(".world-stage")).not.toHaveClass(/sea-rest/);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.locator(".world-stage")).toHaveClass(/sea-rest/);
+    expect(await shown(500), "it stands still on request").toBe(0);
+    await expect(page.locator(".site-pulses circle").first()).toBeHidden();
+  } finally {
+    server.close();
+  }
+});
