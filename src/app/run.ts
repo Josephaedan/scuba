@@ -162,6 +162,7 @@ export function buildScene(o: BuildOptions): {
     ? {
         overgrowth: Math.max(...wrecks.map((w) => w.overgrowth ?? 0.35)),
         rust: Math.max(...wrecks.map((w) => w.rust ?? 0.25)),
+        solid: wrecks.some((w) => w.solidShading),
         ...(wrecks.some((w) => w.growthKind === "algae")
           ? {
               growthKind: "algae" as const,
@@ -176,7 +177,16 @@ export function buildScene(o: BuildOptions): {
   const t0 = performance.now();
   const T = buildTerrain(site);
   const hasCanopy = siteHasCanopy(site);
-  shaderEdits.set(dev, siteEdits(site.waterColour, T.field.layered, hasCanopy));
+  shaderEdits.set(
+    dev,
+    siteEdits(
+      site.waterColour,
+      T.field.layered,
+      hasCanopy,
+      wrecks.some((w) => w.closeSchools),
+      wrecks.some((w) => w.solidShading),
+    ),
+  );
   const tv = buf(dev, T.V, VB | ST),
     ti = buf(dev, T.I, ST | GPUBufferUsage.INDEX),
     th = T.hull && buf(dev, T.hull, VB);

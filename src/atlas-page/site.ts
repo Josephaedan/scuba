@@ -310,10 +310,14 @@ function buildConditionLine(
   ).join("");
   const cur =
     unit === "°C" ? values[month].toFixed(1) : Math.round(values[month]);
+  const range =
+    min === max
+      ? `${min} ${esc(unit)}`
+      : `${min} to ${max} ${esc(unit)} over the year`;
   return `<div class="cond-line">
     <p class="cond-line-head"><b>${esc(title)}</b><span>${cur} ${esc(unit)}</span></p>
     <svg viewBox="0 0 350 126" aria-label="${esc(title)} by month">${segs}<path d="M0 104H350" stroke="${PALETTE.ink}" stroke-width="1.5"/>${dot}${labels}</svg>
-    <p class="cond-range">${min} to ${max} ${esc(unit)} over the year</p>
+    <p class="cond-range">${range}</p>
   </div>`;
 }
 

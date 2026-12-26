@@ -92,7 +92,7 @@ test("every shader edit for the site's water finds the text it replaces", () => 
     .filter((file) => file !== "water.ts")
     .map((file) => readFileSync(resolve(dir, file), "utf8"))
     .join("\n");
-  for (const [from] of siteEdits("turquoise", true))
+  for (const [from] of siteEdits("levant", true))
     expect(shaders, from).toContain(from);
 });
 
