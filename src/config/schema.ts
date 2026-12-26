@@ -412,6 +412,12 @@ const Wreck = fact({
     .describe(
       "No clumps of growth on the hull within a metre of the floor. Default false.",
     ),
+  depthFirst: z
+    .boolean()
+    .optional()
+    .describe(
+      "Draw the depth of the ground and wreck before shading them, so that hidden layers of growth are not shaded. Changes no pixel. Default false.",
+    ),
   keepFittings: z
     .boolean()
     .optional()

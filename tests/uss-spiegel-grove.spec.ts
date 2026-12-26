@@ -1,7 +1,7 @@
 // USS Spiegel Grove (Key Largo, Florida): an upright dock landing ship with an open well deck, its cranes, gun
 // mounts and flag, and the ways a diver can swim.
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
 import { createField } from "../src/terrain/field";
@@ -9,6 +9,7 @@ import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
 import { root } from "./entries";
 import { guard, openDive, target } from "./helpers";
+import { compare } from "./pictures";
 
 const siteJson = () =>
   JSON.parse(
@@ -168,4 +169,46 @@ test("every way through is swum there and back", async ({ page }) => {
     }
   }
   expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("drawing the depth first changes no pixel", async ({ browser }) => {
+  const entries = siteJson()
+    .species.map((s: { id: string }) => resolve(root, `species/${s.id}.json`))
+    .filter(existsSync)
+    .map((file: string) => JSON.parse(readFileSync(file, "utf8")));
+  // amidships from off the port side, and inside the bridge
+  const views = [
+    "66.42,-17.80,10.91,-1.24,-0.13",
+    "28.19,-20.40,-14.84,-2.57,-0.19",
+  ];
+  const picture = async (depthFirst: boolean, cam: string) => {
+    const site = siteJson();
+    site.terrain.pieces[0].depthFirst = depthFirst;
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 900 },
+    });
+    const g = guard(page);
+    await page.addInitScript(
+      (bundle) => {
+        window.__bundle = bundle;
+        // every frame at the same moment, so that nothing moves
+        const raf = window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame = (frame) => raf(() => frame(5000));
+      },
+      { site, entries },
+    );
+    await openDive(page, `${url}&bg=1&hud=0&quality=full&cam=${cam}`);
+    await page.waitForTimeout(500);
+    const shot = await page.screenshot();
+    expect(g.problems, "page or GPU errors").toEqual([]);
+    return { page, shot };
+  };
+  for (const cam of views) {
+    const without = await picture(false, cam),
+      withIt = await picture(true, cam);
+    const change = await compare(withIt.page, without.shot, withIt.shot);
+    expect(change.share, `pixels changed at ${cam}`).toBe(0);
+    await without.page.close();
+    await withIt.page.close();
+  }
 });

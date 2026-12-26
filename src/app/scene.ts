@@ -48,6 +48,7 @@ export interface View {
 /** Bind groups the frame draws with. */
 export interface Binds {
   bT: GPUBindGroup;
+  bZ?: GPUBindGroup;
   bD: GPUBindGroup;
   bFP: GPUBindGroup;
   bX: GPUBindGroup[];

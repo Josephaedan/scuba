@@ -156,6 +156,7 @@
         "collapse": 0,
         "overgrowth": 0.82,
         "rust": 0.22,
+        "depthFirst": true,
         "keepFittings": true,
         "bareFoot": true,
         "fuzz": [0.27, 0.32, 0.25],

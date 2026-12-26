@@ -728,6 +728,10 @@
                     "description": "No clumps of growth on the hull within a metre of the floor. Default false.",
                     "type": "boolean"
                   },
+                  "depthFirst": {
+                    "description": "Draw the depth of the ground and wreck before shading them, so that hidden layers of growth are not shaded. Changes no pixel. Default false.",
+                    "type": "boolean"
+                  },
                   "keepFittings": {
                     "description": "Keep small solid parts that stand on a thin upper deck, which are otherwise taken for torn scraps. Default false.",
                     "type": "boolean"
