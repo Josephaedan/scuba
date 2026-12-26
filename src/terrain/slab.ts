@@ -2,7 +2,7 @@
 // drawn as triangles of its own and given a slightly thicker stand-in, which a diver bumps into.
 import { vn } from "../maths/noise";
 import { clamp } from "../maths/util";
-import { add, dot, norm, sub } from "../maths/vec";
+import { add, dot, norm, sub, cross } from "../maths/vec";
 import type { Vec3 } from "../maths/types";
 
 export interface Slab {
@@ -32,6 +32,12 @@ export interface Slab {
   cell?: number;
   /** A colour of its own in place of the wreck's surface: a stripe or the starred field of a flag. */
   surface?: "flag-light" | "flag-dark" | "flag-union";
+  /** Where each point drawn is moved to: sag and dents that the flat plate does not have. */
+  bend?: (p: Vec3) => Vec3;
+  /** Lit as a thing out in the open whatever overhangs it. */
+  lit?: boolean;
+  /** Drawn in this surface tone all over, as the edge number of a corner: see shaders/terrain. */
+  tone?: number;
 }
 
 /** The edge number that stands for each of those colours in the mesh. */
@@ -118,6 +124,7 @@ export function slabMesh(s: Slab, out: number[]): void {
         -s.hx + (i + 0.5) * du,
         -s.hz + (j + 0.5) * dw,
       );
+  const start = out.length;
   const has = (i: number, j: number) =>
     i >= 0 && j >= 0 && i < nx && j < nz && kept[i + j * nx];
   /** A grid corner, moved about if it is on an edge of the plate. */
@@ -141,7 +148,7 @@ export function slabMesh(s: Slab, out: number[]): void {
   const push = (p: Vec3, n: Vec3, edge: number) =>
     out.push(
       ...[p[0], p[1], p[2], n[0], n[1], n[2]],
-      s.surface ? SURFACE[s.surface] : edge,
+      s.surface ? SURFACE[s.surface] : (s.tone ?? edge),
     );
   const neg = (v: Vec3): Vec3 => [-v[0], -v[1], -v[2]];
   for (let j = 0; j < nz; j++)
@@ -176,6 +183,25 @@ export function slabMesh(s: Slab, out: number[]): void {
         for (const k of [0, 1, 2, 0, 2, 3]) push(q[k], n, 0.85);
       }
     }
+  if (s.bend) bendMesh(s.bend, out, start);
+}
+
+/** Moves every corner from `start` on, and turns each triangle's normal to the way it then faces. */
+function bendMesh(bend: (p: Vec3) => Vec3, out: number[], start: number): void {
+  for (let t = start; t < out.length; t += 21) {
+    const c = [0, 7, 14].map((k) =>
+      bend([out[t + k], out[t + k + 1], out[t + k + 2]]),
+    );
+    let n = norm(cross(sub(c[1], c[0]), sub(c[2], c[0])));
+    if (dot(n, [out[t + 3], out[t + 4], out[t + 5]]) < 0)
+      n = [-n[0], -n[1], -n[2]];
+    c.forEach((p, k) => {
+      for (let a = 0; a < 3; a++) {
+        out[t + k * 7 + a] = p[a];
+        out[t + k * 7 + 3 + a] = n[a];
+      }
+    });
+  }
 }
 
 function polyMesh(s: Slab, poly: [number, number][], out: number[]): void {
@@ -184,7 +210,7 @@ function polyMesh(s: Slab, poly: [number, number][], out: number[]): void {
     [0, 0],
   );
   const push = (p: Vec3, n: Vec3, edge: number) =>
-    out.push(p[0], p[1], p[2], n[0], n[1], n[2], edge);
+    out.push(p[0], p[1], p[2], n[0], n[1], n[2], s.tone ?? edge);
   const down: Vec3 = [-s.ey[0], -s.ey[1], -s.ey[2]];
   poly.forEach(([u, w], i) => {
     const [u1, w1] = poly[(i + 1) % poly.length];

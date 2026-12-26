@@ -164,6 +164,14 @@ function crossCheck(c: SiteConfig): string[] {
     problems.push(`${field(path)}: ${why}`);
   c.terrain.pieces.forEach((p, i) => {
     if (p.type === "wreck") checkWreck(p, i, c, bad);
+    if (p.type === "wreck")
+      p.gorgonians?.forEach((fan, k) => {
+        if (!c.corals?.some((coral) => coral.id === fan.species))
+          bad(
+            ["terrain", "pieces", i, "gorgonians", k, "species"],
+            `"${fan.species}" must be listed in the site's corals`,
+          );
+      });
     if (p.type === "slope" && p.shore !== undefined) {
       const knee = p.steepenAt ?? 6;
       if (p.shore <= knee)

@@ -112,6 +112,7 @@ export const SITES_WITH_BG: ReadonlySet<string> = new Set([
   "uss-spiegel-grove",
   "james-eagan-layne",
   "fujikawa-maru",
+  "zenobia",
   "richelieu-rock",
   "darwin-arch",
   "whalers-cove",

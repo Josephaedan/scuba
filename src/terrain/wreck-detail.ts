@@ -12,8 +12,7 @@ export function detailMesh(tubes: Tube[], bare = false): number[] {
   const m = rods();
   for (const t of tubes) {
     if (t.fitting) {
-      const edge =
-        t.surface === "tyre" ? 3 : t.surface === "cargo" ? 2 : undefined;
+      const edge = t.surface && { cargo: 2, tyre: 3, alloy: 4 }[t.surface];
       m.tube(t.a, t.b, t.radius, t.flare ?? t.radius, 10, edge);
       // Its end, closed, unless it is a mouth.
       if (!t.flare) m.ball(t.b, t.radius, 0.35, edge);

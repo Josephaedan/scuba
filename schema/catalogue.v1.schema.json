@@ -667,6 +667,129 @@
             ],
             "additionalProperties": false
           },
+          "alsoAt": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "middle": {
+                          "type": "number"
+                        },
+                        "swing": {
+                          "type": "number"
+                        },
+                        "wave": {
+                          "type": "string",
+                          "enum": [
+                            "sin",
+                            "cos"
+                          ]
+                        },
+                        "rate": {
+                          "type": "number",
+                          "description": "Radians per second."
+                        }
+                      },
+                      "required": [
+                        "middle",
+                        "swing",
+                        "wave",
+                        "rate"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "depth": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "middle": {
+                          "type": "number"
+                        },
+                        "swing": {
+                          "type": "number"
+                        },
+                        "wave": {
+                          "type": "string",
+                          "enum": [
+                            "sin",
+                            "cos"
+                          ]
+                        },
+                        "rate": {
+                          "type": "number",
+                          "description": "Radians per second."
+                        }
+                      },
+                      "required": [
+                        "middle",
+                        "swing",
+                        "wave",
+                        "rate"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "z": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "middle": {
+                          "type": "number"
+                        },
+                        "swing": {
+                          "type": "number"
+                        },
+                        "wave": {
+                          "type": "string",
+                          "enum": [
+                            "sin",
+                            "cos"
+                          ]
+                        },
+                        "rate": {
+                          "type": "number",
+                          "description": "Radians per second."
+                        }
+                      },
+                      "required": [
+                        "middle",
+                        "swing",
+                        "wave",
+                        "rate"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "x",
+                "depth",
+                "z"
+              ],
+              "additionalProperties": false
+            }
+          },
           "spread": {
             "type": "number",
             "exclusiveMinimum": 0,

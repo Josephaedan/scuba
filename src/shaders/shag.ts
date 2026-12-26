@@ -1,7 +1,8 @@
 // The tufts of growth/shag.ts. Each blade is one triangle, lit at its corners.
 import { COMMON } from "./common";
 
-export const SHAG =
+/** `soft`: inside the hull they darken with the plates of a soft-growth wreck (shaders/terrain.ts). */
+export const shag = (soft: boolean) =>
   COMMON +
   /*wgsl*/ `
 struct O{@builtin(position)c:vec4f,@location(0)col:vec3f};
@@ -35,13 +36,13 @@ fn h1(x:f32)->f32{return fract(sin(x*12.9898+4.1)*43758.547);}
  let D=max(distance(p,g.cam.xyz),.001);
  // dark inside the hull, by the same amounts as the plates it grows on (shaders/terrain.ts)
  let torch=g.misc.x*cone(normalize(p-g.lamp.xyz))*exp(-.2*distance(p,g.lamp.xyz));
- let dark=(1.-smoothstep(.02,.85,ls.x))*(1.-torch);
- let raw=lit(alb,p,n,ao,ls.y,.35,.0)*(1.-.38*dark)+alb*down(p.y)*g.ambCol.rgb*dark*.7;
+ let dark=(1.-smoothstep(${soft ? ".06,.72" : ".02,.85"},ls.x))*(1.-torch);
+ let raw=lit(alb,p,n,ao,ls.y,.35,.0)*(1.-${soft ? ".80" : ".38"}*dark)+alb*down(p.y)*g.ambCol.rgb*dark*${soft ? ".35" : ".7"};
  let w=vec3f(.25,.6,.15);
  // close to, it keeps its own olive and tan, as the crust it stands on does (shaders/terrain.ts)
  let own=dot(raw,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
  let fade=exp(-beam()*D);
  let col=mix(raw,own,.3*smoothstep(.04,.45,fade.y));
- return O(g.vp*vec4f(p,1.),col*fade+water((p-g.cam.xyz)/D)*(1.-exp(-beam()*max(D-2.*dark,0.)))*(1.-.32*dark*(1.-smoothstep(11.,17.,D))));}
+ return O(g.vp*vec4f(p,1.),col*fade+water((p-g.cam.xyz)/D)*(1.-exp(-beam()*max(D-${soft ? "30." : "2."}*dark,0.)))*(1.-${soft ? ".90" : ".32"}*dark*(1.-smoothstep(${soft ? "40.,60." : "11.,17."},D)))${soft ? "*(1.-.45*smoothstep(4.,13.,D)*(1.-smoothstep(28.,50.,D)))" : ""});}
 @fragment fn fs(i:O)->@location(0)vec4f{return vec4f(i.col,1.);}
 `;

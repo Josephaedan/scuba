@@ -93,7 +93,7 @@ ${research.basis ? `${list(research.basis)}\n\n` : ""}| What | Researched | Buil
 |---|---|---|---|---|
 ${table.join("\n")}
 
-${research.gathered ?? "The researched facts were gathered for issue #6, retrieved 2026-12-22."}
+The researched facts were gathered ${research.gathered ?? "for issue #6, retrieved 2026-12-22"}.
 
 ## Openings
 
