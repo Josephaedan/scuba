@@ -1,0 +1,135 @@
+{
+  "title": "USS Spiegel Grove (LSD-32), Key Largo, Florida",
+  "site": "uss-spiegel-grove",
+  "gathered": "The researched facts were gathered for issue #30, retrieved 2026-12-22 to 2026-12-26.",
+  "basis": [
+    "**The ship:** a Thomaston-class dock landing ship, 510 × 84 ft (155.4 × 25.6 m) ([Wikipedia](https://en.wikipedia.org/wiki/USS_Spiegel_Grove); NavSource).",
+    "**Sinking:** she went down too early on 17 May 2002, rolling over; she lay fully on her starboard side from 10 June 2002, and Hurricane Dennis set her upright in July 2005 ([Wikipedia](https://en.wikipedia.org/wiki/USS_Spiegel_Grove)).",
+    "**What is on her:** two 50-ton cranes, the well deck largely open, one strip of the helicopter deck spanning it, the wheelhouse top about 60 ft down ([Scuba Diving](https://www.scubadiving.com/travel/florida-florida-keys/grand-dame-florida-wreck-diving-uss-spiegel-grove)).",
+    "**Fish:** sighting frequencies of 76 surveys on the wreck, April 2002 to August 2007 ([REEF five-year report](https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf)).",
+    "**Shape and place on the seabed:** drawn by eye from US Navy photos of her and her sisters afloat and a NOAA BlueTopo depth grid. No general arrangement plan and no wreck site plan with measurements was found.",
+    "**Look:** seven freely licensed photos of the wreck on Wikimedia Commons (bow, maneuvering bridge, deck reel, two of a gun mount, two of the flag). They were looked at only, and are not stored in this repository.",
+    "**Respect:** divers have died inside this wreck. No remains and no accident are shown."
+  ],
+  "rows": [
+    {
+      "label": "Hull length",
+      "researched": "510 ft (155.4 m)",
+      "measure": "hullLength",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/USS_Spiegel_Grove); NavSource",
+      "value": [154, 157]
+    },
+    {
+      "label": "Beam",
+      "researched": "84 ft (25.6 m)",
+      "measure": "beam",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/USS_Spiegel_Grove); NavSource",
+      "value": [25, 26.5]
+    },
+    {
+      "label": "Hull depth (keel to main deck, as built into the sand)",
+      "researched": "no published figure found",
+      "measure": "hullDepth",
+      "unit": "m",
+      "sources": "fitted to NOAA BlueTopo depths"
+    },
+    {
+      "label": "Bow heading",
+      "researched": "about 068°, read by eye from a hillshade",
+      "measure": "heading",
+      "unit": "°",
+      "sources": "NOAA BlueTopo (which end is the bow read from the open well aft)",
+      "value": 68
+    },
+    {
+      "label": "Lean from upright",
+      "researched": "upright since July 2005",
+      "measure": "lean",
+      "unit": "°",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/USS_Spiegel_Grove)",
+      "value": 0
+    },
+    {
+      "label": "Shallowest point (the flag's pole)",
+      "researched": "no published depth for the flag; top deck about 18 m",
+      "measure": "shallowest",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/USS_Spiegel_Grove)"
+    },
+    {
+      "label": "Deepest point",
+      "researched": "134–135 ft (40.8–41 m)",
+      "measure": "deepest",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/USS_Spiegel_Grove); [Scuba Diving](https://www.scubadiving.com/travel/florida-florida-keys/grand-dame-florida-wreck-diving-uss-spiegel-grove)",
+      "value": [40, 42.5]
+    },
+    {
+      "label": "Top of the superstructure",
+      "researched": "wheelhouse top about 60 ft (18 m)",
+      "measure": "part:superstructure",
+      "at": "min",
+      "unit": "m",
+      "sources": "[Scuba Diving](https://www.scubadiving.com/travel/florida-florida-keys/grand-dame-florida-wreck-diving-uss-spiegel-grove)",
+      "value": [17, 20]
+    },
+    {
+      "label": "Port crane",
+      "researched": "top about 22 m",
+      "measure": "part:crane-port",
+      "at": "min",
+      "unit": "m",
+      "sources": "NOAA BlueTopo (a coarse grid, which rounds off thin things)",
+      "value": [18, 23]
+    },
+    {
+      "label": "Starboard crane",
+      "researched": "top about 22 m",
+      "measure": "part:crane-stbd",
+      "at": "min",
+      "unit": "m",
+      "sources": "NOAA BlueTopo",
+      "value": [18, 23]
+    },
+    {
+      "label": "Propeller (port)",
+      "researched": "pretty well buried",
+      "measure": "part:propeller-port",
+      "unit": "m",
+      "sources": "[Scuba Diving](https://www.scubadiving.com/travel/florida-florida-keys/grand-dame-florida-wreck-diving-uss-spiegel-grove) and its Wreck Trek feature"
+    }
+  ],
+  "disagreements": [
+    "**Depth of the top deck:** Wikipedia gives about 18 m and Scuba Diving 60 ft to the wheelhouse top; a REEF summary gives 85 ft for the top deck. The main deck is built at about 29 m.",
+    "**Deepest water:** 130 ft in some guides, 134–135 ft in others.",
+    "**Position:** Wikipedia's 25.06672 N, 80.30019 W is about 1.1 km east of the hull seen in NOAA BlueTopo and of the opendiving-commons point (25.06667 N, 80.31084 W). The BlueTopo position is used."
+  ],
+  "open": [
+    "No general arrangement plan of the class was found, so deck heights, house sizes and every fitting's place are by eye.",
+    "Which compartments and cut-outs are open today, and their sizes."
+  ],
+  "guesses": [
+    "Storey sizes of the superstructure, the bridge compartment, its doorway, windows and console.",
+    "Places and sizes of funnels, gun mounts and their elevation, reels, lockers, ventilators, capstans, chains and anchors.",
+    "Well deck width, ends and floor; the strip of helicopter deck; the angle of the stern gate; crane jib angles.",
+    "Every opening's size and exact place, and all four ways through.",
+    "The flag's frame, size and place.",
+    "Visibility month by month, and the current's speed and bearing (guides say none to very strong)."
+  ],
+  "weak": [
+    "The growth is painted in general: a pale fuzz with red patches. It is flatter and more even than the photos.",
+    "Inside the bridge the steel is darker and lumpier than in the photo, with no hatches, dogs, cable runs or signs on the walls.",
+    "The gun mounts' carriages are smoother than in the photos, which show many separate, angular pieces.",
+    "The flag is cleaner and stiffer than the real one, and the steps of its short lengths show at its edge.",
+    "Small dark bumps remain where the hull meets the sand.",
+    "Most fish but the commonest are drawn as their families."
+  ],
+  "credits": [
+    "NOAA BlueTopo (public domain); NOAA Coral Reef Watch sea surface temperature (public domain).",
+    "Observation counts: iNaturalist (CC BY-NC 4.0 and freer). Position: opendiving-commons (ODbL 1.0).",
+    "REEF, five-year monitoring report, for fish sighting frequencies (facts only).",
+    "Sail Fish Scuba, DAN, ScubaDock and ScubaBoard are cited in the site file from the first research pass and were not read again."
+  ]
+}
