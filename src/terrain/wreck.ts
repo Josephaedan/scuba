@@ -818,6 +818,7 @@ export function createWreck(
           height: high,
           forward = 0,
           windows,
+          aft = [],
         } = s,
         base = floors[k],
         mid = base + high / 2;
@@ -842,6 +843,16 @@ export function createWreck(
           high / 2,
           (u, w) =>
             door(u, w) ||
+            (side < 0 &&
+              aft.some(
+                ([v, up, across, tall]) =>
+                  Math.hypot(
+                    Math.max(0, Math.abs(u - v) - across * 0.2) /
+                      (across * 0.3),
+                    Math.max(0, Math.abs(w + high / 2 - up) - tall * 0.2) /
+                      (tall * 0.3),
+                  ) < 1,
+              )) ||
             // Panes look forward.
             (!(windows === "panes" && side < 0) && openings(wide / 2)(u, w)),
         );
@@ -1630,6 +1641,28 @@ export function createWreck(
       bar(p, along(long - 0.12, v), along(long + 0.1, v), 0.17);
     }
     bar(p, along(0, -apart / 2 - 0.5), along(0, apart / 2 + 0.5), 0.12);
+    // The boxes, levers and pipe ends crowding the carriage: a fixed scatter.
+    for (let i = 0; i < 34; i++) {
+      const pick = (k: number) =>
+        (((Math.sin(i * 127.1 + k * 311.7) * 43758.5453) % 1) + 1) % 1;
+      const l = -0.9 + 2.3 * pick(1),
+        y = 0.7 + 1.6 * pick(2),
+        v = (pick(3) < 0.5 ? -1 : 1) * (0.45 + 0.75 * pick(4)),
+        out = 0.2 + 0.35 * pick(5);
+      tubes.push({
+        id: p.id,
+        a: point(fr, l, y, v),
+        b: point(
+          fr,
+          l + (i % 3 === 0 ? out : 0),
+          y + (i % 3 === 1 ? out : 0),
+          v + (i % 3 === 2 ? Math.sign(v) * out : 0),
+        ),
+        radius: 0.05 + 0.11 * pick(6),
+        fitting: true,
+        crisp: true,
+      });
+    }
     // A handwheel on each side, and the crooked rods and brackets of the gear.
     for (const side of [-1, 1]) {
       const v = side * (apart / 2 + 0.85);
@@ -1713,15 +1746,26 @@ export function createWreck(
       ring(side, 0, 0, r, 0.075, 28);
       for (const [x, y] of holes) ring(side, x, y, r * 0.13, 0.04, 10);
     }
-    bar(
-      p,
-      point(fr, 0, r + 0.05, -wide / 2),
-      point(fr, 0, r + 0.05, wide / 2),
-      r * 0.45,
-    );
+    tubes.push({
+      id: p.id,
+      a: point(fr, 0, r + 0.05, -wide / 2),
+      b: point(fr, 0, r + 0.05, wide / 2),
+      radius: r * 0.45,
+      solid: r * 0.45,
+      fitting: true,
+      crisp: true,
+    });
     for (const side of [-1, 1]) {
       const v = side * (wide / 2 + 0.14);
-      bar(p, point(fr, -r, 0.1, v), point(fr, r * 0.55, r * 1.8, v), 0.07);
+      tubes.push({
+        id: p.id,
+        a: point(fr, -r, 0.1, v),
+        b: point(fr, r * 0.55, r * 1.8, v),
+        radius: 0.12,
+        solid: 0.12,
+        fitting: true,
+        crisp: true,
+      });
     }
   }
 
@@ -1810,7 +1854,7 @@ export function createWreck(
           ez,
           hx: len(sub(b, a)) / 2 + 0.01,
           hy: 0.012,
-          hz: high / 2 + 0.006,
+          hz: high / 2 + 0.025,
           crisp: true,
           surface:
             row < 7 && i < 4
@@ -1847,8 +1891,9 @@ export function createWreck(
         id: p.id,
         a: add(a, fr.ez, v),
         b: add(b, fr.ez, v),
-        radius: 0.22,
-        grown: true,
+        radius: Math.min(0.22, thick * 0.4),
+        grown: thick > 0.4,
+        crisp: thick <= 0.4,
       });
   }
 

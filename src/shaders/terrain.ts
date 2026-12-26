@@ -329,10 +329,10 @@ ${
   look.fuzz
     ? ` // A pale fuzz over most of the steel, with red and orange sponge showing through it in patches.
  if(ship>0.){
-  let open_=smoothstep(.66,.72,vn(bent*1.7+31.)*.6+vn(bent*6.1+7.)*.4);
+  let open_=smoothstep(.67,.75,vn(bent*3.3+31.)*.5+vn(bent*11.+7.)*.5);
   let fur=vec3f(${look.fuzz.map(wgslNum).join(",")})*(.5+.85*smoothstep(.25,.75,lump))*(.72+.56*vn(i.p*9.))*(.75+.5*smoothstep(.2,.8,vn(bent*1.1+4.)));
   let red=mix(vec3f(.24,.04,.028),vec3f(.40,.12,.045),smoothstep(.45,.62,vn(bent*2.3+3.)))*(.7+.6*lump);
-  s.c=mix(s.c,mix(fur,red,open_),ship*.86);
+  s.c=mix(s.c,mix(fur,red,open_*.8),ship*.9);
  }
 `
     : ""

@@ -201,7 +201,7 @@
             [6, 154],
             [13, 155]
           ],
-          "bulwarks": [[0, 9]],
+          "bulwarks": [],
           "source": "Lines drawn by eye from US Navy photos of her and her sisters afloat and NOAA BlueTopo depths; no general arrangement plan was found",
           "guess": true
         },
@@ -503,7 +503,7 @@
               "starboard": 0.4,
               "above": 20.2
             },
-            "radius": 0.2,
+            "radius": 0.14,
             "source": "Wikimedia Commons photos of the wreck (1.jpg): a heavily grown spar leaning at the stem, a crossbar and a round chock (sizes guessed)"
           },
           {
@@ -895,6 +895,17 @@
             "guess": true
           },
           {
+            "id": "bow-winch",
+            "kind": "winch",
+            "at": {
+              "aft": 9,
+              "starboard": 0.6,
+              "above": 14.4
+            },
+            "size": [1.3, 3, 1.2],
+            "guess": true
+          },
+          {
             "id": "windlass-drum",
             "kind": "winch",
             "at": {
@@ -986,11 +997,16 @@
                 "forward": 0
               },
               {
-                "length": 10,
-                "width": 14,
+                "length": 8,
+                "width": 10,
                 "height": 3.2,
                 "forward": 8.5,
-                "windows": "ports"
+                "windows": "ports",
+                "aft": [
+                  [2.2, 1.2, 1.3, 2.3],
+                  [-0.6, 1.9, 1.1, 1.1],
+                  [-2.8, 1.8, 1.1, 1.1]
+                ]
               }
             ],
             "wings": 11.5,
@@ -1013,14 +1029,35 @@
             "source": "Wikimedia Commons photos of the wreck (2.jpg): a console in the middle of the compartment (size and place guessed)"
           },
           {
-            "id": "bridge-console-base",
-            "kind": "crate",
+            "id": "bridge-console-front",
+            "kind": "gate",
             "at": {
-              "aft": 48.9,
+              "aft": 48.4,
               "starboard": -0.6,
               "above": 19.6
             },
-            "size": [0.6, 1.4, 0.8],
+            "to": {
+              "aft": 48.45,
+              "starboard": -0.6,
+              "above": 21
+            },
+            "size": [1.6, 1.9, 0.12],
+            "guess": true
+          },
+          {
+            "id": "bridge-console-back",
+            "kind": "gate",
+            "at": {
+              "aft": 49.6,
+              "starboard": -0.6,
+              "above": 19.6
+            },
+            "to": {
+              "aft": 49.4,
+              "starboard": -0.6,
+              "above": 19.85
+            },
+            "size": [1.6, 1.9, 0.12],
             "guess": true
           },
           {
@@ -1043,13 +1080,13 @@
             "id": "stool-leg-1",
             "kind": "boom",
             "at": {
-              "aft": 52.2,
-              "starboard": 4.9,
+              "aft": 51.6,
+              "starboard": 3.9,
               "above": 19.6
             },
             "to": {
-              "aft": 52.2,
-              "starboard": 4.9,
+              "aft": 51.6,
+              "starboard": 3.9,
               "above": 20.4
             },
             "radius": 0.06,
@@ -1059,13 +1096,13 @@
             "id": "stool-leg-2",
             "kind": "boom",
             "at": {
-              "aft": 52.8,
-              "starboard": 4.9,
+              "aft": 52.2,
+              "starboard": 3.9,
               "above": 19.6
             },
             "to": {
-              "aft": 52.8,
-              "starboard": 4.9,
+              "aft": 52.2,
+              "starboard": 3.9,
               "above": 20.4
             },
             "radius": 0.06,
@@ -1075,13 +1112,13 @@
             "id": "stool-leg-3",
             "kind": "boom",
             "at": {
-              "aft": 52.2,
-              "starboard": 5.5,
+              "aft": 51.6,
+              "starboard": 4.5,
               "above": 19.6
             },
             "to": {
-              "aft": 52.2,
-              "starboard": 5.5,
+              "aft": 51.6,
+              "starboard": 4.5,
               "above": 20.4
             },
             "radius": 0.06,
@@ -1091,13 +1128,13 @@
             "id": "stool-leg-4",
             "kind": "boom",
             "at": {
-              "aft": 52.8,
-              "starboard": 5.5,
+              "aft": 52.2,
+              "starboard": 4.5,
               "above": 19.6
             },
             "to": {
-              "aft": 52.8,
-              "starboard": 5.5,
+              "aft": 52.2,
+              "starboard": 4.5,
               "above": 20.4
             },
             "radius": 0.06,
@@ -1156,12 +1193,12 @@
             "kind": "boom",
             "at": {
               "aft": 45,
-              "starboard": 5.2,
+              "starboard": 4.3,
               "above": 22.2
             },
             "to": {
               "aft": 54,
-              "starboard": 5.2,
+              "starboard": 4.3,
               "above": 22.2
             },
             "radius": 0.09,
@@ -1172,12 +1209,12 @@
             "kind": "boom",
             "at": {
               "aft": 46.5,
-              "starboard": -6.6,
+              "starboard": -4.9,
               "above": 22.45
             },
             "to": {
               "aft": 46.5,
-              "starboard": 6.6,
+              "starboard": 4.9,
               "above": 22.45
             },
             "radius": 0.11,
@@ -1188,12 +1225,12 @@
             "kind": "boom",
             "at": {
               "aft": 49.8,
-              "starboard": -6.6,
+              "starboard": -4.9,
               "above": 22.45
             },
             "to": {
               "aft": 49.8,
-              "starboard": 6.6,
+              "starboard": 4.9,
               "above": 22.45
             },
             "radius": 0.11,
@@ -1204,12 +1241,12 @@
             "kind": "boom",
             "at": {
               "aft": 53,
-              "starboard": -6.6,
+              "starboard": -4.9,
               "above": 22.45
             },
             "to": {
               "aft": 53,
-              "starboard": 6.6,
+              "starboard": 4.9,
               "above": 22.45
             },
             "radius": 0.11,
@@ -1219,8 +1256,8 @@
             "id": "bridge-stool",
             "kind": "crate",
             "at": {
-              "aft": 52.5,
-              "starboard": 5.2,
+              "aft": 51.9,
+              "starboard": 4.2,
               "above": 20.4
             },
             "size": [0.8, 0.8, 0.12],
@@ -1379,7 +1416,7 @@
               "starboard": 0,
               "above": 23.3
             },
-            "size": [3.4, 2.2, 4],
+            "size": [3.8, 2.7, 4.2],
             "source": "DAN Florida Keys trail and Wikimedia Commons photos of the wreck (6.jpg, 7.jpg): an American flag is flown; ScubaDock: near the pilothouse"
           },
           {

@@ -190,6 +190,19 @@ const Part = fact({
           .describe(
             "Round ports along its walls, or square panes along its front and sides.",
           ),
+        aft: z
+          .array(
+            z.tuple([
+              z.number(),
+              z.number(),
+              z.number().positive(),
+              z.number().positive(),
+            ]),
+          )
+          .optional()
+          .describe(
+            "Round-cornered openings in its after wall, each: to starboard of the middle, height of its centre above the floor, width, height, m.",
+          ),
       }),
     )
     .min(1)
