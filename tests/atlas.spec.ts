@@ -770,3 +770,33 @@ test("the site's map stays put while the tabs under it change what follows", asy
     server.close();
   }
 });
+
+test("a site left before its data has come does not draw over what followed", async ({
+  page,
+}) => {
+  const server = await startStaticServer();
+  try {
+    let send!: () => void;
+    const held = new Promise<void>((r) => (send = r));
+    await page.route("**/atlas-data/sites/darwin-arch.json", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(`${server.base}/index.html`);
+    const asked = page.waitForRequest("**/atlas-data/sites/darwin-arch.json");
+    await page.evaluate(() => (location.hash = "#/site/darwin-arch"));
+    await asked;
+    await page.evaluate(() => (location.hash = "#/"));
+    await expect(page.locator(".world-stage")).toBeVisible();
+    const arrived = page.waitForResponse(
+      "**/atlas-data/sites/darwin-arch.json",
+    );
+    send();
+    await (await arrived).finished();
+    await page.waitForTimeout(500);
+    await expect(page.locator(".world-stage")).toBeVisible();
+    await expect(page.locator(".site-page")).toHaveCount(0);
+  } finally {
+    server.close();
+  }
+});

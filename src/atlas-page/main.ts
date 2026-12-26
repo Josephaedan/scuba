@@ -75,7 +75,10 @@ async function boot(): Promise<void> {
 
     if (route.view === "site" && route.id) {
       bodySlot.innerHTML = `<p style="padding:32px;font-weight:700">Loading site…</p>`;
+      const asked = location.hash;
       const detail = await atlas.site(route.id);
+      // The visitor may have gone elsewhere while it came.
+      if (location.hash !== asked) return;
       if (!detail) {
         document.title = "Site not found — Dive atlas";
         bodySlot.innerHTML = `<main style="padding:44px"><h1>No dive yet</h1><p style="margin-top:8px">That site has no interactive dive yet.</p><a class="atlas-btn" href="#/">Back to atlas</a></main>`;
