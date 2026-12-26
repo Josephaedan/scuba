@@ -476,7 +476,7 @@ ${
  let lee=${LEE};
  var col=mix(surf,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)))+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)))*lee;
 `
-        : ` var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-${isSoft ? ".80" : isAlgae ? ".38" : ".78"}*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-${isSoft ? "30." : isAlgae ? "2." : "9."}*dark,0.)))*(1.-${isSoft ? ".90" : isAlgae ? ".32" : ".72"}*dark*(1.-smoothstep(${isSoft ? "40.,60." : "11.,17."},d)));
+        : ` var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-${isSoft ? ".80" : isAlgae ? ".38" : ".78"}*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-${isSoft ? "30." : isAlgae ? "2." : "9."}*dark,0.)))*(1.-${isSoft ? ".90" : isAlgae ? ".32" : ".72"}*dark*(1.-smoothstep(${isSoft ? "40.,60." : "11.,17."},d)))${isSoft ? "*(1.-.45*ship*smoothstep(4.,13.,d)*(1.-smoothstep(28.,50.,d)))" : ""};
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
  col=mix(col,own,ship*${isAlgae ? ".3" : ".8"}*smoothstep(.04,.45,exp(-beam().y*d)));

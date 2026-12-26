@@ -859,6 +859,10 @@
                           "description": "Leave hull framing out of this opening so no severed beam stubs hang in mid-water.",
                           "type": "boolean"
                         },
+                        "lid": {
+                          "description": "A hatch in the deck that keeps its lid, standing open.",
+                          "type": "boolean"
+                        },
                         "smooth": {
                           "description": "No clumps of growth round the edge, so that it reads as one long uneven line.",
                           "type": "boolean"
@@ -884,7 +888,7 @@
                     }
                   },
                   "parts": {
-                    "maxItems": 200,
+                    "maxItems": 400,
                     "type": "array",
                     "items": {
                       "type": "object",

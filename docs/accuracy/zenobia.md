@@ -35,7 +35,8 @@ Every fact below lists its source; anything not confirmed by a primary source is
 - **Lifeboat & davits:** Open-compartment lifeboat resting in steel davits heavily coated in algae (`Zenobia_2003_9.jpg`).
 - **Stern doors:** Two huge semi-slewing MacGregor stern ramps/doors ([HHV Ferry][HHV], [Tanked Up][TU]), swim gap around 28 m. Door opening sizes (6.5 × 6.5 m) are **GUESS**.
 - **Car decks & daylight windows:** Three car-deck levels ([GoToDive][GD], [Divernet][DN]). Upper car deck open for swim-through. Three bright rectangular daylight windows in the starboard hull above the car deck (`Zenobia_2003_13.jpg`) and rounded arch opening (`Zenobia_2003_8.jpg`). Window and hatch dimensions are **GUESS**.
-- **Lorries:** ~104–108 articulated lorries aboard ([Wikipedia][W], [Divernet][DN]). The model has 7: 5 on the sand beside the deck and 2 hanging on chains. Which lorries, their poses and places are **GUESS**.
+- **Lorries:** ~104–108 articulated lorries aboard ([Wikipedia][W], [Divernet][DN]). "Two rows of lorries lie on their sides with their wheels touching" at 40 m ([GoToDive][GD]). The model has 8: 6 heaped on the sand beside the deck in two rows and on each other, and 2 hanging on chains. Rounded cabs, wheel arches, dented and sagging plates and torn openings follow photos 6 and 7; which lorries, their poses and places are **GUESS**. No source says what the lorries carried, so no spilled cargo is drawn.
+- **Passage, stern, hatch and upper side:** the pipes and flange (photo 12), the lid of the hatch (photo 11), the recesses, ledges and closed ramp across the stern (photo 5), the stanchions (photos 10, 16), the falls and arms of the davits (photo 9) and the stalks along the ridge (photo 2, read as a bank of hydroid-like growth, not as fittings) are all placed and sized by eye (**GUESS**). Only the starboard stern door is left open, so that it can be swum.
 
 ## Photographs: what each shows
 
@@ -79,7 +80,7 @@ Torn edges of openings (`ragged`), the uneven bridge windows, the pale sand colo
   - `green-turtle` (_Chelonia mydas_) — recorded visiting the superstructure/bridge ([GoToDive][GD]).
 - **Family-look stand-ins (listed in PR):**
   - `chromis-chromis` (_Chromis chromis_, own entry, checked against Commons photos) — dominant schooling fish visible in photos 1, 6, 7, 8, 10.
-  - `mediterranean-barracuda` (_Sphyraena sphyraena_, family `barracuda`).
+  - `mediterranean-barracuda` (_Sphyraena sphyraena_, own entry): "schools of greater barracudas" and "large dusky groupers" ([Larnaca Region][LR2]).
   - `dusky-grouper` (_Epinephelus marginatus_, family `grouper`).
   - `greater-amberjack` (_Seriola dumerili_, family `jack`).
   - `mediterranean-moray` (_Muraena helena_, family `moray`).
@@ -87,6 +88,8 @@ Torn edges of openings (`ragged`), the uneven bridge windows, the pale sand colo
   - `diplodus-vulgaris` (_Diplodus vulgaris_, own entry, checked against Commons photos).
 
 Also shown as family looks, from the iNaturalist records in `catalogue/zenobia/cc-by-nc.json` (CC BY-NC 4.0): _Balistes capriscus_ (2), _Sparisoma cretense_ (2), _Oblada melanurus_ (2), _Parupeneus forsskali_ (2), _Thalassoma pavo_ (1), _Siganus luridus_ (1, drawn as a surgeonfish). Recorded and with their own entries: _Diplodus vulgaris_ (5), _Pterois miles_ (3), _Seriola dumerili_ (2, family look), _Chromis chromis_ (1).
+
+`mediterranean-barracuda`, `greater-amberjack`, `saddled-bream` and `dusky-spinefoot` have entries whose shape and colours are taken from a near relative already in the guide (_Sphyraena viridensis_, _Caranx crysos_, _Diplodus vulgaris_, _Siganus javus_): a **GUESS**. Where each school gathers, how large it is and the groupers' size (0.8 m) are **GUESS**.
 
 No tropical corals, reef butterflies, or Indo-Pacific reef fish are included.
 
@@ -103,4 +106,5 @@ No crew died during the 1980 sinking ([Wikipedia][W]). Recreational and technica
 [SL]: https://scubadiverlife.com/scuba-diving-zenobia/
 [CS]: https://www.cyprus-spirit.com/guides/zenobia-wreck-dive/
 [LR]: https://larnakaregion.com/directory/product/zenobia-wreck
+[LR2]: https://larnakaregion.com/zenobia-wreck
 [DP]: https://dpdiving.com/zenobia-wreck-marine-life/

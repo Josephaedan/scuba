@@ -563,6 +563,37 @@ export function createWreck(
         r: Math.hypot(size[0], size[1], size[2]) / 2 + 1,
       });
 
+  // The lid of a hatch in the deck, hinged along its upper edge and left standing open, with its stiffeners.
+  for (const { at, size, lid } of w.holes ?? []) {
+    if (!lid) continue;
+    const [long, wide] = size,
+      hinge = onShip(at.aft, at.starboard + wide / 2, at.above + 0.3),
+      out = norm(sub(onShip(at.aft, at.starboard, at.above + 1), onShip(at.aft, at.starboard, at.above))),
+      high = norm(sub(onShip(at.aft, at.starboard + 1, at.above), onShip(at.aft, at.starboard, at.above))),
+      along = norm(cross(out, high)),
+      swung = norm(add(scale(out, 0.7), high, 0.7)),
+      ey = cross(swung, along),
+      o = add(hinge, swung, wide / 2);
+    slabs.push({
+      id: "hatch-lid",
+      o,
+      ex: along,
+      ey,
+      ez: swung,
+      hx: long / 2,
+      hy: 0.1,
+      hz: wide / 2,
+      rag: 0.05,
+      solid: true,
+      crisp: true,
+      cell: 0.3,
+    });
+    for (const u of [-0.45, -0.15, 0.15, 0.45]) {
+      const foot = add(add(hinge, along, u * long), ey, 0.14);
+      bar({ id: "hatch-lid" } as Part, foot, add(foot, swung, wide), 0.09);
+    }
+  }
+
   /** A part given in its own frame: `reach` bounds it, sdf takes (along, up, across). */
   function local(
     id: string,
@@ -1679,11 +1710,29 @@ export function createWreck(
       b = place(p.to ?? p.at),
       radius = p.radius ?? 0.15,
       run = sub(b, a);
-    for (let i = 0; i <= Math.ceil(len(run)); i++)
+    // A stalk too slim to matter keeps nothing off the plate round it.
+    for (let i = 0; radius >= 0.1 && i <= Math.ceil(len(run)); i++)
       clearings.push({
         c: add(a, run, i / Math.ceil(len(run))),
         r: radius + 0.6,
       });
+    // The slimmest are stalks of hydroids: ragged and lumpy, not a smooth bar.
+    if (radius < 0.1) {
+      tubes.push({ id: p.id, a, b, radius: radius * 1.5, lit: true });
+      // Its side shoots, placed by noise.
+      for (let i = 1; i <= 7; i++) {
+        const from = add(a, run, i / 8),
+          turn = i * 2.4 + 6 * vn(from[0], from[2], 3),
+          reach = 0.22 + 0.3 * Math.abs(vn(from[2] * 2, from[0] * 2, 9)),
+          to = add(from, [
+            reach * Math.cos(turn),
+            reach * 0.8,
+            reach * Math.sin(turn),
+          ]);
+        tubes.push({ id: p.id, a: from, b: to, radius: 0.045, lit: true });
+      }
+      return;
+    }
     if (radius < 0.4) return bar(p, a, b, radius);
     const ey = norm(run),
       ex = norm(cross(ey, UP));

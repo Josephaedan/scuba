@@ -466,6 +466,10 @@ const Wreck = fact({
           .describe(
             "Leave hull framing out of this opening so no severed beam stubs hang in mid-water.",
           ),
+        lid: z
+          .boolean()
+          .optional()
+          .describe("A hatch in the deck that keeps its lid, standing open."),
         smooth: z
           .boolean()
           .optional()
@@ -481,7 +485,7 @@ const Wreck = fact({
       }),
     )
     .optional(),
-  parts: z.array(Part).max(200).optional(),
+  parts: z.array(Part).max(400).optional(),
   coralCover: z
     .number()
     .min(0)
