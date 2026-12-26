@@ -33,14 +33,15 @@ function defaultViewForSite(detail: AtlasSiteDetail): {
   if (detail.id === "usat-liberty") {
     return { s: 7.1, u0: -101.4, v0: -59 };
   }
-  // Zoom to the rock itself: everything that stands clear of the floor, without the odd far boulder.
+  // Zoom to all that stands clear of the floor, without the odd far boulder. A wreck is not part of the
+  // floor: its landmarks mark it out below, and one without any is measured itself.
   const { topo } = detail;
   const { G } = prepareTopo(topo);
   const clear = 3 - edgeDepth(topo);
   const us: number[] = [];
   const vs: number[] = [];
   for (let k = 0; k < G.length; k++) {
-    if (G[k] <= clear) continue;
+    if (G[k] <= clear && (topo.landmarks.length || topo.mat[k] < 3)) continue;
     us.push(topo.x0 + (k % topo.w) * topo.step);
     vs.push(topo.z0 + Math.floor(k / topo.w) * topo.step);
   }
@@ -107,10 +108,46 @@ function placeLabel(
   return best;
 }
 
-/** The chart in two layers, the seabed and what is written on it, so the moving water can lie between. */
+/** Radius of a numbered marker on a phone's chart, in chart units: about 9 pixels there. */
+const BADGE = 33;
+
+/** Numbered markers for a phone, each beside its landmark and clear of the others. */
+function buildBadges(points: readonly [number, number][]): string {
+  const at = points.map(([x, y]): [number, number] => [x, y]);
+  for (let round = 0; round < 60; round++)
+    for (let i = 0; i < at.length; i++) {
+      for (let j = 0; j < i; j++) {
+        const dx = at[i][0] - at[j][0] || 1,
+          dy = at[i][1] - at[j][1];
+        const apart = Math.hypot(dx, dy),
+          push = (BADGE * 2.3 - apart) / 2 / apart;
+        if (push <= 0) continue;
+        at[i][0] += dx * push;
+        at[i][1] += dy * push;
+        at[j][0] -= dx * push;
+        at[j][1] -= dy * push;
+      }
+      at[i][0] = Math.max(60, Math.min(1380, at[i][0]));
+      at[i][1] = Math.max(60, Math.min(590, at[i][1]));
+    }
+  return at
+    .map(
+      ([x, y], i) =>
+        `<path d="M${points[i][0].toFixed(1)} ${points[i][1].toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${PALETTE.ink}" stroke-width="5"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${BADGE}" fill="${PALETTE.ink}" stroke="${PALETTE.shell}" stroke-width="5"/><text x="${x.toFixed(1)}" y="${(y + 15).toFixed(1)}" text-anchor="middle" fill="${PALETTE.shell}">${i + 1}</text>`,
+    )
+    .join("");
+}
+
+/**
+ * The chart in three layers. The moving water lies between the seabed and the marks, and the evening's
+ * and night's tint between the marks and the names, so that these stay easy to read.
+ */
 function buildHeroMap(detail: AtlasSiteDetail): {
   seabed: string;
   marks: string;
+  names: string;
+  /** What the numbered markers of a phone's chart stand for. */
+  key: string;
   view: { s: number; u0: number; v0: number };
   start: [number, number];
 } {
@@ -125,7 +162,8 @@ function buildHeroMap(detail: AtlasSiteDetail): {
   ];
 
   const seabed = renderTopoSvg(topo, MW, MH, s, u0, v0, { lines: true });
-  let out = "";
+  let out = "",
+    names = "";
 
   // Depth contour labels along the right edge
   const labelU = u0 + (MW - 88) / s;
@@ -139,7 +177,7 @@ function buildHeroMap(detail: AtlasSiteDetail): {
     if (j === 0 || j === topo.h - 1) continue; // this depth is not crossed here
     const [, py] = X(labelU, topo.z0 + j * topo.step);
     if (py > 38 && py < MH - 24) {
-      out += `<text class="iso" x="${(MW - 70).toFixed(1)}" y="${(py + 5).toFixed(1)}" style="stroke:${depthTint(d)}" fill="${d > 22 ? PALETTE.shell : PALETTE.ink}">${d} m</text>`;
+      names += `<text class="iso" x="${(MW - 70).toFixed(1)}" y="${(py + 5).toFixed(1)}" style="stroke:${depthTint(d)}" fill="${d > 22 ? PALETTE.shell : PALETTE.ink}">${d} m</text>`;
     }
   }
 
@@ -155,7 +193,13 @@ function buildHeroMap(detail: AtlasSiteDetail): {
 
   const [bx, by] = X(topo.start.p[0], topo.start.p[1]);
   const taken: Box[] = [
-    [0, 0, Math.min(800, 60 + detail.name.length * 52), 185], // title
+    // the title, on two lines if it is long
+    [
+      0,
+      0,
+      Math.min(800, 60 + detail.name.length * 52),
+      detail.name.length > 16 ? 275 : 185,
+    ],
     [900, 0, 1440, 100], // figures
     [1270, 455, 1390, 580], // compass
   ];
@@ -180,6 +224,7 @@ function buildHeroMap(detail: AtlasSiteDetail): {
   const startRight = startClash(rightStartBox) < startClash(leftStartBox);
   taken.push(startRight ? rightStartBox : leftStartBox);
 
+  const named: { at: [number, number]; label: string }[] = [];
   for (let idx = 0; idx < topo.landmarks.length; idx++) {
     const l = topo.landmarks[idx];
     const [x, y] = X(l.p[0], l.p[1]);
@@ -188,6 +233,10 @@ function buildHeroMap(detail: AtlasSiteDetail): {
       l.labelOffset ??
       (detail.id === "usat-liberty" ? libertyOffsets[l.name] : undefined);
     if (detail.id === "usat-liberty" && !preset) continue;
+    named.push({
+      at: [x, y],
+      label: `${esc(l.name)}${l.depth != null ? ` <span>${l.depth} m</span>` : ""}`,
+    });
     const width = Math.max(44, l.name.length * 9.6);
     const [dx, dy] = preset ?? placeLabel(x, y, width, taken);
     const ex = Math.max(90, Math.min(MW - 90, x + dx));
@@ -214,19 +263,22 @@ function buildHeroMap(detail: AtlasSiteDetail): {
     const dk = preset
       ? !onRock && !onWreck && (isDeepChart(detail) || ey > 420)
       : under > 20 && !onRock && !onWreck;
-    out += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${dk ? PALETTE.shell : PALETTE.ink}" stroke-width="1.6"/>`;
-    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${PALETTE.shell}" stroke="${PALETTE.ink}" stroke-width="2"/>`;
-    out += `<g class="lm" stroke="${ha}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${dk ? PALETTE.shell : PALETTE.ink}">`;
-    out += `<text x="${ex.toFixed(1)}" y="${(ey + (dy < 0 ? -26 : 20)).toFixed(1)}" text-anchor="middle">${esc(l.name)}</text>`;
+    names += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${dk ? PALETTE.shell : PALETTE.ink}" stroke-width="1.6"/>`;
+    names += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${PALETTE.shell}" stroke="${PALETTE.ink}" stroke-width="2"/>`;
+    names += `<g class="lm" stroke="${ha}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${dk ? PALETTE.shell : PALETTE.ink}">`;
+    names += `<text x="${ex.toFixed(1)}" y="${(ey + (dy < 0 ? -26 : 20)).toFixed(1)}" text-anchor="middle">${esc(l.name)}</text>`;
     if (l.depth != null) {
-      out += `<text class="s" x="${ex.toFixed(1)}" y="${(ey + (dy < 0 ? -8 : 38)).toFixed(1)}" text-anchor="middle">${l.depth} m</text>`;
+      names += `<text class="s" x="${ex.toFixed(1)}" y="${(ey + (dy < 0 ? -8 : 38)).toFixed(1)}" text-anchor="middle">${l.depth} m</text>`;
     }
-    out += `</g>`;
+    names += `</g>`;
   }
+
+  names = `<g class="written">${names}</g><g class="badges">${buildBadges(named.map((n) => n.at))}</g>`;
+  const key = named.map((n) => `<li>${n.label}</li>`).join("");
 
   // Start point beacon
   const [sx, sy] = X(topo.start.p[0], topo.start.p[1]);
-  out += renderReadyMarker(sx, sy, 8);
+  names += renderReadyMarker(sx, sy, 8);
   const startLabelX = startRight ? sx + 24 : sx - 24;
   const startAnchor = startRight ? "start" : "end";
   const startCell =
@@ -236,7 +288,7 @@ function buildHeroMap(detail: AtlasSiteDetail): {
     Math.round((topo.start.p[1] - topo.z0) / topo.step) * topo.w;
   const startOnRock =
     !!topo.floor && topo.wreckless && prepareReef(topo).rise[startCell] > CLEAR;
-  out += `<g class="lm" stroke="${startOnRock ? ROCK_HALO : depthTint(31)}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${startOnRock ? PALETTE.ink : PALETTE.shell}"><text x="${startLabelX.toFixed(1)}" y="${(sy + 2).toFixed(1)}" text-anchor="${startAnchor}">You start here</text><text class="s" x="${startLabelX.toFixed(1)}" y="${(sy + 20).toFixed(1)}" text-anchor="${startAnchor}">${topo.start.depth} m</text></g>`;
+  names += `<g class="lm" stroke="${startOnRock ? ROCK_HALO : depthTint(31)}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${startOnRock ? PALETTE.ink : PALETTE.shell}"><text x="${startLabelX.toFixed(1)}" y="${(sy + 2).toFixed(1)}" text-anchor="${startAnchor}">You start here</text><text class="s" x="${startLabelX.toFixed(1)}" y="${(sy + 20).toFixed(1)}" text-anchor="${startAnchor}">${topo.start.depth} m</text></g>`;
 
   // Scale bar (0, 20, 40 m)
   const sbX = 882 - 40 * s; // ends before the Start button
@@ -258,7 +310,14 @@ function buildHeroMap(detail: AtlasSiteDetail): {
     isDeepChart(detail) ? PALETTE.shell : PALETTE.ink,
   );
   out += renderChartFrame(MW, MH, 16, 44);
-  return { seabed, marks: out, view: { s, u0, v0 }, start: [sx, sy] };
+  return {
+    seabed,
+    marks: out,
+    names,
+    key,
+    view: { s, u0, v0 },
+    start: [sx, sy],
+  };
 }
 
 /** Each site's chosen month and time: changing tab draws the page anew. */
@@ -324,8 +383,10 @@ export function renderSitePage(
           <canvas class="site-sea" aria-hidden="true"></canvas>
           <svg class="site-hero-map site-hero-marks" viewBox="0 0 1440 650" aria-hidden="true">${map.marks}</svg>
           <div class="site-light"></div>
+          <svg class="site-hero-map site-hero-marks site-hero-names" viewBox="0 0 1440 650" aria-hidden="true">${map.names}</svg>
         </div>
-        <div class="site-hero-title">
+        <ol class="chart-key">${map.key}</ol>
+        <div class="site-hero-title${detail.name.length > 16 ? " long" : ""}">
           <h1>${esc(detail.name)}</h1>
           <p>${esc(place)}</p>
         </div>
