@@ -446,7 +446,7 @@ ${
  let lean=1.+glim*2.2*(dot(n,fill)-dot(N,fill));
  let cargoFill=1.+cargo*0.75*(.55+.45*max(N.y,0.));
  let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95*cargoFill;let away=(i.p-g.cam.xyz)/max(d,.001);
- ${
+${
    isSoft
      ? `// The steel inside is rusted, lumpy and furred, never a smooth wall.
  let within=ship*inside;
