@@ -244,6 +244,13 @@ try {
       cutU: 0,
       preview: { w: 262, h: 112, s: 1.5, u0: -87, v0: -37 },
     },
+    "uss-spiegel-grove": {
+      box: [-105, -75, 105, 75],
+      step: 0.4,
+      rot: 292,
+      cutU: 0,
+      preview: { w: 262, h: 112, s: 1.25, u0: -105, v0: -45 },
+    },
     "james-eagan-layne": {
       box: [-92, -45, 92, 45],
       step: 0.4,

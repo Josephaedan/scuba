@@ -196,8 +196,9 @@
           ],
           "stern": [
             [0, 141],
-            [2.5, 143.5],
-            [6, 152],
+            [1.5, 148],
+            [3, 152],
+            [6, 154],
             [13, 155]
           ],
           "bulwarks": [[0, 9]],
@@ -469,23 +470,6 @@
               }
             ],
             "source": "Scuba Diving: the well deck open above, its forward end under the superstructure; a diver's account of dropping through a hatch into the well deck"
-          },
-          {
-            "id": "maneuvering-bridge",
-            "name": "Maneuvering bridge",
-            "points": [
-              {
-                "aft": 47.5,
-                "starboard": -8,
-                "above": 21.15
-              },
-              {
-                "aft": 47.5,
-                "starboard": 8,
-                "above": 21.15
-              }
-            ],
-            "guess": true
           },
           {
             "id": "stern-gate",
@@ -1014,24 +998,109 @@
           },
           {
             "id": "bridge-console",
-            "kind": "crate",
+            "kind": "gate",
             "at": {
-              "aft": 48.6,
+              "aft": 49.4,
               "starboard": -0.6,
-              "above": 19.6
+              "above": 19.8
             },
-            "size": [1.2, 2, 1.25],
+            "to": {
+              "aft": 48.4,
+              "starboard": -0.6,
+              "above": 21
+            },
+            "size": [1.6, 1.9, 0.22],
             "source": "Wikimedia Commons photos of the wreck (2.jpg): a console in the middle of the compartment (size and place guessed)"
           },
           {
-            "id": "bridge-console-top",
+            "id": "bridge-console-base",
             "kind": "crate",
             "at": {
-              "aft": 48.3,
+              "aft": 48.9,
               "starboard": -0.6,
-              "above": 20.85
+              "above": 19.6
             },
-            "size": [0.8, 2, 0.25],
+            "size": [0.6, 1.4, 0.8],
+            "guess": true
+          },
+          {
+            "id": "bridge-console-rail",
+            "kind": "boom",
+            "at": {
+              "aft": 48.3,
+              "starboard": -1.5,
+              "above": 21.15
+            },
+            "to": {
+              "aft": 48.3,
+              "starboard": 0.3,
+              "above": 21.15
+            },
+            "radius": 0.07,
+            "guess": true
+          },
+          {
+            "id": "stool-leg-1",
+            "kind": "boom",
+            "at": {
+              "aft": 52.2,
+              "starboard": 4.9,
+              "above": 19.6
+            },
+            "to": {
+              "aft": 52.2,
+              "starboard": 4.9,
+              "above": 20.4
+            },
+            "radius": 0.06,
+            "guess": true
+          },
+          {
+            "id": "stool-leg-2",
+            "kind": "boom",
+            "at": {
+              "aft": 52.8,
+              "starboard": 4.9,
+              "above": 19.6
+            },
+            "to": {
+              "aft": 52.8,
+              "starboard": 4.9,
+              "above": 20.4
+            },
+            "radius": 0.06,
+            "guess": true
+          },
+          {
+            "id": "stool-leg-3",
+            "kind": "boom",
+            "at": {
+              "aft": 52.2,
+              "starboard": 5.5,
+              "above": 19.6
+            },
+            "to": {
+              "aft": 52.2,
+              "starboard": 5.5,
+              "above": 20.4
+            },
+            "radius": 0.06,
+            "guess": true
+          },
+          {
+            "id": "stool-leg-4",
+            "kind": "boom",
+            "at": {
+              "aft": 52.8,
+              "starboard": 5.5,
+              "above": 19.6
+            },
+            "to": {
+              "aft": 52.8,
+              "starboard": 5.5,
+              "above": 20.4
+            },
+            "radius": 0.06,
             "guess": true
           },
           {
@@ -1152,9 +1221,9 @@
             "at": {
               "aft": 52.5,
               "starboard": 5.2,
-              "above": 19.6
+              "above": 20.4
             },
-            "size": [0.5, 0.5, 0.75],
+            "size": [0.8, 0.8, 0.12],
             "guess": true
           },
           {
@@ -2073,14 +2142,14 @@
             "id": "stern-gate",
             "kind": "gate",
             "at": {
-              "aft": 147,
+              "aft": 153.6,
               "starboard": 0,
               "above": 4.4
             },
             "to": {
-              "aft": 155.5,
+              "aft": 160,
               "starboard": 0,
-              "above": 1.1
+              "above": 2.2
             },
             "size": [8, 15, 0.6],
             "source": "Scuba Diving: the huge well gate lies open; NOAA BlueTopo shows nothing standing aft of the stern (size and angle guessed)"
@@ -2269,9 +2338,9 @@
       "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
       "station": {
         "school": {
-          "x": 20.61,
-          "depth": 17.8,
-          "z": -27.74
+          "x": 0.39,
+          "depth": 19.2,
+          "z": -21.73
         },
         "source": "place guessed, over the parts of the wreck most dived"
       }
@@ -2283,9 +2352,9 @@
       "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
       "station": {
         "school": {
-          "x": 13.98,
-          "depth": 19.8,
-          "z": -12.12
+          "x": 4.12,
+          "depth": 20.3,
+          "z": -17.84
         },
         "source": "place guessed, over the parts of the wreck most dived"
       }
@@ -2355,9 +2424,9 @@
       "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
       "station": {
         "school": {
-          "x": 0.59,
-          "depth": 19.8,
-          "z": -18.57
+          "x": 10.96,
+          "depth": 17.3,
+          "z": -24.92
         },
         "source": "place guessed, over the parts of the wreck most dived"
       }

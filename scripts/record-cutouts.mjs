@@ -38,6 +38,7 @@ const SITE_LIST = [
   "usat-liberty",
   "ss-thistlegorm",
   "um-el-faroud",
+  "uss-spiegel-grove",
   "james-eagan-layne",
   "richelieu-rock",
   "darwin-arch",
@@ -92,6 +93,10 @@ try {
       [
         "um-el-faroud",
         "cam=48,-20,-16,-1.176,-0.1&vis=34&month=8&slot=afternoon",
+      ],
+      [
+        "uss-spiegel-grove",
+        "cam=-8.17,-14.8,-26.9,2.07,-0.27&vis=30&month=7&slot=afternoon",
       ],
       [
         "james-eagan-layne",

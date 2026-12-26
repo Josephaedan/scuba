@@ -1840,6 +1840,7 @@ export function createWreck(
       hz: wide / 2,
       solid: true,
       cell: 0.45,
+      crisp: true,
     });
     for (let v = -wide / 2; v <= wide / 2; v += wide / 5)
       tubes.push({
