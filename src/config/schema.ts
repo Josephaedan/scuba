@@ -29,7 +29,7 @@ const month = <S extends z.ZodType>(value: S) =>
   z.array(value).length(12).describe("One value per month, January first.");
 
 const Sand = fact({
-  depth: z.number().min(8).max(35).describe("Depth of the sand floor, m."),
+  depth: z.number().min(8).max(60).describe("Depth of the sand floor, m."),
 });
 
 const Pinnacle = fact({
@@ -467,6 +467,30 @@ const Wreck = fact({
     .describe(
       "Share of the upward, sunlit surfaces covered edge to edge with large hard and leather corals, 0.3 to 1 m across. Placed from its own random stream. Without it, none.",
     ),
+  gorgonians: z
+    .array(
+      fact({
+        species: id,
+        count: z.number().int().min(1).max(2000),
+        size: z.tuple([z.number().positive(), z.number().positive()]),
+        morphs: z.array(z.number().int().min(0)).min(1),
+        tint: z
+          .tuple([
+            z.number().min(0).max(3),
+            z.number().min(0).max(3),
+            z.number().min(0).max(3),
+          ])
+          .optional(),
+      }),
+    )
+    .optional()
+    .describe(
+      "Sea fans set on the high parts of the wreck: rails, superstructure and edges. species is a growth species listed in the site's corals, size the range of heights in m, morphs its colour forms, tint multiplies its colour. Placed from a random stream of their own. Without it, none.",
+    ),
+  without: z
+    .array(id)
+    .optional()
+    .describe("Growth species never placed on this wreck."),
   routes: z
     .array(
       fact({
@@ -894,7 +918,7 @@ export const SiteSchema = z.strictObject({
       "How true to the real site this is. Kept with the site's data; the dive shows its own short notice.",
     ),
   waterColour: z
-    .enum(["green", "blue", "kelp", "malta", "channel", "turquoise"])
+    .enum(["green", "blue", "kelp", "malta", "channel", "turquoise", "azure"])
     .optional()
     .describe("The open water's colour. Default green."),
   growth: fact({

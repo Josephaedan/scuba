@@ -1,0 +1,3068 @@
+{
+  "schemaVersion": 1,
+  "id": "donator",
+  "name": "Donator",
+  "disclaimer": "A reconstruction for practice dives, not a survey. Heading, shape and positions are estimates from dive accounts, photos and scan renders. People died when she sank in 1945: treat the wreck with respect. Not for navigation.",
+  "waterColour": "azure",
+  "location": {
+    "country": "France",
+    "region": "Hyères, off Porquerolles",
+    "latitude": 42.994117,
+    "longitude": 6.278333,
+    "source": "catalogue/donator/odbl.json; published positions differ by up to about 800 m."
+  },
+  "surfaces": {
+    "wreck": [
+      {
+        "material": "coralline",
+        "colour": [
+          0.27,
+          0.11,
+          0.07
+        ],
+        "amount": 1.1
+      },
+      {
+        "material": "turf",
+        "colour": [
+          0.24,
+          0.17,
+          0.09
+        ],
+        "amount": 0.9
+      },
+      {
+        "material": "barnacles",
+        "colour": [
+          0.42,
+          0.3,
+          0.22
+        ],
+        "amount": 0.7
+      },
+      {
+        "material": "oysters",
+        "colour": [
+          0.33,
+          0.18,
+          0.14
+        ],
+        "amount": 1.0
+      },
+      {
+        "material": "sponge",
+        "colour": [
+          0.6,
+          0.33,
+          0.1
+        ],
+        "amount": 0.45
+      }
+    ]
+  },
+  "growth": {
+    "soft-coral": 0,
+    "sea-fan": 1,
+    "anemone": 0,
+    "hard-coral": 1.2,
+    "sun-coral": 0,
+    "black-coral": 0,
+    "whip-coral": 0,
+    "sponge": 1.3,
+    "hydroid": 1.1,
+    "turf": 1.2,
+    "source": "Red and yellow gorgonians, sponges and a lumpy rusty crust (photos). Tropical shapes are switched off."
+  },
+  "conditions": {
+    "visibility": {
+      "metres": [
+        24,
+        24,
+        26,
+        26,
+        26,
+        28,
+        30,
+        30,
+        30,
+        28,
+        26,
+        24
+      ],
+      "source": "Dive accounts give 20-30 m on the wreck (cpom.fr); how it varies by month is a guess.",
+      "guess": true
+    },
+    "temperature": {
+      "celsius": [
+        14.6,
+        13.9,
+        13.9,
+        14.8,
+        17.3,
+        22.2,
+        24.8,
+        25.0,
+        23.7,
+        20.8,
+        18.2,
+        16.1
+      ],
+      "source": "NOAA Coral Reef Watch, surface (catalogue/donator/open.json, public domain). At 45 m it is colder in summer."
+    },
+    "records": {
+      "counts": [
+        0,
+        1,
+        0,
+        0,
+        31,
+        12,
+        0,
+        3,
+        1,
+        1,
+        9,
+        0
+      ],
+      "source": "iNaturalist observations by month within 0.7 km (catalogue/donator/cc-by-nc.json, CC BY-NC 4.0)"
+    },
+    "current": {
+      "speed": 0.3,
+      "bearing": 250,
+      "swing": 20,
+      "vary": 0.35,
+      "surge": 0.05,
+      "surgeDepth": 6,
+      "depthFalloff": 0.2,
+      "source": "Dive centres say the current can be strong (Ligurian current, westward). Speed and bearing are guesses.",
+      "guess": true
+    }
+  },
+  "start": {
+    "x": -0.1,
+    "z": 21.1,
+    "depth": 36.5,
+    "yaw": 0.11,
+    "pitch": -0.2,
+    "guess": true
+  },
+  "boundary": {
+    "radius": 62,
+    "guess": true
+  },
+  "terrain": {
+    "sand": {
+      "depth": 50,
+      "guess": true
+    },
+    "pieces": [
+      {
+        "type": "wreck",
+        "name": "Donator",
+        "position": {
+          "x": 0,
+          "z": 0,
+          "guess": true
+        },
+        "heading": 315,
+        "lean": 0,
+        "trim": 0,
+        "length": 78.3,
+        "beam": 11.9,
+        "hullDepth": 6.3,
+        "bottom": 50.3,
+        "plate": 1,
+        "collapse": 0.3,
+        "overgrowth": 0.95,
+        "rust": 0.8,
+        "solidShading": false,
+        "underGrowth": false,
+        "closeSchools": true,
+        "growthKind": "coral",
+        "source": "French Wikipedia and frenchdiver (78.28 x 11.94 m; sunk 1945, upright on sand, bow almost torn off; stern towards the south-east, hence heading 315). Depths from Neptune and Aqualonde (35-52 m, propeller 51 m, main deck about 40-44 m). Lines, hull depth and lean are estimates.",
+        "form": {
+          "deck": [
+            [
+              0,
+              0.4
+            ],
+            [
+              4,
+              2.9
+            ],
+            [
+              10,
+              4.9
+            ],
+            [
+              18,
+              5.9
+            ],
+            [
+              60,
+              5.95
+            ],
+            [
+              71,
+              5.5
+            ],
+            [
+              76,
+              4.1
+            ],
+            [
+              78.3,
+              2.0
+            ]
+          ],
+          "bottom": [
+            [
+              0,
+              0
+            ],
+            [
+              6,
+              1.6
+            ],
+            [
+              16,
+              4.7
+            ],
+            [
+              28,
+              5.6
+            ],
+            [
+              56,
+              5.6
+            ],
+            [
+              66,
+              4.0
+            ],
+            [
+              73,
+              1.2
+            ],
+            [
+              78.3,
+              0
+            ]
+          ],
+          "sheer": [
+            [
+              0,
+              7.5
+            ],
+            [
+              12,
+              6.6
+            ],
+            [
+              22,
+              6.3
+            ],
+            [
+              52,
+              6.3
+            ],
+            [
+              66,
+              6.3
+            ],
+            [
+              78.3,
+              6.6
+            ]
+          ],
+          "islands": [
+            {
+              "from": 0,
+              "to": 9,
+              "rise": 0.8
+            },
+            {
+              "from": 30.8,
+              "to": 50,
+              "rise": 2.6
+            },
+            {
+              "from": 66,
+              "to": 78.3,
+              "rise": 1.2
+            }
+          ],
+          "stem": [
+            [
+              0,
+              1.8
+            ],
+            [
+              3,
+              0.6
+            ],
+            [
+              7.5,
+              0
+            ]
+          ],
+          "stern": [
+            [
+              0,
+              70
+            ],
+            [
+              2.5,
+              72.5
+            ],
+            [
+              4.8,
+              76.4
+            ],
+            [
+              7.8,
+              78.3
+            ]
+          ],
+          "bulwarks": [
+            [
+              10,
+              30.8
+            ],
+            [
+              50,
+              66
+            ]
+          ],
+          "source": "Read from the afloat photo and the scan; no builder's plans were found."
+        },
+        "breaks": [
+          {
+            "aft": 13.6,
+            "gap": 1.6,
+            "swing": 42,
+            "shift": 4,
+            "drop": 0,
+            "lean": -72,
+            "collapse": 0.5,
+            "crust": 0.15,
+            "source": "Bow broken off by the mine, lying to starboard of the line of the hull and rolled onto its port side (scan). Angles estimated."
+          }
+        ],
+        "holes": [
+          {
+            "id": "hatch-forward",
+            "at": {
+              "aft": 25.6,
+              "starboard": 0,
+              "above": 6.3
+            },
+            "size": [
+              8.8,
+              6.6,
+              4.6
+            ],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "hatch-aft-1",
+            "at": {
+              "aft": 52.6,
+              "starboard": 0,
+              "above": 6.3
+            },
+            "size": [
+              5.6,
+              5.8,
+              4.6
+            ],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "hatch-aft-2",
+            "at": {
+              "aft": 65.4,
+              "starboard": 0,
+              "above": 6.3
+            },
+            "size": [
+              8.0,
+              6.8,
+              4.6
+            ],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "house-forward",
+            "at": {
+              "aft": 34.2,
+              "starboard": 0.3,
+              "above": 8.9
+            },
+            "size": [
+              4.6,
+              7.6,
+              5.0
+            ],
+            "clear": true,
+            "source": "The midship house is open from above (scan)."
+          },
+          {
+            "id": "house-aft",
+            "at": {
+              "aft": 42.8,
+              "starboard": -0.4,
+              "above": 8.9
+            },
+            "size": [
+              5.0,
+              7.0,
+              5.2
+            ],
+            "clear": true,
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "engine-skylight",
+            "at": {
+              "aft": 47.8,
+              "starboard": 0.2,
+              "above": 8.9
+            },
+            "size": [
+              2.6,
+              3.4,
+              5.4
+            ],
+            "source": "Way down to the engine (scan, dive-centre accounts)."
+          },
+          {
+            "at": {
+              "aft": 38.4,
+              "starboard": -3.6,
+              "above": 8.9
+            },
+            "size": [
+              2.2,
+              2.6,
+              2.6
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 40.2,
+              "starboard": 3.8,
+              "above": 8.9
+            },
+            "size": [
+              1.7,
+              2.0,
+              2.4
+            ],
+            "guess": true
+          },
+          {
+            "id": "passage-forward",
+            "at": {
+              "aft": 31.3,
+              "starboard": -2.6,
+              "above": 7.55
+            },
+            "size": [
+              1.8,
+              2.2,
+              2.3
+            ],
+            "source": "Passages through the superstructure at about 41 m (dive-centre accounts)."
+          },
+          {
+            "id": "passage-aft",
+            "at": {
+              "aft": 49.8,
+              "starboard": -2.6,
+              "above": 7.55
+            },
+            "size": [
+              1.8,
+              2.2,
+              2.3
+            ],
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "at": {
+              "aft": 32.6,
+              "starboard": -4.9,
+              "above": 7.6
+            },
+            "size": [
+              0.8,
+              3.6,
+              1.0
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 34.7,
+              "starboard": -4.9,
+              "above": 7.5
+            },
+            "size": [
+              1.3,
+              3.6,
+              1.5
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 37.3,
+              "starboard": -4.9,
+              "above": 7.9
+            },
+            "size": [
+              0.6,
+              3.6,
+              0.7
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 39.6,
+              "starboard": -4.9,
+              "above": 7.3
+            },
+            "size": [
+              1.0,
+              3.6,
+              1.9
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 42.0,
+              "starboard": -4.9,
+              "above": 7.8
+            },
+            "size": [
+              0.7,
+              3.6,
+              0.8
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 45.3,
+              "starboard": -4.9,
+              "above": 7.4
+            },
+            "size": [
+              1.5,
+              3.6,
+              1.3
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 48.0,
+              "starboard": -4.9,
+              "above": 7.7
+            },
+            "size": [
+              0.6,
+              3.6,
+              0.9
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 33.4,
+              "starboard": 4.9,
+              "above": 7.8
+            },
+            "size": [
+              0.7,
+              3.6,
+              0.8
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 36.9,
+              "starboard": 4.9,
+              "above": 7.4
+            },
+            "size": [
+              1.1,
+              3.6,
+              1.7
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 41.3,
+              "starboard": 4.9,
+              "above": 7.9
+            },
+            "size": [
+              0.6,
+              3.6,
+              0.7
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 47,
+              "starboard": 4.9,
+              "above": 7.6
+            },
+            "size": [
+              0.9,
+              3.6,
+              1.0
+            ],
+            "guess": true
+          },
+          {
+            "id": "galley-hole",
+            "at": {
+              "aft": 44.4,
+              "starboard": 4.8,
+              "above": 6.2
+            },
+            "size": [
+              2.6,
+              3.8,
+              2.4
+            ],
+            "torn": true,
+            "clear": true,
+            "source": "Hole in the starboard side by the galley (dive-centre accounts)."
+          },
+          {
+            "id": "port-slots",
+            "at": {
+              "aft": 15.6,
+              "starboard": -4.8,
+              "above": 3.01
+            },
+            "size": [
+              1.28,
+              3.8,
+              2.51
+            ],
+            "source": "Row of narrow openings in the port side of the forward hold (scan, dive-centre schematic and photo)."
+          },
+          {
+            "at": {
+              "aft": 17.77,
+              "starboard": -4.8,
+              "above": 3.08
+            },
+            "size": [
+              1.29,
+              3.8,
+              2.31
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 20.0,
+              "starboard": -4.8,
+              "above": 3.18
+            },
+            "size": [
+              1.43,
+              3.8,
+              2.23
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 22.1,
+              "starboard": -4.8,
+              "above": 3.35
+            },
+            "size": [
+              1.33,
+              3.8,
+              2.35
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 24.37,
+              "starboard": -4.8,
+              "above": 3.18
+            },
+            "size": [
+              1.16,
+              3.8,
+              2.17
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 26.19,
+              "starboard": -4.8,
+              "above": 2.91
+            },
+            "size": [
+              1.23,
+              3.8,
+              2.02
+            ],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 55.5,
+              "starboard": -4.8,
+              "above": 2.6
+            },
+            "size": [
+              1.6,
+              3.8,
+              1.1
+            ],
+            "torn": true,
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 68,
+              "starboard": 4.2,
+              "above": 3.4
+            },
+            "size": [
+              2.1,
+              3.8,
+              1.6
+            ],
+            "torn": true,
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 20,
+              "starboard": 4.9,
+              "above": 2.4
+            },
+            "size": [
+              1.4,
+              3.8,
+              1.0
+            ],
+            "torn": true,
+            "guess": true
+          }
+        ],
+        "parts": [
+          {
+            "id": "stern-house",
+            "kind": "deckhouse",
+            "at": {
+              "aft": 72.5,
+              "starboard": -1.2,
+              "above": 7.5
+            },
+            "size": [
+              3.6,
+              4.4,
+              2.0
+            ],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "wheel-rim-0",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -1.2,
+              "above": 9.6
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -0.78,
+              "above": 9.49
+            },
+            "radius": 0.08,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos)."
+          },
+          {
+            "id": "wheel-rim-1",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -0.78,
+              "above": 9.49
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -0.46,
+              "above": 9.18
+            },
+            "radius": 0.08,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos)."
+          },
+          {
+            "id": "wheel-rim-2",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -0.46,
+              "above": 9.18
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -0.35,
+              "above": 8.75
+            },
+            "radius": 0.08,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos)."
+          },
+          {
+            "id": "wheel-rim-3",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -0.35,
+              "above": 8.75
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -0.46,
+              "above": 8.32
+            },
+            "radius": 0.08,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos)."
+          },
+          {
+            "id": "wheel-rim-4",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -0.46,
+              "above": 8.32
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -0.78,
+              "above": 8.01
+            },
+            "radius": 0.08,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos)."
+          },
+          {
+            "id": "wheel-rim-5",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -0.78,
+              "above": 8.01
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -1.2,
+              "above": 7.9
+            },
+            "radius": 0.08,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos)."
+          },
+          {
+            "id": "wheel-rim-6",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -1.2,
+              "above": 7.9
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -1.62,
+              "above": 8.01
+            },
+            "radius": 0.08,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos)."
+          },
+          {
+            "id": "wheel-rim-7",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -1.62,
+              "above": 8.01
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -1.94,
+              "above": 8.32
+            },
+            "radius": 0.08,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos)."
+          },
+          {
+            "id": "wheel-rim-8",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -1.94,
+              "above": 8.32
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -2.05,
+              "above": 8.75
+            },
+            "radius": 0.08,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos)."
+          },
+          {
+            "id": "wheel-rim-9",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -2.05,
+              "above": 8.75
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -1.94,
+              "above": 9.18
+            },
+            "radius": 0.08,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos)."
+          },
+          {
+            "id": "wheel-rim-10",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -1.94,
+              "above": 9.18
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -1.63,
+              "above": 9.49
+            },
+            "radius": 0.08,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos)."
+          },
+          {
+            "id": "wheel-rim-11",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -1.63,
+              "above": 9.49
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -1.2,
+              "above": 9.6
+            },
+            "radius": 0.08,
+            "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos)."
+          },
+          {
+            "id": "wheel-spoke-0",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -1.2,
+              "above": 9.6
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -1.2,
+              "above": 7.9
+            },
+            "radius": 0.05,
+            "guess": true
+          },
+          {
+            "id": "wheel-spoke-1",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -0.78,
+              "above": 9.49
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -1.62,
+              "above": 8.01
+            },
+            "radius": 0.05,
+            "guess": true
+          },
+          {
+            "id": "wheel-spoke-2",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -0.46,
+              "above": 9.18
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -1.94,
+              "above": 8.32
+            },
+            "radius": 0.05,
+            "guess": true
+          },
+          {
+            "id": "wheel-spoke-3",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -0.35,
+              "above": 8.75
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -2.05,
+              "above": 8.75
+            },
+            "radius": 0.05,
+            "guess": true
+          },
+          {
+            "id": "wheel-spoke-4",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -0.46,
+              "above": 8.32
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -1.94,
+              "above": 9.18
+            },
+            "radius": 0.05,
+            "guess": true
+          },
+          {
+            "id": "wheel-spoke-5",
+            "kind": "boom",
+            "at": {
+              "aft": 74.75,
+              "starboard": -0.78,
+              "above": 8.01
+            },
+            "to": {
+              "aft": 74.75,
+              "starboard": -1.63,
+              "above": 9.49
+            },
+            "radius": 0.05,
+            "guess": true
+          },
+          {
+            "id": "wheel-hub",
+            "kind": "column",
+            "at": {
+              "aft": 74.4,
+              "starboard": -1.2,
+              "above": 8.75
+            },
+            "to": {
+              "aft": 74.8,
+              "starboard": -1.2,
+              "above": 8.75
+            },
+            "radius": 0.22,
+            "guess": true
+          },
+          {
+            "id": "spare-propeller",
+            "kind": "propeller",
+            "at": {
+              "aft": 70.3,
+              "starboard": -1.2,
+              "above": 8.8
+            },
+            "size": [
+              2.3,
+              0.4,
+              0.22
+            ],
+            "source": "Spare propeller on the forward face of the stern castle (dive-centre accounts). One account says it has since fallen into the hold."
+          },
+          {
+            "id": "propeller",
+            "kind": "propeller",
+            "at": {
+              "aft": 76.6,
+              "starboard": 0,
+              "above": 1.9
+            },
+            "size": [
+              3.7,
+              0.65,
+              0.3
+            ],
+            "source": "Large propeller under the stern at about 51 m (all accounts)."
+          },
+          {
+            "id": "rudder",
+            "kind": "rudder",
+            "at": {
+              "aft": 78.2,
+              "starboard": 0,
+              "above": 2.4
+            },
+            "size": [
+              2.2,
+              0.45,
+              4.2
+            ],
+            "source": "Rudder behind the propeller (scan)."
+          },
+          {
+            "id": "poop-rail-p",
+            "kind": "railing",
+            "at": {
+              "aft": 66.2,
+              "starboard": -5.5,
+              "above": 7.5
+            },
+            "to": {
+              "aft": 73.5,
+              "starboard": -4.9,
+              "above": 7.5
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "poop-bollard-p",
+            "kind": "bollard",
+            "at": {
+              "aft": 68.5,
+              "starboard": -4.4,
+              "above": 7.5
+            },
+            "size": [
+              0.7,
+              1.4,
+              0.9
+            ],
+            "guess": true
+          },
+          {
+            "id": "poop-rail-s",
+            "kind": "railing",
+            "at": {
+              "aft": 66.2,
+              "starboard": 5.5,
+              "above": 7.5
+            },
+            "to": {
+              "aft": 73.5,
+              "starboard": 4.9,
+              "above": 7.5
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "poop-bollard-s",
+            "kind": "bollard",
+            "at": {
+              "aft": 68.5,
+              "starboard": 4.4,
+              "above": 7.5
+            },
+            "size": [
+              0.7,
+              1.4,
+              0.9
+            ],
+            "guess": true
+          },
+          {
+            "id": "poop-rail-aft",
+            "kind": "railing",
+            "at": {
+              "aft": 76.6,
+              "starboard": -3.2,
+              "above": 7.5
+            },
+            "to": {
+              "aft": 76.6,
+              "starboard": 3.2,
+              "above": 7.5
+            },
+            "guess": true
+          },
+          {
+            "id": "beams-aft-1",
+            "kind": "girder",
+            "at": {
+              "aft": 49.9,
+              "starboard": 0,
+              "above": 6.15
+            },
+            "to": {
+              "aft": 55.4,
+              "starboard": 0,
+              "above": 6.15
+            },
+            "size": [
+              6.2,
+              0.24,
+              1.7
+            ],
+            "source": "Deck plating gone, beams left across the holds (scan and photos)."
+          },
+          {
+            "id": "beams-aft-2",
+            "kind": "girder",
+            "at": {
+              "aft": 61.4,
+              "starboard": 0,
+              "above": 6.15
+            },
+            "to": {
+              "aft": 69.4,
+              "starboard": 0,
+              "above": 6.15
+            },
+            "size": [
+              7.6,
+              0.24,
+              2.1
+            ],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "mainmast",
+            "kind": "boom",
+            "at": {
+              "aft": 58.6,
+              "starboard": 0,
+              "above": 6.3
+            },
+            "to": {
+              "aft": 58.6,
+              "starboard": 0.25,
+              "above": 12.9
+            },
+            "radius": 0.34,
+            "source": "Stub of the mainmast; the mast fell about 2000 (dive-centre accounts)."
+          },
+          {
+            "id": "derrick-aft-1",
+            "kind": "boom",
+            "at": {
+              "aft": 59.2,
+              "starboard": 0.4,
+              "above": 6.9
+            },
+            "to": {
+              "aft": 68.2,
+              "starboard": 3.1,
+              "above": 6.65
+            },
+            "radius": 0.2,
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "derrick-aft-2",
+            "kind": "boom",
+            "at": {
+              "aft": 58.2,
+              "starboard": -0.4,
+              "above": 7.1
+            },
+            "to": {
+              "aft": 49.8,
+              "starboard": -4.1,
+              "above": 6.7
+            },
+            "radius": 0.2,
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "tank-aft-port",
+            "kind": "boiler",
+            "at": {
+              "aft": 64,
+              "starboard": -4.0,
+              "above": 7.2
+            },
+            "size": [
+              5.6,
+              2.1,
+              2.1
+            ],
+            "source": "Cylindrical tank on the deck (scan); wine tanks were fitted in 1939."
+          },
+          {
+            "id": "tank-aft-stbd",
+            "kind": "boiler",
+            "at": {
+              "aft": 59,
+              "starboard": 3.6,
+              "above": 7.2
+            },
+            "size": [
+              4.8,
+              2.0,
+              2.0
+            ],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "aft-winch-0",
+            "kind": "winch",
+            "at": {
+              "aft": 57.3,
+              "starboard": -1.6,
+              "above": 6.3
+            },
+            "size": [
+              1.2,
+              1.5,
+              1.0
+            ],
+            "guess": true
+          },
+          {
+            "id": "aft-winch-1",
+            "kind": "winch",
+            "at": {
+              "aft": 57.3,
+              "starboard": 1.6,
+              "above": 6.3
+            },
+            "size": [
+              1.2,
+              1.5,
+              1.0
+            ],
+            "guess": true
+          },
+          {
+            "id": "aft-winch-2",
+            "kind": "winch",
+            "at": {
+              "aft": 60.2,
+              "starboard": -1.4,
+              "above": 6.3
+            },
+            "size": [
+              1.2,
+              1.5,
+              1.0
+            ],
+            "guess": true
+          },
+          {
+            "id": "engine-1",
+            "kind": "boiler",
+            "at": {
+              "aft": 47,
+              "starboard": -1.2,
+              "above": 2.6
+            },
+            "size": [
+              5.2,
+              2.6,
+              2.6
+            ],
+            "source": "Engine aft of amidships at about 44 m (dive-centre accounts); its shape here is a stand-in."
+          },
+          {
+            "id": "engine-head",
+            "kind": "gear",
+            "at": {
+              "aft": 45.5,
+              "starboard": 1.6,
+              "above": 3.4
+            },
+            "size": [
+              2,
+              2,
+              1
+            ],
+            "guess": true
+          },
+          {
+            "id": "barrel-0",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 62.5,
+              "starboard": 2.2,
+              "above": 1.3
+            },
+            "size": [
+              0.9,
+              0.9,
+              1.3
+            ],
+            "tilt": 46,
+            "heading": 27,
+            "source": "Remains of wine barrels and tanks in the after hold (dive-centre accounts)."
+          },
+          {
+            "id": "barrel-1",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 63.8,
+              "starboard": 1.4,
+              "above": 1.3
+            },
+            "size": [
+              0.9,
+              0.9,
+              1.3
+            ],
+            "tilt": 63,
+            "heading": 13,
+            "source": "Remains of wine barrels and tanks in the after hold (dive-centre accounts)."
+          },
+          {
+            "id": "barrel-2",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 65.6,
+              "starboard": -2.3,
+              "above": 1.3
+            },
+            "size": [
+              0.9,
+              0.9,
+              1.3
+            ],
+            "tilt": 57,
+            "heading": 66,
+            "source": "Remains of wine barrels and tanks in the after hold (dive-centre accounts)."
+          },
+          {
+            "id": "barrel-3",
+            "kind": "fuel-drum",
+            "at": {
+              "aft": 53,
+              "starboard": 1.8,
+              "above": 1.3
+            },
+            "size": [
+              0.9,
+              0.9,
+              1.3
+            ],
+            "tilt": 33,
+            "heading": 91,
+            "source": "Remains of wine barrels and tanks in the after hold (dive-centre accounts)."
+          },
+          {
+            "id": "frame-31",
+            "kind": "girder",
+            "at": {
+              "aft": 31.6,
+              "starboard": 0,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 36.6,
+              "starboard": 0,
+              "above": 11.2
+            },
+            "size": [
+              8.6,
+              0.2,
+              1.7
+            ],
+            "source": "Superstructure left as an open frame, roof and plating mostly gone (scan)."
+          },
+          {
+            "id": "frame-31-rail-5",
+            "kind": "boom",
+            "at": {
+              "aft": 31.6,
+              "starboard": -4.3,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 36.6,
+              "starboard": -4.3,
+              "above": 11.2
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-31-5-0",
+            "kind": "boom",
+            "at": {
+              "aft": 31.8,
+              "starboard": -4.32,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 31.8,
+              "starboard": -4.3,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-31-5-1",
+            "kind": "boom",
+            "at": {
+              "aft": 34.1,
+              "starboard": -4.42,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 34.1,
+              "starboard": -4.3,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-31-5-2",
+            "kind": "boom",
+            "at": {
+              "aft": 36.4,
+              "starboard": -4.2,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 36.4,
+              "starboard": -4.3,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-31-rail-8",
+            "kind": "boom",
+            "at": {
+              "aft": 31.6,
+              "starboard": -1.43,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 36.6,
+              "starboard": -1.43,
+              "above": 11.2
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-31-8-0",
+            "kind": "boom",
+            "at": {
+              "aft": 31.8,
+              "starboard": -1.52,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 31.8,
+              "starboard": -1.43,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-31-8-1",
+            "kind": "boom",
+            "at": {
+              "aft": 34.1,
+              "starboard": -1.3,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 34.1,
+              "starboard": -1.43,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-31-8-2",
+            "kind": "boom",
+            "at": {
+              "aft": 36.4,
+              "starboard": -1.46,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 36.4,
+              "starboard": -1.43,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-31-rail-13",
+            "kind": "boom",
+            "at": {
+              "aft": 31.6,
+              "starboard": 4.3,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 36.6,
+              "starboard": 4.3,
+              "above": 11.2
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-31-13-1",
+            "kind": "boom",
+            "at": {
+              "aft": 34.1,
+              "starboard": 4.41,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 34.1,
+              "starboard": 4.3,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-31-13-2",
+            "kind": "boom",
+            "at": {
+              "aft": 36.4,
+              "starboard": 4.19,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 36.4,
+              "starboard": 4.3,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-40",
+            "kind": "girder",
+            "at": {
+              "aft": 40,
+              "starboard": 0,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 45.5,
+              "starboard": 0,
+              "above": 11.2
+            },
+            "size": [
+              8.2,
+              0.2,
+              1.7
+            ],
+            "source": "Superstructure left as an open frame, roof and plating mostly gone (scan)."
+          },
+          {
+            "id": "frame-40-rail-5",
+            "kind": "boom",
+            "at": {
+              "aft": 40,
+              "starboard": -4.1,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 45.5,
+              "starboard": -4.1,
+              "above": 11.2
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-40-5-0",
+            "kind": "boom",
+            "at": {
+              "aft": 40.2,
+              "starboard": -4.16,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 40.2,
+              "starboard": -4.1,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-40-5-1",
+            "kind": "boom",
+            "at": {
+              "aft": 42.75,
+              "starboard": -4.2,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 42.75,
+              "starboard": -4.1,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-40-5-2",
+            "kind": "boom",
+            "at": {
+              "aft": 45.3,
+              "starboard": -4.06,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 45.3,
+              "starboard": -4.1,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-40-rail-8",
+            "kind": "boom",
+            "at": {
+              "aft": 40,
+              "starboard": -1.37,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 45.5,
+              "starboard": -1.37,
+              "above": 11.2
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-40-8-0",
+            "kind": "boom",
+            "at": {
+              "aft": 40.2,
+              "starboard": -1.35,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 40.2,
+              "starboard": -1.37,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-40-8-1",
+            "kind": "boom",
+            "at": {
+              "aft": 42.75,
+              "starboard": -1.5,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 42.75,
+              "starboard": -1.37,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-40-8-2",
+            "kind": "boom",
+            "at": {
+              "aft": 45.3,
+              "starboard": -1.31,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 45.3,
+              "starboard": -1.37,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-40-rail-13",
+            "kind": "boom",
+            "at": {
+              "aft": 40,
+              "starboard": 4.1,
+              "above": 11.2
+            },
+            "to": {
+              "aft": 45.5,
+              "starboard": 4.1,
+              "above": 11.2
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-40-13-0",
+            "kind": "boom",
+            "at": {
+              "aft": 40.2,
+              "starboard": 4.04,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 40.2,
+              "starboard": 4.1,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-40-13-1",
+            "kind": "boom",
+            "at": {
+              "aft": 42.75,
+              "starboard": 4.09,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 42.75,
+              "starboard": 4.1,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-40-13-2",
+            "kind": "boom",
+            "at": {
+              "aft": 45.3,
+              "starboard": 4.19,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 45.3,
+              "starboard": 4.1,
+              "above": 11.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-45",
+            "kind": "girder",
+            "at": {
+              "aft": 45.8,
+              "starboard": 0,
+              "above": 10.5
+            },
+            "to": {
+              "aft": 49.6,
+              "starboard": 0,
+              "above": 10.5
+            },
+            "size": [
+              6.0,
+              0.2,
+              1.7
+            ],
+            "source": "Superstructure left as an open frame, roof and plating mostly gone (scan)."
+          },
+          {
+            "id": "frame-45-rail-6",
+            "kind": "boom",
+            "at": {
+              "aft": 45.8,
+              "starboard": -3.0,
+              "above": 10.5
+            },
+            "to": {
+              "aft": 49.6,
+              "starboard": -3.0,
+              "above": 10.5
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-45-6-0",
+            "kind": "boom",
+            "at": {
+              "aft": 46.0,
+              "starboard": -3.08,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 46.0,
+              "starboard": -3.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-45-6-1",
+            "kind": "boom",
+            "at": {
+              "aft": 47.7,
+              "starboard": -2.99,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 47.7,
+              "starboard": -3.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-45-rail-8",
+            "kind": "boom",
+            "at": {
+              "aft": 45.8,
+              "starboard": -1.0,
+              "above": 10.5
+            },
+            "to": {
+              "aft": 49.6,
+              "starboard": -1.0,
+              "above": 10.5
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-45-8-0",
+            "kind": "boom",
+            "at": {
+              "aft": 46.0,
+              "starboard": -1.06,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 46.0,
+              "starboard": -1.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-45-8-2",
+            "kind": "boom",
+            "at": {
+              "aft": 49.4,
+              "starboard": -1.02,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 49.4,
+              "starboard": -1.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "frame-45-rail-12",
+            "kind": "boom",
+            "at": {
+              "aft": 45.8,
+              "starboard": 3.0,
+              "above": 10.5
+            },
+            "to": {
+              "aft": 49.6,
+              "starboard": 3.0,
+              "above": 10.5
+            },
+            "radius": 0.13,
+            "guess": true
+          },
+          {
+            "id": "post-45-12-0",
+            "kind": "boom",
+            "at": {
+              "aft": 46.0,
+              "starboard": 2.9,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 46.0,
+              "starboard": 3.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-45-12-1",
+            "kind": "boom",
+            "at": {
+              "aft": 47.7,
+              "starboard": 2.86,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 47.7,
+              "starboard": 3.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "post-45-12-2",
+            "kind": "boom",
+            "at": {
+              "aft": 49.4,
+              "starboard": 3.08,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 49.4,
+              "starboard": 3.0,
+              "above": 10.5
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "funnel-base",
+            "kind": "funnel",
+            "at": {
+              "aft": 38.2,
+              "starboard": 0,
+              "above": 8.9
+            },
+            "size": [
+              2.7,
+              2.5,
+              1.3
+            ],
+            "source": "Funnel gone, its base remains (scan, dive-centre accounts)."
+          },
+          {
+            "id": "davit-0",
+            "kind": "davit",
+            "at": {
+              "aft": 33.5,
+              "starboard": -5.4,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 33.5,
+              "starboard": -6.32,
+              "above": 11.0
+            },
+            "size": [
+              1,
+              1,
+              2.1
+            ],
+            "source": "Davits stand along both sides (photos and scan)."
+          },
+          {
+            "id": "davit-1",
+            "kind": "davit",
+            "at": {
+              "aft": 39,
+              "starboard": -5.5,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 39,
+              "starboard": -6.43,
+              "above": 11.0
+            },
+            "size": [
+              1,
+              1,
+              2.1
+            ],
+            "source": "Davits stand along both sides (photos and scan)."
+          },
+          {
+            "id": "davit-2",
+            "kind": "davit",
+            "at": {
+              "aft": 46,
+              "starboard": -5.4,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 46,
+              "starboard": -6.32,
+              "above": 11.0
+            },
+            "size": [
+              1,
+              1,
+              2.1
+            ],
+            "source": "Davits stand along both sides (photos and scan)."
+          },
+          {
+            "id": "davit-3",
+            "kind": "davit",
+            "at": {
+              "aft": 33.5,
+              "starboard": 5.4,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 33.5,
+              "starboard": 6.32,
+              "above": 11.0
+            },
+            "size": [
+              1,
+              1,
+              2.1
+            ],
+            "source": "Davits stand along both sides (photos and scan)."
+          },
+          {
+            "id": "davit-4",
+            "kind": "davit",
+            "at": {
+              "aft": 41,
+              "starboard": 5.5,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 41,
+              "starboard": 6.43,
+              "above": 11.0
+            },
+            "size": [
+              1,
+              1,
+              2.1
+            ],
+            "source": "Davits stand along both sides (photos and scan)."
+          },
+          {
+            "id": "davit-5",
+            "kind": "davit",
+            "at": {
+              "aft": 47.5,
+              "starboard": 5.3,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 47.5,
+              "starboard": 6.2,
+              "above": 11.0
+            },
+            "size": [
+              1,
+              1,
+              2.1
+            ],
+            "source": "Davits stand along both sides (photos and scan)."
+          },
+          {
+            "id": "mid-rail-0",
+            "kind": "railing",
+            "at": {
+              "aft": 31.4,
+              "starboard": -5.75,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 37,
+              "starboard": -5.75,
+              "above": 8.9
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "mid-rail-1",
+            "kind": "railing",
+            "at": {
+              "aft": 41,
+              "starboard": -5.75,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 49.4,
+              "starboard": -5.75,
+              "above": 8.9
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "mid-rail-2",
+            "kind": "railing",
+            "at": {
+              "aft": 31.4,
+              "starboard": 5.75,
+              "above": 8.9
+            },
+            "to": {
+              "aft": 44,
+              "starboard": 5.75,
+              "above": 8.9
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "galley-stove",
+            "kind": "crate",
+            "at": {
+              "aft": 44.3,
+              "starboard": 2.6,
+              "above": 6.6
+            },
+            "size": [
+              1.3,
+              0.9,
+              0.9
+            ],
+            "source": "Galley with its stove on the starboard side (dive-centre accounts)."
+          },
+          {
+            "id": "bathtub",
+            "kind": "crate",
+            "at": {
+              "aft": 36.5,
+              "starboard": -3.4,
+              "above": 6.4
+            },
+            "size": [
+              1.6,
+              0.8,
+              0.6
+            ],
+            "source": "Crew quarters with a bath and a lavatory on the port side (one dive-centre account)."
+          },
+          {
+            "id": "beams-fwd",
+            "kind": "girder",
+            "at": {
+              "aft": 21.4,
+              "starboard": 0,
+              "above": 6.15
+            },
+            "to": {
+              "aft": 29.8,
+              "starboard": 0,
+              "above": 6.15
+            },
+            "size": [
+              7,
+              0.24,
+              2.8
+            ],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "tank-fwd-port",
+            "kind": "boiler",
+            "at": {
+              "aft": 21.5,
+              "starboard": -4.2,
+              "above": 7.1
+            },
+            "size": [
+              4.6,
+              1.8,
+              1.8
+            ],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "tank-fwd-stbd-1",
+            "kind": "boiler",
+            "at": {
+              "aft": 19.5,
+              "starboard": 4.2,
+              "above": 7.1
+            },
+            "size": [
+              6,
+              1.9,
+              1.9
+            ],
+            "source": "Long block of tank along the starboard side (scan)."
+          },
+          {
+            "id": "tank-fwd-stbd-2",
+            "kind": "boiler",
+            "at": {
+              "aft": 26.5,
+              "starboard": 4.2,
+              "above": 7.1
+            },
+            "size": [
+              6.5,
+              1.9,
+              1.9
+            ],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "foremast",
+            "kind": "boom",
+            "at": {
+              "aft": 16.7,
+              "starboard": 0,
+              "above": 6.3
+            },
+            "to": {
+              "aft": 16.5,
+              "starboard": -0.2,
+              "above": 8.8
+            },
+            "radius": 0.34,
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "derrick-fwd-1",
+            "kind": "boom",
+            "at": {
+              "aft": 17.4,
+              "starboard": -0.5,
+              "above": 7.2
+            },
+            "to": {
+              "aft": 27,
+              "starboard": -7.6,
+              "above": 4.7
+            },
+            "radius": 0.2,
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "derrick-fwd-2",
+            "kind": "boom",
+            "at": {
+              "aft": 17,
+              "starboard": 0.4,
+              "above": 7.4
+            },
+            "to": {
+              "aft": 29.5,
+              "starboard": 3,
+              "above": 6.7
+            },
+            "radius": 0.2,
+            "guess": true
+          },
+          {
+            "id": "fallen-mast",
+            "kind": "boom",
+            "at": {
+              "aft": 15.6,
+              "starboard": -0.6,
+              "above": 6.8
+            },
+            "to": {
+              "aft": 3.5,
+              "starboard": 1.5,
+              "above": 7.5
+            },
+            "radius": 0.28,
+            "source": "Fallen spar pointing forward into the broken bow (scan)."
+          },
+          {
+            "id": "fwd-winch-0",
+            "kind": "winch",
+            "at": {
+              "aft": 18.4,
+              "starboard": -1.7,
+              "above": 6.3
+            },
+            "size": [
+              1.2,
+              1.5,
+              1.0
+            ],
+            "guess": true
+          },
+          {
+            "id": "fwd-winch-1",
+            "kind": "winch",
+            "at": {
+              "aft": 18.4,
+              "starboard": 1.7,
+              "above": 6.3
+            },
+            "size": [
+              1.2,
+              1.5,
+              1.0
+            ],
+            "guess": true
+          },
+          {
+            "id": "fwd-winch-2",
+            "kind": "winch",
+            "at": {
+              "aft": 31,
+              "starboard": -1.5,
+              "above": 6.3
+            },
+            "size": [
+              1.2,
+              1.5,
+              1.0
+            ],
+            "guess": true
+          },
+          {
+            "id": "well-rail-fwd-p",
+            "kind": "railing",
+            "at": {
+              "aft": 22,
+              "starboard": -5.85,
+              "above": 6.3
+            },
+            "to": {
+              "aft": 30.5,
+              "starboard": -5.85,
+              "above": 6.3
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "well-rail-fwd-s",
+            "kind": "railing",
+            "at": {
+              "aft": 15,
+              "starboard": 5.8,
+              "above": 6.3
+            },
+            "to": {
+              "aft": 30,
+              "starboard": 5.85,
+              "above": 6.3
+            },
+            "source": "Dive-centre and park photos; exact place and size are guesses."
+          },
+          {
+            "id": "anchor-windlass",
+            "kind": "winch",
+            "at": {
+              "aft": 4.6,
+              "starboard": 0,
+              "above": 7.9
+            },
+            "size": [
+              1.6,
+              2.4,
+              1.3
+            ],
+            "guess": true
+          },
+          {
+            "id": "bow-bollard-p",
+            "kind": "bollard",
+            "at": {
+              "aft": 6.5,
+              "starboard": -3,
+              "above": 7.9
+            },
+            "size": [
+              0.7,
+              1.4,
+              0.9
+            ],
+            "guess": true
+          },
+          {
+            "id": "bow-bollard-s",
+            "kind": "bollard",
+            "at": {
+              "aft": 6.5,
+              "starboard": 3,
+              "above": 7.9
+            },
+            "size": [
+              0.7,
+              1.4,
+              0.9
+            ],
+            "guess": true
+          },
+          {
+            "id": "bow-rail-p",
+            "kind": "railing",
+            "at": {
+              "aft": 1.4,
+              "starboard": -1.3,
+              "above": 7.9
+            },
+            "to": {
+              "aft": 8,
+              "starboard": -4.1,
+              "above": 7.9
+            },
+            "guess": true
+          },
+          {
+            "id": "bow-rail-s",
+            "kind": "railing",
+            "at": {
+              "aft": 1.4,
+              "starboard": 1.3,
+              "above": 7.9
+            },
+            "to": {
+              "aft": 8,
+              "starboard": 4.1,
+              "above": 7.9
+            },
+            "guess": true
+          },
+          {
+            "id": "break-debris-1",
+            "kind": "debris",
+            "at": {
+              "aft": 14.5,
+              "starboard": -2,
+              "above": 1
+            },
+            "size": [
+              5,
+              4,
+              1.6
+            ],
+            "source": "Twisted metal at the break (all accounts)."
+          },
+          {
+            "id": "break-debris-2",
+            "kind": "debris",
+            "at": {
+              "aft": 12.5,
+              "starboard": 3,
+              "above": 0.6
+            },
+            "size": [
+              5,
+              4,
+              1.2
+            ],
+            "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
+          },
+          {
+            "id": "plate-port",
+            "kind": "plate",
+            "at": {
+              "x": -10.4,
+              "z": 7.3,
+              "above": 0.25
+            },
+            "size": [
+              8,
+              2.6,
+              0.5
+            ],
+            "heading": 130,
+            "tilt": 8,
+            "source": "Fallen plate on the sand (scan); place estimated."
+          },
+          {
+            "id": "plate-bow",
+            "kind": "plate",
+            "at": {
+              "x": -27.7,
+              "z": -15.0,
+              "above": 0.25
+            },
+            "size": [
+              5,
+              3.5,
+              0.5
+            ],
+            "heading": 20,
+            "tilt": 25,
+            "source": "Fallen plate on the sand (scan); place estimated."
+          },
+          {
+            "id": "plate-stbd",
+            "kind": "plate",
+            "at": {
+              "x": -9.3,
+              "z": -23.4,
+              "above": 0.25
+            },
+            "size": [
+              3.5,
+              2.5,
+              0.4
+            ],
+            "heading": 75,
+            "tilt": 12,
+            "source": "Fallen plate on the sand (scan); place estimated."
+          },
+          {
+            "id": "scrap-0",
+            "kind": "debris",
+            "at": {
+              "x": -31.2,
+              "z": -21.3,
+              "above": 0.3
+            },
+            "size": [
+              3.5,
+              3,
+              0.8
+            ],
+            "guess": true
+          },
+          {
+            "id": "scrap-1",
+            "kind": "debris",
+            "at": {
+              "x": -11.4,
+              "z": -28.4,
+              "above": 0.3
+            },
+            "size": [
+              3.5,
+              3,
+              0.8
+            ],
+            "guess": true
+          },
+          {
+            "id": "scrap-2",
+            "kind": "debris",
+            "at": {
+              "x": -19.6,
+              "z": -7.5,
+              "above": 0.3
+            },
+            "size": [
+              3.5,
+              3,
+              0.8
+            ],
+            "guess": true
+          },
+          {
+            "id": "scrap-3",
+            "kind": "debris",
+            "at": {
+              "x": 19.0,
+              "z": 6.3,
+              "above": 0.3
+            },
+            "size": [
+              3.5,
+              3,
+              0.8
+            ],
+            "guess": true
+          },
+          {
+            "id": "scrap-4",
+            "kind": "debris",
+            "at": {
+              "x": 19.0,
+              "z": 30.3,
+              "above": 0.3
+            },
+            "size": [
+              3.5,
+              3,
+              0.8
+            ],
+            "guess": true
+          }
+        ],
+        "gorgonians": [
+          {
+            "species": "annella-mollis",
+            "count": 220,
+            "size": [
+              0.7,
+              1.25
+            ],
+            "morphs": [
+              0,
+              2
+            ],
+            "tint": [
+              1.15,
+              0.8,
+              0.85
+            ]
+          },
+          {
+            "species": "acanthogorgia",
+            "count": 170,
+            "size": [
+              0.5,
+              0.9
+            ],
+            "morphs": [
+              1
+            ],
+            "tint": [
+              1.35,
+              1.25,
+              1.0
+            ]
+          }
+        ],
+        "without": [
+          "xestospongia-testudinaria",
+          "encrusting-coral",
+          "tube-sponge"
+        ],
+        "routes": [
+          {
+            "id": "forward-hold",
+            "name": "Forward hold",
+            "source": "The forward hold, entered by its great hatch (all accounts).",
+            "points": [
+              {
+                "aft": 23.5,
+                "starboard": 0,
+                "above": 9.2
+              },
+              {
+                "aft": 24,
+                "starboard": 0,
+                "above": 2.6
+              },
+              {
+                "aft": 28,
+                "starboard": 0,
+                "above": 2.6
+              },
+              {
+                "aft": 27.5,
+                "starboard": 0,
+                "above": 9.2
+              }
+            ]
+          },
+          {
+            "id": "aft-hold",
+            "name": "After hold",
+            "source": "The after hold, entered from above (dive-centre accounts).",
+            "points": [
+              {
+                "aft": 65.4,
+                "starboard": 0,
+                "above": 9.6
+              },
+              {
+                "aft": 65.4,
+                "starboard": 0,
+                "above": 2.6
+              },
+              {
+                "aft": 63,
+                "starboard": 0,
+                "above": 2.6
+              },
+              {
+                "aft": 63,
+                "starboard": 0,
+                "above": 9.6
+              }
+            ]
+          },
+          {
+            "id": "house",
+            "name": "Through the superstructure",
+            "source": "Passages of the superstructure (dive-centre accounts and photos).",
+            "points": [
+              {
+                "aft": 28,
+                "starboard": -2.6,
+                "above": 7.55
+              },
+              {
+                "aft": 34,
+                "starboard": -2.6,
+                "above": 7.55
+              },
+              {
+                "aft": 34,
+                "starboard": -2.6,
+                "above": 12.6
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "bow",
+      "name": "Broken bow",
+      "x": -19.2,
+      "z": -30.5,
+      "depth": 47.3,
+      "piece": "Donator"
+    },
+    {
+      "id": "foremast",
+      "name": "Foremast stub",
+      "x": -15.7,
+      "z": -15.7,
+      "depth": 41.3,
+      "piece": "Donator"
+    },
+    {
+      "id": "forward-hold",
+      "name": "Forward hold",
+      "x": -9.6,
+      "z": -9.6,
+      "depth": 43.3,
+      "piece": "Donator"
+    },
+    {
+      "id": "funnel",
+      "name": "Funnel base",
+      "x": -0.7,
+      "z": -0.7,
+      "depth": 39.3,
+      "piece": "Donator"
+    },
+    {
+      "id": "mainmast",
+      "name": "Mainmast stub",
+      "x": 13.8,
+      "z": 13.8,
+      "depth": 38.3,
+      "piece": "Donator"
+    },
+    {
+      "id": "wheel",
+      "name": "Steering wheel",
+      "x": 24.4,
+      "z": 26.1,
+      "depth": 41.3,
+      "piece": "Donator"
+    },
+    {
+      "id": "propeller",
+      "name": "Propeller",
+      "x": 26.8,
+      "z": 26.8,
+      "depth": 48.3,
+      "piece": "Donator"
+    }
+  ],
+  "species": [
+    {
+      "id": "anthias-anthias",
+      "records": 2,
+      "abundance": 1.0,
+      "spread": 3,
+      "station": {
+        "school": {
+          "x": 0.2,
+          "depth": 37.8,
+          "z": 13.7
+        },
+        "source": "Where divers describe the shoals; exact place guessed."
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/); shoals of anthias are in every account"
+    },
+    {
+      "id": "chromis-chromis",
+      "abundance": 0.8,
+      "station": {
+        "school": {
+          "x": 0.6,
+          "depth": 37,
+          "z": 17.6
+        },
+        "source": "Where divers describe the shoals; exact place guessed."
+      },
+      "stream": "own",
+      "source": "Named by dive centres for this wreck"
+    },
+    {
+      "id": "diplodus-vulgaris",
+      "records": 3,
+      "abundance": 0.35,
+      "station": {
+        "school": {
+          "x": -0.1,
+          "depth": 41.5,
+          "z": 12.6
+        },
+        "source": "Where divers describe the shoals; exact place guessed."
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    },
+    {
+      "id": "dentex-dentex",
+      "nearbyOnly": true,
+      "station": {
+        "school": {
+          "x": -4.3,
+          "depth": 36.5,
+          "z": 9.8
+        },
+        "source": "Where divers describe the shoals; exact place guessed."
+      },
+      "stream": "own",
+      "source": "Named by dive centres for this wreck; recorded near the site"
+    },
+    {
+      "id": "epinephelus-marginatus",
+      "nearbyOnly": true,
+      "depth": {
+        "shallow": 42,
+        "deep": 48
+      },
+      "stream": "own",
+      "source": "Named by dive centres for this wreck; recorded near the site"
+    },
+    {
+      "id": "sphyraena-viridensis",
+      "abundance": 0.4,
+      "station": {
+        "school": {
+          "x": -12.8,
+          "depth": 35,
+          "z": -2.9
+        },
+        "source": "Where divers describe the shoals; exact place guessed."
+      },
+      "stream": "own",
+      "source": "Named by dive centres for this wreck"
+    },
+    {
+      "id": "conger-conger",
+      "records": 1,
+      "depth": {
+        "shallow": 42,
+        "deep": 49
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    },
+    {
+      "id": "muraena-helena",
+      "records": 3,
+      "depth": {
+        "shallow": 41,
+        "deep": 49
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    },
+    {
+      "id": "apogon-imberbis",
+      "records": 1,
+      "name": "Mediterranean Cardinalfish",
+      "scientificName": "Apogon imberbis",
+      "family": "cardinalfish",
+      "depth": {
+        "shallow": 41,
+        "deep": 48
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    },
+    {
+      "id": "scorpaena-scrofa",
+      "records": 1,
+      "name": "Red Scorpionfish",
+      "scientificName": "Scorpaena scrofa",
+      "family": "scorpionfish",
+      "depth": {
+        "shallow": 40,
+        "deep": 49
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    },
+    {
+      "id": "scorpaena-notata",
+      "records": 3,
+      "name": "Small Red Scorpionfish",
+      "scientificName": "Scorpaena notata",
+      "family": "scorpionfish",
+      "depth": {
+        "shallow": 40,
+        "deep": 49
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    },
+    {
+      "id": "cratena-peregrina",
+      "records": 1,
+      "name": "Cratena Slug",
+      "scientificName": "Cratena peregrina",
+      "family": "nudibranch",
+      "depth": {
+        "shallow": 39,
+        "deep": 46
+      },
+      "stream": "own",
+      "source": "iNaturalist and GBIF records within 0.7 km (catalogue/donator/)"
+    }
+  ],
+  "corals": [
+    {
+      "id": "annella-mollis",
+      "kind": "sea-fan",
+      "name": "Red Gorgonian",
+      "scientificName": "Paramuricea clavata",
+      "records": 7,
+      "morphs": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "acanthogorgia",
+      "kind": "sea-fan",
+      "name": "Yellow Gorgonian",
+      "scientificName": "Eunicella cavolini",
+      "records": 1,
+      "morphs": [
+        1
+      ]
+    }
+  ]
+}

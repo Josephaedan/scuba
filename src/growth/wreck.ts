@@ -451,7 +451,7 @@ export function placeWreckGrowth(
   avoid: number[][],
 ): Growth[] {
   const R = rng("wreck growth"),
-    { ships, bakeLight } = T.field,
+    { ships, bakeLight, floorHeight } = T.field,
     out: Growth[] = [],
     all = seats(T, R);
   // What stands up and what lies flat are kept apart from their own sort only.
@@ -509,16 +509,23 @@ export function placeWreckGrowth(
   const turquoise = site.waterColour === "turquoise",
     under = ships.some((s) => s.underGrowth);
   /** Makes a piece of species `sp` on a seat, if all of it fits there. */
-  const stand = (kind: Kind, sp: number, seat: Seat, s: number): boolean => {
+  const stand = (
+    kind: Kind,
+    sp: number,
+    seat: Seat,
+    s: number,
+    from = R,
+    forms?: number[],
+  ): boolean => {
     const { data } = SPECIES[sp],
       sheet = kind.sheet ? 1 : 0,
       isMound = kind.id === "porites" || kind.id === "dipsastraea",
       r = s * (sheet ? 0.3 : 0.35);
     if (!kind.over && !clear(sheet, seat.p, r)) return false;
-    const listed = siteCoral(site, sp)?.morphs,
+    const listed = forms ?? siteCoral(site, sp)?.morphs,
       morph = listed
-        ? listed[R.int(0, listed.length - 1)]
-        : R.int(0, data.morphs.length - 1),
+        ? listed[from.int(0, listed.length - 1)]
+        : from.int(0, data.morphs.length - 1),
       n = seat.n as Vec3,
       col =
         isMound && seat.ship.overgrowth > 0.5
@@ -546,7 +553,7 @@ export function placeWreckGrowth(
         : seat.rimLean
           ? norm(add(seat.rimLean, [0, -0.2, 0]))
           : norm(add(n, [0, 0.55, 0])),
-      y: R.range(0, 6.28),
+      y: from.range(0, 6.28),
       c: col,
       l: [1, 1],
       f: data.sway,
@@ -561,7 +568,7 @@ export function placeWreckGrowth(
             : [0.34, 0.56, 0.62]
           : undefined),
       // here and there one keeps its own colour
-      mute: R.next() < 0.06 ? kind.mute * 0.4 : kind.mute,
+      mute: from.next() < 0.06 ? kind.mute * 0.4 : kind.mute,
     };
     if (!fits(ships, o)) return false;
     o.l = seat.l ?? bakeLight(seat.p, seat.n);
@@ -569,6 +576,49 @@ export function placeWreckGrowth(
     note(sheet, o);
     return true;
   };
+
+  // Sea fans a site asks for, on the high parts, before the small growth so that it fills in round them.
+  const piece = site.terrain.pieces.find((w) => w.type === "wreck"),
+    wanted = piece?.type === "wreck" ? (piece.gorgonians ?? []) : [],
+    without = new Set(piece?.type === "wreck" ? piece.without : []);
+  if (wanted.length) {
+    const F = rng("wreck gorgonians"),
+      high = [...all.hull, ...all.plate, ...all.rod].filter(
+        (s) => s.n[1] > -0.2 && s.p[1] - floorHeight(s.p[0], s.p[2]) > 1.5,
+      ),
+      top = high.reduce((y, s) => Math.max(y, s.p[1]), -1e9),
+      floor = high.reduce((y, s) => Math.min(y, s.p[1]), 0);
+    for (const fan of wanted) {
+      const sp = speciesIndex(fan.species),
+        kind: Kind = {
+          id: fan.species,
+          want: {},
+          size: fan.size,
+          mute: 0,
+          tint: fan.tint && [...fan.tint],
+        };
+      if (!grows(site, sp)) continue;
+      for (let t = 0, made = 0; t < fan.count * 60 && made < fan.count; t++) {
+        if (!high.length) break;
+        const seat = high[Math.floor(F.next() * high.length)],
+          { p } = seat,
+          up = (p[1] - floor) / Math.max(1, top - floor),
+          // most on the highest parts and along edges, in patches
+          chance =
+            (0.08 + up * up) *
+            (seat.rimLean || seat.on === "rod" || seat.ship.edge(p as Vec3) > 0.6
+              ? 1
+              : 0.3) *
+            Math.max(0.1, 0.5 + 1.6 * vn(p[0] * 0.3 + sp, p[1] * 0.3, p[2] * 0.3));
+        if (F.next() > chance) continue;
+        // the listed colour forms only, whatever the site's entry says
+        if (
+          stand(kind, sp, seat, F.range(...fan.size), F, fan.morphs)
+        )
+          made++;
+      }
+    }
+  }
 
   // The barrel sponge on the breech of the foredeck gun (Tulamben dive map).
   const barrel = KINDS.find((k) => k.id === "xestospongia-testudinaria")!;
@@ -630,7 +680,7 @@ export function placeWreckGrowth(
     for (const rk of rimKinds) {
       if (R.next() > rk.chance) continue;
       const sp = speciesIndex(rk.kind.id);
-      if (!grows(site, sp)) continue;
+      if (!grows(site, sp) || without.has(rk.kind.id)) continue;
       stand(rk.kind, sp, seat, R.range(...rk.size));
     }
   }
@@ -662,7 +712,7 @@ export function placeWreckGrowth(
               "tube-sponge",
             ].includes(kind.id)),
       much = Math.min(amount(site, sp) * scale, 2.2) * (low ? 1.3 : 1);
-    if (!grows(site, sp)) continue;
+    if (!grows(site, sp) || without.has(kind.id)) continue;
     for (const on of ["hull", "plate", "rod"] as const) {
       const from = all[on],
         want = Math.round(
