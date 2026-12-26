@@ -46,11 +46,9 @@ export function zoomInto(
   window.addEventListener("hashchange", elsewhere);
   fade.finished.then(end, end);
 
-  // Building the next page keeps the browser busy for a moment. Let the zoom draw its first picture
-  // before that starts, so that it plays through it instead of waiting.
-  requestAnimationFrame(() =>
-    setTimeout(() => {
-      if (over.isConnected) go(hash);
-    }),
-  );
+  // Building the next page keeps the browser busy for a moment. Go once the zoom is really under way, a
+  // frame or two later, so that it plays through that instead of waiting for it.
+  fade.ready.then(() => {
+    if (over.isConnected) go(hash);
+  });
 }
