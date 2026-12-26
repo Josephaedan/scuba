@@ -298,7 +298,12 @@ export function renderTopoSvg(
   v0: number,
   opts: RenderTopoOptions = {},
 ): string {
-  const { lines = true, maxDepth = 34, minDepth = 2, depthStep = 1 } = opts;
+  const {
+    lines = true,
+    maxDepth = t.maxDepth ?? 34,
+    minDepth = 2,
+    depthStep = 1,
+  } = opts;
   if (t.wreckless && t.floor)
     return renderReefSvg(t, MW, MH, s, u0, v0, { lines, layer: s > 4 ? 1 : 2 });
   const { G, mask, top } = prepareTopo(t);
@@ -375,7 +380,7 @@ export function renderCrossSectionSvg(
   CH: number,
   opts: { labels?: boolean; maxDepth?: number } = {},
 ): string {
-  const { labels = true, maxDepth = 36 } = opts;
+  const { labels = true, maxDepth = t.maxDepth ?? 36 } = opts;
   const { G } = prepareTopo(t);
   const padL = labels ? 58 : 0;
   const padT = labels ? 22 : 0;

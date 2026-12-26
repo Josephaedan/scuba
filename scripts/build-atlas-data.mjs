@@ -237,6 +237,17 @@ try {
       cutU: 0,
       preview: { w: 262, h: 112, s: 1.5, u0: -87, v0: -37 },
     },
+    // A liner down a steep slope: north up, so that the depth profile runs from bow to stern.
+    "ss-president-coolidge": {
+      // The chart of a 200 m ship needs more sea floor round it than the mesh has, so it is filled in.
+      box: [-402, -170, 308, 148],
+      step: 1.5,
+      fill: true,
+      rot: 180,
+      cutU: 0,
+      maxDepth: 76,
+      preview: { w: 262, h: 112, s: 0.5, u0: -262, v0: -112 },
+    },
     "fujikawa-maru": {
       box: [-88, -42, 88, 42],
       step: 0.4,
@@ -437,7 +448,7 @@ try {
     const floor = sampleFloor(
       terrain.field.floorHeight,
       cfg.rot,
-      [-130, -80, 130, 80],
+      cfg.fill ? cfg.box : [-130, -80, 130, 80],
     );
     if (!isWreck) {
       for (let k = 0; k < all.length; k++) {
@@ -446,7 +457,7 @@ try {
         all[k] = floorAt(floor, u, v);
         mat[k] = 2;
       }
-    } else if (!slope) {
+    } else if (!slope || cfg.fill) {
       // Carry the flat/gentle floor seamlessly past the mapped square on non-slope wrecks.
       for (let k = 0; k < ground.length; k++) {
         if (ground[k] > -900) continue;
@@ -473,6 +484,7 @@ try {
       wreckless: !isWreck,
       hasSlope: Boolean(slope),
       uc,
+      ...(cfg.maxDepth && { maxDepth: cfg.maxDepth }),
       ...(slice && { hull: slice.outline(traceOutline, boxBlur) }),
       north: R(0, -1).map((n) => +n.toFixed(4)),
       rotationDeg: cfg.rot,

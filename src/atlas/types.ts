@@ -67,6 +67,8 @@ export interface SiteTopo {
   wreckless: boolean;
   /** True when the site has a sloping shore (controls the "Shore" label on the depth profile). */
   hasSlope?: boolean;
+  /** Deepest the depth drawings go, m, where a site goes past their usual limit. */
+  maxDepth?: number;
   /** Rotation u-coordinate of the cross-section cut. */
   uc: number;
   /** Side view of the wreck at the cross-section, as an SVG path in metres: across the map, then depth. */

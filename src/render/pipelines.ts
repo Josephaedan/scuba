@@ -82,6 +82,8 @@ export function pipe(
 export interface Pipelines {
   pT: GPURenderPipeline;
   pSea?: GPURenderPipeline;
+  /** Lays down the depth of a wreck first, so that each pixel of it is shaded once. */
+  pDepth?: GPURenderPipeline;
   pF: GPURenderPipeline;
   pS: GPURenderPipeline;
   pN: GPURenderPipeline;
@@ -177,6 +179,34 @@ export function shagPipeline(
   ]);
 }
 
+/** The terrain's corners and nothing else. The first thing in the frame's uniforms is the view and projection. */
+const DEPTH_ONLY = /*wgsl*/ `
+struct U{vp:mat4x4f};@group(0)@binding(0)var<uniform> g:U;
+@vertex fn vs(@location(0)p:vec3f)->@builtin(position)vec4f{return g.vp*vec4f(p,1.);}
+@fragment fn fs()->@location(0)vec4f{return vec4f(0.);}`;
+
+function depthPipeline(dev: GPUDevice): Promise<GPURenderPipeline> {
+  const module = mod(dev, DEPTH_ONLY, "terrain depth");
+  return quiet(
+    dev.createRenderPipelineAsync({
+      label: "terrain depth",
+      layout: "auto",
+      vertex: {
+        module,
+        buffers: [{ arrayStride: 32, attributes: fl([0, 3]) }],
+      },
+      fragment: { module, targets: [{ format: HF, writeMask: 0 }] },
+      primitive: { topology: "triangle-list", cullMode: "none" },
+      depthStencil: {
+        format: DF,
+        depthWriteEnabled: true,
+        depthCompare: "less-equal",
+      },
+      multisample: { count: 4 },
+    }),
+  );
+}
+
 /** Terrain, fish, sky, snow and post, in the prototype's order. `query` is the terrain's WGSL. */
 export function scenePipelines(
   dev: GPUDevice,
@@ -184,6 +214,7 @@ export function scenePipelines(
   query: string,
   terrain: string,
   layered: boolean,
+  depthFirst = false,
 ) {
   // The ground, reef and seabed alike. Each instance is a triangle of the reef mesh, or marks a seabed tile.
   const pT = pipe(
@@ -212,6 +243,7 @@ export function scenePipelines(
   const pSea = layered
     ? pipe(dev, terrain + query, "terrain", [], { vs: "vsSea" })
     : undefined;
+  const pDepth = layered && depthFirst ? depthPipeline(dev) : undefined;
   const pF = pipe(
     dev,
     FISH + query,
@@ -230,8 +262,9 @@ export function scenePipelines(
   });
   const pP = pipe(dev, POST + query, "post", [], { post: 1, fmt });
   return quiet(
-    Promise.all([pT, pF, pS, pN, pP, pSea]).then(
-      ([pT, pF, pS, pN, pP, pSea]) => ({
+    Promise.all([pT, pF, pS, pN, pP, pSea, pDepth]).then(
+      ([pT, pF, pS, pN, pP, pSea, pDepth]) => ({
+        pDepth,
         pT,
         pSea,
         pF,

@@ -46,6 +46,10 @@ function defaultViewForSite(detail: AtlasSiteDetail): {
   if (detail.id === "usat-liberty") {
     return { s: 7.1, u0: -101.4, v0: -59 };
   }
+  // A liner from bow to stern, with the whole chart round her mapped.
+  if (detail.id === "ss-president-coolidge") {
+    return { s: 2.05, u0: -398, v0: -168 };
+  }
   // Zoom to the rock itself: everything that stands clear of the floor, without the odd far boulder.
   const { topo } = detail;
   const { G } = prepareTopo(topo);
@@ -157,7 +161,8 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     while (j < topo.h - 1 && G[labelI + j * topo.w] > -d) j++;
     if (j === 0 || j === topo.h - 1) continue; // this depth is not crossed here
     const [, py] = X(labelU, topo.z0 + j * topo.step);
-    if (py > 38 && py < MH - 24) {
+    // A chart that reaches far below the diver keeps these from under the page's figures.
+    if (py > (topo.maxDepth ? 230 : 38) && py < MH - 24) {
       out += `<text class="iso" x="${(MW - 70).toFixed(1)}" y="${(py + 5).toFixed(1)}" style="stroke:${depthTint(d)}" fill="${d > 22 ? PALETTE.shell : PALETTE.ink}">${d} m</text>`;
     }
   }
@@ -447,7 +452,7 @@ export function renderSitePage(
       low.innerHTML = `
         <div>
           <h2>Depth profile</h2>
-          <svg class="site-section-svg" viewBox="0 0 960 352" role="img" aria-label="Depth profile">${renderCrossSectionSvg(detail.topo, 960, 352, { labels: true, maxDepth: 36 })}</svg>
+          <svg class="site-section-svg" viewBox="0 0 960 352" role="img" aria-label="Depth profile">${renderCrossSectionSvg(detail.topo, 960, 352, { labels: true })}</svg>
         </div>
         <div>
           <h2>Conditions by month</h2>
@@ -625,7 +630,7 @@ export function renderSitePage(
           <h3>Seen here by month</h3>
           <div class="species-mini-bars">${bars}</div>
           <h3>Where on the ${detail.isWreck ? "wreck" : "site"}</h3>
-          <svg viewBox="58 22 902 290" style="width:100%;height:132px;display:block" preserveAspectRatio="none" aria-hidden="true">${renderCrossSectionSvg(detail.topo, 960, 352, { labels: false, maxDepth: 36 })}</svg>
+          <svg viewBox="58 22 902 290" style="width:100%;height:132px;display:block" preserveAspectRatio="none" aria-hidden="true">${renderCrossSectionSvg(detail.topo, 960, 352, { labels: false })}</svg>
           <p class="species-depth-note">${esc(depthText)}</p>
         `;
         detCol.appendChild(detBody);

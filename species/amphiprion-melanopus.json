@@ -1,0 +1,102 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "amphiprion-melanopus",
+  "family": "clownfish",
+  "name": "Blackback Anemonefish",
+  "scientificName": "Amphiprion melanopus",
+  "size": 0.11,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.0751],
+      [0.08, 0.1527],
+      [0.25, 0.2182],
+      [0.45, 0.2345],
+      [0.7, 0.1609],
+      [0.9, 0.0845],
+      [1, 0.0818]
+    ],
+    "bot": [
+      [0, -0.09],
+      [0.08, -0.1473],
+      [0.25, -0.2045],
+      [0.45, -0.2155],
+      [0.7, -0.15],
+      [0.9, -0.0818],
+      [1, -0.0818]
+    ],
+    "wid": [
+      [0, 0.045],
+      [0.1, 0.068],
+      [0.3, 0.084],
+      [0.5, 0.074],
+      [0.8, 0.034],
+      [1, 0.014]
+    ],
+    "eye": {
+      "s": 0.135,
+      "y": 0.25,
+      "r": 0.026,
+      "pupil": 0.62
+    },
+    "mouth": {
+      "len": 0.055,
+      "y": -0.24
+    }
+  },
+  "colours": {
+    "iris": "#4a2a10"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.55, 0.07, 0.008],
+      "flank": [0.7, 0.11, 0.008],
+      "belly": [0.75, 0.18, 0.012]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.07, 0.02, 0.012],
+        "from": 0.42,
+        "to": 0.8,
+        "low": -0.15,
+        "high": 1.2
+      },
+      {
+        "type": "bar",
+        "colour": [0.018, 0.014, 0.012],
+        "at": 0.215,
+        "width": 0.052,
+        "slant": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.82, 0.82, 0.78],
+        "at": 0.215,
+        "width": 0.032,
+        "slant": 0.02
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.72, 0.14, 0.01],
+      "tail": [0.75, 0.2, 0.012],
+      "dorsal": [0.45, 0.05, 0.008],
+      "pectoral": [0.78, 0.3, 0.02],
+      "pelvic": [0.35, 0.04, 0.008],
+      "anal": [0.12, 0.025, 0.01]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "anemone",
+  "behaviour": {
+    "movement": "stay",
+    "count": 4,
+    "speed": 0.35
+  }
+}

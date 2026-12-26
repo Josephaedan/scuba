@@ -29,7 +29,7 @@ const month = <S extends z.ZodType>(value: S) =>
   z.array(value).length(12).describe("One value per month, January first.");
 
 const Sand = fact({
-  depth: z.number().min(8).max(35).describe("Depth of the sand floor, m."),
+  depth: z.number().min(8).max(75).describe("Depth of the sand floor, m."),
 });
 
 const Pinnacle = fact({
@@ -150,6 +150,8 @@ export const PART_KINDS = [
   "silt",
   "telegraph",
   "r2d2",
+  "lady",
+  "jeep",
 ] as const;
 
 const Part = fact({
@@ -308,7 +310,7 @@ const Wreck = fact({
     .describe("Roll in degrees. Positive is onto the starboard side."),
   trim: z
     .number()
-    .min(-10)
+    .min(-15)
     .max(10)
     .optional()
     .describe("Degrees the stern rides above the bow."),
@@ -348,6 +350,18 @@ const Wreck = fact({
     .optional()
     .describe(
       "How rusty red the exposed steel is, 0 (dull grey-olive steel) to 1 (deep rusty red-brown). Default 0.25.",
+    ),
+  depthFirst: z
+    .boolean()
+    .optional()
+    .describe(
+      "Lays down the depth of the ground before shading it, so that each pixel is shaded once: for a wreck whose decks stand one behind another. Default false.",
+    ),
+  solidTint: z
+    .boolean()
+    .optional()
+    .describe(
+      "With solidShading: false keeps the crust its own colours, without the dark blue-green tint. Default true.",
     ),
   solidShading: z
     .boolean()

@@ -145,7 +145,7 @@
             "depth": {
               "type": "number",
               "minimum": 8,
-              "maximum": 35,
+              "maximum": 75,
               "description": "Depth of the sand floor, m."
             },
             "source": {
@@ -489,7 +489,7 @@
                   "trim": {
                     "description": "Degrees the stern rides above the bow.",
                     "type": "number",
-                    "minimum": -10,
+                    "minimum": -15,
                     "maximum": 10
                   },
                   "length": {
@@ -697,6 +697,14 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1
+                  },
+                  "depthFirst": {
+                    "description": "Lays down the depth of the ground before shading it, so that each pixel is shaded once: for a wreck whose decks stand one behind another. Default false.",
+                    "type": "boolean"
+                  },
+                  "solidTint": {
+                    "description": "With solidShading: false keeps the crust its own colours, without the dark blue-green tint. Default true.",
+                    "type": "boolean"
                   },
                   "solidShading": {
                     "description": "Shade the hull as solid steel where faces of different kinds meet, so that no crease or sand line reads as sand, water or black teeth. Default false.",
@@ -920,7 +928,9 @@
                             "panel",
                             "silt",
                             "telegraph",
-                            "r2d2"
+                            "r2d2",
+                            "lady",
+                            "jeep"
                           ]
                         },
                         "at": {

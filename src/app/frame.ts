@@ -102,7 +102,7 @@ export function createFrame(sc: Scene): (now: number) => void {
   // the added pieces are drawn after the prototype's, which keeps their order
   const pieces = [...inst, ...added];
   const schools = sc.schools;
-  const { pT, pSea, pF, pS, pN, pP, pB, pK, pD, pA, pBig } = pipes;
+  const { pT, pSea, pDepth, pF, pS, pN, pP, pB, pK, pD, pA, pBig } = pipes;
   const targets = sc.targets;
   let labT = 0,
     outside = false,
@@ -748,8 +748,16 @@ export function createFrame(sc: Scene): (now: number) => void {
         p.setVertexBuffer(0, tv);
         p.setVertexBuffer(1, th!);
         p.setIndexBuffer(ti, "uint32");
-        p.drawIndexed(T.sheet.first);
         const after = T.sheet.first + T.sheet.count;
+        if (pDepth) {
+          p.setPipeline(pDepth);
+          p.setBindGroup(0, bind.bDepth!);
+          p.drawIndexed(T.sheet.first);
+          p.drawIndexed(T.I.length - after, 1, after);
+          p.setPipeline(pT);
+          p.setBindGroup(0, bind.bT);
+        }
+        p.drawIndexed(T.sheet.first);
         p.drawIndexed(T.I.length - after, 1, after);
         p.setPipeline(pSea!);
       }
