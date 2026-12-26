@@ -40,10 +40,9 @@ test("every Donator route stays clear along its straight legs", () => {
       const p = route.from.map(
         (from, k) => from + (route.to[k] - from) * (i / 16),
       ) as [number, number, number];
-      expect(
-        field.distance(p),
-        `route ${route.id} at ${i}/16`,
-      ).toBeGreaterThan(0.5);
+      expect(field.distance(p), `route ${route.id} at ${i}/16`).toBeGreaterThan(
+        0.5,
+      );
     }
 });
 

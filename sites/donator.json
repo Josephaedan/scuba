@@ -15,47 +15,27 @@
     "wreck": [
       {
         "material": "coralline",
-        "colour": [
-          0.21,
-          0.09,
-          0.055
-        ],
+        "colour": [0.21, 0.09, 0.055],
         "amount": 1.1
       },
       {
         "material": "turf",
-        "colour": [
-          0.17,
-          0.13,
-          0.07
-        ],
+        "colour": [0.17, 0.13, 0.07],
         "amount": 0.9
       },
       {
         "material": "barnacles",
-        "colour": [
-          0.3,
-          0.2,
-          0.13
-        ],
+        "colour": [0.3, 0.2, 0.13],
         "amount": 0.45
       },
       {
         "material": "oysters",
-        "colour": [
-          0.33,
-          0.18,
-          0.14
-        ],
+        "colour": [0.33, 0.18, 0.14],
         "amount": 1.0
       },
       {
         "material": "sponge",
-        "colour": [
-          0.6,
-          0.33,
-          0.1
-        ],
+        "colour": [0.6, 0.33, 0.1],
         "amount": 0.45
       }
     ]
@@ -75,55 +55,18 @@
   },
   "conditions": {
     "visibility": {
-      "metres": [
-        24,
-        24,
-        26,
-        26,
-        26,
-        28,
-        30,
-        30,
-        30,
-        28,
-        26,
-        24
-      ],
+      "metres": [24, 24, 26, 26, 26, 28, 30, 30, 30, 28, 26, 24],
       "source": "Dive accounts give 20-30 m on the wreck (cpom.fr); how it varies by month is a guess.",
       "guess": true
     },
     "temperature": {
       "celsius": [
-        14.6,
-        13.9,
-        13.9,
-        14.8,
-        17.3,
-        22.2,
-        24.8,
-        25.0,
-        23.7,
-        20.8,
-        18.2,
-        16.1
+        14.6, 13.9, 13.9, 14.8, 17.3, 22.2, 24.8, 25.0, 23.7, 20.8, 18.2, 16.1
       ],
       "source": "NOAA Coral Reef Watch, surface (catalogue/donator/open.json, public domain). At 45 m it is colder in summer."
     },
     "records": {
-      "counts": [
-        0,
-        1,
-        0,
-        0,
-        31,
-        12,
-        0,
-        3,
-        1,
-        1,
-        9,
-        0
-      ],
+      "counts": [0, 1, 0, 0, 31, 12, 0, 3, 1, 1, 9, 0],
       "source": "iNaturalist observations by month within 0.7 km (catalogue/donator/cc-by-nc.json, CC BY-NC 4.0)"
     },
     "current": {
@@ -182,102 +125,33 @@
         "source": "French Wikipedia and frenchdiver (78.28 x 11.94 m; sunk 1945, upright on sand, bow almost torn off; stern towards the south-east, hence heading 315). Depths from Neptune and Aqualonde (35-52 m, propeller 51 m, main deck about 40-44 m). Lines, hull depth and lean are estimates.",
         "form": {
           "deck": [
-            [
-              0,
-              0.4
-            ],
-            [
-              4,
-              2.9
-            ],
-            [
-              10,
-              4.9
-            ],
-            [
-              18,
-              5.9
-            ],
-            [
-              60,
-              5.95
-            ],
-            [
-              71,
-              5.7
-            ],
-            [
-              75,
-              5.0
-            ],
-            [
-              77,
-              3.9
-            ],
-            [
-              78.3,
-              2.4
-            ]
+            [0, 0.4],
+            [4, 2.9],
+            [10, 4.9],
+            [18, 5.9],
+            [60, 5.95],
+            [71, 5.7],
+            [75, 5.0],
+            [77, 3.9],
+            [78.3, 2.4]
           ],
           "bottom": [
-            [
-              0,
-              0
-            ],
-            [
-              6,
-              1.6
-            ],
-            [
-              16,
-              4.7
-            ],
-            [
-              28,
-              5.6
-            ],
-            [
-              56,
-              5.6
-            ],
-            [
-              66,
-              4.0
-            ],
-            [
-              73,
-              1.2
-            ],
-            [
-              78.3,
-              0
-            ]
+            [0, 0],
+            [6, 1.6],
+            [16, 4.7],
+            [28, 5.6],
+            [56, 5.6],
+            [66, 4.0],
+            [73, 1.2],
+            [78.3, 0]
           ],
           "sheer": [
-            [
-              0,
-              7.5
-            ],
-            [
-              12,
-              6.6
-            ],
-            [
-              22,
-              6.3
-            ],
-            [
-              52,
-              6.3
-            ],
-            [
-              66,
-              6.3
-            ],
-            [
-              78.3,
-              6.6
-            ]
+            [0, 7.5],
+            [12, 6.6],
+            [22, 6.3],
+            [52, 6.3],
+            [66, 6.3],
+            [78.3, 6.6]
           ],
           "islands": [
             {
@@ -297,46 +171,19 @@
             }
           ],
           "stem": [
-            [
-              0,
-              1.8
-            ],
-            [
-              3,
-              0.6
-            ],
-            [
-              7.5,
-              0
-            ]
+            [0, 1.8],
+            [3, 0.6],
+            [7.5, 0]
           ],
           "stern": [
-            [
-              0,
-              70
-            ],
-            [
-              2.5,
-              72.5
-            ],
-            [
-              4.8,
-              76.4
-            ],
-            [
-              7.8,
-              78.3
-            ]
+            [0, 70],
+            [2.5, 72.5],
+            [4.8, 76.4],
+            [7.8, 78.3]
           ],
           "bulwarks": [
-            [
-              10,
-              30.8
-            ],
-            [
-              50,
-              66
-            ]
+            [10, 30.8],
+            [50, 66]
           ],
           "source": "Read from the afloat photo and the scan; no builder's plans were found."
         },
@@ -361,11 +208,7 @@
               "starboard": 0,
               "above": 6.3
             },
-            "size": [
-              8.8,
-              6.6,
-              4.6
-            ],
+            "size": [8.8, 6.6, 4.6],
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
           {
@@ -375,11 +218,7 @@
               "starboard": 0,
               "above": 6.3
             },
-            "size": [
-              5.6,
-              5.8,
-              4.6
-            ],
+            "size": [5.6, 5.8, 4.6],
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
           {
@@ -389,11 +228,7 @@
               "starboard": 0,
               "above": 6.3
             },
-            "size": [
-              8.0,
-              6.8,
-              4.6
-            ],
+            "size": [8.0, 6.8, 4.6],
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
           {
@@ -403,11 +238,7 @@
               "starboard": 0.3,
               "above": 8.9
             },
-            "size": [
-              4.6,
-              7.6,
-              5.0
-            ],
+            "size": [4.6, 7.6, 5.0],
             "clear": true,
             "source": "The midship house is open from above (scan)."
           },
@@ -418,11 +249,7 @@
               "starboard": -0.4,
               "above": 8.9
             },
-            "size": [
-              5.0,
-              7.0,
-              5.2
-            ],
+            "size": [5.0, 7.0, 5.2],
             "clear": true,
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
@@ -433,11 +260,7 @@
               "starboard": 0.2,
               "above": 8.9
             },
-            "size": [
-              2.6,
-              3.4,
-              5.4
-            ],
+            "size": [2.6, 3.4, 5.4],
             "source": "Way down to the engine (scan, dive-centre accounts)."
           },
           {
@@ -446,11 +269,7 @@
               "starboard": -3.6,
               "above": 8.9
             },
-            "size": [
-              2.2,
-              2.6,
-              2.6
-            ],
+            "size": [2.2, 2.6, 2.6],
             "guess": true
           },
           {
@@ -459,11 +278,7 @@
               "starboard": 3.8,
               "above": 8.9
             },
-            "size": [
-              1.7,
-              2.0,
-              2.4
-            ],
+            "size": [1.7, 2.0, 2.4],
             "guess": true
           },
           {
@@ -473,11 +288,7 @@
               "starboard": -2.6,
               "above": 7.55
             },
-            "size": [
-              1.8,
-              2.2,
-              2.3
-            ],
+            "size": [1.8, 2.2, 2.3],
             "source": "Passages through the superstructure at about 41 m (dive-centre accounts)."
           },
           {
@@ -487,11 +298,7 @@
               "starboard": -2.6,
               "above": 7.55
             },
-            "size": [
-              1.8,
-              2.2,
-              2.3
-            ],
+            "size": [1.8, 2.2, 2.3],
             "source": "Dive-centre and park photos; exact place and size are guesses."
           },
           {
@@ -500,11 +307,7 @@
               "starboard": -4.9,
               "above": 7.6
             },
-            "size": [
-              0.8,
-              3.6,
-              1.0
-            ],
+            "size": [0.8, 3.6, 1.0],
             "guess": true
           },
           {
@@ -513,11 +316,7 @@
               "starboard": -4.9,
               "above": 7.5
             },
-            "size": [
-              1.3,
-              3.6,
-              1.5
-            ],
+            "size": [1.3, 3.6, 1.5],
             "guess": true
           },
           {
@@ -526,11 +325,7 @@
               "starboard": -4.9,
               "above": 7.9
             },
-            "size": [
-              0.6,
-              3.6,
-              0.7
-            ],
+            "size": [0.6, 3.6, 0.7],
             "guess": true
           },
           {
@@ -539,11 +334,7 @@
               "starboard": -4.9,
               "above": 7.3
             },
-            "size": [
-              1.0,
-              3.6,
-              1.9
-            ],
+            "size": [1.0, 3.6, 1.9],
             "guess": true
           },
           {
@@ -552,11 +343,7 @@
               "starboard": -4.9,
               "above": 7.8
             },
-            "size": [
-              0.7,
-              3.6,
-              0.8
-            ],
+            "size": [0.7, 3.6, 0.8],
             "guess": true
           },
           {
@@ -565,11 +352,7 @@
               "starboard": -4.9,
               "above": 7.4
             },
-            "size": [
-              1.5,
-              3.6,
-              1.3
-            ],
+            "size": [1.5, 3.6, 1.3],
             "guess": true
           },
           {
@@ -578,11 +361,7 @@
               "starboard": -4.9,
               "above": 7.7
             },
-            "size": [
-              0.6,
-              3.6,
-              0.9
-            ],
+            "size": [0.6, 3.6, 0.9],
             "guess": true
           },
           {
@@ -591,11 +370,7 @@
               "starboard": 4.9,
               "above": 7.8
             },
-            "size": [
-              0.7,
-              3.6,
-              0.8
-            ],
+            "size": [0.7, 3.6, 0.8],
             "guess": true
           },
           {
@@ -604,11 +379,7 @@
               "starboard": 4.9,
               "above": 7.4
             },
-            "size": [
-              1.1,
-              3.6,
-              1.7
-            ],
+            "size": [1.1, 3.6, 1.7],
             "guess": true
           },
           {
@@ -617,11 +388,7 @@
               "starboard": 4.9,
               "above": 7.9
             },
-            "size": [
-              0.6,
-              3.6,
-              0.7
-            ],
+            "size": [0.6, 3.6, 0.7],
             "guess": true
           },
           {
@@ -630,11 +397,7 @@
               "starboard": 4.9,
               "above": 7.6
             },
-            "size": [
-              0.9,
-              3.6,
-              1.0
-            ],
+            "size": [0.9, 3.6, 1.0],
             "guess": true
           },
           {
@@ -644,11 +407,7 @@
               "starboard": 4.8,
               "above": 6.2
             },
-            "size": [
-              2.6,
-              3.8,
-              2.4
-            ],
+            "size": [2.6, 3.8, 2.4],
             "torn": true,
             "clear": true,
             "source": "Hole in the starboard side by the galley (dive-centre accounts)."
@@ -660,11 +419,7 @@
               "starboard": -4.8,
               "above": 3.23
             },
-            "size": [
-              1.28,
-              3.8,
-              2.93
-            ],
+            "size": [1.28, 3.8, 2.93],
             "source": "Row of narrow openings in the port side of the forward hold (scan, dive-centre schematic and photo)."
           },
           {
@@ -673,11 +428,7 @@
               "starboard": -4.8,
               "above": 3.28
             },
-            "size": [
-              1.29,
-              3.8,
-              2.75
-            ],
+            "size": [1.29, 3.8, 2.75],
             "guess": true
           },
           {
@@ -686,11 +437,7 @@
               "starboard": -4.8,
               "above": 3.37
             },
-            "size": [
-              1.43,
-              3.8,
-              2.68
-            ],
+            "size": [1.43, 3.8, 2.68],
             "guess": true
           },
           {
@@ -699,11 +446,7 @@
               "starboard": -4.8,
               "above": 3.5
             },
-            "size": [
-              1.33,
-              3.8,
-              2.79
-            ],
+            "size": [1.33, 3.8, 2.79],
             "guess": true
           },
           {
@@ -712,11 +455,7 @@
               "starboard": -4.8,
               "above": 3.37
             },
-            "size": [
-              1.16,
-              3.8,
-              2.63
-            ],
+            "size": [1.16, 3.8, 2.63],
             "guess": true
           },
           {
@@ -725,11 +464,7 @@
               "starboard": -4.8,
               "above": 3.15
             },
-            "size": [
-              1.23,
-              3.8,
-              2.5
-            ],
+            "size": [1.23, 3.8, 2.5],
             "guess": true
           },
           {
@@ -738,11 +473,7 @@
               "starboard": -4.8,
               "above": 3.2
             },
-            "size": [
-              1.36,
-              3.8,
-              2.48
-            ],
+            "size": [1.36, 3.8, 2.48],
             "guess": true
           },
           {
@@ -751,11 +482,7 @@
               "starboard": -4.8,
               "above": 2.6
             },
-            "size": [
-              1.6,
-              3.8,
-              1.1
-            ],
+            "size": [1.6, 3.8, 1.1],
             "torn": true,
             "guess": true
           },
@@ -765,11 +492,7 @@
               "starboard": 4.2,
               "above": 3.4
             },
-            "size": [
-              2.1,
-              3.8,
-              1.6
-            ],
+            "size": [2.1, 3.8, 1.6],
             "torn": true,
             "guess": true
           },
@@ -779,11 +502,7 @@
               "starboard": 4.9,
               "above": 2.4
             },
-            "size": [
-              1.4,
-              3.8,
-              1.0
-            ],
+            "size": [1.4, 3.8, 1.0],
             "torn": true,
             "guess": true
           }
@@ -797,11 +516,7 @@
               "starboard": -1.2,
               "above": 7.5
             },
-            "size": [
-              3.8,
-              6.0,
-              2.6
-            ],
+            "size": [3.8, 6.0, 2.6],
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
           {
@@ -1209,11 +924,7 @@
               "starboard": -1.2,
               "above": 8.8
             },
-            "size": [
-              2.3,
-              0.4,
-              0.22
-            ],
+            "size": [2.3, 0.4, 0.22],
             "crisp": true,
             "source": "Spare propeller on the forward face of the stern castle (dive-centre accounts). One account says it has since fallen into the hold."
           },
@@ -1225,11 +936,7 @@
               "starboard": 0,
               "above": 2.1
             },
-            "size": [
-              3.7,
-              0.65,
-              0.3
-            ],
+            "size": [3.7, 0.65, 0.3],
             "crisp": true,
             "source": "Large propeller under the stern at about 51 m (all accounts)."
           },
@@ -1241,11 +948,7 @@
               "starboard": 0,
               "above": 2.4
             },
-            "size": [
-              1.7,
-              0.4,
-              3.8
-            ],
+            "size": [1.7, 0.4, 3.8],
             "source": "Rudder behind the propeller (scan)."
           },
           {
@@ -1271,11 +974,7 @@
               "starboard": -4.4,
               "above": 7.5
             },
-            "size": [
-              0.7,
-              1.4,
-              0.9
-            ],
+            "size": [0.7, 1.4, 0.9],
             "guess": true
           },
           {
@@ -1301,11 +1000,7 @@
               "starboard": 4.4,
               "above": 7.5
             },
-            "size": [
-              0.7,
-              1.4,
-              0.9
-            ],
+            "size": [0.7, 1.4, 0.9],
             "guess": true
           },
           {
@@ -1321,11 +1016,7 @@
               "starboard": 0,
               "above": 6.15
             },
-            "size": [
-              6.2,
-              0.24,
-              1.7
-            ],
+            "size": [6.2, 0.24, 1.7],
             "source": "Deck plating gone, beams left across the holds (scan and photos)."
           },
           {
@@ -1341,11 +1032,7 @@
               "starboard": 0,
               "above": 6.15
             },
-            "size": [
-              7.6,
-              0.24,
-              2.1
-            ],
+            "size": [7.6, 0.24, 2.1],
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
           {
@@ -1372,11 +1059,7 @@
               "starboard": 0.25,
               "above": 12.6
             },
-            "size": [
-              0.9,
-              0.9,
-              0.5
-            ],
+            "size": [0.9, 0.9, 0.5],
             "source": "The head of the stub carries a thick clump of growth (dive video)."
           },
           {
@@ -1419,11 +1102,7 @@
               "starboard": -4.0,
               "above": 7.2
             },
-            "size": [
-              5.6,
-              2.1,
-              2.1
-            ],
+            "size": [5.6, 2.1, 2.1],
             "source": "Cylindrical tank on the deck (scan); wine tanks were fitted in 1939."
           },
           {
@@ -1434,11 +1113,7 @@
               "starboard": 3.6,
               "above": 7.2
             },
-            "size": [
-              4.8,
-              2.0,
-              2.0
-            ],
+            "size": [4.8, 2.0, 2.0],
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
           {
@@ -1449,11 +1124,7 @@
               "starboard": -1.6,
               "above": 6.3
             },
-            "size": [
-              1.2,
-              1.5,
-              1.0
-            ],
+            "size": [1.2, 1.5, 1.0],
             "guess": true
           },
           {
@@ -1464,11 +1135,7 @@
               "starboard": 1.6,
               "above": 6.3
             },
-            "size": [
-              1.2,
-              1.5,
-              1.0
-            ],
+            "size": [1.2, 1.5, 1.0],
             "guess": true
           },
           {
@@ -1479,11 +1146,7 @@
               "starboard": -1.4,
               "above": 6.3
             },
-            "size": [
-              1.2,
-              1.5,
-              1.0
-            ],
+            "size": [1.2, 1.5, 1.0],
             "guess": true
           },
           {
@@ -1494,11 +1157,7 @@
               "starboard": -1.2,
               "above": 2.6
             },
-            "size": [
-              5.2,
-              2.6,
-              2.6
-            ],
+            "size": [5.2, 2.6, 2.6],
             "source": "Engine aft of amidships at about 44 m (dive-centre accounts); its shape here is a stand-in."
           },
           {
@@ -1509,11 +1168,7 @@
               "starboard": 1.6,
               "above": 3.4
             },
-            "size": [
-              2,
-              2,
-              1
-            ],
+            "size": [2, 2, 1],
             "guess": true
           },
           {
@@ -1524,11 +1179,7 @@
               "starboard": 2.2,
               "above": 1.3
             },
-            "size": [
-              0.9,
-              0.9,
-              1.3
-            ],
+            "size": [0.9, 0.9, 1.3],
             "tilt": 46,
             "heading": 27,
             "source": "Remains of wine barrels and tanks in the after hold (dive-centre accounts)."
@@ -1541,11 +1192,7 @@
               "starboard": 1.4,
               "above": 1.3
             },
-            "size": [
-              0.9,
-              0.9,
-              1.3
-            ],
+            "size": [0.9, 0.9, 1.3],
             "tilt": 63,
             "heading": 13,
             "source": "Remains of wine barrels and tanks in the after hold (dive-centre accounts)."
@@ -1558,11 +1205,7 @@
               "starboard": -2.3,
               "above": 1.3
             },
-            "size": [
-              0.9,
-              0.9,
-              1.3
-            ],
+            "size": [0.9, 0.9, 1.3],
             "tilt": 57,
             "heading": 66,
             "source": "Remains of wine barrels and tanks in the after hold (dive-centre accounts)."
@@ -1575,11 +1218,7 @@
               "starboard": 1.8,
               "above": 1.3
             },
-            "size": [
-              0.9,
-              0.9,
-              1.3
-            ],
+            "size": [0.9, 0.9, 1.3],
             "tilt": 33,
             "heading": 91,
             "source": "Remains of wine barrels and tanks in the after hold (dive-centre accounts)."
@@ -1597,11 +1236,7 @@
               "starboard": 0,
               "above": 11.2
             },
-            "size": [
-              8.6,
-              0.2,
-              1.7
-            ],
+            "size": [8.6, 0.2, 1.7],
             "source": "Superstructure left as an open frame, roof and plating mostly gone (scan)."
           },
           {
@@ -1793,11 +1428,7 @@
               "starboard": 0,
               "above": 11.2
             },
-            "size": [
-              8.2,
-              0.2,
-              1.7
-            ],
+            "size": [8.2, 0.2, 1.7],
             "source": "Superstructure left as an open frame, roof and plating mostly gone (scan)."
           },
           {
@@ -2005,11 +1636,7 @@
               "starboard": 0,
               "above": 10.5
             },
-            "size": [
-              6.0,
-              0.2,
-              1.7
-            ],
+            "size": [6.0, 0.2, 1.7],
             "source": "Superstructure left as an open frame, roof and plating mostly gone (scan)."
           },
           {
@@ -2180,11 +1807,7 @@
               "starboard": 0,
               "above": 8.9
             },
-            "size": [
-              2.7,
-              2.5,
-              1.3
-            ],
+            "size": [2.7, 2.5, 1.3],
             "source": "Funnel gone, its base remains (scan, dive-centre accounts)."
           },
           {
@@ -2200,11 +1823,7 @@
               "starboard": -6.32,
               "above": 11.0
             },
-            "size": [
-              1,
-              1,
-              2.1
-            ],
+            "size": [1, 1, 2.1],
             "source": "Davits stand along both sides (photos and scan)."
           },
           {
@@ -2220,11 +1839,7 @@
               "starboard": -6.43,
               "above": 11.0
             },
-            "size": [
-              1,
-              1,
-              2.1
-            ],
+            "size": [1, 1, 2.1],
             "source": "Davits stand along both sides (photos and scan)."
           },
           {
@@ -2240,11 +1855,7 @@
               "starboard": -6.32,
               "above": 11.0
             },
-            "size": [
-              1,
-              1,
-              2.1
-            ],
+            "size": [1, 1, 2.1],
             "source": "Davits stand along both sides (photos and scan)."
           },
           {
@@ -2260,11 +1871,7 @@
               "starboard": 6.32,
               "above": 11.0
             },
-            "size": [
-              1,
-              1,
-              2.1
-            ],
+            "size": [1, 1, 2.1],
             "source": "Davits stand along both sides (photos and scan)."
           },
           {
@@ -2280,11 +1887,7 @@
               "starboard": 6.43,
               "above": 11.0
             },
-            "size": [
-              1,
-              1,
-              2.1
-            ],
+            "size": [1, 1, 2.1],
             "source": "Davits stand along both sides (photos and scan)."
           },
           {
@@ -2300,11 +1903,7 @@
               "starboard": 6.2,
               "above": 11.0
             },
-            "size": [
-              1,
-              1,
-              2.1
-            ],
+            "size": [1, 1, 2.1],
             "source": "Davits stand along both sides (photos and scan)."
           },
           {
@@ -2360,11 +1959,7 @@
               "starboard": 2.6,
               "above": 6.6
             },
-            "size": [
-              1.3,
-              0.9,
-              0.9
-            ],
+            "size": [1.3, 0.9, 0.9],
             "source": "Galley with its stove on the starboard side (dive-centre accounts)."
           },
           {
@@ -2375,11 +1970,7 @@
               "starboard": -3.4,
               "above": 6.4
             },
-            "size": [
-              1.6,
-              0.8,
-              0.6
-            ],
+            "size": [1.6, 0.8, 0.6],
             "source": "Crew quarters with a bath and a lavatory on the port side (one dive-centre account)."
           },
           {
@@ -2395,11 +1986,7 @@
               "starboard": 0,
               "above": 6.15
             },
-            "size": [
-              7,
-              0.24,
-              2.8
-            ],
+            "size": [7, 0.24, 2.8],
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
           {
@@ -2410,11 +1997,7 @@
               "starboard": -4.2,
               "above": 7.1
             },
-            "size": [
-              4.6,
-              1.8,
-              1.8
-            ],
+            "size": [4.6, 1.8, 1.8],
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
           {
@@ -2425,11 +2008,7 @@
               "starboard": 4.2,
               "above": 7.1
             },
-            "size": [
-              6,
-              1.9,
-              1.9
-            ],
+            "size": [6, 1.9, 1.9],
             "source": "Long block of tank along the starboard side (scan)."
           },
           {
@@ -2440,11 +2019,7 @@
               "starboard": 4.2,
               "above": 7.1
             },
-            "size": [
-              6.5,
-              1.9,
-              1.9
-            ],
+            "size": [6.5, 1.9, 1.9],
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
           {
@@ -2519,11 +2094,7 @@
               "starboard": -1.7,
               "above": 6.3
             },
-            "size": [
-              1.2,
-              1.5,
-              1.0
-            ],
+            "size": [1.2, 1.5, 1.0],
             "guess": true
           },
           {
@@ -2534,11 +2105,7 @@
               "starboard": 1.7,
               "above": 6.3
             },
-            "size": [
-              1.2,
-              1.5,
-              1.0
-            ],
+            "size": [1.2, 1.5, 1.0],
             "guess": true
           },
           {
@@ -2549,11 +2116,7 @@
               "starboard": -1.5,
               "above": 6.3
             },
-            "size": [
-              1.2,
-              1.5,
-              1.0
-            ],
+            "size": [1.2, 1.5, 1.0],
             "guess": true
           },
           {
@@ -2594,11 +2157,7 @@
               "starboard": 0,
               "above": 7.9
             },
-            "size": [
-              1.6,
-              2.4,
-              1.3
-            ],
+            "size": [1.6, 2.4, 1.3],
             "guess": true
           },
           {
@@ -2609,11 +2168,7 @@
               "starboard": -3,
               "above": 7.9
             },
-            "size": [
-              0.7,
-              1.4,
-              0.9
-            ],
+            "size": [0.7, 1.4, 0.9],
             "guess": true
           },
           {
@@ -2624,11 +2179,7 @@
               "starboard": 3,
               "above": 7.9
             },
-            "size": [
-              0.7,
-              1.4,
-              0.9
-            ],
+            "size": [0.7, 1.4, 0.9],
             "guess": true
           },
           {
@@ -2669,11 +2220,7 @@
               "starboard": -2,
               "above": 1
             },
-            "size": [
-              5,
-              4,
-              1.6
-            ],
+            "size": [5, 4, 1.6],
             "source": "Twisted metal at the break (all accounts)."
           },
           {
@@ -2684,11 +2231,7 @@
               "starboard": 3,
               "above": 0.6
             },
-            "size": [
-              5,
-              4,
-              1.2
-            ],
+            "size": [5, 4, 1.2],
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
           {
@@ -2699,11 +2242,7 @@
               "z": 7.3,
               "above": 0.25
             },
-            "size": [
-              8,
-              2.6,
-              0.5
-            ],
+            "size": [8, 2.6, 0.5],
             "heading": 130,
             "tilt": 8,
             "source": "Fallen plate on the sand (scan); place estimated."
@@ -2716,11 +2255,7 @@
               "z": -15.0,
               "above": 0.25
             },
-            "size": [
-              5,
-              3.5,
-              0.5
-            ],
+            "size": [5, 3.5, 0.5],
             "heading": 20,
             "tilt": 25,
             "source": "Fallen plate on the sand (scan); place estimated."
@@ -2733,11 +2268,7 @@
               "z": -23.4,
               "above": 0.25
             },
-            "size": [
-              3.5,
-              2.5,
-              0.4
-            ],
+            "size": [3.5, 2.5, 0.4],
             "heading": 75,
             "tilt": 12,
             "source": "Fallen plate on the sand (scan); place estimated."
@@ -2750,11 +2281,7 @@
               "z": -21.3,
               "above": 0.3
             },
-            "size": [
-              3.5,
-              3,
-              0.8
-            ],
+            "size": [3.5, 3, 0.8],
             "guess": true
           },
           {
@@ -2765,11 +2292,7 @@
               "z": -28.4,
               "above": 0.3
             },
-            "size": [
-              3.5,
-              3,
-              0.8
-            ],
+            "size": [3.5, 3, 0.8],
             "guess": true
           },
           {
@@ -2780,11 +2303,7 @@
               "z": -7.5,
               "above": 0.3
             },
-            "size": [
-              3.5,
-              3,
-              0.8
-            ],
+            "size": [3.5, 3, 0.8],
             "guess": true
           },
           {
@@ -2795,11 +2314,7 @@
               "z": 6.3,
               "above": 0.3
             },
-            "size": [
-              3.5,
-              3,
-              0.8
-            ],
+            "size": [3.5, 3, 0.8],
             "guess": true
           },
           {
@@ -2810,11 +2325,7 @@
               "z": 30.3,
               "above": 0.3
             },
-            "size": [
-              3.5,
-              3,
-              0.8
-            ],
+            "size": [3.5, 3, 0.8],
             "guess": true
           }
         ],
@@ -2822,18 +2333,9 @@
           {
             "species": "annella-mollis",
             "count": 24,
-            "size": [
-              0.6,
-              0.9
-            ],
-            "morphs": [
-              2
-            ],
-            "tint": [
-              0.62,
-              0.4,
-              1.0
-            ],
+            "size": [0.6, 0.9],
+            "morphs": [2],
+            "tint": [0.62, 0.4, 1.0],
             "clump": 4,
             "near": {
               "x": 13.8,
@@ -2845,45 +2347,22 @@
           {
             "species": "annella-mollis",
             "count": 800,
-            "size": [
-              0.65,
-              1.25
-            ],
-            "morphs": [
-              0,
-              2
-            ],
-            "tint": [
-              0.72,
-              0.45,
-              0.95
-            ],
+            "size": [0.65, 1.25],
+            "morphs": [0, 2],
+            "tint": [0.72, 0.45, 0.95],
             "clump": 3
           },
           {
             "species": "acanthogorgia",
             "count": 260,
-            "size": [
-              0.45,
-              0.85
-            ],
-            "morphs": [
-              1
-            ],
-            "tint": [
-              1.05,
-              1.0,
-              0.8
-            ],
+            "size": [0.45, 0.85],
+            "morphs": [1],
+            "tint": [1.05, 1.0, 0.8],
             "clump": 2
           }
         ],
         "looseCorals": false,
-        "moundTint": [
-          1.0,
-          0.5,
-          0.36
-        ],
+        "moundTint": [1.0, 0.5, 0.36],
         "without": [
           "xestospongia-testudinaria",
           "encrusting-coral",
@@ -3193,10 +2672,7 @@
       "name": "Red Gorgonian",
       "scientificName": "Paramuricea clavata",
       "records": 7,
-      "morphs": [
-        0,
-        2
-      ]
+      "morphs": [0, 2]
     },
     {
       "id": "acanthogorgia",
@@ -3204,9 +2680,7 @@
       "name": "Yellow Gorgonian",
       "scientificName": "Eunicella cavolini",
       "records": 1,
-      "morphs": [
-        1
-      ]
+      "morphs": [1]
     }
   ]
 }
