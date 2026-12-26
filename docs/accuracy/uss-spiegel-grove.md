@@ -18,7 +18,7 @@ value lies inside what the sources give.
 | What | Researched | Built | Difference | Source |
 |---|---|---|---|---|
 | Hull length | 510 ft (155.4 m) | 155.6 m | within range | [Wikipedia](https://en.wikipedia.org/wiki/USS_Spiegel_Grove); NavSource |
-| Beam | 84 ft (25.6 m) | 25.9 m | within range | [Wikipedia](https://en.wikipedia.org/wiki/USS_Spiegel_Grove); NavSource |
+| Beam | 84 ft (25.6 m) | 26.2 m | within range | [Wikipedia](https://en.wikipedia.org/wiki/USS_Spiegel_Grove); NavSource |
 | Hull depth (keel to main deck, as built into the sand) | no published figure found | 10.8 m | – | fitted to NOAA BlueTopo depths |
 | Bow heading | about 068°, read by eye from a hillshade | 68.2° | +0.2° | NOAA BlueTopo (which end is the bow read from the open well aft) |
 | Lean from upright | upright since July 2005 | 0.0° | 0.0° | [Wikipedia](https://en.wikipedia.org/wiki/USS_Spiegel_Grove) |
