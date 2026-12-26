@@ -841,11 +841,11 @@ export const REEF: ReefData[] = [
     ],
     habitat: { minDepth: 10, normalY: [-0.6, 1.01], sunShade: [1, 1] },
     morphs: morphs(
-      ["#a02c5c", "#57153a"],
-      ["#e0c23a", "#5c163c"],
-      ["#a82c46", "#65162c"],
+      ["#8a2452", "#421034"],
+      ["#e0c23a", "#46122e"],
+      ["#8e2440", "#4c1228"],
     ),
-    form: { planes: 3, mains: 6, width: 0.0064 },
+    form: { planes: 3, mains: 7, width: 0.0072 },
   }),
   species({
     id: "eunicella-cavolini",

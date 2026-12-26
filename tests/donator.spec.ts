@@ -46,21 +46,24 @@ test("every Donator route stays clear along its straight legs", () => {
     }
 });
 
-test("the port side of the forward hold is pierced by openings of differing size", () => {
+test("the port side of the forward hold is a regular row of narrow upright slots", () => {
   const wreck = site().terrain.pieces.find((p) => p.type === "wreck")!;
-  const slots = wreck.holes!.filter(
-    (h) => h.at.starboard < 0 && h.at.above < 4 && h.at.aft < 30,
-  );
-  expect(slots.length).toBeGreaterThanOrEqual(6);
-  expect(new Set(slots.map((h) => `${h.size}`)).size).toBe(slots.length);
+  const frames = wreck.parts!.filter((p) => p.id.startsWith("port-frame-"));
+  expect(frames.length).toBeGreaterThanOrEqual(10);
+  const at = frames.map((p) => ("aft" in p.at ? p.at.aft : 0));
+  for (let i = 1; i < at.length; i++) {
+    // narrow, and much alike
+    expect(at[i] - at[i - 1]).toBeGreaterThan(0.9);
+    expect(at[i] - at[i - 1]).toBeLessThan(1.2);
+  }
 });
 
 test("a gorgonian whose species the site does not list is refused by name", () => {
   const site = json("donator");
   site.corals = site.corals.filter(
-    (c: { id: string }) => c.id !== "acanthogorgia",
+    (c: { id: string }) => c.id !== "eunicella-cavolini",
   );
-  expect(() => parseSite(site)).toThrow(/acanthogorgia.*corals/);
+  expect(() => parseSite(site)).toThrow(/eunicella-cavolini.*corals/);
 });
 
 test("gorgonians stand on the Donator, with a bush at the mast head, and no tropical corals or barrel sponge", () => {
@@ -69,14 +72,15 @@ test("gorgonians stand on the Donator, with a bush at the mast head, and no trop
   const wreck = placeWreckGrowth(T, s, [], []);
   const named = (id: string) =>
     wreck.filter((o) => SPECIES[speciesOf(o)].data.id === id);
-  expect(named("annella-mollis").length).toBeGreaterThan(200);
-  expect(named("acanthogorgia").length).toBeGreaterThan(100);
+  expect(named("paramuricea-clavata").length).toBeGreaterThan(500);
+  expect(named("eunicella-cavolini").length).toBeGreaterThan(80);
   expect(named("xestospongia-testudinaria")).toEqual([]);
   expect(named("tube-sponge")).toEqual([]);
-  const mast = s.terrain.pieces.find((p) => p.type === "wreck")!.gorgonians![0]
-    .near!;
+  const mast = s.terrain.pieces
+    .find((p) => p.type === "wreck")!
+    .gorgonians!.find((g) => g.near && g.near.depth < 38)!.near!;
   expect(
-    named("annella-mollis").filter(
+    named("paramuricea-clavata").filter(
       (o) =>
         Math.hypot(o.p[0] - mast.x, o.p[1] + mast.depth, o.p[2] - mast.z) <
         mast.radius + 0.4,
@@ -91,10 +95,16 @@ test("gorgonian bushes and mound tint are opt-in: other wrecks have neither", ()
     for (const piece of parseSite(json(id)).terrain.pieces)
       if (piece.type === "wreck") {
         expect(piece.gorgonians).toBeUndefined();
+        expect(piece.crustTone).toBeUndefined();
         expect(piece.moundTint).toBeUndefined();
         expect(piece.looseCorals).toBeUndefined();
         expect(piece.without).toBeUndefined();
       }
+});
+
+test("anthias gather in several places on the Donator", () => {
+  const anthias = site().species!.find((s) => s.id === "anthias-anthias")!;
+  expect(anthias.alsoAt!.length).toBeGreaterThanOrEqual(4);
 });
 
 test("the Donator site loads with its notice and no errors", async ({

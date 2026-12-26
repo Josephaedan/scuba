@@ -191,12 +191,12 @@ fn cells(q:vec3f)->V{
   // a gorgonian's twig, knobbly with polyps; only its ends are the light colour
   if(dot(n,V_)<0.){n=-n;}
   let x=abs(i.u.x);
-  if(x>1.-(1.-smoothstep(.0015,.004,foot))*.6*vn(i.q*230.)){discard;}
+  if(x>1.-(1.-smoothstep(.0015,.004,foot))*.75*vn(i.q*190.)){discard;}
   alb=mix(i.trunk,i.col,smoothstep(.62,.95,i.u.y));
   alb*=(.75+.5*vn(i.q*150.))*(1.-.25*x*x);
   // the water takes the red first: a few metres off, a bush is a dark blue-violet and only its tips still show
   let far=distance(i.p,g.cam.xyz);
-  alb=mix(alb,alb*vec3f(.04,.09,.19)+vec3f(.002,.003,.009),smoothstep(1.6,6.,far));
+  alb=mix(alb,alb*vec3f(.02,.04,.045)+vec3f(.001,.002,.003),smoothstep(1.4,5.,far));
   glow=.25;wet=.006;
  }else{
   // a feather: a stem with two rows of side hairs, cut from a flat strip

@@ -458,11 +458,11 @@
             "id": "stern-house",
             "kind": "deckhouse",
             "at": {
-              "aft": 72.2,
+              "aft": 71.9,
               "starboard": -1.2,
               "above": 7.5
             },
-            "size": [2.6, 4.2, 1.3],
+            "size": [2.8, 5.2, 2.3],
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
           {
@@ -471,9 +471,9 @@
             "at": {
               "aft": 73.2,
               "starboard": -1.2,
-              "above": 8.95
+              "above": 8.5
             },
-            "size": [3.0, 2.3, 2.3],
+            "size": [2.4, 1.7, 1.7],
             "source": "Rounded, broken casing behind the steering wheel (photo); shape estimated.",
             "crisp": true
           },
@@ -481,80 +481,48 @@
             "id": "casing-lump-0",
             "kind": "column",
             "at": {
-              "aft": 73.9,
+              "aft": 73.6,
               "starboard": -2.1,
-              "above": 9.6
+              "above": 9.2
             },
             "to": {
-              "aft": 74.4,
+              "aft": 74.1,
               "starboard": -1.85,
-              "above": 9.45
+              "above": 9.05
             },
-            "radius": 0.34,
+            "radius": 0.3,
             "guess": true
           },
           {
             "id": "casing-lump-1",
             "kind": "column",
             "at": {
-              "aft": 72.6,
-              "starboard": -0.6,
-              "above": 10.05
+              "aft": 73.2,
+              "starboard": -0.4,
+              "above": 9.35
             },
             "to": {
-              "aft": 73.1,
-              "starboard": -0.35,
-              "above": 9.9
+              "aft": 73.7,
+              "starboard": -0.15,
+              "above": 9.2
             },
-            "radius": 0.4,
+            "radius": 0.36,
             "guess": true
           },
           {
             "id": "casing-lump-2",
             "kind": "column",
             "at": {
-              "aft": 74.2,
+              "aft": 74.0,
               "starboard": -0.3,
-              "above": 9.4
+              "above": 8.8
             },
             "to": {
-              "aft": 74.7,
+              "aft": 74.5,
               "starboard": -0.05,
-              "above": 9.25
+              "above": 8.65
             },
-            "radius": 0.26,
-            "guess": true
-          },
-          {
-            "id": "casing-lump-3",
-            "kind": "column",
-            "at": {
-              "aft": 72.2,
-              "starboard": -2.0,
-              "above": 9.2
-            },
-            "to": {
-              "aft": 72.7,
-              "starboard": -1.75,
-              "above": 9.05
-            },
-            "radius": 0.45,
-            "guess": true
-          },
-          {
-            "id": "casing-lump-4",
-            "kind": "column",
-            "at": {
-              "aft": 73.6,
-              "starboard": -1.5,
-              "above": 10.05
-            },
-            "to": {
-              "aft": 74.1,
-              "starboard": -1.25,
-              "above": 9.9
-            },
-            "radius": 0.22,
+            "radius": 0.24,
             "guess": true
           },
           {
@@ -563,12 +531,12 @@
             "at": {
               "aft": 74.85,
               "starboard": -1.2,
-              "above": 9.75
+              "above": 9.97
             },
             "to": {
               "aft": 74.85,
-              "starboard": -0.73,
-              "above": 9.62
+              "starboard": -0.64,
+              "above": 9.82
             },
             "radius": 0.12,
             "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
@@ -579,13 +547,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -0.73,
-              "above": 9.62
+              "starboard": -0.64,
+              "above": 9.82
             },
             "to": {
               "aft": 74.85,
-              "starboard": -0.38,
-              "above": 9.28
+              "starboard": -0.23,
+              "above": 9.41
             },
             "radius": 0.12,
             "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
@@ -596,13 +564,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -0.38,
-              "above": 9.28
+              "starboard": -0.23,
+              "above": 9.41
             },
             "to": {
               "aft": 74.85,
-              "starboard": -0.25,
-              "above": 8.8
+              "starboard": -0.08,
+              "above": 8.85
             },
             "radius": 0.12,
             "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
@@ -613,13 +581,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -0.25,
-              "above": 8.8
+              "starboard": -0.08,
+              "above": 8.85
             },
             "to": {
               "aft": 74.85,
-              "starboard": -0.38,
-              "above": 8.33
+              "starboard": -0.23,
+              "above": 8.29
             },
             "radius": 0.12,
             "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
@@ -630,13 +598,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -0.38,
-              "above": 8.33
+              "starboard": -0.23,
+              "above": 8.29
             },
             "to": {
               "aft": 74.85,
-              "starboard": -0.73,
-              "above": 7.98
+              "starboard": -0.64,
+              "above": 7.88
             },
             "radius": 0.12,
             "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
@@ -647,13 +615,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -0.73,
-              "above": 7.98
+              "starboard": -0.64,
+              "above": 7.88
             },
             "to": {
               "aft": 74.85,
               "starboard": -1.2,
-              "above": 7.85
+              "above": 7.73
             },
             "radius": 0.12,
             "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
@@ -665,12 +633,12 @@
             "at": {
               "aft": 74.85,
               "starboard": -1.2,
-              "above": 7.85
+              "above": 7.73
             },
             "to": {
               "aft": 74.85,
-              "starboard": -1.67,
-              "above": 7.98
+              "starboard": -1.76,
+              "above": 7.88
             },
             "radius": 0.12,
             "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
@@ -681,13 +649,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -1.67,
-              "above": 7.98
+              "starboard": -1.76,
+              "above": 7.88
             },
             "to": {
               "aft": 74.85,
-              "starboard": -2.02,
-              "above": 8.33
+              "starboard": -2.17,
+              "above": 8.29
             },
             "radius": 0.12,
             "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
@@ -698,13 +666,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -2.02,
-              "above": 8.33
+              "starboard": -2.17,
+              "above": 8.29
             },
             "to": {
               "aft": 74.85,
-              "starboard": -2.15,
-              "above": 8.8
+              "starboard": -2.32,
+              "above": 8.85
             },
             "radius": 0.12,
             "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
@@ -715,13 +683,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -2.15,
-              "above": 8.8
+              "starboard": -2.32,
+              "above": 8.85
             },
             "to": {
               "aft": 74.85,
-              "starboard": -2.02,
-              "above": 9.28
+              "starboard": -2.17,
+              "above": 9.41
             },
             "radius": 0.12,
             "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
@@ -732,13 +700,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -2.02,
-              "above": 9.28
+              "starboard": -2.17,
+              "above": 9.41
             },
             "to": {
               "aft": 74.85,
-              "starboard": -1.68,
-              "above": 9.62
+              "starboard": -1.76,
+              "above": 9.82
             },
             "radius": 0.12,
             "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
@@ -749,13 +717,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -1.68,
-              "above": 9.62
+              "starboard": -1.76,
+              "above": 9.82
             },
             "to": {
               "aft": 74.85,
               "starboard": -1.2,
-              "above": 9.75
+              "above": 9.97
             },
             "radius": 0.12,
             "source": "Large steering wheel on the after face of the stern castle (dive-centre accounts and photos).",
@@ -767,12 +735,12 @@
             "at": {
               "aft": 74.85,
               "starboard": -1.2,
-              "above": 9.75
+              "above": 9.97
             },
             "to": {
               "aft": 74.85,
               "starboard": -1.2,
-              "above": 7.85
+              "above": 7.73
             },
             "radius": 0.085,
             "guess": true,
@@ -783,13 +751,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -0.73,
-              "above": 9.62
+              "starboard": -0.64,
+              "above": 9.82
             },
             "to": {
               "aft": 74.85,
-              "starboard": -1.67,
-              "above": 7.98
+              "starboard": -1.76,
+              "above": 7.88
             },
             "radius": 0.085,
             "guess": true,
@@ -800,13 +768,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -0.38,
-              "above": 9.28
+              "starboard": -0.23,
+              "above": 9.41
             },
             "to": {
               "aft": 74.85,
-              "starboard": -2.02,
-              "above": 8.33
+              "starboard": -2.17,
+              "above": 8.29
             },
             "radius": 0.085,
             "guess": true,
@@ -817,13 +785,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -0.25,
-              "above": 8.8
+              "starboard": -0.08,
+              "above": 8.85
             },
             "to": {
               "aft": 74.85,
-              "starboard": -2.15,
-              "above": 8.8
+              "starboard": -2.32,
+              "above": 8.85
             },
             "radius": 0.085,
             "guess": true,
@@ -834,13 +802,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -0.38,
-              "above": 8.33
+              "starboard": -0.23,
+              "above": 8.29
             },
             "to": {
               "aft": 74.85,
-              "starboard": -2.02,
-              "above": 9.28
+              "starboard": -2.17,
+              "above": 9.41
             },
             "radius": 0.085,
             "guess": true,
@@ -851,13 +819,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.85,
-              "starboard": -0.73,
-              "above": 7.98
+              "starboard": -0.64,
+              "above": 7.88
             },
             "to": {
               "aft": 74.85,
-              "starboard": -1.68,
-              "above": 9.62
+              "starboard": -1.76,
+              "above": 9.82
             },
             "radius": 0.085,
             "guess": true,
@@ -868,13 +836,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -0.92,
-              "above": 7.89
+              "starboard": -0.87,
+              "above": 7.78
             },
             "to": {
               "aft": 74.89,
-              "starboard": -0.94,
-              "above": 7.8
+              "starboard": -0.89,
+              "above": 7.69
             },
             "radius": 0.16,
             "guess": true,
@@ -885,13 +853,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -1.45,
-              "above": 8.8
+              "starboard": -1.49,
+              "above": 8.85
             },
             "to": {
               "aft": 74.89,
-              "starboard": -1.53,
-              "above": 8.8
+              "starboard": -1.58,
+              "above": 8.85
             },
             "radius": 0.09,
             "guess": true,
@@ -902,13 +870,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -0.89,
-              "above": 9.33
+              "starboard": -0.84,
+              "above": 9.48
             },
             "to": {
               "aft": 74.89,
-              "starboard": -0.94,
-              "above": 9.34
+              "starboard": -0.89,
+              "above": 9.49
             },
             "radius": 0.09,
             "guess": true,
@@ -919,13 +887,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -2.13,
-              "above": 8.62
+              "starboard": -2.3,
+              "above": 8.64
             },
             "to": {
               "aft": 74.89,
-              "starboard": -2.19,
-              "above": 8.65
+              "starboard": -2.36,
+              "above": 8.67
             },
             "radius": 0.17,
             "guess": true,
@@ -937,12 +905,12 @@
             "at": {
               "aft": 74.81,
               "starboard": -1.2,
-              "above": 8.03
+              "above": 7.94
             },
             "to": {
               "aft": 74.89,
               "starboard": -1.29,
-              "above": 7.97
+              "above": 7.88
             },
             "radius": 0.13,
             "guess": true,
@@ -959,7 +927,7 @@
             "to": {
               "aft": 74.89,
               "starboard": -1.27,
-              "above": 8.44
+              "above": 8.43
             },
             "radius": 0.11,
             "guess": true,
@@ -970,13 +938,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -2.09,
-              "above": 9.14
+              "starboard": -2.25,
+              "above": 9.25
             },
             "to": {
               "aft": 74.89,
-              "starboard": -2.07,
-              "above": 9.17
+              "starboard": -2.23,
+              "above": 9.28
             },
             "radius": 0.12,
             "guess": true,
@@ -987,13 +955,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -0.83,
-              "above": 9.44
+              "starboard": -0.76,
+              "above": 9.61
             },
             "to": {
               "aft": 74.89,
-              "starboard": -0.82,
-              "above": 9.47
+              "starboard": -0.75,
+              "above": 9.63
             },
             "radius": 0.13,
             "guess": true,
@@ -1004,13 +972,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -0.84,
-              "above": 8.17
+              "starboard": -0.77,
+              "above": 8.11
             },
             "to": {
               "aft": 74.89,
-              "starboard": -0.85,
-              "above": 8.26
+              "starboard": -0.78,
+              "above": 8.2
             },
             "radius": 0.12,
             "guess": true,
@@ -1021,13 +989,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -0.26,
-              "above": 8.66
+              "starboard": -0.09,
+              "above": 8.69
             },
             "to": {
               "aft": 74.89,
-              "starboard": -0.22,
-              "above": 8.61
+              "starboard": -0.05,
+              "above": 8.63
             },
             "radius": 0.14,
             "guess": true,
@@ -1038,13 +1006,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -0.84,
-              "above": 8.18
+              "starboard": -0.78,
+              "above": 8.12
             },
             "to": {
               "aft": 74.89,
-              "starboard": -0.8,
-              "above": 8.14
+              "starboard": -0.73,
+              "above": 8.08
             },
             "radius": 0.17,
             "guess": true,
@@ -1072,13 +1040,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -0.98,
-              "above": 7.88
+              "starboard": -0.94,
+              "above": 7.76
             },
             "to": {
               "aft": 74.89,
-              "starboard": -0.95,
-              "above": 7.93
+              "starboard": -0.91,
+              "above": 7.81
             },
             "radius": 0.14,
             "guess": true,
@@ -1089,13 +1057,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -0.65,
-              "above": 7.85
+              "starboard": -0.55,
+              "above": 7.73
             },
             "to": {
               "aft": 74.89,
-              "starboard": -0.68,
-              "above": 7.82
+              "starboard": -0.58,
+              "above": 7.7
             },
             "radius": 0.13,
             "guess": true,
@@ -1106,13 +1074,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -0.69,
-              "above": 9.68
+              "starboard": -0.6,
+              "above": 9.88
             },
             "to": {
               "aft": 74.89,
-              "starboard": -0.63,
-              "above": 9.77
+              "starboard": -0.53,
+              "above": 9.97
             },
             "radius": 0.13,
             "guess": true,
@@ -1123,13 +1091,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -2.11,
-              "above": 9.09
+              "starboard": -2.27,
+              "above": 9.19
             },
             "to": {
               "aft": 74.89,
-              "starboard": -2.06,
-              "above": 9.05
+              "starboard": -2.22,
+              "above": 9.15
             },
             "radius": 0.14,
             "guess": true,
@@ -1140,13 +1108,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -1.64,
-              "above": 8.03
+              "starboard": -1.72,
+              "above": 7.94
             },
             "to": {
               "aft": 74.89,
-              "starboard": -1.69,
-              "above": 8.01
+              "starboard": -1.77,
+              "above": 7.92
             },
             "radius": 0.14,
             "guess": true,
@@ -1157,13 +1125,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -1.28,
-              "above": 8.66
+              "starboard": -1.3,
+              "above": 8.68
             },
             "to": {
               "aft": 74.89,
-              "starboard": -1.31,
-              "above": 8.68
+              "starboard": -1.33,
+              "above": 8.7
             },
             "radius": 0.13,
             "guess": true,
@@ -1174,13 +1142,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -0.26,
-              "above": 8.67
+              "starboard": -0.09,
+              "above": 8.7
             },
             "to": {
               "aft": 74.89,
-              "starboard": -0.33,
-              "above": 8.62
+              "starboard": -0.16,
+              "above": 8.65
             },
             "radius": 0.12,
             "guess": true,
@@ -1191,13 +1159,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -0.65,
-              "above": 9.75
+              "starboard": -0.55,
+              "above": 9.97
             },
             "to": {
               "aft": 74.89,
-              "starboard": -0.72,
-              "above": 9.73
+              "starboard": -0.62,
+              "above": 9.95
             },
             "radius": 0.11,
             "guess": true,
@@ -1225,13 +1193,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -0.8,
-              "above": 7.94
+              "starboard": -0.73,
+              "above": 7.83
             },
             "to": {
               "aft": 74.89,
-              "starboard": -0.83,
-              "above": 7.88
+              "starboard": -0.75,
+              "above": 7.78
             },
             "radius": 0.1,
             "guess": true,
@@ -1242,13 +1210,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -1.47,
-              "above": 8.95
+              "starboard": -1.51,
+              "above": 9.03
             },
             "to": {
               "aft": 74.89,
-              "starboard": -1.52,
-              "above": 8.95
+              "starboard": -1.57,
+              "above": 9.03
             },
             "radius": 0.14,
             "guess": true,
@@ -1260,12 +1228,12 @@
             "at": {
               "aft": 74.81,
               "starboard": -1.2,
-              "above": 9.23
+              "above": 9.36
             },
             "to": {
               "aft": 74.89,
               "starboard": -1.27,
-              "above": 9.24
+              "above": 9.36
             },
             "radius": 0.14,
             "guess": true,
@@ -1276,13 +1244,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -0.92,
-              "above": 7.89
+              "starboard": -0.87,
+              "above": 7.78
             },
             "to": {
               "aft": 74.89,
-              "starboard": -0.88,
-              "above": 7.89
+              "starboard": -0.83,
+              "above": 7.78
             },
             "radius": 0.14,
             "guess": true,
@@ -1294,12 +1262,12 @@
             "at": {
               "aft": 74.81,
               "starboard": -1.2,
-              "above": 9.68
+              "above": 9.89
             },
             "to": {
               "aft": 74.89,
               "starboard": -1.21,
-              "above": 9.76
+              "above": 9.96
             },
             "radius": 0.17,
             "guess": true,
@@ -1310,13 +1278,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -1.97,
-              "above": 8.36
+              "starboard": -2.1,
+              "above": 8.33
             },
             "to": {
               "aft": 74.89,
-              "starboard": -1.99,
-              "above": 8.34
+              "starboard": -2.13,
+              "above": 8.31
             },
             "radius": 0.1,
             "guess": true,
@@ -1327,13 +1295,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -2.05,
-              "above": 9.23
+              "starboard": -2.2,
+              "above": 9.36
             },
             "to": {
               "aft": 74.89,
-              "starboard": -2.11,
-              "above": 9.33
+              "starboard": -2.26,
+              "above": 9.46
             },
             "radius": 0.13,
             "guess": true,
@@ -1344,13 +1312,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -1.46,
-              "above": 8.8
+              "starboard": -1.51,
+              "above": 8.85
             },
             "to": {
               "aft": 74.89,
-              "starboard": -1.55,
-              "above": 8.7
+              "starboard": -1.6,
+              "above": 8.75
             },
             "radius": 0.1,
             "guess": true,
@@ -1361,13 +1329,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -1.07,
-              "above": 8.58
+              "starboard": -1.05,
+              "above": 8.59
             },
             "to": {
               "aft": 74.89,
-              "starboard": -1.05,
-              "above": 8.49
+              "starboard": -1.03,
+              "above": 8.51
             },
             "radius": 0.11,
             "guess": true,
@@ -1378,13 +1346,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -1.03,
-              "above": 7.86
+              "starboard": -1.0,
+              "above": 7.75
             },
             "to": {
               "aft": 74.89,
-              "starboard": -1.08,
-              "above": 7.83
+              "starboard": -1.05,
+              "above": 7.72
             },
             "radius": 0.12,
             "guess": true,
@@ -1395,13 +1363,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -1.34,
-              "above": 8.56
+              "starboard": -1.36,
+              "above": 8.57
             },
             "to": {
               "aft": 74.89,
-              "starboard": -1.24,
-              "above": 8.55
+              "starboard": -1.26,
+              "above": 8.56
             },
             "radius": 0.13,
             "guess": true,
@@ -1412,13 +1380,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -1.08,
-              "above": 9.0
+              "starboard": -1.06,
+              "above": 9.09
             },
             "to": {
               "aft": 74.89,
-              "starboard": -1.03,
-              "above": 9.05
+              "starboard": -1.01,
+              "above": 9.14
             },
             "radius": 0.13,
             "guess": true,
@@ -1429,13 +1397,13 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -1.81,
-              "above": 9.53
+              "starboard": -1.92,
+              "above": 9.71
             },
             "to": {
               "aft": 74.89,
-              "starboard": -1.9,
-              "above": 9.62
+              "starboard": -2.01,
+              "above": 9.8
             },
             "radius": 0.13,
             "guess": true,
@@ -1447,12 +1415,12 @@
             "at": {
               "aft": 74.5,
               "starboard": -1.2,
-              "above": 8.8
+              "above": 8.85
             },
             "to": {
               "aft": 74.9,
               "starboard": -1.2,
-              "above": 8.8
+              "above": 8.85
             },
             "radius": 0.22,
             "guess": true
@@ -3140,6 +3108,240 @@
         "gorgonians": [
           {
             "species": "paramuricea-clavata",
+            "count": 16,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": -8.4,
+              "z": -2.3,
+              "depth": 39.1,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -7.7,
+              "z": -1.6,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 14,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": -5.0,
+              "z": 1.1,
+              "depth": 39.1,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -4.3,
+              "z": 1.8,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 16,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": -2.1,
+              "z": 3.7,
+              "depth": 39.1,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -1.4,
+              "z": 4.4,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 14,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": 1.4,
+              "z": 7.2,
+              "depth": 39.1,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 2.2,
+              "z": 8.0,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": -8.4,
+              "z": -0.3,
+              "depth": 41.4,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -7.7,
+              "z": 0.4,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 18,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": -1.3,
+              "z": 6.8,
+              "depth": 41.4,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": -0.6,
+              "z": 7.5,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 16,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": 2.2,
+              "z": 10.3,
+              "depth": 41.4,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 2.9,
+              "z": 11.0,
+              "depth": 41.4,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 10,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": -0.6,
+              "z": -6.7,
+              "depth": 39.1,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 0.1,
+              "z": -6.0,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
+            "count": 10,
+            "size": [1.2, 1.8],
+            "morphs": [0, 0, 2],
+            "clump": 6,
+            "near": {
+              "x": 5.6,
+              "z": -0.2,
+              "depth": 39.1,
+              "radius": 1.3
+            }
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 3,
+            "size": [0.7, 1.1],
+            "morphs": [0, 1],
+            "clump": 2,
+            "near": {
+              "x": 6.3,
+              "z": 0.5,
+              "depth": 39.1,
+              "radius": 1.2
+            }
+          },
+          {
+            "species": "paramuricea-clavata",
             "count": 14,
             "size": [0.8, 1.1],
             "morphs": [0],
@@ -4752,8 +4954,8 @@
           },
           {
             "species": "acanthella-cavernosa",
-            "count": 10,
-            "size": [0.14, 0.24],
+            "count": 12,
+            "size": [0.2, 0.36],
             "morphs": [0],
             "clump": 1,
             "near": {
@@ -4840,7 +5042,9 @@
           "hydroid",
           "antipathes",
           "porites",
-          "acanthella-cavernosa"
+          "acanthella-cavernosa",
+          "dipsastraea",
+          "monanchora-clathrata"
         ],
         "routes": [
           {
@@ -5078,14 +5282,14 @@
       },
       "station": {
         "loop": {
-          "x": -4.0,
-          "depth": 41.5,
-          "z": 6.6,
+          "x": -3.6,
+          "depth": 39.6,
+          "z": 2.0,
           "radius": {
-            "x": 3,
-            "z": 3
+            "x": 2,
+            "z": 2
           },
-          "rise": 0.4
+          "rise": 0.3
         }
       },
       "stream": "own",

@@ -15,14 +15,14 @@ value lies inside what the sources give.
 | What | Researched | Built | Difference | Source |
 |---|---|---|---|---|
 | Length | 78.28 m | 80.3 m | +2.0 m | [French Wikipedia](https://fr.wikipedia.org/wiki/Donator) |
-| Beam | 11.94 m | 12.3 m | +0.3 m | [French Wikipedia](https://fr.wikipedia.org/wiki/Donator) |
-| Bow heading | stern towards the south-east (one account), so about 315° | 319.5° | +4.5° | [frenchdiver](https://frenchdiver-wim-csr.jimdofree.com/epaves-m%C3%A9diterran%C3%A9e/donator/) |
+| Beam | 11.94 m | 12.3 m | +0.4 m | [French Wikipedia](https://fr.wikipedia.org/wiki/Donator) |
+| Bow heading | stern towards the south-east (one account), so about 315° | 319.7° | +4.7° | [frenchdiver](https://frenchdiver-wim-csr.jimdofree.com/epaves-m%C3%A9diterran%C3%A9e/donator/) |
 | Lie | upright on a sand floor | 0.0° | 0.0° | [Neptune project / Port-Cros park dive sheet](https://www.neptuneproject.eu/fr/pnpc-fr/le-donator-le-prosper-schiaffino/) |
 | Shallowest point | 35 m (mast stub, davits and superstructure tops at about 36-37 m) | 37.1 m | within range | [Neptune project / Port-Cros park dive sheet](https://www.neptuneproject.eu/fr/pnpc-fr/le-donator-le-prosper-schiaffino/); [Aqualonde schematic](https://aqualonde-plongee.com/sites-de-plongee/epaves/donator/) |
 | Deepest point | 51-52 m | 51.2 m | within range | [Neptune project / Port-Cros park dive sheet](https://www.neptuneproject.eu/fr/pnpc-fr/le-donator-le-prosper-schiaffino/); catalogue/donator/corrections.json |
 | Propeller | about 51 m | 48.2 m (46.4 to 49.9) | -2.8 m | [Aqualonde schematic](https://aqualonde-plongee.com/sites-de-plongee/epaves/donator/) |
 | Spare propeller | on the forward face of the stern castle | 41.5 m (40.3 to 42.5) | – | [Hyères Plongée](https://www.hyeres-plongee.com/les-plong%C3%A9es-d-exploration/les-plus-belles-epaves/le-donator/) |
-| Steering wheel | large wheel on the after face of the stern castle | 41.6 m (41.3 to 41.8) | – | [Aquabormes](https://aquabormes.fr/sites-de-plongee/epaves-sous-marine-mediterranee/donator/); park photographs |
+| Steering wheel | large wheel on the after face of the stern castle | 41.4 m (41.2 to 41.6) | – | [Aquabormes](https://aquabormes.fr/sites-de-plongee/epaves-sous-marine-mediterranee/donator/); park photographs |
 | Mainmast | fell about 2000; a stub remains | 41.3 m (37.7 to 43.9) | – | [EPI Lavandou](https://lavandou.epi-plongee.fr/le-donator/); [dive3d.eu photogrammetry](https://dive3d.eu/models/france/donator/) ([model](https://sketchfab.com/3d-models/wreck-of-ss-donator-ss-prosper-schiaffino-caecb9b6e520497ea0f479502ffa0bcf)) |
 | Funnel | gone, its base remains | 40.6 m (39.6 to 41.3) | – | [dive3d.eu photogrammetry](https://dive3d.eu/models/france/donator/) ([model](https://sketchfab.com/3d-models/wreck-of-ss-donator-ss-prosper-schiaffino-caecb9b6e520497ea0f479502ffa0bcf)) |
 | Engine | aft of amidships, about 44 m | 48.0 m (45.7 to 49.2) | +4.0 m | [EPI Lavandou](https://lavandou.epi-plongee.fr/le-donator/) |
@@ -58,16 +58,10 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 | opening 20 | 0.6 × 3.6 × 0.7 m | 41.3 | guess |
 | opening 21 | 0.9 × 3.6 × 1 m | 47 | guess |
 | galley-hole | 2.6 × 3.8 × 2.4 m | 44.4 | Hole in the starboard side by the galley (dive-centre accounts). (size and place guessed) |
-| port-slots | 1.28 × 3.8 × 2.93 m | 15.6 | Row of narrow openings in the port side of the forward hold (scan, dive-centre schematic and photo). (size and place guessed) |
-| opening 24 | 1.29 × 3.8 × 2.75 m | 17.77 | guess |
-| opening 25 | 1.43 × 3.8 × 2.68 m | 20 | guess |
-| opening 26 | 1.33 × 3.8 × 2.79 m | 22.1 | guess |
-| opening 27 | 1.16 × 3.8 × 2.63 m | 24.37 | guess |
-| opening 28 | 1.23 × 3.8 × 2.5 m | 26.19 | guess |
-| opening 29 | 1.36 × 3.8 × 2.48 m | 28.1 | guess |
-| opening 30 | 1.6 × 3.8 × 1.1 m | 55.5 | guess |
-| opening 31 | 2.1 × 3.8 × 1.6 m | 68 | guess |
-| opening 32 | 1.4 × 3.8 × 1 m | 20 | guess |
+| port-slots | 14.2 × 3.8 × 2.7 m | 22.6 | Regular row of narrow upright openings between the frames in the port side of the forward hold (scan, dive-centre schematic and photo). (size and place guessed) |
+| opening 24 | 1.6 × 3.8 × 1.1 m | 55.5 | guess |
+| opening 25 | 2.1 × 3.8 × 1.6 m | 68 | guess |
+| opening 26 | 1.4 × 3.8 × 1 m | 20 | guess |
 | break | 1.6 m gap, both torn ends open | 13.6 | broke in two (sourced); where is a guess |
 
 ## Ways through, narrowest width
@@ -105,8 +99,8 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 
 ## Where the reconstruction is weak
 
-- Gorgonians are stand-ins: the red ones (Paramuricea clavata) use the engine's giant sea fan shape at a smaller size and the yellow ones (Eunicella cavolini) its bushy sea fan. From more than about 10 m they draw as flat leaves.
-- The row of openings in the port side is wider, blunter and more uneven than the real one, which is a regular row of narrow slots.
+- The gorgonians (Paramuricea clavata, Eunicella cavolini) are drawn as bushes of bare twigs: they lack the fur of polyps the real ones have close to, are thinner than the walls in the photos, and their size, number and places are estimates.
+- The port slots are one long opening with frames across it: the frames are lumpier and the row shorter than it looks in the photos, and their number is an estimate.
 - Sponges and small crust use tropical growth shapes, recoloured.
 - Cylindrical tanks use a boiler shape and the galley stove and bath are plain boxes.
 
