@@ -314,13 +314,14 @@ export class Hammerhead extends Lofted<"hammerhead"> {
     [1, 0.008],
   ];
   swim = {
-    a0: 0.004,
-    a1: 0.068,
-    pow: 1.9,
-    k: 5.5,
+    // a relaxed cruiser: slow beats, and little but the tail moves
+    a0: 0.002,
+    a1: 0.05,
+    pow: 2.3,
+    k: 5,
     flap: 0,
     rate: 0.62,
-    stride: 0.9,
+    stride: 1.25,
   };
   protected detail(put: Put, hi: boolean) {
     // The hammer: a flat wing across the head, its front edge notched in the middle and twice to each side.
