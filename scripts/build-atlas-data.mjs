@@ -261,7 +261,7 @@ try {
     "james-eagan-layne": {
       box: [-92, -45, 92, 45],
       step: 0.4,
-      rot: 48,
+      rot: 132, // the bow heads 042°, to the right of the chart
       cutU: 0,
       preview: { w: 262, h: 112, s: 1.5, u0: -87, v0: -37 },
     },

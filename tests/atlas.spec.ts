@@ -413,7 +413,13 @@ test("the dive site's map moves softly, rests out of sight, and stands still on 
           (c) => c.classList[c.classList.length - 1],
         ),
       ),
-    ).toEqual(["site-hero-map", "ready", "site-hero-marks", "site-light"]);
+    ).toEqual([
+      "site-hero-map",
+      "ready",
+      "site-hero-marks",
+      "site-light",
+      "site-hero-names",
+    ]);
 
     // Scrolled away, it rests.
     await page.addStyleTag({ content: "body{padding-bottom:4000px}" });
@@ -442,6 +448,41 @@ test("the dive site's map moves softly, rests out of sight, and stands still on 
         shadow,
       );
     }
+  } finally {
+    server.close();
+  }
+});
+
+test("every wreck and rock is on its own chart, and a phone gets numbers and a key", async ({
+  page,
+}) => {
+  const server = await startStaticServer();
+  try {
+    const sites = fs
+      .readdirSync("public/atlas-data/sites")
+      .map((f) => f.replace(".json", ""));
+    expect(sites.length).toBeGreaterThan(9);
+    for (const site of sites) {
+      await page.goto(`${server.base}/index.html#/site/${site}`);
+      // The scale bar tells the zoom: 40 m of it is part of a chart that shows the whole ship or rock.
+      const bar = page.locator(".site-hero-marks text.sc");
+      await expect(bar).toHaveCount(3);
+      const [from, to] = await bar.evaluateAll((all) =>
+        [all[0], all[2]].map((t) => Number(t.getAttribute("x"))),
+      );
+      expect(to - from, `${site}: 40 m on the chart`).toBeLessThan(500);
+      expect(to - from, `${site}: 40 m on the chart`).toBeGreaterThan(100);
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${server.base}/index.html#/site/ss-thistlegorm`);
+    const key = page.locator(".chart-key li");
+    await expect(key.first()).toBeVisible();
+    await expect(page.locator(".badges circle")).toHaveCount(await key.count());
+    await expect(page.locator(".site-hero-names .written")).toBeHidden();
+    const title = (await page.locator(".site-hero-title").boundingBox())!;
+    const chart = (await page.locator(".site-chart").boundingBox())!;
+    expect(title.y + title.height).toBeLessThanOrEqual(chart.y + 1);
   } finally {
     server.close();
   }
