@@ -86,19 +86,11 @@ export function createBreathModel(initialSeed = 1337): BreathModel {
   const jitter = (amt: number): number => 1 + (rng() * 2 - 1) * amt;
 
   const durationFor = (p: BreathPhase, e: number): number => {
-    if (p === "inhale") {
-      // Rest ~1.55 s, hard kicking ~1.05 s
-      const base = 1.55 - 0.5 * e;
-      return Math.max(0.75, base * jitter(0.14));
-    }
-    if (p === "exhale") {
-      // Rest ~2.10 s, hard kicking ~1.40 s
-      const base = 2.1 - 0.7 * e;
-      return Math.max(0.95, base * jitter(0.15));
-    }
-    // Natural pause after exhale: rest ~1.45 s, hard kicking ~0.30 s
-    const base = 1.45 - 1.15 * e;
-    return Math.max(0.15, base * jitter(0.28));
+    // Slow, trained breathing: 12 breaths a minute at rest (5.0 s) and 14 on a steady swim (4.3 s).
+    // Most of a breath is the exhale; the rest follows it before the next inhale.
+    if (p === "inhale") return (1.7 - 0.15 * e) * jitter(0.1);
+    if (p === "exhale") return (2.45 - 0.3 * e) * jitter(0.1);
+    return (0.85 - 0.25 * e) * jitter(0.25);
   };
 
   let phaseDuration = durationFor("exhale", 0);

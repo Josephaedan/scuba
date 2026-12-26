@@ -2,6 +2,8 @@
 
 A WebGPU dive over a reef described by a JSON configuration, written in TypeScript, paired with a Dive Atlas home page. Richelieu Rock is the default site. The build writes two pages in `dist/`: `index.html` (the Dive Atlas, no WebGPU required) and `dive.html` (the 3D WebGPU dive). Old links with `?site=` on `index.html` redirect to `dive.html` with all query options kept.
 
+The atlas moves a little: soft light and faint animal shadows on the world map and on each site's map, a pulse where a dive starts, and a short zoom from the map into a site. All of it stands still or is left out for visitors who ask for reduced motion, and rests in a hidden tab or out of view. On a site's map the shadow is of an animal recorded at that site, or a small school of fish.
+
 **Not for dive planning or real diving.** Parts of the reef shapes are guessed, not surveyed. Fish positions are random. The dive computer's no-stop time is simulated with Bühlmann ZH-L16C (1995, air). Do not use this to plan a dive.
 
 The original single-file version is kept as `richelieu-rock.html`. It is the comparison baseline.
@@ -315,6 +317,7 @@ Every coral and anemone that iNaturalist records within 3 km of Richelieu Rock i
 `index.html` is the dive atlas (no WebGPU required) and `dive.html` is the 3D dive. Old links with `?site=` on `index.html` redirect to `dive.html` with all query options kept.
 
 - `src/atlas/` is the deep module (`openAtlas(source)`) with `createHttpAtlasSource` and `createMemoryAtlasSource`.
+- `node scripts/build-breath.mjs <folder>` cuts the breathing clips into `src/sound/breath.mp3`. The exhales come from [a recording by sbvitug](https://freesound.org/s/634225/), the inhales from [one by davi-sh](https://freesound.org/s/490661/), both CC0 1.0 (checked 2026-12-26). The recording loads after the first click.
 - `npm run atlas:data` runs `scripts/build-atlas-data.mjs` to generate compact JSON files under `public/atlas-data/` from `sites/*.json`, `catalogue/` (preferring resolved CC0/CC BY/CC BY-NC records), and heavily smoothed GMRT ocean bathymetry (CC BY 4.0, not for navigation). Site depth maps are computed at 0.4 m resolution from the dive's own terrain code.
 - `scripts/record-cutouts.mjs` records 6 s animated WebP loops of our own 3D animals on a transparent background into `public/atlas-data/loops/` (`--ids=…`), and one still background picture per dive into `public/atlas-data/bg/` (`--bg`). A new dive needs its own background here and in `SITES_WITH_BG`. A still first frame is shown when `prefers-reduced-motion: reduce` is set.
 - `src/atlas/buhlmann.ts` computes simulated no-stop times (Bühlmann ZH-L16C, 1995, air, sea level, GF 100/100). Not for real diving.

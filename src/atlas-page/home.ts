@@ -9,6 +9,7 @@ import {
 } from "../atlas/index";
 import { startSea } from "./sea-motion";
 import { dotIcon, esc, fmtCount, fmtDepth, shipIcon } from "./shared";
+import { zoomInto } from "./zoom";
 
 const AW = 1440;
 const AH = 828;
@@ -243,7 +244,8 @@ export function renderHomePage(
       });
     cardSlot.querySelector(".atlas-btn")?.addEventListener("click", (e) => {
       e.preventDefault();
-      onNavigate(`#/site/${encodeURIComponent(site.id)}`);
+      const hash = `#/site/${encodeURIComponent(site.id)}`;
+      zoomInto(stage, px / AW, py / AH, hash, onNavigate);
     });
   }
 

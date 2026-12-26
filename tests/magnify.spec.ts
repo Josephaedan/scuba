@@ -103,7 +103,7 @@ const state = (page: Page) =>
 const apart = (a: number[], b: number[]) =>
   Math.hypot(...a.map((x, i) => x - b[i]));
 
-const url = `${target}?view=first&schedule=off`;
+const url = `${target}?view=first&schedule=off&current=off`;
 
 declare global {
   interface Window {
