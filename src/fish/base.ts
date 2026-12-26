@@ -16,6 +16,7 @@ import type {
 import type { FishFamily, Traits } from "../species/schema";
 import type { ResolvedActivity } from "../wildlife/activity";
 import { skinCode } from "../species/patterns";
+import type { Ends } from "./graphic";
 import { finCode } from "../species/fins";
 
 /* ============================ the fish ============================
@@ -143,6 +144,10 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   ];
   skin = "";
   fin = "";
+  /** Wears strips from a dark back to a pale belly, in the graphic look. */
+  strips = false;
+  /** How its fins end, in the graphic look. */
+  ends?: Ends;
   /** How the shape moves (see shaders/animal.ts): 0 as a fish, 1 rippling fins, 2 arms, 3 sitting on rock, 4 a
    * cuttlefish's skirt, 5 dolphin, 6 manta, 7 turtle, 8 marine iguana, 9 a moray's breathing jaw. Fish that move as
    * fish use the fish shader. */
