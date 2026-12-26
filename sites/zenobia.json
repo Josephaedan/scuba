@@ -1122,12 +1122,12 @@
             "kind": "column",
             "at": {
               "aft": 171.3,
-              "starboard": 4,
+              "starboard": 3.2,
               "above": 1
             },
             "to": {
               "aft": 171.3,
-              "starboard": 4,
+              "starboard": 3.2,
               "above": 18.5
             },
             "radius": 0.4,
