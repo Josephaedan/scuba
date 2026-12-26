@@ -39,6 +39,7 @@ const SITE_LIST = [
   "ss-thistlegorm",
   "um-el-faroud",
   "james-eagan-layne",
+  "fujikawa-maru",
   "zenobia",
   "richelieu-rock",
   "darwin-arch",
@@ -97,6 +98,10 @@ try {
       [
         "james-eagan-layne",
         "cam=48,-12,-44,3.85,-0.16&vis=16&month=7&slot=afternoon",
+      ],
+      [
+        "fujikawa-maru",
+        "cam=-25.337,-14.300,-48.563,0.596,0.056&vis=24&month=4&slot=afternoon",
       ],
       ["zenobia", "cam=-26,-13,-52,2.45,-0.22&vis=32&month=7&slot=afternoon"],
     ].filter(([site]) => !bgOnly || bgOnly.includes(site));

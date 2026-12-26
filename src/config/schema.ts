@@ -142,6 +142,15 @@ export const PART_KINDS = [
   "locomotive",
   "wagon",
   "crate",
+  "fuselage",
+  "wing",
+  "tailplane",
+  "aero-engine",
+  "fuel-drum",
+  "panel",
+  "silt",
+  "telegraph",
+  "r2d2",
 ] as const;
 
 const Part = fact({
@@ -181,10 +190,10 @@ const Part = fact({
             "Width of the deck over it, where that overhangs its walls.",
           ),
         windows: z
-          .enum(["ports", "panes", "square", "worn"])
+          .enum(["ports", "panes", "square", "worn", "openings"])
           .optional()
           .describe(
-            "Round ports along its walls, square panes along its front and sides, large square windows all round, or the same eaten uneven.",
+            "Round ports along its walls, square panes along its front and sides, large square windows all round, the same eaten uneven, or a row of tall arched openings along its sides with stanchions before them.",
           ),
       }),
     )
@@ -218,7 +227,9 @@ const Part = fact({
   heading: z
     .number()
     .optional()
-    .describe("Compass direction of a part on the floor, degrees."),
+    .describe(
+      "Compass direction of a part on the floor, degrees. On a crisp part placed on the ship, how far it is turned from the ship's own line.",
+    ),
   door: z
     .strictObject({
       width: z.number().positive(),
@@ -231,6 +242,12 @@ const Part = fact({
     .optional()
     .describe(
       "Whether a bulkhead has small round portholes beside its doorway. Default true.",
+    ),
+  encrusted: z
+    .boolean()
+    .optional()
+    .describe(
+      "Heavily overgrown WWII gun silhouette: thick lumpy branch-like barrel on an overgrown carriage shield.",
     ),
 });
 
@@ -425,10 +442,30 @@ const Wreck = fact({
           .describe(
             "How far the torn edge of a hole without a rim wanders, m. By default it is only eaten a little.",
           ),
+        clear: z
+          .boolean()
+          .optional()
+          .describe(
+            "Leave hull framing out of this opening so no severed beam stubs hang in mid-water.",
+          ),
+        torn: z
+          .boolean()
+          .optional()
+          .describe(
+            "A blast hole in the side: an uneven rim with torn plating bent inwards round it.",
+          ),
       }),
     )
     .optional(),
   parts: z.array(Part).max(200).optional(),
+  coralCover: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe(
+      "Share of the upward, sunlit surfaces covered edge to edge with large hard and leather corals, 0.3 to 1 m across. Placed from its own random stream. Without it, none.",
+    ),
   routes: z
     .array(
       fact({

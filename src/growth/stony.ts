@@ -106,7 +106,89 @@ export class Massive extends ReefFamily {
 }
 
 export class Table extends ReefFamily {
+  /**
+   * A toadstool leather coral: a short thick stalk and a broad cap whose rim is thrown into deep folds, furred all
+   * over with long polyps.
+   */
+  private folded(m: ReefMesh, R: Rng, level: Level, variant: number): void {
+    const buds = rng(`${this.data.seed}/${variant}/polyps`),
+      edge = ragged(R),
+      folds = this.data.form.folds + variant,
+      turn = R.range(0, 6.3);
+    m.tube(
+      [
+        [0, -0.1, 0],
+        [0, 0.08, 0],
+        [0, 0.22, 0],
+        [0, 0.3, 0],
+      ],
+      [0.24, 0.17, 0.19, 0.3],
+      [16, 9, 6][level],
+      { part: SKIN.branchlet, shade: 0.6 },
+    );
+    /** v runs from the rim, 0, in to the middle, 1. */
+    const cap = (u: number, v: number, under: number): Vec3 => {
+      const a = u * Math.PI * 2,
+        t = 1 - v,
+        wave = Math.sin(a * folds + turn + 1.6 * edge(a)),
+        r =
+          0.47 *
+          t *
+          (1 + 0.1 * edge(a * 2) + 0.08 * t * t * Math.cos(a * folds + turn));
+      return [
+        Math.cos(a) * r,
+        0.38 +
+          0.13 * Math.sin(t * 2.4) +
+          0.085 * t ** 3 * wave -
+          0.07 * t ** 6 -
+          under * (0.05 + 0.12 * v),
+        Math.sin(a) * r,
+      ];
+    };
+    const [nu, nv] = [
+      [96, 14],
+      [60, 7],
+      [36, 4],
+    ][level];
+    for (const under of [0, 1])
+      m.surface(
+        nu,
+        nv,
+        (u, v) => cap(u, v, under),
+        (_, v) => ({
+          part: SKIN.branchlet,
+          shade: under ? 0.5 : 0.95 - 0.3 * v,
+        }),
+        { wrap: true, flip: under === 0, uv: (u, v) => [u, 0.5 * (1 - v)] },
+      );
+    const n = 620,
+      step = [1, 3, 0][level];
+    for (let i = 0; i < n; i++) {
+      const u = (i * 0.381966) % 1,
+        v = 1 - Math.sqrt((i + 0.5) / n),
+        length = R.range(0.045, 0.085),
+        dir = norm([
+          Math.cos(u * 6.2832) * (1 - v) + R.range(-0.4, 0.4),
+          1,
+          Math.sin(u * 6.2832) * (1 - v) + R.range(-0.4, 0.4),
+        ]);
+      if (!step || i % step) continue;
+      const p = cap(u, v, 0),
+        wide = level ? 2 : 1;
+      m.tube(
+        [p, add(p, dir, length * 0.7), add(p, dir, length)],
+        [0.01 * wide, 0.009 * wide, 0],
+        level ? 3 : 4,
+        { part: SKIN.branchlet, shade: 1.15 },
+        (k) => 0.9 + 0.2 * k,
+      );
+      if (!level && i % 5 === 0)
+        polyp(m, buds, add(p, dir, length), dir, 0.015, 6);
+    }
+  }
+
   protected build(m: ReefMesh, R: Rng, level: Level, variant: number): void {
+    if (this.data.form.folds) return this.folded(m, R, level, variant);
     // Polyps are only on the near level, so they draw from their own stream.
     const buds = rng(`${this.data.seed}/${variant}/polyps`),
       edge = ragged(R),
@@ -205,7 +287,68 @@ const core =
  * A dense cushion of short, stubby branches that fork near their ends, rough all over with small warts.
  */
 export class Branching extends ReefFamily {
+  /** A staghorn thicket: long thin branches forking upward and out from a low base, their tips pale. */
+  private thicket(m: ReefMesh, R: Rng, level: Level, variant: number): void {
+    const buds = rng(`${this.data.seed}/${variant}/polyps`),
+      jitter = () => R.range(-1, 1);
+    const branch = (
+      from: Vec3,
+      d: Vec3,
+      length: number,
+      thick: number,
+      forks: number,
+    ) => {
+      const path = curve(from, d, length, 4, [0, 1, 0], 0.22, jitter, 0.16),
+        twigs: [Vec3, Vec3, number][] = [];
+      // drawn at every level from the same numbers, so that the levels line up
+      for (let k = 0; forks > 0 && k < 2; k++) {
+        const at = path[R.int(1, 3)];
+        twigs.push([
+          at,
+          norm(add(d, [jitter(), R.range(0, 0.8), jitter()], 0.9)),
+          length * R.range(0.5, 0.75),
+        ]);
+      }
+      // the far level leaves the last forks off
+      if (level === 2 && forks === 0) return;
+      m.tube(
+        path,
+        [thick, thick * 0.9, thick * 0.8, thick * 0.68, thick * 0.3].map(
+          (r) => r * [1, 1.15, 1.7][level],
+        ),
+        [8, 5, 3][level],
+        { part: SKIN.branchlet },
+        (i) => 0.55 + 0.17 * i,
+      );
+      if (!level)
+        for (let i = 0; i < 10; i++) {
+          const j = buds.int(0, 3),
+            out = norm([
+              buds.range(-1, 1),
+              buds.range(0, 1),
+              buds.range(-1, 1),
+            ]),
+            p = add(path[j], sub(path[j + 1], path[j]), buds.next());
+          polyp(m, buds, add(p, out, thick * 0.8), out, 0.012, 5);
+        }
+      for (const [at, way, long] of twigs)
+        branch(at, way, long, thick * 0.74, forks - 1);
+    };
+    for (let i = 0; i < 13; i++) {
+      const s = sphere(i, 26),
+        d = norm([s[0] + 0.2 * jitter(), 0.35 + s[1], s[2] + 0.2 * jitter()]);
+      branch(
+        [d[0] * 0.1, -0.04, d[2] * 0.1],
+        d,
+        R.range(0.32, 0.5),
+        R.range(0.026, 0.034),
+        2,
+      );
+    }
+  }
+
   protected build(m: ReefMesh, R: Rng, level: Level, variant: number): void {
+    if (this.data.form.thicket) return this.thicket(m, R, level, variant);
     const buds = rng(`${this.data.seed}/${variant}/polyps`),
       jitter = () => R.range(-1, 1),
       n = 34;

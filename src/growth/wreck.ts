@@ -231,6 +231,11 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
     p[1] < -1 &&
     p[1] - floorHeight(p[0], p[2]) > 0.4 &&
     ship.daylight(p) > 0.9;
+  /** In a hold where a little light is left for what lies there: that light feeds nothing. */
+  const lamplit = (p: number[]) =>
+    ships.some(
+      (s) => s.daylight(p) < 0.9 && s.glows.some((g) => len(sub(p, g.c)) < g.r),
+    );
   for (let i = 0; i < T.reefN; i++) {
     const v = T.V.subarray(i * 8, i * 8 + 8),
       long = Math.hypot(v[3], v[4], v[5]);
@@ -241,7 +246,11 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
     if (ship && open("hull", ship, p, n))
       out.hull.push({ on: "hull", ship, p, n, l: [v[6], v[7]] });
   }
-  if (T.crust) crustSeats(T, T.crust, out.plate);
+  if (T.crust) {
+    crustSeats(T, T.crust, out.plate);
+    out.plate = out.plate.filter((s) => !lamplit(s.p));
+  }
+  out.hull = out.hull.filter((s) => !lamplit(s.p));
   for (const ship of ships) {
     // all that is thin on an old wreck is under the one skin
     if (T.crust && ship.overgrowth > 0.6) continue;
@@ -303,6 +312,133 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
   return out;
 }
 
+/**
+ * The corals that cover a sunlit deck edge to edge, where a site asks for them: species, share of the pieces,
+ * size range in m, and the colour forms taken (all of them where none are named).
+ */
+const COVER: [string, number, [number, number], number[]?][] = [
+  ["sarcophyton", 0.27, [0.7, 1.3]],
+  ["porites", 0.13, [0.55, 1.25], [0, 0, 2]],
+  ["dipsastraea", 0.05, [0.45, 0.9]],
+  ["gardineroseris-planulata", 0.06, [0.45, 0.9]],
+  ["acropora-table", 0.12, [0.6, 1.2], [0, 1]],
+  ["acropora-staghorn", 0.17, [0.6, 1.1]],
+  ["pocillopora", 0.07, [0.4, 0.7], [2]],
+  ["pavona-explanulata", 0.08, [0.5, 1]],
+  ["parasphaerasclera", 0.05, [0.3, 0.5]],
+];
+
+/**
+ * Packs large corals over the upward faces that see the open water: the biggest first, then smaller ones into
+ * what is left. A piece needs a face under most of it, so that none is balanced on a rail.
+ */
+function cover(
+  T: Terrain,
+  all: Record<On, Seat[]>,
+  avoid: number[][],
+): Growth[] {
+  const R = rng("wreck coral cover"),
+    { ships, bakeLight } = T.field,
+    out: Growth[] = [];
+  const cube = (p: number[], by: number) =>
+    `${Math.floor(p[0] / by)},${Math.floor(p[1] / by)},${Math.floor(p[2] / by)}`;
+  const faces = [...all.hull, ...all.plate].filter(
+    (s) => s.ship.coralCover > 0 && s.n[1] > 0.7,
+  );
+  // where there is deck to stand on, by the half metre
+  const under = new Set(faces.map((s) => cube(s.p, 0.5)));
+  const held = (p: number[], r: number): boolean =>
+    [
+      [r, 0],
+      [-r, 0],
+      [0, r],
+      [0, -r],
+    ].filter(([x, z]) =>
+      [-0.4, 0, 0.4].some((y) =>
+        under.has(cube([p[0] + x, p[1] + y, p[2] + z], 0.5)),
+      ),
+    ).length >= 3;
+  // nothing lies on these: they are to be seen
+  const bare = faces.map((s) => {
+    const [id, d] = s.ship.nearest(s.p);
+    return d < 0.6 && /gun|telegraph/.test(id);
+  });
+  const order = faces.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = R.int(0, i);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const shown = ships.flatMap((s) =>
+    s.crispStops.filter((t) => t.id.includes("telegraph")),
+  );
+  const grid = new Map<string, Growth[]>();
+  const clear = (p: number[], r: number): boolean => {
+    for (let x = -1; x < 2; x++)
+      for (let y = -1; y < 2; y++)
+        for (let z = -1; z < 2; z++)
+          for (const o of grid.get(cube([p[0] + x, p[1] + y, p[2] + z], 1)) ??
+            [])
+            if (len(sub(o.p, p)) < (o.r + r) * 0.8) return false;
+    return (
+      avoid.every((a) => len(sub(a, p)) > r + 0.4) &&
+      shown.every((t) => len(sub(t.a, p)) > r + 1.1)
+    );
+  };
+  for (const [pass, scale] of [1, 0.68, 0.45].entries())
+    for (const i of order) {
+      const seat = faces[i],
+        { p, n, ship } = seat;
+      if (bare[i] && pass < 1) continue;
+      // none down a hatch
+      if (ship.daylight(p) < 0.9) continue;
+      // bare patches, in the share the site leaves uncovered
+      if (
+        (vn(p[0] * 0.45, p[1] * 0.45, p[2] * 0.45 + 31) + 1) / 2 >
+        ship.coralCover
+      )
+        continue;
+      // one kind tends to hold a patch a couple of metres across
+      let x =
+        R.next() < 0.45
+          ? // the noise keeps near its middle: spread over the whole list
+            Math.abs(vn(p[0] * 0.4 + 5, p[1] * 0.4, p[2] * 0.4) * 2.7) % 1
+          : R.next();
+      const [id, , size, forms] =
+        COVER.find((c) => (x -= c[1]) < 0) ?? COVER[0];
+      const sp = speciesIndex(id),
+        { data } = SPECIES[sp],
+        s = R.range(...size) * scale * (bare[i] ? 0.6 : 1),
+        r = s * 0.42;
+      if (p[1] > -data.habitat.minDepth || !clear(p, r) || !held(p, r * 0.8))
+        continue;
+      // under the open water, not under a deck
+      if (ship.shaded(add(p as Vec3, n as Vec3, 0.2), [0, 1, 0], 9)) continue;
+      const morph = forms
+          ? forms[R.int(0, forms.length - 1)]
+          : R.int(0, data.morphs.length - 1),
+        o: Growth = {
+          k: 6,
+          sp,
+          morph,
+          p: add(p as Vec3, n as Vec3, -0.05),
+          r,
+          s,
+          u: norm(add(n as Vec3, [0, 1.2, 0])),
+          y: R.range(0, 6.28),
+          c: hex(data.morphs[morph].polyp),
+          l: seat.l ?? bakeLight(p, n),
+          f: data.sway,
+          seated: true,
+          mute: 0.25,
+        };
+      if (!fits(ships, o)) continue;
+      out.push(o);
+      const key = cube(o.p, 1);
+      grid.get(key)?.push(o) ?? grid.set(key, [o]);
+    }
+  return out;
+}
+
 /** `avoid` are places where an animal rests. */
 export function placeWreckGrowth(
   T: Terrain,
@@ -323,6 +459,12 @@ export function placeWreckGrowth(
       grid[sheet].get(k)?.push(o) ?? grid[sheet].set(k, [o]);
     };
   for (const o of inst) if (o.k !== 5) note(0, o);
+  // Large corals first, so that the small growth fills in round them.
+  for (const o of cover(T, all, avoid)) {
+    out.push(o);
+    note(0, o);
+    note(1, o);
+  }
   const clear = (sheet: number, p: number[], r: number): boolean => {
     for (let x = -1; x < 2; x++)
       for (let y = -1; y < 2; y++)

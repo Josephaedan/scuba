@@ -504,6 +504,7 @@ export function buildTerrain(site: Site, bare = false): Terrain {
       const straight: number[] = [];
       for (const s of ship.slabs) if (s.crisp) slabMesh(s, straight);
       extra(straight);
+      extra(ship.crisp);
       continue;
     }
     lumps(rail, { every: 0.3, radius: [0.08, 0.24], tall: 1, bare: 0.3 });
@@ -512,7 +513,21 @@ export function buildTerrain(site: Site, bare = false): Terrain {
     const plates: number[] = [];
     for (const s of ship.slabs) slabMesh(s, plates);
     extra(plates);
+    extra(ship.crisp);
   }
+  // A little light left round what must be made out in a dark hold.
+  for (const { c, r } of ships.flatMap((s) => s.glows))
+    for (let i = 0; i < V.length; i += 8) {
+      if (Math.abs(V[i] - c[0]) > r || Math.abs(V[i + 2] - c[2]) > r) continue;
+      const long = Math.hypot(V[i + 3], V[i + 4], V[i + 5]);
+      if (long < 2.5) continue;
+      const near =
+        1 - Math.hypot(V[i] - c[0], V[i + 1] - c[1], V[i + 2] - c[2]) / r;
+      if (near <= 0) continue;
+      const lit = Math.min(1, near * 2);
+      V[i + 6] = Math.max(V[i + 6], 0.9 * lit);
+      V[i + 7] = Math.max(V[i + 7], 0.3 * lit);
+    }
   field.addStandIns(fell);
   const vertices = new Float32Array(V);
   const hull = layered ? hullCoords(vertices, field) : undefined;
