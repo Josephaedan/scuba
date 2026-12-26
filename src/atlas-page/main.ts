@@ -34,7 +34,6 @@ function parseHash(raw: string): {
 }
 
 async function boot(): Promise<void> {
-  root.innerHTML = `<p style="padding:32px;font-weight:700">Loading dive atlas…</p>`;
   const atlas: Atlas = await openAtlas(createHttpAtlasSource("./atlas-data"));
 
   const headerSlot = document.createElement("div");
@@ -89,6 +88,17 @@ async function boot(): Promise<void> {
   await renderRoute();
 }
 
-boot().catch((err) => {
+/** Takes the loading screen, which is part of index.html, off the finished page. */
+function reveal(): void {
+  const screen = document.querySelector(".sea-loading");
+  // The sea rises the rest of the way as the page takes its place.
+  for (const a of screen?.getAnimations({ subtree: true }) ?? [])
+    a.playbackRate = 6;
+  screen?.classList.add("out");
+  setTimeout(() => screen?.remove(), 400);
+}
+
+boot().then(reveal, (err) => {
+  reveal();
   root.innerHTML = `<main style="padding:44px"><h1>Could not load dive atlas</h1><p style="margin-top:8px">${String(err)}</p></main>`;
 });

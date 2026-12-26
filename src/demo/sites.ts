@@ -1,7 +1,8 @@
 // The sites and species built into the demo page. Each file is named after its id.
 import type { DiveBundle } from "../species/bundle";
+import { DEFAULT_SITE } from "./default-site";
 
-export const DEFAULT_SITE = "richelieu-rock";
+export { DEFAULT_SITE };
 
 /** Files by name, without the folder or extension. */
 const byName = (files: Record<string, unknown>) =>

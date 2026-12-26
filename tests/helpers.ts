@@ -42,6 +42,8 @@ export async function openDive(page: Page, url = target): Promise<void> {
   const at = new URL(url);
   if (!at.searchParams.has("quality"))
     at.search += (at.search ? "&" : "?") + "quality=full";
+  // The loading screen has tests of its own. The others look at the dive itself.
+  if (!at.searchParams.has("loading")) at.search += "&loading=off";
   await page.goto(at.href);
   await page.waitForFunction(() => window.__ready === 1, null, {
     timeout: 90_000,

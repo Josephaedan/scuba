@@ -1,5 +1,6 @@
 // The public interface: put a dive in an element, load a site, start it, listen to it and close it.
 // Nothing here depends on a web framework.
+import { createArrival, type DiverView, type Intro } from "./arrival";
 import { parseSite, SiteError, type Site } from "../config/parse";
 import { bindControls } from "../input/controls";
 import { openGpu, type Gpu } from "../render/gpu";
@@ -21,7 +22,7 @@ import {
   type QualityLevel,
   type QualityMode,
 } from "./quality";
-export type { QualityLevel, QualityMode, TimeSlot };
+export type { DiverView, Intro, QualityLevel, QualityMode, TimeSlot };
 
 export interface DiveOptions {
   /** The built-in display. "hidden" starts hidden and H shows it; "off" never builds it. Default "shown". */
@@ -119,8 +120,11 @@ export interface Dive {
    * Rejects with a DiveError, after showing the reason in the element.
    */
   load(bundle: DiveBundle): Promise<Site | null>;
-  /** Starts the dive that load() built. Throws if none is loaded. */
-  start(): void;
+  /**
+   * Starts the dive that load() built. Throws if none is loaded. With `intro`, the diver waits at the
+   * start until the intro is over, and the intro is told how they look, so that it can lead up to that view.
+   */
+  start(options?: { intro?: Intro }): void;
   /** 1 (January) to 12. The setters do nothing after close(). */
   setMonth(month: number): void;
   setTimeSlot(timeSlot: TimeSlot): void;
@@ -216,6 +220,7 @@ class Session {
   start(
     afterFrame: (scene: Scene) => void,
     onFault: (e: unknown) => void,
+    intro?: Intro,
   ): void {
     const scene = this.scene;
     if (!scene || this.running) return;
@@ -240,7 +245,11 @@ class Session {
       magnify: () => scene.magnify.toggle(scene.clock.t),
       magnifiedLook: (x, y) => scene.magnify.open && scene.magnify.look(x, y),
     });
-    const frame = createFrame(scene);
+    const arrival =
+      intro && scene.settings.third
+        ? createArrival(intro, this.stage.box, scene.dm)
+        : null;
+    const frame = createFrame(scene, arrival);
     const tick = (now: number): void => {
       if (this.released) return;
       try {
@@ -553,10 +562,10 @@ export function createDive(
         throw error;
       }
     },
-    start() {
+    start({ intro } = {}) {
       if (!session?.scene) throw new Error("No site is loaded.");
       const s = session;
-      s.start(reporter(s), (e) => faulted(s, e));
+      s.start(reporter(s), (e) => faulted(s, e), intro);
     },
     setMonth(m) {
       if (closed) return;

@@ -119,6 +119,7 @@ export interface Scene {
   dvb: GPUBuffer;
   dvn: number;
   dm: {
+    v: Float32Array;
     torchAt: number;
     tip: number[];
     fpViewAt: number;

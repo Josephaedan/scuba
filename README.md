@@ -230,16 +230,16 @@ if (await dive.load({ site: siteJson, entries: speciesJson })) dive.start();
 
 Call `dive.close()` when you take the dive off the page.
 
-| Call                            | What it does                                                                                                                                                                      |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createDive(element, options)`  | Makes a dive. Nothing is drawn until `load`.                                                                                                                                      |
-| `load(bundle)`                  | Checks the bundle and builds it, replacing any site loaded before. Resolves to the checked site, or to `null` if a later `load` or `close` took over. Rejects with a `DiveError`. |
-| `start()`                       | Starts the dive. Throws if no site is loaded, as before `load` and after `close`.                                                                                                 |
-| `setMonth(1 to 12)`, `month`    | The month for sea temperature and sightings. Kept across loads. The setters do nothing after `close`, and throw a `RangeError` for a value that is not listed.                    |
-| `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. It changes the light and visibility, opens and closes polyps and changes which animals are out.                           |
-| `setMagnified(on)`, `magnified` | Opens or closes the magnified view, as `E` does. It opens a few frames later, only once `start` has been called and something is near enough: listen for `magnified`.             |
-| `on(type, listener)`            | Listens. Returns a function that stops listening.                                                                                                                                 |
-| `close()`                       | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again.          |
+| Call                            | What it does                                                                                                                                                                                                                  |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createDive(element, options)`  | Makes a dive. Nothing is drawn until `load`.                                                                                                                                                                                  |
+| `load(bundle)`                  | Checks the bundle and builds it, replacing any site loaded before. Resolves to the checked site, or to `null` if a later `load` or `close` took over. Rejects with a `DiveError`.                                             |
+| `start({ intro? })`             | Starts the dive. Throws if no site is loaded, as before `load` and after `close`. With an `intro`, the diver waits at the start until `intro.until` settles, and `intro` is given the diver's mesh and pose to lead up to it. |
+| `setMonth(1 to 12)`, `month`    | The month for sea temperature and sightings. Kept across loads. The setters do nothing after `close`, and throw a `RangeError` for a value that is not listed.                                                                |
+| `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. It changes the light and visibility, opens and closes polyps and changes which animals are out.                                                                       |
+| `setMagnified(on)`, `magnified` | Opens or closes the magnified view, as `E` does. It opens a few frames later, only once `start` has been called and something is near enough: listen for `magnified`.                                                         |
+| `on(type, listener)`            | Listens. Returns a function that stops listening.                                                                                                                                                                             |
+| `close()`                       | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again.                                                      |
 
 Options: `display` (`"shown"`, `"hidden"` until H is pressed, or `"off"`), `month`, `timeSlot`, `view` (`"first"` or `"third"`), `visibility` in metres, `torch`, and, for demos and tests, `camera`, `fish`, `coral`, `time`, `plating` (draws the ground as ship plating) `unscheduled` (animals take no notice of the month or time of day) and `animals` (`"graphic"`, the default, or `"natural"`).
 
@@ -324,7 +324,7 @@ Every coral and anemone that iNaturalist records within 3 km of Richelieu Rock i
 
 ## Map of `src/`
 
-- `main.ts`: the demo page. It uses only the public interface.
+- `main.ts`: the dive page's first script. It shows the loading screen (`loading/`) at once and then loads `demo/page.ts`, the demo's dive, which uses only the public interface.
 - `app/`: the public interface (`dive.ts`), the start-up (`run.ts`), the frame loop (`frame.ts`), the automatic quality controller (`quality.ts`), the magnified view (`magnify.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
 - `config/`: the site format (`schema.ts`) and the checks and defaults (`parse.ts`).
 - `terrain/`: the terrain query (`field.ts`, with its GPU form in `wgsl.ts`), the surface mesh built from it (`mesh.ts`), that mesh in chunks (`reef-chunks.ts`), the streamed seabed (`seabed.ts`) and its outcrops (`mounds.ts`).
@@ -361,6 +361,7 @@ Add these to the end of the address. Several can be combined.
 - `t=seconds`: the start time of the simulation clock. Default `0`.
 - `torch=0`: start with the torch off.
 - `surfaces=plating`: draw the ground as ship plating, to look at that material.
+- `loading=off`: leaves out the loading screen and the way down to the diver.
 - `schedule=off`: animals take no notice of the month or time of day, as in the prototype. The comparison with the original uses it.
 - `animals=natural`: draw the animals with photographic hides instead of the graphic look (see `docs/animal-style.md`). The comparison with the original uses it.
 - `view=first`: start in first person. Default is third person.
