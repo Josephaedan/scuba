@@ -447,8 +447,8 @@ ${
  let cargoFill=1.+cargo*0.75*(.55+.45*max(N.y,0.));
  let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95*cargoFill;let away=(i.p-g.cam.xyz)/max(d,.001);
 ${
-   isSoft
-     ? `// The steel inside is rusted, lumpy and furred, never a smooth wall.
+  isSoft
+    ? `// The steel inside is rusted, lumpy and furred, never a smooth wall.
  let within=ship*inside;
  if(within>0.){
   let rusty=smoothstep(.36,.66,vn(i.p*1.1+61.)*.6+vn(i.p*3.7)*.4);
@@ -461,10 +461,10 @@ ${
   n=normalize(n+lumps*1.9*within*(1.-smoothstep(12.,22.,d)));
  }
  `
-     : ""
- }${
-   look.solid
-     ? ` // The crust is dark blue-green, yellow-green where it faces the surface, and the hull's underside stands in its
+    : ""
+}${
+      look.solid
+        ? ` // The crust is dark blue-green, yellow-green where it faces the surface, and the hull's underside stands in its
  // own shade, darker than the water behind it, so that the ship's outline reads from far off.
  alb*=mix(vec3f(1.),mix(vec3f(.28,.5,.52),vec3f(.44,.66,.36),smoothstep(.45,.9,N.y)),ship);
  let shade=mix(1.,mix(.3,1.,smoothstep(-.3,.6,N.y)),ship);
@@ -476,12 +476,12 @@ ${
  let lee=${LEE};
  var col=mix(surf,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)))+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)))*lee;
 `
-     : ` var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-${isSoft ? ".70" : isAlgae ? ".38" : ".78"}*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-${isSoft ? "8." : isAlgae ? "2." : "9."}*dark,0.)))*(1.-${isSoft ? ".66" : isAlgae ? ".32" : ".72"}*dark*(1.-smoothstep(${isSoft ? "24.,44." : "11.,17."},d)));
+        : ` var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-${isSoft ? ".70" : isAlgae ? ".38" : ".78"}*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-${isSoft ? "8." : isAlgae ? "2." : "9."}*dark,0.)))*(1.-${isSoft ? ".66" : isAlgae ? ".32" : ".72"}*dark*(1.-smoothstep(${isSoft ? "24.,44." : "11.,17."},d)));
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
  col=mix(col,own,ship*${isAlgae ? ".3" : ".8"}*smoothstep(.04,.45,exp(-beam().y*d)));
 `
- } // where one could see as far as the ground is made, it goes into the water
+    } // where one could see as far as the ground is made, it goes into the water
  if(g.fwd.w*1.25+8.>${REACH}.){col=mix(col,water(away),smoothstep(${REACH - 16}.,${REACH - 2}.,distance(i.p.xz,g.cam.xz)));}
  return vec4f(col,1.);}
 `
