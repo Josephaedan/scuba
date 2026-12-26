@@ -40,6 +40,7 @@ const SITE_LIST = [
   "um-el-faroud",
   "james-eagan-layne",
   "fujikawa-maru",
+  "zenobia",
   "richelieu-rock",
   "darwin-arch",
   "whalers-cove",
@@ -102,6 +103,7 @@ try {
         "fujikawa-maru",
         "cam=-25.337,-14.300,-48.563,0.596,0.056&vis=24&month=4&slot=afternoon",
       ],
+      ["zenobia", "cam=-26,-13,-52,2.45,-0.22&vis=32&month=7&slot=afternoon"],
     ].filter(([site]) => !bgOnly || bgOnly.includes(site));
     for (const [site, cam] of bgTargets) {
       const page = await browser.newPage({
