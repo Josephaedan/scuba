@@ -23,7 +23,7 @@ export interface AtlasSiteSummary {
   /** Tiny preview topo grid for the atlas hover/selection card (only for dive-ready sites). */
   previewSvg?: string;
   /** Water colour hint for the site. */
-  waterColour?: "green" | "blue";
+  waterColour?: "green" | "blue" | "turquoise";
   /** True when the site has a published survey chart we may display. */
   surveyed?: boolean;
 }
@@ -135,7 +135,7 @@ export interface AtlasSiteDetail {
   speciesMore?: boolean;
   isWreck: boolean;
   surveyed: boolean;
-  waterColour: "green" | "blue";
+  waterColour: "green" | "blue" | "turquoise";
   conditions: AtlasSiteConditions;
   topo: SiteTopo;
   species: SiteSpeciesEntry[];

@@ -31,7 +31,8 @@
         "blue",
         "kelp",
         "malta",
-        "channel"
+        "channel",
+        "turquoise"
       ]
     },
     "growth": {
@@ -696,6 +697,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1
+                  },
+                  "solidShading": {
+                    "description": "Shade the hull as solid steel where faces of different kinds meet, so that no crease or sand line reads as sand, water or black teeth. Default false.",
+                    "type": "boolean"
+                  },
+                  "underGrowth": {
+                    "description": "Growth runs on down the hull's undersides, thinning towards the sand. Default false.",
+                    "type": "boolean"
+                  },
+                  "closeSchools": {
+                    "description": "Schools swim close over the plating, as on a wreck known for its fish, instead of keeping a couple of metres off. Default false.",
+                    "type": "boolean"
                   },
                   "growthKind": {
                     "description": "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
@@ -2280,6 +2293,11 @@
               "deep"
             ],
             "additionalProperties": false
+          },
+          "spread": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 40
           },
           "stream": {
             "type": "string",

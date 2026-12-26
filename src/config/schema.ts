@@ -349,6 +349,24 @@ const Wreck = fact({
     .describe(
       "How rusty red the exposed steel is, 0 (dull grey-olive steel) to 1 (deep rusty red-brown). Default 0.25.",
     ),
+  solidShading: z
+    .boolean()
+    .optional()
+    .describe(
+      "Shade the hull as solid steel where faces of different kinds meet, so that no crease or sand line reads as sand, water or black teeth. Default false.",
+    ),
+  underGrowth: z
+    .boolean()
+    .optional()
+    .describe(
+      "Growth runs on down the hull's undersides, thinning towards the sand. Default false.",
+    ),
+  closeSchools: z
+    .boolean()
+    .optional()
+    .describe(
+      "Schools swim close over the plating, as on a wreck known for its fish, instead of keeping a couple of metres off. Default false.",
+    ),
   growthKind: z
     .enum(["coral", "algae"])
     .optional()
@@ -793,6 +811,8 @@ const Species = fact({
     .strictObject({ shallow: depth, deep: depth })
     .refine((d) => d.shallow <= d.deep, "shallow must not be below deep")
     .optional(),
+  /** How far from its station's centre a school here keeps, m, in place of the entry's. */
+  spread: z.number().positive().max(40).optional(),
   /** Placed from a random stream of its own, so that listing it moves no other animal. */
   stream: z.literal("own").optional(),
   /** A species that needs a station and has none gets one the module picks. */
@@ -874,7 +894,7 @@ export const SiteSchema = z.strictObject({
       "How true to the real site this is. Kept with the site's data; the dive shows its own short notice.",
     ),
   waterColour: z
-    .enum(["green", "blue", "kelp", "malta", "channel"])
+    .enum(["green", "blue", "kelp", "malta", "channel", "turquoise"])
     .optional()
     .describe("The open water's colour. Default green."),
   growth: fact({
