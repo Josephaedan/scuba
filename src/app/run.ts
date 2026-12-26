@@ -199,6 +199,7 @@ export function buildScene(o: BuildOptions): {
       lit,
       T.field.layered ? surfaces.layered : surfaces.shader,
       T.field.layered,
+      wrecks.some((w) => w.depthFirst),
     ),
     boidsPipeline(
       dev,
@@ -734,6 +735,7 @@ export function buildScene(o: BuildOptions): {
     scene.pipes = { ...sp, pB, pK, pD, pA, pBig };
     scene.bind = {
       bT: reef ? ground(tv) : lg(sp.pT, B(gu), ...surfaces.bindings),
+      bDepth: sp.pDepth && bg(dev, sp.pDepth, B(gu)),
       bD: lg(pD, B(gu), B(dbn)),
       bFP: lg(pD, B(gu), B(fpbn)),
       bX: buddies.map((b) => lg(pD, B(gu), B(b.b))),

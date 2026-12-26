@@ -698,6 +698,10 @@
                     "minimum": 0,
                     "maximum": 1
                   },
+                  "depthFirst": {
+                    "description": "Lays down the depth of the ground before shading it, so that each pixel is shaded once: for a wreck whose decks stand one behind another. Default false.",
+                    "type": "boolean"
+                  },
                   "solidTint": {
                     "description": "With solidShading: false keeps the crust its own colours, without the dark blue-green tint. Default true.",
                     "type": "boolean"

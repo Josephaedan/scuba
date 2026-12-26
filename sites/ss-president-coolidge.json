@@ -114,6 +114,7 @@
         "bottom": 53.5,
         "solidShading": true,
         "solidTint": false,
+        "depthFirst": true,
         "plate": 1.1,
         "collapse": 0.12,
         "overgrowth": 0.8,
@@ -2167,9 +2168,9 @@
             "id": "drop-tank-1",
             "kind": "fuel-drum",
             "at": {
-              "x": -1,
-              "z": -46,
-              "above": 0.8
+              "x": 4.5,
+              "z": -51,
+              "above": 1.55
             },
             "size": [0.8, 0.8, 2.6],
             "tilt": 80,
@@ -2180,9 +2181,9 @@
             "id": "drop-tank-2",
             "kind": "fuel-drum",
             "at": {
-              "x": 0.5,
-              "z": -44,
-              "above": 7.95
+              "x": 4.5,
+              "z": -49,
+              "above": 1.25
             },
             "size": [0.8, 0.8, 2.6],
             "tilt": 80,
@@ -2193,9 +2194,9 @@
             "id": "drop-tank-3",
             "kind": "fuel-drum",
             "at": {
-              "x": -2,
-              "z": -43.5,
-              "above": 10.2
+              "x": -5,
+              "z": -51,
+              "above": 0.6
             },
             "size": [0.8, 0.8, 2.6],
             "tilt": 80,
@@ -2206,9 +2207,9 @@
             "id": "drop-tank-4",
             "kind": "fuel-drum",
             "at": {
-              "x": 0,
-              "z": -41.5,
-              "above": 0.7
+              "x": -5,
+              "z": -49,
+              "above": 0.6
             },
             "size": [0.8, 0.8, 2.6],
             "tilt": 80,

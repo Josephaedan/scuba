@@ -351,6 +351,12 @@ const Wreck = fact({
     .describe(
       "How rusty red the exposed steel is, 0 (dull grey-olive steel) to 1 (deep rusty red-brown). Default 0.25.",
     ),
+  depthFirst: z
+    .boolean()
+    .optional()
+    .describe(
+      "Lays down the depth of the ground before shading it, so that each pixel is shaded once: for a wreck whose decks stand one behind another. Default false.",
+    ),
   solidTint: z
     .boolean()
     .optional()
