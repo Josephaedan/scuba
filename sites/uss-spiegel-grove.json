@@ -1,0 +1,2413 @@
+{
+  "$schema": "../schema/site.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "uss-spiegel-grove",
+  "name": "USS Spiegel Grove",
+  "disclaimer": "An approximate reconstruction from photos, a public seabed grid and written dive descriptions, not an exact replica. Divers have died inside the real wreck; its interior is for trained divers only.",
+  "waterColour": "blue",
+  "location": {
+    "country": "United States",
+    "region": "Key Largo, Florida",
+    "latitude": 25.0663,
+    "longitude": -80.3122,
+    "source": "NOAA BlueTopo hillshade, where the hull shows; opendiving-commons gives 25.06667 N, 80.31084 W and REEF 25 04.000 N 80 18.650 W"
+  },
+  "growth": {
+    "soft-coral": 0,
+    "sea-fan": 0,
+    "anemone": 0,
+    "hard-coral": 0,
+    "sun-coral": 0,
+    "whip-coral": 0,
+    "black-coral": 0.5,
+    "sponge": 0.9,
+    "hydroid": 1.2,
+    "turf": 1,
+    "source": "Wikimedia Commons photos of the wreck: pale fuzz, red and orange sponge patches and a few dark bushes; no Indo-Pacific corals are placed"
+  },
+  "corals": [
+    {
+      "id": "monanchora-clathrata",
+      "kind": "sponge",
+      "name": "Red Encrusting Sponge",
+      "scientificName": "Monanchora arbuscula",
+      "guess": true
+    },
+    {
+      "id": "tube-sponge",
+      "kind": "sponge",
+      "name": "Branching Tube Sponge",
+      "scientificName": "Callyspongia vaginalis",
+      "guess": true
+    },
+    {
+      "id": "xestospongia-testudinaria",
+      "kind": "sponge",
+      "name": "Giant Barrel Sponge",
+      "scientificName": "Xestospongia muta",
+      "guess": true
+    },
+    {
+      "id": "acanthella-cavernosa",
+      "kind": "sponge",
+      "name": "Orange Elephant Ear Sponge",
+      "scientificName": "Agelas clathrodes",
+      "guess": true
+    },
+    {
+      "id": "hydroid",
+      "kind": "hydroid",
+      "name": "Stinging Hydroid",
+      "scientificName": "Aglaophenia sp.",
+      "guess": true
+    },
+    {
+      "id": "antipathes",
+      "kind": "black-coral",
+      "name": "Bushy Black Coral",
+      "scientificName": "Antipathes sp.",
+      "guess": true
+    }
+  ],
+  "surfaces": {
+    "wreck": [
+      {
+        "material": "turf",
+        "colour": [0.3, 0.33, 0.24],
+        "amount": 0.8
+      },
+      {
+        "material": "coralline",
+        "colour": [0.42, 0.11, 0.07],
+        "amount": 0.5
+      },
+      {
+        "material": "sponge",
+        "colour": [0.62, 0.2, 0.05],
+        "amount": 0.35
+      },
+      {
+        "material": "barnacles",
+        "amount": 0.45
+      }
+    ]
+  },
+  "conditions": {
+    "visibility": {
+      "metres": [18, 18, 20, 22, 25, 28, 28, 26, 22, 20, 18, 18],
+      "source": "Sail Fish Scuba: about 50 ft on an average day, over 100 ft on good days, a few feet after storms; the monthly shape is an estimate",
+      "guess": true
+    },
+    "temperature": {
+      "celsius": [
+        24.2, 24.2, 25, 26, 28, 29.2, 30.3, 30.7, 30.3, 28.7, 26.8, 25.4
+      ],
+      "source": "NOAA Coral Reef Watch 2021-2025 (catalogue/uss-spiegel-grove/open.json, public domain); surface water, the wreck may be colder"
+    },
+    "records": {
+      "counts": [0, 0, 0, 3, 3, 1, 5, 1, 1, 0, 0, 1],
+      "source": "iNaturalist observations by month within 0.7 km (catalogue/uss-spiegel-grove/cc-by-nc.json, CC BY-NC 4.0)"
+    },
+    "current": {
+      "speed": 0.45,
+      "bearing": 68,
+      "swing": 25,
+      "vary": 0.6,
+      "depthFalloff": 0.25,
+      "source": "Scuba Diving and Sail Fish Scuba: frequent and strong, from none to very strong; a diver on ScubaBoard met it running stern to bow. Speed and bearing are guesses",
+      "guess": true
+    }
+  },
+  "start": {
+    "x": -19.51,
+    "z": -30.94,
+    "depth": 20,
+    "yaw": 2.13,
+    "pitch": -0.14,
+    "guess": true
+  },
+  "boundary": {
+    "radius": 115,
+    "guess": true
+  },
+  "terrain": {
+    "source": "See docs/accuracy/uss-spiegel-grove.md",
+    "sand": {
+      "depth": 40.5,
+      "source": "NOAA BlueTopo 39 to 42 m round the hull; Wikipedia 135 ft (41 m)"
+    },
+    "pieces": [
+      {
+        "type": "wreck",
+        "name": "USS Spiegel Grove",
+        "position": {
+          "x": 0,
+          "z": 0,
+          "guess": true
+        },
+        "heading": 68,
+        "lean": 0,
+        "trim": 0,
+        "length": 155,
+        "beam": 25.6,
+        "hullDepth": 13,
+        "bottom": 41.8,
+        "plate": 1,
+        "collapse": 0,
+        "overgrowth": 0.82,
+        "rust": 0.22,
+        "growthKind": "coral",
+        "source": "Thomaston-class dock landing ship, 510 x 84 ft (NavSource, Wikipedia), upright on her keel since July 2005. Heading 068 measured by eye from the NOAA BlueTopo hillshade (which end is the bow read from the open well aft). Hull depth and keel depth fitted to BlueTopo depths: sand 39 to 42 m, well floor 37 to 38 m, main deck about 29 m.",
+        "form": {
+          "deck": [
+            [0, 1],
+            [3, 4],
+            [8, 7],
+            [17, 10.2],
+            [30, 12.3],
+            [42, 12.8],
+            [142, 12.8],
+            [155, 12.1]
+          ],
+          "bottom": [
+            [0, 0],
+            [9, 1.2],
+            [24, 6.4],
+            [46, 11.6],
+            [125, 12.3],
+            [145, 11.6],
+            [155, 11]
+          ],
+          "sheer": [
+            [0, 15],
+            [18, 13.6],
+            [32, 13],
+            [155, 13]
+          ],
+          "islands": [],
+          "stem": [
+            [0, 6.5],
+            [6, 3.2],
+            [12, 0.8],
+            [15, 0]
+          ],
+          "stern": [
+            [0, 141],
+            [2.5, 143.5],
+            [6, 152],
+            [13, 155]
+          ],
+          "bulwarks": [[0, 9]],
+          "source": "Lines drawn by eye from US Navy photos of her and her sisters afloat and NOAA BlueTopo depths; no general arrangement plan was found",
+          "guess": true
+        },
+        "well": {
+          "from": 56,
+          "open": 88,
+          "width": 15,
+          "floor": 4.4,
+          "source": "Thomaston class docking well; Scuba Diving: the well deck is almost completely open above; floor depth from NOAA BlueTopo (width and ends guessed)"
+        },
+        "holes": [
+          {
+            "id": "gallery-port-1",
+            "at": {
+              "aft": 99,
+              "starboard": -8.6,
+              "above": 7
+            },
+            "size": [2.6, 3.4, 2.4],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "gallery-port-2",
+            "at": {
+              "aft": 108,
+              "starboard": -8.6,
+              "above": 10.2
+            },
+            "size": [2.6, 3.4, 2.4],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "gallery-port-3",
+            "at": {
+              "aft": 117,
+              "starboard": -8.6,
+              "above": 7
+            },
+            "size": [2.6, 3.4, 2.4],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "gallery-port-4",
+            "at": {
+              "aft": 136,
+              "starboard": -8.6,
+              "above": 10.2
+            },
+            "size": [2.6, 3.4, 2.4],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "gallery-port-5",
+            "at": {
+              "aft": 145,
+              "starboard": -8.6,
+              "above": 7
+            },
+            "size": [2.6, 3.4, 2.4],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "side-port-port-1",
+            "at": {
+              "aft": 30,
+              "starboard": -12.6,
+              "above": 9.2
+            },
+            "size": [1.5, 2.4, 1.6],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "side-port-port-2",
+            "at": {
+              "aft": 48,
+              "starboard": -12.6,
+              "above": 9.2
+            },
+            "size": [1.5, 2.4, 1.6],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "side-port-port-3",
+            "at": {
+              "aft": 66,
+              "starboard": -12.6,
+              "above": 9.2
+            },
+            "size": [1.5, 2.4, 1.6],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "gallery-stbd-1",
+            "at": {
+              "aft": 99,
+              "starboard": 8.6,
+              "above": 7
+            },
+            "size": [2.6, 3.4, 2.4],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "gallery-stbd-2",
+            "at": {
+              "aft": 108,
+              "starboard": 8.6,
+              "above": 10.2
+            },
+            "size": [2.6, 3.4, 2.4],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "gallery-stbd-3",
+            "at": {
+              "aft": 117,
+              "starboard": 8.6,
+              "above": 7
+            },
+            "size": [2.6, 3.4, 2.4],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "gallery-stbd-4",
+            "at": {
+              "aft": 136,
+              "starboard": 8.6,
+              "above": 10.2
+            },
+            "size": [2.6, 3.4, 2.4],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "gallery-stbd-5",
+            "at": {
+              "aft": 145,
+              "starboard": 8.6,
+              "above": 7
+            },
+            "size": [2.6, 3.4, 2.4],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "side-port-stbd-1",
+            "at": {
+              "aft": 30,
+              "starboard": 12.6,
+              "above": 9.2
+            },
+            "size": [1.5, 2.4, 1.6],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "side-port-stbd-2",
+            "at": {
+              "aft": 48,
+              "starboard": 12.6,
+              "above": 9.2
+            },
+            "size": [1.5, 2.4, 1.6],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "side-port-stbd-3",
+            "at": {
+              "aft": 66,
+              "starboard": 12.6,
+              "above": 9.2
+            },
+            "size": [1.5, 2.4, 1.6],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "tunnel-hatch",
+            "at": {
+              "aft": 72,
+              "starboard": 0,
+              "above": 13
+            },
+            "size": [4.4, 4.4, 3],
+            "source": "Scuba Diving: many open hatches (size and place guessed)"
+          },
+          {
+            "id": "foredeck-hatch",
+            "at": {
+              "aft": 31,
+              "starboard": -4,
+              "above": 15
+            },
+            "size": [2.6, 2.4, 4],
+            "guess": true
+          },
+          {
+            "id": "aft-hatch",
+            "at": {
+              "aft": 82,
+              "starboard": 5,
+              "above": 13
+            },
+            "size": [3, 2.6, 3],
+            "guess": true
+          }
+        ],
+        "routes": [
+          {
+            "id": "superstructure-alley",
+            "name": "Main deck passage",
+            "points": [
+              {
+                "aft": 28,
+                "starboard": 0,
+                "above": 14.75
+              },
+              {
+                "aft": 89,
+                "starboard": 0,
+                "above": 14.75
+              }
+            ],
+            "guess": true
+          },
+          {
+            "id": "cross-passage",
+            "name": "Cut-out across the superstructure",
+            "points": [
+              {
+                "aft": 60,
+                "starboard": -15.5,
+                "above": 14.75
+              },
+              {
+                "aft": 60,
+                "starboard": 15.5,
+                "above": 14.75
+              }
+            ],
+            "source": "Scuba Diving 2022: about every 30 feet a cut-out into the wreck (size and place guessed)"
+          },
+          {
+            "id": "well-tunnel",
+            "name": "Well deck and hatch",
+            "points": [
+              {
+                "aft": 122,
+                "starboard": 0,
+                "above": 8.4
+              },
+              {
+                "aft": 96,
+                "starboard": 0,
+                "above": 8.4
+              },
+              {
+                "aft": 72,
+                "starboard": 0,
+                "above": 8.4
+              },
+              {
+                "aft": 72,
+                "starboard": 0,
+                "above": 14.75
+              },
+              {
+                "aft": 72,
+                "starboard": 15.5,
+                "above": 14.75
+              }
+            ],
+            "source": "Scuba Diving: the well deck open above, its forward end under the superstructure; a diver's account of dropping through a hatch into the well deck"
+          },
+          {
+            "id": "maneuvering-bridge",
+            "name": "Maneuvering bridge",
+            "points": [
+              {
+                "aft": 46.8,
+                "starboard": -10.5,
+                "above": 21.15
+              },
+              {
+                "aft": 46.8,
+                "starboard": 10.5,
+                "above": 21.15
+              }
+            ],
+            "guess": true
+          },
+          {
+            "id": "stern-gate",
+            "name": "In by the stern gate",
+            "points": [
+              {
+                "aft": 170,
+                "starboard": 0,
+                "above": 8
+              },
+              {
+                "aft": 140,
+                "starboard": 0,
+                "above": 8
+              }
+            ],
+            "source": "Scuba Diving: the well gate lies open"
+          }
+        ],
+        "parts": [
+          {
+            "id": "jackstaff",
+            "kind": "boom",
+            "at": {
+              "aft": 2.2,
+              "starboard": 0,
+              "above": 14.6
+            },
+            "to": {
+              "aft": 0.4,
+              "starboard": 0.4,
+              "above": 20.2
+            },
+            "radius": 0.2,
+            "source": "Wikimedia Commons photos of the wreck (1.jpg): a heavily grown spar leaning at the stem, a crossbar and a round chock (sizes guessed)"
+          },
+          {
+            "id": "jackstaff-yard",
+            "kind": "boom",
+            "at": {
+              "aft": 1.3,
+              "starboard": 0.2,
+              "above": 17.6
+            },
+            "to": {
+              "aft": 5.5,
+              "starboard": 4.2,
+              "above": 16.2
+            },
+            "radius": 0.12,
+            "guess": true
+          },
+          {
+            "id": "jackstaff-stay",
+            "kind": "boom",
+            "at": {
+              "aft": 0.6,
+              "starboard": 0.3,
+              "above": 19.4
+            },
+            "to": {
+              "aft": 3.5,
+              "starboard": -1.5,
+              "above": 15
+            },
+            "radius": 0.05,
+            "guess": true
+          },
+          {
+            "id": "bow-chock-1",
+            "kind": "boom",
+            "at": {
+              "aft": 1.75,
+              "starboard": 0,
+              "above": 15.15
+            },
+            "to": {
+              "aft": 1.91,
+              "starboard": 0.5,
+              "above": 15.15
+            },
+            "radius": 0.17,
+            "guess": true
+          },
+          {
+            "id": "bow-chock-2",
+            "kind": "boom",
+            "at": {
+              "aft": 1.91,
+              "starboard": 0.5,
+              "above": 15.15
+            },
+            "to": {
+              "aft": 2.34,
+              "starboard": 0.81,
+              "above": 15.15
+            },
+            "radius": 0.17,
+            "guess": true
+          },
+          {
+            "id": "bow-chock-3",
+            "kind": "boom",
+            "at": {
+              "aft": 2.34,
+              "starboard": 0.81,
+              "above": 15.15
+            },
+            "to": {
+              "aft": 2.86,
+              "starboard": 0.81,
+              "above": 15.15
+            },
+            "radius": 0.17,
+            "guess": true
+          },
+          {
+            "id": "bow-chock-4",
+            "kind": "boom",
+            "at": {
+              "aft": 2.86,
+              "starboard": 0.81,
+              "above": 15.15
+            },
+            "to": {
+              "aft": 3.29,
+              "starboard": 0.5,
+              "above": 15.15
+            },
+            "radius": 0.17,
+            "guess": true
+          },
+          {
+            "id": "bow-chock-5",
+            "kind": "boom",
+            "at": {
+              "aft": 3.29,
+              "starboard": 0.5,
+              "above": 15.15
+            },
+            "to": {
+              "aft": 3.45,
+              "starboard": 0,
+              "above": 15.15
+            },
+            "radius": 0.17,
+            "guess": true
+          },
+          {
+            "id": "bow-chock-6",
+            "kind": "boom",
+            "at": {
+              "aft": 3.45,
+              "starboard": 0,
+              "above": 15.15
+            },
+            "to": {
+              "aft": 3.29,
+              "starboard": -0.5,
+              "above": 15.15
+            },
+            "radius": 0.17,
+            "guess": true
+          },
+          {
+            "id": "bow-chock-7",
+            "kind": "boom",
+            "at": {
+              "aft": 3.29,
+              "starboard": -0.5,
+              "above": 15.15
+            },
+            "to": {
+              "aft": 2.86,
+              "starboard": -0.81,
+              "above": 15.15
+            },
+            "radius": 0.17,
+            "guess": true
+          },
+          {
+            "id": "bow-chock-8",
+            "kind": "boom",
+            "at": {
+              "aft": 2.86,
+              "starboard": -0.81,
+              "above": 15.15
+            },
+            "to": {
+              "aft": 2.34,
+              "starboard": -0.81,
+              "above": 15.15
+            },
+            "radius": 0.17,
+            "guess": true
+          },
+          {
+            "id": "bow-chock-9",
+            "kind": "boom",
+            "at": {
+              "aft": 2.34,
+              "starboard": -0.81,
+              "above": 15.15
+            },
+            "to": {
+              "aft": 1.91,
+              "starboard": -0.5,
+              "above": 15.15
+            },
+            "radius": 0.17,
+            "guess": true
+          },
+          {
+            "id": "bow-chock-10",
+            "kind": "boom",
+            "at": {
+              "aft": 1.91,
+              "starboard": -0.5,
+              "above": 15.15
+            },
+            "to": {
+              "aft": 1.75,
+              "starboard": 0,
+              "above": 15.15
+            },
+            "radius": 0.17,
+            "guess": true
+          },
+          {
+            "id": "capstan-port",
+            "kind": "capstan",
+            "at": {
+              "aft": 17,
+              "starboard": -3,
+              "above": 14
+            },
+            "size": [2.4, 2.4, 1.9],
+            "source": "Scuba Diving: a large double capstan on the foredeck, the anchors and chain led out ahead of the bow"
+          },
+          {
+            "id": "chain-port",
+            "kind": "chain",
+            "at": {
+              "aft": 16,
+              "starboard": -3,
+              "above": 14.3
+            },
+            "to": {
+              "aft": 4,
+              "starboard": -2.4000000000000004,
+              "above": 14.5
+            },
+            "guess": true
+          },
+          {
+            "id": "chain-port-over",
+            "kind": "chain",
+            "at": {
+              "aft": 4,
+              "starboard": -2.4000000000000004,
+              "above": 14.5
+            },
+            "to": {
+              "x": 90.74,
+              "z": -46.37,
+              "above": 0.1
+            },
+            "guess": true
+          },
+          {
+            "id": "anchor-port",
+            "kind": "anchor",
+            "at": {
+              "x": 90.74,
+              "z": -46.37,
+              "above": 0
+            },
+            "size": [3.6, 2.8, 1],
+            "heading": 68,
+            "guess": true
+          },
+          {
+            "id": "rail-bow-port-1",
+            "kind": "railing",
+            "at": {
+              "aft": 5,
+              "starboard": -5.2,
+              "above": 14.7
+            },
+            "to": {
+              "aft": 16,
+              "starboard": -8.9,
+              "above": 13.6
+            },
+            "guess": true
+          },
+          {
+            "id": "rail-bow-port-2",
+            "kind": "railing",
+            "at": {
+              "aft": 16,
+              "starboard": -8.9,
+              "above": 13.9
+            },
+            "to": {
+              "aft": 30,
+              "starboard": -11.9,
+              "above": 13.6
+            },
+            "guess": true
+          },
+          {
+            "id": "capstan-stbd",
+            "kind": "capstan",
+            "at": {
+              "aft": 17,
+              "starboard": 3,
+              "above": 14
+            },
+            "size": [2.4, 2.4, 1.9],
+            "source": "Scuba Diving: a large double capstan on the foredeck, the anchors and chain led out ahead of the bow"
+          },
+          {
+            "id": "chain-stbd",
+            "kind": "chain",
+            "at": {
+              "aft": 16,
+              "starboard": 3,
+              "above": 14.3
+            },
+            "to": {
+              "aft": 4,
+              "starboard": 2.4000000000000004,
+              "above": 14.5
+            },
+            "guess": true
+          },
+          {
+            "id": "chain-stbd-over",
+            "kind": "chain",
+            "at": {
+              "aft": 4,
+              "starboard": 2.4000000000000004,
+              "above": 14.5
+            },
+            "to": {
+              "x": 97.48,
+              "z": -29.68,
+              "above": 0.1
+            },
+            "guess": true
+          },
+          {
+            "id": "anchor-stbd",
+            "kind": "anchor",
+            "at": {
+              "x": 97.48,
+              "z": -29.68,
+              "above": 0
+            },
+            "size": [3.6, 2.8, 1],
+            "heading": 68,
+            "guess": true
+          },
+          {
+            "id": "rail-bow-stbd-1",
+            "kind": "railing",
+            "at": {
+              "aft": 5,
+              "starboard": 5.2,
+              "above": 14.7
+            },
+            "to": {
+              "aft": 16,
+              "starboard": 8.9,
+              "above": 13.6
+            },
+            "guess": true
+          },
+          {
+            "id": "rail-bow-stbd-2",
+            "kind": "railing",
+            "at": {
+              "aft": 16,
+              "starboard": 8.9,
+              "above": 13.9
+            },
+            "to": {
+              "aft": 30,
+              "starboard": 11.9,
+              "above": 13.6
+            },
+            "guess": true
+          },
+          {
+            "id": "windlass-drum",
+            "kind": "winch",
+            "at": {
+              "aft": 23,
+              "starboard": -1.5,
+              "above": 13.6
+            },
+            "size": [2.2, 4.4, 1.9],
+            "guess": true
+          },
+          {
+            "id": "foredeck-reel",
+            "kind": "reel",
+            "at": {
+              "aft": 27,
+              "starboard": 4.5,
+              "above": 13.3
+            },
+            "size": [1.9, 1.6, 1.9],
+            "source": "Wikimedia Commons photos of the wreck (3.jpg): a cable reel on deck, two flanges each with a ring of round holes (place guessed)"
+          },
+          {
+            "id": "bollard-bow-1",
+            "kind": "bollard",
+            "at": {
+              "aft": 10,
+              "starboard": -3.5,
+              "above": 14.2
+            },
+            "radius": 0.26,
+            "size": [1, 1.6, 0.9],
+            "guess": true
+          },
+          {
+            "id": "bollard-bow-2",
+            "kind": "bollard",
+            "at": {
+              "aft": 10,
+              "starboard": 3.5,
+              "above": 14.2
+            },
+            "radius": 0.26,
+            "size": [1, 1.6, 0.9],
+            "guess": true
+          },
+          {
+            "id": "bollard-bow-3",
+            "kind": "bollard",
+            "at": {
+              "aft": 30,
+              "starboard": -9,
+              "above": 13.4
+            },
+            "radius": 0.26,
+            "size": [1, 1.6, 0.9],
+            "guess": true
+          },
+          {
+            "id": "bollard-bow-4",
+            "kind": "bollard",
+            "at": {
+              "aft": 30,
+              "starboard": 9,
+              "above": 13.4
+            },
+            "radius": 0.26,
+            "size": [1, 1.6, 0.9],
+            "guess": true
+          },
+          {
+            "id": "superstructure",
+            "kind": "house",
+            "at": {
+              "aft": 58,
+              "starboard": 0,
+              "above": 13
+            },
+            "storeys": [
+              {
+                "length": 48,
+                "width": 24.6,
+                "height": 3.4,
+                "windows": "ports"
+              },
+              {
+                "length": 28,
+                "width": 18,
+                "height": 3.2,
+                "forward": 0
+              },
+              {
+                "length": 10,
+                "width": 14,
+                "height": 3.2,
+                "forward": 8.5,
+                "windows": "ports"
+              }
+            ],
+            "wings": 11.5,
+            "source": "US Navy photos of her afloat, on Wikimedia Commons: a stepped block in the forward half with gun platforms and the bridge on top; Scuba Diving: wheelhouse top 60 to 65 ft (storey sizes guessed)"
+          },
+          {
+            "id": "bridge-console",
+            "kind": "crate",
+            "at": {
+              "aft": 50.5,
+              "starboard": 1.4,
+              "above": 19.6
+            },
+            "size": [1.1, 1.7, 1.15],
+            "source": "Wikimedia Commons photos of the wreck (2.jpg): a console in the middle of the compartment (size and place guessed)"
+          },
+          {
+            "id": "bridge-console-top",
+            "kind": "crate",
+            "at": {
+              "aft": 50.2,
+              "starboard": 1.4,
+              "above": 20.75
+            },
+            "size": [0.8, 2, 0.25],
+            "guess": true
+          },
+          {
+            "id": "bridge-pipe-1",
+            "kind": "boom",
+            "at": {
+              "aft": 45,
+              "starboard": -4,
+              "above": 22.35
+            },
+            "to": {
+              "aft": 54,
+              "starboard": -4,
+              "above": 22.35
+            },
+            "radius": 0.16,
+            "guess": true
+          },
+          {
+            "id": "bridge-pipe-2",
+            "kind": "boom",
+            "at": {
+              "aft": 45,
+              "starboard": -1.5,
+              "above": 22.5
+            },
+            "to": {
+              "aft": 54,
+              "starboard": -1.5,
+              "above": 22.5
+            },
+            "radius": 0.09,
+            "guess": true
+          },
+          {
+            "id": "bridge-pipe-3",
+            "kind": "boom",
+            "at": {
+              "aft": 45,
+              "starboard": 3,
+              "above": 22.4
+            },
+            "to": {
+              "aft": 54,
+              "starboard": 3,
+              "above": 22.4
+            },
+            "radius": 0.16,
+            "guess": true
+          },
+          {
+            "id": "bridge-pipe-4",
+            "kind": "boom",
+            "at": {
+              "aft": 45,
+              "starboard": 5.2,
+              "above": 22.2
+            },
+            "to": {
+              "aft": 54,
+              "starboard": 5.2,
+              "above": 22.2
+            },
+            "radius": 0.09,
+            "guess": true
+          },
+          {
+            "id": "bridge-tray-1",
+            "kind": "boom",
+            "at": {
+              "aft": 46.5,
+              "starboard": -6.6,
+              "above": 22.45
+            },
+            "to": {
+              "aft": 46.5,
+              "starboard": 6.6,
+              "above": 22.45
+            },
+            "radius": 0.11,
+            "guess": true
+          },
+          {
+            "id": "bridge-tray-2",
+            "kind": "boom",
+            "at": {
+              "aft": 49.8,
+              "starboard": -6.6,
+              "above": 22.45
+            },
+            "to": {
+              "aft": 49.8,
+              "starboard": 6.6,
+              "above": 22.45
+            },
+            "radius": 0.11,
+            "guess": true
+          },
+          {
+            "id": "bridge-tray-3",
+            "kind": "boom",
+            "at": {
+              "aft": 53,
+              "starboard": -6.6,
+              "above": 22.45
+            },
+            "to": {
+              "aft": 53,
+              "starboard": 6.6,
+              "above": 22.45
+            },
+            "radius": 0.11,
+            "guess": true
+          },
+          {
+            "id": "bridge-stool",
+            "kind": "crate",
+            "at": {
+              "aft": 52.5,
+              "starboard": 5.2,
+              "above": 19.6
+            },
+            "size": [0.5, 0.5, 0.75],
+            "guess": true
+          },
+          {
+            "id": "funnel-forward",
+            "kind": "funnel",
+            "at": {
+              "aft": 65,
+              "starboard": 4.5,
+              "above": 19.6
+            },
+            "size": [2.6, 2.4, 4.4],
+            "source": "US Navy photos of her afloat, on Wikimedia Commons and Scuba Diving: a forward exhaust stack and an aft stack on the port side (sizes and places guessed)"
+          },
+          {
+            "id": "funnel-aft",
+            "kind": "funnel",
+            "at": {
+              "aft": 84,
+              "starboard": -9,
+              "above": 13
+            },
+            "size": [2.8, 2.6, 8.8],
+            "source": "US Navy photos of her afloat, on Wikimedia Commons and Scuba Diving: the aft stack on the port side (size and place guessed)"
+          },
+          {
+            "id": "gun-forward-port",
+            "kind": "twin-gun",
+            "at": {
+              "aft": 39,
+              "starboard": -7,
+              "above": 16.4
+            },
+            "size": [3.1, 1.25, 2.5],
+            "tilt": 72,
+            "source": "Wikimedia Commons photos of the wreck (4.jpg, 5.jpg): twin barrels in ribbed sleeves raised steeply; Scuba Diving: mounts on the forward superstructure and weather deck (places and elevation guessed)"
+          },
+          {
+            "id": "gun-forward-stbd",
+            "kind": "twin-gun",
+            "at": {
+              "aft": 39,
+              "starboard": 7,
+              "above": 16.4
+            },
+            "size": [3.1, 1.25, 2.5],
+            "tilt": 72,
+            "source": "Wikimedia Commons photos of the wreck (4.jpg, 5.jpg): twin barrels in ribbed sleeves raised steeply; Scuba Diving: mounts on the forward superstructure and weather deck (places and elevation guessed)"
+          },
+          {
+            "id": "gun-aft-port",
+            "kind": "twin-gun",
+            "at": {
+              "aft": 76,
+              "starboard": -7.5,
+              "above": 16.4
+            },
+            "size": [3.1, 1.25, 2.5],
+            "tilt": 68,
+            "source": "Wikimedia Commons photos of the wreck (4.jpg, 5.jpg): twin barrels in ribbed sleeves raised steeply; Scuba Diving: mounts on the forward superstructure and weather deck (places and elevation guessed)"
+          },
+          {
+            "id": "gun-aft-stbd",
+            "kind": "twin-gun",
+            "at": {
+              "aft": 76,
+              "starboard": 7.5,
+              "above": 16.4
+            },
+            "size": [3.1, 1.25, 2.5],
+            "tilt": 74,
+            "source": "Wikimedia Commons photos of the wreck (4.jpg, 5.jpg): twin barrels in ribbed sleeves raised steeply; Scuba Diving: mounts on the forward superstructure and weather deck (places and elevation guessed)"
+          },
+          {
+            "id": "flag-post-1",
+            "kind": "boom",
+            "at": {
+              "aft": 52.5,
+              "starboard": -2.4,
+              "above": 19.6
+            },
+            "to": {
+              "aft": 52.5,
+              "starboard": -2.4,
+              "above": 23
+            },
+            "radius": 0.22,
+            "guess": true
+          },
+          {
+            "id": "flag-post-2",
+            "kind": "boom",
+            "at": {
+              "aft": 52.5,
+              "starboard": 2.4,
+              "above": 19.6
+            },
+            "to": {
+              "aft": 52.5,
+              "starboard": 2.4,
+              "above": 23
+            },
+            "radius": 0.22,
+            "guess": true
+          },
+          {
+            "id": "flag-post-3",
+            "kind": "boom",
+            "at": {
+              "aft": 56.5,
+              "starboard": -2.4,
+              "above": 19.6
+            },
+            "to": {
+              "aft": 56.5,
+              "starboard": -2.4,
+              "above": 23
+            },
+            "radius": 0.22,
+            "guess": true
+          },
+          {
+            "id": "flag-post-4",
+            "kind": "boom",
+            "at": {
+              "aft": 56.5,
+              "starboard": 2.4,
+              "above": 19.6
+            },
+            "to": {
+              "aft": 56.5,
+              "starboard": 2.4,
+              "above": 23
+            },
+            "radius": 0.22,
+            "guess": true
+          },
+          {
+            "id": "flag-frame",
+            "kind": "crate",
+            "at": {
+              "aft": 54.5,
+              "starboard": 0,
+              "above": 22.9
+            },
+            "size": [4.8, 5.6, 0.4],
+            "source": "Wikimedia Commons photos of the wreck (7.jpg): the flag flies from a roofed frame on posts (size and place guessed)"
+          },
+          {
+            "id": "flag",
+            "kind": "flag",
+            "at": {
+              "aft": 54.5,
+              "starboard": 0,
+              "above": 23.3
+            },
+            "size": [3.1, 1.9, 3.7],
+            "source": "DAN Florida Keys trail and Wikimedia Commons photos of the wreck (6.jpg, 7.jpg): an American flag is flown; ScubaDock: near the pilothouse"
+          },
+          {
+            "id": "reel-upper",
+            "kind": "reel",
+            "at": {
+              "aft": 68,
+              "starboard": -6,
+              "above": 16.4
+            },
+            "size": [1.7, 1.45, 1.7],
+            "guess": true
+          },
+          {
+            "id": "reel-deck",
+            "kind": "reel",
+            "at": {
+              "aft": 86,
+              "starboard": 3,
+              "above": 13.1
+            },
+            "size": [1.7, 1.45, 1.7],
+            "guess": true
+          },
+          {
+            "id": "reel-wall",
+            "kind": "reel",
+            "at": {
+              "aft": 134,
+              "starboard": 10,
+              "above": 13.1
+            },
+            "size": [1.7, 1.45, 1.7],
+            "guess": true
+          },
+          {
+            "id": "vent-1",
+            "kind": "ventilator",
+            "at": {
+              "aft": 36,
+              "starboard": -11,
+              "above": 16.4
+            },
+            "size": [0.9, 0.9, 1.9],
+            "guess": true
+          },
+          {
+            "id": "vent-2",
+            "kind": "ventilator",
+            "at": {
+              "aft": 36,
+              "starboard": 11,
+              "above": 16.4
+            },
+            "size": [0.9, 0.9, 1.9],
+            "guess": true
+          },
+          {
+            "id": "vent-3",
+            "kind": "ventilator",
+            "at": {
+              "aft": 62,
+              "starboard": -10,
+              "above": 16.4
+            },
+            "size": [0.9, 0.9, 1.9],
+            "guess": true
+          },
+          {
+            "id": "vent-4",
+            "kind": "ventilator",
+            "at": {
+              "aft": 70,
+              "starboard": 10.5,
+              "above": 16.4
+            },
+            "size": [0.9, 0.9, 1.9],
+            "guess": true
+          },
+          {
+            "id": "vent-5",
+            "kind": "ventilator",
+            "at": {
+              "aft": 47,
+              "starboard": -7,
+              "above": 19.6
+            },
+            "size": [0.9, 0.9, 1.9],
+            "guess": true
+          },
+          {
+            "id": "vent-6",
+            "kind": "ventilator",
+            "at": {
+              "aft": 70,
+              "starboard": -6.5,
+              "above": 19.6
+            },
+            "size": [0.9, 0.9, 1.9],
+            "guess": true
+          },
+          {
+            "id": "locker-1",
+            "kind": "crate",
+            "at": {
+              "aft": 33,
+              "starboard": -4,
+              "above": 16.4
+            },
+            "size": [1.8, 1.2, 0.9],
+            "guess": true
+          },
+          {
+            "id": "locker-2",
+            "kind": "crate",
+            "at": {
+              "aft": 33,
+              "starboard": 2.5,
+              "above": 16.4
+            },
+            "size": [1, 1.6, 1.3],
+            "guess": true
+          },
+          {
+            "id": "locker-3",
+            "kind": "crate",
+            "at": {
+              "aft": 45,
+              "starboard": 11,
+              "above": 16.4
+            },
+            "size": [3, 1, 1.1],
+            "guess": true
+          },
+          {
+            "id": "locker-4",
+            "kind": "crate",
+            "at": {
+              "aft": 66,
+              "starboard": -3,
+              "above": 19.6
+            },
+            "size": [2.2, 2.6, 1.2],
+            "guess": true
+          },
+          {
+            "id": "locker-5",
+            "kind": "crate",
+            "at": {
+              "aft": 80,
+              "starboard": 3,
+              "above": 16.4
+            },
+            "size": [2.6, 1.8, 0.8],
+            "guess": true
+          },
+          {
+            "id": "locker-6",
+            "kind": "crate",
+            "at": {
+              "aft": 85,
+              "starboard": 9.5,
+              "above": 13
+            },
+            "size": [1.6, 1.6, 1.2],
+            "guess": true
+          },
+          {
+            "id": "locker-7",
+            "kind": "crate",
+            "at": {
+              "aft": 34,
+              "starboard": 6,
+              "above": 13
+            },
+            "size": [2, 1.4, 1],
+            "guess": true
+          },
+          {
+            "id": "locker-8",
+            "kind": "crate",
+            "at": {
+              "aft": 120,
+              "starboard": -10.3,
+              "above": 13
+            },
+            "size": [2.4, 1.2, 0.9],
+            "guess": true
+          },
+          {
+            "id": "locker-9",
+            "kind": "crate",
+            "at": {
+              "aft": 141,
+              "starboard": 10.3,
+              "above": 13
+            },
+            "size": [1.5, 1.8, 1.1],
+            "guess": true
+          },
+          {
+            "id": "locker-10",
+            "kind": "crate",
+            "at": {
+              "aft": 147,
+              "starboard": -10,
+              "above": 13
+            },
+            "size": [2.8, 1.4, 0.8],
+            "guess": true
+          },
+          {
+            "id": "crane-port",
+            "kind": "crane",
+            "at": {
+              "aft": 111,
+              "starboard": -10.2,
+              "above": 13
+            },
+            "to": {
+              "aft": 94,
+              "starboard": -9.6,
+              "above": 22.2
+            },
+            "size": [4.6, 4.8, 1.7],
+            "source": "Scuba Diving: two 50-ton lattice cranes, port and starboard; US Navy photos of her afloat, on Wikimedia Commons: their houses staggered, the after one to port; NOAA BlueTopo: tops at about 22 m (jib angle guessed)"
+          },
+          {
+            "id": "crane-stbd",
+            "kind": "crane",
+            "at": {
+              "aft": 92,
+              "starboard": 10.2,
+              "above": 13
+            },
+            "to": {
+              "aft": 108,
+              "starboard": 9.4,
+              "above": 22.6
+            },
+            "size": [4.6, 4.8, 1.7],
+            "source": "Scuba Diving: two 50-ton lattice cranes; NOAA BlueTopo: the forward one to starboard (jib angle guessed)"
+          },
+          {
+            "id": "helo-deck-strip",
+            "kind": "crate",
+            "at": {
+              "aft": 129,
+              "starboard": 0,
+              "above": 12.55
+            },
+            "size": [7.5, 25.2, 0.55],
+            "source": "Scuba Diving: one remaining strip of the helicopter deck spans the well from side to side (place and width guessed)"
+          },
+          {
+            "id": "helo-brace-port-1",
+            "kind": "boom",
+            "at": {
+              "aft": 126,
+              "starboard": -7.4,
+              "above": 9.6
+            },
+            "to": {
+              "aft": 126,
+              "starboard": -4.5,
+              "above": 12.4
+            },
+            "radius": 0.16,
+            "guess": true
+          },
+          {
+            "id": "helo-brace-port-2",
+            "kind": "boom",
+            "at": {
+              "aft": 132,
+              "starboard": -7.4,
+              "above": 9.6
+            },
+            "to": {
+              "aft": 132,
+              "starboard": -4.5,
+              "above": 12.4
+            },
+            "radius": 0.16,
+            "guess": true
+          },
+          {
+            "id": "rail-wall-port-1",
+            "kind": "railing",
+            "at": {
+              "aft": 88,
+              "starboard": -12.3,
+              "above": 13
+            },
+            "to": {
+              "aft": 108,
+              "starboard": -12.3,
+              "above": 13
+            },
+            "guess": true
+          },
+          {
+            "id": "rail-wall-port-2",
+            "kind": "railing",
+            "at": {
+              "aft": 108,
+              "starboard": -12.3,
+              "above": 13
+            },
+            "to": {
+              "aft": 126,
+              "starboard": -12.3,
+              "above": 13
+            },
+            "guess": true
+          },
+          {
+            "id": "rail-wall-port-3",
+            "kind": "railing",
+            "at": {
+              "aft": 132,
+              "starboard": -12.3,
+              "above": 13
+            },
+            "to": {
+              "aft": 154,
+              "starboard": -12.3,
+              "above": 13
+            },
+            "guess": true
+          },
+          {
+            "id": "rail-dock-port",
+            "kind": "railing",
+            "at": {
+              "aft": 92,
+              "starboard": -7.8,
+              "above": 13
+            },
+            "to": {
+              "aft": 150,
+              "starboard": -7.8,
+              "above": 13
+            },
+            "guess": true
+          },
+          {
+            "id": "pipe-dock-port-1",
+            "kind": "boom",
+            "at": {
+              "aft": 90,
+              "starboard": -7.35,
+              "above": 7.4
+            },
+            "to": {
+              "aft": 153,
+              "starboard": -7.35,
+              "above": 7.4
+            },
+            "radius": 0.14,
+            "guess": true
+          },
+          {
+            "id": "pipe-dock-port-2",
+            "kind": "boom",
+            "at": {
+              "aft": 90,
+              "starboard": -7.35,
+              "above": 10.4
+            },
+            "to": {
+              "aft": 153,
+              "starboard": -7.35,
+              "above": 10.4
+            },
+            "radius": 0.14,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-port-1",
+            "kind": "boom",
+            "at": {
+              "aft": 94,
+              "starboard": -7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 94,
+              "starboard": -7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-port-2",
+            "kind": "boom",
+            "at": {
+              "aft": 102,
+              "starboard": -7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 102,
+              "starboard": -7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-port-3",
+            "kind": "boom",
+            "at": {
+              "aft": 110,
+              "starboard": -7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 110,
+              "starboard": -7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-port-4",
+            "kind": "boom",
+            "at": {
+              "aft": 118,
+              "starboard": -7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 118,
+              "starboard": -7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-port-5",
+            "kind": "boom",
+            "at": {
+              "aft": 126,
+              "starboard": -7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 126,
+              "starboard": -7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-port-6",
+            "kind": "boom",
+            "at": {
+              "aft": 134,
+              "starboard": -7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 134,
+              "starboard": -7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-port-7",
+            "kind": "boom",
+            "at": {
+              "aft": 142,
+              "starboard": -7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 142,
+              "starboard": -7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-port-8",
+            "kind": "boom",
+            "at": {
+              "aft": 150,
+              "starboard": -7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 150,
+              "starboard": -7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "helo-brace-stbd-1",
+            "kind": "boom",
+            "at": {
+              "aft": 126,
+              "starboard": 7.4,
+              "above": 9.6
+            },
+            "to": {
+              "aft": 126,
+              "starboard": 4.5,
+              "above": 12.4
+            },
+            "radius": 0.16,
+            "guess": true
+          },
+          {
+            "id": "helo-brace-stbd-2",
+            "kind": "boom",
+            "at": {
+              "aft": 132,
+              "starboard": 7.4,
+              "above": 9.6
+            },
+            "to": {
+              "aft": 132,
+              "starboard": 4.5,
+              "above": 12.4
+            },
+            "radius": 0.16,
+            "guess": true
+          },
+          {
+            "id": "rail-wall-stbd-1",
+            "kind": "railing",
+            "at": {
+              "aft": 88,
+              "starboard": 12.3,
+              "above": 13
+            },
+            "to": {
+              "aft": 108,
+              "starboard": 12.3,
+              "above": 13
+            },
+            "guess": true
+          },
+          {
+            "id": "rail-wall-stbd-2",
+            "kind": "railing",
+            "at": {
+              "aft": 108,
+              "starboard": 12.3,
+              "above": 13
+            },
+            "to": {
+              "aft": 126,
+              "starboard": 12.3,
+              "above": 13
+            },
+            "guess": true
+          },
+          {
+            "id": "rail-wall-stbd-3",
+            "kind": "railing",
+            "at": {
+              "aft": 132,
+              "starboard": 12.3,
+              "above": 13
+            },
+            "to": {
+              "aft": 154,
+              "starboard": 12.3,
+              "above": 13
+            },
+            "guess": true
+          },
+          {
+            "id": "rail-dock-stbd",
+            "kind": "railing",
+            "at": {
+              "aft": 92,
+              "starboard": 7.8,
+              "above": 13
+            },
+            "to": {
+              "aft": 150,
+              "starboard": 7.8,
+              "above": 13
+            },
+            "guess": true
+          },
+          {
+            "id": "pipe-dock-stbd-1",
+            "kind": "boom",
+            "at": {
+              "aft": 90,
+              "starboard": 7.35,
+              "above": 7.4
+            },
+            "to": {
+              "aft": 153,
+              "starboard": 7.35,
+              "above": 7.4
+            },
+            "radius": 0.14,
+            "guess": true
+          },
+          {
+            "id": "pipe-dock-stbd-2",
+            "kind": "boom",
+            "at": {
+              "aft": 90,
+              "starboard": 7.35,
+              "above": 10.4
+            },
+            "to": {
+              "aft": 153,
+              "starboard": 7.35,
+              "above": 10.4
+            },
+            "radius": 0.14,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-stbd-1",
+            "kind": "boom",
+            "at": {
+              "aft": 94,
+              "starboard": 7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 94,
+              "starboard": 7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-stbd-2",
+            "kind": "boom",
+            "at": {
+              "aft": 102,
+              "starboard": 7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 102,
+              "starboard": 7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-stbd-3",
+            "kind": "boom",
+            "at": {
+              "aft": 110,
+              "starboard": 7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 110,
+              "starboard": 7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-stbd-4",
+            "kind": "boom",
+            "at": {
+              "aft": 118,
+              "starboard": 7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 118,
+              "starboard": 7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-stbd-5",
+            "kind": "boom",
+            "at": {
+              "aft": 126,
+              "starboard": 7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 126,
+              "starboard": 7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-stbd-6",
+            "kind": "boom",
+            "at": {
+              "aft": 134,
+              "starboard": 7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 134,
+              "starboard": 7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-stbd-7",
+            "kind": "boom",
+            "at": {
+              "aft": 142,
+              "starboard": 7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 142,
+              "starboard": 7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "frame-dock-stbd-8",
+            "kind": "boom",
+            "at": {
+              "aft": 150,
+              "starboard": 7.35,
+              "above": 4.4
+            },
+            "to": {
+              "aft": 150,
+              "starboard": 7.35,
+              "above": 12.9
+            },
+            "radius": 0.18,
+            "guess": true
+          },
+          {
+            "id": "stern-gate",
+            "kind": "gate",
+            "at": {
+              "aft": 155.2,
+              "starboard": 0,
+              "above": 4.2
+            },
+            "to": {
+              "aft": 160,
+              "starboard": 0,
+              "above": 0.9
+            },
+            "size": [8, 15, 0.6],
+            "source": "Scuba Diving: the huge well gate lies open; NOAA BlueTopo shows nothing standing aft of the stern (size and angle guessed)"
+          },
+          {
+            "id": "propeller-port",
+            "kind": "propeller",
+            "at": {
+              "aft": 145.5,
+              "starboard": -5.5,
+              "above": 2.3
+            },
+            "size": [3.8, 0.45, 0.16],
+            "blades": 5,
+            "source": "REEF 2007 report, figure 1b: five-bladed propeller; Scuba Diving 2022: the propellers are pretty well buried"
+          },
+          {
+            "id": "rudder-port",
+            "kind": "crate",
+            "at": {
+              "aft": 150,
+              "starboard": -5.5,
+              "above": 0
+            },
+            "size": [2.4, 0.45, 3.6],
+            "guess": true
+          },
+          {
+            "id": "propeller-stbd",
+            "kind": "propeller",
+            "at": {
+              "aft": 145.5,
+              "starboard": 5.5,
+              "above": 2.3
+            },
+            "size": [3.8, 0.45, 0.16],
+            "blades": 5,
+            "source": "REEF 2007 report, figure 1b: five-bladed propeller; Scuba Diving 2022: the propellers are pretty well buried"
+          },
+          {
+            "id": "rudder-stbd",
+            "kind": "crate",
+            "at": {
+              "aft": 150,
+              "starboard": 5.5,
+              "above": 0
+            },
+            "size": [2.4, 0.45, 3.6],
+            "guess": true
+          }
+        ]
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "bow",
+      "name": "Bow",
+      "x": 69.08,
+      "z": -27.91,
+      "depth": 26.8,
+      "piece": "USS Spiegel Grove",
+      "source": "Scuba Diving"
+    },
+    {
+      "id": "gun-mounts",
+      "name": "Gun mounts",
+      "x": 33.07,
+      "z": -20.91,
+      "depth": 22.8,
+      "piece": "USS Spiegel Grove",
+      "source": "Scuba Diving"
+    },
+    {
+      "id": "flag",
+      "name": "Flag",
+      "x": 21.33,
+      "z": -8.62,
+      "depth": 15.8,
+      "piece": "USS Spiegel Grove",
+      "source": "DAN Florida Keys trail"
+    },
+    {
+      "id": "cranes",
+      "name": "Cranes",
+      "x": -25.53,
+      "z": -0.47,
+      "depth": 20.8,
+      "piece": "USS Spiegel Grove",
+      "source": "Scuba Diving"
+    },
+    {
+      "id": "well-deck",
+      "name": "Well deck",
+      "x": -35.7,
+      "z": 14.42,
+      "depth": 35.8,
+      "piece": "USS Spiegel Grove",
+      "source": "Scuba Diving"
+    },
+    {
+      "id": "stern-gate",
+      "name": "Stern gate",
+      "x": -73.71,
+      "z": 29.78,
+      "depth": 37.8,
+      "piece": "USS Spiegel Grove",
+      "source": "Scuba Diving"
+    }
+  ],
+  "species": [
+    {
+      "id": "thalassoma-bifasciatum",
+      "records": 60,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "name": "Bluehead Wrasse",
+      "scientificName": "Thalassoma bifasciatum",
+      "family": "wrasse",
+      "size": 0.12
+    },
+    {
+      "id": "canthigaster-rostrata",
+      "records": 58,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "size": 0.09,
+      "name": "Sharpnose Puffer",
+      "scientificName": "Canthigaster rostrata",
+      "family": "pufferfish"
+    },
+    {
+      "id": "acanthurus-coeruleus",
+      "records": 57,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)"
+    },
+    {
+      "id": "chaetodon-sedentarius",
+      "records": 56,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "size": 0.13,
+      "name": "Reef Butterflyfish",
+      "scientificName": "Chaetodon sedentarius",
+      "family": "butterflyfish"
+    },
+    {
+      "id": "stegastes-partitus",
+      "records": 56,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "size": 0.09,
+      "name": "Bicolor Damselfish",
+      "scientificName": "Stegastes partitus",
+      "family": "damselfish"
+    },
+    {
+      "id": "clepticus-parrae",
+      "records": 51,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "station": {
+        "school": {
+          "x": 11.37,
+          "depth": 14.8,
+          "z": -13.22
+        },
+        "source": "place guessed, over the parts of the wreck most dived"
+      }
+    },
+    {
+      "id": "acanthurus-bahianus",
+      "records": 50,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "size": 0.25,
+      "name": "Ocean Surgeonfish",
+      "scientificName": "Acanthurus bahianus",
+      "family": "surgeonfish"
+    },
+    {
+      "id": "caranx-ruber",
+      "records": 48,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "station": {
+        "school": {
+          "x": 20.61,
+          "depth": 17.8,
+          "z": -27.74
+        },
+        "source": "place guessed, over the parts of the wreck most dived"
+      }
+    },
+    {
+      "id": "abudefduf-saxatilis",
+      "records": 47,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "station": {
+        "school": {
+          "x": 13.98,
+          "depth": 19.8,
+          "z": -12.12
+        },
+        "source": "place guessed, over the parts of the wreck most dived"
+      }
+    },
+    {
+      "id": "chromis-scotti",
+      "records": 46,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "size": 0.09,
+      "name": "Purple Reeffish",
+      "scientificName": "Chromis scotti",
+      "family": "damselfish"
+    },
+    {
+      "id": "haemulon-aurolineatum",
+      "records": 46,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "station": {
+        "school": {
+          "x": -20.86,
+          "depth": 32.3,
+          "z": 8.43
+        },
+        "source": "place guessed, over the parts of the wreck most dived"
+      }
+    },
+    {
+      "id": "scarus-iseri",
+      "records": 44,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "size": 0.24,
+      "name": "Striped Parrotfish",
+      "scientificName": "Scarus iseri",
+      "family": "parrotfish"
+    },
+    {
+      "id": "lachnolaimus-maximus",
+      "records": 41,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "size": 0.45,
+      "name": "Hogfish",
+      "scientificName": "Lachnolaimus maximus",
+      "family": "wrasse"
+    },
+    {
+      "id": "caranx-crysos",
+      "records": 41,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "station": {
+        "school": {
+          "x": -17.58,
+          "depth": 16.8,
+          "z": -10.15
+        },
+        "source": "place guessed, over the parts of the wreck most dived"
+      }
+    },
+    {
+      "id": "sphyraena-barracuda",
+      "records": 38,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "station": {
+        "school": {
+          "x": 0.59,
+          "depth": 19.8,
+          "z": -18.57
+        },
+        "source": "place guessed, over the parts of the wreck most dived"
+      }
+    },
+    {
+      "id": "mycteroperca-bonaci",
+      "records": 37,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "size": 0.7,
+      "name": "Black Grouper",
+      "scientificName": "Mycteroperca bonaci",
+      "family": "grouper"
+    },
+    {
+      "id": "lutjanus-buccanella",
+      "records": 37,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "size": 0.35,
+      "name": "Blackfin Snapper",
+      "scientificName": "Lutjanus buccanella",
+      "family": "snapper"
+    },
+    {
+      "id": "pseudupeneus-maculatus",
+      "records": 33,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "size": 0.22,
+      "name": "Spotted Goatfish",
+      "scientificName": "Pseudupeneus maculatus",
+      "family": "goatfish"
+    },
+    {
+      "id": "holacanthus-ciliaris",
+      "records": 21,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)"
+    },
+    {
+      "id": "ocyurus-chrysurus",
+      "records": 14,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "station": {
+        "school": {
+          "x": -46.82,
+          "depth": 25.8,
+          "z": 18.92
+        },
+        "source": "place guessed, over the parts of the wreck most dived"
+      }
+    },
+    {
+      "id": "epinephelus-itajara",
+      "records": 7,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)"
+    },
+    {
+      "id": "ginglymostoma-cirratum",
+      "records": 3,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "size": 2,
+      "name": "Nurse Shark",
+      "scientificName": "Ginglymostoma cirratum",
+      "family": "shark"
+    },
+    {
+      "id": "chaetodipterus-faber",
+      "records": 1,
+      "stream": "own",
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "station": {
+        "school": {
+          "x": 32.48,
+          "depth": 18.8,
+          "z": -30.38
+        },
+        "source": "place guessed, over the parts of the wreck most dived"
+      }
+    }
+  ]
+}

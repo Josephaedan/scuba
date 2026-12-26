@@ -132,6 +132,8 @@ export interface WreckLook {
   rust: number;
   /** Compile-time choice of overgrowth look: default coral keeps every existing site's shader byte-for-byte identical. */
   growthKind?: "coral" | "algae";
+  /** A flag flies from the wreck: compile its colours in. */
+  flag?: boolean;
 }
 
 const DEFAULT_WRECK_LOOK: WreckLook = { overgrowth: 0.35, rust: 0.25 };
@@ -375,7 +377,17 @@ ${
   cav=mix(cav,mix(.55,1.,grain),cargo);
   gloss=mix(gloss,mix(.08,.01,rubber),cargo);
  }
- // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
+${
+  look.flag
+    ? ` // A flag's cloth, long in the sea: stripes and field dulled by a film of growth.
+ if(m>6.5){
+  let film=.8+.4*vn(i.p*9.);
+  alb=select(select(vec3f(.085,.022,.018),vec3f(.40,.42,.34),m<7.5),vec3f(.018,.028,.07),m>8.5)*film;
+  cav=1.;gloss=0.;n=N;
+ }
+`
+    : ""
+} // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(${isAlgae ? ".02,.85" : ".10,.55"},i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks (softer on algae/Channel wrecks).
  let underDark=ship*ov*${isAlgae ? ".09" : ".25"}*smoothstep(.0,-.65,N.y)*(1.-inside);

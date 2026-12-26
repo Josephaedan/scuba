@@ -29,7 +29,7 @@ const month = <S extends z.ZodType>(value: S) =>
   z.array(value).length(12).describe("One value per month, January first.");
 
 const Sand = fact({
-  depth: z.number().min(8).max(35).describe("Depth of the sand floor, m."),
+  depth: z.number().min(8).max(42).describe("Depth of the sand floor, m."),
 });
 
 const Pinnacle = fact({
@@ -141,6 +141,11 @@ export const PART_KINDS = [
   "locomotive",
   "wagon",
   "crate",
+  "twin-gun",
+  "reel",
+  "crane",
+  "flag",
+  "gate",
 ] as const;
 
 const Part = fact({
@@ -223,6 +228,13 @@ const Part = fact({
     })
     .optional()
     .describe("The doorway through a bulkhead, centred on `at`."),
+  blades: z
+    .number()
+    .int()
+    .min(3)
+    .max(6)
+    .optional()
+    .describe("How many blades a propeller has. Default 4."),
   portholes: z
     .boolean()
     .optional()
@@ -345,6 +357,21 @@ const Wreck = fact({
     .optional()
     .describe(
       "Multiplies the length of the tufts on an algae wreck. Default 1.",
+    ),
+  well: fact({
+    from: z.number().describe("Where the dock begins, m aft of the bow."),
+    open: z
+      .number()
+      .describe("Aft of here the deck over it is gone, m aft of the bow."),
+    width: z.number().positive().describe("Width between the dock walls, m."),
+    floor: z
+      .number()
+      .positive()
+      .describe("Height of its floor over the keel, m."),
+  })
+    .optional()
+    .describe(
+      "The well deck of a dock landing ship: a trough between solid wing walls, open through the stern.",
     ),
   breaks: z
     .array(

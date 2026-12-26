@@ -1,0 +1,91 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "chaetodipterus-faber",
+  "family": "batfish",
+  "name": "Atlantic Spadefish",
+  "scientificName": "Chaetodipterus faber",
+  "size": 0.4,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.07],
+      [0.07, 0.165],
+      [0.2, 0.255],
+      [0.4, 0.31],
+      [0.65, 0.235],
+      [0.88, 0.085],
+      [1, 0.06]
+    ],
+    "bot": [
+      [0, -0.09],
+      [0.08, -0.155],
+      [0.22, -0.235],
+      [0.42, -0.285],
+      [0.65, -0.215],
+      [0.88, -0.08],
+      [1, -0.06]
+    ],
+    "wid": [
+      [0, 0.032],
+      [0.12, 0.052],
+      [0.35, 0.07],
+      [0.6, 0.046],
+      [0.88, 0.018],
+      [1, 0.01]
+    ],
+    "eye": {
+      "s": 0.115,
+      "y": 0.22,
+      "r": 0.026,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.045,
+      "y": -0.28
+    }
+  },
+  "colours": {
+    "iris": "#b0a878"
+  },
+  "pattern": {
+    "name": "banded",
+    "colours": {
+      "back": [0.2, 0.22, 0.2],
+      "flank": [0.6, 0.63, 0.6],
+      "belly": [0.74, 0.75, 0.7],
+      "band": [0.035, 0.035, 0.035],
+      "rear": [0.12, 0.12, 0.11],
+      "spot": [0.6, 0.63, 0.6]
+    },
+    "silver": 0.65,
+    "eyeBand": {
+      "at": 0.14,
+      "halfWidth": 0.028
+    },
+    "bodyBand": {
+      "at": 0.37,
+      "halfWidth": 0.04
+    },
+    "spot": [0.19, -0.215]
+  },
+  "fins": {
+    "name": "sail",
+    "colours": {
+      "root": [0.22, 0.23, 0.21],
+      "tip": [0.04, 0.04, 0.04],
+      "pectoral": [0.45, 0.45, 0.38],
+      "pelvic": [0.08, 0.08, 0.07],
+      "tail": [0.3, 0.3, 0.27],
+      "tailTip": [0.08, 0.08, 0.07]
+    },
+    "opacity": 0.93
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 20,
+    "spread": 3,
+    "speed": [0.3, 0.8],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

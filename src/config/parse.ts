@@ -78,6 +78,11 @@ function checkWreck(
       [...at, "position"],
       `the ship must stay within ${WRECK_REACH} m of the centre`,
     );
+  if (
+    w.well &&
+    (w.well.width > w.beam - 2 || w.well.floor > w.hullDepth - plate - 2)
+  )
+    bad([...at, "well"], "leaves no dock inside the hull");
   w.holes?.forEach((h, j) => {
     const { aft, starboard, above } = h.at,
       [along, across, up] = h.size;

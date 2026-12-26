@@ -144,7 +144,7 @@
             "depth": {
               "type": "number",
               "minimum": 8,
-              "maximum": 35,
+              "maximum": 42,
               "description": "Depth of the sand floor, m."
             },
             "source": {
@@ -711,6 +711,45 @@
                     "exclusiveMinimum": 0,
                     "maximum": 2
                   },
+                  "well": {
+                    "description": "The well deck of a dock landing ship: a trough between solid wing walls, open through the stern.",
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "number",
+                        "description": "Where the dock begins, m aft of the bow."
+                      },
+                      "open": {
+                        "type": "number",
+                        "description": "Aft of here the deck over it is gone, m aft of the bow."
+                      },
+                      "width": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": "Width between the dock walls, m."
+                      },
+                      "floor": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": "Height of its floor over the keel, m."
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "guess": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "open",
+                      "width",
+                      "floor"
+                    ],
+                    "additionalProperties": false
+                  },
                   "breaks": {
                     "maxItems": 4,
                     "type": "array",
@@ -890,7 +929,12 @@
                             "motorcycle",
                             "locomotive",
                             "wagon",
-                            "crate"
+                            "crate",
+                            "twin-gun",
+                            "reel",
+                            "crane",
+                            "flag",
+                            "gate"
                           ]
                         },
                         "at": {
@@ -1099,6 +1143,12 @@
                             "height"
                           ],
                           "additionalProperties": false
+                        },
+                        "blades": {
+                          "description": "How many blades a propeller has. Default 4.",
+                          "type": "integer",
+                          "minimum": 3,
+                          "maximum": 6
                         },
                         "portholes": {
                           "description": "Whether a bulkhead has small round portholes beside its doorway. Default true.",
