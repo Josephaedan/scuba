@@ -73,6 +73,8 @@ export function crispPart(p: Part, base: Frame): Crisp {
     hole: (u: number, v: number) => boolean,
     tone: number,
     thick = 0.035,
+    // what lies on a floor is never seen from below
+    sides = [1, -1],
   ) {
     const has = (i: number, j: number) =>
       i >= 0 &&
@@ -105,12 +107,13 @@ export function crispPart(p: Part, base: Frame): Crisp {
       for (let i = 0; i < nu; i++) {
         if (!has(i, j)) continue;
         const c = [id(i, j), id(i + 1, j), id(i + 1, j + 1), id(i, j + 1)];
-        for (const side of [1, -1])
+        for (const side of sides)
           for (const k of [0, 1, 2, 0, 2, 3]) {
             const n = normals[c[k]],
               facing: Vec3 = [n[0] * side, n[1] * side, n[2] * side];
             push(add(points[c[k]], facing, thick / 2), facing);
           }
+        if (sides.length < 2) continue;
         for (const [a, b, di, dj] of [
           [0, 1, 0, -1],
           [1, 2, 1, 0],
@@ -192,7 +195,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
       const cockpit = (x: number, t: number) =>
         x > 0.24 && x < 0.66 && Math.abs(t) < 0.78;
       sheet(
-        Math.ceil(long / 0.055),
+        Math.ceil(long / 0.07),
         96,
         (u, v) => skin(u, (v - 0.5) * 6.2832),
         (u, v) => {
@@ -319,7 +322,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
           (s - 0.5) * span,
         );
       };
-      const nu = Math.ceil(span / 0.055);
+      const nu = Math.ceil(span / 0.07);
       sheet(
         nu,
         36,
@@ -385,7 +388,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
         axis = r0;
       const radius = (u: number) => r0 * (1 - 0.78 * u);
       sheet(
-        Math.ceil(long / 0.055),
+        Math.ceil(long / 0.07),
         64,
         (u, v) => {
           const t = v * 6.2832;
@@ -579,8 +582,8 @@ export function crispPart(p: Part, base: Frame): Crisp {
       // The fine pale silt and small debris that lie over the floor of a hold, sloping away at its edges.
       const [long, wide, deep] = p.size ?? [10, 10, 0.3];
       sheet(
-        Math.ceil(long / 0.22),
-        Math.ceil(wide / 0.22),
+        Math.ceil(long / 0.34),
+        Math.ceil(wide / 0.34),
         (u, v) => {
           const l = (u - 0.5) * long,
             z = (v - 0.5) * wide,
@@ -597,6 +600,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
         () => false,
         SILT,
         0.02,
+        [-1],
       );
       break;
     }
@@ -660,7 +664,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
         () => false,
         BRASS,
       );
-      rod([add(c, fr.ey, R + 0.08), add(c, fr.ey, R + 0.3)], 0.04, BRASS, 10);
+      rod([add(c, fr.ey, R + 0.08), add(c, fr.ey, R + 0.5)], 0.045, BRASS, 10);
       stop(at(0, 0.1, 0), at(0, hub, 0), 0.25);
       break;
     }

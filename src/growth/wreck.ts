@@ -368,6 +368,9 @@ function cover(
     const j = R.int(0, i);
     [order[i], order[j]] = [order[j], order[i]];
   }
+  const shown = ships.flatMap((s) =>
+    s.crispStops.filter((t) => t.id.includes("telegraph")),
+  );
   const grid = new Map<string, Growth[]>();
   const clear = (p: number[], r: number): boolean => {
     for (let x = -1; x < 2; x++)
@@ -376,7 +379,10 @@ function cover(
           for (const o of grid.get(cube([p[0] + x, p[1] + y, p[2] + z], 1)) ??
             [])
             if (len(sub(o.p, p)) < (o.r + r) * 0.8) return false;
-    return avoid.every((a) => len(sub(a, p)) > r + 0.4);
+    return (
+      avoid.every((a) => len(sub(a, p)) > r + 0.4) &&
+      shown.every((t) => len(sub(t.a, p)) > r + 1.1)
+    );
   };
   for (const [pass, scale] of [1, 0.68, 0.45].entries())
     for (const i of order) {

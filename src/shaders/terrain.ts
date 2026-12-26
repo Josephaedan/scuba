@@ -206,7 +206,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  // Fully overgrown wrecks replace the plating texture entirely.
  // Compile-time growthKind==="algae" swaps out tropical pink crust, orange/yellow sponge spots and cream specks
  // for matted olive, tan and dark brown turf/silt with rough relief.
- if(plateKeep<.999){
+ if(plateKeep<.999&&m<6.5){
   let near=1.-smoothstep(5.,11.,d);
   let rs=sfOne(RUST_LAYER,i.p,triN,RUST_PER*2.15,.35,dx,dy);
   let rv=clamp(dot(rs.c,vec3f(.45,.38,.17)),0.,1.);
@@ -297,7 +297,7 @@ ${isAlgae ? "" : `  if(d<16.){let own=ovs.c;ovs=wreckGrowth(ovs,bent,triN,.75,dx
  // the growth lies thinner along the seams, where the heads stand proud of it (only when plating shows)
  let rows=(1.-smoothstep(.03,.09,min(abs(across-.685),abs(butt-2.64))))*smoothstep(.30,.55,bare+.25)*plateKeep;
  let lies=cover*(1.-.75*rows);
- if(cover>0.){
+ if(cover>0.&&m<6.5){
   let hue=vn(bent*1.9+71.);
 ${
   isAlgae
