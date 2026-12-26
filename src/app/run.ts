@@ -164,9 +164,10 @@ export function buildScene(o: BuildOptions): {
         rust: Math.max(...wrecks.map((w) => w.rust ?? 0.25)),
         solid: wrecks.some((w) => w.solidShading),
         tint: !wrecks.some((w) => w.solidTint === false),
-        ...(wrecks.some((w) => w.growthKind === "algae")
-          ? { growthKind: "algae" as const }
-          : {}),
+        // Tufts grow only on "algae"; "silt" is that wreck's colours without them.
+        growthKind: (["algae", "silt"] as const).find((kind) =>
+          wrecks.some((w) => w.growthKind === kind),
+        ),
       }
     : undefined;
   const surfaces = createSurfaces(dev, site.surfaces, o.plating, wreckLook);

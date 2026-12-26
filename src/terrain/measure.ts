@@ -249,8 +249,10 @@ export function measure(T: Terrain): Measurements {
     if ((i >= reefN && i < sand) || !isWreck(i)) continue;
     const p = point(i),
       depth = -p[1];
-    all.push(depth);
     const [id, d] = ship.nearest(p);
+    // A line run up to the surface is made fast to the wreck, not part of her.
+    if (id === "mooring-line") continue;
+    all.push(depth);
     if (id !== "hull" && d < 0.6) (parts[id] ||= []).push(depth);
   }
   // parts that are sheets and rods of their own are not solids: measured by what stops a diver

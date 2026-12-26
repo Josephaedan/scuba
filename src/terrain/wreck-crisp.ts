@@ -683,13 +683,14 @@ export function crispPart(p: Part, base: Frame): Crisp {
         N = fr.ex;
       /** x to the viewer's right and y up, in shares of the frame, and z out of the wall, m. */
       const on = (x: number, y: number, z = 0) =>
-        add(add(add(fr.o, R, x * wide), U, y * tall), N, z);
-      /** A flat shape, filled from its middle. */
+        add(add(add(fr.o, R, x * wide), U, y * tall), N, z + 0.14);
+      /** A moulded shape, filled from its middle and swelling towards it by `round` m. */
       const shape = (
         points: [number, number][],
         tone: number,
         z: number,
         thick = 0.05,
+        round = 0,
       ) => {
         const mid = points.reduce(
           (m, q) => [m[0] + q[0] / points.length, m[1] + q[1] / points.length],
@@ -698,7 +699,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
         const n = points.length;
         sheet(
           n * 3,
-          3,
+          8,
           (u, v) => {
             const t = Math.min(u * n, n - 1e-6),
               i = t | 0,
@@ -708,7 +709,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
             return on(
               mid[0] + (a[0] + (b[0] - a[0]) * f - mid[0]) * v,
               mid[1] + (a[1] + (b[1] - a[1]) * f - mid[1]) * v,
-              z,
+              z + round * Math.sqrt(Math.max(0, 1 - v * v)),
             );
           },
           () => false,
@@ -724,6 +725,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
         tone: number,
         z: number,
         thick = 0.07,
+        round = Math.min(rx, ry) * 0.55,
       ) =>
         shape(
           Array.from({ length: 14 }, (_, i): [number, number] => [
@@ -733,17 +735,20 @@ export function crispPart(p: Part, base: Frame): Crisp {
           tone,
           z,
           thick,
+          round,
         );
-      // The dark panel and the moulded frame round it.
+      // The dark of the room behind, its edge broken, and the moulded frame in front of it.
       shape(
-        [
-          [-0.5, -0.5],
-          [0.5, -0.5],
-          [0.5, 0.5],
-          [-0.5, 0.5],
-        ],
+        Array.from({ length: 18 }, (_, i): [number, number] => {
+          const t = (i / 18) * 6.2832,
+            r = 0.92 + 0.22 * ((i * 7) % 5) * 0.25,
+            c = Math.cos(t),
+            s = Math.sin(t),
+            k = r / Math.max(Math.abs(c), Math.abs(s));
+          return [c * k, s * k * 0.9];
+        }),
         DARK,
-        0,
+        -0.08,
       );
       for (const k of [0.5, 0.55])
         rod(
@@ -829,6 +834,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
         CRIMSON,
         0.19,
         0.11,
+        0.07,
       );
       shape(
         [
@@ -838,13 +844,14 @@ export function crispPart(p: Part, base: Frame): Crisp {
           [-0.03, -0.45],
         ],
         BRASS,
-        0.26,
+        0.265,
         0.02,
+        0.07,
       );
       for (let k = 0; k < 7; k++) {
         const y = 0.04 - k * 0.07;
-        rod([on(-0.01, y, 0.28), on(0.09, y - 0.06, 0.28)], 0.008, CRIMSON, 5);
-        rod([on(0.09, y, 0.28), on(-0.01, y - 0.06, 0.28)], 0.008, CRIMSON, 5);
+        rod([on(-0.01, y, 0.34), on(0.09, y - 0.06, 0.34)], 0.008, CRIMSON, 5);
+        rod([on(0.09, y, 0.34), on(-0.01, y - 0.06, 0.34)], 0.008, CRIMSON, 5);
       }
       // Ruff, face in its ring of hair, both arms and the two flowers.
       oval(0.04, 0.22, 0.13, 0.05, PORCELAIN, 0.25);

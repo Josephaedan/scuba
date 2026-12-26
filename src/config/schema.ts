@@ -191,10 +191,10 @@ const Part = fact({
             "Width of the deck over it, where that overhangs its walls.",
           ),
         windows: z
-          .enum(["ports", "panes", "openings"])
+          .enum(["ports", "panes", "openings", "posts"])
           .optional()
           .describe(
-            "Round ports along its walls, square panes along its front and sides, or a row of tall arched openings along its sides with stanchions before them.",
+            "Round ports along its walls, square panes along its front and sides, a row of tall arched openings along its sides with stanchions before them, or posts: the sides eaten away to thin uneven posts, some leaning or broken, with a few window frames left.",
           ),
       }),
     )
@@ -382,10 +382,10 @@ const Wreck = fact({
       "Schools swim close over the plating, as on a wreck known for its fish, instead of keeping a couple of metres off. Default false.",
     ),
   growthKind: z
-    .enum(["coral", "algae"])
+    .enum(["coral", "algae", "silt"])
     .optional()
     .describe(
-      "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
+      "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks) or silt (the same colours with dark crust and small rusty patches, and no tufts).",
     ),
   tuftLength: z
     .number()
@@ -472,7 +472,7 @@ const Wreck = fact({
       }),
     )
     .optional(),
-  parts: z.array(Part).max(200).optional(),
+  parts: z.array(Part).max(400).optional(),
   coralCover: z
     .number()
     .min(0)

@@ -5,7 +5,7 @@
     "**Ship:** A 1931 luxury liner converted to a troopship, nine decks, twin screw, single rudder; 199 m overall, 24.7 m beam, 15.8 m moulded depth ([Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge)).",
     "**Loss:** Struck two US mines off Espiritu Santo on 26 October 1942, was run onto the reef, rolled onto her port side and slid down the slope. Captain Euart and fireman Reid died; divers have died on the wreck since. Protected since 1983, nothing may be recovered ([Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge); [Scuba Diving](https://www.scubadiving.com/history-vanuatu-president-coolidge-shipwreck)).",
     "**Plans:** [hull plans and operator site plan photographed on pbase](https://pbase.com/bmcmorrow/santocoolidge). Looked at for layout and depths only; nothing traced or committed. No survey or openly licensed model was found.",
-    "**Format limits raised:** the site format allowed sand no deeper than 35 m and wreck trim no steeper than 10°, which could not hold even the parts divers visit at their depths. Both bounds were widened (sand 75 m, trim 15°). Both are optional values; no other site changes."
+    "**Format limits raised:** the site format allowed sand no deeper than 35 m and wreck trim no steeper than 10°, which could not hold even the parts divers visit at their depths. Both bounds were widened (sand 75 m, trim 15°). Both are optional values; no other site changes. The most parts a wreck may have was also raised, from 200 to 400."
   ],
   "rows": [
     {
@@ -134,6 +134,7 @@
     "Heading (bow north) and the current's speed and bearing.",
     "The seabed slope (12°), the banks of sand under bow and stern, and how deep the hull is bedded.",
     "Every opening size and place, the superstructure sizes and the layout of the fallen decks, pipes, posts and rubble.",
+    "The shape and exact place of the bow gun and its stepped base, the sea fans, the line a diver comes down, the standing window frames and the lumps along the hull's edges. They are placed to look as the photos do, not measured.",
     "The places of guns, winches, jeeps, lorries, shells, drop tanks, engine room fittings and The Lady.",
     "Monthly visibility (28 m every month; the source gives 10 to 30 m).",
     "How The Lady sits: she is modelled lying on her side with the ship. The photos seen do not show which way is up, and no source read says whether she was re-mounted upright."
@@ -141,8 +142,8 @@
   "weak": [
     "The interior is far simpler than the ship: a few open routes, not nine decks. The lobby, dining room, smoking rooms, lifts, soda fountain and toilets are not modelled.",
     "The bulldozer or tank, artillery, field gun, ambulances and most small cargo are not modelled.",
-    "The Lady is flat cut shapes, not moulded porcelain.",
-    "Coral crust reads redder and browner than the olive silt of many photos."
+    "The Lady is rounded relief built from simple shapes, not a copy of the moulded porcelain.",
+    "The growth is smoother and more even than in the photos, and the standing posts and frames read thicker and paler than the dark, thin steel of the promenade photo."
   ],
   "credits": [
     "[Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge) (CC BY-SA 4.0), facts only.",

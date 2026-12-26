@@ -719,6 +719,35 @@ export function createWreck(
       );
     };
 
+    /** Thin posts left of a wall `high` metres up: true in the open water between them. */
+    const posts = (u: number, w: number, span: number, high: number) => {
+      const up = w + high / 2;
+      if (Math.abs(u) > span - 0.4 || up < 0.4 || w > high / 2 - 0.3)
+        return false;
+      const chance = (k: number, n: number) => {
+        const s = Math.sin(k * 127.1 + n * 311.7) * 43758.5453;
+        return s - Math.floor(s);
+      };
+      const every = 1.55,
+        near = Math.round(u / every);
+      for (let k = near - 1; k <= near + 1; k++) {
+        const foot = (k + (chance(k, 1) - 0.5) * 0.55) * every,
+          lean = (chance(k, 2) - 0.5) * (chance(k, 3) > 0.6 ? 0.7 : 0.12),
+          // some have snapped off short
+          top = chance(k, 4) > 0.75 ? high * (0.3 + 0.4 * chance(k, 5)) : high,
+          x = u - foot - lean * up;
+        if (up < top && Math.abs(x) < 0.09 + 0.07 * chance(k, 6)) return false;
+      }
+      // Here and there a window's frame is left, its bars across and down.
+      const bay = Math.floor(u / every);
+      if (chance(bay, 7) > 0.7) {
+        const x = Math.abs(u - (bay + 0.5) * every);
+        if (Math.abs(up - high * 0.55) < 0.07 || (up < high * 0.55 && x < 0.06))
+          return false;
+      }
+      return true;
+    };
+
     /** A plate in the house's frame: its middle, which of the frame's axes it spans, and its half sizes. */
     function plate(
       l: number,
@@ -859,7 +888,11 @@ export function createWreck(
           high / 2,
           windows === "openings"
             ? (u, w) => arch(u, w, long / 2, high)
-            : openings(long / 2),
+            : windows === "posts"
+              ? (u, w) => posts(u, w, long / 2, high)
+              : openings(long / 2),
+          0.16,
+          windows === "posts" ? 0.13 : undefined,
         );
       }
       // The deck over it.

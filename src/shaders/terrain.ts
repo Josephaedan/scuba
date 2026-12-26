@@ -132,7 +132,7 @@ export interface WreckLook {
   /** 0 (dull grey-olive steel) to 1 (deep rusty red-brown). */
   rust: number;
   /** Compile-time choice of overgrowth look: default coral keeps every existing site's shader byte-for-byte identical. */
-  growthKind?: "coral" | "algae";
+  growthKind?: "coral" | "algae" | "silt";
   /** See `solidShading` in the site schema. */
   solid?: boolean;
   /** See `solidTint` in the site schema. */
@@ -150,7 +150,8 @@ export const terrainLayered = (
   choice: SurfaceChoice,
   look: WreckLook = DEFAULT_WRECK_LOOK,
 ) => {
-  const isAlgae = look.growthKind === "algae";
+  const isSilt = look.growthKind === "silt",
+    isAlgae = look.growthKind === "algae" || isSilt;
   // Algae and solid-shaded wrecks carry the material apart from the normal: where the corners of a triangle face
   // different ways, the normal between them is shorter, and a plate of the hull would pass for sand or rock.
   const carried = isAlgae || !!look.solid;
@@ -282,7 +283,14 @@ ${isAlgae ? "" : `  if(d<16.){let own=ovs.c;ovs=wreckGrowth(ovs,bent,triN,.75,dx
   ovs.g*=calm;
   ovs.ao=clamp(ovs.ao*mix(.70,1.,smoothstep(.18,.68,coMix)),.34,1.);`
 }
-  s=Surf(mix(ovs.c,s.c,plateKeep),mix(ovs.h,s.h,plateKeep),mix(ovs.g,s.g,plateKeep),mix(ovs.ao,s.ao,plateKeep),1.);
+${
+  isSilt
+    ? `  // dark crust in clumps, and small patches where the rust shows
+  ovs.c*=1.-.55*smoothstep(.54,.68,vn(bent*.9+13.)*.65+lump*.35);
+  ovs.c=mix(ovs.c,mix(vec3f(.16,.055,.018),vec3f(.30,.12,.035),lump),smoothstep(.66,.76,vn(bent*1.6+5.))*.85);
+`
+    : ""
+}  s=Surf(mix(ovs.c,s.c,plateKeep),mix(ovs.h,s.h,plateKeep),mix(ovs.g,s.g,plateKeep),mix(ovs.ao,s.ao,plateKeep),1.);
  }
  // Pale crust / silt on edges and upward faces.
  let paleCol=${isAlgae ? "vec3f(.245,.225,.142)" : "mix(vec3f(.235,.20,.125),vec3f(.33,.125,.07),ru*.9)"};
@@ -409,12 +417,14 @@ ${
   cav=mix(cav,mix(.7,1.,fine),silt);
   gloss=mix(gloss,.0,silt);
  }
- // Painted porcelain, white and crimson: only the Coolidge's Lady. Silt and years have only dimmed it.
+ // Old painted porcelain, cream and faded pink: only the Coolidge's Lady. Chipped, and silted where it faces up.
  if(m>9.5){
   let fine=vn(i.p*23.+19.)*.5+vn(i.p*61.+7.)*.5;
-  var paint=select(vec3f(.78,.73,.62),vec3f(.50,.025,.035),m>10.5);
-  paint=mix(paint,vec3f(.34,.20,.08),smoothstep(.62,.80,vn(i.p*9.+41.))*.55);
-  alb=paint*(.85+.3*fine);cav=mix(.8,1.,fine);gloss=.25;
+  var paint=select(vec3f(.52,.45,.30),vec3f(.34,.13,.11),m>10.5);
+  paint=mix(paint,vec3f(.40,.26,.08),smoothstep(.56,.76,vn(i.p*7.+3.))*.55);
+  paint=mix(paint,vec3f(.09,.065,.04),smoothstep(.73,.8,vn(i.p*19.+41.))*.6);
+  paint=mix(paint,vec3f(.17,.165,.09),smoothstep(.2,.8,N.y)*.7+smoothstep(.55,.85,vn(i.p*3.5+9.))*.28);
+  alb=paint*(.86+.24*fine);cav=mix(.75,1.,fine);gloss=.18;
  }
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(${isAlgae ? ".02,.85" : ".10,.55"},i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));

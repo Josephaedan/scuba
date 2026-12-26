@@ -719,11 +719,12 @@
                     "type": "boolean"
                   },
                   "growthKind": {
-                    "description": "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
+                    "description": "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks) or silt (the same colours with dark crust and small rusty patches, and no tufts).",
                     "type": "string",
                     "enum": [
                       "coral",
-                      "algae"
+                      "algae",
+                      "silt"
                     ]
                   },
                   "tuftLength": {
@@ -877,7 +878,7 @@
                     }
                   },
                   "parts": {
-                    "maxItems": 200,
+                    "maxItems": 400,
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -1086,12 +1087,13 @@
                                 "exclusiveMinimum": 0
                               },
                               "windows": {
-                                "description": "Round ports along its walls, square panes along its front and sides, or a row of tall arched openings along its sides with stanchions before them.",
+                                "description": "Round ports along its walls, square panes along its front and sides, a row of tall arched openings along its sides with stanchions before them, or posts: the sides eaten away to thin uneven posts, some leaning or broken, with a few window frames left.",
                                 "type": "string",
                                 "enum": [
                                   "ports",
                                   "panes",
-                                  "openings"
+                                  "openings",
+                                  "posts"
                                 ]
                               }
                             },
