@@ -93,6 +93,8 @@ export function terrainWgsl(
   const noiseApply = pc
     ? "{let r=ns*(2.6*n+1.25*m+.45*c+.35*sin(p.y*1.5+n*4.)+(1.9*max(0.,.2-abs(m+.1*c))/.2)*smoothstep(-.2,.5,n))*.65;d+=(r/(1.+abs(r)))*.9;}"
     : "d+=ns*(2.6*n+1.25*m+.45*c+.35*sin(p.y*1.5+n*4.)+(1.9*max(0.,.2-abs(m+.1*c))/.2)*smoothstep(-.2,.5,n));";
+  // The compiler copies every call out in full, and terrainExact is most of a shader. So it is called from one
+  // place in a loop, not from two: a shader compiles in half the time.
   return `
 //terrain-query-begin
 ${cached(t, lookup)}
@@ -114,7 +116,9 @@ ${ships}
  return d;}
 fn terrainExact(p:vec3f)->f32{let rock=terrainRock(p);let above=(p.y-terrainFloor(p.x,p.z))${safe};let h=clamp(.5+.5*(above-rock)/${t.blend},0.,1.);return above+(rock-above)*h-${t.blend}*h*(1.-h);}
 fn terrainDistance(p:vec3f)->f32{let c=clamp(p,vec3f(${t.low}),vec3f(${t.high}));if(all(c==p)){return terrainCached(p);}
- var d=terrainExact(p);let w=1.-length(p-c)/${t.fade}.;if(w>0.){d+=(terrainCached(c)-terrainExact(c))*w;}return d;}
+ let w=1.-length(p-c)/${t.fade}.;var d=0.;var at=p;
+ for(var k=0;k<2;k++){let e=terrainExact(at);if(k==0){d=e;if(w<=0.){break;}at=c;}else{d+=(terrainCached(c)-e)*w;}}
+ return d;}
 //terrain-query-end
 `;
 }

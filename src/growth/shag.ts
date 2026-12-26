@@ -1,6 +1,7 @@
 // The shaggy coat of a wreck overgrown by algae and hydroids: short stiff tufts on every face, thick and long in
 // clumps along beams, posts and plate edges, so that their outline is ragged as in photographs. Drawn as plain
 // blades of one triangle each, made in the vertex shader from one small record per tuft.
+import { hypot3 } from "../maths/hypot";
 import { vn } from "../maths/noise";
 import { MATERIAL, type Terrain } from "../terrain/mesh";
 import { rng } from "./rng";
@@ -41,51 +42,88 @@ const kept = (d: number, far: number) =>
   Math.min(1, Math.exp((6 - d) / (far * 0.55))) *
   Math.min(1, Math.max(0, (far - d) / (far * 0.25)));
 
+/** The placed tufts, in the order of their cubes. */
+export interface Tufts {
+  rows: Float32Array;
+  cells: Cell[];
+}
+
+/** The number `k` of a point in the triangle of the corners that begin at a, b and c. */
+const at = (
+  V: Float32Array,
+  a: number,
+  b: number,
+  c: number,
+  k: number,
+  u: number,
+  w: number,
+) => V[a + k] + (V[b + k] - V[a + k]) * u + (V[c + k] - V[a + k]) * w;
+
 /** The tufts, sorted by cube; within one they are in random order, so that any first part is an even thinning. */
 export function placeShag(
-  T: Terrain,
+  T: Pick<Terrain, "V" | "I"> & {
+    field: Pick<Terrain["field"], "floorHeight" | "floorTop" | "moundsFrom">;
+  },
   length = 1,
-): { rows: Float32Array; cells: Cell[] } {
+): Tufts {
   const R = rng("wreck shag"),
     { V, I } = T,
-    { floorHeight } = T.field,
-    byCell = new Map<string, number[][]>();
-  const isShip = (k: number) =>
-    Math.hypot(V[k * 8 + 3], V[k * 8 + 4], V[k * 8 + 5]) > MATERIAL.wreck - 0.4;
+    { floorHeight, floorTop, moundsFrom } = T.field;
+  // What each corner is made of; 0 off the ship.
+  const madeOf = new Float64Array(V.length / 8);
+  for (let k = 0; k < madeOf.length; k++) {
+    const made = hypot3(V[k * 8 + 3], V[k * 8 + 4], V[k * 8 + 5]);
+    if (made > MATERIAL.wreck - 0.4) madeOf[k] = made;
+  }
+  // Every tuft found, ROW numbers each, and the tufts of each cube. There are hundreds of thousands.
+  let found = new Float64Array(ROW << 16),
+    n = 0;
+  const byCell = new Map<number, number[]>();
+  // One tuft is mostly in the same cube as the one before it.
+  let lastKey = -1,
+    cell: number[] = [];
   for (let t = 0; t < I.length; t += 3) {
     const a = I[t],
       b = I[t + 1],
-      c = I[t + 2];
-    if (!isShip(a) || !isShip(b) || !isShip(c)) continue;
-    const A = V.subarray(a * 8, a * 8 + 8),
-      B = V.subarray(b * 8, b * 8 + 8),
-      C = V.subarray(c * 8, c * 8 + 8);
-    // what each corner is made of; the normal between them is shorter than theirs, so it cannot tell
-    const made3 = [A, B, C].map((q) => Math.hypot(q[3], q[4], q[5]));
-    const ux = B[0] - A[0],
-      uy = B[1] - A[1],
-      uz = B[2] - A[2],
-      wx = C[0] - A[0],
-      wy = C[1] - A[1],
-      wz = C[2] - A[2];
+      c = I[t + 2],
+      madeA = madeOf[a],
+      madeB = madeOf[b],
+      madeC = madeOf[c];
+    if (!madeA || !madeB || !madeC) continue;
+    const A = a * 8,
+      B = b * 8,
+      C = c * 8;
+    const ux = V[B] - V[A],
+      uy = V[B + 1] - V[A + 1],
+      uz = V[B + 2] - V[A + 2],
+      wx = V[C] - V[A],
+      wy = V[C + 1] - V[A + 1],
+      wz = V[C + 2] - V[A + 2];
+    // Well above the floor the whole triangle over: then its height need not be asked for each tuft.
+    const high =
+      Math.min(V[A + 1], V[B + 1], V[C + 1]) > floorTop + 0.13 &&
+      Math.max(
+        Math.abs(V[A]) + Math.abs(V[A + 2]),
+        Math.abs(V[B]) + Math.abs(V[B + 2]),
+        Math.abs(V[C]) + Math.abs(V[C + 2]),
+      ) < moundsFrom;
     const area =
-      0.5 * Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx);
-    let n = Math.floor(area * DENSITY + R.next());
-    for (; n > 0; n--) {
+      0.5 * hypot3(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx);
+    for (let left = Math.floor(area * DENSITY + R.next()); left > 0; left--) {
       let u = R.next(),
         w = R.next();
       if (u + w > 1) {
         u = 1 - u;
         w = 1 - w;
       }
-      const row = new Array<number>(8);
-      for (let k = 0; k < 8; k++)
-        row[k] = A[k] + (B[k] - A[k]) * u + (C[k] - A[k]) * w;
-      const [x, y, z, nx, ny, nz, light, shade] = row,
-        long = Math.hypot(nx, ny, nz),
-        made = made3[0] + (made3[1] - made3[0]) * u + (made3[2] - made3[0]) * w,
+      // the normal between the corners is shorter than theirs, so it cannot tell what is there
+      const x = V[A] + ux * u + wx * w,
+        y = V[A + 1] + uy * u + wy * w,
+        z = V[A + 2] + uz * u + wz * w,
+        made = madeA + (madeB - madeA) * u + (madeC - madeA) * w,
         edge = Math.min(1, Math.max(0, (made - MATERIAL.wreck) * 1.6));
-      if (y > -0.6 || y - floorHeight(x, z) < 0.12) continue;
+      if (y > -0.6 || (!high && y - floorHeight(x, z) < 0.12)) continue;
+      const light = at(V, A, B, C, 6, u, w);
       // Clumps about a metre across, and knots a hand wide in them.
       const clump =
           0.6 * vn(x * 1.1 + 40, y * 1.1, z * 1.1) +
@@ -96,50 +134,74 @@ export function placeShag(
       const size =
         (0.06 + 0.05 * R.next()) * (1 - edge) * (0.6 + 1.0 * thick) +
         edge * (0.07 + 0.2 * thick * (0.55 + 0.45 * R.next()));
-      const key = `${Math.floor(x / CELL)},${Math.floor(y / CELL)},${Math.floor(z / CELL)}`;
-      const cell = byCell.get(key) ?? [];
-      if (!cell.length) byCell.set(key, cell);
-      cell.push([
-        x,
-        y,
-        z,
-        size * length,
-        nx / long,
-        ny / long,
-        nz / long,
-        R.next(),
-        light,
-        shade,
-        R.next(),
-        edge,
-      ]);
+      const key =
+        Math.floor(x / CELL) +
+        512 +
+        1024 *
+          (Math.floor(y / CELL) + 512 + 1024 * (Math.floor(z / CELL) + 512));
+      if (key !== lastKey) {
+        lastKey = key;
+        const known = byCell.get(key);
+        if (known) cell = known;
+        else byCell.set(key, (cell = []));
+      }
+      cell.push(n);
+      const nx = at(V, A, B, C, 3, u, w),
+        ny = at(V, A, B, C, 4, u, w),
+        nz = at(V, A, B, C, 5, u, w),
+        long = hypot3(nx, ny, nz);
+      if ((n + 1) * ROW > found.length) {
+        const more = new Float64Array(found.length * 2);
+        more.set(found);
+        found = more;
+      }
+      const o = n * ROW;
+      found[o] = x;
+      found[o + 1] = y;
+      found[o + 2] = z;
+      found[o + 3] = size * length;
+      found[o + 4] = nx / long;
+      found[o + 5] = ny / long;
+      found[o + 6] = nz / long;
+      found[o + 7] = R.next();
+      found[o + 8] = light;
+      found[o + 9] = at(V, A, B, C, 7, u, w);
+      found[o + 10] = R.next();
+      found[o + 11] = edge;
+      n++;
     }
   }
-  const all = [...byCell.values()],
-    rows = new Float32Array(all.reduce((s, c) => s + c.length, 0) * ROW),
+  const rows = new Float32Array(n * ROW),
     cells: Cell[] = [];
   let first = 0;
-  for (const cell of all) {
-    cell.sort((p, q) => p[7] - q[7]);
-    const at: [number, number, number] = [0, 0, 0];
-    cell.forEach((r, k) => {
-      r[7] = k / cell.length;
-      rows.set(r, (first + k) * ROW);
-      for (let j = 0; j < 3; j++) at[j] += r[j] / cell.length;
-    });
-    const reach =
-      Math.sqrt(
-        cell.reduce(
-          (m, r) =>
-            Math.max(
-              m,
-              (r[0] - at[0]) ** 2 + (r[1] - at[1]) ** 2 + (r[2] - at[2]) ** 2,
-            ),
-          0,
-        ),
-      ) + 0.3;
-    cells.push({ first, count: cell.length, at, reach });
-    first += cell.length;
+  for (const tufts of byCell.values()) {
+    // By rank, then by the order they were found in. A rank is a whole number of 2 ** -32, so both fit in one
+    // number exactly, and numbers sort many times faster than anything that needs a rule.
+    const cell = Float64Array.from(
+      tufts,
+      (k, j) => found[k * ROW + 7] * 2 ** 53 + j,
+    )
+      .sort()
+      .map((x) => tufts[x - Math.floor(x / 2 ** 21) * 2 ** 21]);
+    const middle: [number, number, number] = [0, 0, 0],
+      count = cell.length;
+    for (let k = 0; k < count; k++) {
+      const from = cell[k] * ROW,
+        to = (first + k) * ROW;
+      for (let j = 0; j < ROW; j++) rows[to + j] = found[from + j];
+      rows[to + 7] = k / count;
+      for (let j = 0; j < 3; j++) middle[j] += found[from + j] / count;
+    }
+    let far = 0;
+    for (const k of cell)
+      far = Math.max(
+        far,
+        (found[k * ROW] - middle[0]) ** 2 +
+          (found[k * ROW + 1] - middle[1]) ** 2 +
+          (found[k * ROW + 2] - middle[2]) ** 2,
+      );
+    cells.push({ first, count, at: middle, reach: Math.sqrt(far) + 0.3 });
+    first += count;
   }
   return { rows, cells };
 }
@@ -147,10 +209,8 @@ export function placeShag(
 export function createShag(
   dev: GPUDevice,
   globals: GPUBuffer,
-  T: Terrain,
-  length?: number,
+  { rows, cells }: Tufts,
 ): Shag {
-  const { rows, cells } = placeShag(T, length);
   const buffer = dev.createBuffer({
     size: Math.max(rows.byteLength, ROW * 4),
     usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
@@ -176,7 +236,7 @@ export function createShag(
         const x = at[0] - eye[0],
           y = at[1] - eye[1],
           z = at[2] - eye[2],
-          d = Math.hypot(x, y, z),
+          d = hypot3(x, y, z),
           near = Math.max(0, d - reach);
         // behind the eye, or well out of the widest view
         if (

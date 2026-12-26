@@ -1,5 +1,6 @@
 // Vegetation placement, instancing, LOD crossfading, diver/fish pushing, and ?plant= specimen view.
 // Completely isolated from the reef's random stream: sites without `vegetation` do zero work here.
+import { hypot2, hypot3 } from "../maths/hypot";
 import type { Site } from "../config/parse";
 import { hex } from "../maths/colour";
 import type { Vec, Vec3 } from "../maths/types";
@@ -110,7 +111,7 @@ export function placeVegetation(T: Terrain, site: Site): PlantInstance[] {
         const list = cells.get(`${sp}:${gx + dx},${gz + dz}`);
         if (!list) continue;
         for (const o of list) {
-          const d = Math.hypot(o[0] - p[0], o[2] - p[2]);
+          const d = hypot2(o[0] - p[0], o[2] - p[2]);
           if (d < spacing) return false;
         }
       }
@@ -155,7 +156,7 @@ export function placeVegetation(T: Terrain, site: Site): PlantInstance[] {
       }
       // Keep plants slightly clear of the exact start spot so the diver never spawns inside a stipe.
       if (
-        Math.hypot(p[0] - site.start.x, p[2] - site.start.z) < 2.2 &&
+        hypot2(p[0] - site.start.x, p[2] - site.start.z) < 2.2 &&
         h.reachesSurface
       )
         continue;
@@ -405,7 +406,7 @@ export function createVegetation(
           const dx = inst.p[0] - eye[0];
           const dy = clampedY - eye[1];
           const dz = inst.p[2] - eye[2];
-          const dist = Math.hypot(dx, dy, dz);
+          const dist = hypot3(dx, dy, dz);
           if (dist > far) continue;
           if (dist > 4.5) {
             const q = sub([inst.p[0], clampedY, inst.p[2]], eye);

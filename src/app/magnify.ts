@@ -3,6 +3,7 @@
 //
 // Where the patch is comes from the depth that was drawn, so it is the same for shaped rock, growth, wrecks and
 // sand, and the eye's way to it is one already seen to be clear.
+import { hypot2 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import { clamp } from "../maths/util";
 import { add, cross, dot, len, norm, sub } from "../maths/vec";
@@ -471,16 +472,14 @@ export function createMagnifier(dev: GPUDevice): Magnifier {
             if (ahead < 0.15 || len(sub(subject.p, diver)) > REACH) return [];
             const x = dot(v, right) / (ahead * tn * asp),
               y = dot(v, up) / (ahead * tn),
-              off = Math.hypot(x * asp, y);
+              off = hypot2(x * asp, y);
             return off < 0.22 ? [{ x, y, subject, off }] : [];
           })
           .sort((a, b) => a.off - b.off);
         picks.push(...near.slice(0, 8));
         for (let i = -3; i <= 3; i++)
           for (let j = -3; j <= 3; j++) grid.push({ x: i * 0.09, y: j * 0.15 });
-        grid.sort(
-          (a, b) => Math.hypot(a.x * asp, a.y) - Math.hypot(b.x * asp, b.y),
-        );
+        grid.sort((a, b) => hypot2(a.x * asp, a.y) - hypot2(b.x * asp, b.y));
       }
       picks.push(...grid);
       picks.length = Math.min(picks.length, PIXELS);
@@ -557,7 +556,7 @@ export function createMagnifier(dev: GPUDevice): Magnifier {
         let best = found[0];
         if (best)
           for (const c of found)
-            if (Math.hypot(c.x * asp, c.y) < 0.2 && c.lin < best.lin - 0.12)
+            if (hypot2(c.x * asp, c.y) < 0.2 && c.lin < best.lin - 0.12)
               best = c;
         if (best?.subject) return aimAt(best.subject, from, distance);
         if (best) return aim(best.on, best.half, from, false);

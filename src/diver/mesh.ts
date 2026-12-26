@@ -1,4 +1,5 @@
 // Diver mesh, polygonised from one smooth distance function.
+import { hypot3 } from "../maths/hypot";
 import type { Vec3, Vec } from "../maths/types";
 import {
   ACC,
@@ -141,8 +142,8 @@ export function diverMesh() {
   };
   const ell = (c: Vec, r: Vec) => (q: Vec) => {
     const v = sub(q, c),
-      k = Math.hypot(v[0] / r[0], v[1] / r[1], v[2] / r[2]),
-      m = Math.hypot(v[0] / r[0] ** 2, v[1] / r[1] ** 2, v[2] / r[2] ** 2);
+      k = hypot3(v[0] / r[0], v[1] / r[1], v[2] / r[2]),
+      m = hypot3(v[0] / r[0] ** 2, v[1] / r[1] ** 2, v[2] / r[2] ** 2);
     return (k * (k - 1)) / (m || 1);
   };
   // Fuller, athletic, clean-silhouette torso with a swimmer's proportions:
@@ -160,7 +161,7 @@ export function diverMesh() {
       depth = 1.72 - 0.34 * ss(0.12, 0.72, t),
       z = (q[2] - cub(TB, t)) * depth,
       y = q[1] - clamp(q[1], -0.065, 0.48);
-    return (Math.hypot(q[0], y * 1.15, z) - w) * 0.8;
+    return (hypot3(q[0], y * 1.15, z) - w) * 0.8;
   };
   const skull = ell([0, 0.678, 0.006], [0.072, 0.092, 0.092]),
     jaw = ell([0, 0.622, -0.028], [0.05, 0.048, 0.056]),
@@ -548,7 +549,7 @@ export function diverMesh() {
           x = dot(v, D),
           y = dot(v, U),
           z = dot(v, N);
-        return (Math.hypot(x / 0.04, y / 0.036, z / 0.0175) - 1) * 0.0175;
+        return (hypot3(x / 0.04, y / 0.036, z / 0.0175) - 1) * 0.0175;
       },
       th = s * Math.sign(U[0] || 1) * -1;
     const fg = [-1.5, -0.5, 0.5, 1.5].map((i) => {

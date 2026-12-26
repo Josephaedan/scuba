@@ -1,5 +1,6 @@
 // The shelled snail family: a smooth egg (cowries), a spindle with long beaks, or a murex with fronds, over a
 // soft foot with two tentacles.
+import { hypot2 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import { add, norm } from "../maths/vec";
 import { Builder, Move, type MacroMesh } from "./mesh";
@@ -57,7 +58,7 @@ function murex(b: Builder, f: Body, lift: number, hi: boolean): void {
   };
   // how far a point of the surface is from the opening's middle, 1 at its rim
   const open = (s: number, g: number) =>
-    Math.hypot((s - mouth.s) / mouth.ds, (g - mouth.g) / mouth.dg);
+    hypot2((s - mouth.s) / mouth.ds, (g - mouth.g) / mouth.dg);
   const at = (s: number, g: number, out = 0): Vec3 => {
     const turn = s * 8 + g / 6.28318,
       step = turn - Math.floor(turn),

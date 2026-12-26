@@ -5,6 +5,7 @@
 // - Swimmers leave/arrive beyond visibility range, never popping in or out in view and never crossing rock.
 // - Nocturnal species stay sheltered near the reef by day and forage actively at night.
 // - Predators patrol toward schools and make short lunging bursts in early morning; schools tighten/flee.
+import { hypot3 } from "../maths/hypot";
 import type { Site } from "../config/parse";
 import type { Fish } from "../fish/base";
 import type { TimeSlot } from "../species/schema";
@@ -776,7 +777,7 @@ export function updateSchoolSchedule(
   const dx = target[0] - sc.offset[0];
   const dy = target[1] - sc.offset[1];
   const dz = target[2] - sc.offset[2];
-  const rem = Math.hypot(dx, dy, dz);
+  const rem = hypot3(dx, dy, dz);
   const step = Math.min(rem, MAX_SCHOOL_SPEED * Math.max(dt, 0));
   if (rem > 1e-4) {
     const k = step / rem;

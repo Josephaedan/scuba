@@ -1,4 +1,5 @@
 // Wildlife behaviour: each solitary fish picks targets, steers away from rock and the diver, and swims.
+import { hypot2 } from "../maths/hypot";
 import { clamp, rr } from "../maths/util";
 import { R, drawingFrom } from "../maths/random";
 import { moveAnimal } from "./animals";
@@ -121,7 +122,7 @@ export function swimFish(
       // Face into the current while hovering, with gentle natural sway.
       const fx = csp > 0.05 ? -cv[0] / csp + 0.25 * Math.cos(a) : Math.cos(a);
       const fz = csp > 0.05 ? -cv[2] / csp + 0.25 * Math.sin(a) : Math.sin(a);
-      const fL = Math.hypot(fx, fz) || 1;
+      const fL = hypot2(fx, fz) || 1;
       const hx = fx / fL;
       const hz = fz / fL;
       f.d = down ? [hx * (1 - down), -down, hz * (1 - down)] : [hx, 0.05, hz];

@@ -1,11 +1,13 @@
 // The thin parts of a wreck that has been under water for generations: plates, frames, beams and rails grown
 // together under one skin. Every part is added to a single distance field, swollen and roughened, and the skin of
 // that field is drawn. So parts that touch are welded, broken edges are round, and nothing is flat or sharp.
+import { hypot2, hypot3 } from "../maths/hypot";
 import { vn } from "../maths/noise";
+import { Numbers } from "../maths/numbers";
 import { len, norm, sub } from "../maths/vec";
 import type { Vec3 } from "../maths/types";
 import type { Slab } from "./slab";
-import type { Tube } from "./wreck";
+import type { Tube, WreckShape } from "./wreck";
 
 /** Size of the cells the skin is drawn in, m. */
 const CELL = 0.17;
@@ -24,8 +26,8 @@ const JOINED = 8;
 
 export interface Crust {
   /** Position, unit normal and edge (0 on a face, 1 on a rim) of every corner, seven numbers each. */
-  v: number[];
-  i: number[];
+  v: Float64Array;
+  i: Uint32Array;
   /** Where pieces were left out because nothing held them up. */
   fell: Vec3[];
 }
@@ -36,11 +38,13 @@ export const crusted = (t: Tube): boolean =>
 
 /** Distance to the nearest `on` cell of a w by h grid, in cells (Felzenszwalb and Huttenlocher). */
 function distances(on: Uint8Array, w: number, h: number): Float32Array {
-  const f = new Float32Array(w * h).map((_, k) => (on[k] ? 0 : 1e6));
+  const f = new Float32Array(w * h),
+    long = Math.max(w, h),
+    g = new Float32Array(long),
+    v = new Int32Array(long),
+    z = new Float32Array(long + 1);
+  for (let k = 0; k < f.length; k++) f[k] = on[k] ? 0 : 1e6;
   const pass = (n: number, at: number, step: number) => {
-    const g = new Float32Array(n),
-      v = new Int32Array(n),
-      z = new Float32Array(n + 1);
     for (let q = 0; q < n; q++) g[q] = f[at + q * step];
     let k = 0;
     z[0] = -1e9;
@@ -64,7 +68,8 @@ function distances(on: Uint8Array, w: number, h: number): Float32Array {
   };
   for (let x = 0; x < w; x++) pass(h, x, w);
   for (let y = 0; y < h; y++) pass(w, y * w, 1);
-  return f.map(Math.sqrt);
+  for (let k = 0; k < f.length; k++) f[k] = Math.sqrt(f[k]);
+  return f;
 }
 
 /** Distance from the outline of a plate's own holes, m: above 0 in a hole. Undefined where it has none. */
@@ -88,22 +93,24 @@ function holeField(s: Slab): ((u: number, w: number) => number) | undefined {
       nw,
     ),
     toHole = distances(open, nu, nw);
-  let d = toPlate.map((x, k) => (x - toHole[k]) * H);
-  // Evened out, so that the steps of the grid and the teeth of a tear go.
+  let d = toPlate;
+  for (let k = 0; k < d.length; k++) d[k] = (d[k] - toHole[k]) * H;
+  // Evened out, so that the steps of the grid and the teeth of a tear go: each point is the mean of those round it.
   for (let pass = 0; pass < 2; pass++) {
     const from = d;
-    d = from.map((_, k) => {
-      const i = k % nu,
-        j = (k - i) / nu;
-      let sum = 0,
-        n = 0;
-      for (let y = Math.max(0, j - 1); y <= Math.min(nw - 1, j + 1); y++)
-        for (let x = Math.max(0, i - 1); x <= Math.min(nu - 1, i + 1); x++) {
-          sum += from[x + y * nu];
-          n++;
-        }
-      return sum / n;
-    });
+    // the two lists take turns
+    d = pass ? toPlate : toHole;
+    for (let j = 0; j < nw; j++)
+      for (let i = 0; i < nu; i++) {
+        const y0 = j ? j - 1 : 0,
+          y1 = j < nw - 1 ? j + 1 : j,
+          x0 = i ? i - 1 : 0,
+          x1 = i < nu - 1 ? i + 1 : i;
+        let sum = 0;
+        for (let y = y0; y <= y1; y++)
+          for (let k = x0 + y * nu; k <= x1 + y * nu; k++) sum += from[k];
+        d[i + j * nu] = sum / ((y1 - y0 + 1) * (x1 - x0 + 1));
+      }
   }
   return (u, w) => {
     const x = Math.min(nu - 1.001, Math.max(0, (u + s.hx) / du)),
@@ -133,7 +140,7 @@ function outlineDistance(o: [number, number][], u: number, w: number): number {
         1,
         Math.max(0, ((u - ax) * ex + (w - ay) * ey) / (ex * ex + ey * ey || 1)),
       );
-    best = Math.min(best, Math.hypot(u - ax - ex * t, w - ay - ey * t));
+    best = Math.min(best, hypot2(u - ax - ex * t, w - ay - ey * t));
     if (by > w !== ay > w && u < ((ax - bx) * (w - by)) / (ay - by) + bx)
       inside = !inside;
   }
@@ -148,19 +155,37 @@ interface Block {
   /** The field, and how much of a rim the nearest part is there. */
   d: Float32Array;
   edge: Float32Array;
-  /** The corner of the skin in each cell, or -1. */
-  id: Int32Array;
+  /** The part, by its place in the ship's lists, that first reached here. */
+  by: number;
 }
 
-/** The skin over the plates and rods of a ship. `joined` is true inside the hull or the floor. */
-export function crustMesh(
-  slabs: Slab[],
-  tubes: Tube[],
-  joined: (p: Vec3) => boolean,
-): Crust {
+/** Some of the blocks round the thin parts of a ship. */
+export type Growing = Block[];
+
+/** The skin of the thin parts before what nothing holds up is taken from it, and which piece each corner is of. */
+export interface Skin {
+  v: Float64Array;
+  i: Uint32Array;
+  piece: Int32Array;
+}
+
+const keyOf = (x: number, y: number, z: number) =>
+  ((x + 512) * 1024 + y + 512) * 1024 + z + 512;
+
+/**
+ * The field round the plates and rods of a ship, roughened. It asks nothing of the rest of the terrain. With
+ * `share`, only the layers of blocks whose number leaves `first` over when divided by `every`, so that several
+ * workers can share a ship: no block's field depends on another's.
+ */
+export function growField(
+  ship: Pick<WreckShape, "slabs" | "tubes">,
+  share = { first: 0, every: 1 },
+): Growing {
+  const slabs = ship.slabs.filter((s) => !s.crisp),
+    tubes = ship.tubes.filter(crusted);
+  const mine = (bz: number) => (bz + 1024) % share.every === share.first;
+  let part = 0;
   const blocks = new Map<number, Block>();
-  const keyOf = (x: number, y: number, z: number) =>
-    ((x + 512) * 1024 + y + 512) * 1024 + z + 512;
   const blockAt = (x: number, y: number, z: number): Block => {
     const k = keyOf(x, y, z);
     let b = blocks.get(k);
@@ -173,7 +198,7 @@ export function crustMesh(
           z,
           d: new Float32Array(B ** 3).fill(1),
           edge: new Float32Array(B ** 3),
-          id: new Int32Array(B ** 3).fill(-1),
+          by: part,
         }),
       );
     return b;
@@ -188,7 +213,8 @@ export function crustMesh(
   ) => {
     const from = lo.map((v) => Math.floor((v - REACH) / CELL)),
       to = hi.map((v) => Math.ceil((v + REACH) / CELL));
-    for (let bz = from[2] >> 4; bz <= to[2] >> 4; bz++)
+    for (let bz = from[2] >> 4; bz <= to[2] >> 4; bz++) {
+      if (!mine(bz)) continue;
       for (let by = from[1] >> 4; by <= to[1] >> 4; by++)
         for (let bx = from[0] >> 4; bx <= to[0] >> 4; bx++) {
           let b: Block | undefined;
@@ -217,11 +243,14 @@ export function crustMesh(
                 b.d[at] = Math.min(old, d) - h * h * WELD * 0.25;
               }
         }
+    }
   };
 
   for (const s of slabs) {
-    const hole = holeField(s),
-      ox = s.o[0],
+    part++;
+    /** Worked out when the first point of this share needs it: many plates have none here. */
+    let hole: ReturnType<typeof holeField> | null = null;
+    const ox = s.o[0],
       oy = s.o[1],
       oz = s.o[2],
       ex0 = s.ex[0],
@@ -249,6 +278,7 @@ export function crustMesh(
       ragFn = typeof s.rag === "function" ? s.rag : undefined,
       ragNum = typeof s.rag === "number" ? s.rag : 0;
     for (let bz = fz >> 4; bz <= tz >> 4; bz++) {
+      if (!mine(bz)) continue;
       const k0 = Math.max(fz, bz * B),
         k1 = Math.min(tz, bz * B + B - 1);
       for (let by = fy >> 4; by <= ty >> 4; by++) {
@@ -281,10 +311,11 @@ export function crustMesh(
                   const qu = Math.abs(u) - hx,
                     qw = Math.abs(w) - hz;
                   d =
-                    Math.hypot(Math.max(qu, 0), Math.max(qw, 0)) +
+                    hypot2(Math.max(qu, 0), Math.max(qw, 0)) +
                     Math.min(Math.max(qu, qw), 0);
                 }
                 if (d > REACH) continue;
+                if (hole === null) hole = holeField(s);
                 if (hole) {
                   const hd = hole(u, w);
                   if (hd > d) d = hd;
@@ -294,7 +325,7 @@ export function crustMesh(
                 d +=
                   THICK * 0.6 + (rag ? rag * vn(x * 1.9, y * 1.9, z * 1.9) : 0);
                 const val =
-                  Math.hypot(Math.max(t, 0), Math.max(d, 0)) +
+                  hypot2(Math.max(t, 0), Math.max(d, 0)) +
                   Math.min(Math.max(t, d), 0) -
                   THICK;
                 if (val > REACH) continue;
@@ -317,6 +348,7 @@ export function crustMesh(
   }
 
   for (const t of tubes) {
+    part++;
     const run = sub(t.b, t.a),
       long = len(run),
       along = norm(run),
@@ -356,7 +388,7 @@ export function crustMesh(
           t.radius *
           (heavy ? 1.2 - 0.45 * u : 1) *
           (noiseScale ? 1 + noiseScale * vn(h * 1.3, tax * 3, taz * 3) : 1);
-        return Math.hypot(x - cx, y - cy, z - cz) - r - THICK * 0.7;
+        return hypot3(x - cx, y - cy, z - cz) - r - THICK * 0.7;
       },
       () => 0.35,
     );
@@ -377,44 +409,103 @@ export function crustMesh(
       );
     }
 
+  return [...blocks.values()];
+}
+
+/** Draws the skin of the field of a whole ship, given in one or more shares. */
+export function growSkin(shares: Growing[]): Skin {
+  // In the order one worker would have come to them: by part, and for each part along z, y and x.
+  const blocks = new Map(
+    shares
+      .flat()
+      .sort((a, b) => a.by - b.by || a.z - b.z || a.y - b.y || a.x - b.x)
+      .map((b) => [keyOf(b.x, b.y, b.z), b]),
+  );
+  /** The corner of the skin in each cell, or -1. */
+  const ids = new Map<number, Int32Array>();
   // The skin, one corner in each cell it passes through.
-  const v: number[] = [],
-    index: number[] = [],
+  const v = new Numbers(),
     P = B + 1,
+    PP = P * P,
     pad = new Float32Array(P ** 3),
-    corner = [0, 1, P, P + 1, P * P, P * P + 1, P * P + P, P * P + P + 1];
+    inside = new Uint8Array(P ** 3),
+    corner = [0, 1, P, P + 1, PP, PP + 1, PP + P, PP + P + 1];
   const cellId = (x: number, y: number, z: number): number =>
-    blocks.get(keyOf(x >> 4, y >> 4, z >> 4))?.id[
+    ids.get(keyOf(x >> 4, y >> 4, z >> 4))?.[
       (x & 15) + (y & 15) * B + (z & 15) * B * B
     ] ?? -1;
   // A cell reads the points past the end of its own block, so the blocks beside every one are needed too.
+  const empty = new Float32Array(B ** 3).fill(1),
+    noEdge = new Float32Array(B ** 3);
   for (const b of [...blocks.values()])
-    for (let n = 1; n < 8; n++)
-      blockAt(b.x - (n & 1), b.y - ((n >> 1) & 1), b.z - (n >> 2));
-  const quads: [number, number, number, number, boolean][] = [];
+    for (let n = 1; n < 8; n++) {
+      const [x, y, z] = [b.x - (n & 1), b.y - ((n >> 1) & 1), b.z - (n >> 2)],
+        k = keyOf(x, y, z);
+      if (!blocks.has(k))
+        blocks.set(k, { x, y, z, d: empty, edge: noEdge, by: 0 });
+    }
+  /** The blocks with something solid in them. Most have nothing. */
+  const solid = new Set<Growing[number]>();
+  for (const b of blocks.values())
+    for (let k = 0; k < b.d.length; k++)
+      if (b.d[k] < 0) {
+        solid.add(b);
+        break;
+      }
+  /** Where an edge between two points goes through the skin: the cell, and twice the axis, plus 1 if solid first. */
+  const crossed = new Numbers();
   for (const b of blocks.values()) {
-    let solid = false;
+    const near: (Growing[number] | undefined)[] = [];
+    let any = false;
+    for (let n = 0; n < 8; n++) {
+      const from = blocks.get(
+        keyOf(b.x + (n & 1), b.y + ((n >> 1) & 1), b.z + (n >> 2)),
+      );
+      near.push(from);
+      any ||= !!from && solid.has(from);
+    }
+    if (!any) continue;
+    any = false;
     for (let n = 0; n < 8; n++) {
       const [ox, oy, oz] = [n & 1, (n >> 1) & 1, n >> 2],
-        from = blocks.get(keyOf(b.x + ox, b.y + oy, b.z + oz));
-      for (let k = oz ? B : 0; k < (oz ? P : B); k++)
-        for (let j = oy ? B : 0; j < (oy ? P : B); j++)
-          for (let i = ox ? B : 0; i < (ox ? P : B); i++) {
-            const d = from
-              ? from.d[(i & 15) + (j & 15) * B + (k & 15) * B * B]
-              : 1;
-            pad[i + j * P + k * P * P] = d;
-            if (d < 0) solid = true;
+        d = near[n]?.d ?? empty,
+        i0 = ox * B,
+        i1 = ox ? P : B;
+      for (let k = oz * B; k < (oz ? P : B); k++)
+        for (let j = oy * B; j < (oy ? P : B); j++) {
+          const from = (j & 15) * B + (k & 15) * B * B - i0,
+            to = j * P + k * PP;
+          for (let i = i0; i < i1; i++) {
+            const x = d[from + i];
+            pad[to + i] = x;
+            if (x < 0) {
+              inside[to + i] = 1;
+              any = true;
+            } else inside[to + i] = 0;
           }
+        }
     }
-    if (!solid) continue;
+    if (!any) continue;
+    const id = new Int32Array(B ** 3).fill(-1);
+    ids.set(keyOf(b.x, b.y, b.z), id);
     for (let k = 0; k < B; k++)
-      for (let j = 0; j < B; j++)
+      for (let j = 0; j < B; j++) {
+        const row = j * P + k * PP;
+        // Which of a cell's corners are solid, a bit each. Its far side is the near side of the next.
+        let side =
+          inside[row] |
+          (inside[row + P] << 2) |
+          (inside[row + PP] << 4) |
+          (inside[row + PP + P] << 6);
         for (let i = 0; i < B; i++) {
-          const at = i + j * P + k * P * P;
-          let mask = 0;
-          for (let c = 0; c < 8; c++)
-            if (pad[at + corner[c]] < 0) mask |= 1 << c;
+          const at = row + i,
+            next =
+              inside[at + 1] |
+              (inside[at + P + 1] << 2) |
+              (inside[at + PP + 1] << 4) |
+              (inside[at + PP + P + 1] << 6),
+            mask = side | (next << 1);
+          side = next;
           if (mask === 0 || mask === 255) continue;
           let x = 0,
             y = 0,
@@ -440,27 +531,32 @@ export function crustMesh(
               z += (c >> 2) + (axis === 2 ? t : 0);
               n++;
             }
-          const g = Math.hypot(gx, gy, gz) || 1,
+          const g = hypot3(gx, gy, gz) || 1,
             own = i + j * B + k * B * B,
-            [X, Y, Z] = [b.x * B + i, b.y * B + j, b.z * B + k];
-          b.id[own] = v.length / 7;
-          v.push(
-            (X + x / n) * CELL,
-            (Y + y / n) * CELL,
-            (Z + z / n) * CELL,
-            gx / g,
-            gy / g,
-            gz / g,
-            b.edge[own],
-          );
-          const inside = (mask & 1) === 1;
-          if (inside !== ((mask >> 1) & 1) > 0)
-            quads.push([X, Y, Z, 0, inside]);
-          if (inside !== ((mask >> 2) & 1) > 0)
-            quads.push([X, Y, Z, 1, inside]);
-          if (inside !== ((mask >> 4) & 1) > 0)
-            quads.push([X, Y, Z, 2, inside]);
+            X = b.x * B + i,
+            Y = b.y * B + j,
+            Z = b.z * B + k,
+            o = v.room(7),
+            to = v.a;
+          id[own] = o / 7;
+          to[o] = (X + x / n) * CELL;
+          to[o + 1] = (Y + y / n) * CELL;
+          to[o + 2] = (Z + z / n) * CELL;
+          to[o + 3] = gx / g;
+          to[o + 4] = gy / g;
+          to[o + 5] = gz / g;
+          to[o + 6] = b.edge[own];
+          const first = mask & 1;
+          for (let axis = 0; axis < 3; axis++)
+            if (first !== ((mask >> (1 << axis)) & 1)) {
+              const c = crossed.room(4);
+              crossed.a[c] = X;
+              crossed.a[c + 1] = Y;
+              crossed.a[c + 2] = Z;
+              crossed.a[c + 3] = axis * 2 + first;
+            }
         }
+      }
   }
 
   // Which piece of skin each corner is part of, so that the crumbs can be left out.
@@ -469,58 +565,82 @@ export function crustMesh(
     while (root[a] !== a) a = root[a] = root[root[a]];
     return a;
   };
-  for (const [x, y, z, axis, inside] of quads) {
-    const around =
-      axis === 0
-        ? [
-            cellId(x, y, z),
-            cellId(x, y - 1, z),
-            cellId(x, y - 1, z - 1),
-            cellId(x, y, z - 1),
-          ]
-        : axis === 1
-          ? [
-              cellId(x, y, z),
-              cellId(x, y, z - 1),
-              cellId(x - 1, y, z - 1),
-              cellId(x - 1, y, z),
-            ]
-          : [
-              cellId(x, y, z),
-              cellId(x - 1, y, z),
-              cellId(x - 1, y - 1, z),
-              cellId(x, y - 1, z),
-            ];
-    if (around.some((a) => a < 0)) continue;
-    const [a, c, d, e] = around;
-    if (inside) index.push(a, c, d, a, d, e);
-    else index.push(a, d, c, a, e, d);
-    for (const o of [c, d, e]) root[find(o)] = find(a);
+  const index = new Uint32Array((crossed.length / 4) * 6);
+  let last = 0;
+  for (let q = 0; q < crossed.length; q += 4) {
+    const x = crossed.a[q],
+      y = crossed.a[q + 1],
+      z = crossed.a[q + 2],
+      way = crossed.a[q + 3],
+      axis = way >> 1,
+      // the two ways across the edge
+      ax = axis === 2 ? 1 : 0,
+      ay = axis === 0 ? 1 : 0,
+      az = axis === 1 ? 1 : 0,
+      bx = axis === 1 ? 1 : 0,
+      by = axis === 2 ? 1 : 0,
+      bz = axis === 0 ? 1 : 0;
+    const a = cellId(x, y, z),
+      c = cellId(x - ax, y - ay, z - az),
+      d = cellId(x - ax - bx, y - ay - by, z - az - bz),
+      e = cellId(x - bx, y - by, z - bz);
+    if (a < 0 || c < 0 || d < 0 || e < 0) continue;
+    index[last] = index[last + 3] = a;
+    if (way & 1) {
+      index[last + 1] = c;
+      index[last + 2] = index[last + 4] = d;
+      index[last + 5] = e;
+    } else {
+      index[last + 1] = index[last + 5] = d;
+      index[last + 2] = c;
+      index[last + 4] = e;
+    }
+    last += 6;
+    root[find(c)] = find(a);
+    root[find(d)] = find(a);
+    root[find(e)] = find(a);
   }
-  const size = new Int32Array(root.length);
-  for (let k = 0; k < root.length; k++) size[find(k)]++;
+  return {
+    v: v.a.slice(0, v.length),
+    i: index.slice(0, last),
+    piece: root.map((_, k) => find(k)),
+  };
+}
+
+/** Leaves out the crumbs, and the pieces that nothing holds. `joined` is true inside the hull or the floor. */
+export function settleSkin(
+  { v, i: index, piece }: Skin,
+  joined: (p: Vec3) => boolean,
+): Crust {
+  const size = new Int32Array(piece.length);
+  for (const r of piece) size[r]++;
   // A piece that nothing holds up would hang in the water, and one that only grazes the hull seems to.
-  const rests = new Int32Array(root.length);
-  for (let k = 0; k < root.length; k++) {
-    const r = find(k);
+  const rests = new Int32Array(piece.length);
+  for (let k = 0; k < piece.length; k++) {
+    const r = piece[k];
     if (rests[r] < JOINED && joined([v[k * 7], v[k * 7 + 1], v[k * 7 + 2]]))
       rests[r]++;
   }
-  const place = new Int32Array(root.length).fill(-1),
-    kept: number[] = [],
+  const place = new Int32Array(piece.length).fill(-1),
+    kept = new Float64Array(v.length),
     fell: Vec3[] = [];
-  for (let k = 0; k < root.length; k++) {
-    if (rests[find(k)] < JOINED) {
+  let count = 0;
+  for (let k = 0; k < piece.length; k++) {
+    if (rests[piece[k]] < JOINED) {
       fell.push([v[k * 7], v[k * 7 + 1], v[k * 7 + 2]]);
       continue;
     }
-    if (size[find(k)] < CRUMB) continue;
-    place[k] = kept.length / 7;
-    for (let c = 0; c < 7; c++) kept.push(v[k * 7 + c]);
+    if (size[piece[k]] < CRUMB) continue;
+    for (let c = 0; c < 7; c++) kept[count * 7 + c] = v[k * 7 + c];
+    place[k] = count++;
   }
+  const settled = new Uint32Array(index.length);
+  let corners = 0;
+  for (let k = 0; k < index.length; k++)
+    if (place[index[k]] >= 0) settled[corners++] = place[index[k]];
   return {
-    v: kept,
+    v: kept.slice(0, count * 7),
     fell,
-    i: index.filter((k) => place[k] >= 0).map((k) => place[k]),
+    i: settled.slice(0, corners),
   };
 }
