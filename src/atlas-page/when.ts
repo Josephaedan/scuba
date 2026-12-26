@@ -40,13 +40,9 @@ function subtitle({ month, slot }: When): string {
   return `${MONTHS[month]}, ${label.toLowerCase()}`;
 }
 
-export function buildStartButton(
-  siteId: string,
-  when: When,
-  extraClass = "",
-): HTMLAnchorElement {
+function buildStartButton(siteId: string, when: When): HTMLAnchorElement {
   const a = document.createElement("a");
-  a.className = `go-dive ${extraClass}`.trim();
+  a.className = "go-dive";
   a.href = diveUrl(siteId, when);
   a.innerHTML = `${DIVER_ICON}<span><b>Start the dive</b><span class="go-sub">${subtitle(when)}</span></span>`;
   return a;
@@ -163,7 +159,8 @@ function radios(
 }
 
 /**
- * The picker under the chart, with the sun slider added to the chart itself.
+ * The picker under the chart, with the sun slider added to the chart itself and the
+ * Start button under the site's name.
  * It writes the choice into `when` and updates the page in place.
  */
 export function buildWhen(
@@ -187,9 +184,6 @@ export function buildWhen(
       <div class="when-line" aria-live="polite"></div>
     </div>
   `;
-  const start = buildStartButton(detail.id, when, "site-strip-go");
-  strip.appendChild(start);
-
   const sun = document.createElement("div");
   sun.className = "sun";
   // The slider is for dragging; the buttons under it carry the same choice for keys and screen readers.
@@ -200,6 +194,8 @@ export function buildWhen(
     </div>
   `;
   hero.appendChild(sun);
+  const start = buildStartButton(detail.id, when);
+  hero.querySelector(".site-hero-title")!.appendChild(start);
 
   const scroller = strip.querySelector<HTMLElement>(".when-scroll")!;
   const labels = strip.querySelector<HTMLElement>(".when-labels")!;
