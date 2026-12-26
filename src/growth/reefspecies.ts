@@ -803,7 +803,7 @@ export const REEF: ReefData[] = [
       ["#ff8820", "#d8500a"],
       ["#ffa028", "#cc480c"],
     ),
-    form: { cups: 7, radius: 0.11, height: 0.15, wide: 0.45 },
+    form: { cups: 7, tube: 0.15, radius: 0.11 },
   }),
   species({
     id: "tethya-californiana",
