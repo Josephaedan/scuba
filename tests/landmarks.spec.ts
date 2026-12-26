@@ -237,8 +237,8 @@ test("usat-liberty landmarks appear in view as approximate and hide behind the h
   const g = guard(page);
   await openDive(page, `${baseUrl}?site=usat-liberty`);
 
-  // Stern gun is on the sand seaward of the stern (41.7, -25, 33.7).
-  const gun = await lookAt(page, [48, -23, 40], [41.7, -25, 33.7]);
+  // Stern gun is on the sand seaward of the stern (41.7, -26.6, 33.7).
+  const gun = await lookAt(page, [46, -24, 33], [41.7, -26.6, 33.7]);
   expect(gun.landmarkName).toBe("Stern gun");
   expect(gun.landmarkMeta).toMatch(/approximate/i);
   expect(gun.seen).toContain("stern-gun");
@@ -246,14 +246,14 @@ test("usat-liberty landmarks appear in view as approximate and hide behind the h
     path: resolve(capturesDir, "landmark-liberty-stern-gun.png"),
   });
 
-  // Rudder swim-through at built depth (32.2, -14.9, 48.7).
-  const rud = await lookAt(page, [36.5, -14.9, 51], [32.2, -14.9, 48.7]);
+  // Rudder swim-through at built depth (35.2, -12.7, 48.2).
+  const rud = await lookAt(page, [39.5, -12.7, 50.5], [35.2, -12.7, 48.2]);
   expect(rud.landmarkName).toBe("Rudder swim-through");
   expect(rud.landmarkMeta).toMatch(/approximate/i);
   expect(rud.seen).toContain("rudder");
 
-  // Foredeck gun on the sand seaward of the bow (-23.3, -20, -54.7).
-  const fg = await lookAt(page, [-16, -18, -62], [-23.3, -20, -54.7]);
+  // Foredeck gun on the sand seaward of the bow (-23.3, -26.3, -54.7).
+  const fg = await lookAt(page, [-16, -24.3, -62], [-23.3, -26.3, -54.7]);
   expect(fg.landmarkName).toBe("Foredeck gun");
   expect(fg.landmarkMeta).toMatch(/approximate/i);
   expect(fg.seen).toContain("foredeck-gun");

@@ -241,7 +241,7 @@ Call `dive.close()` when you take the dive off the page.
 | `on(type, listener)`            | Listens. Returns a function that stops listening.                                                                                                                                 |
 | `close()`                       | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again.          |
 
-Options: `display` (`"shown"`, `"hidden"` until H is pressed, or `"off"`), `month`, `timeSlot`, `view` (`"first"` or `"third"`), `visibility` in metres, `torch`, and, for demos and tests, `camera`, `fish`, `coral`, `time`, `plating` (draws the ground as ship plating) and `unscheduled` (animals take no notice of the month or time of day).
+Options: `display` (`"shown"`, `"hidden"` until H is pressed, or `"off"`), `month`, `timeSlot`, `view` (`"first"` or `"third"`), `visibility` in metres, `torch`, and, for demos and tests, `camera`, `fish`, `coral`, `time`, `plating` (draws the ground as ship plating) `unscheduled` (animals take no notice of the month or time of day) and `animals` (`"graphic"`, the default, or `"natural"`).
 
 | Event                                | Sent                                                                                                                                                                                                                           |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -361,6 +361,7 @@ Add these to the end of the address. Several can be combined.
 - `torch=0`: start with the torch off.
 - `surfaces=plating`: draw the ground as ship plating, to look at that material.
 - `schedule=off`: animals take no notice of the month or time of day, as in the prototype. The comparison with the original uses it.
+- `animals=natural`: draw the animals with photographic hides instead of the graphic look (see `docs/animal-style.md`). The comparison with the original uses it.
 - `view=first`: start in first person. Default is third person.
 - `vis=metres`: how far the view reaches. Default `22`.
 

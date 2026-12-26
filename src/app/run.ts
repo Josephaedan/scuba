@@ -1,7 +1,7 @@
 // Start-up: builds the reef, the fish, the diver and the pipelines in the prototype's order.
 // The order of random draws is fixed. Changing it changes the whole reef.
 import { add } from "../maths/vec";
-import { buildZoo } from "../fish/zoo";
+import { buildZoo, type AnimalLook } from "../fish/zoo";
 import { fishOutline, fishParams } from "../fish/mesh";
 import type { Fish } from "../fish/base";
 import { compileSkins, paintSkins, TIERS } from "../fish/painter";
@@ -91,6 +91,8 @@ export interface BuildOptions {
   plating: boolean;
   /** Leaves out the wildlife's month and time of day. */
   unscheduled: boolean;
+  /** How the animals are drawn. */
+  animals: AnimalLook;
   /** Whether current & surge simulation pipelines are compiled (false for prototype equivalence). Default true. */
   currentsEnabled?: boolean;
   /** Where the simulation clock starts, in seconds. */
@@ -141,7 +143,7 @@ export function buildScene(o: BuildOptions): {
   cv.setAttribute("aria-label", `3D underwater view of ${site.name}`);
   rewindToReefStart();
 
-  const zoo = buildZoo(site, o.entries);
+  const zoo = buildZoo(site, o.entries, o.animals);
   const notices = zoo.problems.map((message, i): Notice => ({
     code: i < zoo.rejected ? "invalid-species" : "species",
     message,
@@ -202,6 +204,7 @@ export function buildScene(o: BuildOptions): {
       lit,
       T.field.layered ? surfaces.layered : surfaces.shader,
       T.field.layered,
+      o.animals === "graphic",
     ),
     boidsPipeline(
       dev,
@@ -210,7 +213,9 @@ export function buildScene(o: BuildOptions): {
     ),
     cullPipeline(dev, lit),
     diverPipeline(dev, lit),
-    zoo.fish.some((F) => F.motion) ? animalPipeline(dev, lit) : undefined,
+    zoo.fish.some((F) => F.motion)
+      ? animalPipeline(dev, lit, o.animals === "graphic")
+      : undefined,
     softCoralPipeline(dev, lit),
     reefPipeline(dev, lit),
     site.vegetation?.length || o.plant
