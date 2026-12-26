@@ -1,12 +1,11 @@
 // Plays the recorded breaths: a real inhale and exhale for each breath, never the same clip twice running.
 
-import url from "./breath.mp3?url";
 import type { BreathParams } from "./breath";
 import { EXHALES, INHALES, type Clip } from "./clips";
 
 /** Fetches the recording. Called once the visitor has turned sound on, so a dive opens without it. */
 export async function loadBreaths(ctx: BaseAudioContext): Promise<AudioBuffer> {
-  const got = await fetch(url);
+  const got = await fetch(new URL("./breath.mp3", import.meta.url));
   if (!got.ok) throw new Error(`breath.mp3: ${got.status}`);
   return ctx.decodeAudioData(await got.arrayBuffer());
 }
