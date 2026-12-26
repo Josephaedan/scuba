@@ -19,7 +19,14 @@
     },
     "group": {
       "type": "string",
-      "enum": ["odbl", "cc-by-sa", "cc-by", "cc-by-nc", "open", "corrections"]
+      "enum": [
+        "odbl",
+        "cc-by-sa",
+        "cc-by",
+        "cc-by-nc",
+        "open",
+        "corrections"
+      ]
     },
     "location": {
       "type": "array",
@@ -90,7 +97,13 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["max", "min", "charted-seabed", "sand", "crest"]
+            "enum": [
+              "max",
+              "min",
+              "charted-seabed",
+              "sand",
+              "crest"
+            ]
           },
           "metres": {
             "type": "number",
@@ -132,7 +145,10 @@
             "type": "string"
           }
         },
-        "required": ["kind", "metres"],
+        "required": [
+          "kind",
+          "metres"
+        ],
         "additionalProperties": false
       }
     },
@@ -146,7 +162,10 @@
             "maxItems": 12,
             "type": "array",
             "items": {
-              "type": ["number", "null"]
+              "type": [
+                "number",
+                "null"
+              ]
             }
           },
           "source": {
@@ -182,7 +201,9 @@
             "type": "string"
           }
         },
-        "required": ["celsius"],
+        "required": [
+          "celsius"
+        ],
         "additionalProperties": false
       }
     },
@@ -235,7 +256,9 @@
             "type": "string"
           }
         },
-        "required": ["counts"],
+        "required": [
+          "counts"
+        ],
         "additionalProperties": false
       }
     },
@@ -293,7 +316,9 @@
             "type": "string"
           }
         },
-        "required": ["metres"],
+        "required": [
+          "metres"
+        ],
         "additionalProperties": false
       }
     },
@@ -344,7 +369,9 @@
             "type": "string"
           }
         },
-        "required": ["notes"],
+        "required": [
+          "notes"
+        ],
         "additionalProperties": false
       }
     },
@@ -402,7 +429,9 @@
             "type": "string"
           }
         },
-        "required": ["heightM"],
+        "required": [
+          "heightM"
+        ],
         "additionalProperties": false
       }
     },
@@ -460,7 +489,9 @@
             "type": "string"
           }
         },
-        "required": ["metresPerSecond"],
+        "required": [
+          "metresPerSecond"
+        ],
         "additionalProperties": false
       }
     },
@@ -518,7 +549,9 @@
             "type": "string"
           }
         },
-        "required": ["daysPerYear"],
+        "required": [
+          "daysPerYear"
+        ],
         "additionalProperties": false
       }
     },
@@ -529,7 +562,12 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["description", "hazards", "visibility", "conditions"]
+            "enum": [
+              "description",
+              "hazards",
+              "visibility",
+              "conditions"
+            ]
           },
           "text": {
             "type": "string",
@@ -568,7 +606,10 @@
             "type": "string"
           }
         },
-        "required": ["kind", "text"],
+        "required": [
+          "kind",
+          "text"
+        ],
         "additionalProperties": false
       }
     },
@@ -620,7 +661,10 @@
                 "minimum": 0
               }
             },
-            "required": ["shallow", "deep"],
+            "required": [
+              "shallow",
+              "deep"
+            ],
             "additionalProperties": false
           },
           "alsoAt": {
@@ -645,14 +689,22 @@
                         },
                         "wave": {
                           "type": "string",
-                          "enum": ["sin", "cos"]
+                          "enum": [
+                            "sin",
+                            "cos"
+                          ]
                         },
                         "rate": {
                           "type": "number",
                           "description": "Radians per second."
                         }
                       },
-                      "required": ["middle", "swing", "wave", "rate"],
+                      "required": [
+                        "middle",
+                        "swing",
+                        "wave",
+                        "rate"
+                      ],
                       "additionalProperties": false
                     }
                   ]
@@ -673,14 +725,22 @@
                         },
                         "wave": {
                           "type": "string",
-                          "enum": ["sin", "cos"]
+                          "enum": [
+                            "sin",
+                            "cos"
+                          ]
                         },
                         "rate": {
                           "type": "number",
                           "description": "Radians per second."
                         }
                       },
-                      "required": ["middle", "swing", "wave", "rate"],
+                      "required": [
+                        "middle",
+                        "swing",
+                        "wave",
+                        "rate"
+                      ],
                       "additionalProperties": false
                     }
                   ]
@@ -701,20 +761,32 @@
                         },
                         "wave": {
                           "type": "string",
-                          "enum": ["sin", "cos"]
+                          "enum": [
+                            "sin",
+                            "cos"
+                          ]
                         },
                         "rate": {
                           "type": "number",
                           "description": "Radians per second."
                         }
                       },
-                      "required": ["middle", "swing", "wave", "rate"],
+                      "required": [
+                        "middle",
+                        "swing",
+                        "wave",
+                        "rate"
+                      ],
                       "additionalProperties": false
                     }
                   ]
                 }
               },
-              "required": ["x", "depth", "z"],
+              "required": [
+                "x",
+                "depth",
+                "z"
+              ],
               "additionalProperties": false
             }
           },
@@ -749,14 +821,22 @@
                           },
                           "wave": {
                             "type": "string",
-                            "enum": ["sin", "cos"]
+                            "enum": [
+                              "sin",
+                              "cos"
+                            ]
                           },
                           "rate": {
                             "type": "number",
                             "description": "Radians per second."
                           }
                         },
-                        "required": ["middle", "swing", "wave", "rate"],
+                        "required": [
+                          "middle",
+                          "swing",
+                          "wave",
+                          "rate"
+                        ],
                         "additionalProperties": false
                       }
                     ]
@@ -777,14 +857,22 @@
                           },
                           "wave": {
                             "type": "string",
-                            "enum": ["sin", "cos"]
+                            "enum": [
+                              "sin",
+                              "cos"
+                            ]
                           },
                           "rate": {
                             "type": "number",
                             "description": "Radians per second."
                           }
                         },
-                        "required": ["middle", "swing", "wave", "rate"],
+                        "required": [
+                          "middle",
+                          "swing",
+                          "wave",
+                          "rate"
+                        ],
                         "additionalProperties": false
                       }
                     ]
@@ -805,20 +893,32 @@
                           },
                           "wave": {
                             "type": "string",
-                            "enum": ["sin", "cos"]
+                            "enum": [
+                              "sin",
+                              "cos"
+                            ]
                           },
                           "rate": {
                             "type": "number",
                             "description": "Radians per second."
                           }
                         },
-                        "required": ["middle", "swing", "wave", "rate"],
+                        "required": [
+                          "middle",
+                          "swing",
+                          "wave",
+                          "rate"
+                        ],
                         "additionalProperties": false
                       }
                     ]
                   }
                 },
-                "required": ["x", "depth", "z"],
+                "required": [
+                  "x",
+                  "depth",
+                  "z"
+                ],
                 "additionalProperties": false
               },
               "loop": {
@@ -846,7 +946,10 @@
                         "exclusiveMinimum": 0
                       }
                     },
-                    "required": ["x", "z"],
+                    "required": [
+                      "x",
+                      "z"
+                    ],
                     "additionalProperties": false
                   },
                   "rise": {
@@ -854,7 +957,13 @@
                     "description": "How far it climbs and sinks on the way, m."
                   }
                 },
-                "required": ["x", "depth", "z", "radius", "rise"],
+                "required": [
+                  "x",
+                  "depth",
+                  "z",
+                  "radius",
+                  "rise"
+                ],
                 "additionalProperties": false
               },
               "source": {
@@ -894,7 +1003,10 @@
                 "const": true
               }
             },
-            "required": ["everyMinutes", "staysMinutes"],
+            "required": [
+              "everyMinutes",
+              "staysMinutes"
+            ],
             "additionalProperties": false
           },
           "monthlyRecords": {
@@ -932,7 +1044,9 @@
                 "const": true
               }
             },
-            "required": ["counts"],
+            "required": [
+              "counts"
+            ],
             "additionalProperties": false
           },
           "source": {
@@ -1007,7 +1121,9 @@
             "exclusiveMinimum": 0
           }
         },
-        "required": ["id"],
+        "required": [
+          "id"
+        ],
         "additionalProperties": false
       }
     },
@@ -1030,7 +1146,11 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["kelp", "algae", "seagrass"]
+            "enum": [
+              "kelp",
+              "algae",
+              "seagrass"
+            ]
           },
           "abundance": {
             "type": "number",
@@ -1075,7 +1195,10 @@
             "type": "string"
           }
         },
-        "required": ["id", "name"],
+        "required": [
+          "id",
+          "name"
+        ],
         "additionalProperties": false
       }
     },
@@ -1142,7 +1265,10 @@
             "type": "string"
           }
         },
-        "required": ["id", "scientificName"],
+        "required": [
+          "id",
+          "scientificName"
+        ],
         "additionalProperties": false
       }
     },
@@ -1164,11 +1290,18 @@
             "minLength": 1
           }
         },
-        "required": ["reason"],
+        "required": [
+          "reason"
+        ],
         "additionalProperties": false
       }
     }
   },
-  "required": ["schemaVersion", "id", "name", "group"],
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "group"
+  ],
   "additionalProperties": false
 }

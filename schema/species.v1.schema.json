@@ -38,7 +38,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -66,7 +68,12 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "flank", "belly", "scutes"],
+                  "required": [
+                    "back",
+                    "flank",
+                    "belly",
+                    "scutes"
+                  ],
                   "additionalProperties": false
                 },
                 "silver": {
@@ -120,11 +127,20 @@
                       "$ref": "#/$defs/__schema15"
                     }
                   },
-                  "required": ["colour", "at", "radius"],
+                  "required": [
+                    "colour",
+                    "at",
+                    "radius"
+                  ],
                   "additionalProperties": false
                 }
               },
-              "required": ["name", "colours", "silver", "scute"],
+              "required": [
+                "name",
+                "colours",
+                "silver",
+                "scute"
+              ],
               "additionalProperties": false
             },
             {
@@ -153,7 +169,13 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "flank", "belly", "band", "lines"],
+                  "required": [
+                    "back",
+                    "flank",
+                    "belly",
+                    "band",
+                    "lines"
+                  ],
                   "additionalProperties": false
                 },
                 "silver": {
@@ -206,14 +228,21 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["base", "tip"],
+                  "required": [
+                    "base",
+                    "tip"
+                  ],
                   "additionalProperties": false
                 },
                 "opacity": {
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "opacity"],
+              "required": [
+                "name",
+                "colours",
+                "opacity"
+              ],
               "additionalProperties": false
             },
             {
@@ -288,7 +317,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -319,7 +350,13 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "flank", "belly", "stripe", "lines"],
+                  "required": [
+                    "back",
+                    "flank",
+                    "belly",
+                    "stripe",
+                    "lines"
+                  ],
                   "additionalProperties": false
                 },
                 "silver": {
@@ -405,7 +442,13 @@
                   "$ref": "#/$defs/__schema15"
                 }
               },
-              "required": ["name", "colours", "silver", "spots", "spotRadius"],
+              "required": [
+                "name",
+                "colours",
+                "silver",
+                "spots",
+                "spotRadius"
+              ],
               "additionalProperties": false
             },
             {
@@ -431,7 +474,12 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "flank", "belly", "cheekLines"],
+                  "required": [
+                    "back",
+                    "flank",
+                    "belly",
+                    "cheekLines"
+                  ],
                   "additionalProperties": false
                 },
                 "silver": {
@@ -441,7 +489,12 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "silver", "blotchShade"],
+              "required": [
+                "name",
+                "colours",
+                "silver",
+                "blotchShade"
+              ],
               "additionalProperties": false
             },
             {
@@ -526,7 +579,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -554,7 +609,12 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "belly", "edge", "bar"],
+                  "required": [
+                    "back",
+                    "belly",
+                    "edge",
+                    "bar"
+                  ],
                   "additionalProperties": false
                 },
                 "head": {
@@ -567,7 +627,13 @@
                   "$ref": "#/$defs/__schema26"
                 }
               },
-              "required": ["name", "colours", "head", "middle", "tail"],
+              "required": [
+                "name",
+                "colours",
+                "head",
+                "middle",
+                "tail"
+              ],
               "additionalProperties": false
             },
             {
@@ -590,7 +656,11 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "belly", "saddle"],
+                  "required": [
+                    "back",
+                    "belly",
+                    "saddle"
+                  ],
                   "additionalProperties": false
                 },
                 "at": {
@@ -600,7 +670,12 @@
                   "$ref": "#/$defs/__schema15"
                 }
               },
-              "required": ["name", "colours", "at", "radius"],
+              "required": [
+                "name",
+                "colours",
+                "at",
+                "radius"
+              ],
               "additionalProperties": false
             },
             {
@@ -623,14 +698,22 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "belly", "stripe"],
+                  "required": [
+                    "back",
+                    "belly",
+                    "stripe"
+                  ],
                   "additionalProperties": false
                 },
                 "stripeEdge": {
                   "$ref": "#/$defs/__schema15"
                 }
               },
-              "required": ["name", "colours", "stripeEdge"],
+              "required": [
+                "name",
+                "colours",
+                "stripeEdge"
+              ],
               "additionalProperties": false
             },
             {
@@ -657,14 +740,21 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["base", "edge"],
+                  "required": [
+                    "base",
+                    "edge"
+                  ],
                   "additionalProperties": false
                 },
                 "opacity": {
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "opacity"],
+              "required": [
+                "name",
+                "colours",
+                "opacity"
+              ],
               "additionalProperties": false
             },
             {
@@ -742,7 +832,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -767,7 +859,11 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "belly", "lines"],
+                  "required": [
+                    "back",
+                    "belly",
+                    "lines"
+                  ],
                   "additionalProperties": false
                 },
                 "centre": {
@@ -786,11 +882,20 @@
                       "$ref": "#/$defs/__schema2"
                     }
                   },
-                  "required": ["at", "radius"],
+                  "required": [
+                    "at",
+                    "radius"
+                  ],
                   "additionalProperties": false
                 }
               },
-              "required": ["name", "colours", "centre", "frequency", "eyeRing"],
+              "required": [
+                "name",
+                "colours",
+                "centre",
+                "frequency",
+                "eyeRing"
+              ],
               "additionalProperties": false
             },
             {
@@ -906,7 +1011,11 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "opacity"],
+              "required": [
+                "name",
+                "colours",
+                "opacity"
+              ],
               "additionalProperties": false
             },
             {
@@ -956,7 +1065,11 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "opacity"],
+              "required": [
+                "name",
+                "colours",
+                "opacity"
+              ],
               "additionalProperties": false
             }
           ]
@@ -1028,7 +1141,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -1122,14 +1237,22 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["inner", "outer", "root"],
+                  "required": [
+                    "inner",
+                    "outer",
+                    "root"
+                  ],
                   "additionalProperties": false
                 },
                 "opacity": {
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "opacity"],
+              "required": [
+                "name",
+                "colours",
+                "opacity"
+              ],
               "additionalProperties": false
             },
             {
@@ -1204,7 +1327,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -1229,7 +1354,11 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "belly", "spots"],
+                  "required": [
+                    "back",
+                    "belly",
+                    "spots"
+                  ],
                   "additionalProperties": false
                 },
                 "density": {
@@ -1239,7 +1368,12 @@
                   "$ref": "#/$defs/__schema15"
                 }
               },
-              "required": ["name", "colours", "density", "radius"],
+              "required": [
+                "name",
+                "colours",
+                "density",
+                "radius"
+              ],
               "additionalProperties": false
             },
             {
@@ -1324,7 +1458,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -1350,7 +1486,12 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["back", "belly", "stripe", "bars"],
+              "required": [
+                "back",
+                "belly",
+                "stripe",
+                "bars"
+              ],
               "additionalProperties": false
             },
             "silver": {
@@ -1389,14 +1530,21 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["base", "tip"],
+              "required": [
+                "base",
+                "tip"
+              ],
               "additionalProperties": false
             },
             "opacity": {
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["name", "colours", "opacity"],
+          "required": [
+            "name",
+            "colours",
+            "opacity"
+          ],
           "additionalProperties": false
         },
         "habitat": {
@@ -1466,7 +1614,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -1489,7 +1639,11 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["back", "belly", "flash"],
+              "required": [
+                "back",
+                "belly",
+                "flash"
+              ],
               "additionalProperties": false
             },
             "gillSlits": {
@@ -1501,7 +1655,12 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["name", "colours", "gillSlits", "slitSpacing"],
+          "required": [
+            "name",
+            "colours",
+            "gillSlits",
+            "slitSpacing"
+          ],
           "additionalProperties": false
         },
         "fins": {
@@ -1524,14 +1683,22 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["base", "band", "tips"],
+              "required": [
+                "base",
+                "band",
+                "tips"
+              ],
               "additionalProperties": false
             },
             "opacity": {
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["name", "colours", "opacity"],
+          "required": [
+            "name",
+            "colours",
+            "opacity"
+          ],
           "additionalProperties": false
         },
         "habitat": {
@@ -1601,7 +1768,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -1632,7 +1801,13 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "flank", "belly", "rim", "spots"],
+                  "required": [
+                    "back",
+                    "flank",
+                    "belly",
+                    "rim",
+                    "spots"
+                  ],
                   "additionalProperties": false
                 },
                 "density": {
@@ -1645,7 +1820,13 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "density", "radius", "variation"],
+              "required": [
+                "name",
+                "colours",
+                "density",
+                "radius",
+                "variation"
+              ],
               "additionalProperties": false
             },
             {
@@ -1678,14 +1859,23 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["base", "spots", "edge", "pectoral"],
+                  "required": [
+                    "base",
+                    "spots",
+                    "edge",
+                    "pectoral"
+                  ],
                   "additionalProperties": false
                 },
                 "opacity": {
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "opacity"],
+              "required": [
+                "name",
+                "colours",
+                "opacity"
+              ],
               "additionalProperties": false
             },
             {
@@ -1760,7 +1950,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -1788,7 +1980,12 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "flank", "belly", "bars"],
+                  "required": [
+                    "back",
+                    "flank",
+                    "belly",
+                    "bars"
+                  ],
                   "additionalProperties": false
                 },
                 "silver": {
@@ -1834,7 +2031,10 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["base", "tip"],
+                  "required": [
+                    "base",
+                    "tip"
+                  ],
                   "additionalProperties": false
                 },
                 "opacity": {
@@ -1844,7 +2044,12 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "opacity", "amount"],
+              "required": [
+                "name",
+                "colours",
+                "opacity",
+                "amount"
+              ],
               "additionalProperties": false
             },
             {
@@ -1919,7 +2124,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -2012,14 +2219,23 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["base", "tail", "tailTip", "dorsalEdge"],
+                  "required": [
+                    "base",
+                    "tail",
+                    "tailTip",
+                    "dorsalEdge"
+                  ],
                   "additionalProperties": false
                 },
                 "opacity": {
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "opacity"],
+              "required": [
+                "name",
+                "colours",
+                "opacity"
+              ],
               "additionalProperties": false
             },
             {
@@ -2094,7 +2310,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -2119,14 +2337,22 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["pale", "dark", "core"],
+                  "required": [
+                    "pale",
+                    "dark",
+                    "core"
+                  ],
                   "additionalProperties": false
                 },
                 "frequency": {
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "frequency"],
+              "required": [
+                "name",
+                "colours",
+                "frequency"
+              ],
               "additionalProperties": false
             },
             {
@@ -2162,14 +2388,24 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["pale", "root", "tip", "spinePale", "spineDark"],
+                  "required": [
+                    "pale",
+                    "root",
+                    "tip",
+                    "spinePale",
+                    "spineDark"
+                  ],
                   "additionalProperties": false
                 },
                 "opacity": {
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "opacity"],
+              "required": [
+                "name",
+                "colours",
+                "opacity"
+              ],
               "additionalProperties": false
             },
             {
@@ -2244,7 +2480,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -2276,7 +2514,14 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["back", "flank", "belly", "band", "rear", "spot"],
+              "required": [
+                "back",
+                "flank",
+                "belly",
+                "band",
+                "rear",
+                "spot"
+              ],
               "additionalProperties": false
             },
             "silver": {
@@ -2345,7 +2590,11 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["name", "colours", "opacity"],
+          "required": [
+            "name",
+            "colours",
+            "opacity"
+          ],
           "additionalProperties": false
         },
         "habitat": {
@@ -2415,7 +2664,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -2464,7 +2715,12 @@
               "$ref": "#/$defs/__schema27"
             }
           },
-          "required": ["name", "colours", "frontBand", "rearBand"],
+          "required": [
+            "name",
+            "colours",
+            "frontBand",
+            "rearBand"
+          ],
           "additionalProperties": false
         },
         "fins": {
@@ -2518,7 +2774,11 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["name", "colours", "opacity"],
+          "required": [
+            "name",
+            "colours",
+            "opacity"
+          ],
           "additionalProperties": false
         },
         "habitat": {
@@ -2588,7 +2848,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -2616,7 +2878,12 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "belly", "blotches", "head"],
+                  "required": [
+                    "back",
+                    "belly",
+                    "blotches",
+                    "head"
+                  ],
                   "additionalProperties": false
                 },
                 "grain": {
@@ -2626,7 +2893,12 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "grain", "gillSpot"],
+              "required": [
+                "name",
+                "colours",
+                "grain",
+                "gillSpot"
+              ],
               "additionalProperties": false
             },
             {
@@ -2653,14 +2925,21 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["inner", "outer"],
+                  "required": [
+                    "inner",
+                    "outer"
+                  ],
                   "additionalProperties": false
                 },
                 "opacity": {
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["name", "colours", "opacity"],
+              "required": [
+                "name",
+                "colours",
+                "opacity"
+              ],
               "additionalProperties": false
             },
             {
@@ -2735,7 +3014,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -2811,7 +3092,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -2887,7 +3170,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -2963,7 +3248,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -3039,7 +3326,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -3115,7 +3404,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -3191,7 +3482,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -3267,7 +3560,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -3343,7 +3638,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -3419,7 +3716,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -3495,7 +3794,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -3571,7 +3872,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -3647,7 +3950,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -3723,7 +4028,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -3799,7 +4106,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -3875,7 +4184,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -3951,7 +4262,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -4093,7 +4406,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -4169,7 +4484,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -4245,7 +4562,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -4326,7 +4645,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -4349,11 +4670,18 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["back", "belly", "spots"],
+              "required": [
+                "back",
+                "belly",
+                "spots"
+              ],
               "additionalProperties": false
             }
           },
-          "required": ["name", "colours"],
+          "required": [
+            "name",
+            "colours"
+          ],
           "additionalProperties": false
         },
         "habitat": {
@@ -4426,7 +4754,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -4446,11 +4776,17 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["back", "belly"],
+              "required": [
+                "back",
+                "belly"
+              ],
               "additionalProperties": false
             }
           },
-          "required": ["name", "colours"],
+          "required": [
+            "name",
+            "colours"
+          ],
           "additionalProperties": false
         },
         "habitat": {
@@ -4523,7 +4859,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -4546,11 +4884,18 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["back", "belly", "flank"],
+              "required": [
+                "back",
+                "belly",
+                "flank"
+              ],
               "additionalProperties": false
             }
           },
-          "required": ["name", "colours"],
+          "required": [
+            "name",
+            "colours"
+          ],
           "additionalProperties": false
         },
         "habitat": {
@@ -4623,7 +4968,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -4648,11 +4995,18 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "belly", "shoulder"],
+                  "required": [
+                    "back",
+                    "belly",
+                    "shoulder"
+                  ],
                   "additionalProperties": false
                 }
               },
-              "required": ["name", "colours"],
+              "required": [
+                "name",
+                "colours"
+              ],
               "additionalProperties": false
             },
             {
@@ -4675,11 +5029,18 @@
                       "$ref": "#/$defs/__schema14"
                     }
                   },
-                  "required": ["back", "belly", "shoulder"],
+                  "required": [
+                    "back",
+                    "belly",
+                    "shoulder"
+                  ],
                   "additionalProperties": false
                 }
               },
-              "required": ["name", "colours"],
+              "required": [
+                "name",
+                "colours"
+              ],
               "additionalProperties": false
             }
           ]
@@ -4754,7 +5115,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -4799,7 +5162,10 @@
                   "additionalProperties": false
                 }
               },
-              "required": ["name", "colours"],
+              "required": [
+                "name",
+                "colours"
+              ],
               "additionalProperties": false
             },
             {
@@ -4842,7 +5208,10 @@
                   "additionalProperties": false
                 }
               },
-              "required": ["name", "colours"],
+              "required": [
+                "name",
+                "colours"
+              ],
               "additionalProperties": false
             }
           ]
@@ -4917,7 +5286,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -4940,11 +5311,18 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["back", "belly", "crest"],
+              "required": [
+                "back",
+                "belly",
+                "crest"
+              ],
               "additionalProperties": false
             }
           },
-          "required": ["name", "colours"],
+          "required": [
+            "name",
+            "colours"
+          ],
           "additionalProperties": false
         },
         "habitat": {
@@ -5017,7 +5395,9 @@
               "pattern": "^#[0-9a-f]{6}$"
             }
           },
-          "required": ["iris"],
+          "required": [
+            "iris"
+          ],
           "additionalProperties": false
         },
         "pattern": {
@@ -5040,11 +5420,18 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["back", "belly", "spots"],
+              "required": [
+                "back",
+                "belly",
+                "spots"
+              ],
               "additionalProperties": false
             }
           },
-          "required": ["name", "colours"],
+          "required": [
+            "name",
+            "colours"
+          ],
           "additionalProperties": false
         },
         "habitat": {
@@ -5166,7 +5553,11 @@
                       "$ref": "#/$defs/__schema55"
                     }
                   },
-                  "required": ["count", "radius", "height"],
+                  "required": [
+                    "count",
+                    "radius",
+                    "height"
+                  ],
                   "additionalProperties": false
                 },
                 "side": {
@@ -5179,7 +5570,11 @@
                   "$ref": "#/$defs/__schema52"
                 }
               },
-              "required": ["side", "cap", "capSize"],
+              "required": [
+                "side",
+                "cap",
+                "capSize"
+              ],
               "additionalProperties": false
             },
             "rhinophores": {
@@ -5206,7 +5601,14 @@
                   "maximum": 30
                 }
               },
-              "required": ["length", "radius", "paint", "at", "apart", "rings"],
+              "required": [
+                "length",
+                "radius",
+                "paint",
+                "at",
+                "apart",
+                "rings"
+              ],
               "additionalProperties": false
             },
             "gills": {
@@ -5230,7 +5632,13 @@
                   "$ref": "#/$defs/__schema53"
                 }
               },
-              "required": ["at", "count", "length", "radius", "paint"],
+              "required": [
+                "at",
+                "count",
+                "length",
+                "radius",
+                "paint"
+              ],
               "additionalProperties": false
             },
             "tails": {
@@ -5249,7 +5657,12 @@
                   "$ref": "#/$defs/__schema53"
                 }
               },
-              "required": ["length", "radius", "apart", "paint"],
+              "required": [
+                "length",
+                "radius",
+                "apart",
+                "paint"
+              ],
               "additionalProperties": false
             },
             "tentacles": {
@@ -5271,7 +5684,13 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["length", "radius", "paint", "at", "apart"],
+              "required": [
+                "length",
+                "radius",
+                "paint",
+                "at",
+                "apart"
+              ],
               "additionalProperties": false
             },
             "cerata": {
@@ -5389,7 +5808,11 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["length", "width", "height"],
+              "required": [
+                "length",
+                "width",
+                "height"
+              ],
               "additionalProperties": false
             },
             "rostrum": {
@@ -5402,7 +5825,10 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["length", "rise"],
+              "required": [
+                "length",
+                "rise"
+              ],
               "additionalProperties": false
             },
             "abdomen": {
@@ -5418,7 +5844,11 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["length", "bend", "width"],
+              "required": [
+                "length",
+                "bend",
+                "width"
+              ],
               "additionalProperties": false
             },
             "fan": {
@@ -5431,7 +5861,10 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["length", "spread"],
+              "required": [
+                "length",
+                "spread"
+              ],
               "additionalProperties": false
             },
             "eyes": {
@@ -5450,7 +5883,11 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["radius", "stalk", "colour"],
+              "required": [
+                "radius",
+                "stalk",
+                "colour"
+              ],
               "additionalProperties": false
             },
             "stance": {
@@ -5475,7 +5912,11 @@
                   "$ref": "#/$defs/__schema53"
                 }
               },
-              "required": ["reach", "radius", "paint"],
+              "required": [
+                "reach",
+                "radius",
+                "paint"
+              ],
               "additionalProperties": false
             },
             "claws": {
@@ -5483,7 +5924,11 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "enum": ["paddle", "long", "small"]
+                  "enum": [
+                    "paddle",
+                    "long",
+                    "small"
+                  ]
                 },
                 "length": {
                   "$ref": "#/$defs/__schema2"
@@ -5495,7 +5940,12 @@
                   "$ref": "#/$defs/__schema53"
                 }
               },
-              "required": ["kind", "length", "size", "paint"],
+              "required": [
+                "kind",
+                "length",
+                "size",
+                "paint"
+              ],
               "additionalProperties": false
             },
             "antennae": {
@@ -5519,7 +5969,11 @@
                   "$ref": "#/$defs/__schema53"
                 }
               },
-              "required": ["length", "width", "paint"],
+              "required": [
+                "length",
+                "width",
+                "paint"
+              ],
               "additionalProperties": false
             }
           },
@@ -5598,7 +6052,11 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["length", "width", "height"],
+              "required": [
+                "length",
+                "width",
+                "height"
+              ],
               "additionalProperties": false
             },
             "abdomen": {
@@ -5614,7 +6072,11 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["width", "height", "seam"],
+              "required": [
+                "width",
+                "height",
+                "seam"
+              ],
               "additionalProperties": false
             },
             "body": {
@@ -5639,7 +6101,12 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["paint", "rim", "length", "width"],
+              "required": [
+                "paint",
+                "rim",
+                "length",
+                "width"
+              ],
               "additionalProperties": false
             },
             "eyes": {
@@ -5658,7 +6125,12 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["radius", "stalk", "colour", "band"],
+              "required": [
+                "radius",
+                "stalk",
+                "colour",
+                "band"
+              ],
               "additionalProperties": false
             },
             "scales": {
@@ -5677,7 +6149,12 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["length", "width", "paint", "rim"],
+              "required": [
+                "length",
+                "width",
+                "paint",
+                "rim"
+              ],
               "additionalProperties": false
             },
             "antennae": {
@@ -5693,7 +6170,11 @@
                   "$ref": "#/$defs/__schema53"
                 }
               },
-              "required": ["length", "radius", "paint"],
+              "required": [
+                "length",
+                "radius",
+                "paint"
+              ],
               "additionalProperties": false
             },
             "clubs": {
@@ -5706,7 +6187,10 @@
                   "$ref": "#/$defs/__schema53"
                 }
               },
-              "required": ["size", "paint"],
+              "required": [
+                "size",
+                "paint"
+              ],
               "additionalProperties": false
             },
             "legs": {
@@ -5722,7 +6206,11 @@
                   "$ref": "#/$defs/__schema53"
                 }
               },
-              "required": ["radius", "reach", "paint"],
+              "required": [
+                "radius",
+                "reach",
+                "paint"
+              ],
               "additionalProperties": false
             },
             "swimmers": {
@@ -5845,7 +6333,11 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["length", "size", "paint"],
+              "required": [
+                "length",
+                "size",
+                "paint"
+              ],
               "additionalProperties": false
             },
             "legs": {
@@ -5861,7 +6353,11 @@
                   "$ref": "#/$defs/__schema53"
                 }
               },
-              "required": ["reach", "radius", "paint"],
+              "required": [
+                "reach",
+                "radius",
+                "paint"
+              ],
               "additionalProperties": false
             },
             "eyes": {
@@ -5880,7 +6376,12 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["radius", "stalk", "colour", "cap"],
+              "required": [
+                "radius",
+                "stalk",
+                "colour",
+                "cap"
+              ],
               "additionalProperties": false
             },
             "antennae": {
@@ -5896,7 +6397,11 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["length", "radius", "colour"],
+              "required": [
+                "length",
+                "radius",
+                "colour"
+              ],
               "additionalProperties": false
             },
             "fans": {
@@ -5909,7 +6414,10 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["length", "colour"],
+              "required": [
+                "length",
+                "colour"
+              ],
               "additionalProperties": false
             },
             "shell": {
@@ -5928,7 +6436,12 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["size", "height", "paint", "spire"],
+              "required": [
+                "size",
+                "height",
+                "paint",
+                "spire"
+              ],
               "additionalProperties": false
             }
           },
@@ -5991,7 +6504,12 @@
           "properties": {
             "form": {
               "type": "string",
-              "enum": ["egg", "spindle", "murex", "turret"]
+              "enum": [
+                "egg",
+                "spindle",
+                "murex",
+                "turret"
+              ]
             },
             "width": {
               "exclusiveMinimum": 0,
@@ -6026,7 +6544,11 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["count", "length", "colour"],
+              "required": [
+                "count",
+                "length",
+                "colour"
+              ],
               "additionalProperties": false
             },
             "lip": {
@@ -6048,7 +6570,11 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["length", "radius", "colour"],
+              "required": [
+                "length",
+                "radius",
+                "colour"
+              ],
               "additionalProperties": false
             }
           },
@@ -6136,7 +6662,11 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["count", "length", "colour"],
+              "required": [
+                "count",
+                "length",
+                "colour"
+              ],
               "additionalProperties": false
             },
             "coronet": {
@@ -6156,7 +6686,10 @@
                   "$ref": "#/$defs/__schema14"
                 }
               },
-              "required": ["radius", "colour"],
+              "required": [
+                "radius",
+                "colour"
+              ],
               "additionalProperties": false
             },
             "fin": {
@@ -6242,7 +6775,14 @@
           "$ref": "#/$defs/__schema13"
         }
       },
-      "required": ["body", "top", "bot", "wid", "eye", "mouth"],
+      "required": [
+        "body",
+        "top",
+        "bot",
+        "wid",
+        "eye",
+        "mouth"
+      ],
       "additionalProperties": false
     },
     "__schema4": {
@@ -6285,7 +6825,12 @@
           "$ref": "#/$defs/__schema2"
         }
       },
-      "required": ["s", "y", "r", "pupil"],
+      "required": [
+        "s",
+        "y",
+        "r",
+        "pupil"
+      ],
       "additionalProperties": false
     },
     "__schema7": {
@@ -6304,7 +6849,10 @@
           "$ref": "#/$defs/__schema2"
         }
       },
-      "required": ["len", "y"],
+      "required": [
+        "len",
+        "y"
+      ],
       "additionalProperties": false
     },
     "__schema8": {
@@ -6392,7 +6940,11 @@
               "$ref": "#/$defs/__schema14"
             }
           },
-          "required": ["back", "flank", "belly"],
+          "required": [
+            "back",
+            "flank",
+            "belly"
+          ],
           "additionalProperties": false
         },
         "silver": {
@@ -6412,7 +6964,13 @@
           }
         }
       },
-      "required": ["name", "colours", "silver", "gloss", "marks"],
+      "required": [
+        "name",
+        "colours",
+        "silver",
+        "gloss",
+        "marks"
+      ],
       "additionalProperties": false
     },
     "__schema18": {
@@ -6440,7 +6998,12 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["type", "colour", "at", "width"],
+          "required": [
+            "type",
+            "colour",
+            "at",
+            "width"
+          ],
           "additionalProperties": false
         },
         {
@@ -6472,7 +7035,14 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["type", "colour", "y", "width", "from", "to"],
+          "required": [
+            "type",
+            "colour",
+            "y",
+            "width",
+            "from",
+            "to"
+          ],
           "additionalProperties": false
         },
         {
@@ -6495,7 +7065,12 @@
               "$ref": "#/$defs/__schema14"
             }
           },
-          "required": ["type", "colour", "at", "radius"],
+          "required": [
+            "type",
+            "colour",
+            "at",
+            "radius"
+          ],
           "additionalProperties": false
         },
         {
@@ -6521,7 +7096,12 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["type", "colour", "density", "radius"],
+          "required": [
+            "type",
+            "colour",
+            "density",
+            "radius"
+          ],
           "additionalProperties": false
         },
         {
@@ -6553,7 +7133,13 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["type", "colour", "frequency", "angle", "width"],
+          "required": [
+            "type",
+            "colour",
+            "frequency",
+            "angle",
+            "width"
+          ],
           "additionalProperties": false
         },
         {
@@ -6582,7 +7168,14 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["type", "colour", "from", "to", "low", "high"],
+          "required": [
+            "type",
+            "colour",
+            "from",
+            "to",
+            "low",
+            "high"
+          ],
           "additionalProperties": false
         },
         {
@@ -6602,7 +7195,12 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["type", "colour", "scale", "cover"],
+          "required": [
+            "type",
+            "colour",
+            "scale",
+            "cover"
+          ],
           "additionalProperties": false
         },
         {
@@ -6622,7 +7220,12 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["type", "colour", "density", "width"],
+          "required": [
+            "type",
+            "colour",
+            "density",
+            "width"
+          ],
           "additionalProperties": false
         }
       ]
@@ -6644,14 +7247,20 @@
               "$ref": "#/$defs/__schema14"
             }
           },
-          "required": ["base"],
+          "required": [
+            "base"
+          ],
           "additionalProperties": false
         },
         "opacity": {
           "$ref": "#/$defs/__schema2"
         }
       },
-      "required": ["name", "colours", "opacity"],
+      "required": [
+        "name",
+        "colours",
+        "opacity"
+      ],
       "additionalProperties": false
     },
     "__schema20": {
@@ -6692,14 +7301,20 @@
               "$ref": "#/$defs/__schema21"
             }
           },
-          "required": ["base"],
+          "required": [
+            "base"
+          ],
           "additionalProperties": false
         },
         "opacity": {
           "$ref": "#/$defs/__schema2"
         }
       },
-      "required": ["name", "colours", "opacity"],
+      "required": [
+        "name",
+        "colours",
+        "opacity"
+      ],
       "additionalProperties": false
     },
     "__schema21": {
@@ -6707,7 +7322,13 @@
     },
     "__schema22": {
       "type": "string",
-      "enum": ["anemone", "crevice", "ledge", "reef", "open-water"]
+      "enum": [
+        "anemone",
+        "crevice",
+        "ledge",
+        "reef",
+        "open-water"
+      ]
     },
     "__schema23": {
       "oneOf": [
@@ -6716,7 +7337,11 @@
           "properties": {
             "movement": {
               "type": "string",
-              "enum": ["stay", "roam", "cruise"]
+              "enum": [
+                "stay",
+                "roam",
+                "cruise"
+              ]
             },
             "count": {
               "type": "integer",
@@ -6728,7 +7353,11 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["movement", "count", "speed"],
+          "required": [
+            "movement",
+            "count",
+            "speed"
+          ],
           "additionalProperties": false
         },
         {
@@ -6787,7 +7416,13 @@
           "maxItems": 4
         }
       },
-      "required": ["movement", "count", "speed", "spread", "steering"],
+      "required": [
+        "movement",
+        "count",
+        "speed",
+        "spread",
+        "steering"
+      ],
       "additionalProperties": false
     },
     "__schema25": {
@@ -6795,7 +7430,12 @@
       "properties": {
         "pattern": {
           "type": "string",
-          "enum": ["diurnal", "nocturnal", "crepuscular", "cathemeral"]
+          "enum": [
+            "diurnal",
+            "nocturnal",
+            "crepuscular",
+            "cathemeral"
+          ]
         },
         "slots": {
           "type": "object",
@@ -6827,7 +7467,9 @@
           "const": true
         }
       },
-      "required": ["pattern"],
+      "required": [
+        "pattern"
+      ],
       "additionalProperties": false
     },
     "__schema26": {
@@ -6840,7 +7482,10 @@
           "$ref": "#/$defs/__schema2"
         }
       },
-      "required": ["at", "halfWidth"],
+      "required": [
+        "at",
+        "halfWidth"
+      ],
       "additionalProperties": false
     },
     "__schema27": {
@@ -6853,7 +7498,10 @@
           "$ref": "#/$defs/__schema15"
         }
       },
-      "required": ["from", "to"],
+      "required": [
+        "from",
+        "to"
+      ],
       "additionalProperties": false
     },
     "__schema28": {
@@ -6971,7 +7619,13 @@
           "properties": {
             "movement": {
               "type": "string",
-              "enum": ["stay", "roam", "rest", "crawl", "drift"]
+              "enum": [
+                "stay",
+                "roam",
+                "rest",
+                "crawl",
+                "drift"
+              ]
             },
             "count": {
               "type": "integer",
@@ -6983,7 +7637,11 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["movement", "count", "speed"],
+          "required": [
+            "movement",
+            "count",
+            "speed"
+          ],
           "additionalProperties": false
         },
         {
@@ -7107,7 +7765,10 @@
       "properties": {
         "movement": {
           "type": "string",
-          "enum": ["creep", "perch"]
+          "enum": [
+            "creep",
+            "perch"
+          ]
         },
         "count": {
           "type": "integer",
@@ -7124,7 +7785,11 @@
           "$ref": "#/$defs/__schema2"
         }
       },
-      "required": ["movement", "count", "speed"],
+      "required": [
+        "movement",
+        "count",
+        "speed"
+      ],
       "additionalProperties": false
     },
     "__schema51": {
@@ -7149,7 +7814,10 @@
           }
         }
       },
-      "required": ["base", "marks"],
+      "required": [
+        "base",
+        "marks"
+      ],
       "additionalProperties": false
     },
     "__schema54": {
@@ -7182,7 +7850,12 @@
               "$ref": "#/$defs/__schema55"
             }
           },
-          "required": ["type", "colour", "spacing", "radius"],
+          "required": [
+            "type",
+            "colour",
+            "spacing",
+            "radius"
+          ],
           "additionalProperties": false
         },
         {
@@ -7229,7 +7902,11 @@
                   "$ref": "#/$defs/__schema2"
                 }
               },
-              "required": ["colour", "scale", "width"],
+              "required": [
+                "colour",
+                "scale",
+                "width"
+              ],
               "additionalProperties": false
             },
             "stretch": {
@@ -7240,7 +7917,12 @@
               "$ref": "#/$defs/__schema52"
             }
           },
-          "required": ["type", "colour", "at", "radius"],
+          "required": [
+            "type",
+            "colour",
+            "at",
+            "radius"
+          ],
           "additionalProperties": false
         },
         {
@@ -7268,7 +7950,11 @@
               "$ref": "#/$defs/__schema14"
             }
           },
-          "required": ["type", "colour", "at"],
+          "required": [
+            "type",
+            "colour",
+            "at"
+          ],
           "additionalProperties": false
         },
         {
@@ -7305,7 +7991,12 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["type", "colour", "at", "width"],
+          "required": [
+            "type",
+            "colour",
+            "at",
+            "width"
+          ],
           "additionalProperties": false
         },
         {
@@ -7333,7 +8024,13 @@
               "$ref": "#/$defs/__schema52"
             }
           },
-          "required": ["type", "colour", "count", "width", "from"],
+          "required": [
+            "type",
+            "colour",
+            "count",
+            "width",
+            "from"
+          ],
           "additionalProperties": false
         },
         {
@@ -7353,7 +8050,11 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["type", "colour", "width"],
+          "required": [
+            "type",
+            "colour",
+            "width"
+          ],
           "additionalProperties": false
         },
         {
@@ -7376,7 +8077,12 @@
               "$ref": "#/$defs/__schema2"
             }
           },
-          "required": ["type", "colour", "scale", "width"],
+          "required": [
+            "type",
+            "colour",
+            "scale",
+            "width"
+          ],
           "additionalProperties": false
         },
         {
@@ -7399,7 +8105,12 @@
               "$ref": "#/$defs/__schema52"
             }
           },
-          "required": ["type", "colour", "density", "cover"],
+          "required": [
+            "type",
+            "colour",
+            "density",
+            "cover"
+          ],
           "additionalProperties": false
         },
         {
@@ -7422,7 +8133,12 @@
               "$ref": "#/$defs/__schema52"
             }
           },
-          "required": ["type", "colour", "scale", "cover"],
+          "required": [
+            "type",
+            "colour",
+            "scale",
+            "cover"
+          ],
           "additionalProperties": false
         }
       ]
@@ -7491,7 +8207,12 @@
           "$ref": "#/$defs/__schema2"
         }
       },
-      "required": ["t", "count", "radius", "height"],
+      "required": [
+        "t",
+        "count",
+        "radius",
+        "height"
+      ],
       "additionalProperties": false
     },
     "__schema59": {
@@ -7527,7 +8248,13 @@
           "$ref": "#/$defs/__schema53"
         }
       },
-      "required": ["length", "radius", "way", "droop", "paint"],
+      "required": [
+        "length",
+        "radius",
+        "way",
+        "droop",
+        "paint"
+      ],
       "additionalProperties": false
     }
   }
