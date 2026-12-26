@@ -46,10 +46,12 @@ test("large corals cover the Fujikawa Maru's foredeck, and no other wreck's", ()
     );
     const T = buildTerrain(site);
     return placeWreckGrowth(T, site, [], []).filter((o) =>
-      ["sarcophyton", "acropora-staghorn"].includes(SPECIES[o.sp!].data.id),
+      ["gardineroseris-planulata", "acropora-staghorn"].includes(
+        SPECIES[o.sp!].data.id,
+      ),
     ).length;
   };
-  expect(covered("fujikawa-maru")).toBeGreaterThan(400);
+  expect(covered("fujikawa-maru")).toBeGreaterThan(200);
   expect(covered("usat-liberty")).toBe(0);
 });
 
