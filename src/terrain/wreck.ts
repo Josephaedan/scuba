@@ -1588,6 +1588,11 @@ export function createWreck(
         box(l, y - 1.05, v, 0.8, 0.5, 0.75),
         box(l + 0.2, y - 1.55, Math.abs(v) - apart / 2 - 0.4, 0.55, 0.75, 0.18),
         box(l + 1.05, y - 1.2, v, 0.3, 0.45, 0.95),
+        // Seats, sights and ammunition boxes stuck about it.
+        box(l - 0.75, y - 1.45, Math.abs(v) - 0.95, 0.22, 0.2, 0.2),
+        box(l + 0.6, y - 2, Math.abs(v) - 0.7, 0.18, 0.3, 0.14),
+        box(l - 0.1, y - 0.95, Math.abs(v) - 1.55, 0.35, 0.25, 0.22),
+        box(l + 1.45, y - 0.8, v - 0.5, 0.22, 0.35, 0.3),
         // The tub, open aft.
         Math.max(Math.abs(out - tub) - 0.14, y - 1, -y, -l - tub * 0.75),
       );
@@ -1625,6 +1630,30 @@ export function createWreck(
       bar(p, along(long - 0.12, v), along(long + 0.1, v), 0.17);
     }
     bar(p, along(0, -apart / 2 - 0.5), along(0, apart / 2 + 0.5), 0.12);
+    // A handwheel on each side, and the crooked rods and brackets of the gear.
+    for (const side of [-1, 1]) {
+      const v = side * (apart / 2 + 0.85);
+      const rim = (i: number) => {
+        const turn = (i / 12) * 6.2832;
+        return point(
+          fr,
+          0.2 + Math.cos(turn) * 0.4,
+          1.35 + Math.sin(turn) * 0.4,
+          v,
+        );
+      };
+      for (let i = 0; i < 12; i++) bar(p, rim(i), rim(i + 1), 0.045);
+      for (let i = 0; i < 12; i += 4) bar(p, rim(i), rim(i + 6), 0.03);
+      bar(p, point(fr, 0.2, 1.35, v), point(fr, 0.2, 1.35, v * 0.55), 0.07);
+      bar(p, point(fr, -0.9, 1.9, v * 0.8), point(fr, 0.5, 2.3, v * 0.7), 0.06);
+      bar(
+        p,
+        point(fr, -1.1, 0.6, v * 0.9),
+        point(fr, -0.9, 1.9, v * 0.8),
+        0.06,
+      );
+      bar(p, point(fr, 0.9, 0.5, v * 0.7), point(fr, 0.5, 2.3, v * 0.7), 0.05);
+    }
   }
 
   /** A hose or cable reel on deck: two holed flanges on a drum, braced across. size is [across, wide, _]. */
@@ -1649,9 +1678,41 @@ export function createWreck(
           Math.hypot(u, w) > r ||
           holes.some(([x, y]) => Math.hypot(u - x, w - y) < r * 0.13),
         solid: true,
-        cell: 0.07,
+        cell: 0.035,
         crisp: true,
       });
+    // Round bars on the rims and in the holes, so that neither reads as cut from squares.
+    const ring = (
+      side: number,
+      x: number,
+      y: number,
+      radius: number,
+      thick: number,
+      sides: number,
+    ) => {
+      const on = (i: number) => {
+        const turn = (i / sides) * 6.2832;
+        return point(
+          fr,
+          x + Math.cos(turn) * radius,
+          r + 0.05 + y + Math.sin(turn) * radius,
+          (side * wide) / 2,
+        );
+      };
+      for (let i = 0; i < sides; i++)
+        tubes.push({
+          id: p.id,
+          a: on(i),
+          b: on(i + 1),
+          radius: thick,
+          fitting: true,
+          crisp: true,
+        });
+    };
+    for (const side of [-1, 1]) {
+      ring(side, 0, 0, r, 0.075, 28);
+      for (const [x, y] of holes) ring(side, x, y, r * 0.13, 0.04, 10);
+    }
     bar(
       p,
       point(fr, 0, r + 0.05, -wide / 2),
@@ -1719,19 +1780,19 @@ export function createWreck(
       id: p.id,
       a: point(fr, 0, 0, 0),
       b: point(fr, 0, pole, 0),
-      radius: 0.1,
+      radius: 0.2,
       solid: 0.25,
       grown: true,
     });
-    const columns = 10,
+    const columns = 14,
       high = hoist / 13;
     const at = (i: number, up: number) => {
       const t = i / columns;
       return point(
         fr,
         t * fly,
-        up - 0.55 * t * t,
-        0.22 * t * Math.sin(t * 8 + up * 1.4),
+        up - 0.95 * t * t - 0.12 * t * Math.sin(t * 9 + up),
+        0.42 * t * Math.sin(t * 8 + up * 1.4),
       );
     };
     for (let row = 0; row < 13; row++)
@@ -2993,8 +3054,11 @@ export function createWreck(
     edge,
     centre,
     bounds: all,
+    bareFoot: !!w.bareFoot,
     sections,
     solids,
+    /** Boxes round the solid parts, when they are to stay though they stand only on thin decks. */
+    fittings: w.keepFittings ? solids.slice(sections.length) : [],
     tubes,
     stops,
     slabs,

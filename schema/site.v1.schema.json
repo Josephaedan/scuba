@@ -711,6 +711,32 @@
                     "exclusiveMinimum": 0,
                     "maximum": 2
                   },
+                  "bareFoot": {
+                    "description": "No clumps of growth on the hull within a metre of the floor. Default false.",
+                    "type": "boolean"
+                  },
+                  "keepFittings": {
+                    "description": "Keep small solid parts that stand on a thin upper deck, which are otherwise taken for torn scraps. Default false.",
+                    "type": "boolean"
+                  },
+                  "fuzz": {
+                    "description": "Colour of a pale fuzz over most of the steel of a coral wreck, with red sponge patches showing through.",
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
                   "well": {
                     "description": "The well deck of a dock landing ship: a trough between solid wing walls, open through the stern.",
                     "type": "object",

@@ -404,6 +404,9 @@ export function buildTerrain(site: Site, bare = false): Terrain {
         light: [V[i * 8 + 6], V[i * 8 + 7]],
       };
       if (seat.n[1] < -0.2 || !ship.skin(seat.p)) continue;
+      // No clumps standing out just over the sand, where they read as a saw edge along a bedded hull.
+      const [x, y, z] = seat.p;
+      if (ship.bareFoot && y < floorHeight(x, z) + 0.9) continue;
       all.push(seat);
       if (seat.n[1] > 0.55) up.push(seat);
       if (ship.edge(seat.p as Vec3) > 0.6) rim.push(seat);

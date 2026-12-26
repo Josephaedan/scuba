@@ -358,6 +358,24 @@ const Wreck = fact({
     .describe(
       "Multiplies the length of the tufts on an algae wreck. Default 1.",
     ),
+  bareFoot: z
+    .boolean()
+    .optional()
+    .describe(
+      "No clumps of growth on the hull within a metre of the floor. Default false.",
+    ),
+  keepFittings: z
+    .boolean()
+    .optional()
+    .describe(
+      "Keep small solid parts that stand on a thin upper deck, which are otherwise taken for torn scraps. Default false.",
+    ),
+  fuzz: z
+    .tuple([z.number(), z.number(), z.number()])
+    .optional()
+    .describe(
+      "Colour of a pale fuzz over most of the steel of a coral wreck, with red sponge patches showing through.",
+    ),
   well: fact({
     from: z.number().describe("Where the dock begins, m aft of the bow."),
     open: z

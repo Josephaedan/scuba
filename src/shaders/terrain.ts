@@ -134,6 +134,8 @@ export interface WreckLook {
   growthKind?: "coral" | "algae";
   /** A flag flies from the wreck: compile its colours in. */
   flag?: boolean;
+  /** See `fuzz` in the site schema. */
+  fuzz?: number[];
 }
 
 const DEFAULT_WRECK_LOOK: WreckLook = { overgrowth: 0.35, rust: 0.25 };
@@ -323,7 +325,18 @@ ${
   turf*=clamp(.35+dot(grain,vec3f(.3,.55,.15))*5.5,.45,1.75)*(.74+.36*smoothstep(.40,.70,lump));
   s.c=mix(s.c,turf,lies*mix(.86,.58,1.-plateKeep));
  }
- // Seams and rivets last, so that they show through the thinner growth: hidden completely when plateKeep == 0.
+${
+  look.fuzz
+    ? ` // A pale fuzz over most of the steel, with red and orange sponge showing through it in patches.
+ if(ship>0.){
+  let open_=smoothstep(.66,.72,vn(bent*1.7+31.)*.6+vn(bent*6.1+7.)*.4);
+  let fur=vec3f(${look.fuzz.map(wgslNum).join(",")})*(.5+.85*smoothstep(.25,.75,lump))*(.72+.56*vn(i.p*9.))*(.75+.5*smoothstep(.2,.8,vn(bent*1.1+4.)));
+  let red=mix(vec3f(.24,.04,.028),vec3f(.40,.12,.045),smoothstep(.45,.62,vn(bent*2.3+3.)))*(.7+.6*lump);
+  s.c=mix(s.c,mix(fur,red,open_),ship*.86);
+ }
+`
+    : ""
+} // Seams and rivets last, so that they show through the thinner growth: hidden completely when plateKeep == 0.
  let show=thin*(1.-.55*lies)*(1.-.5*pale);
  s.c*=1.-show*(.62*seam-.26*lip-.26*frame);
  let beside=max(smoothstep(.60,.73,across),smoothstep(2.55,2.68,butt))*ship*plateKeep;
@@ -381,8 +394,9 @@ ${
   look.flag
     ? ` // A flag's cloth, long in the sea: stripes and field dulled by a film of growth.
  if(m>6.5){
-  let film=.8+.4*vn(i.p*9.);
-  alb=select(select(vec3f(.085,.022,.018),vec3f(.40,.42,.34),m<7.5),vec3f(.018,.028,.07),m>8.5)*film;
+  var film=.8+.4*vn(i.p*9.);
+  film*=.55+.75*smoothstep(.3,.75,vn(i.p*2.6+5.));
+  alb=select(select(vec3f(.018,.011,.010),vec3f(.070,.082,.062),m<7.5),vec3f(.007,.010,.022),m>8.5)*film;
   cav=1.;gloss=0.;n=N;
  }
 `
