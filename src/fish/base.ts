@@ -17,6 +17,7 @@ import type { FishFamily, Traits } from "../species/schema";
 import type { ResolvedActivity } from "../wildlife/activity";
 import { skinCode } from "../species/patterns";
 import type { Ends } from "./graphic";
+import type { Supple } from "../wildlife/spine";
 import { finCode } from "../species/fins";
 
 /* ============================ the fish ============================
@@ -174,6 +175,8 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   declare ridge?: (s: number, a: number) => number;
   /** One of the big ocean animals (giants.ts): painted at full size, and moved by wildlife/giants.ts. */
   giant = false;
+  /** Turns head first, the body curving after it (wildlife/spine.ts). */
+  supple?: Supple;
   declare life: Life;
 
   /** Takes on the look in a species entry, or a family's generic look. */

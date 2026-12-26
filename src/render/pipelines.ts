@@ -5,7 +5,7 @@ import { REEF } from "../shaders/reef";
 import { SOFTCORAL } from "../shaders/softcoral";
 import { VEGETATION } from "../shaders/vegetation";
 import { DIVER } from "../shaders/diver";
-import { FISH, CULL } from "../shaders/fish";
+import { FISH, CULL, SUPPLE_FISH } from "../shaders/fish";
 import { graphic } from "../shaders/graphic";
 import { MACRO, MACRO_SHADE } from "../shaders/macro";
 import { MACRO_ROCK_VS } from "../macro/rock";
@@ -93,6 +93,8 @@ export interface Pipelines {
   pA?: GPURenderPipeline;
   /** The flocking of big animals, where a site has a school of them. */
   pBig?: GPUComputePipeline;
+  /** The big swimmers that move as fish do. */
+  pSupple?: GPURenderPipeline;
 }
 
 /** Soft corals and sea fans: ten floats per vertex, sixteen per instance, with alpha to coverage for fine edges. */
@@ -277,6 +279,22 @@ export function boidsPipeline(
         entryPoint: "main",
       },
     }),
+  );
+}
+
+/** The big swimmers that move as fish do, curved in their turns. Made only when a site has one. */
+export function supplePipeline(
+  dev: GPUDevice,
+  query: string,
+  /** In the graphic look. */
+  drawn: boolean,
+): Promise<GPURenderPipeline> {
+  return pipe(
+    dev,
+    (drawn ? graphic(SUPPLE_FISH) : SUPPLE_FISH) + query,
+    "supple fish",
+    [{ arrayStride: 40, attributes: fl([0, 3], [1, 3], [2, 4]) }],
+    { a2c: 1 },
   );
 }
 

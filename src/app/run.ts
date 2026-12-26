@@ -38,6 +38,7 @@ import { buf, shaderEdits, ST, VB, type Gpu } from "../render/gpu";
 import { siteEdits } from "../shaders/water";
 import {
   animalPipeline,
+  supplePipeline,
   boidsPipeline,
   cullPipeline,
   diverPipeline,
@@ -238,6 +239,9 @@ export function buildScene(o: BuildOptions): {
       : undefined,
     wreckLook?.growthKind === "algae"
       ? shagPipeline(dev, lit, wreckLook.softGrowth)
+      : undefined,
+    zoo.fish.some((F) => F.supple && !F.motion)
+      ? supplePipeline(dev, lit, o.animals === "graphic")
       : undefined,
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
@@ -702,6 +706,7 @@ export function buildScene(o: BuildOptions): {
     pMR,
     pBig,
     pShag,
+    pSupple,
   ]: Awaited<typeof compiling>): void => {
     // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
     const lg = (p: GPURenderPipeline, ...x: GPUBindingResource[]) =>
@@ -716,7 +721,12 @@ export function buildScene(o: BuildOptions): {
     const fb = (b: GPUBuffer, i: GPUBuffer, F: Fish) => {
       const { spb, tC, tD, tF, fsm } = skins[F.tier]!;
       return dev.createBindGroup({
-        layout: (F.motion ? pA! : sp.pF).getBindGroupLayout(0),
+        layout: (F.motion
+          ? pA!
+          : F.supple
+            ? pSupple!
+            : sp.pF
+        ).getBindGroupLayout(0),
         entries: [
           B(gu),
           B(b),
@@ -741,7 +751,7 @@ export function buildScene(o: BuildOptions): {
         : lg(sp.pSea!, B(gu), ...surfaces.bindings, B(points));
     // The seabed near the start is made now.
     seabed.update(cam.p, settings.visR, Infinity, quality.state.seabedMinLevel);
-    scene.pipes = { ...sp, pB, pK, pD, pA, pBig };
+    scene.pipes = { ...sp, pB, pK, pD, pA, pBig, pSupple };
     scene.bind = {
       bT: reef ? ground(tv) : lg(sp.pT, B(gu), ...surfaces.bindings),
       bD: lg(pD, B(gu), B(dbn)),

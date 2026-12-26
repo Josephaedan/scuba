@@ -1,5 +1,6 @@
 // The species roster of one dive: built from the bundle, in the order the site lists them.
 import { ENDS, STRIPED } from "./graphic";
+import { SUPPLE, SUPPLE_FROM } from "../wildlife/spine";
 import { FAMILY_CLASSES } from "./registry";
 import type { Fish } from "./base";
 import type { Life, Path, SchoolEntry, SchoolLife } from "./types";
@@ -282,6 +283,9 @@ export function buildZoo(
     });
     const { school } = F.life,
       { station } = item;
+    // Small schooling fish are moved by their own flocking, which only bends their tails.
+    if (F.motion || F.giant || (!school && F.life.size >= SUPPLE_FROM))
+      F.supple = SUPPLE[family];
     if (school && station && !station.school)
       problems.push(
         `"${item.id}" lives in a school, so its station needs a "school".`,

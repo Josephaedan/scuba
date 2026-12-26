@@ -53,7 +53,8 @@ export function setupSchools(
           s.z * rr(0.8, 1.15),
           ...heading(rr(-1, 1), rr(-1, 1)),
           R() * 6,
-          s.fish.layer,
+          // the fraction is how far it banks (shaders/spine.ts)
+          s.fish.layer + (s.fish.supple?.bank ?? 0) / 8,
           rr(0.86, 1.1),
           0,
           R() * 6,
