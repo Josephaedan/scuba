@@ -23,14 +23,14 @@ const isFixed = (t: Target): t is Growth =>
   "k" in t && t.k !== undefined && "u" in t && !!t.u && !("a" in t && t.a);
 
 /**
- * The label for a piece of growth, in the site's names and record counts. Turf has one only when it is shown
- * alone: it covers so much rock that it would be all the label ever said.
+ * The label for a piece of growth, in the site's names and record counts. Turf, and what the site does not list,
+ * have one only when shown alone: turf covers so much rock that it would be all the label ever said.
  */
 function coralLabel(site: Site, o: Growth, alone = false): Label | undefined {
   const sp = speciesOf(o),
     c =
       siteCoral(site, sp) ??
-      (alone && SPECIES[sp].data.kind === "turf"
+      (alone
         ? { ...SPECIES[sp].data, records: 0, approximate: true }
         : undefined);
   return c && [c.name, c.scientificName, c.records, c.approximate];

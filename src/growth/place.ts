@@ -33,6 +33,8 @@ export interface Growth {
   morph?: number;
   /** On a wreck: how far its colour is turned to the olive and tan of the crust round it, 0 to 1. */
   mute?: number;
+  /** Multiplies its colour, for water or a clump that darkens it. */
+  tint?: number[];
   /** Lies on the face it was placed on: `u` is that face's normal. */
   seated?: boolean;
   /** Not drawn from farther off than this, m. */

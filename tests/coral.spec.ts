@@ -156,26 +156,34 @@ for (const [alias, name, sci, seen] of [
 // One species of every family: each can be shown alone, by its id, and is named and logged.
 const families = [...new Map(SPECIES.map((s) => [s.family, s.data])).values()];
 
-test("?coral= shows every coral family alone, labelled and logged", async ({
-  page,
-}) => {
-  test.setTimeout(300_000);
-  const g = guard(page);
+test("the corals have 26 families", () => {
   expect(families).toHaveLength(26);
-  for (const { id, name } of families) {
-    await openDive(page, `${base}?coral=${id}&torch=0`);
-    // The site may spell the name with other capitals.
-    const said = new RegExp(name, "i");
-    await expect(page.locator("#label b"), id).toHaveText(said);
-    await expect(page.locator("#log"), id).toContainText(said);
-    expect(
-      await page.evaluate(() => window.__reef.species(window.__coral!.o)),
-      id,
-    ).toBe(id);
-    await page.screenshot({ path: join(capturesDir, `coral-alone-${id}.png`) });
-  }
-  expect(g.problems, "page or GPU errors").toEqual([]);
 });
+
+// In parts, so that they can run side by side.
+const PARTS = 4;
+for (let part = 0; part < PARTS; part++)
+  test(`?coral= shows every coral family alone, labelled and logged (${part + 1} of ${PARTS})`, async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    const g = guard(page);
+    for (const { id, name } of families.filter((_, i) => i % PARTS === part)) {
+      await openDive(page, `${base}?coral=${id}&torch=0`);
+      // The site may spell the name with other capitals.
+      const said = new RegExp(name, "i");
+      await expect(page.locator("#label b"), id).toHaveText(said);
+      await expect(page.locator("#log"), id).toContainText(said);
+      expect(
+        await page.evaluate(() => window.__reef.species(window.__coral!.o)),
+        id,
+      ).toBe(id);
+      await page.screenshot({
+        path: join(capturesDir, `coral-alone-${id}.png`),
+      });
+    }
+    expect(g.problems, "page or GPU errors").toEqual([]);
+  });
 
 test("soft corals sway in the surge", async ({ page }) => {
   const g = guard(page);
