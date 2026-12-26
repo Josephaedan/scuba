@@ -1493,9 +1493,8 @@
               "starboard": 6.5,
               "above": 16.7
             },
-            "size": [6.2, 2.6, 2.8],
-            "radius": 0.34,
-            "encrusted": true,
+            "size": [6.2, 2.4, 2.6],
+            "radius": 0.24,
             "source": "Hull plan: 3 inch gun on the starboard (upper) side near the bow; McFadyen bow page (upper bow gun)"
           },
           {
@@ -1506,9 +1505,8 @@
               "starboard": -6.5,
               "above": 16.7
             },
-            "size": [6.2, 2.6, 2.8],
-            "radius": 0.34,
-            "encrusted": true,
+            "size": [6.2, 2.4, 2.6],
+            "radius": 0.24,
             "source": "McFadyen bow page: two 3 inch guns on the bow (position guessed)"
           },
           {
@@ -1521,7 +1519,6 @@
             },
             "size": [5, 2.4, 2.4],
             "radius": 0.3,
-            "encrusted": true,
             "source": "Operator site plan: 3 inch guns aft (position guessed)"
           },
           {
@@ -1534,7 +1531,6 @@
             "heading": 160,
             "size": [7, 3, 3],
             "radius": 0.45,
-            "encrusted": true,
             "source": "rEvo 2026 and Wikipedia: 5 inch stern gun lies upside down near the stern (we lay it on the sand; place guessed)"
           },
           {
@@ -1610,16 +1606,16 @@
             "id": "bow-pole",
             "kind": "boom",
             "at": {
-              "aft": 9,
+              "aft": 4,
               "starboard": 11.6,
-              "above": 9
+              "above": 8
             },
             "to": {
-              "aft": 17,
-              "starboard": 21,
-              "above": 10
+              "aft": 9,
+              "starboard": 22,
+              "above": 3
             },
-            "radius": 0.14,
+            "radius": 0.2,
             "source": "Photos: a thin pole or cable rises from the hull at the bow (what it is, guessed)"
           },
           {
@@ -2161,45 +2157,6 @@
               "x": -3.49,
               "z": -68.5,
               "above": 0.63
-            },
-            "size": [0.28, 0.28, 1.6],
-            "tilt": 80,
-            "heading": 90,
-            "source": "Photos: 3 inch shells stacked in a rack (count guessed)"
-          },
-          {
-            "id": "shell-7",
-            "kind": "fuel-drum",
-            "at": {
-              "x": -3.15,
-              "z": -68.5,
-              "above": 0.63
-            },
-            "size": [0.28, 0.28, 1.6],
-            "tilt": 80,
-            "heading": 90,
-            "source": "Photos: 3 inch shells stacked in a rack (count guessed)"
-          },
-          {
-            "id": "shell-8",
-            "kind": "fuel-drum",
-            "at": {
-              "x": -2.81,
-              "z": -68.5,
-              "above": 0.93
-            },
-            "size": [0.28, 0.28, 1.6],
-            "tilt": 80,
-            "heading": 90,
-            "source": "Photos: 3 inch shells stacked in a rack (count guessed)"
-          },
-          {
-            "id": "shell-9",
-            "kind": "fuel-drum",
-            "at": {
-              "x": -3.83,
-              "z": -68.5,
-              "above": 0.94
             },
             "size": [0.28, 0.28, 1.6],
             "tilt": 80,
