@@ -17,26 +17,12 @@ import {
 } from "../atlas/index";
 import {
   buildAnimalLoop,
-  DIVER_ICON,
   esc,
   fmtCount,
-  fmtDepth,
   GROUP_LABELS,
-  MONTHS,
   MONTHS_SHORT,
 } from "./shared";
-
-type TimeSlot = "earlyMorning" | "afternoon" | "night";
-
-const SLOT_LABELS: Record<TimeSlot, string> = {
-  earlyMorning: "Morning",
-  afternoon: "Afternoon",
-  night: "Night",
-};
-
-function diveUrl(siteId: string, month: number, slot: TimeSlot): string {
-  return `./dive.html?site=${encodeURIComponent(siteId)}&month=${month + 1}&slot=${slot}`;
-}
+import { buildHeroStats, buildStartButton, buildWhen, type When } from "./when";
 
 function defaultViewForSite(detail: AtlasSiteDetail): {
   s: number;
@@ -118,19 +104,6 @@ function placeLabel(
     }
   }
   return best;
-}
-
-function buildStartButton(
-  siteId: string,
-  month: number,
-  slot: TimeSlot,
-  extraClass = "",
-): HTMLElement {
-  const a = document.createElement("a");
-  a.className = `go-dive ${extraClass}`.trim();
-  a.href = diveUrl(siteId, month, slot);
-  a.innerHTML = `${DIVER_ICON}<span><b>Start the dive</b><span class="go-sub">${MONTHS[month]}, ${SLOT_LABELS[slot].toLowerCase()}</span></span>`;
-  return a;
 }
 
 function buildHeroMapSvg(detail: AtlasSiteDetail): string {
@@ -280,46 +253,8 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
   return out;
 }
 
-function buildConditionLine(
-  title: string,
-  values: number[] | null,
-  unit: string,
-  month: number,
-): string {
-  if (!values || values.length !== 12) {
-    return `<div class="cond-line"><p class="cond-line-head"><b>${esc(title)}</b><span>–</span></p><p class="cond-range">No monthly data available.</p></div>`;
-  }
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const pad = Math.max(0.5, (max - min) * 0.25);
-  const lo = min - pad;
-  const hi = max + pad;
-  const x = (i: number) => 14 + i * 29.2;
-  const y = (q: number) => 96 - ((q - lo) / (hi - lo)) * 78;
-  const segs = values
-    .map((q, i) =>
-      i
-        ? `<path d="M${x(i - 1).toFixed(1)} ${y(values[i - 1]).toFixed(1)}L${x(i).toFixed(1)} ${y(q).toFixed(1)}" stroke="${PALETTE.sea}" stroke-width="4" stroke-linecap="round"/>`
-        : "",
-    )
-    .join("");
-  const dot = `<circle cx="${x(month).toFixed(1)}" cy="${y(values[month]).toFixed(1)}" r="8" fill="${PALETTE.amber}" stroke="${PALETTE.ink}" stroke-width="2"/>`;
-  const labels = MONTHS_SHORT.map(
-    (m, i) =>
-      `<text font-size="14" font-weight="600" x="${x(i).toFixed(1)}" y="121" text-anchor="middle" fill="${PALETTE.ink}">${m[0]}</text>`,
-  ).join("");
-  const cur =
-    unit === "°C" ? values[month].toFixed(1) : Math.round(values[month]);
-  const range =
-    min === max
-      ? `${min} ${esc(unit)}`
-      : `${min} to ${max} ${esc(unit)} over the year`;
-  return `<div class="cond-line">
-    <p class="cond-line-head"><b>${esc(title)}</b><span>${cur} ${esc(unit)}</span></p>
-    <svg viewBox="0 0 350 126" aria-label="${esc(title)} by month">${segs}<path d="M0 104H350" stroke="${PALETTE.ink}" stroke-width="1.5"/>${dot}${labels}</svg>
-    <p class="cond-range">${range}</p>
-  </div>`;
-}
+/** Each site's chosen month and time: changing tab draws the page anew. */
+const choices = new Map<string, When>();
 
 export function renderSitePage(
   detail: AtlasSiteDetail,
@@ -329,8 +264,11 @@ export function renderSitePage(
 ): void {
   let tab = initialTab;
   // Default to November (index 10) for USAT Liberty to match approved design, else current month.
-  let month = detail.id === "usat-liberty" ? 10 : new Date().getMonth();
-  let slot: TimeSlot = "earlyMorning";
+  const when: When = choices.get(detail.id) ?? {
+    month: detail.id === "usat-liberty" ? 10 : new Date().getMonth(),
+    slot: "earlyMorning",
+  };
+  choices.set(detail.id, when);
   let activeGroup: AnimalGroup | "all" = "fish";
   let showAll = false;
   let selectedId =
@@ -371,89 +309,27 @@ export function renderSitePage(
       page.appendChild(tabBar);
       const hero = document.createElement("section");
       hero.className = isDeepChart(detail) ? "site-hero deep" : "site-hero";
-      const tempC = detail.conditions.temperatureC?.[month];
-      const visM = detail.conditions.visibilityM?.[month];
       hero.innerHTML = `
-        <svg class="site-hero-map" viewBox="0 0 1440 650" role="img" aria-label="Depth map of ${esc(detail.name)}">${buildHeroMapSvg(detail)}</svg>
+        <div class="site-chart">
+          <svg class="site-hero-map" viewBox="0 0 1440 650" role="img" aria-label="Depth map of ${esc(detail.name)}">${buildHeroMapSvg(detail)}</svg>
+          <div class="site-light"></div>
+        </div>
         <div class="site-hero-title">
           <h1>${esc(detail.name)}</h1>
           <p>${esc(place)}</p>
         </div>
-        <div class="site-hero-stats">
-          <div><b>${fmtDepth(detail.depthM)}</b>deepest</div>
-          <div><b>${tempC != null ? `${tempC.toFixed(1)} °C` : "–"}</b>water in ${MONTHS[month]}</div>
-          <div><b>${visM != null ? `${Math.round(visM)} m` : "–"}</b>visibility in ${MONTHS[month]}</div>
-          <div><b>${fmtCount(detail.speciesCount, detail.speciesMore)}</b>species</div>
-        </div>
+        <div class="site-hero-stats">${buildHeroStats(detail, when.month)}</div>
         <div class="site-stamp">Not For Navigation</div>
       `;
       page.appendChild(hero);
+      page.appendChild(buildWhen(detail, when, hero));
 
-      // Month & time-slot strip + Start button
-      const strip = document.createElement("section");
-      strip.className = "site-strip";
-      const counts = detail.conditions.sightings;
-      const maxC = Math.max(1, ...(counts ?? [1]));
-      const barsHtml = MONTHS_SHORT.map((m, i) => {
-        const c = counts?.[i] ?? 0;
-        const h = c > 0 ? Math.max(3, (c / maxC) * 78) : 0;
-        return `<button type="button" class="month-bar ${i === month ? "on" : ""}" data-m="${i}" aria-pressed="${i === month}" aria-label="${MONTHS[i]}, ${c > 0 ? `${c} sightings` : "no records"}"><i style="height:${h.toFixed(0)}px"></i><span>${m}</span></button>`;
-      }).join("");
-      const curCount = counts?.[month];
-      strip.innerHTML = `
-        <div class="site-months">
-          <h3>Sightings by month</h3>
-          <div class="month-bars">${barsHtml}</div>
-        </div>
-        <div class="site-when">
-          <h3>${MONTHS[month]}</h3>
-          <p>${curCount != null ? `${curCount.toLocaleString("en-US")} sightings` : "–"}</p>
-          <div class="slot-seg" role="group" aria-label="Time of day">
-            ${(["earlyMorning", "afternoon", "night"] as TimeSlot[])
-              .map(
-                (sl) =>
-                  `<button type="button" class="${sl === slot ? "on" : ""}" data-slot="${sl}" aria-pressed="${sl === slot}">${SLOT_LABELS[sl]}</button>`,
-              )
-              .join("")}
-          </div>
-        </div>
-      `;
-      strip.appendChild(
-        buildStartButton(detail.id, month, slot, "site-strip-go"),
-      );
-
-      strip.addEventListener("click", (e) => {
-        const mb = (e.target as HTMLElement).closest<HTMLButtonElement>(
-          ".month-bar",
-        );
-        if (mb) {
-          month = Number(mb.dataset.m);
-          render();
-          return;
-        }
-        const sb = (e.target as HTMLElement).closest<HTMLButtonElement>(
-          ".slot-seg button",
-        );
-        if (sb) {
-          slot = sb.dataset.slot as TimeSlot;
-          render();
-        }
-      });
-      page.appendChild(strip);
-
-      // Cross section + conditions by month
+      // Cross section
       const low = document.createElement("section");
       low.className = "site-low";
       low.innerHTML = `
-        <div>
-          <h2>Depth profile</h2>
-          <svg class="site-section-svg" viewBox="0 0 960 352" role="img" aria-label="Depth profile">${renderCrossSectionSvg(detail.topo, 960, 352, { labels: true, maxDepth: 36 })}</svg>
-        </div>
-        <div>
-          <h2>Conditions by month</h2>
-          ${buildConditionLine("Water", detail.conditions.temperatureC, "°C", month)}
-          ${buildConditionLine("Visibility", detail.conditions.visibilityM, "m", month)}
-        </div>
+        <h2>Depth profile</h2>
+        <svg class="site-section-svg" viewBox="0 0 960 352" role="img" aria-label="Depth profile">${renderCrossSectionSvg(detail.topo, 960, 352, { labels: true, maxDepth: 36 })}</svg>
       `;
       page.appendChild(low);
     } else {
@@ -461,7 +337,7 @@ export function renderSitePage(
       const head = document.createElement("div");
       head.className = "site-animals-head";
       head.innerHTML = `<div><h1>${esc(detail.name)}</h1><p>${esc(place)}</p></div>`;
-      head.appendChild(buildStartButton(detail.id, month, slot));
+      head.appendChild(buildStartButton(detail.id, when));
       page.appendChild(head);
       page.appendChild(tabBar);
 
@@ -509,7 +385,8 @@ export function renderSitePage(
         .join("");
 
       const monthHead = MONTHS_SHORT.map(
-        (m, i) => `<span class="${i === month ? "on" : ""}">${m[0]}</span>`,
+        (m, i) =>
+          `<span class="${i === when.month ? "on" : ""}">${m[0]}</span>`,
       ).join("");
 
       const rowsHtml = rowsToShow
@@ -520,7 +397,7 @@ export function renderSitePage(
               ? mixHexColor("#DCEAD8", "#1E5058", Math.sqrt(v / maxMo))
               : "transparent";
             const fg = v / maxMo > 0.3 ? PALETTE.shell : PALETTE.ink;
-            return `<span class="${i === month ? "cur" : ""}" style="background:${bg};color:${fg}">${v || ""}</span>`;
+            return `<span class="${i === when.month ? "cur" : ""}" style="background:${bg};color:${fg}">${v || ""}</span>`;
           }).join("");
           const depthRange =
             s.depthShallowM != null && s.depthDeepM != null
@@ -597,7 +474,7 @@ export function renderSitePage(
         const bars = MONTHS_SHORT.map((m, i) => {
           const v = selected.monthly?.[i] ?? 0;
           const h = v > 0 ? Math.max(3, (v / maxS) * 60) : 0;
-          return `<div class="species-mini-bar ${i === month ? "on" : ""}"><i style="height:${h.toFixed(0)}px"></i><span>${m[0]}</span></div>`;
+          return `<div class="species-mini-bar ${i === when.month ? "on" : ""}"><i style="height:${h.toFixed(0)}px"></i><span>${m[0]}</span></div>`;
         }).join("");
 
         const surveyText =
