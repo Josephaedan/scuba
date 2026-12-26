@@ -1164,7 +1164,7 @@
                     "maximum": 1
                   },
                   "gorgonians": {
-                    "description": "Sea fans set on the high parts of the wreck: rails, superstructure and edges. species is a growth species listed in the site's corals, size the range of heights in m, morphs its colour forms, tint multiplies its colour. Placed from a random stream of their own. Without it, none.",
+                    "description": "Sea fans set on the high parts of the wreck: rails, superstructure and edges. species is a growth species listed in the site's corals, size the range of heights in m, morphs its colour forms, tint multiplies its colour, clump grows that many at each place, turned different ways, so that they read as a bush, and near keeps them within radius metres of a spot (all of them then go there, however low). Placed from a random stream of their own. Without it, none.",
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -1226,6 +1226,45 @@
                           "minItems": 3,
                           "maxItems": 3
                         },
+                        "clump": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 6
+                        },
+                        "near": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "z": {
+                              "type": "number"
+                            },
+                            "depth": {
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            "radius": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            },
+                            "source": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "guess": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "z",
+                            "depth",
+                            "radius"
+                          ],
+                          "additionalProperties": false
+                        },
                         "source": {
                           "type": "string",
                           "minLength": 1
@@ -1243,6 +1282,34 @@
                       ],
                       "additionalProperties": false
                     }
+                  },
+                  "looseCorals": {
+                    "description": "Whether loose tropical hard corals are dotted over the wreck besides its crust. Default true.",
+                    "type": "boolean"
+                  },
+                  "moundTint": {
+                    "description": "Multiplies the colour of the small mounds of the crust, which are otherwise olive and tan.",
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
                   },
                   "without": {
                     "description": "Growth species never placed on this wreck.",

@@ -69,9 +69,9 @@ const CHANNEL: [string, string][] = [
 
 /** Deep clear Mediterranean blue, for a wreck 35 to 50 m down: more of the daylight gets to the bottom. */
 const AZURE: [string, string][] = [
-  ["vec3f(.0015,.020,.027)", "vec3f(.003,.030,.082)"],
-  ["vec3f(.005,.070,.086)", "vec3f(.009,.085,.225)"],
-  ["vec3f(.050,.310,.315)", "vec3f(.055,.270,.580)"],
+  ["vec3f(.0015,.020,.027)", "vec3f(.002,.020,.075)"],
+  ["vec3f(.005,.070,.086)", "vec3f(.005,.058,.205)"],
+  ["vec3f(.050,.310,.315)", "vec3f(.030,.200,.540)"],
   ["vec3f(.12,.30,.25)", "vec3f(.07,.20,.34)"],
   // Little of the sun gets down there as shafts: at full strength they lay a milky veil over the ship.
   ["s*.060*", "s*.018*"],
@@ -82,7 +82,7 @@ const AZURE: [string, string][] = [
   // Daylight is all blue down there, which turns rust navy: nearer grey, so that the wreck keeps its red-brown.
   [
     "*.62*g.ambCol.rgb",
-    "*.62*mix(g.ambCol.rgb,vec3f(dot(g.ambCol.rgb,vec3f(.4,.4,.2))),.65)*vec3f(1.05,.86,.76)",
+    "*.62*mix(g.ambCol.rgb,vec3f(dot(g.ambCol.rgb,vec3f(.4,.4,.2))),.65)*vec3f(.78,.68,.62)",
   ],
 ];
 

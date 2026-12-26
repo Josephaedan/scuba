@@ -506,7 +506,10 @@ export function placeWreckGrowth(
       ? ["#6d6543", "#776d49"]
       : ["#5c5e3c", "#6e5c3e"];
   // Turquoise water: the crust is dark blue-green, and yellow-green on what faces the surface.
-  const turquoise = site.waterColour === "turquoise",
+  const moundTint = site.terrain.pieces.find(
+      (w) => w.type === "wreck",
+    )?.moundTint,
+    turquoise = site.waterColour === "turquoise",
     under = ships.some((s) => s.underGrowth);
   /** Makes a piece of species `sp` on a seat, if all of it fits there. */
   const stand = (
@@ -562,11 +565,13 @@ export function placeWreckGrowth(
       // Turquoise water: the growth is dark blue-green, and yellow-green on what faces the surface.
       tint:
         kind.tint ??
-        (turquoise
-          ? n[1] > 0.6
-            ? [0.55, 0.76, 0.4]
-            : [0.34, 0.56, 0.62]
-          : undefined),
+        (isMound && moundTint
+          ? [...moundTint]
+          : turquoise
+            ? n[1] > 0.6
+              ? [0.55, 0.76, 0.4]
+              : [0.34, 0.56, 0.62]
+            : undefined),
       // here and there one keeps its own colour
       mute: from.next() < 0.06 ? kind.mute * 0.4 : kind.mute,
     };
@@ -597,25 +602,46 @@ export function placeWreckGrowth(
           mute: 0,
           tint: fan.tint && [...fan.tint],
         };
-      if (!grows(site, sp)) continue;
+      const at = fan.near,
+        from = at
+          ? [...all.hull, ...all.plate, ...all.rod].filter(
+              (s) => len(sub(s.p as Vec3, [at.x, -at.depth, at.z])) < at.radius,
+            )
+          : high;
+      if (!grows(site, sp) || !from.length) continue;
       for (let t = 0, made = 0; t < fan.count * 60 && made < fan.count; t++) {
-        if (!high.length) break;
-        const seat = high[Math.floor(F.next() * high.length)],
+        const seat = from[Math.floor(F.next() * from.length)],
           { p } = seat,
           up = (p[1] - floor) / Math.max(1, top - floor),
           // most on the highest parts and along edges, in patches
           chance =
             (0.08 + up * up) *
-            (seat.rimLean || seat.on === "rod" || seat.ship.edge(p as Vec3) > 0.6
+            (seat.rimLean ||
+            seat.on === "rod" ||
+            seat.ship.edge(p as Vec3) > 0.6
               ? 1
               : 0.3) *
-            Math.max(0.1, 0.5 + 1.6 * vn(p[0] * 0.3 + sp, p[1] * 0.3, p[2] * 0.3));
-        if (F.next() > chance) continue;
+            Math.max(
+              0.1,
+              0.5 + 1.6 * vn(p[0] * 0.3 + sp, p[1] * 0.3, p[2] * 0.3),
+            );
+        if (!at && F.next() > chance) continue;
         // the listed colour forms only, whatever the site's entry says
-        if (
-          stand(kind, sp, seat, F.range(...fan.size), F, fan.morphs)
-        )
-          made++;
+        const size = F.range(...fan.size);
+        if (!stand(kind, sp, seat, size, F, fan.morphs)) continue;
+        made++;
+        // the rest of a clump stands close round the first, each turned its own way
+        for (let k = 1; k < (fan.clump ?? 1) && made < fan.count; k++) {
+          const beside = add(seat.p as Vec3, [
+              F.range(-0.2, 0.2),
+              F.range(-0.1, 0.1),
+              F.range(-0.2, 0.2),
+            ]),
+            next = size * F.range(0.6, 0.95);
+          const close = { ...kind, over: true };
+          if (stand(close, sp, { ...seat, p: beside }, next, F, fan.morphs))
+            made++;
+        }
       }
     }
   }

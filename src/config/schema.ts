@@ -481,11 +481,34 @@ const Wreck = fact({
             z.number().min(0).max(3),
           ])
           .optional(),
+        clump: z.number().int().min(1).max(6).optional(),
+        near: fact({
+          x: metres,
+          z: metres,
+          depth,
+          radius: z.number().positive(),
+        }).optional(),
       }),
     )
     .optional()
     .describe(
-      "Sea fans set on the high parts of the wreck: rails, superstructure and edges. species is a growth species listed in the site's corals, size the range of heights in m, morphs its colour forms, tint multiplies its colour. Placed from a random stream of their own. Without it, none.",
+      "Sea fans set on the high parts of the wreck: rails, superstructure and edges. species is a growth species listed in the site's corals, size the range of heights in m, morphs its colour forms, tint multiplies its colour, clump grows that many at each place, turned different ways, so that they read as a bush, and near keeps them within radius metres of a spot (all of them then go there, however low). Placed from a random stream of their own. Without it, none.",
+    ),
+  looseCorals: z
+    .boolean()
+    .optional()
+    .describe(
+      "Whether loose tropical hard corals are dotted over the wreck besides its crust. Default true.",
+    ),
+  moundTint: z
+    .tuple([
+      z.number().min(0).max(3),
+      z.number().min(0).max(3),
+      z.number().min(0).max(3),
+    ])
+    .optional()
+    .describe(
+      "Multiplies the colour of the small mounds of the crust, which are otherwise olive and tan.",
     ),
   without: z
     .array(id)
