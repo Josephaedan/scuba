@@ -34,6 +34,10 @@ export interface DiverRig {
   flutter: number;
   /** Hysteresis latch for tight-space kick selection. */
   tight: boolean;
+  /** Seconds since `tight` last changed. */
+  held: number;
+  /** The flutter kick's angle so far, rad. Unset until the first pose. */
+  beat?: number;
   /** Key world-space body check points (head, tank, shoulders, hips, knees, fin tips) for plate-clipping prevention. */
   bodyPoints: Vec3[];
   tip: number[];
@@ -93,6 +97,13 @@ export const HOVER: Vec3[] = [
 /** Hysteresis thresholds (m past the real ±0.93 m frog-kick fin reach) for switching between frog and flutter kick. */
 export const TIGHT_ENTER = 0.85;
 export const TIGHT_EXIT = 1.15;
+/** Seconds a kick is kept before the diver may change back: a bobbing diver does not switch to and fro. */
+export const TIGHT_HOLD = 1.5;
+/** Flutter kicks a second: hanging still, and under way. */
+export const FLUTTER_HZ = { rest: 0.5, moving: 0.85 };
+/* A foot turns out in a frog kick from the hip and the bent knee far more than from the ankle. These shares of the
+   turn go to the thigh and to the shin (counted from the body, so the knee adds the difference); the ankle the rest. */
+const TURN = { hip: 0.35, shin: 0.65 };
 
 /** Measures clearance around the diver's real frog-kick fin sweep (±0.93 m left/right at the legs). */
 export function tightRoom(
@@ -114,9 +125,12 @@ export function tightRoom(
   );
 }
 
-/** Narrow alternating flutter kick for one leg (mirrored by caller via `s`): small amplitude, nearly straight legs. */
-export function flutter(t: number, side: number): [Vec3, Vec3, Vec3, Vec3] {
-  const phase = t * 5.2 + (side > 0 ? Math.PI : 0);
+/**
+ * Narrow alternating flutter kick for one leg (mirrored by caller via `s`): small amplitude, nearly straight legs.
+ * `beat` is the angle run through so far, rad: the caller adds it up, so a change of speed never makes it jump.
+ */
+export function flutter(beat: number, side: number): [Vec3, Vec3, Vec3, Vec3] {
+  const phase = beat + (side > 0 ? Math.PI : 0);
   const hip = Math.sin(phase) * 0.16;
   const knee = Math.max(0, Math.sin(phase - 0.55)) * 0.18;
   const ankle = Math.sin(phase - 1.0) * 0.2;
@@ -173,6 +187,27 @@ export const mv = (M: Mat3, v: Vec): Vec3 => [
   M[0][1] * v[0] + M[1][1] * v[1] + M[2][1] * v[2],
   M[0][2] * v[0] + M[1][2] * v[1] + M[2][2] * v[2],
 ];
+const mm = (A: Mat3, B: Mat3): Mat3 => [mv(A, B[0]), mv(A, B[1]), mv(A, B[2])];
+/** Rotation by `a` radians about the unit vector `n`. */
+const about = (n: Vec3, a: number): Mat3 => {
+  const c = Math.cos(a),
+    s = Math.sin(a),
+    r = (v: Vec3) =>
+      add(
+        add([v[0] * c, v[1] * c, v[2] * c], cross(n, v), s),
+        n,
+        dot(n, v) * (1 - c),
+      );
+  return [r([1, 0, 0]), r([0, 1, 0]), r([0, 0, 1])];
+};
+/** How far `M` turns about the unit vector `n`, which must lie across x, once its swing of `n` is taken out. */
+const twistAbout = (M: Mat3, n: Vec3): number => {
+  const S = rotTo(n, mv(M, n)),
+    u = mv(M, [1, 0, 0]),
+    // the transpose of the swing undoes it
+    v: Vec3 = [dot(S[0], u), dot(S[1], u), dot(S[2], u)];
+  return Math.atan2(dot(v, cross(n, [1, 0, 0])), v[0]);
+};
 const scale = (v: Vec, k: number): Vec3 => [v[0] * k, v[1] * k, v[2] * k];
 const FORWARD: Vec3 = [0, 1, 0];
 /* How far the torch hand turns from straight ahead: right, left, up and down, in radians. Past these the shoulder
@@ -229,6 +264,7 @@ export function makeDiver(
     fill: 0.32,
     flutter: 0,
     tight: false,
+    held: TIGHT_HOLD,
     bodyPoints: [],
     tip: [],
     out,
@@ -244,11 +280,13 @@ export function makeDiver(
   // the slot after the fin colour tells the shader that this diver's right hand is closed round a torch
   out.set([...fin, lead ? 1 : 0, ...tank, 0], 14 * 16 + 8);
   st.pose = (p, q, F, aim, dt, t, room) => {
-    if (room !== undefined) {
-      if (room < TIGHT_ENTER) st.tight = true;
-      else if (room > TIGHT_EXIT) st.tight = false;
-    } else {
-      st.tight = false;
+    st.held += dt;
+    let tight = st.tight;
+    if (room === undefined || room > TIGHT_EXIT) tight = false;
+    else if (room < TIGHT_ENTER) tight = true;
+    if (tight !== st.tight && st.held >= TIGHT_HOLD) {
+      st.tight = tight;
+      st.held = 0;
     }
     const wantFlutter = st.tight ? 1 : 0;
     st.flutter += (wantFlutter - st.flutter) * (1 - Math.exp(-dt * 4.5));
@@ -287,7 +325,12 @@ export function makeDiver(
             : add(J[par], mv(R[par], sub(BN[b], BN[par])));
       };
     const g = st.go,
-      br = Math.sin(t * 1.256) * 0.02;
+      { rest: slow, moving: fast } = FLUTTER_HZ;
+    // added up frame by frame: a rate times the clock would jump further the longer the dive had lasted
+    st.beat =
+      (st.beat ?? t * 2 * Math.PI * slow) +
+      dt * 2 * Math.PI * (slow + (fast - slow) * g);
+    const br = Math.sin(t * 1.256) * 0.02;
     set(0, I3);
     set(1, rotTo([0, 1, 0], norm([0, 1, 0.06 + br])), 0);
     let l = norm(loc(F));
@@ -304,7 +347,7 @@ export function makeDiver(
         h = s < 0 ? 0 : 1,
         lg = q.legs[h],
         amt = g * lg.a;
-      const fl = st.flutter > 0 ? flutter(t * (0.65 + 0.35 * g), s) : null;
+      const fl = st.flutter > 0 ? flutter(st.beat, s) : null;
       const to = frog(lg.ph % 1).map((fq, i) => {
         const base = fq.map(
           (x, a) => (HOVER[i][a] + (x - HOVER[i][a]) * amt) * (a ? 1 : s),
@@ -317,11 +360,27 @@ export function makeDiver(
       const k = (st.lk[h] = st.lk[h]
         ? st.lk[h].map((q, i) => norm(add(q, sub(to[i], q), sm)))
         : to);
-      set(b, rotTo(rest(b, b + 1), k[0]), 0);
-      set(b + 1, rotTo(rest(b + 1, b + 2), k[1]), b);
       const y: Vec3 = [-k[2][0], -k[2][1], -k[2][2]],
-        z = norm(add(k[3], y, -dot(k[3], y)));
-      set(b + 2, [cross(y, z), y, z], b + 1);
+        z = norm(add(k[3], y, -dot(k[3], y))),
+        sole: Mat3 = [cross(y, z), y, z],
+        thigh = rest(b, b + 1),
+        shin = rest(b + 1, b + 2),
+        bent = rotTo(shin, k[1]),
+        // how far the foot is turned about the shin, as the shin lies before it turns too
+        turn = twistAbout(
+          mm(
+            [
+              [bent[0][0], bent[1][0], bent[2][0]],
+              [bent[0][1], bent[1][1], bent[2][1]],
+              [bent[0][2], bent[1][2], bent[2][2]],
+            ],
+            sole,
+          ),
+          shin,
+        );
+      set(b, mm(rotTo(thigh, k[0]), about(thigh, turn * TURN.hip)), 0);
+      set(b + 1, mm(bent, about(shin, turn * TURN.shin)), b);
+      set(b + 2, sole, b + 1);
       // the blade bends against the water it is pushing
       const tp = add(J[b + 2], y, -0.55),
         v = st.ft[h] && dt > 0 ? dot(sub(tp, st.ft[h]), z) / dt : 0;
