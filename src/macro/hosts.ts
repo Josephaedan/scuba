@@ -1,6 +1,7 @@
 // Hidden animals that ride on a piece of growth: an egg cowry or a spider crab on a sea fan, a guard crab in a
 // sun coral, a seahorse holding a whip. The place is taken from the host's own mesh and moved as the growth
 // shaders move it, so the animal stays on its host as the surge bends it.
+import { hypot2 } from "../maths/hypot";
 import type { Growth } from "../growth/place";
 import { SPECIES, speciesOf, variantOf } from "../growth/zoo";
 import { PART, STRIDE } from "../growth/geometry";
@@ -84,7 +85,7 @@ function spots(
         const near = points.filter(
           (q) =>
             Math.abs(q[1] - p[1] - dy) < 0.035 &&
-            Math.hypot(q[0] - p[0], q[2] - p[2]) < 0.05,
+            hypot2(q[0] - p[0], q[2] - p[2]) < 0.05,
         );
         return near.length
           ? (near

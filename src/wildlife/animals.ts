@@ -1,5 +1,6 @@
 // How the animals that are not forever swimming move: resting on the rock, crawling and jetting over it, or
 // hanging in the water.
+import { hypot2 } from "../maths/hypot";
 import type { Individual } from "./population";
 import type { Scene } from "../app/scene";
 import { clamp, rr } from "../maths/util";
@@ -40,7 +41,7 @@ function crawl(f: Individual, sc: Scene, dt: number): void {
     speed = rr(0, 1) < 0.15 ? 1.1 : 0;
   }
   const to = sub(f.t, f.p),
-    far = Math.hypot(to[0], to[2]),
+    far = hypot2(to[0], to[2]),
     jet = speed > 0.3;
   speed = far < 0.3 ? 0 : jet ? speed * Math.exp(-dt * 0.35) : f.v;
   if (speed > 0) {

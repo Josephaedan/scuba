@@ -1,4 +1,5 @@
 // The colour of a point on a small animal, from the marks of its entry.
+import { hypot2, hypot3 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import type { Mark, Paint } from "../species/macro";
 import { vn } from "../maths/noise";
@@ -39,7 +40,7 @@ function spots(
   for (let x = c[0] - 1; x <= c[0] + 1; x++)
     for (let y = c[1] - 1; y <= c[1] + 1; y++)
       for (let z = c[2] - 1; z <= c[2] + 1; z++) {
-        const d = Math.hypot(
+        const d = hypot3(
           p[0] - (x + hash(x, y, z, seed)) * spacing,
           p[1] - (y + hash(x, y, z, seed + 1)) * spacing,
           p[2] - (z + hash(x, y, z, seed + 2)) * spacing,
@@ -67,7 +68,7 @@ function apply(c: Vec3, m: Mark, q: Place, seed: number): Vec3 {
       for (const [ps, pt] of m.at)
         d = Math.min(
           d,
-          Math.hypot(
+          hypot2(
             ((s - ps) * ds) / (m.stretch ?? 1),
             (across - Math.abs(pt)) * dt,
           ),

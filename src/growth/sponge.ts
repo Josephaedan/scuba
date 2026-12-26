@@ -1,4 +1,5 @@
 // The sponge families: barrels, tube clusters, lumpy cup sponges and red encrusting sheets.
+import { hypot2 } from "../maths/hypot";
 import { add, cross, norm, sub } from "../maths/vec";
 import { curve, ReefMesh, SKIN, sphere } from "./builder";
 import { crust, lumps, ReefFamily, type Level } from "./family";
@@ -70,7 +71,7 @@ export class Barrel extends ReefFamily {
             ? Math.max(0.16, 0.7 - (v - 0.65) * 2.2)
             : 0.45 +
               0.45 * Math.min(1, p[1] / tall) +
-              3.2 * (Math.hypot(p[0], p[2]) - profile(shape, v)[0]),
+              3.2 * (hypot2(p[0], p[2]) - profile(shape, v)[0]),
       }),
       { wrap: true, flip: true },
     );

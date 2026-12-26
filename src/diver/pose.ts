@@ -1,4 +1,5 @@
 // Diver pose: frog kick, rotation helpers and the per-frame bone pose.
+import { hypot2 } from "../maths/hypot";
 import type { Mat3, Vec, Vec3 } from "../maths/types";
 import { BN, FA, FOREARM, INFLATOR_REST_Z, sd } from "./skeleton";
 import { clamp, ss } from "../maths/util";
@@ -186,7 +187,7 @@ export const reachable = (d: Vec): Vec3 => {
       -REACH.left,
       REACH.right,
     ),
-    el = clamp(Math.atan2(d[2], Math.hypot(d[0], d[1])), -REACH.down, REACH.up),
+    el = clamp(Math.atan2(d[2], hypot2(d[0], d[1])), -REACH.down, REACH.up),
     a = az * k,
     e = el * k;
   return [Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e)];

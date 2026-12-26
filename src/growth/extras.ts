@@ -7,6 +7,7 @@ import type { Vec3 } from "../maths/types";
 import type { Terrain } from "../terrain/mesh";
 import type { Growth } from "./place";
 import { rng } from "./rng";
+import { cubeKey } from "../maths/cells";
 import { placeWreckGrowth } from "./wreck";
 import { amount, grows, speciesIndex, SPECIES, suits } from "./zoo";
 
@@ -59,9 +60,8 @@ export function placeExtras(
     { floorHeight } = T.field,
     out: Growth[] = [];
   // What is already there, by the cubic metre. Turf is low enough to grow through.
-  const cells = new Map<string, Growth[]>(),
-    key = (x: number, y: number, z: number) =>
-      `${Math.floor(x)},${Math.floor(y)},${Math.floor(z)}`,
+  const cells = new Map<number, Growth[]>(),
+    key = cubeKey,
     note = (o: Growth) => {
       const k = key(o.p[0], o.p[1], o.p[2]);
       cells.get(k)?.push(o) ?? cells.set(k, [o]);

@@ -19,7 +19,7 @@ fn h1(x:f32)->f32{return fract(sin(x*12.9898+78.233)*43758.5453);}
  let ta=s.an.xyz-p;let td=length(ta);ac+=ta/max(td,.01)*max(td-s.an.w*.55,0.)*.55;
  ac+=normalize(cross(vec3f(0,1,0),ta)+vec3f(1e-4))*s.b.w;ac.y-=v.y*1.2+(-ta.y)*.25;
  ac+=vec3f(sin(p.z*1.3+s.cam.w*.7+f.c1.w),.4*sin(p.x*1.7+s.cam.w*.9),cos(p.x*1.1+s.cam.w*.6))*.25;
- let h=terrainDistance(p);let m=.55+f.p.w;if(h<m*2.2){let e=.9;let gr=normalize(vec3f(terrainDistance(p+vec3f(e,0,0))-terrainDistance(p-vec3f(e,0,0)),terrainDistance(p+vec3f(0,e,0))-terrainDistance(p-vec3f(0,e,0)),terrainDistance(p+vec3f(0,0,e))-terrainDistance(p-vec3f(0,0,e)))+vec3f(0,1e-4,0));ac+=gr*(m*2.2-h)*5.;}
+ let h=terrainDistance(p);let m=.55+f.p.w;if(h<m*2.2){let e=.9;var g=vec3f(0);for(var k=0;k<6;k++){var o=vec3f(0);o[k>>1u]=select(e,-e,(k&1)==1);let t=terrainDistance(p+o);g[k>>1u]+=select(t,-t,(k&1)==1);}let gr=normalize(g+vec3f(0,1e-4,0));ac+=gr*(m*2.2-h)*5.;}
  let cd=p-s.cam.xyz;let cl=length(cd);let away=cd/max(cl,.1);ac+=away*max(2.4-cl,0.)*5.;
  let shy=s.sw.y;let react=s.sw.w;
  if(shy>.2){let closing=dot(s.cv.xyz,away);let flight=.7+.8*shy+f.p.w*.5;let near=clamp((flight-cl)/max(flight,.1),0.,1.);let rushing=closing>.7;let approach=select(0.,clamp((closing-.7)*.65+.35,0.,1.)*smoothstep(react*1.6,0.,cl),rushing);let trig=near+approach;

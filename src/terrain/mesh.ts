@@ -1,11 +1,21 @@
 // Surface mesh extracted from the distance field.
+import { hypot3 } from "../maths/hypot";
 import { createField, type Field } from "./field";
 import { add, len, norm, sub } from "../maths/vec";
 import type { Vec3 } from "../maths/types";
 import { vn } from "../maths/noise";
+import { Numbers } from "../maths/numbers";
+import type { WreckShape } from "./wreck";
 import { detailMesh, lumpMesh, type Scatter } from "./wreck-detail";
 import { slabMesh } from "./slab";
-import { crusted, crustMesh } from "./crust";
+import {
+  crusted,
+  growField,
+  growSkin,
+  settleSkin,
+  type Crust,
+  type Growing,
+} from "./crust";
 import { reject, type Site } from "../config/parse";
 
 /**
@@ -46,19 +56,28 @@ const SKY = [
 function hullCoords(V: Float32Array, field: Field): Float32Array {
   const out = new Float32Array((V.length / 8) * 3);
   for (let i = 0; i < V.length / 8; i++) {
-    const [x, y, z, nx, ny, nz] = V.subarray(i * 8, i * 8 + 6);
-    const p = [x, y, z];
-    if (Math.hypot(nx, ny, nz) < MATERIAL.wreck - 0.5) {
+    const at = i * 8,
+      x = V[at],
+      y = V[at + 1],
+      z = V[at + 2],
+      p = [x, y, z];
+    if (hypot3(V[at + 3], V[at + 4], V[at + 5]) < MATERIAL.wreck - 0.5) {
       // What is not the ship but lies inside it, the sand in the bottom of a hold, is dark as the plating there
       // is. It is marked below the keel, where nothing of the ship is: -1 in a whole hold, less under a fallen deck.
       const day = field.ships.reduce((d, s) => Math.min(d, s.daylight(p)), 1);
       if (day < 1) out[i * 3 + 2] = -(1 - day) / 0.7;
       continue;
     }
-    const ship = field.ships.reduce((a, b) =>
-      b.distance(x, y, z) < a.distance(x, y, z) ? b : a,
-    );
-    out.set(ship.coords(p), i * 3);
+    const ship =
+        field.ships.length === 1
+          ? field.ships[0]
+          : field.ships.reduce((a, b) =>
+              b.distance(x, y, z) < a.distance(x, y, z) ? b : a,
+            ),
+      c = ship.coords(p);
+    out[i * 3] = c[0];
+    out[i * 3 + 1] = c[1];
+    out[i * 3 + 2] = c[2];
   }
   return out;
 }
@@ -68,20 +87,24 @@ function hullCoords(V: Float32Array, field: Field): Float32Array {
  * its own would show as squares.
  */
 function evened(
-  I: number[],
+  corners: ArrayLike<number>,
   lightOf: (k: number) => number[],
   count: number,
   passes = 6,
 ): Float32Array {
-  let L = new Float32Array(count * 2);
-  for (let k = 0; k < count; k++) L.set(lightOf(k), k * 2);
+  const L = new Float32Array(count * 2);
+  for (let k = 0; k < count; k++) {
+    const l = lightOf(k);
+    L[k * 2] = l[0];
+    L[k * 2 + 1] = l[1];
+  }
   for (let pass = 0; pass < passes; pass++) {
     const sum = L.slice(),
       n = new Float32Array(count).fill(1);
-    for (let t = 0; t < I.length; t += 3)
+    for (let t = 0; t < corners.length; t += 3)
       for (let c = 0; c < 3; c++) {
-        const a = I[t + c],
-          b = I[t + ((c + 1) % 3)];
+        const a = corners[t + c],
+          b = corners[t + (c === 2 ? 0 : c + 1)];
         sum[a * 2] += L[b * 2];
         sum[a * 2 + 1] += L[b * 2 + 1];
         n[a]++;
@@ -129,16 +152,39 @@ function checkFits(site: Site, field: Field): void {
   if (problems.length) reject(problems);
 }
 
-/** `bare` leaves the growth off a wreck, to compare its form with its plans. */
-export function buildTerrain(site: Site, bare = false): Terrain {
-  const field = createField(site);
-  const { floorHeight, floorPlain, shade, bakeLight, layered, ships } = field;
-  const { values: D, size: N, origin: O, cell: CELL } = field.block,
-    NX = N[0],
-    NXY = N[0] * N[1];
-  /** The floor's unit normal, made as long as the number for sand. */
-  const sandNormal = (x: number, z: number) =>
-    (field.floorNormal?.(x, z) ?? [0, 1, 0]).map((n) => n * MATERIAL.sand);
+/** The corners of the surface in some layers of the block. */
+export interface Corners {
+  /** The cell each is in. */
+  cells: Int32Array;
+  /** Eight numbers each, as in Terrain.V. */
+  v: Float64Array;
+}
+
+/** The thin parts of a ship that is grown over, ready to be lit. */
+export interface ThinParts {
+  skin: Crust;
+  /** What is drawn as it is: position, normal and edge of every corner, and whether nothing darkens it. */
+  plain: { d: ArrayLike<number>; lit: boolean }[];
+}
+
+/** Parts of the terrain that were worked out beforehand (app/groundwork.ts). They are the same either way. */
+export interface TerrainReady {
+  field: Field;
+  /** The surface of the sampled block. */
+  surface?: ReturnType<typeof blockSurface>;
+  /** For the one ship of a site, where that is grown over. */
+  thin?: ThinParts;
+  /** The light on its thin parts, by lightKey(). */
+  lights?: Map<number, number[]>;
+}
+
+/** True for a ship so long under water that its thin parts have grown together. */
+export const grownOver = (ship: { overgrowth: number }): boolean =>
+  ship.overgrowth > 0.6;
+
+/** What a place on the surface is made of, and how much light reaches it. */
+function lighting(site: Site, field: Field) {
+  const { floorHeight, bakeLight, ships } = field;
   const hasRock = site.terrain.pieces.some(
     (p) => p.type !== "wreck" && p.type !== "slope" && p.type !== "sand",
   );
@@ -177,7 +223,10 @@ export function buildTerrain(site: Site, bare = false): Terrain {
       sy = py + ny * 0.3,
       sz = pz + nz * 0.3;
     for (let k = 0; k < SKY.length; k++) {
-      const [x, y, z] = SKY[k];
+      const way = SKY[k],
+        x = way[0],
+        y = way[1],
+        z = way[2];
       // Start off the surface, so that a ray does not stop at the plate it leaves.
       let t = 1;
       for (; t < 14;) {
@@ -198,12 +247,117 @@ export function buildTerrain(site: Site, bare = false): Terrain {
     }
     return seen / SKY.length;
   };
-  checkFits(site, field);
   const daylight = (p: number[]) =>
-    field.ships.reduce((d, s) => Math.min(d, s.daylight(p)), 1);
-  const id = new Int32Array(D.length).fill(-1),
-    V: number[] = [],
-    I: number[] = [];
+    ships.reduce((d, s) => Math.min(d, s.daylight(p)), 1);
+  /** Light on a thin part of a wreck: baked as for the hull. */
+  const thinLight = (p: number[], n: number[]): number[] => {
+    const l = bakeLight(p, n),
+      open =
+        Math.min(1, openness(p[0], p[1], p[2], n[0], n[1], n[2]) * 1.5) ** 1.3,
+      day = daylight(p);
+    return [l[0] * (0.16 + 0.84 * open) * day, l[1] * (0.3 + 0.7 * open) * day];
+  };
+  return { material, openness, daylight, thinLight };
+}
+
+/**
+ * The light on a thin part is worked out once for each half metre and facing: this is their number. A string for
+ * each corner would be slow to make.
+ */
+function lightKey(x: number, y: number, z: number, n: ArrayLike<number>) {
+  let key = Math.round(x * 1.6) + 2048;
+  key = key * 4096 + Math.round(y * 1.6) + 2048;
+  key = key * 4096 + Math.round(z * 1.6) + 2048;
+  for (let k = 0; k < 3; k++) key = key * 3 + Math.round(n[k]) + 1;
+  return key;
+}
+
+/** The places to work out the light on the thin parts at, in the order they are met: six numbers each. */
+export function placesToLight({ skin, plain }: ThinParts): {
+  keys: number[];
+  places: Float64Array;
+} {
+  const seen = new Set<number>(),
+    places: number[] = [];
+  for (const d of [skin.v, ...plain.map((p) => p.d)])
+    for (let i = 0; i < d.length; i += 7) {
+      const n = [d[i + 3], d[i + 4], d[i + 5]],
+        key = lightKey(d[i], d[i + 1], d[i + 2], n);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      places.push(d[i], d[i + 1], d[i + 2], n[0], n[1], n[2]);
+    }
+  return { keys: [...seen], places: Float64Array.from(places) };
+}
+
+/** The light at some of those places, two numbers each. */
+export function lightPlaces(
+  site: Site,
+  field: Field,
+  places: Float64Array,
+): Float64Array {
+  const { thinLight } = lighting(site, field),
+    out = new Float64Array(places.length / 3);
+  for (let i = 0, o = 0; i < places.length; i += 6) {
+    const l = thinLight(
+      [places[i], places[i + 1], places[i + 2]],
+      [places[i + 3], places[i + 4], places[i + 5]],
+    );
+    out[o++] = l[0];
+    out[o++] = l[1];
+  }
+  return out;
+}
+
+/** The thin parts of a ship that is grown over. `field` is the site's before they are added to it. */
+export function thinParts(
+  ship: WreckShape,
+  field: Field,
+  shares: Growing[] = [growField(ship)],
+  plain = plainParts(ship),
+): ThinParts {
+  const skin = settleSkin(
+    growSkin(shares),
+    // The field as drawn, without the scraps that were taken out of it. It has none of the thin parts yet.
+    (p) => field.distanceXYZ(p[0], p[1], p[2]) < 0,
+  );
+  return { skin, plain };
+}
+
+/** The thin parts of a ship that keep their own shape. */
+export function plainParts(ship: WreckShape): ThinParts["plain"] {
+  const plain: ThinParts["plain"] = [];
+  for (const lit of [false, true])
+    plain.push({
+      d: detailMesh(ship.tubes.filter((t) => !crusted(t) && !!t.lit === lit)),
+      lit,
+    });
+  for (const lit of [false, true]) {
+    const straight: number[] = [];
+    for (const s of ship.slabs)
+      if (s.crisp && !!s.lit === lit) slabMesh(s, straight);
+    plain.push({ d: straight, lit });
+  }
+  plain.push({ d: ship.crisp, lit: false });
+  return plain;
+}
+
+/**
+ * The corners of the surface, one in each cell of the block that it passes through. With `share`, only in every
+ * `every`th layer of cells from `first` on.
+ */
+export function cornersOf(
+  site: Site,
+  field: Field,
+  share = { first: 0, every: 1 },
+): Corners {
+  const { shade, layered, ships } = field,
+    { material, openness, daylight } = lighting(site, field),
+    { values: D, size: N, origin: O, cell: CELL } = field.block,
+    NX = N[0],
+    NXY = N[0] * N[1],
+    cells: number[] = [],
+    V: number[] = [];
   const C = [0, 1, NX, NX + 1, NXY, NXY + 1, NXY + NX, NXY + NX + 1],
     E = [
       [0, 1],
@@ -219,7 +373,7 @@ export function buildTerrain(site: Site, bare = false): Terrain {
       [2, 6],
       [3, 7],
     ];
-  for (let k = 0; k < N[2] - 1; k++)
+  for (let k = share.first; k < N[2] - 1; k += share.every)
     for (let j = 0; j < N[1] - 1; j++)
       for (let a = 0; a < NX - 1; a++) {
         const i = a + j * NX + k * NXY;
@@ -286,28 +440,78 @@ export function buildTerrain(site: Site, bare = false): Terrain {
         const day = daylight(P);
         L[0] *= day;
         L[1] *= day;
-        id[i] = V.length / 8;
-        const outMade = cargo ? MATERIAL.wreck + cargo : made;
-        V.push(...P, G[0] * outMade, G[1] * outMade, G[2] * outMade, ...L);
-        if (a && j && k) {
-          const s = D[i] < 0;
-          const q4 = (
-            A: number,
-            B: number,
-            CC: number,
-            DD: number,
-            flip: boolean,
-          ) => {
-            if (A < 0 || B < 0 || CC < 0 || DD < 0) return;
-            flip ? I.push(A, B, CC, A, CC, DD) : I.push(A, CC, B, A, DD, CC);
-          };
-          if (s !== D[i + 1] < 0)
-            q4(id[i], id[i - NX], id[i - NX - NXY], id[i - NXY], s);
-          if (s !== D[i + NX] < 0)
-            q4(id[i], id[i - NXY], id[i - NXY - 1], id[i - 1], s);
-          if (s !== D[i + NXY] < 0)
-            q4(id[i], id[i - 1], id[i - 1 - NX], id[i - NX], s);
-        }
+        const long = cargo ? MATERIAL.wreck + cargo : made;
+        cells.push(i);
+        V.push(P[0], P[1], P[2], G[0] * long, G[1] * long, G[2] * long);
+        V.push(L[0], L[1]);
+      }
+  return { cells: Int32Array.from(cells), v: Float64Array.from(V) };
+}
+
+/**
+ * The surface of the sampled block and the sheet of sand round it. `shares` are its corners as cornersOf() gives them.
+ */
+export function blockSurface(
+  site: Site,
+  field: Field,
+  shares = [cornersOf(site, field)],
+  bare = false,
+) {
+  const { daylight } = lighting(site, field);
+  const { floorPlain, layered, ships } = field;
+  const { values: D, size: N, origin: O, cell: CELL } = field.block,
+    NX = N[0],
+    NXY = N[0] * N[1];
+  /** The floor's unit normal, made as long as the number for sand. */
+  const sandNormal = (x: number, z: number) =>
+    (field.floorNormal?.(x, z) ?? [0, 1, 0]).map((n) => n * MATERIAL.sand);
+  checkFits(site, field);
+  const id = new Int32Array(D.length).fill(-1),
+    V = new Numbers(),
+    I = new Numbers();
+  // Every corner, in the order of the cells.
+  const at = shares.map(() => 0);
+  for (let k = 0; k < N[2] - 1; k++) {
+    const which = k % shares.length,
+      { cells, v } = shares[which],
+      end = (k + 1) * NXY;
+    let c = at[which];
+    for (; c < cells.length && cells[c] < end; c++) {
+      const o = V.room(8);
+      id[cells[c]] = o / 8;
+      for (let n = 0; n < 8; n++) V.a[o + n] = v[c * 8 + n];
+    }
+    at[which] = c;
+  }
+  // Four cells round an edge that goes through the surface make two triangles.
+  for (let k = 1; k < N[2] - 1; k++)
+    for (let j = 1; j < N[1] - 1; j++)
+      for (let a = 1; a < NX - 1; a++) {
+        const i = a + j * NX + k * NXY;
+        if (id[i] < 0) continue;
+        const s = D[i] < 0;
+        const q4 = (
+          A: number,
+          B: number,
+          CC: number,
+          DD: number,
+          flip: boolean,
+        ) => {
+          if (A < 0 || B < 0 || CC < 0 || DD < 0) return;
+          if (flip) {
+            I.push3(A, B, CC);
+            I.push3(A, CC, DD);
+          } else {
+            I.push3(A, CC, B);
+            I.push3(A, DD, CC);
+          }
+        };
+        if (s !== D[i + 1] < 0)
+          q4(id[i], id[i - NX], id[i - NX - NXY], id[i - NXY], s);
+        if (s !== D[i + NX] < 0)
+          q4(id[i], id[i - NXY], id[i - NXY - 1], id[i - 1], s);
+        if (s !== D[i + NXY] < 0)
+          q4(id[i], id[i - 1], id[i - 1 - NX], id[i - NX], s);
       }
   // coarse sand out to the visibility limit
   const b0 = V.length / 8,
@@ -324,74 +528,79 @@ export function buildTerrain(site: Site, bare = false): Terrain {
           z > O[2] + 4 &&
           z < O[2] + (N[2] - 1) * CELL - 4;
       const n = layered ? sandNormal(x, z) : [0, 1, 0];
-      V.push(x, floorPlain(x, z) - (inn ? 1.5 : 0.05), z, ...n, 1, 1);
+      const y = floorPlain(x, z) - (inn ? 1.5 : 0.05);
+      const o = V.room(8);
+      V.a.set([x, y, z, ...n, 1, 1], o);
     }
   const sheet = { first: I.length, count: M * M * 6 };
   for (let k = 0; k < M; k++)
     for (let a = 0; a < M; a++) {
       const i = b0 + a + k * (M + 1);
-      I.push(i, i + M + 1, i + 1, i + 1, i + M + 1, i + M + 2);
+      I.push3(i, i + M + 1, i + 1);
+      I.push3(i + 1, i + M + 1, i + M + 2);
     }
   if (!bare && ships.some((s) => s.overgrowth > 0.6)) {
     // The lips of the holes in an overgrown hull are round, so its light has no hard steps either.
-    const own = I.slice(0, sheet.first),
-      light = evened(own, (k) => [V[k * 8 + 6], V[k * 8 + 7]], b0, 2);
+    const own = Uint32Array.from(I.a.subarray(0, sheet.first)),
+      v = V.a,
+      light = evened(own, (k) => [v[k * 8 + 6], v[k * 8 + 7]], b0, 2);
     for (let k = 0; k < b0; k++)
-      if (Math.hypot(V[k * 8 + 3], V[k * 8 + 4], V[k * 8 + 5]) > 2.5) {
+      if (hypot3(v[k * 8 + 3], v[k * 8 + 4], v[k * 8 + 5]) > 2.5) {
         // and the back of a plate in open water has the light of the water round it
-        const open = 0.42 * daylight([V[k * 8], V[k * 8 + 1], V[k * 8 + 2]]);
-        V[k * 8 + 6] = Math.max(light[k * 2], open);
-        V[k * 8 + 7] = light[k * 2 + 1];
+        const open = 0.42 * daylight([v[k * 8], v[k * 8 + 1], v[k * 8 + 2]]);
+        v[k * 8 + 6] = Math.max(light[k * 2], open);
+        v[k * 8 + 7] = light[k * 2 + 1];
       }
   }
+  return { V, I, sheet, count: b0 };
+}
+
+/** `bare` leaves the growth off a wreck, to compare its form with its plans. */
+export function buildTerrain(
+  site: Site,
+  bare = false,
+  ready?: TerrainReady,
+): Terrain {
+  const field = ready?.field ?? createField(site),
+    { ships, layered } = field,
+    { daylight, thinLight } = lighting(site, field),
+    {
+      V,
+      I,
+      sheet,
+      count: b0,
+    } = ready?.surface ?? blockSurface(site, field, undefined, bare);
   // The thin parts of wrecks, lit like the rest. Then they go into the field, to be bumped into.
-  const lights = new Map<number, number[]>();
-  /** Light on a thin part: baked as for the hull, once for each half metre and facing. */
+  const lights = ready?.lights ?? new Map<number, number[]>();
+  /** Light on a thin part, once for each half metre and facing. */
   const lightOn = (p: number[], n: number[]) => {
-    // One number for the place and the facing: a string for each corner is slow to make.
-    let key = 0;
-    for (let k = 0; k < 3; k++)
-      key = key * 4096 + Math.round(p[k] * 1.6) + 2048;
-    for (let k = 0; k < 3; k++) key = key * 3 + Math.round(n[k]) + 1;
+    const key = lightKey(p[0], p[1], p[2], n);
     let l = lights.get(key);
-    if (!l) {
-      l = bakeLight(p, n);
-      const open =
-        Math.min(1, openness(p[0], p[1], p[2], n[0], n[1], n[2]) * 1.5) ** 1.3;
-      const day = daylight(p);
-      lights.set(
-        key,
-        (l = [
-          l[0] * (0.16 + 0.84 * open) * day,
-          l[1] * (0.3 + 0.7 * open) * day,
-        ]),
-      );
-    }
+    if (!l) lights.set(key, (l = thinLight(p, n)));
     return l;
   };
   /** Adds triangles given as position, normal and how much of an edge each corner is. */
-  const extra = (d: number[], clear = 0, lit = false) => {
-    for (let i = 0; i < d.length; i += 7) {
-      const p = d.slice(i, i + 3),
-        n = d.slice(i + 3, i + 6);
-      I.push(V.length / 8);
-      V.push(
-        ...p,
-        ...n.map((x) => x * (MATERIAL.wreck + d[i + 6])),
-        // A lump lies against the plate: its light is that of the water just over it.
-        ...openly(
-          lightOn(
-            p.map((x, k) => x + n[k] * clear),
-            n,
-          ),
-          lit,
-        ),
-      );
+  const extra = (d: ArrayLike<number>, lit = false) => {
+    let to = V.room((d.length / 7) * 8),
+      corner = to / 8,
+      o = I.room(d.length / 7);
+    const v = V.a;
+    for (let i = 0; i < d.length; i += 7, to += 8) {
+      const n = [d[i + 3], d[i + 4], d[i + 5]],
+        made = MATERIAL.wreck + d[i + 6],
+        l = lightOn([d[i], d[i + 1], d[i + 2]], n);
+      I.a[o++] = corner++;
+      v[to] = d[i];
+      v[to + 1] = d[i + 1];
+      v[to + 2] = d[i + 2];
+      v[to + 3] = n[0] * made;
+      v[to + 4] = n[1] * made;
+      v[to + 5] = n[2] * made;
+      // A thing lit as though nothing hung over it: its sides do not fall into the dark under the hull.
+      v[to + 6] = lit ? Math.max(l[0], 0.75) : l[0];
+      v[to + 7] = l[1];
     }
   };
-  /** A thing lit as though nothing hung over it: its sides do not fall into the dark under the hull. */
-  const openly = ([sky, sun]: number[], lit: boolean) =>
-    lit ? [Math.max(sky, 0.75), sun] : [sky, sun];
   let crust: Terrain["crust"];
   const fell: Vec3[] = [];
   /** Light on the skin of the thin parts. Out in the open even the back of a beam has the light of the water round it. */
@@ -410,14 +619,13 @@ export function buildTerrain(site: Site, bare = false): Terrain {
       all: typeof up = [],
       rim: typeof up = [],
       rail: typeof up = [];
-    for (let i = 0; i < b0; i++) {
-      const v = V.slice(i * 8, i * 8 + 6),
-        long = Math.hypot(v[3], v[4], v[5]);
+    for (let i = 0, v = V.a; i < b0 * 8; i += 8) {
+      const long = hypot3(v[i + 3], v[i + 4], v[i + 5]);
       if (long < 2.5) continue;
       const seat = {
-        p: v.slice(0, 3),
-        n: v.slice(3).map((x) => x / long),
-        light: [V[i * 8 + 6], V[i * 8 + 7]],
+        p: [v[i], v[i + 1], v[i + 2]],
+        n: [v[i + 3] / long, v[i + 4] / long, v[i + 5] / long],
+        light: [v[i + 6], v[i + 7]],
       };
       if (seat.n[1] < -0.2 || !ship.skin(seat.p)) continue;
       all.push(seat);
@@ -439,14 +647,20 @@ export function buildTerrain(site: Site, bare = false): Terrain {
       if (bare) return;
       lumpMesh(seats, scatter, ({ p, n, light }, dome) => {
         const l = light ?? lightOn(add(p as Vec3, n as Vec3, 0.7), n);
-        for (let i = 0; i < dome.length; i += 7) {
-          I.push(V.length / 8);
-          const facing = dome.slice(i + 3, i + 6);
-          V.push(
-            ...dome.slice(i, i + 3),
-            ...facing.map((x) => x * (MATERIAL.wreck + dome[i + 6])),
-            ...l,
-          );
+        let to = V.room((dome.length / 7) * 8),
+          o = I.room(dome.length / 7);
+        const v = V.a;
+        for (let i = 0; i < dome.length; i += 7, to += 8) {
+          I.a[o++] = to / 8;
+          const made = MATERIAL.wreck + dome[i + 6];
+          v[to] = dome[i];
+          v[to + 1] = dome[i + 1];
+          v[to + 2] = dome[i + 2];
+          v[to + 3] = dome[i + 3] * made;
+          v[to + 4] = dome[i + 4] * made;
+          v[to + 5] = dome[i + 5] * made;
+          v[to + 6] = l[0];
+          v[to + 7] = l[1];
         }
       });
     };
@@ -470,16 +684,9 @@ export function buildTerrain(site: Site, bare = false): Terrain {
       tall: ov > 0.6 ? 1.05 : 0.8,
       bare: ov > 0.6 ? 0.1 : 0.2,
     });
-    if (ov > 0.6) {
-      // So long under water that its thin parts have grown together.
+    if (!bare && grownOver(ship)) {
       const first = V.length / 8,
-        skin = crustMesh(
-          ship.slabs.filter((s) => !s.crisp),
-          ship.tubes.filter(crusted),
-          (p) =>
-            // The field as drawn, without the scraps that were taken out of it. It has none of the thin parts yet.
-            field.distanceXYZ(p[0], p[1], p[2]) < 0,
-        ),
+        { skin, plain } = ready?.thin ?? thinParts(ship, field),
         light = evened(
           skin.i,
           (k) => {
@@ -494,39 +701,24 @@ export function buildTerrain(site: Site, bare = false): Terrain {
           },
           skin.v.length / 7,
         );
-      for (let k = 0; k < skin.v.length / 7; k++) {
-        const j = k * 7,
-          made = MATERIAL.wreck + skin.v[j + 6];
-        V.push(
-          skin.v[j],
-          skin.v[j + 1],
-          skin.v[j + 2],
-          skin.v[j + 3] * made,
-          skin.v[j + 4] * made,
-          skin.v[j + 5] * made,
-          light[k * 2],
-          light[k * 2 + 1],
-        );
+      let to = V.room((skin.v.length / 7) * 8);
+      const v = V.a;
+      for (let j = 0, l = 0; j < skin.v.length; j += 7, l += 2, to += 8) {
+        const made = MATERIAL.wreck + skin.v[j + 6];
+        v[to] = skin.v[j];
+        v[to + 1] = skin.v[j + 1];
+        v[to + 2] = skin.v[j + 2];
+        v[to + 3] = skin.v[j + 3] * made;
+        v[to + 4] = skin.v[j + 4] * made;
+        v[to + 5] = skin.v[j + 5] * made;
+        v[to + 6] = light[l];
+        v[to + 7] = light[l + 1];
       }
-      for (let k = 0; k < skin.i.length; k++) I.push(first + skin.i[k]);
+      const o = I.room(skin.i.length);
+      for (let k = 0; k < skin.i.length; k++) I.a[o + k] = first + skin.i[k];
       crust = { first, count: skin.v.length / 7 };
       for (const p of skin.fell) fell.push(p);
-      for (const lit of [false, true])
-        extra(
-          detailMesh(
-            ship.tubes.filter((t) => !crusted(t) && !!t.lit === lit),
-            bare,
-          ),
-          0,
-          lit,
-        );
-      for (const lit of [false, true]) {
-        const straight: number[] = [];
-        for (const s of ship.slabs)
-          if (s.crisp && !!s.lit === lit) slabMesh(s, straight);
-        extra(straight, 0, lit);
-      }
-      extra(ship.crisp);
+      for (const { d, lit } of plain) extra(d, lit);
       continue;
     }
     lumps(rail, { every: 0.3, radius: [0.08, 0.24], tall: 1, bare: 0.3 });
@@ -539,23 +731,23 @@ export function buildTerrain(site: Site, bare = false): Terrain {
   }
   // A little light left round what must be made out in a dark hold.
   for (const { c, r } of ships.flatMap((s) => s.glows))
-    for (let i = 0; i < V.length; i += 8) {
-      if (Math.abs(V[i] - c[0]) > r || Math.abs(V[i + 2] - c[2]) > r) continue;
-      const long = Math.hypot(V[i + 3], V[i + 4], V[i + 5]);
+    for (let i = 0, v = V.a; i < V.length; i += 8) {
+      if (Math.abs(v[i] - c[0]) > r || Math.abs(v[i + 2] - c[2]) > r) continue;
+      const long = hypot3(v[i + 3], v[i + 4], v[i + 5]);
       if (long < 2.5) continue;
       const near =
-        1 - Math.hypot(V[i] - c[0], V[i + 1] - c[1], V[i + 2] - c[2]) / r;
+        1 - hypot3(v[i] - c[0], v[i + 1] - c[1], v[i + 2] - c[2]) / r;
       if (near <= 0) continue;
       const lit = Math.min(1, near * 2);
-      V[i + 6] = Math.max(V[i + 6], 0.9 * lit);
-      V[i + 7] = Math.max(V[i + 7], 0.3 * lit);
+      v[i + 6] = Math.max(v[i + 6], 0.9 * lit);
+      v[i + 7] = Math.max(v[i + 7], 0.3 * lit);
     }
   field.addStandIns(fell);
-  const vertices = new Float32Array(V);
+  const vertices = new Float32Array(V.used());
   const hull = layered ? hullCoords(vertices, field) : undefined;
   return {
     V: vertices,
-    I: new Uint32Array(I),
+    I: new Uint32Array(I.used()),
     reefN: b0,
     sheet,
     crust,

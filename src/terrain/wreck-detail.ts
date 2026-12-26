@@ -1,6 +1,7 @@
 // The thin parts of a wreck as triangles. They are too slight for the distance field to mesh.
 import { vn } from "../maths/noise";
 import { add, cross, len, norm, sub } from "../maths/vec";
+import { cubeKey } from "../maths/cells";
 import { rods } from "./rods";
 import type { Tube } from "./wreck";
 
@@ -75,22 +76,24 @@ export interface Scatter {
 export function lumpMesh<S extends { p: number[]; n: number[] }>(
   seats: S[],
   { every, radius: [least, most], tall, bare, patchy }: Scatter,
-  grow: (seat: S, dome: number[]) => void,
+  grow: (seat: S, dome: Float64Array) => void,
 ): void {
-  const taken = new Set<string>();
+  const around = 6,
+    rings = 2,
+    // Two triangles for each piece of a ring, one in the top ring. The same list serves every clump.
+    out = new Float64Array(around * (2 * rings - 1) * 3 * 7);
+  const taken = new Set<number>();
   for (const seat of seats) {
     const { p, n } = seat;
     const pick = (vn(p[0] * 2.7 + 3, p[1] * 2.7, p[2] * 2.7) + 1) / 2;
-    const cell = `${p.map((x) => Math.floor(x / every))}`;
+    const cell = cubeKey(p[0] / every, p[1] / every, p[2] / every);
     if (pick < bare || taken.has(cell)) continue;
     if (patchy && vn(p[0] * 0.3 + 7, p[1] * 0.3, p[2] * 0.3) < -0.05) continue;
     taken.add(cell);
     const size = (vn(p[0] * 5.3, p[1] * 5.3 + 9, p[2] * 5.3) + 1) / 2,
       radius = least + (most - least) * size * size,
       side = norm(cross(n, Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
-      other = cross(side, n),
-      around = 6,
-      rings = 2;
+      other = cross(side, n);
     const at = (i: number, k: number): number[] => {
       const turn = ((i % around) / around) * 6.2832 + pick * 6,
         rise = (k / rings) * 1.5708,
@@ -116,7 +119,7 @@ export function lumpMesh<S extends { p: number[]; n: number[] }>(
         const q = at(i, k);
         points.push([...q, ...facing(q), 0.5]);
       }
-    const out: number[] = [];
+    let o = 0;
     for (let k = 0; k < rings; k++)
       for (let i = 0; i < around; i++) {
         const next = (i + 1) % around,
@@ -125,7 +128,7 @@ export function lumpMesh<S extends { p: number[]; n: number[] }>(
         const q = [low + i, low + next, high + next, high + i];
         // The top ring closes to one point, so it takes one triangle a side.
         for (const v of k === rings - 1 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3])
-          out.push(...points[q[v]]);
+          for (const x of points[q[v]]) out[o++] = x;
       }
     grow(seat, out);
   }

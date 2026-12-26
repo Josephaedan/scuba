@@ -1,6 +1,7 @@
 // The reef mesh in chunks, drawn finer the nearer they are. The mesh itself is built once (mesh.ts), because
 // growth and fish are placed on it. Here its triangles are sorted into cubes, and each frame the cubes in view
 // are split by their distance: the vertex shader (shaders/detail.ts) shapes the new points.
+import { hypot3 } from "../maths/hypot";
 import type { Growth } from "../growth/place";
 import { onTriangle } from "../macro/surface";
 import type { Vec3 } from "../maths/types";
@@ -103,7 +104,7 @@ function holdUnder(
     const reached = near?.some((d) => {
       const p: Vec3 = [disks[d], disks[d + 1], disks[d + 2]],
         q = onTriangle(p, corner(i), corner(j), corner(k));
-      return Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < disks[d + 3];
+      return hypot3(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < disks[d + 3];
     });
     if (reached) pins[i] = pins[j] = pins[k] = 0;
   }
@@ -138,11 +139,7 @@ function pinsFor(V: Float32Array, reefN: number, rests: number[]) {
       for (let b = Math.floor(y - all); b <= y + all; b++)
         for (let c = Math.floor(z - all); c <= z + all; c++)
           for (let i = first.get(key(a, b, c)) ?? -1; i >= 0; i = after[i]) {
-            const d = Math.hypot(
-              V[i * 8] - x,
-              V[i * 8 + 1] - y,
-              V[i * 8 + 2] - z,
-            );
+            const d = hypot3(V[i * 8] - x, V[i * 8 + 1] - y, V[i * 8 + 2] - z);
             const t = Math.min(1, Math.max(0, (d - none) / (all - none)));
             pins[i] = Math.min(pins[i], t * t * (3 - 2 * t));
           }
@@ -243,7 +240,7 @@ export function createReefChunks(
       const [x, y, z] = eye;
       for (const c of chunks) {
         const { lo, hi } = c,
-          d = Math.hypot(
+          d = hypot3(
             Math.max(lo[0] - x, 0, x - hi[0]),
             Math.max(lo[1] - y, 0, y - hi[1]),
             Math.max(lo[2] - z, 0, z - hi[2]),
@@ -255,9 +252,9 @@ export function createReefChunks(
         const tx = (lo[0] + hi[0]) / 2 - x,
           ty = (lo[1] + hi[1]) / 2 - y,
           tz = (lo[2] + hi[2]) / 2 - z,
-          far = Math.hypot(tx, ty, tz),
+          far = hypot3(tx, ty, tz),
           size =
-            Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + CARVE;
+            hypot3(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + CARVE;
         if (far > size) {
           const cos = (tx * F[0] + ty * F[1] + tz * F[2]) / far;
           if (

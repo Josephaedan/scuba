@@ -1,5 +1,6 @@
 // Draws all growth: builds each species' meshes and textures, picks a detail level for every piece on screen,
 // and holds the one shown alone by ?coral=.
+import { hypot2, hypot3 } from "../maths/hypot";
 import type { Vec, Vec3 } from "../maths/types";
 import type { Site } from "../config/parse";
 import { hex } from "../maths/colour";
@@ -24,6 +25,7 @@ import {
   SPECIES,
   speciesOf,
   type TimeSlot,
+  grows,
 } from "./zoo";
 
 /**
@@ -174,7 +176,46 @@ const RIM = 0.35,
 /** What the colours of growth on a wreck are turned toward. */
 const TONES = ["#a89660", "#8a8a50", "#c4b48a", "#767a48", "#98683c"].map(hex);
 
+/** One shape of a species at one level of detail, as it goes to the graphics card. */
+export interface Shape {
+  v: Float32Array;
+  /** Soft corals have none. */
+  i?: Uint32Array;
+}
+const shapeKey = (sp: number, v: number, level: number) =>
+  `${sp}/${v}/${level}`;
+
+function shapeOf(
+  sp: number,
+  v: number,
+  level: 0 | 1 | 2,
+  close = false,
+): Shape {
+  if (sp < SOFT.length)
+    return { v: new Float32Array(SOFT[sp].mesh(v, level).v) };
+  const s = SPECIES[sp] as Exclude<
+      (typeof SPECIES)[number],
+      (typeof SOFT)[number]
+    >,
+    m = s.mesh(v, level, close);
+  return { v: new Float32Array(m.v), i: new Uint32Array(m.i) };
+}
+
+/** Every shape that a site's growth can have, made before it is placed. */
+export function shapesFor(site: Site): Record<string, Shape> {
+  const shapes: Record<string, Shape> = {};
+  SPECIES.forEach(({ data }, sp) => {
+    if (grows(site, sp))
+      for (let v = 0; v < data.variants + wreckShapes(sp); v++)
+        for (const level of LEVELS)
+          shapes[shapeKey(sp, v, level)] = shapeOf(sp, v, level);
+  });
+  return shapes;
+}
+
 export interface CoralOptions {
+  /** What shapesFor() gave, where that has been done. */
+  shapes?: Record<string, Shape>;
   globals: GPUBuffer;
   /** Every placed piece. */
   pieces: Growth[];
@@ -221,7 +262,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     let most = bases[sp] ?? 0;
     for (let i = 0; i < data.length; i += stride)
       if (data[i + 1] < 0.06)
-        most = Math.max(most, Math.hypot(data[i], data[i + 2]));
+        most = Math.max(most, hypot2(data[i], data[i + 2]));
     bases[sp] = most;
   };
   const build = (
@@ -230,9 +271,10 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     level: 0 | 1 | 2,
     close = false,
   ): Mesh => {
-    const s = SPECIES[sp];
-    if (sp < SOFT.length) {
-      const data = new Float32Array(SOFT[sp].mesh(v, level).v);
+    const { v: data, i } =
+      (!close && o.shapes?.[shapeKey(sp, v, level)]) ||
+      shapeOf(sp, v, level, close);
+    if (!i) {
       if (level === 0) spread(sp, data, STRIDE);
       return {
         vertices: buf(dev, data, VB),
@@ -241,12 +283,6 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         triangles: data.length / STRIDE / 3,
       };
     }
-    const m = (s as Exclude<typeof s, (typeof SOFT)[number]>).mesh(
-        v,
-        level,
-        close,
-      ),
-      data = new Float32Array(m.v);
     // the shader knows the shapes of the magnified view by their part numbers
     if (close)
       for (let i = 8; i < data.length; i += REEF_STRIDE) data[i] += CLOSE;
@@ -255,14 +291,14 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       const r = (reaches[sp] ||= { top: 0, radius: 0 });
       for (let i = 0; i < data.length; i += REEF_STRIDE) {
         r.top = Math.max(r.top, data[i + 1]);
-        r.radius = Math.max(r.radius, Math.hypot(data[i], data[i + 2]));
+        r.radius = Math.max(r.radius, hypot2(data[i], data[i + 2]));
       }
     }
     return {
       vertices: buf(dev, data, VB),
-      indices: buf(dev, new Uint32Array(m.i), GPUBufferUsage.INDEX),
-      count: m.i.length,
-      triangles: m.i.length / 3,
+      indices: buf(dev, i, GPUBufferUsage.INDEX),
+      count: i.length,
+      triangles: i.length / 3,
     };
   };
 
@@ -391,9 +427,9 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   let remainingPending = 0;
   let settlingCount = 0;
   const isBaselineSun = (d: Vec) =>
-    Math.abs(d[0] - 0.35 / Math.hypot(0.35, 0.88, 0.32)) < 0.01 &&
-    Math.abs(d[1] - 0.88 / Math.hypot(0.35, 0.88, 0.32)) < 0.01 &&
-    Math.abs(d[2] - 0.32 / Math.hypot(0.35, 0.88, 0.32)) < 0.01;
+    Math.abs(d[0] - 0.35 / hypot3(0.35, 0.88, 0.32)) < 0.01 &&
+    Math.abs(d[1] - 0.88 / hypot3(0.35, 0.88, 0.32)) < 0.01 &&
+    Math.abs(d[2] - 0.32 / hypot3(0.35, 0.88, 0.32)) < 0.01;
   const push = (
     sp: number,
     variant: number,

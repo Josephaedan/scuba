@@ -1,6 +1,7 @@
 // Extensible terrain piece compilers (wall, flat, channel, cave, overhang, sand).
 // Adding a new kind of piece only requires its schema in src/config/schema.ts
 // and one compiler entry in PIECE_COMPILERS below.
+import { hypot2, hypot3 } from "../maths/hypot";
 import { clamp, ss } from "../maths/util";
 
 const RAD = Math.PI / 180;
@@ -150,7 +151,7 @@ function roundBox(
   const qy = Math.abs(py) - (hy - r);
   const qz = Math.abs(pz) - (hz - r);
   return (
-    Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) +
+    hypot3(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) +
     Math.min(Math.max(qx, qy, qz), 0) -
     r
   );
@@ -650,7 +651,7 @@ function compileSand(s: SandConfig, _sandDepth: number): CompiledPiece {
     const dz = z - s.position.z;
     const lr = Math.abs(dx * b.rx + dz * b.rz);
     const lf = Math.abs(dx * b.fx + dz * b.fz);
-    const dist = Math.hypot(Math.max(lr - hx, 0), Math.max(lf - hz, 0));
+    const dist = hypot2(Math.max(lr - hx, 0), Math.max(lf - hz, 0));
     if (dist >= blend) return current;
     const w = 1 - ss(0, blend, dist);
     return current + (targetY - current) * w;

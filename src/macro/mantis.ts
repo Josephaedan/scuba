@@ -1,5 +1,6 @@
 // The mantis shrimp family: a shield over the head, a long flat body of rings, a fan at the end, clubs folded
 // under the chin, walking legs, leaf-like scales on the feelers and big eyes on stalks.
+import { hypot2 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import { add, norm } from "../maths/vec";
 import { Builder, Move, type MacroMesh } from "./mesh";
@@ -200,7 +201,7 @@ export function buildMantis(f: Body, hi: boolean): MacroMesh {
       n(18),
       (u, q, p) => {
         const rim = smooth(0.66, 0.86, Math.max(Math.abs(q), (u - 0.4) * 1.7)),
-          eye = 1 - smooth(0.09, 0.17, Math.hypot(u - 0.72, q * 0.35));
+          eye = 1 - smooth(0.09, 0.17, hypot2(u - 0.72, q * 0.35));
         return {
           c: mix(
             mix(
