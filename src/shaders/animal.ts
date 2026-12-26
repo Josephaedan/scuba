@@ -18,7 +18,8 @@ import { BINDINGS, FSTRUCT, SHADE, SPS } from "./fish";
 // the lining of a mouth: the deeper, the darker
 const flat = "if(r>2.5){";
 if (!SHADE.includes(flat)) throw new Error(`fish shader has no "${flat}"`);
-const MOUTH = SHADE.replace(
+/** The fish's shading with the lining of a mouth. */
+export const MOUTH = SHADE.replace(
   flat,
   "if(r>3.5){let dark=1.-.94*smoothstep(.2,1.,i.u.x);var c=lit(al*dark,i.p,N,1.,1.,.1,.02)*dark;return vec4f(fog(c,i.p),1.);}\n " +
     flat,

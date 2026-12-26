@@ -2,6 +2,7 @@
 import type { Vec3, Vec } from "../maths/types";
 import type { Fish } from "./base";
 import type { Curve } from "./types";
+import { ray, tips } from "./graphic";
 import { hex } from "../maths/colour";
 import { clamp } from "../maths/util";
 import { add, cross, dot, len, norm, sub } from "../maths/vec";
@@ -230,17 +231,22 @@ export function buildFish(F: Fish, hi: boolean) {
         const cv = o.dir || [-1, 0],
           t1 = add(t0, [o.chord * cv[0], o.chord * cv[1], 0]),
           cd = sub(r1, r0),
+          [lead, trail] = tips(
+            F.ends,
+            (b) => add(r0, sub(t0, r0), b),
+            (b) => add(r1, sub(t1, r1), b),
+          ),
           P =
             (z: number) =>
             (a: number, b: number): Vec3 => {
-              const l = add(r0, sub(t0, r0), b),
-                q = add(r1, sub(t1, r1), b),
+              const l = lead(b),
+                q = trail(b),
                 bow = Math.sin(Math.PI * Math.min(1, b)) * cu;
               const ho =
                 1 -
                 0.34 *
                   Math.sin(Math.PI * Math.min(1, b * 1.02)) *
-                  (b < 0.9 ? 1 : (1 - b) * 10) -
+                  (F.ends || b < 0.9 ? 1 : (1 - b) * 10) -
                 (o.notch ? 0.42 * Math.exp(-(((b - 0.8) / 0.05) ** 2)) : 0);
               let p = add(l, sub(q, l), a * ho);
               p = add(p, norm(cd), -bow);
@@ -273,7 +279,7 @@ export function buildFish(F: Fish, hi: boolean) {
         [t, b] = A.sec(0.985),
         P = (a: number, q: number): Vec3 => {
           const g = f.ang[0] + (f.ang[1] - f.ang[0]) * a,
-            l = even(f.l, a);
+            l = even(f.l, a) * ray(F.ends, a, true);
           return [
             x - Math.cos(g) * l * q,
             b * 0.92 + (t - b) * 0.92 * a + Math.sin(g) * l * q,
@@ -288,7 +294,7 @@ export function buildFish(F: Fish, hi: boolean) {
         sg = e ? -1 : 1,
         P = (a: number, q: number): Vec3 => {
           const s = f.s[0] + (f.s[1] - f.s[0]) * (f.pw ? Math.pow(a, f.pw) : a),
-            l = even(f.h, a),
+            l = even(f.h, a) * ray(F.ends, a, false),
             d = norm([-f.lean * (0.55 + 0.45 * a), sg, 0]),
             r = [0.5 - F.body * s, A.sec(s)[e] * 0.93, 0];
           const bend = q * q * l * 0.35 * f.lean;
@@ -705,7 +711,7 @@ export const fishParams = (zoo: Fish[]) =>
             E.s,
             E.y,
             E.pupil,
-            E.slit || 0,
+            F.strips ? 2 : E.slit || 0,
             ...hex(E.iris),
             E.r,
             ry(0),

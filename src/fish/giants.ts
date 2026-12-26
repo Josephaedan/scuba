@@ -9,6 +9,7 @@ import { hideCode } from "../species/hides";
 import type { FishFamily, Traits } from "../species/schema";
 import type { Vec3 } from "../maths/types";
 import { add } from "../maths/vec";
+import { tips, type Ends } from "./graphic";
 import { clamp, ss } from "../maths/util";
 
 /** A flat, fleshy fin or flipper between a leading and a trailing edge, root (b = 0) to tip (b = 1). */
@@ -27,7 +28,9 @@ function blade(
   /** How far round the skin the faces run from root to tip, and from front edge to back, so that a mottled
    * or scaled hide breaks up on them too, instead of drawing bands. */
   [spread, across]: [number, number] = [0, 0],
+  ends?: Ends,
 ): void {
+  [lead, trail] = tips(ends, lead, trail);
   for (const side of [1, -1]) {
     sheet(
       put,
@@ -82,8 +85,8 @@ function median(
     a = at(from),
     b = at(to),
     top: Vec3 = [a[0] - tip[0], a[1] + sign * height, 0];
-  blade(
-    put,
+  const [lead, trail] = tips(
+    F.ends,
     edge([
       [0, ...a],
       [0.6, a[0] - tip[0] * 0.5, a[1] + sign * height * 0.66, 0],
@@ -94,6 +97,12 @@ function median(
       [0.6, b[0] - tip[0] * 0.15, b[1] + sign * height * 0.55, 0],
       [1, top[0] - tip[1], top[1] - sign * height * 0.06, 0],
     ]),
+    true,
+  );
+  blade(
+    put,
+    lead,
+    trail,
     [0, 0, 1],
     (t) => height * 0.09 * (1 - t * 0.9),
     [0.07, 0.07],
@@ -142,6 +151,7 @@ function flippers(
       () => 0,
       hi ? [10, 10] : [3, 3],
       [spread, spread && 0.12],
+      F.ends,
     );
   }
 }
@@ -274,6 +284,7 @@ export class WhaleShark extends Lofted<"whale-shark"> {
         () => 0,
         hi ? [10, 14] : [3, 4],
         [0.3, 0.1],
+        this.ends,
       );
     eyes(put, hi, [0.5 - this.body * 0.055, -0.004, 0.084], 0.0065);
   }
@@ -377,6 +388,8 @@ export class Hammerhead extends Lofted<"hammerhead"> {
         (a, t) => 0.9 + 0.09 * t + a * 0.01,
         () => 0,
         hi ? [8, 14] : [3, 4],
+        undefined,
+        this.ends,
       );
   }
 }
@@ -460,6 +473,8 @@ export class Dolphin extends Lofted<"dolphin"> {
         (a, t) => 0.92 + 0.07 * t + a * 0.01,
         () => 0,
         hi ? [10, 14] : [3, 4],
+        undefined,
+        this.ends,
       );
     eyes(put, hi, [0.5 - this.body * 0.135, -0.006, 0.0505], 0.0085);
   }
@@ -682,7 +697,11 @@ export class Manta extends Fish<"manta"> {
             const t = b * 2 - 1,
               q = Math.abs(t),
               c = (1 - Math.cos(a * Math.PI)) / 2,
-              x = front(q) + (rear(q) - front(q)) * c,
+              x =
+                front(q) +
+                (rear(q) - front(q)) * c -
+                // wing tips swept back a little further
+                (this.ends === "sharp" ? 0.05 * q ** 7 : 0),
               lens = Math.pow(Math.max(0, Math.sin(Math.PI * a)), 0.75),
               y = deep(q) * lens * (top ? 0.62 : -0.38);
             // the wing tips are swept back and lifted a little

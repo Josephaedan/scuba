@@ -5,7 +5,7 @@ import { buildFish } from "../src/fish/mesh";
 import { FAMILY_CLASSES } from "../src/fish/registry";
 import { speciesEntry, type FishFamily } from "../src/species/schema";
 import { entryJson } from "./entries";
-import { busy, guard, openDive } from "./helpers";
+import { busy, guard, openDive, target } from "./helpers";
 
 function fish(
   id: string,
@@ -119,4 +119,34 @@ test("the ghost pipefish hangs head down", async ({ page }) => {
   expect(heading.length).toBeGreaterThan(0);
   expect(Math.max(...heading)).toBeLessThan(-0.6);
   expect(g.problems).toEqual([]);
+});
+
+test("the animals wear the graphic look, and ?animals=natural their old one", async ({
+  page,
+}) => {
+  const g = guard(page);
+  const base = target.split("?")[0];
+  const look = async (query: string) => {
+    await openDive(page, `${base}?fish=shark${query}`);
+    return page.evaluate(() =>
+      window.__zoo.map((F) => ({
+        family: F.family,
+        ends: F.ends,
+        strips: F.strips,
+      })),
+    );
+  };
+  const of = (zoo: Awaited<ReturnType<typeof look>>, family: string) =>
+    zoo.find((F) => F.family === family);
+  const drawn = await look("");
+  expect(of(drawn, "shark")).toMatchObject({ ends: "sharp", strips: true });
+  expect(of(drawn, "angelfish")).toMatchObject({
+    ends: "round",
+    strips: false,
+  });
+  // known by its fins, so they stay
+  expect(of(drawn, "lionfish")?.ends).toBeUndefined();
+  const natural = await look("&animals=natural");
+  expect(natural.some((F) => F.ends || F.strips)).toBe(false);
+  expect(g.problems, "page or GPU errors").toEqual([]);
 });
