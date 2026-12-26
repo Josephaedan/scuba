@@ -247,7 +247,7 @@ try {
     "uss-spiegel-grove": {
       box: [-105, -75, 105, 75],
       step: 0.4,
-      rot: 292,
+      rot: 338,
       cutU: 0,
       preview: { w: 262, h: 112, s: 1.25, u0: -105, v0: -45 },
     },

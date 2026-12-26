@@ -96,7 +96,7 @@ try {
       ],
       [
         "uss-spiegel-grove",
-        "cam=-8.17,-14.8,-26.9,2.07,-0.27&vis=30&month=7&slot=afternoon",
+        "cam=34.14,-18.30,-34.29,-2.57,-0.11&vis=30&month=7&slot=afternoon",
       ],
       [
         "james-eagan-layne",
