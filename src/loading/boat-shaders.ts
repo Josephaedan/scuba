@@ -34,7 +34,7 @@ float overWater() {
   vec3 p = uEye + ray() * uNear;
   return p.y - wave(p.xz);
 }
-/* The site's own water colour, taken on during the way down. */
+/* The site's own water colour, from the surface down: blue, or else the green the strips are given in. */
 vec3 water(vec3 c) {
   vec3 blue = mix(vec3(.05, .2, .43), vec3(.2, .58, .76), smoothstep(.3, .68, c.g));
   blue = mix(blue, vec3(.72, .9, .95), smoothstep(.68, .97, c.g));
@@ -115,7 +115,8 @@ vec3 above() {
   c = mix(c, vec3(.56, .8, .725), step(.215, h));
   c = mix(c, vec3(.4, .7, .627), step(38., d) * .6);
   c = mix(c, vec3(.56, .8, .725), step(80., d) * .75);
-  vec3 foam = vec3(1), thin = vec3(.81, .914, .88);
+  c = water(c);
+  vec3 foam = uSeaTint, thin = mix(vec3(.81, .914, .88), vec3(.8, .91, .96), uBlue) * uSeaTint;
   /* The wake. It shortens as the boat slows down. */
   float b = -w.x - 3.6, z = abs(w.z), q = ripple(p * 1.6) * .32;
   float F = 1. - b / (34. * uSpeed + .01);
@@ -131,7 +132,7 @@ vec3 above() {
     float hull = 1.3 * (t < .45 ? 1. : pow(max(0., 1. - pow((t - .45) / .55, 2.3)), .8));
     c = mix(c, foam, step(z - hull, (.3 + q + .5 * (1. - t)) * mix(.35, 1., uSpeed)));
   }
-  return c * uSeaTint;
+  return c;
 }
 void main() {
   o = vec4(overWater() < 0. ? below() : above(), 1);
