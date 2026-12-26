@@ -1,0 +1,80 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "chaetodon-kleinii",
+  "family": "butterflyfish",
+  "name": "Blacklip Butterflyfish",
+  "scientificName": "Chaetodon kleinii",
+  "size": 0.12,
+  "proportions": {},
+  "colours": {
+    "iris": "#c8a030"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.62, 0.34, 0.012],
+      "flank": [0.78, 0.5, 0.015],
+      "belly": [0.8, 0.56, 0.04]
+    },
+    "silver": 0,
+    "gloss": 0.5,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.75, 0.72, 0.62],
+        "from": 0,
+        "to": 0.26,
+        "low": -1.2,
+        "high": 1.2
+      },
+      {
+        "type": "bar",
+        "colour": [0.82, 0.8, 0.7],
+        "at": 0.4,
+        "width": 0.055,
+        "slant": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.018, 0.014, 0.012],
+        "at": 0.155,
+        "width": 0.028,
+        "slant": 0.02
+      },
+      {
+        "type": "area",
+        "colour": [0.03, 0.12, 0.4],
+        "from": 0.11,
+        "to": 0.19,
+        "low": 0.45,
+        "high": 1.2
+      },
+      {
+        "type": "area",
+        "colour": [0.018, 0.014, 0.012],
+        "from": 0,
+        "to": 0.05,
+        "low": -1.2,
+        "high": 0.1
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.78, 0.5, 0.012],
+      "tail": [0.8, 0.55, 0.02],
+      "tailEdge": [0.8, 0.8, 0.74],
+      "pelvic": [0.03, 0.02, 0.015]
+    },
+    "opacity": 0.85
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "school",
+    "count": 10,
+    "spread": 0.9,
+    "speed": [0.2, 0.5],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

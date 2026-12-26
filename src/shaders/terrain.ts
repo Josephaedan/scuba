@@ -402,6 +402,13 @@ ${
   cav=mix(cav,mix(.7,1.,fine),silt);
   gloss=mix(gloss,.0,silt);
  }
+ // Painted porcelain, white and crimson: only the Coolidge's Lady. Silt and years have only dimmed it.
+ if(m>9.5){
+  let fine=vn(i.p*23.+19.)*.5+vn(i.p*61.+7.)*.5;
+  var paint=select(vec3f(.78,.73,.62),vec3f(.50,.025,.035),m>10.5);
+  paint=mix(paint,vec3f(.34,.20,.08),smoothstep(.62,.80,vn(i.p*9.+41.))*.55);
+  alb=paint*(.85+.3*fine);cav=mix(.8,1.,fine);gloss=.25;
+ }
  // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(${isAlgae ? ".02,.85" : ".10,.55"},i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks (softer on algae/Channel wrecks).

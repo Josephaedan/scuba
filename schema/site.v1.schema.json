@@ -144,7 +144,7 @@
             "depth": {
               "type": "number",
               "minimum": 8,
-              "maximum": 35,
+              "maximum": 75,
               "description": "Depth of the sand floor, m."
             },
             "source": {
@@ -488,7 +488,7 @@
                   "trim": {
                     "description": "Degrees the stern rides above the bow.",
                     "type": "number",
-                    "minimum": -10,
+                    "minimum": -15,
                     "maximum": 10
                   },
                   "length": {
@@ -907,7 +907,9 @@
                             "panel",
                             "silt",
                             "telegraph",
-                            "r2d2"
+                            "r2d2",
+                            "lady",
+                            "jeep"
                           ]
                         },
                         "at": {

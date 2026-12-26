@@ -1,0 +1,2886 @@
+{
+  "$schema": "../schema/site.v1.schema.json",
+  "schemaVersion": 1,
+  "id": "ss-president-coolidge",
+  "name": "SS President Coolidge",
+  "disclaimer": "An approximate reconstruction from published particulars, dive descriptions and photos, not an exact replica. Two men died when she struck the mines in 1942 and divers have died on the wreck since; treat her with respect.",
+  "waterColour": "blue",
+  "location": {
+    "country": "Vanuatu",
+    "region": "Espiritu Santo",
+    "latitude": -15.5231,
+    "longitude": 167.23524,
+    "source": "OpenStreetMap node 1873948248 (catalogue/ss-president-coolidge/odbl.json); Wikipedia gives -15.5242, 167.2352"
+  },
+  "surfaces": {
+    "wreck": [
+      {
+        "material": "turf",
+        "colour": [0.2, 0.22, 0.11],
+        "amount": 1.7
+      },
+      {
+        "material": "coralline",
+        "colour": [0.3, 0.26, 0.17],
+        "amount": 0.45
+      },
+      {
+        "material": "barnacles",
+        "amount": 0.7
+      },
+      {
+        "material": "oysters",
+        "amount": 0.6
+      },
+      {
+        "material": "sponge",
+        "colour": [0.36, 0.2, 0.12],
+        "amount": 0.4
+      }
+    ]
+  },
+  "growth": {
+    "soft-coral": 1.2,
+    "hard-coral": 2.6,
+    "sponge": 1.1,
+    "sea-fan": 1.3,
+    "anemone": 0.8,
+    "black-coral": 0.9,
+    "whip-coral": 0.2,
+    "hydroid": 0.6,
+    "source": "Photos from the dive operator's divers: olive-brown fuzz and silt, plate and cup corals on the upper side, leather corals, sea fans and black coral bushes in places; not a solid coral garden"
+  },
+  "conditions": {
+    "visibility": {
+      "metres": [28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+      "source": "Scuba Diving: 10 to 30 m; no monthly figures found, a clear day assumed",
+      "guess": true
+    },
+    "temperature": {
+      "celsius": [
+        29.6, 29.6, 29.4, 29.5, 28.8, 28.1, 27.6, 27.2, 27.3, 27.9, 28.7, 29.2
+      ],
+      "source": "NOAA Coral Reef Watch 2021-2025 (catalogue/ss-president-coolidge/open.json, public domain)"
+    },
+    "records": {
+      "counts": [19, 0, 4, 17, 5, 135, 27, 32, 2, 45, 13, 22],
+      "source": "iNaturalist observations by month within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json, CC BY-NC 4.0)"
+    },
+    "current": {
+      "speed": 0.1,
+      "bearing": 270,
+      "swing": 25,
+      "vary": 0.3,
+      "surge": 0.05,
+      "surgeDepth": 5,
+      "depthFalloff": 0.3,
+      "source": "McFadyen and Diveplanit: little or no current. The numbers and bearing (along the Segond Channel) are guesses.",
+      "guess": true
+    }
+  },
+  "start": {
+    "x": -20,
+    "z": -104,
+    "depth": 19,
+    "yaw": 2.29,
+    "pitch": -0.05,
+    "guess": true
+  },
+  "boundary": {
+    "radius": 125,
+    "guess": true
+  },
+  "terrain": {
+    "source": "McFadyen, operator site plan and hull plans, Wikipedia; see docs/accuracy/ss-president-coolidge.md",
+    "sand": {
+      "depth": 74,
+      "source": "Wikipedia and McFadyen: deepest about 70 to 73 m"
+    },
+    "pieces": [
+      {
+        "type": "wreck",
+        "name": "SS President Coolidge",
+        "position": {
+          "x": 0,
+          "z": 0,
+          "guess": true
+        },
+        "heading": 0,
+        "lean": -90,
+        "trim": -12,
+        "length": 199,
+        "beam": 24.7,
+        "hullDepth": 16,
+        "bottom": 53.5,
+        "plate": 1.1,
+        "collapse": 0.12,
+        "overgrowth": 0.8,
+        "rust": 0.4,
+        "coralCover": 0.22,
+        "form": {
+          "deck": [
+            [0, 0.3],
+            [6, 3.8],
+            [16, 8.4],
+            [30, 11.4],
+            [44, 12.35],
+            [160, 12.35],
+            [182, 11],
+            [193, 8.4],
+            [199, 5.4]
+          ],
+          "bottom": [
+            [0, 0.2],
+            [10, 2.5],
+            [26, 7],
+            [46, 11.2],
+            [60, 12],
+            [145, 12],
+            [168, 9],
+            [185, 4.5],
+            [199, 1.5]
+          ],
+          "sheer": [
+            [0, 16.8],
+            [25, 16],
+            [185, 16],
+            [199, 16.6]
+          ],
+          "islands": [
+            {
+              "from": 0,
+              "to": 24,
+              "rise": 0.8
+            }
+          ],
+          "stem": [
+            [0, 8],
+            [6, 3],
+            [16, 0]
+          ],
+          "stern": [
+            [0, 184],
+            [5, 188],
+            [10, 195.5],
+            [16, 199]
+          ],
+          "bulwarks": [[24, 185]],
+          "source": "Lines of a 1931 liner drawn from the hull plans and pictures of her afloat; no lines plan found",
+          "guess": true
+        },
+        "holes": [
+          {
+            "id": "hold-1-hatch",
+            "at": {
+              "aft": 27,
+              "starboard": 0,
+              "above": 16
+            },
+            "size": [8, 8, 4],
+            "rim": true,
+            "torn": true,
+            "source": "McFadyen hold pages: hold 1 hatch just aft of the bow guns (size guessed)"
+          },
+          {
+            "id": "hold-2-hatch",
+            "at": {
+              "aft": 40,
+              "starboard": 1,
+              "above": 16
+            },
+            "size": [9, 9, 4],
+            "rim": true,
+            "torn": true,
+            "source": "McFadyen hold pages and Scuba Diving: hold 2 hatch (size guessed)"
+          },
+          {
+            "id": "hold-5-hatch",
+            "at": {
+              "aft": 164,
+              "starboard": 0,
+              "above": 16
+            },
+            "size": [8, 8, 4],
+            "rim": true,
+            "torn": true,
+            "source": "McFadyen swimming pool page: hold 5 hatches above and below the pool site (size guessed)"
+          },
+          {
+            "id": "hold-7-hatch",
+            "at": {
+              "aft": 176,
+              "starboard": 0,
+              "above": 16
+            },
+            "size": [7, 7, 4],
+            "rim": true,
+            "torn": true,
+            "source": "McFadyen hold 7 page (size guessed)"
+          },
+          {
+            "id": "salvage-cut-fwd",
+            "at": {
+              "aft": 33,
+              "starboard": 12.35,
+              "above": 6.5
+            },
+            "size": [9, 5, 5.5],
+            "torn": true,
+            "clear": true,
+            "source": "Hull plan (side cut away by US forces to salvage cargo, size and place read by eye)"
+          },
+          {
+            "id": "salvage-cut-aft",
+            "at": {
+              "aft": 47,
+              "starboard": 12.35,
+              "above": 7.5
+            },
+            "size": [10, 5, 5],
+            "torn": true,
+            "clear": true,
+            "source": "Hull plan (side cut away for salvage, medical supplies access; size and place read by eye)"
+          },
+          {
+            "id": "euarts-door",
+            "at": {
+              "aft": 101,
+              "starboard": 12.35,
+              "above": 9
+            },
+            "size": [3.6, 4, 5],
+            "source": "McFadyen dining page: Euart's door, a door in the starboard side (size guessed)"
+          },
+          {
+            "id": "engine-cut",
+            "at": {
+              "aft": 134,
+              "starboard": 12.35,
+              "above": 6
+            },
+            "size": [7, 5, 7],
+            "torn": true,
+            "clear": true,
+            "source": "McFadyen engine page and hull plan: cut into the engine room in the starboard side (size guessed)"
+          },
+          {
+            "id": "boiler-cut-a",
+            "at": {
+              "aft": 123,
+              "starboard": 12.35,
+              "above": 5
+            },
+            "size": [3.5, 4, 3.5],
+            "torn": true,
+            "source": "Hull plan: two smaller cuts to the boiler room (size guessed)"
+          },
+          {
+            "id": "boiler-cut-b",
+            "at": {
+              "aft": 116,
+              "starboard": 12.35,
+              "above": 5
+            },
+            "size": [3.5, 4, 3.5],
+            "torn": true,
+            "source": "Hull plan: two smaller cuts to the boiler room (size guessed)"
+          },
+          {
+            "id": "mine-hole",
+            "at": {
+              "aft": 112,
+              "starboard": -12.35,
+              "above": 4
+            },
+            "size": [8, 6, 6],
+            "torn": true,
+            "source": "Hull plan: mine blast hole on port side (under the wreck)"
+          },
+          {
+            "at": {
+              "aft": 12,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 15.4,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 18.8,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 22.2,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 25.6,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 29,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 32.4,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 35.8,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 39.2,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 42.6,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 46,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 49.4,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 52.8,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 56.2,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 59.6,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 63,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 66.4,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 69.8,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 73.2,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 76.6,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 80,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 83.4,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 86.8,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 90.2,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 93.6,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 97,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 100.4,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 103.8,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 107.2,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 110.6,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 114,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 117.4,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 120.8,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 124.2,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 127.6,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 131,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 134.4,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 137.8,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 141.2,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 144.6,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 148,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 151.4,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 154.8,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 158.2,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 161.6,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 165,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 168.4,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 171.8,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 175.2,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 178.6,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 182,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 185.4,
+              "starboard": 12.35,
+              "above": 12.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 22,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 25.4,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 28.8,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 32.2,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 35.6,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 39,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 42.4,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 45.8,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 49.2,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 52.6,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 56,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 59.4,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 62.8,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 66.2,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 69.6,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 73,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 76.4,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 79.8,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 83.2,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 86.6,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 108,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 111.4,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 114.8,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 118.2,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 121.6,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 125,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 128.4,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 131.8,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 135.2,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 138.6,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 142,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 145.4,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 148.8,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 152.2,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 155.6,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 159,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 162.4,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 165.8,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 169.2,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 172.6,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 176,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          },
+          {
+            "at": {
+              "aft": 179.4,
+              "starboard": 12.35,
+              "above": 9.6
+            },
+            "size": [0.8, 3, 0.8],
+            "guess": true
+          }
+        ],
+        "routes": [
+          {
+            "id": "forward-holds",
+            "name": "Holds 1 and 2 through the salvage cut",
+            "points": [
+              {
+                "aft": 47,
+                "starboard": 15.5,
+                "above": 7.5
+              },
+              {
+                "aft": 47,
+                "starboard": 3,
+                "above": 7.5
+              },
+              {
+                "aft": 33,
+                "starboard": 3,
+                "above": 7.5
+              },
+              {
+                "aft": 27,
+                "starboard": 0,
+                "above": 7.5
+              },
+              {
+                "aft": 27,
+                "starboard": 0,
+                "above": 20
+              }
+            ],
+            "source": "McFadyen pages and operator site plan; exact line guessed"
+          },
+          {
+            "id": "promenade",
+            "name": "Promenade deck",
+            "points": [
+              {
+                "aft": 90,
+                "starboard": 6,
+                "above": 21.15
+              },
+              {
+                "aft": 78,
+                "starboard": 6,
+                "above": 21.15
+              },
+              {
+                "aft": 66,
+                "starboard": 6,
+                "above": 21.15
+              },
+              {
+                "aft": 52,
+                "starboard": 6,
+                "above": 21.15
+              }
+            ],
+            "source": "McFadyen pages and operator site plan; exact line guessed"
+          },
+          {
+            "id": "euarts-door",
+            "name": "Euart's door to The Lady",
+            "points": [
+              {
+                "aft": 101,
+                "starboard": 15.5,
+                "above": 9
+              },
+              {
+                "aft": 101,
+                "starboard": 5,
+                "above": 9
+              },
+              {
+                "aft": 97.5,
+                "starboard": 4,
+                "above": 9
+              }
+            ],
+            "source": "McFadyen pages and operator site plan; exact line guessed"
+          },
+          {
+            "id": "engine-room",
+            "name": "Engine room",
+            "points": [
+              {
+                "aft": 134,
+                "starboard": 15.5,
+                "above": 6
+              },
+              {
+                "aft": 134,
+                "starboard": 3,
+                "above": 6
+              },
+              {
+                "aft": 134,
+                "starboard": 3,
+                "above": 9
+              },
+              {
+                "aft": 127,
+                "starboard": 3,
+                "above": 9
+              }
+            ],
+            "source": "McFadyen pages and operator site plan; exact line guessed"
+          },
+          {
+            "id": "aft-hold",
+            "name": "Aft holds",
+            "points": [
+              {
+                "aft": 176,
+                "starboard": 0,
+                "above": 22
+              },
+              {
+                "aft": 176,
+                "starboard": 0,
+                "above": 8
+              },
+              {
+                "aft": 169,
+                "starboard": 0,
+                "above": 8
+              },
+              {
+                "aft": 164,
+                "starboard": 0,
+                "above": 8
+              },
+              {
+                "aft": 164,
+                "starboard": 0,
+                "above": 22
+              }
+            ],
+            "source": "McFadyen pages and operator site plan; exact line guessed"
+          }
+        ],
+        "parts": [
+          {
+            "id": "superstructure-forward",
+            "kind": "house",
+            "at": {
+              "aft": 72,
+              "starboard": 0,
+              "above": 16
+            },
+            "storeys": [
+              {
+                "length": 40,
+                "width": 23,
+                "height": 3.2,
+                "windows": "ports"
+              },
+              {
+                "length": 38,
+                "width": 22,
+                "height": 3.7,
+                "windows": "openings"
+              },
+              {
+                "length": 32,
+                "width": 18,
+                "height": 2.8,
+                "windows": "openings",
+                "forward": 1
+              },
+              {
+                "length": 14,
+                "width": 12,
+                "height": 2.6,
+                "windows": "panes",
+                "forward": 4
+              }
+            ],
+            "wings": 12.5,
+            "source": "Hull plans and McFadyen: A, promenade, boat and sun decks, bridge at about 30 percent from the bow (sizes guessed)"
+          },
+          {
+            "id": "superstructure-aft",
+            "kind": "house",
+            "at": {
+              "aft": 143,
+              "starboard": 0,
+              "above": 16
+            },
+            "storeys": [
+              {
+                "length": 30,
+                "width": 23,
+                "height": 3.2,
+                "windows": "ports"
+              },
+              {
+                "length": 28,
+                "width": 22,
+                "height": 3.7,
+                "windows": "openings"
+              },
+              {
+                "length": 22,
+                "width": 18,
+                "height": 2.8,
+                "windows": "openings",
+                "forward": 1
+              }
+            ],
+            "source": "Hull plans: aft part of the superstructure, still standing (sizes guessed)"
+          },
+          {
+            "id": "fallen-deck-1",
+            "kind": "plate",
+            "at": {
+              "x": -26,
+              "z": -3.5
+            },
+            "size": [9, 7, 0.9],
+            "heading": 25,
+            "tilt": -14,
+            "source": "McFadyen promenade page: promenade and boat decks fallen completely from the lobby aft (layout guessed)"
+          },
+          {
+            "id": "fallen-deck-2",
+            "kind": "plate",
+            "at": {
+              "x": -22,
+              "z": 2.5
+            },
+            "size": [11, 6, 0.9],
+            "heading": -35,
+            "tilt": 0,
+            "source": "McFadyen promenade page: promenade and boat decks fallen completely from the lobby aft (layout guessed)"
+          },
+          {
+            "id": "fallen-deck-3",
+            "kind": "plate",
+            "at": {
+              "x": -30,
+              "z": 10.5
+            },
+            "size": [8, 8, 0.9],
+            "heading": 12,
+            "tilt": 14,
+            "source": "McFadyen promenade page: promenade and boat decks fallen completely from the lobby aft (layout guessed)"
+          },
+          {
+            "id": "fallen-deck-4",
+            "kind": "plate",
+            "at": {
+              "x": -24,
+              "z": 16.5
+            },
+            "size": [12, 7, 0.9],
+            "heading": 48,
+            "tilt": -14,
+            "source": "McFadyen promenade page: promenade and boat decks fallen completely from the lobby aft (layout guessed)"
+          },
+          {
+            "id": "fallen-deck-5",
+            "kind": "plate",
+            "at": {
+              "x": -29,
+              "z": 23.5
+            },
+            "size": [9, 6, 0.9],
+            "heading": -15,
+            "tilt": 0,
+            "source": "McFadyen promenade page: promenade and boat decks fallen completely from the lobby aft (layout guessed)"
+          },
+          {
+            "id": "fallen-deck-6",
+            "kind": "plate",
+            "at": {
+              "x": -22,
+              "z": 28.5
+            },
+            "size": [7, 6, 0.9],
+            "heading": 30,
+            "tilt": 14,
+            "source": "McFadyen promenade page: promenade and boat decks fallen completely from the lobby aft (layout guessed)"
+          },
+          {
+            "id": "fallen-deck-7",
+            "kind": "plate",
+            "at": {
+              "x": -19,
+              "z": -0.5
+            },
+            "size": [6, 5, 0.9],
+            "heading": -60,
+            "tilt": -14,
+            "source": "McFadyen promenade page: promenade and boat decks fallen completely from the lobby aft (layout guessed)"
+          },
+          {
+            "id": "fallen-deck-8",
+            "kind": "plate",
+            "at": {
+              "x": -18,
+              "z": 7.5
+            },
+            "size": [9, 5, 0.9],
+            "heading": 18,
+            "tilt": 0,
+            "source": "McFadyen promenade page: promenade and boat decks fallen completely from the lobby aft (layout guessed)"
+          },
+          {
+            "id": "fallen-rubble",
+            "kind": "debris",
+            "at": {
+              "x": -24,
+              "z": 12
+            },
+            "size": [22, 8, 3],
+            "source": "Collapsed superstructure (guess)"
+          },
+          {
+            "id": "fallen-funnel",
+            "kind": "funnel",
+            "at": {
+              "x": -34,
+              "z": 8
+            },
+            "size": [6.5, 6, 3.2],
+            "source": "Operator site plan: funnels collapsed (place guessed)"
+          },
+          {
+            "id": "funnel-aft",
+            "kind": "funnel",
+            "at": {
+              "aft": 137,
+              "starboard": 1,
+              "above": 25.5
+            },
+            "size": [7, 6.4, 3],
+            "source": "Operator site plan and McFadyen engine page: you can swim out of the rear funnel (size guessed)"
+          },
+          {
+            "id": "bow-gun-starboard",
+            "kind": "gun",
+            "at": {
+              "aft": 17,
+              "starboard": 6.5,
+              "above": 16.7
+            },
+            "size": [6.2, 2.6, 2.8],
+            "radius": 0.34,
+            "encrusted": true,
+            "source": "Hull plan: 3 inch gun on the starboard (upper) side near the bow; McFadyen bow page (upper bow gun)"
+          },
+          {
+            "id": "bow-gun-port",
+            "kind": "gun",
+            "at": {
+              "aft": 17,
+              "starboard": -6.5,
+              "above": 16.7
+            },
+            "size": [6.2, 2.6, 2.8],
+            "radius": 0.34,
+            "encrusted": true,
+            "source": "McFadyen bow page: two 3 inch guns on the bow (position guessed)"
+          },
+          {
+            "id": "aft-gun-starboard",
+            "kind": "gun",
+            "at": {
+              "aft": 181,
+              "starboard": 5,
+              "above": 16.5
+            },
+            "size": [5, 2.4, 2.4],
+            "radius": 0.3,
+            "encrusted": true,
+            "source": "Operator site plan: 3 inch guns aft (position guessed)"
+          },
+          {
+            "id": "stern-gun",
+            "kind": "gun",
+            "at": {
+              "x": -15,
+              "z": 92
+            },
+            "heading": 160,
+            "size": [7, 3, 3],
+            "radius": 0.45,
+            "encrusted": true,
+            "source": "rEvo 2026 and Wikipedia: 5 inch stern gun lies upside down near the stern (we lay it on the sand; place guessed)"
+          },
+          {
+            "id": "fore-winch-1",
+            "kind": "winch",
+            "at": {
+              "aft": 10,
+              "starboard": -3,
+              "above": 16
+            },
+            "to": {
+              "aft": 3,
+              "starboard": -2,
+              "above": 16
+            },
+            "size": [2.6, 3.8, 1.8],
+            "source": "McFadyen bow page: two anchor winches"
+          },
+          {
+            "id": "fore-winch-2",
+            "kind": "winch",
+            "at": {
+              "aft": 10,
+              "starboard": 3,
+              "above": 16
+            },
+            "to": {
+              "aft": 3,
+              "starboard": 2,
+              "above": 16
+            },
+            "size": [2.6, 3.8, 1.8],
+            "source": "McFadyen bow page: two anchor winches"
+          },
+          {
+            "id": "anchor-chain",
+            "kind": "chain",
+            "at": {
+              "aft": 9,
+              "starboard": 7.2,
+              "above": 16
+            },
+            "to": {
+              "x": 16,
+              "z": -88,
+              "above": 0.2
+            },
+            "source": "Hull plan: anchor chain draped over the hull at the bow to the seabed"
+          },
+          {
+            "id": "bollard-bow",
+            "kind": "bollard",
+            "at": {
+              "aft": 14,
+              "starboard": 7.6,
+              "above": 16
+            },
+            "size": [1, 2, 1.2],
+            "guess": true
+          },
+          {
+            "id": "bollard-bow-2",
+            "kind": "bollard",
+            "at": {
+              "aft": 21,
+              "starboard": 8.6,
+              "above": 16
+            },
+            "size": [1, 2, 1.2],
+            "guess": true
+          },
+          {
+            "id": "bow-pole",
+            "kind": "boom",
+            "at": {
+              "aft": 9,
+              "starboard": 11.6,
+              "above": 9
+            },
+            "to": {
+              "aft": 17,
+              "starboard": 21,
+              "above": 10
+            },
+            "radius": 0.14,
+            "source": "Photos: a thin pole or cable rises from the hull at the bow (what it is, guessed)"
+          },
+          {
+            "id": "deck-pipe-1",
+            "kind": "girder",
+            "at": {
+              "aft": 30,
+              "starboard": 13.2,
+              "above": 9
+            },
+            "to": {
+              "aft": 36,
+              "starboard": 13.2,
+              "above": 9.6
+            },
+            "size": [0.3, 0.3, 0.3],
+            "source": "Photos: pipes, posts and fittings on the upper side (layout guessed)"
+          },
+          {
+            "id": "deck-pipe-2",
+            "kind": "girder",
+            "at": {
+              "aft": 36,
+              "starboard": 13.2,
+              "above": 5
+            },
+            "to": {
+              "aft": 36,
+              "starboard": 13.2,
+              "above": 14
+            },
+            "size": [0.3, 0.3, 0.3],
+            "source": "Photos: pipes, posts and fittings on the upper side (layout guessed)"
+          },
+          {
+            "id": "deck-pipe-3",
+            "kind": "girder",
+            "at": {
+              "aft": 44,
+              "starboard": 13.2,
+              "above": 11
+            },
+            "to": {
+              "aft": 52,
+              "starboard": 13.2,
+              "above": 10.6
+            },
+            "size": [0.3, 0.3, 0.3],
+            "source": "Photos: pipes, posts and fittings on the upper side (layout guessed)"
+          },
+          {
+            "id": "deck-pipe-4",
+            "kind": "girder",
+            "at": {
+              "aft": 55,
+              "starboard": 13.2,
+              "above": 6
+            },
+            "to": {
+              "aft": 60,
+              "starboard": 13.2,
+              "above": 12
+            },
+            "size": [0.3, 0.3, 0.3],
+            "source": "Photos: pipes, posts and fittings on the upper side (layout guessed)"
+          },
+          {
+            "id": "deck-pipe-5",
+            "kind": "girder",
+            "at": {
+              "aft": 62,
+              "starboard": 13.2,
+              "above": 12
+            },
+            "to": {
+              "aft": 62,
+              "starboard": 13.2,
+              "above": 4
+            },
+            "size": [0.3, 0.3, 0.3],
+            "source": "Photos: pipes, posts and fittings on the upper side (layout guessed)"
+          },
+          {
+            "id": "fore-mast",
+            "kind": "boom",
+            "at": {
+              "aft": 44,
+              "starboard": -1,
+              "above": 16
+            },
+            "to": {
+              "x": -38,
+              "z": -49.5,
+              "above": 0.6
+            },
+            "radius": 0.55,
+            "source": "McFadyen dive index: masts and crane arms angle down to the sand (which is which guessed)"
+          },
+          {
+            "id": "fore-derrick-1",
+            "kind": "boom",
+            "at": {
+              "aft": 36,
+              "starboard": 3,
+              "above": 16
+            },
+            "to": {
+              "x": -30,
+              "z": -73.5,
+              "above": 0.6
+            },
+            "radius": 0.3,
+            "source": "McFadyen dive index: masts and crane arms angle down to the sand (which is which guessed)"
+          },
+          {
+            "id": "fore-derrick-2",
+            "kind": "boom",
+            "at": {
+              "aft": 38,
+              "starboard": -5,
+              "above": 16
+            },
+            "to": {
+              "x": -31,
+              "z": -47.5,
+              "above": 0.6
+            },
+            "radius": 0.3,
+            "source": "McFadyen dive index: masts and crane arms angle down to the sand (which is which guessed)"
+          },
+          {
+            "id": "aft-mast",
+            "kind": "boom",
+            "at": {
+              "aft": 151,
+              "starboard": -1,
+              "above": 16
+            },
+            "to": {
+              "x": -36,
+              "z": 39.5,
+              "above": 0.6
+            },
+            "radius": 0.55,
+            "source": "McFadyen dive index: masts and crane arms angle down to the sand (which is which guessed)"
+          },
+          {
+            "id": "aft-derrick",
+            "kind": "boom",
+            "at": {
+              "aft": 170,
+              "starboard": 3,
+              "above": 16
+            },
+            "to": {
+              "x": -28,
+              "z": 80.5,
+              "above": 0.6
+            },
+            "radius": 0.3,
+            "source": "McFadyen dive index: masts and crane arms angle down to the sand (which is which guessed)"
+          },
+          {
+            "id": "fore-crows-nest",
+            "kind": "column",
+            "at": {
+              "x": -36,
+              "z": -52,
+              "above": 1.4
+            },
+            "to": {
+              "x": -38,
+              "z": -50,
+              "above": 1.4
+            },
+            "radius": 1,
+            "guess": true
+          },
+          {
+            "id": "davit-60",
+            "kind": "davit",
+            "at": {
+              "aft": 60,
+              "starboard": 9.4,
+              "above": 25.2
+            },
+            "to": {
+              "aft": 60,
+              "starboard": 12.4,
+              "above": 25.2
+            },
+            "size": [0.3, 0.3, 3.2],
+            "guess": true
+          },
+          {
+            "id": "davit-68",
+            "kind": "davit",
+            "at": {
+              "aft": 68,
+              "starboard": 9.4,
+              "above": 25.2
+            },
+            "to": {
+              "aft": 68,
+              "starboard": 12.4,
+              "above": 25.2
+            },
+            "size": [0.3, 0.3, 3.2],
+            "guess": true
+          },
+          {
+            "id": "davit-76",
+            "kind": "davit",
+            "at": {
+              "aft": 76,
+              "starboard": 9.4,
+              "above": 25.2
+            },
+            "to": {
+              "aft": 76,
+              "starboard": 12.4,
+              "above": 25.2
+            },
+            "size": [0.3, 0.3, 3.2],
+            "guess": true
+          },
+          {
+            "id": "davit-84",
+            "kind": "davit",
+            "at": {
+              "aft": 84,
+              "starboard": 9.4,
+              "above": 25.2
+            },
+            "to": {
+              "aft": 84,
+              "starboard": 12.4,
+              "above": 25.2
+            },
+            "size": [0.3, 0.3, 3.2],
+            "guess": true
+          },
+          {
+            "id": "rudder",
+            "kind": "rudder",
+            "at": {
+              "aft": 197.6,
+              "starboard": 0,
+              "above": 3.5
+            },
+            "size": [3.4, 1, 7.5],
+            "source": "McFadyen stern page: rudder hanging at about 60 m"
+          },
+          {
+            "id": "shaft-starboard",
+            "kind": "column",
+            "at": {
+              "aft": 176,
+              "starboard": 5.2,
+              "above": 2
+            },
+            "to": {
+              "aft": 192,
+              "starboard": 5.2,
+              "above": 2
+            },
+            "radius": 0.42,
+            "source": "McFadyen stern page: starboard and port propeller shafts end about 55 and 65 m; no propellers"
+          },
+          {
+            "id": "shaft-starboard-bracket",
+            "kind": "column",
+            "at": {
+              "aft": 188,
+              "starboard": 2.8600000000000003,
+              "above": 2.6
+            },
+            "to": {
+              "aft": 188,
+              "starboard": 5.2,
+              "above": 2
+            },
+            "radius": 0.3,
+            "guess": true
+          },
+          {
+            "id": "shaft-starboard-boss",
+            "kind": "column",
+            "at": {
+              "aft": 192,
+              "starboard": 5.2,
+              "above": 2
+            },
+            "to": {
+              "aft": 193.2,
+              "starboard": 5.2,
+              "above": 2
+            },
+            "radius": 0.85,
+            "guess": true
+          },
+          {
+            "id": "shaft-port",
+            "kind": "column",
+            "at": {
+              "aft": 176,
+              "starboard": -5.2,
+              "above": 2
+            },
+            "to": {
+              "aft": 192,
+              "starboard": -5.2,
+              "above": 2
+            },
+            "radius": 0.42,
+            "source": "McFadyen stern page: starboard and port propeller shafts end about 55 and 65 m; no propellers"
+          },
+          {
+            "id": "shaft-port-bracket",
+            "kind": "column",
+            "at": {
+              "aft": 188,
+              "starboard": -2.8600000000000003,
+              "above": 2.6
+            },
+            "to": {
+              "aft": 188,
+              "starboard": -5.2,
+              "above": 2
+            },
+            "radius": 0.3,
+            "guess": true
+          },
+          {
+            "id": "shaft-port-boss",
+            "kind": "column",
+            "at": {
+              "aft": 192,
+              "starboard": -5.2,
+              "above": 2
+            },
+            "to": {
+              "aft": 193.2,
+              "starboard": -5.2,
+              "above": 2
+            },
+            "radius": 0.85,
+            "guess": true
+          },
+          {
+            "id": "jeep-0",
+            "kind": "jeep",
+            "at": {
+              "x": 1.5,
+              "z": -73,
+              "above": 3.95
+            },
+            "heading": 20,
+            "size": [3.3, 1.6, 1.7],
+            "source": "Operator site plan and McFadyen hold pages: jeeps and trucks in holds 1 and 2; positions guessed"
+          },
+          {
+            "id": "jeep-1",
+            "kind": "jeep",
+            "at": {
+              "x": -3.5,
+              "z": -70,
+              "above": 1.2
+            },
+            "heading": 95,
+            "size": [3.3, 1.6, 1.7],
+            "source": "Operator site plan and McFadyen hold pages: jeeps and trucks in holds 1 and 2; positions guessed"
+          },
+          {
+            "id": "truck-2",
+            "kind": "truck",
+            "at": {
+              "x": 3,
+              "z": -66,
+              "above": 3
+            },
+            "heading": -35,
+            "size": [5.4, 2.3, 2.5],
+            "source": "Operator site plan and McFadyen hold pages: jeeps and trucks in holds 1 and 2; positions guessed"
+          },
+          {
+            "id": "jeep-3",
+            "kind": "jeep",
+            "at": {
+              "x": -1,
+              "z": -62,
+              "above": 1.3
+            },
+            "heading": 60,
+            "size": [3.3, 1.6, 1.7],
+            "source": "Operator site plan and McFadyen hold pages: jeeps and trucks in holds 1 and 2; positions guessed"
+          },
+          {
+            "id": "jeep-4",
+            "kind": "jeep",
+            "at": {
+              "x": 3.5,
+              "z": -58,
+              "above": 1.1
+            },
+            "heading": 170,
+            "size": [3.3, 1.6, 1.7],
+            "source": "Operator site plan and McFadyen hold pages: jeeps and trucks in holds 1 and 2; positions guessed"
+          },
+          {
+            "id": "truck-5",
+            "kind": "truck",
+            "at": {
+              "x": -3,
+              "z": -56,
+              "above": 0.05
+            },
+            "heading": 10,
+            "size": [5.4, 2.3, 2.5],
+            "source": "Operator site plan and McFadyen hold pages: jeeps and trucks in holds 1 and 2; positions guessed"
+          },
+          {
+            "id": "jeep-6",
+            "kind": "jeep",
+            "at": {
+              "x": 1,
+              "z": -52,
+              "above": 0.85
+            },
+            "heading": 120,
+            "size": [3.3, 1.6, 1.7],
+            "source": "Operator site plan and McFadyen hold pages: jeeps and trucks in holds 1 and 2; positions guessed"
+          },
+          {
+            "id": "jeep-7",
+            "kind": "jeep",
+            "at": {
+              "x": -1.5,
+              "z": -47,
+              "above": 1.25
+            },
+            "heading": -70,
+            "size": [3.3, 1.6, 1.7],
+            "source": "Operator site plan and McFadyen hold pages: jeeps and trucks in holds 1 and 2; positions guessed"
+          },
+          {
+            "id": "aft-truck-0",
+            "kind": "jeep",
+            "at": {
+              "x": -4,
+              "z": 74,
+              "above": 1.3
+            },
+            "heading": 40,
+            "size": [3.3, 1.6, 1.7],
+            "source": "Operator site plan and McFadyen hold pages: jeeps and trucks in holds 1 and 2; positions guessed"
+          },
+          {
+            "id": "aft-truck-1",
+            "kind": "jeep",
+            "at": {
+              "x": 2,
+              "z": 68,
+              "above": 1.8
+            },
+            "heading": -20,
+            "size": [3.3, 1.6, 1.7],
+            "source": "Operator site plan and McFadyen hold pages: jeeps and trucks in holds 1 and 2; positions guessed"
+          },
+          {
+            "id": "shell-1",
+            "kind": "fuel-drum",
+            "at": {
+              "x": -4,
+              "z": -68.5,
+              "above": 0.95
+            },
+            "size": [0.28, 0.28, 1.6],
+            "tilt": 80,
+            "heading": 90,
+            "source": "Photos: 3 inch shells stacked in a rack (count guessed)"
+          },
+          {
+            "id": "shell-2",
+            "kind": "fuel-drum",
+            "at": {
+              "x": -3.66,
+              "z": -68.5,
+              "above": 0.94
+            },
+            "size": [0.28, 0.28, 1.6],
+            "tilt": 80,
+            "heading": 90,
+            "source": "Photos: 3 inch shells stacked in a rack (count guessed)"
+          },
+          {
+            "id": "shell-3",
+            "kind": "fuel-drum",
+            "at": {
+              "x": -3.32,
+              "z": -68.5,
+              "above": 0.93
+            },
+            "size": [0.28, 0.28, 1.6],
+            "tilt": 80,
+            "heading": 90,
+            "source": "Photos: 3 inch shells stacked in a rack (count guessed)"
+          },
+          {
+            "id": "shell-4",
+            "kind": "fuel-drum",
+            "at": {
+              "x": -2.98,
+              "z": -68.5,
+              "above": 0.93
+            },
+            "size": [0.28, 0.28, 1.6],
+            "tilt": 80,
+            "heading": 90,
+            "source": "Photos: 3 inch shells stacked in a rack (count guessed)"
+          },
+          {
+            "id": "shell-5",
+            "kind": "fuel-drum",
+            "at": {
+              "x": -3.83,
+              "z": -68.5,
+              "above": 1.24
+            },
+            "size": [0.28, 0.28, 1.6],
+            "tilt": 80,
+            "heading": 90,
+            "source": "Photos: 3 inch shells stacked in a rack (count guessed)"
+          },
+          {
+            "id": "shell-6",
+            "kind": "fuel-drum",
+            "at": {
+              "x": -3.49,
+              "z": -68.5,
+              "above": 1.23
+            },
+            "size": [0.28, 0.28, 1.6],
+            "tilt": 80,
+            "heading": 90,
+            "source": "Photos: 3 inch shells stacked in a rack (count guessed)"
+          },
+          {
+            "id": "shell-7",
+            "kind": "fuel-drum",
+            "at": {
+              "x": -3.15,
+              "z": -68.5,
+              "above": 1.23
+            },
+            "size": [0.28, 0.28, 1.6],
+            "tilt": 80,
+            "heading": 90,
+            "source": "Photos: 3 inch shells stacked in a rack (count guessed)"
+          },
+          {
+            "id": "shell-8",
+            "kind": "fuel-drum",
+            "at": {
+              "x": -2.81,
+              "z": -68.5,
+              "above": 1.53
+            },
+            "size": [0.28, 0.28, 1.6],
+            "tilt": 80,
+            "heading": 90,
+            "source": "Photos: 3 inch shells stacked in a rack (count guessed)"
+          },
+          {
+            "id": "shell-9",
+            "kind": "fuel-drum",
+            "at": {
+              "x": -3.83,
+              "z": -68.5,
+              "above": 1.54
+            },
+            "size": [0.28, 0.28, 1.6],
+            "tilt": 80,
+            "heading": 90,
+            "source": "Photos: 3 inch shells stacked in a rack (count guessed)"
+          },
+          {
+            "id": "drop-tank-1",
+            "kind": "fuel-drum",
+            "at": {
+              "x": -1,
+              "z": -46,
+              "above": 1.8
+            },
+            "size": [0.8, 0.8, 2.6],
+            "tilt": 80,
+            "heading": 30,
+            "source": "Triton photo: aircraft drop tanks in a hold"
+          },
+          {
+            "id": "drop-tank-2",
+            "kind": "fuel-drum",
+            "at": {
+              "x": 0.5,
+              "z": -44,
+              "above": 9.15
+            },
+            "size": [0.8, 0.8, 2.6],
+            "tilt": 80,
+            "heading": 55,
+            "source": "Triton photo: aircraft drop tanks in a hold"
+          },
+          {
+            "id": "drop-tank-3",
+            "kind": "fuel-drum",
+            "at": {
+              "x": -2,
+              "z": -43.5,
+              "above": 11.4
+            },
+            "size": [0.8, 0.8, 2.6],
+            "tilt": 80,
+            "heading": -20,
+            "source": "Triton photo: aircraft drop tanks in a hold"
+          },
+          {
+            "id": "drop-tank-4",
+            "kind": "fuel-drum",
+            "at": {
+              "x": 0,
+              "z": -41.5,
+              "above": 1.6
+            },
+            "size": [0.8, 0.8, 2.6],
+            "tilt": 80,
+            "heading": 80,
+            "source": "Triton photo: aircraft drop tanks in a hold"
+          },
+          {
+            "id": "engine-block",
+            "kind": "crate",
+            "at": {
+              "x": -1,
+              "z": 34,
+              "above": 2.2
+            },
+            "size": [9, 4.2, 4.6],
+            "source": "McFadyen engine page (size guessed)"
+          },
+          {
+            "id": "engine-boiler",
+            "kind": "boiler",
+            "at": {
+              "x": -1,
+              "z": 18,
+              "above": 7.8
+            },
+            "size": [8, 4.6, 4.6],
+            "heading": 0,
+            "source": "Hull plan: boiler room between the fuel tanks (size guessed)"
+          },
+          {
+            "id": "engine-gauges",
+            "kind": "panel",
+            "at": {
+              "aft": 138,
+              "starboard": 9.4,
+              "above": 6
+            },
+            "size": [2.4, 1.6, 0.1],
+            "source": "Triton photo: engine room gauge board"
+          },
+          {
+            "id": "engine-telegraph",
+            "kind": "telegraph",
+            "at": {
+              "aft": 131,
+              "starboard": 8.6,
+              "above": 3.2
+            },
+            "size": [0.7, 0.7, 1.5],
+            "source": "McFadyen engine page: telegraph in the engine room"
+          },
+          {
+            "id": "bulkhead-1",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 56,
+              "starboard": 0,
+              "above": 7
+            },
+            "size": [1, 40, 16],
+            "door": {
+              "width": 4.6,
+              "height": 4.6
+            },
+            "portholes": false,
+            "guess": true
+          },
+          {
+            "id": "bulkhead-2",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 94,
+              "starboard": 0,
+              "above": 7
+            },
+            "size": [1, 40, 16],
+            "door": {
+              "width": 4.6,
+              "height": 4.6
+            },
+            "portholes": false,
+            "guess": true
+          },
+          {
+            "id": "bulkhead-3",
+            "kind": "bulkhead",
+            "at": {
+              "aft": 120,
+              "starboard": 0,
+              "above": 7
+            },
+            "size": [1, 40, 16],
+            "door": {
+              "width": 4.6,
+              "height": 4.6
+            },
+            "portholes": false,
+            "guess": true
+          },
+          {
+            "id": "silt-forward",
+            "kind": "silt",
+            "at": {
+              "x": 0,
+              "z": -56,
+              "above": 0.35
+            },
+            "size": [44, 7, 0.3],
+            "guess": true
+          },
+          {
+            "id": "the-lady",
+            "kind": "lady",
+            "at": {
+              "aft": 93.4,
+              "starboard": 4,
+              "above": 8.4
+            },
+            "size": [1.6, 0.25, 1.6],
+            "source": "McFadyen dining page, Divernet 2019 and photos: porcelain relief of a lady and a unicorn, about 39 to 42 m (place and size guessed)"
+          },
+          {
+            "id": "swimming-pool",
+            "kind": "plate",
+            "at": {
+              "x": -30,
+              "z": 52
+            },
+            "size": [11, 6, 1],
+            "heading": 12,
+            "tilt": 8,
+            "source": "McFadyen swimming pool page: the pool fell off in March 2023 and lies on the sand"
+          },
+          {
+            "id": "toilets-row",
+            "kind": "debris",
+            "at": {
+              "x": -5,
+              "z": 46
+            },
+            "size": [5, 1.5, 1],
+            "source": "Photos: rows of toilets (guess)"
+          },
+          {
+            "id": "pool-rubble",
+            "kind": "debris",
+            "at": {
+              "x": -28,
+              "z": 55
+            },
+            "size": [14, 8, 2],
+            "guess": true
+          },
+          {
+            "id": "seabed-wreckage",
+            "kind": "debris",
+            "at": {
+              "x": -18,
+              "z": -55
+            },
+            "size": [14, 8, 1.5],
+            "guess": true
+          },
+          {
+            "id": "seabed-wreckage-2",
+            "kind": "debris",
+            "at": {
+              "x": -20,
+              "z": 70
+            },
+            "size": [14, 8, 1.5],
+            "guess": true
+          }
+        ],
+        "source": "Wikipedia: 199 m overall, 24.7 m beam, 15.8 m moulded depth, sunk 26 October 1942, lies on her port side; McFadyen and the operator site plan: bow about 18 to 21 m, stern about 70 m, bow toward the shore. Heading 0 (bow north, towards Santo), the 12 degree pitch (from the depths) and the hull lines are guesses."
+      },
+      {
+        "type": "slope",
+        "name": "Channel slope",
+        "x": 0,
+        "z": 0,
+        "depth": 53.2,
+        "angle": 12,
+        "bearing": 180,
+        "banks": [
+          {
+            "from": {
+              "x": 0,
+              "z": -92,
+              "depth": 30
+            },
+            "to": {
+              "x": 0,
+              "z": -62,
+              "depth": 38.5
+            },
+            "width": 12
+          },
+          {
+            "from": {
+              "x": 0,
+              "z": 62,
+              "depth": 65
+            },
+            "to": {
+              "x": 0,
+              "z": 96,
+              "depth": 71.5
+            },
+            "width": 14
+          }
+        ],
+        "source": "McFadyen bow page: a sand slope below the reef, about 35 to 40 m under the forward holds. Angle derived from the depths along the wreck; banks of sand under the bow and stern are guesses."
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "bow",
+      "name": "Bow and anchor cable",
+      "x": -2,
+      "z": -93,
+      "depth": 22,
+      "piece": "SS President Coolidge"
+    },
+    {
+      "id": "bow-guns",
+      "name": "Bow 3 inch guns",
+      "x": -6,
+      "z": -80,
+      "depth": 20,
+      "piece": "SS President Coolidge"
+    },
+    {
+      "id": "holds",
+      "name": "Forward holds (jeeps, trucks, shells)",
+      "x": -2,
+      "z": -64,
+      "depth": 36,
+      "piece": "SS President Coolidge"
+    },
+    {
+      "id": "promenade",
+      "name": "Promenade deck",
+      "x": 0,
+      "z": -28,
+      "depth": 32,
+      "piece": "SS President Coolidge"
+    },
+    {
+      "id": "the-lady",
+      "name": "The Lady",
+      "x": -3,
+      "z": -4,
+      "depth": 40,
+      "piece": "SS President Coolidge"
+    },
+    {
+      "id": "engine-room",
+      "name": "Engine room",
+      "x": 0,
+      "z": 32,
+      "depth": 48,
+      "piece": "SS President Coolidge"
+    },
+    {
+      "id": "stern",
+      "name": "Stern, rudder and shafts",
+      "x": 0,
+      "z": 95,
+      "depth": 66,
+      "piece": "SS President Coolidge"
+    }
+  ],
+  "species": [
+    {
+      "id": "amphiprion-melanopus",
+      "records": 15,
+      "abundance": 1.6,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 34
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "amphiprion-clarkii",
+      "records": 11,
+      "abundance": 1.4,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 34
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "dascyllus-trimaculatus",
+      "records": 10,
+      "abundance": 1.4,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": -11,
+          "depth": 18.5,
+          "z": -92
+        }
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "balistapus-undulatus",
+      "records": 8,
+      "abundance": 1.6,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 42
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "amphiprion-perideraion",
+      "records": 8,
+      "abundance": 1.2,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 34
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "neopetrolisthes-maculatus",
+      "records": 8,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 34
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "pterois-volitans",
+      "records": 7,
+      "abundance": 1.4,
+      "stream": "own",
+      "depth": {
+        "shallow": 20,
+        "deep": 48
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "choriaster-granulatus",
+      "records": 5,
+      "abundance": 1.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 20,
+        "deep": 50
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "neoniphon-sammara",
+      "records": 5,
+      "abundance": 1.6,
+      "stream": "own",
+      "depth": {
+        "shallow": 20,
+        "deep": 50
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "abudefduf-vaigiensis",
+      "records": 4,
+      "abundance": 2.2,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": -11,
+          "depth": 17.5,
+          "z": -93
+        }
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "linckia-laevigata",
+      "records": 4,
+      "abundance": 1.4,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 40
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "chaetodon-kleinii",
+      "records": 4,
+      "abundance": 1.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 42
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "scorpaenopsis-oxycephala",
+      "records": 3,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 20,
+        "deep": 48
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "octopus-cyanea",
+      "records": 2,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 20,
+        "deep": 40
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "phyllidia-varicosa",
+      "records": 2,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 20,
+        "deep": 45
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "moorish-idol",
+      "records": 2,
+      "abundance": 1.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 42
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "lutjanus-fulvus",
+      "records": 2,
+      "abundance": 1.4,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": -12,
+          "depth": 30,
+          "z": -40
+        }
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "amblyglyphidodon-aureus",
+      "records": 2,
+      "abundance": 1.2,
+      "stream": "own",
+      "depth": {
+        "shallow": 22,
+        "deep": 48
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "pterocaesio-pisang",
+      "records": 2,
+      "abundance": 2.4,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": -13,
+          "depth": 18.5,
+          "z": -98
+        }
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "aulostomus-chinensis",
+      "records": 1,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 20,
+        "deep": 40
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "kyphosus-cinerascens",
+      "records": 1,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 34
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "cheilodipterus-macrodon",
+      "records": 1,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 22,
+        "deep": 46
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "centropyge-bicolor",
+      "records": 1,
+      "abundance": 1.2,
+      "stream": "own",
+      "depth": {
+        "shallow": 20,
+        "deep": 40
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "labroides-dimidiatus",
+      "records": 1,
+      "abundance": 1.4,
+      "stream": "own",
+      "depth": {
+        "shallow": 20,
+        "deep": 42
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "balistoides-viridescens",
+      "records": 1,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 22,
+        "deep": 40
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "gymnothorax-javanicus",
+      "records": 1,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 20,
+        "deep": 48
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "dendrochirus-zebra",
+      "records": 1,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 22,
+        "deep": 45
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "parupeneus-barberinus",
+      "records": 1,
+      "abundance": 1.2,
+      "stream": "own",
+      "depth": {
+        "shallow": 24,
+        "deep": 50
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "canthigaster-valentini",
+      "records": 1,
+      "abundance": 1.2,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 40
+      },
+      "source": "iNaturalist within 0.7 km (catalogue/ss-president-coolidge/cc-by-nc.json)"
+    },
+    {
+      "id": "pickhandle-barracuda",
+      "records": 0,
+      "abundance": 1,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": -12,
+          "depth": 20,
+          "z": -92
+        }
+      },
+      "source": "Diveplanit and dive accounts: barracuda about the wreck (not in the records within 0.7 km)"
+    },
+    {
+      "id": "green-turtle",
+      "records": 0,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 40
+      },
+      "nearbyOnly": true,
+      "source": "iNaturalist within 25 km; dive accounts mention turtles"
+    }
+  ]
+}

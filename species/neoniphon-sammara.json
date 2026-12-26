@@ -1,0 +1,80 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "neoniphon-sammara",
+  "family": "squirrelfish",
+  "name": "Spotfin Squirrelfish",
+  "scientificName": "Neoniphon sammara",
+  "size": 0.2,
+  "proportions": {},
+  "colours": {
+    "iris": "#c03828"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.3, 0.12, 0.08],
+      "flank": [0.56, 0.46, 0.4],
+      "belly": [0.68, 0.62, 0.56]
+    },
+    "silver": 0.45,
+    "gloss": 0.6,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.09, 0.025, 0.016],
+        "y": 0.62,
+        "width": 0.05,
+        "from": 0.24,
+        "to": 0.95
+      },
+      {
+        "type": "stripe",
+        "colour": [0.09, 0.025, 0.016],
+        "y": 0.36,
+        "width": 0.05,
+        "from": 0.24,
+        "to": 0.95
+      },
+      {
+        "type": "stripe",
+        "colour": [0.09, 0.025, 0.016],
+        "y": 0.1,
+        "width": 0.05,
+        "from": 0.24,
+        "to": 0.95
+      },
+      {
+        "type": "stripe",
+        "colour": [0.09, 0.025, 0.016],
+        "y": -0.16,
+        "width": 0.05,
+        "from": 0.24,
+        "to": 0.95
+      },
+      {
+        "type": "stripe",
+        "colour": [0.09, 0.025, 0.016],
+        "y": -0.42,
+        "width": 0.05,
+        "from": 0.24,
+        "to": 0.95
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.6, 0.4, 0.3],
+      "edge": [0.82, 0.82, 0.78],
+      "dorsal": [0.45, 0.03, 0.015],
+      "tail": [0.55, 0.18, 0.08]
+    },
+    "opacity": 0.78
+  },
+  "habitat": "ledge",
+  "behaviour": {
+    "movement": "stay",
+    "count": 5,
+    "speed": 0.2
+  }
+}
