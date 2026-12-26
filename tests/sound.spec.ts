@@ -18,7 +18,7 @@ test("breath model has pauses, per-breath variation, and rises with effort", () 
   const m = createBreathModel(42);
   const restEvents: { phase: string; duration: number; at: number }[] = [];
   const restAges: number[] = [];
-  for (let i = 0; i < 60 * 30; i++) {
+  for (let i = 0; i < 60 * 120; i++) {
     const snap = m.step(1 / 60, 0);
     for (const ev of snap.events) {
       restEvents.push({
@@ -45,7 +45,7 @@ test("breath model has pauses, per-breath variation, and rises with effort", () 
   // Hard kicking increases breathing rate and shortens pauses.
   const k = createBreathModel(42);
   const kickEvents: { phase: string; duration: number; at: number }[] = [];
-  for (let i = 0; i < 60 * 30; i++) {
+  for (let i = 0; i < 60 * 120; i++) {
     const snap = k.step(1 / 60, 1);
     for (const ev of snap.events) {
       kickEvents.push({
@@ -57,6 +57,13 @@ test("breath model has pauses, per-breath variation, and rises with effort", () 
   }
   const kickExhales = kickEvents.filter((e) => e.phase === "exhale");
   expect(kickExhales.length).toBeGreaterThan(restExhales.length);
+  const perMinute = (starts: { at: number }[]) =>
+    ((starts.length - 1) * 60) / (starts[starts.length - 1].at - starts[0].at);
+  expect(perMinute(restExhales), "breaths a minute at rest").toBeCloseTo(12, 0);
+  expect(perMinute(kickExhales), "breaths a minute swimming").toBeCloseTo(
+    14,
+    0,
+  );
   const avgRestPause =
     restPauses.reduce((s, e) => s + e.duration, 0) / restPauses.length;
   const kickPauses = kickEvents.filter((e) => e.phase === "pause");
