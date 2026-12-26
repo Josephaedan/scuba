@@ -163,6 +163,7 @@ export function buildScene(o: BuildOptions): {
         overgrowth: Math.max(...wrecks.map((w) => w.overgrowth ?? 0.35)),
         rust: Math.max(...wrecks.map((w) => w.rust ?? 0.25)),
         solid: wrecks.some((w) => w.solidShading),
+        tone: wrecks.find((w) => w.crustTone)?.crustTone,
         ...(wrecks.some((w) => w.growthKind === "algae")
           ? {
               growthKind: "algae" as const,
