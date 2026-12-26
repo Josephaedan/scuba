@@ -8,6 +8,10 @@ Issues and planning specs live in GitHub Issues on Josephaedan/scuba, via the `g
 
 The five default labels: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/triage-labels.md`.
 
+### Animal models
+
+Every animal follows the chosen graphic style: read `docs/animal-style.md` before you add or change one.
+
 ### Domain docs
 
 Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

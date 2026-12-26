@@ -50,6 +50,8 @@ export interface DiveOptions {
   plating?: boolean;
   /** Leaves out the wildlife's month and time of day: every animal is out and swims as by day. */
   unscheduled?: boolean;
+  /** How the animals are drawn: "graphic" (default), clear strips of colour, or "natural", photographic hides. */
+  animals?: BuildOptions["animals"];
   /** Enables or disables ocean currents and surge. Default true. */
   currents?: boolean;
   /** Where the simulation clock starts, in seconds. Default 0. */
@@ -473,6 +475,7 @@ export function createDive(
           plant: options.plant ?? "",
           plating: options.plating ?? false,
           unscheduled: options.unscheduled ?? false,
+          animals: options.animals ?? "graphic",
           currentsEnabled: options.currents !== false,
           time: options.time ?? 0,
           dive: options.dive ?? 0,

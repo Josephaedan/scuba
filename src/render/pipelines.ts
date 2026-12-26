@@ -1,11 +1,12 @@
 // Render and compute pipelines. Attribute layouts and blend settings are the prototype's, unchanged.
-import { ANIMAL } from "../shaders/animal";
+import { ANIMAL, MOUTH } from "../shaders/animal";
 import { boidShader } from "../shaders/boids";
 import { REEF } from "../shaders/reef";
 import { SOFTCORAL } from "../shaders/softcoral";
 import { VEGETATION } from "../shaders/vegetation";
 import { DIVER } from "../shaders/diver";
 import { FISH, CULL } from "../shaders/fish";
+import { graphic } from "../shaders/graphic";
 import { MACRO, MACRO_SHADE } from "../shaders/macro";
 import { MACRO_ROCK_VS } from "../macro/rock";
 import { STRIDE } from "../macro/mesh";
@@ -192,6 +193,8 @@ export function scenePipelines(
   query: string,
   terrain: string,
   layered: boolean,
+  /** The animals in the graphic look. */
+  drawn: boolean,
   depthFirst = false,
 ) {
   // Both pipelines must put a vertex at exactly the same place.
@@ -257,7 +260,7 @@ export function scenePipelines(
   }
   const pF = pipe(
     dev,
-    FISH + query,
+    (drawn ? graphic(FISH) : FISH) + query,
     "fish",
     [{ arrayStride: 40, attributes: fl([0, 3], [1, 3], [2, 4]) }],
     { a2c: 1 },
@@ -324,10 +327,12 @@ export function boidsPipeline(
 export function animalPipeline(
   dev: GPUDevice,
   query: string,
+  /** In the graphic look. */
+  drawn: boolean,
 ): Promise<GPURenderPipeline> {
   return pipe(
     dev,
-    ANIMAL + query,
+    (drawn ? graphic(ANIMAL, MOUTH) : ANIMAL) + query,
     "animal",
     [{ arrayStride: 40, attributes: fl([0, 3], [1, 3], [2, 4]) }],
     { a2c: 1 },
