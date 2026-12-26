@@ -466,6 +466,12 @@ const Wreck = fact({
           .describe(
             "Leave hull framing out of this opening so no severed beam stubs hang in mid-water.",
           ),
+        smooth: z
+          .boolean()
+          .optional()
+          .describe(
+            "No clumps of growth round the edge, so that it reads as one long uneven line.",
+          ),
         torn: z
           .boolean()
           .optional()

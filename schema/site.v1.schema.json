@@ -859,6 +859,10 @@
                           "description": "Leave hull framing out of this opening so no severed beam stubs hang in mid-water.",
                           "type": "boolean"
                         },
+                        "smooth": {
+                          "description": "No clumps of growth round the edge, so that it reads as one long uneven line.",
+                          "type": "boolean"
+                        },
                         "torn": {
                           "description": "A blast hole in the side: an uneven rim with torn plating bent inwards round it.",
                           "type": "boolean"

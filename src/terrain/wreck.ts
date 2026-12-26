@@ -555,6 +555,14 @@ export function createWreck(
       r: Math.max(size[0], size[1]) / 2 + 1.6,
     });
 
+  // Round a hole marked `smooth`, nothing stands up from the edge.
+  for (const { at, size, smooth } of w.holes ?? [])
+    if (smooth)
+      clearings.push({
+        c: onShip(at.aft, at.starboard, at.above),
+        r: Math.hypot(size[0], size[1], size[2]) / 2 + 1,
+      });
+
   /** A part given in its own frame: `reach` bounds it, sdf takes (along, up, across). */
   function local(
     id: string,
@@ -1662,6 +1670,39 @@ export function createWreck(
     });
   }
 
+  /**
+   * A bare pipe from `at` to `to`, with nothing standing on it; one of 0.4 m radius or more is a flange, a flat
+   * round plate facing along the line.
+   */
+  function pipe(p: Part) {
+    const a = place(p.at),
+      b = place(p.to ?? p.at),
+      radius = p.radius ?? 0.15,
+      run = sub(b, a);
+    for (let i = 0; i <= Math.ceil(len(run)); i++)
+      clearings.push({
+        c: add(a, run, i / Math.ceil(len(run))),
+        r: radius + 0.6,
+      });
+    if (radius < 0.4) return bar(p, a, b, radius);
+    const ey = norm(run),
+      ex = norm(cross(ey, UP));
+    slabs.push({
+      id: p.id,
+      o: a,
+      ex,
+      ey,
+      ez: cross(ex, ey),
+      hx: radius,
+      hy: 0.07,
+      hz: radius,
+      poly: wheel(radius, 0, 14),
+      solid: true,
+      // Rusted orange.
+      tone: 5,
+    });
+  }
+
   /** A short stout bar of a fitting: straight and even, unlike a fallen spar. */
   function bar(p: Part, a: Vec3, b: Vec3, radius: number) {
     tubes.push({ id: p.id, a, b, radius, solid: radius, fitting: true });
@@ -2076,8 +2117,10 @@ export function createWreck(
         girder(p, fr);
         break;
       case "column":
-        // Thick enough for the field itself, so it is meshed with the hull.
-        {
+        // Thick enough for the field itself, so it is meshed with the hull. A `crisp` one is a pipe too slim for
+        // that, drawn as it is.
+        if (p.crisp) pipe(p);
+        else {
           const a = place(p.at),
             b = place(p.to ?? p.at),
             radius = p.radius ?? 0.5;

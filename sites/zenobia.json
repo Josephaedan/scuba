@@ -182,12 +182,13 @@
             "id": "upper-car-deck-entry",
             "at": {
               "aft": 78,
-              "starboard": 0,
+              "starboard": -3,
               "above": 19.5
             },
-            "size": [14, 7.5, 5.5],
+            "size": [14, 11.6, 5.5],
             "rim": false,
-            "ragged": 0.25,
+            "ragged": 0.6,
+            "smooth": true,
             "source": "Divernet / Dive-In: upper car deck open entry (size guessed)"
           },
           {
@@ -197,30 +198,33 @@
               "starboard": 13.8,
               "above": 12.5
             },
-            "size": [3.8, 4.2, 3.6],
-            "ragged": 0.3,
+            "size": [3.4, 3.6, 3.6],
+            "ragged": 0.08,
+            "clear": true,
             "source": "Zenobia_2003_13.jpg: row of three bright rectangular daylight windows in starboard hull ceiling above car deck (size guessed)"
           },
           {
             "id": "car-deck-window-2",
             "at": {
-              "aft": 108,
+              "aft": 104.5,
               "starboard": 13.8,
               "above": 12.5
             },
-            "size": [3.8, 4.2, 3.6],
-            "ragged": 0.3,
+            "size": [4.6, 3.6, 3.6],
+            "ragged": 0.08,
+            "clear": true,
             "source": "Zenobia_2003_13.jpg: second bright rectangular window in starboard hull (size guessed)"
           },
           {
             "id": "car-deck-window-3",
             "at": {
-              "aft": 120,
+              "aft": 113,
               "starboard": 13.8,
               "above": 12.5
             },
-            "size": [3.8, 4.2, 3.6],
-            "ragged": 0.3,
+            "size": [6, 3.6, 3.6],
+            "ragged": 0.08,
+            "clear": true,
             "source": "Zenobia_2003_13.jpg: third bright rectangular window in starboard hull (size guessed)"
           },
           {
@@ -1780,6 +1784,66 @@
             "guess": true
           },
           {
+            "id": "passage-pipe-0",
+            "kind": "column",
+            "at": { "x": 4.9, "z": -3, "above": 14.9 },
+            "to": { "x": 5.3, "z": 11, "above": 14.8 },
+            "radius": 0.15,
+            "source": "Zenobia_2003_12.jpg: rusty pipes along the side of a passage, one with a flange; place and size guessed",
+            "crisp": true,
+            "guess": true
+          },
+          {
+            "id": "passage-pipe-1",
+            "kind": "column",
+            "at": { "x": 5.1, "z": -4, "above": 13.4 },
+            "to": { "x": 5.2, "z": 12, "above": 13.5 },
+            "radius": 0.11,
+            "source": "Zenobia_2003_12.jpg: rusty pipes along the side of a passage, one with a flange; place and size guessed",
+            "crisp": true,
+            "guess": true
+          },
+          {
+            "id": "passage-flange",
+            "kind": "column",
+            "at": { "x": 4.9, "z": -0.6, "above": 14.89 },
+            "to": { "x": 4.91, "z": -0.42, "above": 14.89 },
+            "radius": 0.7,
+            "source": "Zenobia_2003_12.jpg: rusty pipes along the side of a passage, one with a flange; place and size guessed",
+            "crisp": true,
+            "guess": true
+          },
+          {
+            "id": "passage-stay-0",
+            "kind": "column",
+            "at": { "x": 5.0, "z": 1.8, "above": 14.9 },
+            "to": { "x": 6.6, "z": 1.8, "above": 15.3 },
+            "radius": 0.1,
+            "source": "Zenobia_2003_12.jpg: rusty pipes along the side of a passage, one with a flange; place and size guessed",
+            "crisp": true,
+            "guess": true
+          },
+          {
+            "id": "passage-stay-1",
+            "kind": "column",
+            "at": { "x": 5.0, "z": 6.5, "above": 13.4 },
+            "to": { "x": 6.6, "z": 6.5, "above": 13.4 },
+            "radius": 0.09,
+            "source": "Zenobia_2003_12.jpg: rusty pipes along the side of a passage, one with a flange; place and size guessed",
+            "crisp": true,
+            "guess": true
+          },
+          {
+            "id": "passage-upright",
+            "kind": "column",
+            "at": { "x": 5.3, "z": 3.4, "above": 12.0 },
+            "to": { "x": 5.3, "z": 3.4, "above": 16.6 },
+            "radius": 0.1,
+            "source": "Zenobia_2003_12.jpg: rusty pipes along the side of a passage, one with a flange; place and size guessed",
+            "crisp": true,
+            "guess": true
+          },
+          {
             "id": "pipe-0",
             "kind": "column",
             "at": {
@@ -1794,6 +1858,7 @@
             },
             "radius": 0.14,
             "source": "Zenobia_2003_12.jpg: pipes and rails inside; place guessed",
+            "crisp": true,
             "guess": true
           },
           {
@@ -1811,6 +1876,7 @@
             },
             "radius": 0.19,
             "source": "Zenobia_2003_12.jpg: pipes and rails inside; place guessed",
+            "crisp": true,
             "guess": true
           },
           {
@@ -1828,6 +1894,7 @@
             },
             "radius": 0.24000000000000002,
             "source": "Zenobia_2003_12.jpg: pipes and rails inside; place guessed",
+            "crisp": true,
             "guess": true
           },
           {
