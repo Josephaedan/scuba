@@ -1,9 +1,13 @@
 ﻿import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { placeWreckGrowth } from "../src/growth/wreck";
 import { parseSite } from "../src/config/parse";
 import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
+import { boidShader } from "../src/shaders/boids";
+import { COMMON } from "../src/shaders/common";
+import { siteEdits } from "../src/shaders/water";
 import { root } from "./entries";
 import { guard, openDive, target } from "./helpers";
 
@@ -113,4 +117,26 @@ test("SS Yongala loads cleanly in WebGPU with disclaimer and no errors", async (
     "Reconstruction. Not for navigation.",
   );
   expect(g.problems).toEqual([]);
+});
+
+test("underGrowth carries the growth down the hull and dresses the ridge", () => {
+  const grown = (underGrowth: boolean) => {
+    const site = structuredClone(yongala);
+    site.terrain.pieces[0].underGrowth = underGrowth;
+    const parsed = parseSite(site);
+    return placeWreckGrowth(buildTerrain(parsed), parsed, [], []);
+  };
+  const on = grown(true),
+    off = grown(false),
+    below = (all: typeof on) => all.filter((o) => o.u[1] < -0.4).length;
+  expect(below(on)).toBeGreaterThan(below(off) + 500);
+  expect(on.filter((o) => o.tint).length).toBeGreaterThan(on.length / 2);
+});
+
+test("closeSchools and solid shading edit the shader text they are meant for", () => {
+  // A replacement that no longer matches would silently do nothing.
+  const [close, shaded] = siteEdits("green", false, false, true, true);
+  expect(boidShader).toContain(close[0]);
+  expect(COMMON).toContain(shaded[0]);
+  expect(siteEdits("green", false, false)).toEqual([]);
 });

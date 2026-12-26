@@ -1,4 +1,5 @@
 // Terrain render shader: bare rock and sand from the painted materials, with the site's growth over the rock.
+import { LEE } from "./water";
 import { COMMON } from "./common";
 import type { SurfaceChoice } from "../materials/presets";
 import { LAYERS, TILES } from "./materials";
@@ -402,13 +403,17 @@ ${
  let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95*cargoFill;let away=(i.p-g.cam.xyz)/max(d,.001);
 ${
   look.solid
-    ? ` var surf=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)+glow)*exp(-beam()*d);
- // The sand throws light back up on to a rolled hull's bottom: without it the plating is lost in the water.
- surf+=alb*down(i.p.y)*g.ambCol.rgb*ship*(1.-inside)*.3*clamp(.7-n.y,0.,1.)*exp(-beam()*d);
+    ? ` // The crust is dark blue-green, yellow-green where it faces the surface, and the hull's underside stands in its
+ // own shade, darker than the water behind it, so that the ship's outline reads from far off.
+ alb*=mix(vec3f(1.),mix(vec3f(.28,.5,.52),vec3f(.44,.66,.36),smoothstep(.45,.9,N.y)),ship);
+ let shade=mix(1.,mix(.3,1.,smoothstep(-.3,.6,N.y)),ship);
+ var surf=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)+glow)*shade*exp(-beam()*d);
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
  // Only the surface is tinted, not the water before it, which would turn a far hull pale pink.
  let w=vec3f(.25,.6,.15);let own=dot(surf,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
- var col=mix(surf,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)))+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)));
+ // A hull this size keeps a little of the day's scatter out of the water round it, so that its outline reads.
+ let lee=${LEE};
+ var col=mix(surf,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)))+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)))*lee;
 `
     : ` var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-${isAlgae ? ".38" : ".78"}*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-${isAlgae ? "2." : "9."}*dark,0.)))*(1.-${isAlgae ? ".32" : ".72"}*dark*(1.-smoothstep(11.,17.,d)));
  // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.

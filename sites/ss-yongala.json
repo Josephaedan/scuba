@@ -3,14 +3,14 @@
   "schemaVersion": 1,
   "id": "ss-yongala",
   "name": "SS Yongala",
-  "disclaimer": "Approximate reconstruction from published surveys and photos, not an exact replica. Sank 23 March 1911 with 122 lives lost; protected under the Underwater Cultural Heritage Act 2018. Entry and touching are prohibited — dive stays outside.",
+  "disclaimer": "Approximate reconstruction from published surveys and photos, not an exact replica. Sank 23 March 1911 with 122 lives lost; protected under the Underwater Cultural Heritage Act 2018. Entry and touching are prohibited \u2014 dive stays outside.",
   "waterColour": "turquoise",
   "growth": {
-    "soft-coral": 0.65,
-    "sea-fan": 1.25,
+    "soft-coral": 0,
+    "sea-fan": 1.6,
     "hard-coral": 1.5,
     "sponge": 1.3,
-    "hydroid": 0.65,
+    "hydroid": 1.4,
     "turf": 1.2
   },
   "location": {
@@ -20,13 +20,42 @@
     "longitude": 147.6253,
     "source": "iNaturalist catalogue coordinates (catalogue/ss-yongala/cc-by-nc.json); Wikipedia / Queensland Heritage Register"
   },
+  "corals": [
+    {
+      "id": "dendronephthya",
+      "kind": "soft-coral",
+      "name": "Carnation Coral",
+      "scientificName": "Dendronephthya sp.",
+      "morphs": [3],
+      "source": "Dark blue-violet bushes along the ridge in photos of the wreck; the identification to genus is a guess.",
+      "guess": true
+    }
+  ],
   "surfaces": {
     "wreck": [
-      { "material": "coralline", "colour": [0.3, 0.13, 0.08], "amount": 1.2 },
-      { "material": "turf", "colour": [0.22, 0.22, 0.11], "amount": 1.05 },
-      { "material": "barnacles", "amount": 1.2 },
-      { "material": "oysters", "amount": 1.1 },
-      { "material": "sponge", "colour": [0.64, 0.28, 0.09], "amount": 0.42 }
+      {
+        "material": "coralline",
+        "colour": [0.3, 0.13, 0.08],
+        "amount": 1.2
+      },
+      {
+        "material": "turf",
+        "colour": [0.22, 0.22, 0.11],
+        "amount": 1.05
+      },
+      {
+        "material": "barnacles",
+        "amount": 1.2
+      },
+      {
+        "material": "oysters",
+        "amount": 1.1
+      },
+      {
+        "material": "sponge",
+        "colour": [0.64, 0.28, 0.09],
+        "amount": 0.42
+      }
     ]
   },
   "conditions": {
@@ -57,11 +86,11 @@
     }
   },
   "start": {
-    "x": -18,
-    "z": -16,
-    "depth": 17.5,
-    "yaw": 1.9,
-    "pitch": -0.18,
+    "x": -5.2,
+    "z": -28.5,
+    "depth": 15.0,
+    "yaw": 2.86,
+    "pitch": -0.25,
     "guess": true
   },
   "boundary": {
@@ -69,7 +98,7 @@
     "guess": true
   },
   "terrain": {
-    "source": "Wikipedia (106.7 x 13.8 m, 8.3 m moulded depth, heading 347°, 60-70° starboard list); Queensland Government Maritime Heritage; Michael McFadyen Scuba; see docs/accuracy/ss-yongala.md",
+    "source": "Wikipedia (106.7 x 13.8 m, 8.3 m moulded depth, heading 347\u00b0, 60-70\u00b0 starboard list); Queensland Government Maritime Heritage; Michael McFadyen Scuba; see docs/accuracy/ss-yongala.md",
     "sand": {
       "depth": 31,
       "source": "Wikipedia & DiveZone: flat sandy seabed at 30-33 m"
@@ -78,7 +107,11 @@
       {
         "type": "wreck",
         "name": "SS Yongala",
-        "position": { "x": 0, "z": 0, "guess": true },
+        "position": {
+          "x": 0,
+          "z": 0,
+          "guess": true
+        },
         "heading": 347,
         "lean": 65,
         "trim": 0,
@@ -91,7 +124,9 @@
         "overgrowth": 1,
         "rust": 0.9,
         "solidShading": true,
-        "source": "Wikipedia (106.7 x 13.8 m, bow 347° NNW, starboard list ~65°, seabed 30-33 m, top 14-16 m); Qld Govt (upper decks collapsed, anchors in place, hull mostly intact).",
+        "underGrowth": true,
+        "closeSchools": true,
+        "source": "Wikipedia (106.7 x 13.8 m, bow 347\u00b0 NNW, starboard list ~65\u00b0, seabed 30-33 m, top 14-16 m); Qld Govt (upper decks collapsed, anchors in place, hull mostly intact).",
         "form": {
           "deck": [
             [0, 0],
@@ -120,9 +155,21 @@
             [106.7, 10.0]
           ],
           "islands": [
-            { "from": 0, "to": 14, "rise": 2.0 },
-            { "from": 38, "to": 64, "rise": 2.0 },
-            { "from": 90, "to": 106.7, "rise": 1.8 }
+            {
+              "from": 0,
+              "to": 14,
+              "rise": 2.0
+            },
+            {
+              "from": 38,
+              "to": 64,
+              "rise": 2.0
+            },
+            {
+              "from": 90,
+              "to": 106.7,
+              "rise": 1.8
+            }
           ],
           "stem": [
             [0, 4.2],
@@ -144,20 +191,32 @@
         "holes": [
           {
             "id": "fwd-hold-collapse",
-            "at": { "aft": 24, "starboard": 0, "above": 9.2 },
+            "at": {
+              "aft": 24,
+              "starboard": 0,
+              "above": 9.2
+            },
             "size": [4.2, 3.0, 2.6],
             "rim": true,
-            "source": "Qld Govt: open cargo holds and collapsed upper decks (exterior view only — no entry allowed)"
+            "source": "Qld Govt: open cargo holds and collapsed upper decks (exterior view only \u2014 no entry allowed)"
           },
           {
             "id": "engine-opening",
-            "at": { "aft": 54, "starboard": -2.0, "above": 9.2 },
+            "at": {
+              "aft": 54,
+              "starboard": -2.0,
+              "above": 9.2
+            },
             "size": [4.8, 3.4, 2.8],
             "source": "Qld Govt: exposed triple-expansion steam engine visible from outside (no entry allowed)"
           },
           {
             "id": "aft-hold-collapse",
-            "at": { "aft": 78, "starboard": 0, "above": 9.2 },
+            "at": {
+              "aft": 78,
+              "starboard": 0,
+              "above": 9.2
+            },
             "size": [4.0, 2.8, 2.4],
             "rim": true,
             "source": "Qld Govt: open aft cargo hold visible from outside (no entry allowed)"
@@ -167,9 +226,18 @@
           {
             "id": "collapsed-bridge",
             "kind": "house",
-            "at": { "aft": 46, "starboard": 0, "above": 11.2 },
+            "at": {
+              "aft": 46,
+              "starboard": 0,
+              "above": 11.2
+            },
             "storeys": [
-              { "length": 11, "width": 9.5, "height": 2.2, "windows": "ports" }
+              {
+                "length": 11,
+                "width": 9.5,
+                "height": 2.2,
+                "windows": "ports"
+              }
             ],
             "broken": true,
             "source": "Qld Govt: fragile upper superstructure mostly collapsed"
@@ -177,65 +245,103 @@
           {
             "id": "boiler-fwd",
             "kind": "boiler",
-            "at": { "aft": 54, "starboard": 0.5, "above": 4.2 },
+            "at": {
+              "aft": 54,
+              "starboard": 0.5,
+              "above": 4.2
+            },
             "size": [5.0, 3.6, 3.6],
             "source": "Wikipedia: five single-ended boilers and triple-expansion engine amidships"
           },
           {
             "id": "bow-anchor-port",
             "kind": "anchor",
-            "at": { "aft": 3.5, "starboard": -2.6, "above": 10.2 },
+            "at": {
+              "aft": 3.5,
+              "starboard": -2.6,
+              "above": 10.2
+            },
             "size": [3.4, 2.5, 0.9],
             "source": "Qld Govt: bow anchors still fixed in place"
           },
           {
             "id": "bow-anchor-stbd",
             "kind": "anchor",
-            "at": { "aft": 3.5, "starboard": 2.6, "above": 10.2 },
+            "at": {
+              "aft": 3.5,
+              "starboard": 2.6,
+              "above": 10.2
+            },
             "size": [3.4, 2.5, 0.9],
             "source": "Qld Govt: bow anchors still fixed in place"
           },
           {
             "id": "fore-winch",
             "kind": "winch",
-            "at": { "aft": 10, "starboard": 0, "above": 11.2 },
+            "at": {
+              "aft": 10,
+              "starboard": 0,
+              "above": 11.2
+            },
             "size": [2.2, 3.4, 1.6],
             "guess": true
           },
           {
             "id": "fallen-mast-fwd",
             "kind": "boom",
-            "at": { "x": 14, "z": -32 },
-            "to": { "x": 22, "z": -19 },
+            "at": {
+              "x": 14,
+              "z": -32
+            },
+            "to": {
+              "x": 22,
+              "z": -19
+            },
             "radius": 0.36,
             "source": "Michael McFadyen Scuba: masts and davits broken off and resting on the sand"
           },
           {
             "id": "fallen-mast-aft",
             "kind": "boom",
-            "at": { "x": 18, "z": 24 },
-            "to": { "x": 26, "z": 36 },
+            "at": {
+              "x": 18,
+              "z": 24
+            },
+            "to": {
+              "x": 26,
+              "z": 36
+            },
             "radius": 0.34,
             "source": "Michael McFadyen Scuba: masts and davits broken off and resting on the sand"
           },
           {
             "id": "stern-rudder",
             "kind": "rudder",
-            "at": { "aft": 104.2, "starboard": 0, "above": 4.2 },
+            "at": {
+              "aft": 104.2,
+              "starboard": 0,
+              "above": 4.2
+            },
             "size": [2.6, 0.8, 5.4],
             "source": "Michael McFadyen Scuba: large rudder remains near stern (propeller salvaged)"
           },
           {
             "id": "debris-stbd-mid",
             "kind": "debris",
-            "at": { "x": 13, "z": 0 },
+            "at": {
+              "x": 13,
+              "z": 0
+            },
             "size": [14, 10, 1.8],
             "source": "Qld Govt: collapsed upper deck and davit debris on starboard sand"
           },
           {
             "id": "debris-stbd-fwd",
             "kind": "debris",
-            "at": { "x": 12, "z": -24 },
+            "at": {
+              "x": 12,
+              "z": -24
+            },
             "size": [12, 9, 1.6],
             "guess": true
           }
@@ -244,7 +350,10 @@
       {
         "type": "sand",
         "name": "Bow sand bank",
-        "position": { "x": -10.5, "z": -48.5 },
+        "position": {
+          "x": -10.5,
+          "z": -48.5
+        },
         "width": 28,
         "length": 34,
         "depth": 25.0,
@@ -255,7 +364,10 @@
       {
         "type": "sand",
         "name": "Forward bilge bank",
-        "position": { "x": -4.8, "z": -29.3 },
+        "position": {
+          "x": -4.8,
+          "z": -29.3
+        },
         "width": 24,
         "length": 24,
         "depth": 27.8,
@@ -266,7 +378,10 @@
       {
         "type": "sand",
         "name": "Port bilge bank",
-        "position": { "x": -4.5, "z": 0 },
+        "position": {
+          "x": -4.5,
+          "z": 0
+        },
         "width": 22,
         "length": 72,
         "depth": 29.0,
@@ -277,7 +392,10 @@
       {
         "type": "sand",
         "name": "Stern sand bank",
-        "position": { "x": 12.2, "z": 49.5 },
+        "position": {
+          "x": 12.2,
+          "z": 49.5
+        },
         "width": 28,
         "length": 32,
         "depth": 25.5,
@@ -355,14 +473,24 @@
       "stream": "own",
       "station": {
         "school": {
-          "x": { "middle": -9, "swing": 4, "wave": "sin", "rate": 0.08 },
+          "x": {
+            "middle": -9,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.08
+          },
           "depth": {
             "middle": 17.5,
             "swing": 1.2,
             "wave": "cos",
             "rate": 0.07
           },
-          "z": { "middle": -4, "swing": 10, "wave": "cos", "rate": 0.06 }
+          "z": {
+            "middle": -4,
+            "swing": 10,
+            "wave": "cos",
+            "rate": 0.06
+          }
         }
       }
     },
@@ -372,9 +500,24 @@
       "stream": "own",
       "station": {
         "school": {
-          "x": { "middle": -10, "swing": 3, "wave": "sin", "rate": 0.06 },
-          "depth": { "middle": 18, "swing": 1, "wave": "sin", "rate": 0.05 },
-          "z": { "middle": -11, "swing": 6, "wave": "cos", "rate": 0.05 }
+          "x": {
+            "middle": -10,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 18,
+            "swing": 1,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "z": {
+            "middle": -11,
+            "swing": 6,
+            "wave": "cos",
+            "rate": 0.05
+          }
         }
       }
     },
@@ -387,7 +530,10 @@
           "x": -11,
           "depth": 18,
           "z": -6,
-          "radius": { "x": 6, "z": 16 },
+          "radius": {
+            "x": 6,
+            "z": 16
+          },
           "rise": 1.5
         }
       }
@@ -399,14 +545,24 @@
       "abundance": 1.6,
       "station": {
         "school": {
-          "x": { "middle": -7.5, "swing": 2, "wave": "sin", "rate": 0.1 },
-          "depth": {
-            "middle": 18.2,
-            "swing": 0.8,
-            "wave": "cos",
-            "rate": 0.09
+          "x": {
+            "middle": -0.6,
+            "swing": 0.7,
+            "wave": "sin",
+            "rate": 0.07
           },
-          "z": { "middle": -10, "swing": 6, "wave": "cos", "rate": 0.08 }
+          "depth": {
+            "middle": 16.4,
+            "swing": 0.4,
+            "wave": "cos",
+            "rate": 0.07
+          },
+          "z": {
+            "middle": -20,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.07
+          }
         }
       }
     },
@@ -417,90 +573,221 @@
       "abundance": 2.2,
       "station": {
         "school": {
-          "x": { "middle": -5.5, "swing": 2.2, "wave": "sin", "rate": 0.06 },
+          "x": {
+            "middle": -1.0,
+            "swing": 0.25,
+            "wave": "sin",
+            "rate": 0.04
+          },
           "depth": {
             "middle": 15.8,
-            "swing": 0.8,
+            "swing": 0.4,
+            "wave": "cos",
+            "rate": 0.04
+          },
+          "z": {
+            "middle": -16,
+            "swing": 1.0,
+            "wave": "sin",
+            "rate": 0.04
+          }
+        }
+      },
+      "size": 0.24
+    },
+    {
+      "id": "coral-grouper",
+      "records": 37,
+      "stream": "own"
+    },
+    {
+      "id": "thalassoma-lunare",
+      "records": 37,
+      "stream": "own"
+    },
+    {
+      "id": "siganus-javus",
+      "records": 35,
+      "stream": "own"
+    },
+    {
+      "id": "gymnothorax-javanicus",
+      "records": 26,
+      "stream": "own"
+    },
+    {
+      "id": "lutjanus-fulviflamma",
+      "records": 26,
+      "stream": "own",
+      "abundance": 4,
+      "station": {
+        "school": {
+          "x": {
+            "middle": -2.6,
+            "swing": 0.25,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 15.8,
+            "swing": 0.3,
             "wave": "cos",
             "rate": 0.05
           },
-          "z": { "middle": -10, "swing": 12, "wave": "cos", "rate": 0.04 }
+          "z": {
+            "middle": -21.5,
+            "swing": 1.0,
+            "wave": "sin",
+            "rate": 0.05
+          }
         }
-      }
+      },
+      "spread": 2.6,
+      "size": 0.34
     },
-    { "id": "coral-grouper", "records": 37, "stream": "own" },
-    { "id": "thalassoma-lunare", "records": 37, "stream": "own" },
-    { "id": "siganus-javus", "records": 35, "stream": "own" },
-    { "id": "gymnothorax-javanicus", "records": 26, "stream": "own" },
-    { "id": "lutjanus-fulviflamma", "records": 26, "stream": "own" },
-    { "id": "scarus-ghobban", "records": 24, "stream": "own" },
-    { "id": "labroides-dimidiatus", "records": 24, "stream": "own" },
-    { "id": "lutjanus-lemniscatus", "records": 24, "stream": "own" },
-    { "id": "gnathanodon-speciosus", "records": 19, "stream": "own" },
+    {
+      "id": "scarus-ghobban",
+      "records": 24,
+      "stream": "own"
+    },
+    {
+      "id": "labroides-dimidiatus",
+      "records": 24,
+      "stream": "own"
+    },
+    {
+      "id": "lutjanus-lemniscatus",
+      "records": 24,
+      "stream": "own"
+    },
+    {
+      "id": "gnathanodon-speciosus",
+      "records": 19,
+      "stream": "own"
+    },
     {
       "id": "caesio-cuning",
       "records": 18,
       "stream": "own",
-      "abundance": 2.0,
+      "abundance": 2,
       "station": {
         "school": {
-          "x": { "middle": -6.0, "swing": 2.5, "wave": "cos", "rate": 0.08 },
-          "depth": {
-            "middle": 15.2,
-            "swing": 0.9,
+          "x": {
+            "middle": -3.8,
+            "swing": 0.25,
             "wave": "sin",
             "rate": 0.07
           },
-          "z": { "middle": -6, "swing": 16, "wave": "sin", "rate": 0.06 }
+          "depth": {
+            "middle": 14.4,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.07
+          },
+          "z": {
+            "middle": -25,
+            "swing": 1.0,
+            "wave": "sin",
+            "rate": 0.07
+          }
         }
-      }
+      },
+      "spread": 3.2,
+      "size": 0.42
     },
-    { "id": "plectorhinchus-gibbosus", "records": 16, "stream": "own" },
+    {
+      "id": "plectorhinchus-gibbosus",
+      "records": 16,
+      "stream": "own"
+    },
     {
       "id": "pterocaesio-chrysozona",
       "records": 16,
       "stream": "own",
       "station": {
         "school": {
-          "x": { "middle": -9, "swing": 3, "wave": "sin", "rate": 0.1 },
-          "depth": { "middle": 16.5, "swing": 1, "wave": "cos", "rate": 0.08 },
-          "z": { "middle": -15, "swing": 7, "wave": "cos", "rate": 0.07 }
+          "x": {
+            "middle": -4.0,
+            "swing": 0.7,
+            "wave": "sin",
+            "rate": 0.07
+          },
+          "depth": {
+            "middle": 15.0,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.07
+          },
+          "z": {
+            "middle": -22,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.07
+          }
         }
-      }
+      },
+      "abundance": 3,
+      "spread": 3
     },
     {
       "id": "lutjanus-quinquelineatus",
       "records": 15,
       "stream": "own",
-      "abundance": 1.5,
+      "abundance": 5,
       "station": {
         "school": {
-          "x": { "middle": -7, "swing": 2, "wave": "cos", "rate": 0.07 },
-          "depth": {
-            "middle": 18.4,
-            "swing": 0.9,
+          "x": {
+            "middle": -3.4,
+            "swing": 0.25,
             "wave": "sin",
             "rate": 0.06
           },
-          "z": { "middle": -7, "swing": 5, "wave": "sin", "rate": 0.05 }
+          "depth": {
+            "middle": 16.0,
+            "swing": 0.3,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": -25,
+            "swing": 1.0,
+            "wave": "sin",
+            "rate": 0.06
+          }
         }
-      }
+      },
+      "size": 0.36,
+      "spread": 2.6
     },
-    { "id": "acanthurus-xanthopterus", "records": 14, "stream": "own" },
+    {
+      "id": "acanthurus-xanthopterus",
+      "records": 14,
+      "stream": "own"
+    },
     {
       "id": "sphyraena-qenie",
       "records": 13,
       "stream": "own",
       "station": {
         "school": {
-          "x": { "middle": -13, "swing": 4, "wave": "sin", "rate": 0.06 },
+          "x": {
+            "middle": -13,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.06
+          },
           "depth": {
             "middle": 15.5,
             "swing": 1.2,
             "wave": "cos",
             "rate": 0.05
           },
-          "z": { "middle": 2, "swing": 10, "wave": "cos", "rate": 0.05 }
+          "z": {
+            "middle": 2,
+            "swing": 10,
+            "wave": "cos",
+            "rate": 0.05
+          }
         }
       }
     },
@@ -508,19 +795,31 @@
       "id": "dascyllus-trimaculatus",
       "records": 11,
       "stream": "own",
-      "abundance": 1.4,
+      "abundance": 8,
       "station": {
         "school": {
-          "x": { "middle": -8.5, "swing": 1.8, "wave": "sin", "rate": 0.09 },
+          "x": {
+            "middle": -2.8,
+            "swing": 0.25,
+            "wave": "sin",
+            "rate": 0.08
+          },
           "depth": {
-            "middle": 18.5,
-            "swing": 0.7,
+            "middle": 16.4,
+            "swing": 0.3,
             "wave": "cos",
             "rate": 0.08
           },
-          "z": { "middle": -13, "swing": 5, "wave": "cos", "rate": 0.07 }
+          "z": {
+            "middle": -25.5,
+            "swing": 1.0,
+            "wave": "sin",
+            "rate": 0.08
+          }
         }
-      }
+      },
+      "spread": 1.8,
+      "size": 0.13
     },
     {
       "id": "caesio-caerulaurea",
@@ -528,16 +827,50 @@
       "stream": "own",
       "station": {
         "school": {
-          "x": { "middle": -6, "swing": 3, "wave": "cos", "rate": 0.09 },
-          "depth": { "middle": 16.8, "swing": 1, "wave": "sin", "rate": 0.07 },
-          "z": { "middle": -2, "swing": 8, "wave": "sin", "rate": 0.06 }
+          "x": {
+            "middle": -3.0,
+            "swing": 0.25,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 14.2,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": -22.5,
+            "swing": 1.0,
+            "wave": "sin",
+            "rate": 0.06
+          }
         }
-      }
+      },
+      "abundance": 2,
+      "spread": 3,
+      "size": 0.36
     },
-    { "id": "bigeye-trevally", "records": 8, "stream": "own" },
-    { "id": "lethrinus-nebulosus", "records": 8, "stream": "own" },
-    { "id": "longnose-emperor", "records": 6, "stream": "own" },
-    { "id": "diagramma-pictum", "records": 1, "stream": "own" },
+    {
+      "id": "bigeye-trevally",
+      "records": 8,
+      "stream": "own"
+    },
+    {
+      "id": "lethrinus-nebulosus",
+      "records": 8,
+      "stream": "own"
+    },
+    {
+      "id": "longnose-emperor",
+      "records": 6,
+      "stream": "own"
+    },
+    {
+      "id": "diagramma-pictum",
+      "records": 1,
+      "stream": "own"
+    },
     {
       "id": "blacktip-reef-shark",
       "records": 1,
@@ -547,7 +880,10 @@
           "x": -15,
           "depth": 20,
           "z": -2,
-          "radius": { "x": 8, "z": 24 },
+          "radius": {
+            "x": 8,
+            "z": 24
+          },
           "rise": 2
         }
       }
@@ -560,7 +896,10 @@
           "x": -10,
           "depth": 17,
           "z": -16,
-          "radius": { "x": 5, "z": 12 },
+          "radius": {
+            "x": 5,
+            "z": 12
+          },
           "rise": 1.2
         }
       }
@@ -573,7 +912,10 @@
           "x": -9,
           "depth": 18,
           "z": 4,
-          "radius": { "x": 5, "z": 14 },
+          "radius": {
+            "x": 5,
+            "z": 14
+          },
           "rise": 1.5
         }
       }

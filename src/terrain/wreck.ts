@@ -2770,6 +2770,7 @@ export function createWreck(
     /** How rusty red the exposed steel is (0..1). */
     rust: w.rust ?? 0.25,
     solidShading: w.solidShading ?? false,
+    underGrowth: w.underGrowth ?? false,
     /** Which part of the wreck is nearest to p, and how far it is. */
     nearest(p: number[]): [string, number] {
       let id = "hull",

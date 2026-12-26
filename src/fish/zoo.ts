@@ -155,7 +155,7 @@ function life(
       school: {
         k: Math.round(wanted),
         a: centre(station?.school ?? spare.school),
-        h: behaviour.spread,
+        h: item.spread ?? behaviour.spread,
         v: behaviour.speed,
         b: behaviour.steering,
       },

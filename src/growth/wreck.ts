@@ -40,6 +40,10 @@ interface Kind {
   sink?: number;
   /** Not drawn from farther off than this, m. */
   within?: number;
+  /** Multiplies its colour. */
+  tint?: number[];
+  /** Placed even where something else already stands. */
+  over?: boolean;
 }
 
 /**
@@ -227,7 +231,7 @@ function seats(T: Terrain, R: Rng): Record<On, Seat[]> {
   const { ships, floorHeight } = T.field,
     out: Record<On, Seat[]> = { hull: [], plate: [], rod: [] };
   const open = (on: On, ship: WreckShape, p: number[], n: number[]) =>
-    n[1] > -0.2 &&
+    n[1] > (ship.underGrowth ? -0.85 : -0.2) &&
     p[1] < -1 &&
     p[1] - floorHeight(p[0], p[2]) > 0.4 &&
     ship.daylight(p) > 0.9;
@@ -359,13 +363,16 @@ export function placeWreckGrowth(
     site.waterColour === "channel"
       ? ["#6d6543", "#776d49"]
       : ["#5c5e3c", "#6e5c3e"];
+  // Turquoise water: the crust is dark blue-green, and yellow-green on what faces the surface.
+  const turquoise = site.waterColour === "turquoise",
+    under = ships.some((s) => s.underGrowth);
   /** Makes a piece of species `sp` on a seat, if all of it fits there. */
   const stand = (kind: Kind, sp: number, seat: Seat, s: number): boolean => {
     const { data } = SPECIES[sp],
       sheet = kind.sheet ? 1 : 0,
       isMound = kind.id === "porites" || kind.id === "dipsastraea",
       r = s * (sheet ? 0.3 : 0.35);
-    if (!clear(sheet, seat.p, r)) return false;
+    if (!kind.over && !clear(sheet, seat.p, r)) return false;
     const listed = siteCoral(site, sp)?.morphs,
       morph = listed
         ? listed[R.int(0, listed.length - 1)]
@@ -403,6 +410,14 @@ export function placeWreckGrowth(
       f: data.sway,
       seated: true,
       within: kind.within,
+      // Turquoise water: the growth is dark blue-green, and yellow-green on what faces the surface.
+      tint:
+        kind.tint ??
+        (turquoise
+          ? n[1] > 0.6
+            ? [0.55, 0.76, 0.4]
+            : [0.34, 0.56, 0.62]
+          : undefined),
       // here and there one keeps its own colour
       mute: R.next() < 0.06 ? kind.mute * 0.4 : kind.mute,
     };
@@ -493,7 +508,18 @@ export function placeWreckGrowth(
         kind.id === "dipsastraea" ||
         kind.id === "acanthella-cavernosa",
       scale = ov > 0.5 ? (bushy ? 1.85 : mound ? 1.35 : 1.18) : 1,
-      much = Math.min(amount(site, sp) * scale, 2.2);
+      // What also grows on the undersides of a hull grown down to the sand.
+      low =
+        under &&
+        (bushy
+          ? kind.id !== "hydroid" && kind.id !== "anthogorgia-caerulea"
+          : [
+              "turf",
+              "encrusting-coral",
+              "monanchora-clathrata",
+              "tube-sponge",
+            ].includes(kind.id)),
+      much = Math.min(amount(site, sp) * scale, 2.2) * (low ? 1.3 : 1);
     if (!grows(site, sp)) continue;
     for (const on of ["hull", "plate", "rod"] as const) {
       const from = all[on],
@@ -510,7 +536,9 @@ export function placeWreckGrowth(
         const lowN =
           seat.ship.overgrowth > 0.5 && (bushy || (mound && on === "rod"))
             ? -1.01
-            : h.normalY[0];
+            : low
+              ? -0.85
+              : h.normalY[0];
         if (n[1] <= lowN || n[1] >= h.normalY[1] || p[1] > -h.minDepth)
           continue;
         // Thickest where light and current reach: on what faces up, along edges, and in patches.
@@ -525,6 +553,46 @@ export function placeWreckGrowth(
         if (R.next() > thick) continue;
         const size = Math.min(R.range(...kind.size), seat.most ?? 1e3);
         if (stand(kind, sp, seat, size)) made++;
+      }
+    }
+  }
+  // Where the underside is grown, so is the ridge: bushes of dark soft coral and rounded mounds, in clumps along
+  // what faces the surface. A stream of its own, so that nothing placed above moves.
+  if (under) {
+    // The ridge is what stands within 1.5 m of the highest point, metre by metre along the ship.
+    const C = rng("wreck ridge growth"),
+      piece = site.terrain.pieces.find((w) => w.type === "wreck")!,
+      bow = ((piece.type === "wreck" ? piece.heading : 0) * Math.PI) / 180,
+      station = (p: number[]) =>
+        Math.round(p[0] * Math.sin(bow) - p[2] * Math.cos(bow)),
+      up = [...all.hull, ...all.plate].filter(
+        (s) => s.ship.underGrowth && s.n[1] > 0.3,
+      ),
+      tops = new Map<number, number>();
+    for (const { p } of up)
+      tops.set(station(p), Math.max(p[1], tops.get(station(p)) ?? -1e9));
+    const ridge = up.filter((s) => s.p[1] > tops.get(station(s.p))! - 1.5);
+    // the bushes of the photos are a deep blue-violet, nearly black
+    const dark = [0.045, 0.15, 0.3];
+    for (const [id, want, size, tint] of [
+      ["porites", 200, [0.4, 0.85], undefined],
+      ["dendronephthya", 520, [0.45, 0.85], dark],
+    ] as const) {
+      const sp = speciesIndex(id);
+      if (!grows(site, sp) || !ridge.length) continue;
+      const kind: Kind = {
+        id,
+        want: {},
+        size: [size[0], size[1]],
+        mute: 0.4,
+        tint: tint && [...tint],
+        over: !!tint,
+      };
+      for (let t = 0, made = 0; t < want * 40 && made < want; t++) {
+        const seat = ridge[Math.floor(C.next() * ridge.length)],
+          { p } = seat;
+        if (vn(p[0] * 0.5 + sp, p[1] * 0.5, p[2] * 0.5) < 0.42) continue;
+        if (stand(kind, sp, seat, C.range(...kind.size))) made++;
       }
     }
   }
