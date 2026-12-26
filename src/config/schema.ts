@@ -521,6 +521,21 @@ const Wreck = fact({
     .describe(
       "Sea fans set on the high parts of the wreck: rails, superstructure and edges. species is a growth species listed in the site's corals, size the range of heights in m, morphs its colour forms, tint multiplies its colour, clump grows that many at each place, turned different ways, so that they read as a bush, and near keeps them within radius metres of a spot (all of them then go there, however low). Placed from a random stream of their own. Without it, none.",
     ),
+  garden: z
+    .array(
+      fact({
+        species: id,
+        count: z.number().int().min(1).max(20000),
+        size: z.tuple([z.number().positive(), z.number().positive()]),
+        on: z.enum(["top", "side", "all", "shade"]).optional(),
+        morphs: z.array(z.number().int().min(0)).min(1).optional(),
+        mute: z.number().min(0).max(1).optional(),
+      }),
+    )
+    .optional()
+    .describe(
+      "The corals, sponges and anemones that make a reef of the ship, seen from afar and in their own colours, largest first. species is a growth species, size the range of sizes in m, on where it stands (top: what faces the surface, side: walls, all: both, the default, shade: the dim walls and undersides within), morphs its colour forms, mute how far its colour is turned to the crust round it (default 0.15). They stand in patches, thickest along edges, and leave the ways through, hatches and doorways open. Placed from a random stream of their own. Without it, none.",
+    ),
   crustTone: z
     .tuple([
       z.number().min(0).max(1),

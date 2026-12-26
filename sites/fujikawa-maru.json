@@ -1096,7 +1096,147 @@
             "source": "Master Liveaboards, McFadyen & Commons photo 22: air compressor nicknamed 'R2-D2' in engine room"
           }
         ],
-        "coralCover": 0.92
+        "coralCover": 0.92,
+        "garden": [
+          {
+            "species": "sarcophyton",
+            "count": 924,
+            "size": [0.35, 1.1],
+            "on": "top",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "acropora-table",
+            "count": 99,
+            "size": [0.5, 1.1],
+            "on": "top",
+            "morphs": [0, 1],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "pavona-explanulata",
+            "count": 792,
+            "size": [0.4, 1],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "porites",
+            "count": 924,
+            "size": [0.35, 1.1],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "dipsastraea",
+            "count": 924,
+            "size": [0.25, 0.7],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "pocillopora",
+            "count": 1760,
+            "size": [0.25, 0.6],
+            "on": "top",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "dendronephthya",
+            "count": 3300,
+            "size": [0.35, 0.95],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "tube-sponge",
+            "count": 572,
+            "size": [0.3, 0.7],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "tubastraea-coccinea",
+            "count": 924,
+            "size": [0.25, 0.6],
+            "on": "side",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "encrusting-coral",
+            "count": 1980,
+            "size": [0.5, 1.3],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "monanchora-clathrata",
+            "count": 1100,
+            "size": [0.4, 1],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "hydroid",
+            "count": 1100,
+            "size": [0.4, 0.9],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "dendronephthya",
+            "count": 1540,
+            "size": [0.3, 0.8],
+            "on": "shade",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "tubastraea-coccinea",
+            "count": 1540,
+            "size": [0.25, 0.6],
+            "on": "shade",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "monanchora-clathrata",
+            "count": 1100,
+            "size": [0.4, 1],
+            "on": "shade",
+            "mute": 0.5,
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "tube-sponge",
+            "count": 352,
+            "size": [0.25, 0.6],
+            "on": "shade",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "antipathes",
+            "count": 242,
+            "size": [0.6, 1.4],
+            "on": "shade",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "acanthogorgia",
+            "count": 80,
+            "size": [0.4, 0.9],
+            "on": "side",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          }
+        ]
       }
     ]
   },
@@ -1309,6 +1449,33 @@
         }
       },
       "source": "iNaturalist obscured record within 25 km (catalogue/fujikawa-maru/cc-by-nc.json)"
+    }
+  ],
+  "corals": [
+    {
+      "id": "dendronephthya",
+      "kind": "soft-coral",
+      "name": "Carnation Coral",
+      "scientificName": "Dendronephthya sp.",
+      "records": 8,
+      "morphs": [0, 2, 3, 4, 7, 8],
+      "source": "iNaturalist, within a few km of the wreck, retrieved 2026-12-27"
+    },
+    {
+      "id": "sarcophyton",
+      "kind": "soft-coral",
+      "name": "Toadstool Leather Coral",
+      "scientificName": "Sarcophyton sp.",
+      "records": 2,
+      "source": "iNaturalist, within a few km of the wreck, retrieved 2026-12-27"
+    },
+    {
+      "id": "acanthogorgia",
+      "kind": "sea-fan",
+      "name": "Golden Sea Fan",
+      "scientificName": "Acanthogorgia sp.",
+      "records": 1,
+      "source": "iNaturalist, within a few km of the wreck, retrieved 2026-12-27"
     }
   ]
 }

@@ -1305,6 +1305,77 @@
                       "additionalProperties": false
                     }
                   },
+                  "garden": {
+                    "description": "The corals, sponges and anemones that make a reef of the ship, seen from afar and in their own colours, largest first. species is a growth species, size the range of sizes in m, on where it stands (top: what faces the surface, side: walls, all: both, the default, shade: the dim walls and undersides within), morphs its colour forms, mute how far its colour is turned to the crust round it (default 0.15). They stand in patches, thickest along edges, and leave the ways through, hatches and doorways open. Placed from a random stream of their own. Without it, none.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "species": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 20000
+                        },
+                        "size": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "on": {
+                          "type": "string",
+                          "enum": [
+                            "top",
+                            "side",
+                            "all",
+                            "shade"
+                          ]
+                        },
+                        "morphs": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "mute": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "source": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "guess": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "species",
+                        "count",
+                        "size"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
                   "crustTone": {
                     "description": "Drabs the crust of the hull for a deep wreck in natural light: its brightness is kept, held down where it is pale, and coloured by this; only a little of its own colour is left. Without it, the crust's own colours.",
                     "type": "array",
