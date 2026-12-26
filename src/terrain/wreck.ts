@@ -568,8 +568,18 @@ export function createWreck(
     if (!lid) continue;
     const [long, wide] = size,
       hinge = onShip(at.aft, at.starboard + wide / 2, at.above + 0.3),
-      out = norm(sub(onShip(at.aft, at.starboard, at.above + 1), onShip(at.aft, at.starboard, at.above))),
-      high = norm(sub(onShip(at.aft, at.starboard + 1, at.above), onShip(at.aft, at.starboard, at.above))),
+      out = norm(
+        sub(
+          onShip(at.aft, at.starboard, at.above + 1),
+          onShip(at.aft, at.starboard, at.above),
+        ),
+      ),
+      high = norm(
+        sub(
+          onShip(at.aft, at.starboard + 1, at.above),
+          onShip(at.aft, at.starboard, at.above),
+        ),
+      ),
       along = norm(cross(out, high)),
       swung = norm(add(scale(out, 0.7), high, 0.7)),
       ey = cross(swung, along),
@@ -1400,7 +1410,8 @@ export function createWreck(
         // The cab is of stouter stuff than the trailer's skin, and keeps its shape.
         stout = clamp((l - front) / 0.5, 0, 1),
         dent = (k: number) =>
-          (0.34 - 0.24 * stout) * vn(q[0] * 0.8 + k, q[1] * 0.8, q[2] * 0.8 + seed) +
+          (0.34 - 0.24 * stout) *
+            vn(q[0] * 0.8 + k, q[1] * 0.8, q[2] * 0.8 + seed) +
           0.07 * vn(q[0] * 4.3, q[1] * 4.3 + k, q[2] * 4.3);
       return add(
         [q[0] + dent(11), q[1] + dent(37), q[2] + dent(71)],
@@ -1483,21 +1494,26 @@ export function createWreck(
     const wheelAt = nose - cab / 2 - 0.15,
       mid = (floor + tall) / 2;
     for (const v of [-half, half]) {
-      panel(back + cab / 2, mid, v, "side", cab / 2 + 0.1, (tall - floor) / 2, (
-        u,
-        w,
-      ) => {
-        const l = back + cab / 2 + u,
-          up = mid + w;
-        return (
-          !within(l, up) ||
-          (Math.abs(l - (nose - 1.05)) < 0.55 &&
-            Math.abs(up - (tall - 0.8)) < 0.4) ||
-          Math.hypot(l - wheelAt, up - 0.9) < 0.9 ||
-          Math.hypot(l - back - 0.55, (up - 1.7) * 1.5) <
-            0.25 + 0.3 * vn(l * 3, up * 3, seed + v)
-        );
-      });
+      panel(
+        back + cab / 2,
+        mid,
+        v,
+        "side",
+        cab / 2 + 0.1,
+        (tall - floor) / 2,
+        (u, w) => {
+          const l = back + cab / 2 + u,
+            up = mid + w;
+          return (
+            !within(l, up) ||
+            (Math.abs(l - (nose - 1.05)) < 0.55 &&
+              Math.abs(up - (tall - 0.8)) < 0.4) ||
+            Math.hypot(l - wheelAt, up - 0.9) < 0.9 ||
+            Math.hypot(l - back - 0.55, (up - 1.7) * 1.5) <
+              0.25 + 0.3 * vn(l * 3, up * 3, seed + v)
+          );
+        },
+      );
       // Its rounded edge, and the lip of the arch.
       outline.forEach(([a, b], i) => {
         const [c, d] = outline[(i + 1) % outline.length];
@@ -1513,7 +1529,11 @@ export function createWreck(
         rod(lip(i), lip(i + 1), 0.085);
       }
       // The door's seam.
-      rod(at(nose - 1.75, 1.0, v * 1.05), at(nose - 1.75, tall - 0.3, v * 1.05), 0.04);
+      rod(
+        at(nose - 1.75, 1.0, v * 1.05),
+        at(nose - 1.75, tall - 0.3, v * 1.05),
+        0.04,
+      );
     }
     outline.forEach(([a, b], i) => {
       const [c, d] = outline[(i + 1) % outline.length],
@@ -1578,15 +1598,13 @@ export function createWreck(
       rod(at(back - 1.6, 0.72, v * 1.55), at(back - 0.3, 0.72, v * 1.55), 0.36);
     }
     for (let l = -nose + 0.3; l < nose - 1; l += 1.4)
-      rod(at(l, 0.85, -0.55), at(l + (l % 2.8 > 1.4 ? 0.7 : 0), 0.85, 0.55), 0.07);
+      rod(
+        at(l, 0.85, -0.55),
+        at(l + (l % 2.8 > 1.4 ? 0.7 : 0), 0.85, 0.55),
+        0.07,
+      );
     rod(at(back - 0.9, 1.05, -0.3), at(back - 0.9, 1.05, 0.3), 0.22);
-    for (const l of [
-      wheelAt,
-      back - 0.9,
-      -nose + 3.3,
-      -nose + 2,
-      -nose + 0.7,
-    ])
+    for (const l of [wheelAt, back - 0.9, -nose + 3.3, -nose + 2, -nose + 0.7])
       for (const side of [-1, 1]) {
         const out = (v: number) => at(l, 0.8, side * v),
           ring = (v: number, radius: number, i: number) => {
@@ -1614,7 +1632,7 @@ export function createWreck(
             poly: wheel(radius, 0, 18),
             solid: true,
             lit: true,
-        tone: SILTED,
+            tone: SILTED,
           });
         for (let i = 0; i < 10; i++)
           for (const v of [half - 0.3, half - 0.04])
@@ -1644,8 +1662,7 @@ export function createWreck(
       deep = (tall - bed) / 2;
     /** A rent with a ragged edge, `a` long and `b` across about (l, up). */
     const rent =
-      (l: number, up: number, a: number, b: number) =>
-      (x: number, y: number) =>
+      (l: number, up: number, a: number, b: number) => (x: number, y: number) =>
         Math.hypot((x - l) / a, (y - up) / b) +
           0.55 * vn(x * 1.7, y * 1.7, seed) +
           0.3 * vn(x * 5, y * 5, seed) <
@@ -1653,8 +1670,14 @@ export function createWreck(
     const lost = p.broken;
     panel(middle, bed, 0, "floor", reach, half);
     if (!lost)
-      panel(middle, bed + deep * 0.5, 0, "side", reach - 0.2, deep * 0.5, (u, w) =>
-        w > 0.8 * vn(u * 0.9, seed, 7),
+      panel(
+        middle,
+        bed + deep * 0.5,
+        0,
+        "side",
+        reach - 0.2,
+        deep * 0.5,
+        (u, w) => w > 0.8 * vn(u * 0.9, seed, 7),
       );
     for (const v of [-half, half]) {
       const holes = [
@@ -1670,7 +1693,8 @@ export function createWreck(
         );
       for (let l = -nose; l <= front + 0.01; l += reach / 4)
         rod(at(l, bed, v * 1.05), at(l, tall, v * 1.05), 0.065);
-      for (const up of [bed, tall]) rod(at(-nose, up, v), at(front, up, v), 0.08);
+      for (const up of [bed, tall])
+        rod(at(-nose, up, v), at(front, up, v), 0.08);
       if (lost) rod(at(-nose, bed + deep, v), at(front, bed + deep, v), 0.05);
     }
     for (let l = -nose; l <= front + 0.01; l += reach / 6)
@@ -1697,7 +1721,7 @@ export function createWreck(
       rag: 0.08,
       bend,
       lit: true,
-        tone: SILTED,
+      tone: SILTED,
     });
   }
 

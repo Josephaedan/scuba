@@ -179,11 +179,7 @@ export function slabMesh(s: Slab, out: number[]): void {
 }
 
 /** Moves every corner from `start` on, and turns each triangle's normal to the way it then faces. */
-function bendMesh(
-  bend: (p: Vec3) => Vec3,
-  out: number[],
-  start: number,
-): void {
+function bendMesh(bend: (p: Vec3) => Vec3, out: number[], start: number): void {
   for (let t = start; t < out.length; t += 21) {
     const c = [0, 7, 14].map((k) =>
       bend([out[t + k], out[t + k + 1], out[t + k + 2]]),
