@@ -275,7 +275,7 @@ export function openness({ kind, feeds }: CoralData, slot: TimeSlot): number {
 
 /**
  * The species matching ?coral=<name>: by its id, part of its common or scientific name, or its family, among those
- * the site lists, and turf. -1 if none.
+ * the site lists, and turf. An exact id shows any species, listed or not. -1 if none.
  */
 export function findCoral(site: Site, param: string): number {
   const plain = (s: string) => s.toLowerCase().replace(/[^a-z]/g, ""),
@@ -283,7 +283,8 @@ export function findCoral(site: Site, param: string): number {
   if (!q) return -1;
   const names = SPECIES.map((s, i) => {
     const e =
-      siteCoral(site, i) ?? (s.data.kind === "turf" ? s.data : undefined);
+      siteCoral(site, i) ??
+      (s.data.kind === "turf" || plain(s.data.id) === q ? s.data : undefined);
     return e && [s.data.id, e.name, e.scientificName, s.family].map(plain);
   });
   for (const test of [

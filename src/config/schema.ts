@@ -146,6 +146,15 @@ export const PART_KINDS = [
   "crane",
   "flag",
   "gate",
+  "fuselage",
+  "wing",
+  "tailplane",
+  "aero-engine",
+  "fuel-drum",
+  "panel",
+  "silt",
+  "telegraph",
+  "r2d2",
 ] as const;
 
 const Part = fact({
@@ -185,10 +194,10 @@ const Part = fact({
             "Width of the deck over it, where that overhangs its walls.",
           ),
         windows: z
-          .enum(["ports", "panes"])
+          .enum(["ports", "panes", "openings"])
           .optional()
           .describe(
-            "Round ports along its walls, or square panes along its front and sides.",
+            "Round ports along its walls, square panes along its front and sides, or a row of tall arched openings along its sides with stanchions before them.",
           ),
         aft: z
           .array(
@@ -233,7 +242,9 @@ const Part = fact({
   heading: z
     .number()
     .optional()
-    .describe("Compass direction of a part on the floor, degrees."),
+    .describe(
+      "Compass direction of a part on the floor, degrees. On a crisp part placed on the ship, how far it is turned from the ship's own line.",
+    ),
   door: z
     .strictObject({
       width: z.number().positive(),
@@ -253,6 +264,12 @@ const Part = fact({
     .optional()
     .describe(
       "Whether a bulkhead has small round portholes beside its doorway. Default true.",
+    ),
+  encrusted: z
+    .boolean()
+    .optional()
+    .describe(
+      "Heavily overgrown WWII gun silhouette: thick lumpy branch-like barrel on an overgrown carriage shield.",
     ),
 });
 
@@ -356,6 +373,24 @@ const Wreck = fact({
     .optional()
     .describe(
       "How rusty red the exposed steel is, 0 (dull grey-olive steel) to 1 (deep rusty red-brown). Default 0.25.",
+    ),
+  solidShading: z
+    .boolean()
+    .optional()
+    .describe(
+      "Shade the hull as solid steel where faces of different kinds meet, so that no crease or sand line reads as sand, water or black teeth. Default false.",
+    ),
+  underGrowth: z
+    .boolean()
+    .optional()
+    .describe(
+      "Growth runs on down the hull's undersides, thinning towards the sand. Default false.",
+    ),
+  closeSchools: z
+    .boolean()
+    .optional()
+    .describe(
+      "Schools swim close over the plating, as on a wreck known for its fish, instead of keeping a couple of metres off. Default false.",
     ),
   growthKind: z
     .enum(["coral", "algae"])
@@ -466,10 +501,30 @@ const Wreck = fact({
           .describe(
             "A hatch in the deck: clean edges, inside a raised rim that is broken in places.",
           ),
+        clear: z
+          .boolean()
+          .optional()
+          .describe(
+            "Leave hull framing out of this opening so no severed beam stubs hang in mid-water.",
+          ),
+        torn: z
+          .boolean()
+          .optional()
+          .describe(
+            "A blast hole in the side: an uneven rim with torn plating bent inwards round it.",
+          ),
       }),
     )
     .optional(),
   parts: z.array(Part).max(200).optional(),
+  coralCover: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe(
+      "Share of the upward, sunlit surfaces covered edge to edge with large hard and leather corals, 0.3 to 1 m across. Placed from its own random stream. Without it, none.",
+    ),
   routes: z
     .array(
       fact({
@@ -814,6 +869,8 @@ const Species = fact({
     .strictObject({ shallow: depth, deep: depth })
     .refine((d) => d.shallow <= d.deep, "shallow must not be below deep")
     .optional(),
+  /** How far from its station's centre a school here keeps, m, in place of the entry's. */
+  spread: z.number().positive().max(40).optional(),
   /** Placed from a random stream of its own, so that listing it moves no other animal. */
   stream: z.literal("own").optional(),
   /** A species that needs a station and has none gets one the module picks. */
@@ -895,7 +952,7 @@ export const SiteSchema = z.strictObject({
       "How true to the real site this is. Kept with the site's data; the dive shows its own short notice.",
     ),
   waterColour: z
-    .enum(["green", "blue", "kelp", "malta", "channel"])
+    .enum(["green", "blue", "kelp", "malta", "channel", "turquoise"])
     .optional()
     .describe("The open water's colour. Default green."),
   growth: fact({

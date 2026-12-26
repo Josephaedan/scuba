@@ -35,7 +35,7 @@ export interface Slab {
 }
 
 /** The edge number that stands for each of those colours in the mesh. */
-const SURFACE = { "flag-light": 4, "flag-dark": 5, "flag-union": 6 } as const;
+const SURFACE = { "flag-light": 7, "flag-dark": 8, "flag-union": 9 } as const;
 
 export const slabPoint = (s: Slab, u: number, t: number, w: number): Vec3 =>
   add(add(add(s.o, s.ex, u), s.ey, t), s.ez, w);

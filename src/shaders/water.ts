@@ -8,6 +8,14 @@ const BLUE: [string, string][] = [
   ["vec3f(.12,.30,.25)", "vec3f(.20,.36,.42)"],
 ];
 
+/** Bright clear tropical turquoise water (Great Barrier Reef), lighter cyan overhead toward the surface. */
+const TURQUOISE: [string, string][] = [
+  ["vec3f(.0015,.020,.027)", "vec3f(.004,.075,.120)"],
+  ["vec3f(.005,.070,.086)", "vec3f(.004,.215,.315)"],
+  ["vec3f(.050,.310,.315)", "vec3f(.022,.530,.690)"],
+  ["vec3f(.12,.30,.25)", "vec3f(.16,.54,.60)"],
+];
+
 /** Bright coastal California teal kelp-forest water so dark olive-brown kelp columns silhouette crisply against it. */
 const KELP: [string, string][] = [
   ["vec3f(.0015,.020,.027)", "vec3f(.004,.045,.050)"],
@@ -80,10 +88,29 @@ const WRECK: [string, string][] = [
   ],
 ];
 
+/** Schools keep nearer the plating: a fish's own length is all the room it asks, not half a metre more. */
+const CLOSE: [string, string][] = [
+  ["let m=.55+f.p.w;if(h<m*2.2)", "let m=f.p.w;if(h<m*2.2)"],
+];
+
+/** How much of the haze before it a thing on a solid-shaded wreck takes, `d` metres off: a little less from 7 to 34 m. */
+export const LEE = "(1.-.18*smoothstep(7.,13.,d)*(1.-smoothstep(22.,34.,d)))";
+
+/** What grows and swims there takes the same haze as the hull, or it shows as pale blotches on it. */
+const SHADED: [string, string][] = [
+  [
+    "return c*T+water(v/max(d,.001))*(1.-T);}",
+    `return c*T+water(v/max(d,.001))*(1.-T)*${LEE};}`,
+  ],
+];
+
 export function siteEdits(
-  water: "green" | "blue" | "kelp" | "malta" | "channel" = "green",
+  water:
+    "green" | "blue" | "kelp" | "malta" | "channel" | "turquoise" = "green",
   wreck = false,
   canopy = false,
+  close = false,
+  shaded = false,
 ): [string, string][] {
   return [
     ...(water === "blue"
@@ -94,8 +121,12 @@ export function siteEdits(
           ? MALTA
           : water === "channel"
             ? CHANNEL
-            : []),
+            : water === "turquoise"
+              ? TURQUOISE
+              : []),
     ...(canopy ? CANOPY : []),
     ...(wreck ? WRECK : []),
+    ...(close ? CLOSE : []),
+    ...(shaded ? SHADED : []),
   ];
 }

@@ -73,10 +73,11 @@ const openings = [
     (h, i) =>
       `| ${h.id ?? `opening ${i + 1}`} | ${size(h.size)} | ${h.at.aft} | ${h.guess ? "guess" : h.source.includes("measured by eye, about") ? h.source : `${h.source} (size and place guessed)`} |`,
   ),
-  ...(ship.breaks ?? []).map(
-    (b) =>
-      `| break | ${b.gap} m gap, both torn ends open | ${b.aft} | broke in two (sourced); where is a guess |`,
-  ),
+  ...(ship.breaks?.length
+    ? [
+        `| break | ${ship.breaks[0].gap} m gap, both torn ends open | ${ship.breaks[0].aft} | broke in two (sourced); where is a guess |`,
+      ]
+    : []),
 ].join("\n");
 
 const sheet = `# Accuracy sheet: ${research.title}

@@ -24,21 +24,8 @@
   ],
   "visibility": [
     {
-      "metres": [
-        16,
-        16,
-        16,
-        16,
-        16,
-        16,
-        16,
-        16,
-        16,
-        16,
-        16,
-        16
-      ],
-      "note": "16 m all year, the middle of 8 to 25 m, from https://50greatdives.com/50gtdives/entry/23/; monthly figures are not given",
+      "metres": [12, 12, 12, 15, 16, 18, 18, 18, 16, 15, 14, 12],
+      "note": "Estimated seasonal visibility (12-18 m, clearest in dry season Jun-Aug; typical range 8-25 m reported at https://50greatdives.com/50gtdives/entry/23/); monthly figures are not published",
       "guess": true
     }
   ]

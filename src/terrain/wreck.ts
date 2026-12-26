@@ -11,6 +11,7 @@ import { clamp, ss } from "../maths/util";
 import { add, cross, dot, len, norm, sub } from "../maths/vec";
 import type { Vec3 } from "../maths/types";
 import { slabBlocksXYZ, slabDistance, type Slab } from "./slab";
+import { CRISP_KINDS, crispPart, type Crisp } from "./wreck-crisp";
 import { hullPlates } from "./wreck-plates";
 
 type Part = NonNullable<Wreck["parts"]>[number];
@@ -440,7 +441,14 @@ export function createWreck(
       if (-q > d - 0.4)
         d = Math.max(
           d,
-          -(q + (hole.rim ? 0 : 0.55 * vn(a * 0.9, s * 0.9, h * 0.9))),
+          -(
+            q +
+            (hole.rim ? 0 : 0.55 * vn(a * 0.9, s * 0.9, h * 0.9)) +
+            // a blast leaves a far rougher edge than rust does
+            (hole.torn
+              ? 0.7 * vn(a * 1.9, h * 1.9, 3) + 0.35 * vn(h * 4.3, a * 4.3, 8)
+              : 0)
+          ),
         );
     }
     return d;
@@ -539,6 +547,10 @@ export function createWreck(
   const tubes: Tube[] = [];
   const slabs: Slab[] = [];
   const openings: Opening[] = [];
+  /** Sheets and rods drawn as they are: see wreck-crisp.ts. */
+  const crisp: Crisp[] = [];
+  /** Where a little light is left in a hold, so that what lies there can be made out. */
+  const glows: { c: Vec3; r: number }[] = [];
   /** Spheres where nothing grows, so that the ways through stay open. */
   const clearings: { c: Vec3; r: number }[] = [];
   /** For each wall with doorways or windows: true where a ball of radius r round p would stand across one. */
@@ -713,6 +725,16 @@ export function createWreck(
     /** How far x is from the middle of the nearest of a row of openings, `every` metres apart. */
     const row = (x: number, every: number) =>
       Math.abs((((x % every) + every) % every) - every / 2);
+    /** One of a row of tall openings with a round head, along a wall `high` metres up. */
+    const arch = (u: number, w: number, span: number, high: number) => {
+      const x = row(u + span, 1.7) / 0.56,
+        head = Math.max(0, w - (high / 2 - 0.95)) / 0.56;
+      return (
+        Math.abs(u) < span - 0.7 &&
+        w > -high / 2 + 0.8 &&
+        Math.hypot(x, head) < 1
+      );
+    };
 
     /** A plate in the house's frame: its middle, which of the frame's axes it spans, and its half sizes. */
     function plate(
@@ -863,7 +885,9 @@ export function createWreck(
           "side",
           long / 2,
           high / 2,
-          openings(long / 2),
+          windows === "openings"
+            ? (u, w) => arch(u, w, long / 2, high)
+            : openings(long / 2),
         );
       }
       // The deck over it.
@@ -882,6 +906,20 @@ export function createWreck(
       );
       const top = k === storeys.length - 1,
         y = over / 2 - 0.12;
+      // The stanchions that hold the deck up over the walk past the openings.
+      if (windows === "openings")
+        for (const side of [-y + 0.1, y - 0.1])
+          for (let l = forward - x + 0.5; l < forward + x; l += 3.4) {
+            if (lost(l, base + high, side)) continue;
+            tubes.push({
+              id: p.id,
+              a: point(fr, l, base, side),
+              b: point(fr, l, base + high, side),
+              radius: 0.13,
+              solid: 0.3,
+              grown: true,
+            });
+          }
       for (const side of [-y, y])
         rail(
           [forward - x, side],
@@ -1513,6 +1551,55 @@ export function createWreck(
   function gun(p: Part, fr: Frame) {
     const long = p.size?.[0] ?? 5.2;
     const rad = p.radius ?? 0.22;
+    if (p.encrusted) {
+      // Heavily overgrown 1899 Elswick 6-inch naval gun (Fujikawa Maru): massive coral-coated shield/carriage mount
+      // and a shorter, thick, lumpy branch-like barrel with hanging growth underneath.
+      local(p.id, fr, Math.max(4.5, long + 1.5), (l, up, v) => {
+        const lump =
+          0.14 * vn(l * 2.1 + 3, up * 2.3, v * 2.1) +
+          0.08 * vn(l * 4.7, up * 4.3 + 7, v * 4.7);
+        let d = Math.min(
+          // Wide overgrown pedestal + gun shield/carriage mount
+          cylinder(up - 0.85, Math.hypot(l, v), 0.85, 1.2),
+          box(l + 0.15, up - 1.75, v, 0.95, 0.85, 1.15) - 0.15,
+          // Rounded upper shield hood
+          cylinder(v, Math.hypot(l + 0.05, up - 2.15), 1.05, 0.88),
+          // Thick lumpy barrel merged right into the mount (no floating gap)
+          capsule(
+            l,
+            up,
+            v,
+            [0.15, 2.08, 0],
+            [long * 0.88, 2.22, 0],
+            rad * 1.38 + lump,
+          ),
+          // Bulbous encrusted muzzle cluster
+          Math.hypot(l - long * 0.88, up - 2.22, v) - (rad * 1.65 + lump),
+          // Hanging coral/hydroid mass underneath mid-barrel and muzzle
+          capsule(
+            l,
+            up,
+            v,
+            [long * 0.72, 2.02, 0],
+            [long * 0.76, 1.25, 0.08],
+            0.22 + lump * 0.5,
+          ),
+        );
+        // Shallow underside flare where barrel meets mount
+        d = Math.min(d, box(l - 0.55, up - 1.85, v, 0.65, 0.35, 0.55) - 0.08);
+        return d + lump * 0.45;
+      });
+      // Soft overgrown guide tube along the barrel core so growth clusters densely along it
+      tubes.push({
+        id: p.id,
+        a: point(fr, 0.2, 2.08, 0),
+        b: point(fr, long * 0.88, 2.22, 0),
+        radius: rad * 1.18,
+        solid: 0.48,
+        grown: true,
+      });
+      return;
+    }
     local(p.id, fr, Math.max(4, long), (l, up, v) =>
       Math.min(
         // Heavy conical pedestal bolted to the deck
@@ -1929,8 +2016,14 @@ export function createWreck(
 
   for (const p of w.parts ?? []) {
     if (p.only === "as-built") continue;
-    const fr = frameAt(p),
-      tubed = tubes.length,
+    const fr = frameAt(p);
+    if ((CRISP_KINDS as readonly string[]).includes(p.kind)) {
+      // a part on the floor has its heading in its frame already
+      crisp.push(crispPart("aft" in p.at ? p : { ...p, heading: 0 }, fr));
+      glows.push({ c: fr.o, r: 6 });
+      continue;
+    }
+    const tubed = tubes.length,
       slabbed = slabs.length;
     switch (p.kind) {
       case "bulkhead":
@@ -2710,17 +2803,32 @@ export function createWreck(
       plated: (p) => shell.some((s) => s.sdf(p[0], p[1], p[2]) < 0.5),
     }),
   );
-  // Nothing thin lies across a way through.
+  // Nothing thin lies across a way through, or across a hole marked `clear`.
+  const clearHoles = (w.holes ?? []).filter((h) => h.clear);
   for (const slab of slabs) {
-    const { hole, o, ex, ez } = slab;
+    const { hole, o, ex, ez, id } = slab;
     slab.hole = (u, v) => {
       if (hole?.(u, v)) return true;
       const q = add(add(o, ex, u), ez, v);
-      return toRoute(q[0], q[1], q[2]) < 1.6;
+      if (toRoute(q[0], q[1], q[2]) < 1.6) return true;
+      if (id === "framing" && clearHoles.length) {
+        const [a, s, h] = coords(q);
+        for (const ch of clearHoles)
+          if (
+            Math.abs(a - ch.at.aft) < ch.size[0] / 2 + 0.5 &&
+            Math.abs(s - ch.at.starboard) < ch.size[1] / 2 + 0.5 &&
+            Math.abs(h - ch.at.above) < ch.size[2] / 2 + 0.5
+          )
+            return true;
+      }
+      return false;
     };
   }
 
-  const stops = tubes.filter((t) => t.solid),
+  const stops = [
+      ...tubes.filter((t) => t.solid),
+      ...crisp.flatMap((c) => c.stops),
+    ],
     walls = slabs.filter((s) => s.solid),
     wallR2 = walls.map((s) => s.hx * s.hx + s.hz * s.hz);
   // Flat BVH over solid walls so ray shading tests only nearby walls (exact same result as scanning all).
@@ -2882,6 +2990,7 @@ export function createWreck(
     [
       ...solids.flatMap((s) => [s.lo, s.hi]),
       ...tubes.flatMap((t) => [t.a, t.b]),
+      ...crisp.flatMap((c) => c.stops.flatMap((t) => [t.a, t.b])),
       ...slabs.map((s) => s.o),
     ],
     CRUST + 0.5,
@@ -3038,7 +3147,11 @@ export function createWreck(
   function skin(p: number[]): boolean {
     const [a, s, h] = coords(p),
       o = outline(a, s, h);
-    return (o > -0.45 && o < 0.7 && h > 0.8) || (o < 0 && inDock(a, s, h));
+    // A solid-shaded hull counts its bottom too: rolled over, it is in plain view.
+    return (
+      (o > -0.45 && o < 0.7 && (!!w.solidShading || h > 0.8)) ||
+      (o < 0 && inDock(a, s, h))
+    );
   }
 
   /** True when the surface normal at p faces outward from the hull (not inward into a hold). */
@@ -3062,6 +3175,7 @@ export function createWreck(
       nu = dot(n, best.u),
       nf = dot(n, best.f);
     if (h > deck(a) - 1.2 && nu > 0.25) return true;
+    if (w.solidShading && h < 2.5 && nu < -0.25) return true;
     if (Math.abs(s) > halfAt(a, h) - 1.2 && s * ns > 0.25) return true;
     if (a < 3 && nf > 0.25) return true;
     if (a > L - 3 && -nf > 0.25) return true;
@@ -3109,6 +3223,10 @@ export function createWreck(
     stops,
     slabs,
     walls,
+    crisp: crisp.flatMap((c) => c.v),
+    /** Stand-ins of the parts drawn as they are, by which they are measured. */
+    crispStops: crisp.flatMap((c) => c.stops),
+    glows,
     openings,
     routes,
     clearings,
@@ -3132,8 +3250,12 @@ export function createWreck(
     onShip,
     /** How thickly marine growth covers the hull (0..1). */
     overgrowth: w.overgrowth ?? 0.35,
+    /** Share of the sunlit upper faces that large corals cover (0..1). */
+    coralCover: w.coralCover ?? 0,
     /** How rusty red the exposed steel is (0..1). */
     rust: w.rust ?? 0.25,
+    solidShading: w.solidShading ?? false,
+    underGrowth: w.underGrowth ?? false,
     /** Which part of the wreck is nearest to p, and how far it is. */
     nearest(p: number[]): [string, number] {
       let id = "hull",

@@ -66,7 +66,8 @@ export function tintOf(p: Growth, sp: number, morph: number): number[] {
     mute = p.mute ?? 0,
     c = hex(SPECIES[sp].data.morphs[morph].polyp),
     [x, y, z] = c.map((v, i) => v + (to[i] - v) * mute);
-  return [x * tint, y * tint * warm, z * tint];
+  const [r, g, b] = p.tint ?? [1, 1, 1];
+  return [x * tint * r, y * tint * warm * g, z * tint * b];
 }
 
 /**
@@ -348,7 +349,8 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       to = TONES[Math.floor(hash(p.p, 5) * TONES.length)],
       mute = p.mute ?? 0,
       // on a wreck, turned toward the olive and tan of the crust it sits in
-      dull = (x: number[]) => x.map((v, i) => v + (to[i] - v) * mute),
+      dull = (x: number[]) =>
+        x.map((v, i) => (v + (to[i] - v) * mute) * (p.tint?.[i] ?? 1)),
       trunk = dull(hex(m.trunk))
         // the shader takes this one as sRGB
         .map((x) => Math.round(x ** (1 / 2.2) * 255))

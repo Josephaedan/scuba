@@ -667,6 +667,11 @@
             ],
             "additionalProperties": false
           },
+          "spread": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 40
+          },
           "stream": {
             "type": "string",
             "const": "own"

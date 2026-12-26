@@ -237,6 +237,20 @@ try {
       cutU: 0,
       preview: { w: 262, h: 112, s: 1.5, u0: -87, v0: -37 },
     },
+    "fujikawa-maru": {
+      box: [-88, -42, 88, 42],
+      step: 0.4,
+      rot: 70,
+      cutU: 0,
+      preview: { w: 262, h: 112, s: 1.5, u0: -87, v0: -37 },
+    },
+    "ss-yongala": {
+      box: [-72, -45, 72, 45],
+      step: 0.4,
+      rot: 77,
+      cutU: 0,
+      preview: { w: 262, h: 112, s: 1.65, u0: -79, v0: -34 },
+    },
     "um-el-faroud": {
       box: [-75, -75, 75, 75],
       step: 0.4,

@@ -257,11 +257,12 @@ export function buildTerrain(site: Site, bare = false): Terrain {
             }
           }
           // The hull's own skin is not darkened by the hole beside it: that drew soft smudges round every one.
-          const skin =
-            G[1] > -0.3 &&
-            ships.some(
-              (s) => s.skin(P) && (s.overgrowth <= 0.6 || s.outward(P, G)),
-            );
+          const skin = ships.some(
+            (s) =>
+              (G[1] > -0.3 || s.solidShading) &&
+              s.skin(P) &&
+              (s.overgrowth <= 0.6 || s.outward(P, G)),
+          );
           const open = Math.max(
             Math.min(1, openness(P[0], P[1], P[2], G[0], G[1], G[2]) * 1.5) **
               1.3,
@@ -274,6 +275,13 @@ export function buildTerrain(site: Site, bare = false): Terrain {
             L[0] = Math.max(L[0], 0.6);
             L[1] = Math.max(L[1], 0.4);
           }
+        }
+        // Sand under the overhang of a solid-shaded hull is not left black: it showed as teeth along the hull.
+        else if (
+          ships.some((s) => s.solidShading && s.distance(P[0], P[1], P[2]) < 2)
+        ) {
+          L[0] = Math.max(L[0], 0.55);
+          L[1] = Math.max(L[1], 0.35);
         }
         const day = daylight(P);
         L[0] *= day;
@@ -385,6 +393,8 @@ export function buildTerrain(site: Site, bare = false): Terrain {
     _n3: number[] = [0, 0, 0];
   const litOutside = (p: number[], n: number[]) => {
     const [sky, sun] = lightOn(p, n);
+    if (ships.some((s) => s.solidShading && !s.outward(p, n)))
+      return [sky, sun];
     return [Math.max(sky, 0.42 * daylight(p)), sun];
   };
   for (const ship of ships) {
@@ -507,6 +517,7 @@ export function buildTerrain(site: Site, bare = false): Terrain {
       const straight: number[] = [];
       for (const s of ship.slabs) if (s.crisp) slabMesh(s, straight);
       extra(straight);
+      extra(ship.crisp);
       continue;
     }
     lumps(rail, { every: 0.3, radius: [0.08, 0.24], tall: 1, bare: 0.3 });
@@ -515,7 +526,21 @@ export function buildTerrain(site: Site, bare = false): Terrain {
     const plates: number[] = [];
     for (const s of ship.slabs) slabMesh(s, plates);
     extra(plates);
+    extra(ship.crisp);
   }
+  // A little light left round what must be made out in a dark hold.
+  for (const { c, r } of ships.flatMap((s) => s.glows))
+    for (let i = 0; i < V.length; i += 8) {
+      if (Math.abs(V[i] - c[0]) > r || Math.abs(V[i + 2] - c[2]) > r) continue;
+      const long = Math.hypot(V[i + 3], V[i + 4], V[i + 5]);
+      if (long < 2.5) continue;
+      const near =
+        1 - Math.hypot(V[i] - c[0], V[i + 1] - c[1], V[i + 2] - c[2]) / r;
+      if (near <= 0) continue;
+      const lit = Math.min(1, near * 2);
+      V[i + 6] = Math.max(V[i + 6], 0.9 * lit);
+      V[i + 7] = Math.max(V[i + 7], 0.3 * lit);
+    }
   field.addStandIns(fell);
   const vertices = new Float32Array(V);
   const hull = layered ? hullCoords(vertices, field) : undefined;

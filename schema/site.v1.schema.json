@@ -31,7 +31,8 @@
         "blue",
         "kelp",
         "malta",
-        "channel"
+        "channel",
+        "turquoise"
       ]
     },
     "growth": {
@@ -697,6 +698,18 @@
                     "minimum": 0,
                     "maximum": 1
                   },
+                  "solidShading": {
+                    "description": "Shade the hull as solid steel where faces of different kinds meet, so that no crease or sand line reads as sand, water or black teeth. Default false.",
+                    "type": "boolean"
+                  },
+                  "underGrowth": {
+                    "description": "Growth runs on down the hull's undersides, thinning towards the sand. Default false.",
+                    "type": "boolean"
+                  },
+                  "closeSchools": {
+                    "description": "Schools swim close over the plating, as on a wreck known for its fish, instead of keeping a couple of metres off. Default false.",
+                    "type": "boolean"
+                  },
                   "growthKind": {
                     "description": "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
                     "type": "string",
@@ -896,6 +909,14 @@
                           "description": "A hatch in the deck: clean edges, inside a raised rim that is broken in places.",
                           "type": "boolean"
                         },
+                        "clear": {
+                          "description": "Leave hull framing out of this opening so no severed beam stubs hang in mid-water.",
+                          "type": "boolean"
+                        },
+                        "torn": {
+                          "description": "A blast hole in the side: an uneven rim with torn plating bent inwards round it.",
+                          "type": "boolean"
+                        },
                         "source": {
                           "type": "string",
                           "minLength": 1
@@ -960,7 +981,16 @@
                             "reel",
                             "crane",
                             "flag",
-                            "gate"
+                            "gate",
+                            "fuselage",
+                            "wing",
+                            "tailplane",
+                            "aero-engine",
+                            "fuel-drum",
+                            "panel",
+                            "silt",
+                            "telegraph",
+                            "r2d2"
                           ]
                         },
                         "at": {
@@ -1116,11 +1146,12 @@
                                 "exclusiveMinimum": 0
                               },
                               "windows": {
-                                "description": "Round ports along its walls, or square panes along its front and sides.",
+                                "description": "Round ports along its walls, square panes along its front and sides, or a row of tall arched openings along its sides with stanchions before them.",
                                 "type": "string",
                                 "enum": [
                                   "ports",
-                                  "panes"
+                                  "panes",
+                                  "openings"
                                 ]
                               },
                               "aft": {
@@ -1174,7 +1205,7 @@
                           "maximum": 80
                         },
                         "heading": {
-                          "description": "Compass direction of a part on the floor, degrees.",
+                          "description": "Compass direction of a part on the floor, degrees. On a crisp part placed on the ship, how far it is turned from the ship's own line.",
                           "type": "number"
                         },
                         "door": {
@@ -1206,6 +1237,10 @@
                           "description": "Whether a bulkhead has small round portholes beside its doorway. Default true.",
                           "type": "boolean"
                         },
+                        "encrusted": {
+                          "description": "Heavily overgrown WWII gun silhouette: thick lumpy branch-like barrel on an overgrown carriage shield.",
+                          "type": "boolean"
+                        },
                         "source": {
                           "type": "string",
                           "minLength": 1
@@ -1222,6 +1257,12 @@
                       ],
                       "additionalProperties": false
                     }
+                  },
+                  "coralCover": {
+                    "description": "Share of the upward, sunlit surfaces covered edge to edge with large hard and leather corals, 0.3 to 1 m across. Placed from its own random stream. Without it, none.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
                   },
                   "routes": {
                     "description": "Ways a diver can swim through. Growth keeps out of them.",
@@ -2354,6 +2395,11 @@
               "deep"
             ],
             "additionalProperties": false
+          },
+          "spread": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 40
           },
           "stream": {
             "type": "string",
