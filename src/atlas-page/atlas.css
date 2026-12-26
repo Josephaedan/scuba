@@ -258,7 +258,7 @@ svg text {
 }
 /* Less light at night, so everything that moves in it is fainter. */
 .site-hero[data-slot="night"] .site-sea.ready {
-  opacity: 0.55;
+  opacity: 0.8;
 }
 
 /* The world map zooming away over the site page it opens. It takes no input. */
