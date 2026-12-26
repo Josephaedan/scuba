@@ -386,3 +386,132 @@ test("the month and time picker works by mouse, keyboard and on a phone, and the
     server.close();
   }
 });
+
+test("the dive site's map moves softly, rests out of sight, and stands still on request", async ({
+  page,
+}) => {
+  const server = await startStaticServer();
+  try {
+    await page.goto(`${server.base}/index.html#/site/usat-liberty`);
+    const water = page.locator(".site-sea.ready");
+    await expect(water).toHaveCount(1);
+    const pictures = async () =>
+      Number(await water.getAttribute("data-pictures"));
+    const shown = async (ms: number) => {
+      const before = await pictures();
+      await page.waitForTimeout(ms);
+      return (await pictures()) - before;
+    };
+    const moving = await shown(1000);
+    expect(moving, "it moves").toBeGreaterThan(5);
+    expect(moving, "at no more than its own rate").toBeLessThan(40);
+
+    // It lies over the seabed and under the names, pins and controls.
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelector(".site-chart")!.children].map(
+          (c) => c.classList[c.classList.length - 1],
+        ),
+      ),
+    ).toEqual(["site-hero-map", "ready", "site-hero-marks", "site-light"]);
+
+    // Scrolled away, it rests.
+    await page.addStyleTag({ content: "body{padding-bottom:4000px}" });
+    await page.evaluate(() => window.scrollTo(0, 3500));
+    await expect(page.locator(".site-chart")).toHaveClass(/sea-rest/);
+    expect(await shown(500), "it rests out of sight").toBe(0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.locator(".site-chart")).not.toHaveClass(/sea-rest/);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.locator(".site-chart")).toHaveClass(/sea-rest/);
+    expect(await shown(500), "it stands still on request").toBe(0);
+
+    // Each shadow is of an animal recorded there; a school of fish where none is big.
+    for (const [site, shadow] of [
+      ["usat-liberty", "turtle"],
+      ["darwin-arch", "hammerhead"],
+      ["ss-thistlegorm", "dolphin"],
+      ["ss-yongala", "ray"],
+      ["whalers-cove", "seal"],
+      ["zenobia", "school"],
+    ]) {
+      await page.goto(`${server.base}/index.html#/site/${site}`);
+      await expect(page.locator(".site-sea")).toHaveAttribute(
+        "data-life",
+        shadow,
+      );
+    }
+  } finally {
+    server.close();
+  }
+});
+
+test("opening a site from the world map zooms in without holding up input; back and direct links are plain", async ({
+  page,
+}) => {
+  // Notes every zoom that ever appears.
+  await page.addInitScript(() => {
+    const w = window as unknown as { zooms: number };
+    w.zooms = 0;
+    new MutationObserver((changes) => {
+      for (const c of changes)
+        for (const n of c.addedNodes)
+          if (n instanceof Element && n.classList.contains("atlas-zoom"))
+            w.zooms++;
+    }).observe(document, { childList: true, subtree: true });
+  });
+  const zooms = () =>
+    page.evaluate(() => (window as unknown as { zooms: number }).zooms);
+  const server = await startStaticServer();
+  try {
+    // A direct link opens plainly.
+    await page.goto(`${server.base}/index.html#/site/usat-liberty`);
+    await expect(page.locator(".site-hero h1")).toHaveText("USAT Liberty");
+    expect(await zooms()).toBe(0);
+
+    await page.goto(`${server.base}/index.html#/`);
+    // Once the site page is there under the zoom, a click on it lands.
+    const under = await page.evaluate(async () => {
+      document.querySelector<HTMLElement>(".atlas-card .atlas-btn")!.click();
+      let tab: HTMLElement | null = null;
+      while (!(tab = document.querySelector('[data-tab="animals"]')))
+        await new Promise(requestAnimationFrame);
+      const box = tab.getBoundingClientRect();
+      return {
+        zooming: !!document.querySelector(".atlas-zoom"),
+        hit: document.elementFromPoint(box.x + 5, box.y + 5) === tab,
+      };
+    });
+    expect(under).toEqual({ zooming: true, hit: true });
+    expect(await zooms()).toBe(1);
+    await expect(page.locator(".atlas-zoom")).toHaveCount(0);
+    await page.getByRole("tab", { name: /Animals/ }).click();
+    await expect(page.locator(".species-table")).toBeVisible();
+
+    await page.goBack();
+    await page.goBack();
+    await expect(page.locator(".world-stage")).toHaveCount(1);
+    await expect(page.locator(".atlas-zoom")).toHaveCount(0);
+    expect(await zooms(), "back does not zoom").toBe(1);
+    await page.goForward();
+    await expect(page.locator(".site-hero h1")).toHaveText("USAT Liberty");
+    expect(await zooms(), "nor forward").toBe(1);
+
+    // Back in the middle of the zoom clears it at once.
+    await page.goBack();
+    await page.locator(".atlas-card .atlas-btn").click();
+    await page.waitForURL(/#\/site\//);
+    await page.evaluate(() => history.back());
+    await expect(page.locator(".world-map-svg")).toHaveCount(1);
+    await expect(page.locator(".atlas-zoom")).toHaveCount(0, { timeout: 300 });
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const before = await zooms();
+    await page.locator(".atlas-card .atlas-btn").click();
+    await expect(page.locator(".site-hero h1")).toHaveText("USAT Liberty");
+    expect(await zooms(), "no zoom for reduced motion").toBe(before);
+  } finally {
+    server.close();
+  }
+});

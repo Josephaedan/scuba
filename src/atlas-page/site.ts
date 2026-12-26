@@ -22,6 +22,7 @@ import {
   GROUP_LABELS,
   MONTHS_SHORT,
 } from "./shared";
+import { startSiteSea } from "./site-motion";
 import { buildHeroStats, buildStartButton, buildWhen, type When } from "./when";
 
 function defaultViewForSite(detail: AtlasSiteDetail): {
@@ -106,7 +107,13 @@ function placeLabel(
   return best;
 }
 
-function buildHeroMapSvg(detail: AtlasSiteDetail): string {
+/** The chart in two layers, the seabed and what is written on it, so the moving water can lie between. */
+function buildHeroMap(detail: AtlasSiteDetail): {
+  seabed: string;
+  marks: string;
+  view: { s: number; u0: number; v0: number };
+  start: [number, number];
+} {
   const MW = 1440;
   const MH = 650;
   const { topo } = detail;
@@ -117,7 +124,8 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     (v - v0) * s,
   ];
 
-  let out = renderTopoSvg(topo, MW, MH, s, u0, v0, { lines: true });
+  const seabed = renderTopoSvg(topo, MW, MH, s, u0, v0, { lines: true });
+  let out = "";
 
   // Depth contour labels along the right edge
   const labelU = u0 + (MW - 88) / s;
@@ -250,7 +258,7 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     isDeepChart(detail) ? PALETTE.shell : PALETTE.ink,
   );
   out += renderChartFrame(MW, MH, 16, 44);
-  return out;
+  return { seabed, marks: out, view: { s, u0, v0 }, start: [sx, sy] };
 }
 
 /** Each site's chosen month and time: changing tab draws the page anew. */
@@ -309,9 +317,12 @@ export function renderSitePage(
       page.appendChild(tabBar);
       const hero = document.createElement("section");
       hero.className = isDeepChart(detail) ? "site-hero deep" : "site-hero";
+      const map = buildHeroMap(detail);
       hero.innerHTML = `
         <div class="site-chart">
-          <svg class="site-hero-map" viewBox="0 0 1440 650" role="img" aria-label="Depth map of ${esc(detail.name)}">${buildHeroMapSvg(detail)}</svg>
+          <svg class="site-hero-map" viewBox="0 0 1440 650" role="img" aria-label="Depth map of ${esc(detail.name)}">${map.seabed}</svg>
+          <canvas class="site-sea" aria-hidden="true"></canvas>
+          <svg class="site-hero-map site-hero-marks" viewBox="0 0 1440 650" aria-hidden="true">${map.marks}</svg>
           <div class="site-light"></div>
         </div>
         <div class="site-hero-title">
@@ -323,6 +334,13 @@ export function renderSitePage(
       `;
       page.appendChild(hero);
       page.appendChild(buildWhen(detail, when, hero));
+      startSiteSea(
+        hero.querySelector<HTMLElement>(".site-chart")!,
+        hero.querySelector<HTMLCanvasElement>(".site-sea")!,
+        detail,
+        map.view,
+        map.start,
+      );
 
       // Cross section
       const low = document.createElement("section");
