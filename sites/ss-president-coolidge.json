@@ -2221,7 +2221,7 @@
             "at": {
               "x": -1,
               "z": 34,
-              "above": 1.7
+              "above": 3.3
             },
             "size": [9, 4.2, 4.6],
             "source": "McFadyen engine page (size guessed)"
@@ -2324,8 +2324,8 @@
             "kind": "lady",
             "at": {
               "aft": 93.4,
-              "starboard": 4,
-              "above": 8.4
+              "starboard": 1,
+              "above": 11.6
             },
             "size": [1.6, 0.25, 1.6],
             "source": "McFadyen dining page, Divernet 2019 and photos: porcelain relief of a lady and a unicorn, about 39 to 42 m (place and size guessed)"

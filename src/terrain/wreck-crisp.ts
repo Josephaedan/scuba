@@ -881,6 +881,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
         oval(x, y, 0.035, 0.035, CRIMSON, 0.18);
         rod([on(x, y - 0.06, 0.1), on(x + 0.05, y - 0.17, 0.08)], 0.015, BRASS);
       }
+      stop(add(fr.o, U, -0.3), add(fr.o, U, 0.3), 0.3);
       break;
     }
     case "r2d2": {

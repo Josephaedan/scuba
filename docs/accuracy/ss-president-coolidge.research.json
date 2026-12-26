@@ -1,0 +1,152 @@
+{
+  "title": "SS President Coolidge, Vanuatu (Espiritu Santo)",
+  "site": "ss-president-coolidge",
+  "basis": [
+    "**Ship:** A 1931 luxury liner converted to a troopship, nine decks, twin screw, single rudder; 199 m overall, 24.7 m beam, 15.8 m moulded depth ([Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge)).",
+    "**Loss:** Struck two US mines off Espiritu Santo on 26 October 1942, was run onto the reef, rolled onto her port side and slid down the slope. Captain Euart and fireman Reid died; divers have died on the wreck since. Protected since 1983, nothing may be recovered ([Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge); [Scuba Diving](https://www.scubadiving.com/history-vanuatu-president-coolidge-shipwreck)).",
+    "**Plans:** [hull plans and operator site plan photographed on pbase](https://pbase.com/bmcmorrow/santocoolidge). Looked at for layout and depths only; nothing traced or committed. No survey or openly licensed model was found.",
+    "**Format limits raised:** the site format allowed sand no deeper than 35 m and wreck trim no steeper than 10°, which could not hold even the parts divers visit at their depths. Both bounds were widened (sand 75 m, trim 15°). Both are optional values; no other site changes."
+  ],
+  "rows": [
+    {
+      "label": "Length overall",
+      "researched": "199 m",
+      "measure": "overallLength",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge)",
+      "value": [195, 200]
+    },
+    {
+      "label": "Beam",
+      "researched": "24.7 m",
+      "measure": "beam",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge)",
+      "value": [24, 25.5]
+    },
+    {
+      "label": "Hull depth (keel to main deck)",
+      "researched": "15.8 m moulded",
+      "measure": "hullDepth",
+      "unit": "m",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge)",
+      "value": [15.8, 18]
+    },
+    {
+      "label": "Lean",
+      "researched": "on her port side, about 90°",
+      "measure": "lean",
+      "unit": "°",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge); [rEvo 2026](https://wreckedinmyrevo.com/2026/07/28/ss-president-coolidge-espiritu-santo-vanuatu-60-220-fsw/)",
+      "value": [85, 95]
+    },
+    {
+      "label": "Side she lies on",
+      "researched": "port",
+      "measure": "leanTo",
+      "unit": "",
+      "sources": "[Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge)",
+      "value": "port"
+    },
+    {
+      "label": "Bow heading",
+      "researched": "not found as a number; bow points to the shore",
+      "measure": "heading",
+      "unit": "°",
+      "sources": "[McFadyen dive index](https://michaelmcfadyenscuba.info/viewpage.php?page_id=27)"
+    },
+    {
+      "label": "Shallowest",
+      "researched": "15 to 21 m (upper side at the bow)",
+      "measure": "shallowest",
+      "unit": "m",
+      "sources": "[McFadyen stern](https://michaelmcfadyenscuba.info/viewpage.php?page_id=622); [Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge)",
+      "value": [15, 21]
+    },
+    {
+      "label": "Deepest (keel at the stern)",
+      "researched": "70 to 73 m",
+      "measure": "deepest",
+      "unit": "m",
+      "sources": "[McFadyen stern](https://michaelmcfadyenscuba.info/viewpage.php?page_id=622); [Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge)",
+      "value": [70, 73.5]
+    },
+    {
+      "label": "Upper bow gun",
+      "researched": "15 to 18 m",
+      "measure": "part:bow-gun-starboard",
+      "unit": "m",
+      "sources": "[Triton](https://tritonexplorers.com/10-must-see-treasures-on-the-ss-president-coolidge-shipwreck/)",
+      "value": [15, 18]
+    },
+    {
+      "label": "The Lady",
+      "researched": "39 to 42 m",
+      "measure": "part:the-lady",
+      "unit": "m",
+      "sources": "[McFadyen dining room](https://michaelmcfadyenscuba.info/viewpage.php?page_id=618); [Divernet](https://divernet.com/world-dives/appointment-with-the-president/)",
+      "value": [39, 42]
+    },
+    {
+      "label": "Engine room",
+      "researched": "48 to 51 m",
+      "measure": "part:engine-block",
+      "unit": "m",
+      "sources": "[McFadyen engine room](https://michaelmcfadyenscuba.info/viewpage.php?page_id=27)",
+      "value": [48, 51],
+      "at": "min"
+    },
+    {
+      "label": "Rudder",
+      "researched": "about 60 m",
+      "measure": "part:rudder",
+      "unit": "m",
+      "sources": "[McFadyen stern](https://michaelmcfadyenscuba.info/viewpage.php?page_id=622)",
+      "value": [58, 63]
+    },
+    {
+      "label": "Port propeller shaft",
+      "researched": "about 65 m",
+      "measure": "part:shaft-port",
+      "unit": "m",
+      "sources": "[McFadyen stern](https://michaelmcfadyenscuba.info/viewpage.php?page_id=622)",
+      "value": [62, 66]
+    },
+    {
+      "label": "Seabed slope",
+      "researched": "about 12 to 15°, derived from depths (no measured value)",
+      "measure": "slopeSeaward",
+      "unit": "°",
+      "sources": "[McFadyen bow](https://michaelmcfadyenscuba.info/viewpage.php?page_id=609); issue #30"
+    }
+  ],
+  "disagreements": [
+    "Bow depth is given as 15, 18, 20 and 21 m; the stern as 70, 72 and 73 m.",
+    "Length is 199 to 200 m overall, or 187.5 m between perpendiculars.",
+    "One Divernet preview gives beam and height as 30 m.",
+    "The date Captain Euart's remains were recovered is given as 2012, 2013, 2014 and 2015."
+  ],
+  "open": [
+    "No compass heading, measured slope or opening size was found.",
+    "No structural report after the March 2023 earthquake, when the swimming pool fell off."
+  ],
+  "guesses": [
+    "Heading (bow north) and the current's speed and bearing.",
+    "The seabed slope (12°), the banks of sand under bow and stern, and how deep the hull is bedded.",
+    "Every opening size and place, the superstructure sizes and the layout of the fallen decks, pipes, posts and rubble.",
+    "The places of guns, winches, jeeps, lorries, shells, drop tanks, engine room fittings and The Lady.",
+    "Monthly visibility (28 m every month; the source gives 10 to 30 m).",
+    "How The Lady sits: she is modelled lying on her side with the ship. The photos seen do not show which way is up, and no source read says whether she was re-mounted upright."
+  ],
+  "weak": [
+    "The interior is far simpler than the ship: a few open routes, not nine decks. The lobby, dining room, smoking rooms, lifts, soda fountain and toilets are not modelled.",
+    "The bulldozer or tank, artillery, field gun, ambulances and most small cargo are not modelled.",
+    "The Lady is flat cut shapes, not moulded porcelain.",
+    "Coral crust reads redder and browner than the olive silt of many photos."
+  ],
+  "credits": [
+    "[Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge) (CC BY-SA 4.0), facts only.",
+    "Michael McFadyen's dive pages, [Scuba Diving](https://www.scubadiving.com/history-vanuatu-president-coolidge-shipwreck), [rEvo 2026](https://wreckedinmyrevo.com/2026/07/28/ss-president-coolidge-espiritu-santo-vanuatu-60-220-fsw/), [Triton](https://tritonexplorers.com/10-must-see-treasures-on-the-ss-president-coolidge-shipwreck/), [Divernet](https://divernet.com/world-dives/appointment-with-the-president/): read for facts and look; no text or picture copied.",
+    "Sea temperatures: NOAA Coral Reef Watch (public domain). Species records: iNaturalist (CC BY-NC 4.0). Position: OpenStreetMap contributors (ODbL)."
+  ]
+}
