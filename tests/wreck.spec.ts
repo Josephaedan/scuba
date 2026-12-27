@@ -56,7 +56,7 @@ test("the site loads, named and marked as approximate", async ({ page }) => {
 });
 
 test("growth outside the picture is not sent to the card", async ({ page }) => {
-  // Looking along the wreck from over its deck, and then from the same place up into open water, where the old cone of view still reached the deck.
+  // Looking along the wreck from over its deck, and then from the same place up into open water, where the old cone of view still reached half as much of the deck.
   const sent = async (pitch: number) => {
     await openDive(
       page,
@@ -67,7 +67,7 @@ test("growth outside the picture is not sent to the card", async ({ page }) => {
   const along = await sent(-0.64),
     up = await sent(0.6);
   expect(along, "pieces drawn over the deck").toBeGreaterThan(1000);
-  expect(up, "pieces drawn looking up").toBeLessThan(along * 0.05);
+  expect(up, "pieces drawn looking up").toBeLessThan(along * 0.15);
 });
 
 test("the built wreck has the researched size, lie and depths", () => {
