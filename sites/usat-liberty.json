@@ -637,8 +637,8 @@
               "above": 0.6
             },
             "to": {
-              "x": 4.7,
-              "z": -46.8,
+              "x": 0.6,
+              "z": -43.8,
               "above": 0.8
             },
             "radius": 0.42,
@@ -653,8 +653,8 @@
               "above": 0.5
             },
             "to": {
-              "x": 5.3,
-              "z": -41,
+              "x": 2.1,
+              "z": -38.7,
               "above": 0.5
             },
             "radius": 0.38,
@@ -664,8 +664,8 @@
             "id": "anchor",
             "kind": "anchor",
             "at": {
-              "x": -5.2,
-              "z": -57.5
+              "x": -12.8,
+              "z": -52
             },
             "size": [5, 3.8, 1],
             "heading": 23,
@@ -680,8 +680,8 @@
               "above": 12.8
             },
             "to": {
-              "x": -15.3,
-              "z": -79.9
+              "x": -24.6,
+              "z": -73.1
             },
             "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted): anchor chain on the sand at 30 m"
           },
@@ -2916,10 +2916,10 @@
     {
       "id": "anchor",
       "name": "Danforth anchor",
-      "x": -5.2,
-      "z": -57.5,
+      "x": -12.8,
+      "z": -52,
       "source": "Tulamben dive map, tulambenwreckdivers.com/Liberty-Wreck-Map (facts only, the drawing is copyrighted); x and z are guesses, and the depth is that of the model on the 20 deg slope",
-      "depth": 32.3,
+      "depth": 28.9,
       "guess": true
     },
     {
