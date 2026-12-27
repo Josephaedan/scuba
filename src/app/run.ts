@@ -297,7 +297,7 @@ export function buildScene(
     dev,
     vtx,
     inst,
-    T.field.floorHeight,
+    T.field,
     shown ? "" : o.fish,
     zoo.fish,
     ready.animals,

@@ -1,0 +1,91 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "taeniura-lymma",
+  "family": "ray",
+  "name": "Blue-spotted Ribbontail Ray",
+  "scientificName": "Taeniura lymma",
+  "size": 0.66,
+  "proportions": {
+    "outline": "oval"
+  },
+  "colours": {
+    "iris": "#e0b020"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [
+        0.55,
+        0.27,
+        0.035
+      ],
+      "flank": [
+        0.56,
+        0.29,
+        0.04
+      ],
+      "belly": [
+        0.75,
+        0.7,
+        0.58
+      ]
+    },
+    "silver": 0,
+    "gloss": 0.5,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [
+          0.42,
+          0.2,
+          0.03
+        ],
+        "scale": 6,
+        "cover": 0.3
+      },
+      {
+        "type": "dots",
+        "colour": [
+          0.015,
+          0.2,
+          0.75
+        ],
+        "density": 15,
+        "radius": 0.23,
+        "around": 0.62,
+        "from": 0.06,
+        "to": 0.62
+      },
+      {
+        "type": "stripe",
+        "colour": [
+          0.02,
+          0.32,
+          0.9
+        ],
+        "y": 0.62,
+        "width": 0.22,
+        "from": 0.64,
+        "to": 1.1,
+        "soft": 0.08
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [
+        0.45,
+        0.22,
+        0.04
+      ]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "crawl",
+    "count": 2,
+    "speed": 0.4
+  }
+}

@@ -150,11 +150,16 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   /** How its fins end, in the graphic look. */
   ends?: Ends;
   /** How the shape moves (see shaders/animal.ts): 0 as a fish, 1 rippling fins, 2 arms, 3 sitting on rock, 4 a
-   * cuttlefish's skirt, 5 dolphin, 6 manta, 7 turtle, 8 marine iguana, 9 a moray's breathing jaw. Fish that move as
+   * cuttlefish's skirt, 5 dolphin, 6 manta, 7 turtle, 8 marine iguana, 9 a moray's breathing jaw, 10 a seal, 11 a ray's
+   * rippling wing edges, 12 a jelly's pulsing bell. Fish that move as
    * fish use the fish shader. */
   motion = 0;
   /** How far above the rock its middle is when it rests there, in fractions of its length. */
   sit = 0;
+  /** Lives on open sand, not on the rock (rays). */
+  onSand = false;
+  /** Tucks itself against the rock, where an arm or a tail can hide (wildlife/spots.ts). */
+  shelter = false;
   /** Short spines standing on the hide: how many, and how long. */
   spikes?: [count: number, length: number];
   /** How far the lower jaw hangs open, in radians. */

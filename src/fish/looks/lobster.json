@@ -1,0 +1,58 @@
+{
+  "size": 0.32,
+  "colours": {
+    "iris": "#2a1c0c"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [
+        0.28,
+        0.07,
+        0.02
+      ],
+      "flank": [
+        0.32,
+        0.1,
+        0.03
+      ],
+      "belly": [
+        0.6,
+        0.32,
+        0.14
+      ]
+    },
+    "silver": 0,
+    "gloss": 0.55,
+    "bumps": 1,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [
+          0.14,
+          0.035,
+          0.012
+        ],
+        "scale": 11,
+        "cover": 0.4
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [
+        0.35,
+        0.12,
+        0.04
+      ]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "crevice",
+  "behaviour": {
+    "movement": "rest",
+    "count": 2,
+    "speed": 0
+  }
+}

@@ -10,7 +10,7 @@ import { add, cross, norm, sub } from "../maths/vec";
 type Point = (t: number) => Vec3;
 
 /** Numbers that look random and are the same on every visit. */
-const noise = (i: number) => {
+export const noise = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
@@ -96,7 +96,7 @@ export function limb(
 }
 
 /** An ellipsoid, painted with the hide from u0 at its +x end to u1. */
-function blob(
+export function blob(
   put: Put,
   centre: Vec3,
   [rx, ry, rz]: Vec3,
@@ -144,7 +144,7 @@ export const mesh = (draw: (put: Put) => void): Float32Array => {
 };
 
 /** What these animals share: no gills, scales or fish mouth, and an outline only for the skin painter. */
-abstract class Creature<
+export abstract class Creature<
   F extends
     | "cuttlefish"
     | "octopus"
@@ -152,7 +152,11 @@ abstract class Creature<
     | "sea-star"
     | "feather-star"
     | "sea-cucumber"
-    | "sea-squirt",
+    | "sea-squirt"
+    | "ray"
+    | "brittle-star"
+    | "lobster"
+    | "jellyfish",
 > extends Fish<F> {
   body = 1;
   blunt = 0.02;

@@ -1589,6 +1589,64 @@
       "scientificName": "Sclerasterias heteropaes",
       "abundance": 0.4,
       "stream": "own"
+    },
+    {
+      "id": "ophioplocus-esmarki",
+      "records": 14,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "ophiothrix-spiculata",
+      "records": 9,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "ophiopteris-papillosa",
+      "records": 4,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "platyrhinoidis-triseriata",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "caliraja-stellulata",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "panulirus-interruptus",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "mitrocoma-cellularia",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "annatiara-affinis",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "amphiodia-occidentalis",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "brittle-star",
+      "name": "Long-armed Brittle Star",
+      "scientificName": "Amphiodia occidentalis",
+      "abundance": 0.35,
+      "stream": "own"
     }
   ],
   "start": {
@@ -1634,6 +1692,62 @@
       "name": "California Puffball Sponge",
       "scientificName": "Tethya californiana",
       "records": 28,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "epiactis-prolifera",
+      "kind": "anemone",
+      "name": "Proliferating Anemone",
+      "scientificName": "Epiactis prolifera",
+      "records": 10,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "corynactis-californica",
+      "kind": "anemone",
+      "name": "Strawberry Anemone",
+      "scientificName": "Corynactis californica",
+      "records": 10,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "urtibrina-rimicola",
+      "kind": "anemone",
+      "name": "Crevice Anemone",
+      "scientificName": "Urtibrina rimicola",
+      "records": 10,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "urticina-grebelnyi",
+      "kind": "anemone",
+      "name": "Painted Anemone",
+      "scientificName": "Urticina grebelnyi",
+      "records": 6,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "anthopleura-artemisia",
+      "kind": "anemone",
+      "name": "Moonglow Anemone",
+      "scientificName": "Anthopleura artemisia",
+      "records": 5,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "anthopleura-sola",
+      "kind": "anemone",
+      "name": "Starburst Anemone",
+      "scientificName": "Anthopleura sola",
+      "records": 4,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "metridium-farcimen",
+      "kind": "anemone",
+      "name": "Giant Plumose Anemone",
+      "scientificName": "Metridium farcimen",
+      "records": 4,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
     }
   ]
