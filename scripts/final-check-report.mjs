@@ -26,16 +26,20 @@ export const publishedSites = (root) =>
 /** What existing tests prove, so that the check does not measure it again. */
 const PROVEN = [
   [
-    "Every route through the Liberty, Zenobia and James Eagan Layne is swum with real key presses",
-    'wreck.spec "every route through the holds…", zenobia.spec "every route through MS Zenobia…", james-eagan-layne.spec "diver can swim the open holds…"',
+    "Every route through the Liberty and Zenobia is swum with real key presses",
+    'wreck.spec "every route through the holds…", zenobia.spec "every route through MS Zenobia…"',
+  ],
+  [
+    "The routes through other wrecks are clear of the hull (sampled along each leg, no keys)",
+    "james-eagan-layne.spec, fujikawa-maru.spec, donator.spec",
   ],
   [
     "The plates stop the diver; torchlight and fish stay on their side",
     'wreck.spec "the plates stop the diver…", "torchlight does not get through…", "fish swim inside the holds…"',
   ],
   [
-    "Outcrops and seabed are the same on coming back and after a reload (Richelieu Rock)",
-    'streaming.spec "the seabed beyond the block is the same…"',
+    "The seabed and its growth are the same on coming back and after a reload (Richelieu Rock)",
+    'streaming.spec "the seabed and its growth are the same on two loads…"',
   ],
   [
     "A second load makes the same uploads (Richelieu Rock)",
@@ -44,6 +48,10 @@ const PROVEN = [
   [
     "Loading and closing ten times frees everything",
     'embed.spec "ten loads and closes leave memory steady"',
+  ],
+  [
+    "Loading again into a live dive keeps nothing of the site before",
+    'embed.spec "loading one site after another into a dive keeps nothing of the old ones"',
   ],
   [
     "Memory on a long swim is steady",
@@ -156,31 +164,22 @@ export function writeReport(root, out, head) {
     (id) => !sites.some((s) => s.site === id),
   );
   const once = read(join(out, "once.json"));
-  const faults = sites
-    .flatMap(faultsOf)
-    .sort(
-      (a, b) =>
-        a.rank - b.rank ||
-        (a.worst ?? 0) - (b.worst ?? 0) ||
-        a.site.localeCompare(b.site),
-    );
-  if (once?.memory?.faults.length)
-    faults.unshift(
-      ...once.memory.faults.map((text) => ({
-        site: "(switching)",
-        rank: 2,
-        text,
-        pictures: [],
-      })),
-    );
+  const faults = sites.flatMap(faultsOf);
+  for (const text of once?.memory?.faults ?? [])
+    faults.push({ site: "(switching)", rank: 2, text, pictures: [] });
   if (once?.equivalence && !once.equivalence.passed)
-    faults.unshift({
+    faults.push({
       site: "richelieu-rock",
       rank: 1,
       text: "npm run equivalence failed",
       pictures: [],
     });
-  faults.sort((a, b) => a.rank - b.rank);
+  faults.sort(
+    (a, b) =>
+      a.rank - b.rank ||
+      (a.worst ?? 0) - (b.worst ?? 0) ||
+      a.site.localeCompare(b.site),
+  );
   const config = configSizes(root);
   const report = { commit: head, sites, missing, once, faults, config };
   writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 1));
@@ -225,19 +224,11 @@ export function writeReport(root, out, head) {
       ].join(" | ")} |`,
     );
   }
-  lines.push("", "## Faults, most serious first", "");
-  if (!faults.length) lines.push("None.");
-  faults.forEach((f, i) =>
-    lines.push(
-      `${i + 1}. **${f.site}**: ${f.text}` +
-        (f.pictures.length ? ` (${f.pictures.join(", ")})` : ""),
-    ),
-  );
-  lines.push("", "## Once for all sites", "");
   const swum = sites.filter((r) => r.swim);
   if (swum.length)
     lines.push(
-      "- Swum (autopilot, by the diver's speed, stopped by the game's own walls and floor): " +
+      "",
+      "Swum (autopilot, by the diver's speed, stopped by the game's own walls and floor): " +
         swum
           .map(
             (r) =>
@@ -249,6 +240,15 @@ export function writeReport(root, out, head) {
           .join("; ") +
         ".",
     );
+  lines.push("", "## Faults, most serious first", "");
+  if (!faults.length) lines.push("None.");
+  faults.forEach((f, i) =>
+    lines.push(
+      `${i + 1}. **${f.site}**: ${f.text}` +
+        (f.pictures.length ? ` (${f.pictures.join(", ")})` : ""),
+    ),
+  );
+  lines.push("", "## Once for all sites", "");
   if (once?.memory) {
     const m = once.memory;
     lines.push(

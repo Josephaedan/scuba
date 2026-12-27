@@ -3,6 +3,7 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { CLOSEST_OK } from "../../scripts/final-check-report.mjs";
 import { countFrames } from "../../scripts/frame-rate.mjs";
 import { parseSite } from "../../src/config/parse";
 import { createField } from "../../src/terrain/field";
@@ -13,8 +14,6 @@ import views from "./slow-views.json" with { type: "json" };
 
 const OUT = process.env.FINAL_CHECK_OUT!;
 const WIDE = { width: 2560, height: 1440 };
-/** What the swim must keep from rock, as in scripts/final-check-report.mjs. */
-const CLOSEST_OK = 0.35;
 
 interface Leg {
   name: string;
@@ -58,7 +57,7 @@ function course(
           name: `route ${route.id}, leg ${i}`,
           from: i === 1 ? (route.points[0] as Vec3) : undefined,
           to: route.points[i] as Vec3,
-          speed: 3,
+          speed: 2,
           climb: false,
         });
   const radius = Math.min(r * 0.45, 30);
@@ -256,7 +255,10 @@ function swimLeg(page: Page, leg: Leg) {
               gained = Math.max(gained, now - 2500);
             }
           }
-          c.v = s.v = way.map((x) => x * speed);
+          // Fast only where there is room: a frame's step (0.05 s at most) stays a fifth of the way to rock, so that
+          // the autopilot cannot jump through a plate that no diver could.
+          const pace = Math.min(speed, Math.max(1.5, t.distance(p) * 4));
+          c.v = s.v = way.map((x) => x * pace);
           if (Math.hypot(d[0], d[2]) > 0.3)
             c.yaw = s.yaw = Math.atan2(d[0], -d[2]);
           c.pit = s.pit = Math.asin(Math.max(-0.9, Math.min(0.9, way[1])));
