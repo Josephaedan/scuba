@@ -1562,9 +1562,6 @@ svg text {
 
 .animals-panel-top h1 {
   flex-basis: 100%;
-}
-
-.animals-panel-top h1 {
   font-size: clamp(48px, 7.6vw, 112px);
   font-weight: 800;
   line-height: 0.94;
@@ -1765,21 +1762,18 @@ svg text {
   }
 }
 
-/* The stamp stays in the chart's corner, now that the time of day follows the chart. */
+/* A narrower chart is shorter too, and a long name on one line leaves room for the button. */
 @media (min-width: 961px) and (max-width: 1280px) {
+  .site-hero-title.long h1 {
+    font-size: 3.5vw;
+  }
+  /* The stamp stays in the chart's corner, now that the time of day follows the chart. */
   .site-hero {
     container-type: inline-size;
   }
   .site-stamp {
     top: calc(100cqw * 650 / 1440 - 62px);
     bottom: auto;
-  }
-}
-
-/* A narrower chart is shorter too, and a long name on one line leaves room for the button. */
-@media (min-width: 961px) and (max-width: 1280px) {
-  .site-hero-title.long h1 {
-    font-size: 3.5vw;
   }
 }
 /* Below this width the time of day would lie on the chart's names: it goes under the chart. */
