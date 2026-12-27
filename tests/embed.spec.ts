@@ -458,6 +458,39 @@ test("ten loads and closes leave memory steady", async ({ page }) => {
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
+test("loading one site after another into a dive keeps nothing of the old ones", async ({
+  page,
+}) => {
+  // Without a close in between, as a page that switches sites does. A removed dive's part of the page can be
+  // held by the browser for a while, and must then hold nothing of the dive.
+  await openDive(page);
+  await embed(page, minimal);
+  const cdp = await page.context().newCDPSession(page);
+  const heap = async () => {
+    await cdp.send("HeapProfiler.collectGarbage");
+    const h = await cdp.send("Runtime.getHeapUsage");
+    const { backingStorageSize = 0 } = h as { backingStorageSize?: number };
+    return (h.usedSize + backingStorageSize) / 1e6;
+  };
+  const again = async () => {
+    await page.evaluate(async (bundle) => {
+      await window.__dives[0].load(bundle);
+      window.__dives[0].start();
+      await new Promise((r) => setTimeout(r, 500));
+    }, minimal);
+  };
+  await again();
+  const first = await heap();
+  for (let i = 0; i < 3; i++) await again();
+  // a kept minimal dive is over 200 MB
+  await expect
+    .poll(async () => (await heap()) - first, {
+      message: "MB more after three more loads",
+      timeout: 20_000,
+    })
+    .toBeLessThan(50);
+});
+
 test("a second load gives the same reef as the first", async ({ page }) => {
   const g = guard(page);
   await installProbes(page);
