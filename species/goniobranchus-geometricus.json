@@ -1,0 +1,87 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "goniobranchus-geometricus",
+  "family": "nudibranch",
+  "name": "Geometric Goniobranchus",
+  "scientificName": "Goniobranchus geometricus",
+  "size": 0.04,
+  "shape": {
+    "width": 0.2,
+    "height": 0.16,
+    "square": 2.4,
+    "wave": 0.02,
+    "waves": 3,
+    "tail": 0.12,
+    "overhang": 0.75,
+    "foot": {
+      "base": [0.86, 0.82, 0.8],
+      "marks": [
+        {
+          "type": "stripes",
+          "colour": [0.09, 0.014, 0.05],
+          "at": [0.35],
+          "width": 0.02
+        }
+      ]
+    },
+    "mantle": {
+      "base": [0.09, 0.014, 0.05],
+      "marks": [
+        {
+          "type": "edge",
+          "colour": [0.86, 0.82, 0.8],
+          "width": 0.035
+        }
+      ]
+    },
+    "warts": {
+      "scatter": {
+        "count": 38,
+        "radius": [0.022, 0.042],
+        "height": [0.018, 0.03]
+      },
+      "side": [0.5, 0.36, 0.45],
+      "cap": [0.86, 0.82, 0.8],
+      "capSize": 0.78
+    },
+    "rhinophores": {
+      "length": 0.15,
+      "radius": 0.026,
+      "paint": {
+        "base": [0.75, 0.78, 0.6],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.42, 0.55, 0.03],
+            "at": [[0.75, 0.25]]
+          }
+        ]
+      },
+      "at": 0.17,
+      "apart": 0.06,
+      "rings": 12
+    },
+    "gills": {
+      "at": 0.77,
+      "count": 7,
+      "length": 0.15,
+      "radius": 0.015,
+      "paint": {
+        "base": [0.75, 0.78, 0.6],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.42, 0.55, 0.03],
+            "at": [[0.8, 0.22]]
+          }
+        ]
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 2,
+    "speed": 0.002
+  }
+}

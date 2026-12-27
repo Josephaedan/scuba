@@ -441,8 +441,26 @@ export class Damselfish extends Fish<"damselfish"> {
     tailfin([0.26, 0.17, 0.1, 0.17, 0.26], [-0.55, 0.55]),
     ...(this as Fish).fins.slice(3),
   ];
+  forked = false;
   apply(t: Traits<"damselfish">): void {
     super.apply(t);
+    // surfperches: a long soft dorsal that peaks early and a forked tail
+    if (this.forked) {
+      this.fins = [
+        med(
+          0,
+          "top",
+          [0.3, 0.88],
+          [0.04, 0.065, 0.11, 0.1, 0.075, 0.035],
+          0.7,
+          24,
+        ),
+        med(1, "bot", [0.55, 0.88], [0.05, 0.075, 0.06, 0.03], 0.6, 14),
+        tailfin([0.29, 0.2, 0.1, 0.2, 0.29], [-0.58, 0.58]),
+        ...this.fins.slice(3),
+      ];
+      return;
+    }
     // damselfish with painted patterns (not the regal demoiselle) have rounded fins
     if (t.pattern.name !== "marks") return;
     this.fins = [

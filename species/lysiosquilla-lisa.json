@@ -1,0 +1,163 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "lysiosquilla-lisa",
+  "family": "mantis-shrimp",
+  "name": "Lisa's Mantis Shrimp",
+  "scientificName": "Lysiosquilla lisa",
+  "size": 0.2,
+  "shape": {
+    "carapace": {
+      "length": 0.27,
+      "width": 0.11,
+      "height": 0.085
+    },
+    "abdomen": {
+      "width": 0.095,
+      "height": 0.075,
+      "seam": [0.45, 0.018, 0.012]
+    },
+    "body": {
+      "base": [0.62, 0.5, 0.42],
+      "marks": [
+        {
+          "type": "mottle",
+          "colour": [0.6, 0.12, 0.01],
+          "scale": 8,
+          "cover": 0.4
+        },
+        {
+          "type": "speckle",
+          "colour": [0.82, 0.72, 0.66],
+          "density": 45,
+          "cover": 0.14
+        }
+      ]
+    },
+    "shield": {
+      "base": [0.82, 0.72, 0.66],
+      "marks": [
+        {
+          "type": "mottle",
+          "colour": [0.45, 0.018, 0.012],
+          "scale": 7,
+          "cover": 0.5
+        },
+        {
+          "type": "speckle",
+          "colour": [0.82, 0.72, 0.66],
+          "density": 45,
+          "cover": 0.14
+        }
+      ]
+    },
+    "tail": {
+      "paint": {
+        "base": [0.82, 0.72, 0.66],
+        "marks": [
+          {
+            "type": "mottle",
+            "colour": [0.6, 0.12, 0.01],
+            "scale": 9,
+            "cover": 0.45
+          },
+          {
+            "type": "speckle",
+            "colour": [0.82, 0.72, 0.66],
+            "density": 45,
+            "cover": 0.14
+          }
+        ]
+      },
+      "rim": [0.45, 0.018, 0.012],
+      "length": 0.14,
+      "width": 0.13
+    },
+    "eyes": {
+      "radius": 0.05,
+      "stalk": 0.09,
+      "colour": [0.12, 0.03, 0.02],
+      "band": [0.82, 0.72, 0.66]
+    },
+    "scales": {
+      "length": 0.15,
+      "width": 0.085,
+      "paint": {
+        "base": [0.82, 0.72, 0.66],
+        "marks": [
+          {
+            "type": "mottle",
+            "colour": [0.6, 0.12, 0.01],
+            "scale": 12,
+            "cover": 0.5
+          },
+          {
+            "type": "speckle",
+            "colour": [0.82, 0.72, 0.66],
+            "density": 45,
+            "cover": 0.14
+          }
+        ]
+      },
+      "rim": [0.82, 0.72, 0.66]
+    },
+    "antennae": {
+      "length": 0.32,
+      "radius": 0.007,
+      "paint": {
+        "base": [0.6, 0.12, 0.01],
+        "marks": []
+      }
+    },
+    "clubs": {
+      "size": 0.05,
+      "paint": {
+        "base": [0.45, 0.018, 0.012],
+        "marks": [
+          {
+            "type": "mottle",
+            "colour": [0.6, 0.12, 0.01],
+            "scale": 8,
+            "cover": 0.4
+          },
+          {
+            "type": "speckle",
+            "colour": [0.82, 0.72, 0.66],
+            "density": 45,
+            "cover": 0.14
+          }
+        ]
+      }
+    },
+    "legs": {
+      "radius": 0.014,
+      "reach": 0.14,
+      "paint": {
+        "base": [0.6, 0.12, 0.01],
+        "marks": [
+          {
+            "type": "mottle",
+            "colour": [0.82, 0.72, 0.66],
+            "scale": 14,
+            "cover": 0.3
+          },
+          {
+            "type": "speckle",
+            "colour": [0.82, 0.72, 0.66],
+            "density": 45,
+            "cover": 0.14
+          }
+        ]
+      }
+    },
+    "swimmers": {
+      "base": [0.6, 0.3, 0.2],
+      "marks": []
+    }
+  },
+  "habitat": "rubble",
+  "behaviour": {
+    "movement": "perch",
+    "count": 2,
+    "speed": 0.01
+  }
+}

@@ -514,140 +514,84 @@
       "id": "phanerodon-vacca",
       "records": 25,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "damselfish",
-      "name": "Pile Surfperch",
-      "scientificName": "Phanerodon vacca",
-      "abundance": 0.25,
       "stream": "own"
     },
     {
       "id": "sebastes-chrysomelas",
       "records": 24,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "grouper",
-      "name": "Black-and-yellow Rockfish",
-      "scientificName": "Sebastes chrysomelas",
-      "abundance": 0.25,
       "stream": "own"
     },
     {
       "id": "scorpaenichthys-marmoratus",
       "records": 23,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "grouper",
-      "name": "Cabezon",
-      "scientificName": "Scorpaenichthys marmoratus",
-      "abundance": 0.25,
       "stream": "own"
     },
     {
       "id": "rhinogobiops-nicholsii",
       "records": 23,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "goby",
-      "name": "Blackeye Goby",
-      "scientificName": "Rhinogobiops nicholsii",
-      "abundance": 0.4,
       "stream": "own"
     },
     {
       "id": "hermissenda-opalescens",
       "records": 23,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "nudibranch",
-      "name": "Opalescent Nudibranch",
-      "scientificName": "Hermissenda opalescens",
-      "abundance": 0.4,
       "stream": "own"
     },
     {
       "id": "hexagrammos-decagrammus",
       "records": 18,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "goby",
-      "name": "Kelp Greenling",
-      "scientificName": "Hexagrammos decagrammus",
-      "abundance": 0.4,
       "stream": "own"
     },
     {
       "id": "pagurus-hemphilli",
       "records": 18,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "crab",
-      "name": "Maroon Hermit Crab",
-      "scientificName": "Pagurus hemphilli",
-      "abundance": 0.4,
       "stream": "own"
     },
     {
       "id": "triopha-catalinae",
       "records": 17,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "nudibranch",
-      "name": "Clown Dorid",
-      "scientificName": "Triopha catalinae",
-      "abundance": 0.4,
       "stream": "own"
     },
     {
       "id": "sebastes-serranoides",
       "records": 17,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "grouper",
-      "name": "Olive Rockfish",
-      "scientificName": "Sebastes serranoides",
-      "abundance": 0.25,
       "stream": "own"
     },
     {
       "id": "phidiana-hiltoni",
       "records": 16,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "nudibranch",
-      "name": "Hilton's Aeolid",
-      "scientificName": "Phidiana hiltoni",
-      "abundance": 0.4,
       "stream": "own"
     },
     {
       "id": "pugettia-producta",
       "records": 16,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "crab",
-      "name": "Northern Kelp Crab",
-      "scientificName": "Pugettia producta",
-      "abundance": 0.4,
       "stream": "own"
     },
     {
       "id": "cucumaria-miniata",
       "records": 16,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "sea-cucumber",
-      "name": "Orange Sea Cucumber",
-      "scientificName": "Cucumaria miniata",
-      "abundance": 0.4,
       "stream": "own"
     },
     {
       "id": "henricia-leviuscula",
       "records": 15,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "sea-star",
-      "name": "Pacific Blood Star",
-      "scientificName": "Henricia leviuscula",
-      "abundance": 0.4,
       "stream": "own"
     },
     {
       "id": "embiotoca-jacksoni",
       "records": 15,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "damselfish",
-      "name": "Black Surfperch",
-      "scientificName": "Embiotoca jacksoni",
-      "abundance": 0.25,
       "stream": "own"
     },
     {
@@ -664,10 +608,6 @@
       "id": "mesocentrotus-franciscanus",
       "records": 14,
       "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "urchin",
-      "name": "Red Sea Urchin",
-      "scientificName": "Mesocentrotus franciscanus",
-      "abundance": 0.4,
       "stream": "own"
     },
     {

@@ -3395,6 +3395,12 @@
       "stream": "own"
     },
     {
+      "id": "polycarpa-aurata",
+      "records": 44,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
       "id": "goniobranchus-hintuanensis",
       "records": 43,
       "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
@@ -3668,60 +3674,36 @@
       "id": "unidentia-sandramillenae",
       "records": 29,
       "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "nudibranch",
-      "name": "Unidentia sandramillenae",
-      "scientificName": "Unidentia sandramillenae",
-      "abundance": 0.35,
       "stream": "own"
     },
     {
       "id": "goniobranchus-geometricus",
       "records": 27,
       "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "nudibranch",
-      "name": "Geometric Goniobranchus",
-      "scientificName": "Goniobranchus geometricus",
-      "abundance": 0.35,
       "stream": "own"
     },
     {
       "id": "lysiosquilla-lisa",
       "records": 27,
       "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "shrimp",
-      "name": "Lisa's Mantis Shrimp",
-      "scientificName": "Lysiosquilla lisa",
-      "abundance": 0.35,
       "stream": "own"
     },
     {
       "id": "mexichromis-multituberculata",
       "records": 26,
       "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "nudibranch",
-      "name": "Bumpy Mexichromis",
-      "scientificName": "Mexichromis multituberculata",
-      "abundance": 0.35,
       "stream": "own"
     },
     {
       "id": "bodianus-dictynna",
       "records": 24,
       "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "wrasse",
-      "name": "Redfin Hogfish",
-      "scientificName": "Bodianus dictynna",
-      "abundance": 0.35,
       "stream": "own"
     },
     {
       "id": "chaetodon-kleinii",
       "records": 24,
       "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "butterflyfish",
-      "name": "Blacklip Butterflyfish",
-      "scientificName": "Chaetodon kleinii",
-      "abundance": 0.35,
       "stream": "own"
     },
     {
@@ -3818,10 +3800,6 @@
       "id": "amphiprion-perideraion",
       "records": 22,
       "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "clownfish",
-      "name": "Pink Skunk Anemonefish",
-      "scientificName": "Amphiprion perideraion",
-      "abundance": 0.35,
       "stream": "own"
     },
     {
@@ -4088,10 +4066,6 @@
       "id": "arothron-mappa",
       "records": 15,
       "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
-      "family": "pufferfish",
-      "name": "Map Puffer",
-      "scientificName": "Arothron mappa",
-      "abundance": 0.35,
       "stream": "own"
     },
     {
