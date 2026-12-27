@@ -9,7 +9,7 @@ import { boidShader } from "../src/shaders/boids";
 import { COMMON } from "../src/shaders/common";
 import { siteEdits } from "../src/shaders/water";
 import { root } from "./entries";
-import { guard, openDive, target } from "./helpers";
+import { busy, guard, openDive, target } from "./helpers";
 
 const yongala = JSON.parse(
   readFileSync(resolve(root, "sites/ss-yongala.json"), "utf8"),
@@ -139,4 +139,31 @@ test("closeSchools and solid shading edit the shader text they are meant for", (
   expect(boidShader).toContain(close[0]);
   expect(COMMON).toContain(shaded[0]);
   expect(siteEdits("green", false, false)).toEqual([]);
+});
+
+test("the crimson snapper is shown red, not as the family's pale striped look", async ({
+  page,
+}) => {
+  await openDive(page, `${url}&fish=crimson-snapper&t=-1.7&hud=0`);
+  await busy(page, 1500);
+  const shot = await page.screenshot();
+  // the specimen, seen from the side, fills the middle of the upper picture
+  const red = await page.evaluate(
+    async (data) => {
+      const image = await createImageBitmap(await (await fetch(data)).blob());
+      const c = new OffscreenCanvas(image.width, image.height).getContext(
+        "2d",
+      )!;
+      c.drawImage(image, 0, 0);
+      const x = image.width * 0.4,
+        y = image.height * 0.23;
+      const d = c.getImageData(x, y, image.width * 0.2, image.height * 0.12);
+      let n = 0;
+      for (let i = 0; i < d.data.length; i += 4)
+        if (d.data[i] > d.data[i + 1] * 1.15) n++;
+      return (n * 4) / d.data.length;
+    },
+    `data:image/png;base64,${shot.toString("base64")}`,
+  );
+  expect(red).toBeGreaterThan(0.4);
 });
