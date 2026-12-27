@@ -167,7 +167,7 @@ function buildHeroMap(detail: AtlasSiteDetail): {
   let out = "",
     names = "";
 
-  // Depth contour labels along the right edge
+  // Depth contour labels along the right edge, below the time of day panel
   const labelU = u0 + (MW - 88) / s;
   const labelI = Math.max(
     0,
@@ -178,7 +178,7 @@ function buildHeroMap(detail: AtlasSiteDetail): {
     while (j < topo.h - 1 && chart[labelI + j * topo.w] > -d) j++;
     if (j === 0 || j === topo.h - 1) continue; // this depth is not crossed here
     const [, py] = X(labelU, topo.z0 + j * topo.step);
-    if (py > 38 && py < MH - 24) {
+    if (py > 200 && py < MH - 24) {
       names += `<text class="iso" x="${(MW - 70).toFixed(1)}" y="${(py + 5).toFixed(1)}" style="stroke:${depthTint(d)}" fill="${d > 22 ? PALETTE.shell : PALETTE.ink}">${d} m</text>`;
     }
   }
@@ -202,8 +202,8 @@ function buildHeroMap(detail: AtlasSiteDetail): {
       Math.min(800, 60 + detail.name.length * 52),
       detail.name.length > 16 ? 275 : 185,
     ],
-    [900, 0, 1440, 100], // figures
-    [0, 0, 390, 320], // the Start button, under the title
+    [780, 0, 1440, 145], // figures, which are relatively larger on a narrower chart
+    [0, 0, 440, 320], // the Start button, under the title
     [1270, 455, 1390, 580], // compass
   ];
   for (const l of topo.landmarks) {
@@ -243,7 +243,7 @@ function buildHeroMap(detail: AtlasSiteDetail): {
     const width = Math.max(44, l.name.length * 9.6);
     // A hand-set place under the name and the Start button gives way to a free one.
     const set =
-      preset && (x + preset[0] - width / 2 > 390 || y + preset[1] > 320)
+      preset && (x + preset[0] - width / 2 > 440 || y + preset[1] > 320)
         ? preset
         : undefined;
     const [dx, dy] = set ?? placeLabel(x, y, width, taken);

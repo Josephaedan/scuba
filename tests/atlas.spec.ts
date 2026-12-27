@@ -685,6 +685,71 @@ test("all twelve months of a site's animals show without sideways scrolling", as
   }
 });
 
+test("at laptop and tablet widths nothing lies on a chart's names, and nothing runs off the page", async ({
+  page,
+}) => {
+  const server = await startStaticServer();
+  try {
+    for (const width of [1024, 768]) {
+      await page.setViewportSize({ width, height: 800 });
+      // The charts whose names were once under the time of day, the figures or the Start button.
+      for (const id of [
+        "fujikawa-maru",
+        "james-eagan-layne",
+        "ss-thistlegorm",
+        "whalers-cove",
+      ]) {
+        await page.goto(`${server.base}/index.html#/site/${id}`);
+        await expect(page.locator(".go-dive")).toBeVisible();
+        const covered = await page.evaluate(() => {
+          const over = [
+            ...document.querySelectorAll(
+              ".go-dive, .sun, .site-hero-stats, .site-stamp",
+            ),
+          ].map((el) => el.getBoundingClientRect());
+          const meet = (a: DOMRect, b: DOMRect) =>
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 &&
+            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+          const names = [
+            ...document.querySelectorAll(".site-hero-names .written text"),
+          ].filter((t) => over.some((b) => meet(t.getBoundingClientRect(), b)));
+          const stacked = over.filter((a, i) =>
+            over.slice(i + 1).some((b) => meet(a, b)),
+          );
+          return {
+            names: names.map((t) => t.textContent),
+            stacked: stacked.length,
+          };
+        });
+        expect(covered, `${id} at ${width} px`).toEqual({
+          names: [],
+          stacked: 0,
+        });
+      }
+      await page.goto(`${server.base}/index.html#/animals`);
+      await expect(page.locator(".animals-near span").first()).toBeVisible();
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        ),
+        `animals page at ${width} px`,
+      ).toBe(0);
+    }
+    // The boxes that hide their input's own ring show one around themselves.
+    for (const name of ["Search sites and animals", "Name or Latin name"]) {
+      await page.getByPlaceholder(name).focus();
+      const ring = await page
+        .getByPlaceholder(name)
+        .evaluate((el) => getComputedStyle(el.closest("label")!).outlineStyle);
+      expect(ring, name).toBe("solid");
+    }
+  } finally {
+    server.close();
+  }
+});
+
 const catalogue = JSON.parse(
   fs.readFileSync(path.join(root, "public/atlas-data/sites.json"), "utf8"),
 ) as { id: string; name: string; hasDive: boolean }[];
