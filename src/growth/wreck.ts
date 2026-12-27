@@ -480,7 +480,7 @@ function cover(
   const onIt = toBeSeen(ships),
     isBare: (boolean | undefined)[] = [],
     bare = (i: number): boolean =>
-      (isBare[i] ??= onIt(faces[i].p as number[], faces[i].ship));
+      (isBare[i] ??= onIt(faces[i].p, faces[i].ship));
   const order = faces.map((_, i) => i);
   for (let i = order.length - 1; i > 0; i--) {
     const j = R.int(0, i);
@@ -809,7 +809,7 @@ export function placeWreckGrowth(
             s,
             seat.most ?? 1e3,
             // a gun stays readable under what grows on it
-            onGun(p as number[], seat.ship) ? ON_GUN : 1e3,
+            onGun(p, seat.ship) ? ON_GUN : 1e3,
           );
         // the small ones are lost in the haze long before the large ones are
         kind.within = 16 + 26 * size;
