@@ -1,0 +1,69 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "hexagrammos-decagrammus",
+  "family": "wrasse",
+  "name": "Kelp Greenling",
+  "scientificName": "Hexagrammos decagrammus",
+  "size": 0.36,
+  "proportions": {
+    "deep": 0.95,
+    "mouth": {
+      "len": 0.06,
+      "y": -0.25
+    },
+    "eye": {
+      "s": 0.135,
+      "y": 0.45,
+      "r": 0.022,
+      "pupil": 0.55
+    }
+  },
+  "colours": {
+    "iris": "#b05a20"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.2, 0.09, 0.05],
+      "flank": [0.38, 0.22, 0.13],
+      "belly": [0.7, 0.5, 0.32]
+    },
+    "silver": 0,
+    "gloss": 0.35,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.14, 0.07, 0.045],
+        "scale": 9,
+        "cover": 0.28
+      },
+      {
+        "type": "dots",
+        "colour": [0.6, 0.12, 0.008],
+        "density": 34,
+        "radius": 0.34
+      },
+      {
+        "type": "mottle",
+        "colour": [0.62, 0.5, 0.38],
+        "scale": 22,
+        "cover": 0.16
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.82, 0.36, 0.02],
+      "dorsal": [0.6, 0.26, 0.05],
+      "spots": [0.2, 0.06, 0.02]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 4,
+    "speed": 0.14
+  }
+}

@@ -1,11 +1,11 @@
-// Opening a site from the world map: the map left behind swells towards the site's pin and fades,
-// over the site page that is already there underneath. Nothing waits for it and it takes no input.
+// Opening a site: the page left behind (the world map, or the page with the link) swells towards the
+// point picked and fades, over the site page already there underneath. It takes no input.
 import { prefersReducedMotion } from "./shared";
 
 const MS = 700;
 
 /**
- * Goes to `hash` by calling `go`, with the world `stage` taken out of the page and zooming towards the
+ * Goes to `hash` by calling `go`, with `stage` (what is on screen now) taken out of the page and zooming towards the
  * point at `x`, `y` (as parts of its size) over what comes. Going anywhere else, such as back, ends it at once.
  */
 export function zoomInto(

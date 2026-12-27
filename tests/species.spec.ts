@@ -138,3 +138,56 @@ test("a wrong or missing trait fails type checking in code", () => {
   );
   expect([...failed].sort(), out).toEqual([4, 5, 6]);
 });
+
+// Issue #23: the most recorded species of the two sites wear looks of their own.
+const DETAILED: Record<string, string[]> = {
+  "whalers-cove": [
+    "phanerodon-vacca",
+    "sebastes-chrysomelas",
+    "scorpaenichthys-marmoratus",
+    "rhinogobiops-nicholsii",
+    "hermissenda-opalescens",
+    "hexagrammos-decagrammus",
+    "pagurus-hemphilli",
+    "triopha-catalinae",
+    "sebastes-serranoides",
+    "phidiana-hiltoni",
+    "pugettia-producta",
+    "cucumaria-miniata",
+    "henricia-leviuscula",
+    "embiotoca-jacksoni",
+    "mesocentrotus-franciscanus",
+  ],
+  "usat-liberty": [
+    "polycarpa-aurata",
+    "unidentia-sandramillenae",
+    "goniobranchus-geometricus",
+    "lysiosquilla-lisa",
+    "mexichromis-multituberculata",
+    "bodianus-dictynna",
+    "chaetodon-kleinii",
+  ],
+};
+
+test("the most recorded species have entries of their own, with their records kept", () => {
+  const entries = new Set(readEntries().map(([, e]) => e.id));
+  for (const [id, listed] of Object.entries(DETAILED)) {
+    const site = JSON.parse(
+      readFileSync(join(root, "sites", `${id}.json`), "utf8"),
+    ) as {
+      species: Array<{
+        id: string;
+        family?: string;
+        records?: number;
+        source?: string;
+      }>;
+    };
+    for (const species of listed) {
+      const item = site.species.find((s) => s.id === species);
+      expect(entries.has(species), species).toBe(true);
+      expect(item?.records, species).toBeGreaterThan(0);
+      expect(item?.source, species).toContain("iNaturalist");
+      expect(item?.family, species).toBeUndefined();
+    }
+  }
+});

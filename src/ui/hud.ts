@@ -15,7 +15,7 @@ import {
   stepTissues,
 } from "../atlas/buhlmann";
 import { formatLatLon, PALETTE, yawToMapAngleDeg } from "../atlas/topo";
-import { formatTrackCredit, type DiveSound, type MusicTrack } from "../sound";
+import type { DiveSound, MusicTrack } from "../sound";
 import { diverMapPosition, type MiniMapInfo } from "./minimap";
 
 const MONTHS = [
@@ -229,6 +229,25 @@ function element(tag: string, text: string): HTMLElement {
   return e;
 }
 
+/** One track's credit: title and source, artist, licence, and what was changed. */
+function trackCredit(t: MusicTrack): HTMLElement {
+  const link = (href: string, text: string): HTMLElement => {
+    const a = element("a", text) as HTMLAnchorElement;
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  };
+  const li = document.createElement("li");
+  li.append(
+    link(t.sourceUrl, t.title),
+    ` by ${t.artist}, `,
+    link(t.licenceUrl, t.licence),
+    t.changes ? `. ${t.changes}` : "",
+  );
+  return li;
+}
+
 /**
  * Builds the display and wires its panel: month, view and visibility.
  * `onMonth` is told when the diver picks a month.
@@ -377,16 +396,7 @@ export function createDisplay(
       musicBox.classList.toggle("off", tracks.length === 0);
       if (tracks.length > 0 && credits.childElementCount === 0) {
         const list = document.createElement("ul");
-        for (const t of tracks) {
-          const li = document.createElement("li");
-          const link = document.createElement("a");
-          link.href = t.sourceUrl;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = formatTrackCredit(t);
-          li.appendChild(link);
-          list.appendChild(li);
-        }
+        for (const t of tracks) list.append(trackCredit(t));
         credits.replaceChildren(element("span", "Music credits"), list);
       }
     };

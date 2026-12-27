@@ -1,0 +1,102 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "phanerodon-vacca",
+  "family": "damselfish",
+  "name": "Pile Surfperch",
+  "scientificName": "Phanerodon vacca",
+  "size": 0.3,
+  "proportions": {
+    "body": 0.77,
+    "top": [
+      [0, 0.0321],
+      [0.12, 0.1049],
+      [0.32, 0.1658],
+      [0.52, 0.1626],
+      [0.75, 0.1006],
+      [0.92, 0.0471],
+      [1, 0.0471]
+    ],
+    "bot": [
+      [0, -0.0449],
+      [0.12, -0.1027],
+      [0.32, -0.1552],
+      [0.52, -0.1519],
+      [0.75, -0.0942],
+      [0.92, -0.0449],
+      [1, -0.0449]
+    ],
+    "wid": [
+      [0, 0.024],
+      [0.14, 0.044],
+      [0.34, 0.062],
+      [0.52, 0.056],
+      [0.78, 0.028],
+      [1, 0.008]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.24,
+      "r": 0.027,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.06,
+      "y": -0.2
+    },
+    "forked": true
+  },
+  "colours": {
+    "iris": "#c8c0a0"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.22, 0.22, 0.19],
+      "flank": [0.55, 0.55, 0.5],
+      "belly": [0.8, 0.8, 0.74]
+    },
+    "silver": 0.35,
+    "gloss": 0.55,
+    "marks": [
+      {
+        "type": "net",
+        "colour": [0.3, 0.3, 0.26],
+        "density": 26,
+        "width": 0.08
+      },
+      {
+        "type": "bar",
+        "colour": [0.1, 0.09, 0.07],
+        "at": 0.52,
+        "width": 0.055,
+        "slant": 0.02,
+        "soft": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.2, 0.18, 0.14],
+        "at": 0.33,
+        "width": 0.035,
+        "slant": 0,
+        "soft": 0.04
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.29, 0.22],
+      "tail": [0.12, 0.12, 0.11],
+      "pectoral": [0.42, 0.4, 0.33],
+      "pelvic": [0.6, 0.4, 0.1],
+      "edge": [0.08, 0.08, 0.07]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 4,
+    "speed": 0.3
+  }
+}
