@@ -1477,10 +1477,9 @@ test("a landmark for a part lying on the sand stands where the part lies", () =>
       const mark = site.landmarks?.find((l) => l.id === part.id);
       if (!mark || at.x === undefined || part.kind === "chain") continue;
       seen++;
-      expect(
-        Math.hypot(mark.x - at.x, mark.z! - at.z!),
-        part.id,
-      ).toBeLessThan(1.5);
+      expect(Math.hypot(mark.x - at.x, mark.z! - at.z!), part.id).toBeLessThan(
+        1.5,
+      );
     }
   }
   expect(seen).toBeGreaterThan(0);
