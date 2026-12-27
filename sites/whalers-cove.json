@@ -1569,6 +1569,26 @@
       "scientificName": "Ciona savignyi",
       "abundance": 0.4,
       "stream": "own"
+    },
+    {
+      "id": "leptasterias-hexactis",
+      "records": 12,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-star",
+      "name": "Six-Rayed Star",
+      "scientificName": "Leptasterias hexactis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "sclerasterias-heteropaes",
+      "records": 2,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-star",
+      "name": "Tiger Star",
+      "scientificName": "Sclerasterias heteropaes",
+      "abundance": 0.4,
+      "stream": "own"
     }
   ],
   "start": {

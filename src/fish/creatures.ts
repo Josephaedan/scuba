@@ -735,14 +735,17 @@ export class SeaSquirt extends Creature<"sea-squirt"> {
         const axis = norm(way),
           x = norm(cross(axis, [0, 0, 1])),
           z = cross(x, axis);
-        const at = (a: number, b: number): Vec3 => {
+        // the profile's row at a (0 to 1) up the tube
+        const row = (a: number) => {
           const i = Math.min(
               profile.length - 2,
               Math.floor(a * (profile.length - 1)),
             ),
-            f = a * (profile.length - 1) - i,
-            h = profile[i][1] + (profile[i + 1][1] - profile[i][1]) * f,
-            r = profile[i][2] + (profile[i + 1][2] - profile[i][2]) * f,
+            f = a * (profile.length - 1) - i;
+          return profile[i].map((v, j) => v + (profile[i + 1][j] - v) * f);
+        };
+        const at = (a: number, b: number): Vec3 => {
+          const [, h, r] = row(a),
             g = b * 6.28318,
             k = 1 + lumps * Math.sin(g * 3 + h * 23) * Math.sin(h * 17);
           const p = add(
@@ -758,19 +761,7 @@ export class SeaSquirt extends Creature<"sea-squirt"> {
           hi ? (profile.length - 1) * 5 : profile.length - 1,
           hi ? 36 : 10,
           at,
-          (a, b) => {
-            const i = Math.min(
-                profile.length - 2,
-                Math.floor(a * (profile.length - 1)),
-              ),
-              f = a * (profile.length - 1) - i;
-            return [
-              profile[i][0] + (profile[i + 1][0] - profile[i][0]) * f,
-              around(b * 6.28318),
-              0,
-              0,
-            ];
-          },
+          (a, b) => [row(a)[0], around(b * 6.28318), 0, 0],
         );
       };
       // the sac, narrowing into the mouth siphon, over its thick lip and down into the dark

@@ -14,14 +14,14 @@
     "abdomen": {
       "width": 0.095,
       "height": 0.075,
-      "seam": [0.45, 0.018, 0.012]
+      "seam": [0.16, 0.01, 0.008]
     },
     "body": {
-      "base": [0.62, 0.5, 0.42],
+      "base": [0.55, 0.1, 0.008],
       "marks": [
         {
           "type": "mottle",
-          "colour": [0.6, 0.12, 0.01],
+          "colour": [0.4, 0.015, 0.01],
           "scale": 8,
           "cover": 0.4
         },
@@ -29,36 +29,36 @@
           "type": "speckle",
           "colour": [0.82, 0.72, 0.66],
           "density": 45,
-          "cover": 0.14
+          "cover": 0.2
         }
       ]
     },
     "shield": {
-      "base": [0.82, 0.72, 0.66],
+      "base": [0.5, 0.05, 0.015],
       "marks": [
         {
           "type": "mottle",
-          "colour": [0.45, 0.018, 0.012],
+          "colour": [0.7, 0.5, 0.4],
           "scale": 7,
-          "cover": 0.5
+          "cover": 0.32
         },
         {
           "type": "speckle",
           "colour": [0.82, 0.72, 0.66],
           "density": 45,
-          "cover": 0.14
+          "cover": 0.16
         }
       ]
     },
     "tail": {
       "paint": {
-        "base": [0.82, 0.72, 0.66],
+        "base": [0.55, 0.1, 0.008],
         "marks": [
           {
             "type": "mottle",
-            "colour": [0.6, 0.12, 0.01],
-            "scale": 9,
-            "cover": 0.45
+            "colour": [0.82, 0.72, 0.66],
+            "scale": 10,
+            "cover": 0.3
           },
           {
             "type": "speckle",
@@ -76,19 +76,19 @@
       "radius": 0.05,
       "stalk": 0.09,
       "colour": [0.12, 0.03, 0.02],
-      "band": [0.82, 0.72, 0.66]
+      "band": [0.5, 0.4, 0.35]
     },
     "scales": {
       "length": 0.15,
       "width": 0.085,
       "paint": {
-        "base": [0.82, 0.72, 0.66],
+        "base": [0.45, 0.08, 0.02],
         "marks": [
           {
             "type": "mottle",
-            "colour": [0.6, 0.12, 0.01],
+            "colour": [0.82, 0.72, 0.66],
             "scale": 12,
-            "cover": 0.5
+            "cover": 0.3
           },
           {
             "type": "speckle",

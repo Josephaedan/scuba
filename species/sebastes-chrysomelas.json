@@ -62,19 +62,19 @@
       {
         "type": "mottle",
         "colour": [0.8, 0.34, 0.008],
-        "scale": 5.5,
-        "cover": 0.4
+        "scale": 10,
+        "cover": 0.46
       },
       {
         "type": "mottle",
         "colour": [0.012, 0.01, 0.008],
-        "scale": 13,
-        "cover": 0.2
+        "scale": 19,
+        "cover": 0.24
       },
       {
         "type": "mottle",
         "colour": [0.85, 0.55, 0.04],
-        "scale": 24,
+        "scale": 30,
         "cover": 0.14
       }
     ]
