@@ -575,6 +575,115 @@ test("opening a site from the world map zooms in without holding up input; back 
   }
 });
 
+/** Counts every zoom that ever appears, and notes which page each one carries away. */
+async function watchZooms(page: Page): Promise<() => Promise<string[]>> {
+  await page.addInitScript(() => {
+    const w = window as unknown as { zooms: string[] };
+    w.zooms = [];
+    new MutationObserver((changes) => {
+      for (const c of changes)
+        for (const n of c.addedNodes)
+          if (n instanceof Element && n.classList.contains("atlas-zoom"))
+            w.zooms.push(n.firstElementChild?.className ?? "");
+    }).observe(document, { childList: true, subtree: true });
+  });
+  return () =>
+    page.evaluate(() => (window as unknown as { zooms: string[] }).zooms);
+}
+
+test("a site opened from the search or the animals page gets the same zoom as from its pin", async ({
+  page,
+}) => {
+  const zooms = await watchZooms(page);
+  const server = await startStaticServer();
+  const title = page.locator(".site-hero h1");
+  const overlay = page.locator(".atlas-zoom");
+  const search = page.getByPlaceholder("Search sites and animals");
+  const pick = async (name: string) => {
+    await search.fill(name);
+    await page
+      .locator(".atlas-search-item")
+      .filter({ hasText: name })
+      .first()
+      .click();
+    // The page left behind is in the document until the zoom ends.
+    await expect(overlay).toHaveCount(0);
+    await expect(title).toHaveText(name);
+  };
+  try {
+    await page.goto(`${server.base}/index.html#/`);
+    await pick("USAT Liberty");
+    expect(await zooms(), "search on the map").toEqual(["world-stage"]);
+
+    await pick("SS Yongala");
+    expect(await zooms(), "search on a site").toHaveLength(2);
+    expect((await zooms())[1]).toBe("site-page");
+
+    // The site already on screen is only shown, on its first tab.
+    await page.getByRole("tab", { name: /Animals/ }).click();
+    await pick("SS Yongala");
+    expect(await zooms(), "the same site").toHaveLength(2);
+
+    const animal = `${server.base}/index.html#/animals?id=zalophus-californianus`;
+    await page.goto(animal);
+    const link = page.locator('.animals-rec[href^="#/site/"]').first();
+    const name = await link.locator(".animals-rec-name").innerText();
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(overlay).toHaveCount(0);
+    await expect(title).toHaveText(name);
+    expect((await zooms()).at(-1), "animals page").toBe("animals-page");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const before = (await zooms()).length;
+    await pick("MS Zenobia");
+    await page.goto(animal);
+    await link.click();
+    await expect(title).toBeVisible();
+    expect(await zooms(), "no zoom for reduced motion").toHaveLength(before);
+  } finally {
+    server.close();
+  }
+});
+
+test("all twelve months of a site's animals show without sideways scrolling", async ({
+  page,
+}) => {
+  const server = await startStaticServer();
+  try {
+    await page.goto(`${server.base}/index.html#/site/usat-liberty/animals`);
+    for (const width of [1440, 1024, 961, 768, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      // Every month of every row, and of the header, inside the list; nothing to scroll sideways.
+      const cut = await page.evaluate(() => {
+        const list = document.querySelector(".site-animals-list")!;
+        const area = list.getBoundingClientRect();
+        const right = Math.min(area.right, document.body.clientWidth) + 0.5;
+        const months = [...list.querySelectorAll(".mm-grid span")];
+        return {
+          months: months.length >= 24 && months.length % 12 === 0,
+          outside: months.filter((m) => {
+            const box = m.getBoundingClientRect();
+            return box.left < area.left || box.right > right || !box.width;
+          }).length,
+          list: list.scrollWidth - list.clientWidth,
+          page:
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        };
+      });
+      expect(cut, `${width} px`).toEqual({
+        months: true,
+        outside: 0,
+        list: 0,
+        page: 0,
+      });
+    }
+  } finally {
+    server.close();
+  }
+});
+
 const catalogue = JSON.parse(
   fs.readFileSync(path.join(root, "public/atlas-data/sites.json"), "utf8"),
 ) as { id: string; name: string; hasDive: boolean }[];
