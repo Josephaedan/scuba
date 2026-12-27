@@ -1,5 +1,6 @@
 // The magnified view. It looks closely at the patch in the crosshair, as a diver's macro lens does: the eye moves
-// up the line of sight it already had, the view narrows, and what is out of focus goes soft. The diver stays put.
+// up the line of sight it already had, the view narrows, and what is out of focus goes soft. The diver holds their
+// place from when it is asked for (see frame.ts).
 //
 // Where the patch is comes from the depth that was drawn, so it is the same for shaped rock, growth, wrecks and
 // sand, and the eye's way to it is one already seen to be clear.
@@ -59,7 +60,9 @@ interface Target {
 }
 
 export interface Magnifier {
-  /** True while there is a patch to look at, from when it is found until E or a kick. The diver holds still. */
+  /** True from when the view is asked for, before a patch is found, until E or a kick. The diver holds their place. */
+  readonly asked: boolean;
+  /** True while there is a patch to look at, from when it is found until E or a kick. */
   readonly open: boolean;
   /** From 0 (not magnified) to 1, eased. */
   readonly amount: number;
@@ -356,6 +359,9 @@ export function createMagnifier(dev: GPUDevice): Magnifier {
   };
 
   return {
+    get asked() {
+      return wanted;
+    },
     get open() {
       return wanted && !!target;
     },

@@ -2022,127 +2022,52 @@ export function createWreck(
     }
   }
 
+  /**
+   * A deck gun that has lain on the bottom for generations. All of it is grown into the skin, like the hull, so it is
+   * rusty and lumpy and coral grows on it; its parts are thick and stand well apart, so that pedestal, breech, barrel
+   * and muzzle still read. One marked `encrusted` carries so much growth that its mount is one mound.
+   */
   function gun(p: Part, fr: Frame) {
-    const long = p.size?.[0] ?? 5.2;
-    const rad = p.radius ?? 0.22;
-    if (p.encrusted) {
-      // Heavily overgrown 1899 Elswick 6-inch naval gun (Fujikawa Maru): massive coral-coated shield/carriage mount
-      // and a shorter, thick, lumpy branch-like barrel with hanging growth underneath.
-      local(p.id, fr, Math.max(4.5, long + 1.5), (l, up, v) => {
-        const lump =
-          0.14 * vn(l * 2.1 + 3, up * 2.3, v * 2.1) +
-          0.08 * vn(l * 4.7, up * 4.3 + 7, v * 4.7);
-        let d = Math.min(
-          // Wide overgrown pedestal + gun shield/carriage mount
-          cylinder(up - 0.85, hypot2(l, v), 0.85, 1.2),
-          box(l + 0.15, up - 1.75, v, 0.95, 0.85, 1.15) - 0.15,
-          // Rounded upper shield hood
-          cylinder(v, hypot2(l + 0.05, up - 2.15), 1.05, 0.88),
-          // Thick lumpy barrel merged right into the mount (no floating gap)
-          capsule(
-            l,
-            up,
-            v,
-            [0.15, 2.08, 0],
-            [long * 0.88, 2.22, 0],
-            rad * 1.38 + lump,
-          ),
-          // Bulbous encrusted muzzle cluster
-          hypot3(l - long * 0.88, up - 2.22, v) - (rad * 1.65 + lump),
-          // Hanging coral/hydroid mass underneath mid-barrel and muzzle
-          capsule(
-            l,
-            up,
-            v,
-            [long * 0.72, 2.02, 0],
-            [long * 0.76, 1.25, 0.08],
-            0.22 + lump * 0.5,
-          ),
-        );
-        // Shallow underside flare where barrel meets mount
-        d = Math.min(d, box(l - 0.55, up - 1.85, v, 0.65, 0.35, 0.55) - 0.08);
-        return d + lump * 0.45;
-      });
-      // Soft overgrown guide tube along the barrel core so growth clusters densely along it
+    const long = p.size?.[0] ?? 5.2,
+      rad = p.radius ?? 0.22;
+    const part = (
+      from: [number, number, number],
+      to: [number, number, number],
+      radius: number,
+      solid?: number,
+    ) =>
       tubes.push({
         id: p.id,
-        a: point(fr, 0.2, 2.08, 0),
-        b: point(fr, long * 0.88, 2.22, 0),
-        radius: rad * 1.18,
-        solid: 0.48,
+        a: point(fr, ...from),
+        b: point(fr, ...to),
+        radius,
+        solid,
+        // straight and even, whatever the growth on it does
+        fitting: true,
         grown: true,
       });
-      return;
+    // the barrel first, in two tapered lengths, and the muzzle's swollen mouth
+    part([0, 2.02, 0], [long * 0.55, 2.15, 0], rad * 1.1, 0.42);
+    part([long * 0.55, 2.15, 0], [long, 2.25, 0], rad * 0.7, 0.35);
+    part([long - 0.25, 2.24, 0], [long, 2.25, 0], rad * 1.25);
+    // the recoil cylinder slung under its root
+    part([0, 1.62, 0], [long * 0.34, 1.73, 0], 0.13);
+    // pedestal and its turntable, breech, and the two cheeks that carry the trunnions
+    part([0, 0.2, 0], [0, 1.1, 0], 0.6, 0.9);
+    for (const side of [-1, 1]) {
+      part([-0.6, 1.2, side * 0.6], [0.6, 1.2, side * 0.6], 0.2);
+      part([-0.35, 1.45, side * 0.55], [0.15, 2, side * 0.55], 0.24, 0.5);
     }
-    local(p.id, fr, Math.max(4, long), (l, up, v) =>
-      Math.min(
-        // Heavy conical pedestal bolted to the deck
-        cylinder(up - 0.65, hypot2(l, v), 0.65, 1.05),
-        // Turntable flange ring
-        cylinder(up - 1.32, hypot2(l, v), 0.16, 1.25),
-        // Carriage cheeks / side trunnion brackets
-        box(l - 0.1, up - 1.75, Math.abs(v) - 0.55, 0.45, 0.48, 0.22),
-        // Breech block behind trunnions
-        box(l + 0.65, up - 2.02, v, 0.55, 0.34, 0.42),
-      ),
-    );
-    // Crisp tapered barrel, recoil cradle cylinders, trunnion pin, elevating wheel and shoulder mount
-    tubes.push(
-      // Main barrel (tapered toward muzzle)
-      {
-        id: p.id,
-        a: point(fr, 0.1, 2.02, 0),
-        b: point(fr, long * 0.55, 2.15, 0),
-        radius: rad * 1.15,
-        solid: 0.42,
-        fitting: true,
-        crisp: true,
-      },
-      {
-        id: p.id,
-        a: point(fr, long * 0.55, 2.15, 0),
-        b: point(fr, long, 2.25, 0),
-        radius: rad * 0.72,
-        solid: 0.35,
-        fitting: true,
-        crisp: true,
-      },
-      // Twin recoil recuperator cylinders under/over barrel
-      {
-        id: p.id,
-        a: point(fr, 0.05, 1.72, -0.22),
-        b: point(fr, long * 0.36, 1.82, -0.22),
-        radius: 0.12,
-        fitting: true,
-        crisp: true,
-      },
-      {
-        id: p.id,
-        a: point(fr, 0.05, 1.72, 0.22),
-        b: point(fr, long * 0.36, 1.82, 0.22),
-        radius: 0.12,
-        fitting: true,
-        crisp: true,
-      },
-      // Trunnion cross-axle
-      {
-        id: p.id,
-        a: point(fr, -0.05, 2.02, -0.82),
-        b: point(fr, -0.05, 2.02, 0.82),
-        radius: 0.1,
-        fitting: true,
-        crisp: true,
-      },
-      // Side elevating handwheel bracket
-      {
-        id: p.id,
-        a: point(fr, 0.25, 1.85, -0.78),
-        b: point(fr, 0.25, 1.85, -0.55),
-        radius: 0.26,
-        fitting: true,
-        crisp: true,
-      },
-    );
+    part([-1, 1.98, 0], [0.2, 2.02, 0], 0.36, 0.6);
+    // the elevating handwheel on one side
+    part([0.25, 1.75, -0.95], [0.25, 1.75, -0.7], 0.25);
+    if (!p.encrusted) return;
+    for (const side of [-1, 1])
+      part([-0.45, 1.6, side * 0.6], [0.35, 1.7, side * 0.6], 0.45, 0.7);
+    part([-0.3, 2.45, -0.45], [-0.1, 2.45, 0.45], 0.42, 0.6);
+    // the clump on the muzzle, and what hangs below the barrel
+    part([long * 0.9, 2.2, 0], [long * 0.93, 2.25, 0], rad * 1.5);
+    part([long * 0.72, 2.05, 0], [long * 0.75, 1.55, 0.08], 0.16);
   }
 
   function debris(p: Part, fr: Frame) {

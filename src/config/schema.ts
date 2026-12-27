@@ -247,7 +247,7 @@ const Part = fact({
     .boolean()
     .optional()
     .describe(
-      "Heavily overgrown WWII gun silhouette: thick lumpy branch-like barrel on an overgrown carriage shield.",
+      "A gun so thickly grown over that its mount is one mound, with a clump on the muzzle.",
     ),
 });
 
