@@ -165,7 +165,9 @@ export const terrainLayered = (
     /*wgsl*/ `
 const WRECK_OVERGROWTH:f32=${wgslNum(look.overgrowth)};
 const WRECK_RUST:f32=${wgslNum(look.rust)};
-struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f${carried ? `,@location(4)m:f32` : ""}};
+struct O{@invariant @builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f${carried ? `,@location(4)m:f32` : ""}};
+// the same place as vs gives, and nothing else: laid down first, so that what the ground hides is never shaded
+@vertex fn vsDepth(@location(0)p:vec3f)->@invariant @builtin(position)vec4f{return g.vp*vec4f(p,1.);}
 // a point of a seabed tile, which is in the open: its normal's length already says sand or rock, and its light is
 // baked as the block's was, so that no edge shows between them. Its points are ten numbers, the last two that light.
 @vertex fn vsSea(@builtin(vertex_index)v:u32)->O{let o=v*10u;let q=seaShape(o);let nrm=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);

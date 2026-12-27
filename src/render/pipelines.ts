@@ -83,6 +83,8 @@ export function pipe(
 export interface Pipelines {
   pT: GPURenderPipeline;
   pSea?: GPURenderPipeline;
+  /** The ground of a wreck or slope site again, depth only. */
+  pDepth?: GPURenderPipeline;
   pF: GPURenderPipeline;
   pS: GPURenderPipeline;
   pN: GPURenderPipeline;
@@ -181,6 +183,42 @@ export function shagPipeline(
   ]);
 }
 
+/** Writes the ground's depth and no colour, from the first of its vertex buffers. */
+function depthPipeline(
+  dev: GPUDevice,
+  code: string,
+  label: string,
+): Promise<GPURenderPipeline> {
+  const m = mod(dev, code, label);
+  return quiet(
+    dev.createRenderPipelineAsync({
+      label,
+      layout: "auto",
+      vertex: {
+        module: m,
+        entryPoint: "vsDepth",
+        buffers: [{ arrayStride: 32, attributes: fl([0, 3]) }],
+      },
+      // the pass has a colour target, which this leaves alone
+      fragment: {
+        module: mod(
+          dev,
+          "@fragment fn fs()->@location(0)vec4f{return vec4f(0);}",
+          label,
+        ),
+        targets: [{ format: HF, writeMask: 0 }],
+      },
+      primitive: { topology: "triangle-list", cullMode: "none" },
+      depthStencil: {
+        format: DF,
+        depthWriteEnabled: true,
+        depthCompare: "less-equal",
+      },
+      multisample: { count: 4 },
+    }),
+  );
+}
+
 /** Terrain, fish, sky, snow and post, in the prototype's order. `query` is the terrain's WGSL. */
 export function scenePipelines(
   dev: GPUDevice,
@@ -218,6 +256,9 @@ export function scenePipelines(
   const pSea = layered
     ? pipe(dev, terrain + query, "terrain", [], { vs: "vsSea" })
     : undefined;
+  const pDepth = layered
+    ? depthPipeline(dev, terrain + query, "terrain depth")
+    : undefined;
   const pF = pipe(
     dev,
     (drawn ? graphic(FISH) : FISH) + query,
@@ -236,10 +277,11 @@ export function scenePipelines(
   });
   const pP = pipe(dev, POST + query, "post", [], { post: 1, fmt });
   return quiet(
-    Promise.all([pT, pF, pS, pN, pP, pSea]).then(
-      ([pT, pF, pS, pN, pP, pSea]) => ({
+    Promise.all([pT, pF, pS, pN, pP, pSea, pDepth]).then(
+      ([pT, pF, pS, pN, pP, pSea, pDepth]) => ({
         pT,
         pSea,
+        pDepth,
         pF,
         pS,
         pN,

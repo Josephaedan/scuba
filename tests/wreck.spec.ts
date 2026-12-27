@@ -55,6 +55,21 @@ test("the site loads, named and marked as approximate", async ({ page }) => {
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
+test("growth outside the picture is not sent to the card", async ({ page }) => {
+  // Looking along the wreck from over its deck, and then from the same place up into open water, where the old cone of view still reached the deck.
+  const sent = async (pitch: number) => {
+    await openDive(
+      page,
+      `${url}&quality=full&loading=off&cam=-8.2,-3.9,-1.7,0.048,${pitch}`,
+    );
+    return page.evaluate(() => window.__quality().growthDrawn!.total);
+  };
+  const along = await sent(-0.64),
+    up = await sent(0.6);
+  expect(along, "pieces drawn over the deck").toBeGreaterThan(1000);
+  expect(up, "pieces drawn looking up").toBeLessThan(along * 0.05);
+});
+
 test("the built wreck has the researched size, lie and depths", () => {
   const m = measure(buildTerrain(parseSite(siteJson())));
   const near = (value: number, want: number, within: number, what: string) =>
