@@ -14,6 +14,7 @@ import { POST } from "../shaders/post";
 import { SKY } from "../shaders/sky";
 import { shag } from "../shaders/shag";
 import { SNOW } from "../shaders/snow";
+import { TERRAIN_DEPTH } from "../shaders/terrain";
 import { DF, HF, mod } from "./gpu";
 
 /* Every pipeline here is compiled off the graphics process's main thread, side by side. Compiled in place they
@@ -184,31 +185,18 @@ export function shagPipeline(
 }
 
 /** Writes the ground's depth and no colour, from the first of its vertex buffers. */
-function depthPipeline(
-  dev: GPUDevice,
-  code: string,
-  label: string,
-): Promise<GPURenderPipeline> {
-  const m = mod(dev, code, label);
+function depthPipeline(dev: GPUDevice): Promise<GPURenderPipeline> {
+  const m = mod(dev, TERRAIN_DEPTH, "terrain depth");
   return quiet(
     dev.createRenderPipelineAsync({
-      label,
+      label: "terrain depth",
       layout: "auto",
       vertex: {
         module: m,
-        entryPoint: "vsDepth",
         buffers: [{ arrayStride: 32, attributes: fl([0, 3]) }],
       },
       // the pass has a colour target, which this leaves alone
-      fragment: {
-        module: mod(
-          dev,
-          "@fragment fn fs()->@location(0)vec4f{return vec4f(0);}",
-          label,
-        ),
-        targets: [{ format: HF, writeMask: 0 }],
-      },
-      primitive: { topology: "triangle-list", cullMode: "none" },
+      fragment: { module: m, targets: [{ format: HF, writeMask: 0 }] },
       depthStencil: {
         format: DF,
         depthWriteEnabled: true,
@@ -256,9 +244,7 @@ export function scenePipelines(
   const pSea = layered
     ? pipe(dev, terrain + query, "terrain", [], { vs: "vsSea" })
     : undefined;
-  const pDepth = layered
-    ? depthPipeline(dev, terrain + query, "terrain depth")
-    : undefined;
+  const pDepth = layered ? depthPipeline(dev) : undefined;
   const pF = pipe(
     dev,
     (drawn ? graphic(FISH) : FISH) + query,

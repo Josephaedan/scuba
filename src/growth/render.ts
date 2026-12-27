@@ -398,8 +398,8 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     return b;
   };
 
-  /** The pieces added in this frame. */
-  const added = new Set<Growth>();
+  /** Counts the frames, so that each piece's row can say when it was last added. */
+  let frame = 0;
   const rows = new Map<
     Growth,
     {
@@ -410,6 +410,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       sh: number;
       targetSh: number;
       sun: number;
+      frame: number;
     }
   >();
   const makeRow = (p: Growth, sp: number, morph: number) => {
@@ -591,7 +592,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     },
     begin(slot, dir, opts) {
       for (const b of byLevel) b.n = 0;
-      added.clear();
+      frame++;
       open = SPECIES.map((s) => openness(s.data, slot));
       pending.length = 0;
       settlingCount = 0;
@@ -640,7 +641,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     forget(o) {
       rows.delete(o);
     },
-    drew: (p) => added.has(p),
+    drew: (p) => rows.get(p)?.frame === frame,
     add(p, distance, share = 1, seenAt = distance, close = false) {
       const fadeMul =
         share * (curDensity >= 1 ? 1 : growthFade(growthKeep(p.p), curDensity));
@@ -664,6 +665,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
             sh: row[13],
             targetSh: row[13],
             sun: -1,
+            frame: 0,
           }),
         );
       }
@@ -695,7 +697,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         r.row[13] = r.sh;
       }
       if (p.seat) drawnAt(p, distance, r.row);
-      added.add(p);
+      r.frame = frame;
       // The shaders move corners: a surge and a current that bend the top, lumps, stirring tentacles.
       const ext = extents[r.sp],
         size = r.row[3];
