@@ -1,0 +1,47 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "mesocentrotus-franciscanus",
+  "family": "urchin",
+  "name": "Red Sea Urchin",
+  "scientificName": "Mesocentrotus franciscanus",
+  "size": 0.2,
+  "proportions": {
+    "spines": 340,
+    "spine": 0.33,
+    "spineWidth": 0.0085
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.22, 0.004, 0.022],
+      "flank": [0.3, 0.006, 0.03],
+      "belly": [0.14, 0.004, 0.02]
+    },
+    "silver": 0,
+    "gloss": 0.35,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.4, 0.012, 0.075],
+        "scale": 22,
+        "cover": 0.3
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.28, 0.006, 0.035]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 6,
+    "speed": 0
+  }
+}

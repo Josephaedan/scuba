@@ -54,6 +54,8 @@ const proportions = z.strictObject({
   relief: num.optional(),
   /** Tall spiny notched front dorsal fin and fan-like pectorals (rockfish). */
   spiny: z.boolean().optional(),
+  /** A deeply forked tail (surfperch). */
+  forked: z.boolean().optional(),
 });
 
 /** For families whose shape the family class holds: an entry gives only what differs. */
@@ -73,8 +75,12 @@ const shape = z.strictObject({
   headDown: z.number().min(0).max(0.95).optional(),
   /** A tall first dorsal fin of separate spines (gobies and hawkfish). */
   spiny: z.boolean().optional(),
-  /** A deeply forked tail (cardinalfish). */
-  forked: z.boolean().optional(),
+  /** Short spines standing on the hide: how many, and how long. */
+  spikes: z.tuple([z.int().min(0).max(200), num.min(0)]).optional(),
+});
+const cucumberShape = shape.extend({
+  /** A crown of bushy feeding tentacles at the head end: how many. */
+  crown: z.int().min(0).max(20).optional(),
 });
 const urchinShape = z.strictObject({
   ...outline,
@@ -289,7 +295,8 @@ export const families = {
   porcupinefish: animal("porcupinefish", shape),
   cuttlefish: animal("cuttlefish", shape),
   octopus: animal("octopus", shape),
-  "sea-cucumber": animal("sea-cucumber", shape),
+  "sea-cucumber": animal("sea-cucumber", cucumberShape),
+  "sea-squirt": animal("sea-squirt", shape),
   urchin: animal("urchin", urchinShape),
   "sea-star": animal("sea-star", starShape),
   "feather-star": animal("feather-star", starShape),
@@ -349,6 +356,7 @@ export const speciesEntry = z.discriminatedUnion("family", [
   families.cuttlefish,
   families.octopus,
   families["sea-cucumber"],
+  families["sea-squirt"],
   families.urchin,
   families["sea-star"],
   families["feather-star"],

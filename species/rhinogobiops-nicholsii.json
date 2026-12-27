@@ -1,0 +1,53 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "rhinogobiops-nicholsii",
+  "family": "goby",
+  "name": "Blackeye Goby",
+  "scientificName": "Rhinogobiops nicholsii",
+  "size": 0.12,
+  "proportions": {
+    "eye": {
+      "s": 0.11,
+      "y": 0.58,
+      "r": 0.038,
+      "pupil": 0.82
+    }
+  },
+  "colours": {
+    "iris": "#1c1008"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.38, 0.15, 0.05],
+      "flank": [0.66, 0.32, 0.13],
+      "belly": [0.82, 0.6, 0.4]
+    },
+    "silver": 0,
+    "gloss": 0.4,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.5, 0.2, 0.06],
+        "scale": 20,
+        "cover": 0.3
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.82, 0.47, 0.08],
+      "pectoral": [0.8, 0.62, 0.42],
+      "pelvic": [0.05, 0.04, 0.035],
+      "spineTip": [0.008, 0.008, 0.008]
+    },
+    "opacity": 0.86
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 6,
+    "speed": 0.08
+  }
+}

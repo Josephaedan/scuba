@@ -2,7 +2,7 @@
 
 A WebGPU dive over a reef described by a JSON configuration, written in TypeScript, paired with a Dive Atlas home page. Richelieu Rock is the default site. The build writes two pages in `dist/`: `index.html` (the Dive Atlas, no WebGPU required) and `dive.html` (the 3D WebGPU dive). Old links with `?site=` on `index.html` redirect to `dive.html` with all query options kept.
 
-The atlas moves a little: soft light and faint animal shadows on the world map and on each site's map, a pulse where a dive starts, and a short zoom from the map into a site. All of it stands still or is left out for visitors who ask for reduced motion, and rests in a hidden tab or out of view. On a site's map the shadow is of an animal recorded at that site, or a small school of fish.
+The atlas moves a little: soft light and faint animal shadows on the world map and on each site's map, a pulse where a dive starts, and a short zoom into a site, from its pin, the search or the Animals page. All of it stands still or is left out for visitors who ask for reduced motion, and rests in a hidden tab or out of view. On a site's map the shadow is of an animal recorded at that site, or a small school of fish.
 
 **Not for dive planning or real diving.** Parts of the reef shapes are guessed, not surveyed. Fish positions are random. The dive computer's no-stop time is simulated with Bühlmann ZH-L16C (1995, air). Do not use this to plan a dive.
 
@@ -158,12 +158,12 @@ Each family is a class with the body shape, fins and way of moving its species s
 
 - `src/fish/families.ts`: `jack`, `snapper`, `clownfish`, `angelfish`, `pufferfish`, `boxfish`, `billfish`, `shark`, `grouper`, `barracuda`, `damselfish`, `lionfish`, `batfish`, `moorish-idol`, `moray`.
 - `src/fish/reef-families.ts`: `butterflyfish`, `surgeonfish`, `wrasse`, `parrotfish`, `triggerfish` (also filefish), `goatfish`, `fusilier`, `squirrelfish` (also soldierfish), `cardinalfish`, `goby` (also blennies), `scorpionfish` (also stonefish), `anglerfish` (frogfish, with a lure), `pipefish` (also ghost pipefish), `porcupinefish`.
-- `src/fish/creatures.ts`: `cuttlefish`, `octopus`, `urchin`, `sea-star`, `feather-star`, `sea-cucumber`. They build their own meshes.
+- `src/fish/creatures.ts`: `cuttlefish`, `octopus`, `urchin`, `sea-star`, `feather-star`, `sea-cucumber`, `sea-squirt`. They build their own meshes.
 - `src/macro/`: `nudibranch`, `shrimp`, `mantis-shrimp`, `crab`, `snail` and `seahorse`, the small animals. Their meshes carry the colours of the entry's marks, with no skin textures; see [Small animals](#small-animals).
 
 A family has one definition of the traits it accepts, in `src/species/schema.ts`, written with zod. It gives the check at run time, the TypeScript types and the published `schema/species.v1.schema.json`. The patterns are named, parameterised WGSL in `src/species/patterns.ts` and `fins.ts`; `marks` and `painted` describe an animal as a list of bars, stripes, spots and nets. Animals that do not only swim by beating a tail (rippling fins, arms, sitting on rock) are drawn by `src/shaders/animal.ts`.
 
-**To add a species that fits a family**, copy a relative's file in `species/`, change it, and list its ID in the site file. No code is needed. A few shape options add what one outline cannot: `frills` (ragged flaps of skin) and `headDown` (how steeply a hovering animal hangs), `spiny` (a hawkfish's first dorsal fin, on `goby`), `forked` (a swallow tail, on `cardinalfish`) and, on urchins, `bands` (bare bands between the spines). `proportions` may give the body length, outlines, eye and mouth; anything left out comes from the family.
+**To add a species that fits a family**, copy a relative's file in `species/`, change it, and list its ID in the site file. No code is needed. A few shape options add what one outline cannot: `frills` (ragged flaps of skin) and `headDown` (how steeply a hovering animal hangs), `spiny` (a hawkfish's first dorsal fin, on `goby`), `forked` (a swallow tail, on `cardinalfish` and `damselfish`, for surfperches), `spikes` (how many short spines stand on the hide, and how long), `crown` (bushy feeding tentacles, on `sea-cucumber`) and, on urchins, `bands` (bare bands between the spines). `proportions` may give the body length, outlines, eye and mouth; anything left out comes from the family.
 
 The module is given one bundle (`DiveBundle`, in `src/species/bundle.ts`): the site configuration, and the entries for the species it lists.
 
