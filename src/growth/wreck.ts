@@ -220,6 +220,31 @@ interface Seat {
   full?: [number, number];
 }
 
+/**
+ * A seat with all its fields, set or not, from the start: hundreds of thousands are tried millions of times over, and
+ * seats of one shape are read several times faster than seats of many.
+ */
+const seatOf = (
+  on: On,
+  ship: WreckShape,
+  p: number[],
+  n: number[],
+  l?: number[],
+  most?: number,
+  rimLean?: number[],
+): Seat => ({
+  on,
+  ship,
+  p,
+  n,
+  l,
+  most,
+  rimLean: rimLean as Vec3 | undefined,
+  edge: undefined,
+  room: undefined,
+  full: undefined,
+});
+
 /** How near a seat is to an edge of its ship. A seat is tried many times over. */
 const edgeAt = (seat: Seat): number =>
   (seat.edge ??= seat.ship.edge(seat.p as Vec3));
@@ -268,13 +293,21 @@ function crustSeats(
       const lit = Math.max(DIM, light);
       if (dark.has(cell)) continue;
       dark.add(cell);
-      shade.push({ on: "plate", ship, p, n, l: [lit, V[at + 7]] });
+      shade.push(seatOf("plate", ship, p, n, [lit, V[at + 7]]));
       continue;
     }
     taken.add(cell);
-    const seat: Seat = { on: "plate", ship, p, n, l: [light, V[at + 7]] };
-    if (rim) Object.assign(seat, { most: 0.6, rimLean: n });
-    out.push(seat);
+    out.push(
+      seatOf(
+        "plate",
+        ship,
+        p,
+        n,
+        [light, V[at + 7]],
+        rim ? 0.6 : undefined,
+        rim ? n : undefined,
+      ),
+    );
   }
 }
 
@@ -309,20 +342,16 @@ function seats(T: Terrain, R: Rng): Record<On | "shade", Seat[]> {
       n = [V[at + 3] / long, V[at + 4] / long, V[at + 5] / long];
     const ship = ships.find((s) => s.distance(p[0], p[1], p[2]) < 0.4);
     if (ship && open("hull", ship, p, n))
-      out.hull.push({ on: "hull", ship, p, n, l: [V[at + 6], V[at + 7]] });
+      out.hull.push(seatOf("hull", ship, p, n, [V[at + 6], V[at + 7]]));
     else if (
       ship &&
       V[at + 6] > 0.04 &&
       p[1] < -1 &&
       p[1] - floorHeight(p[0], p[2]) > 0.4
     )
-      out.shade.push({
-        on: "hull",
-        ship,
-        p,
-        n,
-        l: [Math.max(DIM, V[at + 6]), V[at + 7]],
-      });
+      out.shade.push(
+        seatOf("hull", ship, p, n, [Math.max(DIM, V[at + 6]), V[at + 7]]),
+      );
   }
   if (T.crust) {
     crustSeats(T, T.crust, out.plate, out.shade);
@@ -353,7 +382,7 @@ function seats(T: Terrain, R: Rng): Record<On | "shade", Seat[]> {
             !ship.shaded(off, norm(add(n as Vec3, [0, 1, 0])), 10) ||
             !ship.shaded(off, n as Vec3, 10)
           )
-            out.plate.push({ on: "plate", ship, p, n, most });
+            out.plate.push(seatOf("plate", ship, p, n, undefined, most));
         }
       }
     }
@@ -377,13 +406,9 @@ function seats(T: Terrain, R: Rng): Record<On | "shade", Seat[]> {
           ),
           p = add(add(t.a, run, R.next()), n, t.radius * 0.7);
         if (open("rod", ship, p, n))
-          out.rod.push({
-            on: "rod",
-            ship,
-            p,
-            n,
-            most: Math.max(0.3, 4 * t.radius),
-          });
+          out.rod.push(
+            seatOf("rod", ship, p, n, undefined, Math.max(0.3, 4 * t.radius)),
+          );
       }
     }
   }
