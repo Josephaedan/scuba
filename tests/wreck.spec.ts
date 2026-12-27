@@ -82,7 +82,7 @@ test("the built wreck has the researched size, lie and depths", () => {
   expect(m.shore, "metres from the beach").toBeLessThan(50);
   expect(m.shallowest).toBeGreaterThan(2);
   expect(m.shallowest).toBeLessThan(6);
-  near(m.deepest, 30, 5, "deepest point");
+  near(m.deepest, 30, 1.5, "deepest point");
   // Bearing 54 deg (best fit to recorded depths along heading 323 deg) brings stern features close to the map.
   near(depthOf("rudder"), 12.5, 3, "rudder swim-through");
   near(depthOf("stern-porthole-111"), 16, 2.5, "portholes");
@@ -94,9 +94,9 @@ test("the built wreck has the researched size, lie and depths", () => {
   near(depthOf("gears"), 16, 2.5, "gears");
   near(depthOf("hold-entry"), 17.5, 2.5, "lower hold entry");
   near(depthOf("bulkhead"), 16.5, 3, "collapsed bulkhead");
-  near(depthOf("boom-upper"), 29, 3, "booms");
-  near(depthOf("anchor"), 31.5, 3, "anchor");
-  near(m.parts["anchor-chain"].max, 33, 3, "anchor chain");
+  near(depthOf("boom-upper"), 28, 1.5, "booms");
+  near(depthOf("anchor"), 28, 1.5, "anchor");
+  near(m.parts["anchor-chain"].max, 30, 1.5, "anchor chain");
   for (const [name, width] of Object.entries(m.clearances))
     expect(
       width,
@@ -1465,4 +1465,23 @@ test("no gun on a long-sunk wreck is drawn bare: it is grown into the skin, like
       id,
     ).toEqual([]);
   }
+});
+
+test("a landmark for a part lying on the sand stands where the part lies", () => {
+  const site = parseSite(siteJson());
+  let seen = 0;
+  for (const piece of site.terrain.pieces) {
+    if (piece.type !== "wreck") continue;
+    for (const part of piece.parts ?? []) {
+      const at = part.at as { x?: number; z?: number };
+      const mark = site.landmarks?.find((l) => l.id === part.id);
+      if (!mark || at.x === undefined || part.kind === "chain") continue;
+      seen++;
+      expect(
+        Math.hypot(mark.x - at.x, mark.z! - at.z!),
+        part.id,
+      ).toBeLessThan(1.5);
+    }
+  }
+  expect(seen).toBeGreaterThan(0);
 });
