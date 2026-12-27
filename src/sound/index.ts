@@ -9,7 +9,7 @@ import { createDiveSynth, type DiveSynth } from "./synth";
 import { MUSIC_TRACKS, type MusicTrack } from "./tracks";
 
 export type { MusicTrack } from "./tracks";
-export { formatTrackCredit, MUSIC_TRACKS } from "./tracks";
+export { MUSIC_TRACKS } from "./tracks";
 export {
   createBreathModel,
   type BreathPhase,
