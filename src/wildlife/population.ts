@@ -172,8 +172,7 @@ export function populate(
                 (b === "perch" && Math.abs(w.n[1]) > 0.6) ||
                 (b === "hover" && w.n[1] > 0.5) ||
                 // a jelly hangs in open water
-                (Fi.family === "jellyfish" &&
-                  field.distance(add(w.p, w.n, 1.4)) < 0.6))
+                (Fi.openWater && field.distance(add(w.p, w.n, 1.4)) < 0.6))
             );
             a = add(
               w.p,
@@ -201,7 +200,8 @@ export function populate(
             rng,
             path: life.b === "cruise" ? life.path : undefined,
             ph: R() * 9,
-            to: 0,
+            // a ray lies a while before it first moves, each its own time
+            to: Fi.onSand ? 8 + ((i * 7.3 + Fi.id * 3.1) % 20) : 0,
             tint: rr(0.88, 1.1),
             sd: R() * 6,
             bend: 0,

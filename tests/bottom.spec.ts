@@ -62,11 +62,13 @@ const found = (page: Page) =>
           up = (f.up ?? [0, 1, 0]) as number[];
         return {
           id: f.F.key as string,
+          speed: (f.sp ?? 0) as number,
           family: f.F.family as string,
           overSand: y - floorHeight(x, z),
           rock: distance([x, y, z]),
           level:
-            up.reduce((s, v, i) => s + v * normal[i], 0) / Math.hypot(...normal),
+            up.reduce((s, v, i) => s + v * normal[i], 0) /
+            Math.hypot(...normal),
         };
       });
   });
@@ -97,6 +99,8 @@ for (const [site, want] of Object.entries(SITES))
     for (const a of animals) {
       const say = `${a.id} ${JSON.stringify(a)}`;
       if (a.family === "ray") {
+        // lying still when the dive begins, not already swimming off
+        expect(a.speed, say).toBe(0);
         // on the sand, lying along it: neither floating nor sunk
         expect(a.overSand, say).toBeGreaterThan(-0.02);
         expect(a.overSand, say).toBeLessThan(0.06);

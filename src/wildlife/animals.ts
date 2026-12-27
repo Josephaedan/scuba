@@ -78,12 +78,9 @@ function glide(f: Individual, sc: Scene, dt: number): void {
     speed = 0.7;
     f.to = 6;
   } else if (speed === 0 && f.to < 0) {
-    // the first call only sets how long it lies
-    if (f.to > -1) {
-      f.t = add(f.h, [rr(-3, 3), 0, rr(-3, 3)]);
-      speed = f.v;
-      f.to = rr(7, 14);
-    } else f.to = rr(2, 25);
+    f.t = add(f.h, [rr(-3, 3), 0, rr(-3, 3)]);
+    speed = f.v;
+    f.to = rr(7, 14);
   }
   if (speed > 0) {
     const to = sub(f.t, f.p),

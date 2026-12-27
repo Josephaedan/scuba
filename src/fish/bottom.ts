@@ -287,15 +287,14 @@ export class Ray extends Creature<"ray"> {
       const eye = front(0) - (this.outline === "skate" ? 0.17 : 0.11);
       for (const side of [1, -1]) {
         const t = (side * 0.045) / D.half,
-          c = (eye - front(Math.abs(t))) / (rear(Math.abs(t)) - front(Math.abs(t))),
+          c =
+            (eye - front(Math.abs(t))) /
+            (rear(Math.abs(t)) - front(Math.abs(t))),
           base = at(t, c, true);
-        blob(
-          put,
-          add(base, [0, 0.002, 0]),
-          [0.032, 0.02, 0.022],
-          hi ? 12 : 5,
-          [0.5 - eye - 0.02, 0.5 - eye + 0.02],
-        );
+        blob(put, add(base, [0, 0.002, 0]), [0.032, 0.02, 0.022], hi ? 12 : 5, [
+          0.5 - eye - 0.02,
+          0.5 - eye + 0.02,
+        ]);
         eyeDome(
           put,
           hi,
@@ -356,7 +355,12 @@ export class BrittleStar extends Creature<"brittle-star"> {
         },
         (a, b) => {
           const g = b * 6.28318;
-          return [a * 0.15, Math.abs(Math.sin((2.5 * (g - 0.3)) % 3.14159)) * 0.3, 0, 0];
+          return [
+            a * 0.15,
+            Math.abs(Math.sin((2.5 * (g - 0.3)) % 3.14159)) * 0.3,
+            0,
+            0,
+          ];
         },
         () => [0, 1, 0],
       );
@@ -394,7 +398,8 @@ export class BrittleStar extends Creature<"brittle-star"> {
             side = norm(cross(along, [0, 1, 0]));
           for (const s of [1, -1]) {
             const base = add(path(t), side, s * radius(t) * 0.8),
-              len = this.spine * (1 - 0.5 * t) * (0.8 + 0.4 * noise(i + k * 31)),
+              len =
+                this.spine * (1 - 0.5 * t) * (0.8 + 0.4 * noise(i + k * 31)),
               tip = add(add(base, side, s * len), along, len * 0.45);
             tip[1] += len * (0.25 + 0.3 * noise(i * 3 + k));
             cone(
@@ -439,11 +444,7 @@ export class Lobster extends Creature<"lobster"> {
         cone(
           put,
           base,
-          add(base, [
-            0.022,
-            0.02 * Math.cos(g) + 0.006,
-            0.014 * Math.sin(g),
-          ]),
+          add(base, [0.022, 0.02 * Math.cos(g) + 0.006, 0.014 * Math.sin(g)]),
           0.0065,
           [0.02, 0.29],
           i,
@@ -490,7 +491,13 @@ export class Lobster extends Creature<"lobster"> {
       }
       for (const side of [1, -1]) {
         // eyes on short stalks, under a pair of horns
-        blob(put, [0.265, 0.15, side * 0.05], [0.026, 0.024, 0.022], n, [0, 0.05]);
+        blob(
+          put,
+          [0.265, 0.15, side * 0.05],
+          [0.026, 0.024, 0.022],
+          n,
+          [0, 0.05],
+        );
         eyeDome(
           put,
           hi,
@@ -589,6 +596,7 @@ export class Lobster extends Creature<"lobster"> {
 export class Jellyfish extends Creature<"jellyfish"> {
   readonly family = "jellyfish";
   motion = 12;
+  openWater = true;
   relief = 0;
   /** The bell's height, its width being 1. */
   tall = 0.4;
@@ -604,7 +612,9 @@ export class Jellyfish extends Creature<"jellyfish"> {
       const bell = (a: number, b: number, in_ = 0): Vec3 => {
         const p = a * 1.62,
           g = b * 6.28318,
-          r = (0.5 - in_) * Math.sin(Math.min(p, 1.5708)) ** 0.85 *
+          r =
+            (0.5 - in_) *
+            Math.sin(Math.min(p, 1.5708)) ** 0.85 *
             (1 - 0.05 * Math.max(0, a - 0.9) * 10);
         return [
           Math.cos(g) * r,
@@ -658,7 +668,8 @@ export class Jellyfish extends Creature<"jellyfish"> {
           (t) => [
             root[0] + Math.cos(a) * 0.07 * Math.sin(t * 2.6),
             root[1] - long * t,
-            root[2] + Math.sin(a) * 0.07 * Math.sin(t * 2.6) +
+            root[2] +
+              Math.sin(a) * 0.07 * Math.sin(t * 2.6) +
               0.02 * Math.sin(t * 9 + k) * t,
           ],
           (t) => (this.tentacles > 50 ? 0.0032 : 0.011) * (1 - 0.6 * t),

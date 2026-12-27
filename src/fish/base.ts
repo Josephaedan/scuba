@@ -160,6 +160,8 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   onSand = false;
   /** Tucks itself against the rock, where an arm or a tail can hide (wildlife/spots.ts). */
   shelter = false;
+  /** Hangs well clear of the rock (jellies). */
+  openWater = false;
   /** Short spines standing on the hide: how many, and how long. */
   spikes?: [count: number, length: number];
   /** How far the lower jaw hangs open, in radians. */
