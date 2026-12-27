@@ -98,7 +98,7 @@ export interface Specimen {
 }
 
 /** The picture's edges: a piece wholly past one of them is not sent to the card. */
-export interface View {
+export interface PictureEdges {
   eye: Vec;
   F: Vec;
   Rt: Vec;
@@ -109,7 +109,7 @@ export interface View {
 }
 
 /** Whether a ball lies wholly outside the picture. */
-function unseen(v: View, p: ArrayLike<number>, r: number): boolean {
+function unseen(v: PictureEdges, p: ArrayLike<number>, r: number): boolean {
   const x = p[0] - v.eye[0],
     y = p[1] - v.eye[1],
     z = p[2] - v.eye[2],
@@ -151,7 +151,7 @@ export interface Corals {
       /** Multiplier on LOD distance (> 1 uses coarser meshes sooner). 1 = unchanged. */
       lodBias?: number;
       /** Where the picture's edges are. Without it every piece added is drawn. */
-      view?: View;
+      view?: PictureEdges;
     },
   ): void;
   /** Diagnostic counts for tests: how many cached visible pieces have up-to-date shadows. */
@@ -455,7 +455,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   let useBaked = true;
   let curDensity = 1;
   let curLodBias = 1;
-  let view: View | undefined;
+  let view: PictureEdges | undefined;
   let pending: {
     p: Growth;
     r: NonNullable<ReturnType<typeof rows.get>>;

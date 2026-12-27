@@ -56,7 +56,8 @@ test("the site loads, named and marked as approximate", async ({ page }) => {
 });
 
 test("growth outside the picture is not sent to the card", async ({ page }) => {
-  // Looking along the wreck from over its deck, and then from the same place up into open water, where the old cone of view still reached half as much of the deck.
+  // Looking down at the deck, and then from the same place up into open water. The old cone of view still sent half as
+  // much from there.
   const sent = async (pitch: number) => {
     await openDive(
       page,
