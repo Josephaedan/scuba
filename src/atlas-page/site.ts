@@ -156,7 +156,8 @@ function buildHeroMap(detail: AtlasSiteDetail): {
   const MH = 650;
   const { topo } = detail;
   const { s, u0, v0 } = defaultViewForSite(detail);
-  const { G } = prepareTopo(topo);
+  // The ground as the chart draws it.
+  const { chart } = prepareTopo(topo);
   const X = (u: number, v: number): [number, number] => [
     (u - u0) * s,
     (v - v0) * s,
@@ -174,7 +175,7 @@ function buildHeroMap(detail: AtlasSiteDetail): {
   );
   for (let d = 5; d <= 30; d += 5) {
     let j = 0;
-    while (j < topo.h - 1 && G[labelI + j * topo.w] > -d) j++;
+    while (j < topo.h - 1 && chart[labelI + j * topo.w] > -d) j++;
     if (j === 0 || j === topo.h - 1) continue; // this depth is not crossed here
     const [, py] = X(labelU, topo.z0 + j * topo.step);
     if (py > 38 && py < MH - 24) {
@@ -260,7 +261,7 @@ function buildHeroMap(detail: AtlasSiteDetail): {
       0,
       Math.min(topo.h - 1, Math.round((ey / s + v0 - topo.z0) / topo.step)),
     );
-    const under = -G[vx + vy * topo.w];
+    const under = -chart[vx + vy * topo.w];
     const onRock =
       !!topo.floor &&
       topo.wreckless &&
