@@ -63,8 +63,18 @@ if (!only) {
   const check = (file) =>
     run(
       node,
-      [playwright, "test", "-c", "tests/final-check/playwright.config.ts", file],
-      { FINAL_CHECK_SITES: sites.join(","), FINAL_CHECK_OUT: out, FINAL_CHECK_COMMIT: head },
+      [
+        playwright,
+        "test",
+        "-c",
+        "tests/final-check/playwright.config.ts",
+        file,
+      ],
+      {
+        FINAL_CHECK_SITES: sites.join(","),
+        FINAL_CHECK_OUT: out,
+        FINAL_CHECK_COMMIT: head,
+      },
     );
   if (sites.length) failed = !check("site.check.ts") || failed;
   if (once) {

@@ -108,15 +108,20 @@ function faultsOf(r) {
     );
   if (s?.uncovered)
     fault(2, `ground was missing in view for ${s.uncovered} frame(s)`);
-  if (r.determinism?.differs.length)
+  if (r.shallows)
     fault(
-      3,
-      `two loads gave different ${r.determinism.differs.join(" and ")}`,
+      2,
+      `from ${r.shallows.radius} m out (boundary ${r.shallows.boundary} m), as at ${r.shallows.at.join(", ")}, ` +
+        `the seabed leaves no room under the surface (it reaches ${r.shallows.floorDepth < 0 ? `${(-r.shallows.floorDepth).toFixed(1)} m above the water` : `${r.shallows.floorDepth} m depth`}): ` +
+        "a diver held 0.8 m down is pushed into it",
     );
+  if (r.determinism?.differs.length)
+    fault(3, `two loads gave different ${r.determinism.differs.join(" and ")}`);
   for (const k of s?.stuck ?? [])
     fault(
       4,
-      `the swim got stuck on ${k.leg}, at ${k.at.join(", ")}, ${k.left.toFixed(1)} m short of ${k.to.join(", ")}`,
+      `the swim got stuck on ${k.leg}, at ${k.at.join(", ")}, ${k.left.toFixed(1)} m short of ${k.to.join(", ")}` +
+        (k.at[1] > -1 ? " (at the surface: the way on is rock or beach)" : ""),
       k.picture ? [k.picture] : [],
     );
   const slow = (r.views ?? []).filter((v) => v.fps < FPS_TARGET);
@@ -125,7 +130,9 @@ function faultsOf(r) {
     fault(
       5,
       `under ${FPS_TARGET} fps in ${slow.length} of ${r.views.length} measurements: ` +
-        slow.map((v) => `${v.name} ${v.slot} ${v.fps.toFixed(1)} fps`).join(", "),
+        slow
+          .map((v) => `${v.name} ${v.slot} ${v.fps.toFixed(1)} fps`)
+          .join(", "),
       worst.picture ? [worst.picture] : [],
     );
     faults.at(-1).worst = worst.fps;
@@ -210,11 +217,7 @@ export function writeReport(root, out, head) {
         r.problems?.length ?? "–",
         r.swim ? r.swim.closest.toFixed(2) + " m" : "–",
         r.swim ? r.swim.stuck.length : "–",
-        r.determinism
-          ? r.determinism.differs.length
-            ? "no"
-            : "yes"
-          : "–",
+        r.determinism ? (r.determinism.differs.length ? "no" : "yes") : "–",
         `${low(true)} / ${low(false)}`,
         r.loads?.length
           ? `${seconds(median(r.loads.map((l) => l.ms)))} (${seconds(r.loads[0].ms)})`
@@ -231,6 +234,21 @@ export function writeReport(root, out, head) {
     ),
   );
   lines.push("", "## Once for all sites", "");
+  const swum = sites.filter((r) => r.swim);
+  if (swum.length)
+    lines.push(
+      "- Swum (autopilot, by the diver's speed, stopped by the game's own walls and floor): " +
+        swum
+          .map(
+            (r) =>
+              `${r.site} ${r.swim.metres?.toFixed(0)} m, ${r.swim.legs} of ${r.swim.planned} legs` +
+              (r.swim.routeLegs
+                ? ` (${r.swim.routeLegs} along wreck routes)`
+                : ""),
+          )
+          .join("; ") +
+        ".",
+    );
   if (once?.memory) {
     const m = once.memory;
     lines.push(
