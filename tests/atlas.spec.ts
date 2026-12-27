@@ -652,6 +652,7 @@ test("all twelve months of a site's animals show without sideways scrolling", as
   const server = await startStaticServer();
   try {
     await page.goto(`${server.base}/index.html#/site/usat-liberty/animals`);
+    await expect(page.locator(".species-table")).toBeVisible();
     for (const width of [1440, 1024, 961, 768, 390]) {
       await page.setViewportSize({ width, height: 800 });
       // Every month of every row, and of the header, inside the list; nothing to scroll sideways.
