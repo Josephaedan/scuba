@@ -1,23 +1,37 @@
-// Optional lofi music player with lazy loading and smooth crossfades.
-// Off by default: fetches nothing until enabled by the visitor.
+// The optional soundtrack's player: tracks in list order, each cross-fading into the next, looping.
+// Off until turned on, and fetches nothing before that. Every fade is scheduled on the audio clock,
+// so muting (which stops that clock) holds the list where it is.
 
-import type { MusicTrack } from "./tracks";
+import { trackGain, type MusicTrack } from "./tracks";
 
 /** Keeps music quieter than breathing even when both sliders are at 100%. */
 export const MUSIC_HEADROOM = 0.35;
 
+/** How long before a cross-fade the next track is fetched, in seconds. */
+const LEAD_SEC = 30;
+const TICK_MS = 250;
+/** Equal-power fade: two tracks crossing stay as loud as one. */
+const RISE = Float32Array.from({ length: 33 }, (_, i) =>
+  Math.sin((i / 32) * (Math.PI / 2)),
+);
+const FALL = RISE.slice().reverse();
+
 export interface MusicPlayer {
   setEnabled(on: boolean): void;
   setVolume(volume: number): void;
-  getCurrentIndex(): number;
-  getLoadedCount(): number;
   dispose(): void;
 }
 
-/**
- * Plays a list of tracks in order, crossfading smoothly between them.
- * Accepts an injected fetch-free list so tests can pass a generated audio URL.
- */
+/** One stretch of music being on. Turning it off drops the whole of it. */
+interface Session {
+  out: GainNode;
+  sources: Set<AudioBufferSourceNode>;
+  /** The last track scheduled: its place in the list, and when it starts and ends. */
+  last?: { index: number; start: number; end: number; fade: number };
+  cueing: boolean;
+  timer?: ReturnType<typeof setInterval>;
+}
+
 export function createMusicPlayer(
   ctx: AudioContext,
   destination: AudioNode,
@@ -27,146 +41,102 @@ export function createMusicPlayer(
   const bus = ctx.createGain();
   bus.gain.value = 0;
   bus.connect(destination);
-
-  const buffers = new Map<string, AudioBuffer>();
-  const pending = new Map<string, Promise<AudioBuffer | null>>();
-  let enabled = false;
-  let volume = 0.5;
-  let currentIndex = -1;
+  let session: Session | null = null;
   let disposed = false;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let activeSource: AudioBufferSourceNode | null = null;
-  let activeGain: GainNode | null = null;
 
-  const targetBusGain = () => (enabled ? volume * MUSIC_HEADROOM : 0);
-
-  async function loadTrack(track: MusicTrack): Promise<AudioBuffer | null> {
-    const cached = buffers.get(track.id);
-    if (cached) return cached;
-    const inflight = pending.get(track.id);
-    if (inflight) return inflight;
-    const p = (async () => {
-      try {
-        const res = await fetch(track.url);
-        if (!res.ok) return null;
-        const ab = await res.arrayBuffer();
-        const buf = await ctx.decodeAudioData(ab);
-        buffers.set(track.id, buf);
-        return buf;
-      } catch {
-        return null;
-      } finally {
-        pending.delete(track.id);
-      }
-    })();
-    pending.set(track.id, p);
-    return p;
-  }
-
-  function clearTimer(): void {
-    if (timer !== undefined) {
-      clearTimeout(timer);
-      timer = undefined;
-    }
-  }
-
-  function stopActive(fadeSec = 0.4): void {
-    clearTimer();
-    const src = activeSource;
-    const gain = activeGain;
-    activeSource = null;
-    activeGain = null;
-    if (!src || !gain) return;
-    const now = ctx.currentTime;
-    gain.gain.cancelScheduledValues(now);
-    gain.gain.setValueAtTime(gain.gain.value, now);
-    gain.gain.linearRampToValueAtTime(0, now + fadeSec);
+  async function load(track: MusicTrack): Promise<AudioBuffer | null> {
     try {
-      src.stop(now + fadeSec + 0.05);
+      const res = await fetch(track.url);
+      if (!res.ok) return null;
+      return await ctx.decodeAudioData(await res.arrayBuffer());
     } catch {
-      // Already stopped.
+      return null;
     }
   }
 
-  async function startTrack(index: number): Promise<void> {
-    if (disposed || !enabled || tracks.length === 0) return;
-    const idx = ((index % tracks.length) + tracks.length) % tracks.length;
-    const track = tracks[idx];
-    const buf = await loadTrack(track);
-    if (disposed || !enabled || !buf) return;
+  function schedule(s: Session, index: number, buffer: AudioBuffer): void {
+    const start = Math.max(
+      ctx.currentTime,
+      s.last ? s.last.end - s.last.fade : 0,
+    );
+    const end = start + buffer.duration;
+    const fade = Math.min(crossfadeSec, buffer.duration * 0.4);
 
-    currentIndex = idx;
+    const level = ctx.createGain();
+    level.gain.value = trackGain(tracks[index]);
+    const env = ctx.createGain();
+    env.gain.value = 0;
+    env.gain.setValueCurveAtTime(RISE, start, fade);
+    env.gain.setValueCurveAtTime(FALL, end - fade, fade);
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(env).connect(level).connect(s.out);
+    source.onended = () => {
+      s.sources.delete(source);
+      level.disconnect();
+    };
+    source.start(start);
+    s.sources.add(source);
+    s.last = { index, start, end, fade };
+  }
+
+  /** Fetches and schedules the next track, passing over any that will not load. */
+  async function cue(s: Session): Promise<void> {
+    s.cueing = true;
+    const after = s.last?.index ?? -1;
+    for (let step = 1; step <= tracks.length; step++) {
+      const index = (after + step) % tracks.length;
+      const buffer = await load(tracks[index]);
+      if (s !== session) return;
+      if (!buffer) continue;
+      schedule(s, index, buffer);
+      s.cueing = false;
+      return;
+    }
+    // None would load: stop asking. Turning music off and on tries again.
+    clearInterval(s.timer);
+  }
+
+  function tick(s: Session): void {
+    const last = s.last;
+    if (s.cueing || !last) return;
     const now = ctx.currentTime;
-    const fade = Math.min(crossfadeSec, buf.duration * 0.4);
+    if (now >= last.start && now >= last.end - last.fade - LEAD_SEC)
+      void cue(s);
+  }
 
-    // Fade out previous track.
-    const prevSrc = activeSource;
-    const prevGain = activeGain;
-    if (prevSrc && prevGain) {
-      prevGain.gain.cancelScheduledValues(now);
-      prevGain.gain.setValueAtTime(prevGain.gain.value, now);
-      prevGain.gain.linearRampToValueAtTime(0, now + fade);
-      try {
-        prevSrc.stop(now + fade + 0.05);
-      } catch {
-        // Already stopped.
-      }
-    }
-
-    // Fade in next track.
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(1, now + fade);
-    src.connect(gain).connect(bus);
-    src.start(now);
-
-    activeSource = src;
-    activeGain = gain;
-
-    // Schedule crossfade to next track before this one ends.
-    const nextIdx = (idx + 1) % tracks.length;
-    if (tracks.length > 1) {
-      void loadTrack(tracks[nextIdx]);
-    }
-    const waitMs = Math.max(100, (buf.duration - fade) * 1000);
-    clearTimer();
-    timer = setTimeout(() => {
-      void startTrack(nextIdx);
-    }, waitMs);
+  function stop(fadeSec: number): void {
+    const s = session;
+    if (!s) return;
+    session = null;
+    clearInterval(s.timer);
+    const now = ctx.currentTime;
+    s.out.gain.setValueAtTime(1, now);
+    s.out.gain.linearRampToValueAtTime(0, now + fadeSec);
+    for (const source of s.sources) source.stop(now + fadeSec);
   }
 
   return {
-    setEnabled(on: boolean): void {
-      if (disposed || on === enabled) return;
-      enabled = on;
-      const now = ctx.currentTime;
-      bus.gain.cancelScheduledValues(now);
-      bus.gain.setTargetAtTime(targetBusGain(), now, 0.08);
-      if (on) {
-        void startTrack(currentIndex >= 0 ? currentIndex : 0);
-      } else {
-        stopActive(0.4);
-      }
+    setEnabled(on) {
+      if (disposed || on === (session !== null)) return;
+      if (!on) return stop(0.4);
+      if (tracks.length === 0) return;
+      const out = ctx.createGain();
+      out.connect(bus);
+      const s: Session = { out, sources: new Set(), cueing: false };
+      session = s;
+      s.timer = setInterval(() => tick(s), TICK_MS);
+      void cue(s);
     },
-    setVolume(v: number): void {
-      volume = Math.max(0, Math.min(1, v));
+    setVolume(volume) {
       if (disposed) return;
-      const now = ctx.currentTime;
-      bus.gain.setTargetAtTime(targetBusGain(), now, 0.05);
+      const level = Math.max(0, Math.min(1, volume)) * MUSIC_HEADROOM;
+      bus.gain.setTargetAtTime(level, ctx.currentTime, 0.05);
     },
-    getCurrentIndex(): number {
-      return currentIndex;
-    },
-    getLoadedCount(): number {
-      return buffers.size;
-    },
-    dispose(): void {
+    dispose() {
+      stop(0.05);
       disposed = true;
-      enabled = false;
-      stopActive(0.05);
-      bus.disconnect();
     },
   };
 }
