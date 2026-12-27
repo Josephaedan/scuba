@@ -5,6 +5,7 @@ import { createHttpAtlasSource, openAtlas, type Atlas } from "../atlas/index";
 import { renderAnimalsPage } from "./animals";
 import { renderHomePage } from "./home";
 import { buildHeader } from "./shared";
+import { zoomInto } from "./zoom";
 import { renderSitePage, type SiteTab } from "./site";
 
 const root = document.getElementById("atlas") as HTMLElement;
@@ -48,6 +49,52 @@ async function boot(): Promise<void> {
     }
   }
 
+  /** Where the visitor last clicked: the zoom from a page without pins goes towards it. */
+  let clicked = { x: 0, y: 0 };
+  document.addEventListener(
+    "click",
+    (e) => {
+      // A click from the keyboard has no point of its own.
+      const box = (e.target as Element).getBoundingClientRect();
+      clicked = e.detail
+        ? { x: e.clientX, y: e.clientY }
+        : { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    },
+    true,
+  );
+
+  /**
+   * Follows a link from the search or the animals page. A site opens with the same zoom as from its pin on
+   * the world map: the page left behind swells towards that pin, or towards the link where there is none.
+   */
+  function follow(hash: string): void {
+    const to = parseHash(hash);
+    const old = bodySlot.firstElementChild as HTMLElement | null;
+    // The site already on screen only has its tab changed.
+    if (to.view !== "site" || to.id === parseHash(location.hash).id || !old)
+      return navigate(hash);
+    const pin = old.querySelector(
+      `.site-pin[data-site="${CSS.escape(to.id!)}"]`,
+    );
+    const at = pin?.getBoundingClientRect();
+    const point = at
+      ? { x: at.x + at.width / 2, y: at.y + at.height / 2 }
+      : clicked;
+    const box = old.getBoundingClientRect();
+    // Lists keep their place in the page that zooms away.
+    const scrolled = [...old.querySelectorAll("*")]
+      .filter((el) => el.scrollTop)
+      .map((el) => [el, el.scrollTop] as const);
+    zoomInto(
+      old,
+      (point.x - box.x) / box.width,
+      (point.y - box.y) / box.height,
+      hash,
+      navigate,
+    );
+    for (const [el, top] of scrolled) el.scrollTop = top;
+  }
+
   /** The site page on screen: its other tab is shown without drawing the page again. */
   let shown: { id: string; show: (tab: SiteTab) => void } | null = null;
 
@@ -64,11 +111,11 @@ async function boot(): Promise<void> {
         : route.view === "animals"
           ? "animals"
           : "";
-    headerSlot.replaceChildren(buildHeader(atlas, active, navigate));
+    headerSlot.replaceChildren(buildHeader(atlas, active, follow));
 
     if (route.view === "animals") {
       document.title = "Animals — Dive atlas";
-      renderAnimalsPage(atlas, bodySlot, route.id ?? null, navigate);
+      renderAnimalsPage(atlas, bodySlot, route.id ?? null, follow);
       window.scrollTo(0, 0);
       return;
     }
