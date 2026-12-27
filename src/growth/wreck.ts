@@ -153,6 +153,9 @@ const KINDS: Kind[] = [
   },
 ];
 
+/** The largest garden piece that stands on a gun. */
+const ON_GUN = 0.35;
+
 /** The families that lie along the face they grow on. */
 const LIES = new Set([
   "massive",
@@ -407,6 +410,44 @@ const COVER: [string, number, [number, number], number[]?][] = [
 ];
 
 /**
+ * The guns and the telegraph are to be seen, so nothing large lies on them: says whether a place is on one.
+ */
+function toBeSeen(
+  ships: WreckShape[],
+): (p: number[], ship: Seat["ship"]) => boolean {
+  const shy = /gun|telegraph/,
+    // The boxes round them, to leave out the places that are nowhere near one.
+    boxes = ships.flatMap((s) => [
+      ...s.solids.filter((x) => shy.test(x.id)),
+      ...s.tubes
+        .filter((t) => shy.test(t.id))
+        .map((t) => ({
+          lo: t.a.map((a, i) => Math.min(a, t.b[i]) - t.radius),
+          hi: t.a.map((a, i) => Math.max(a, t.b[i]) + t.radius),
+        })),
+      ...s.slabs
+        .filter((t) => shy.test(t.id))
+        .map((t) => {
+          const reach = t.hx + t.hz + t.hy;
+          return {
+            lo: t.o.map((x) => x - reach),
+            hi: t.o.map((x) => x + reach),
+          };
+        }),
+    ]);
+  return (p, ship) => {
+    if (
+      !boxes.some(({ lo, hi }) =>
+        p.every((x, k) => x > lo[k] - 0.7 && x < hi[k] + 0.7),
+      )
+    )
+      return false;
+    const [id, d] = ship.nearest(p);
+    return d < 0.6 && shy.test(id);
+  };
+}
+
+/**
  * Packs large corals over the upward faces that see the open water: the biggest first, then smaller ones into
  * what is left. A piece needs a face under most of it, so that none is balanced on a rail.
  */
@@ -436,43 +477,10 @@ function cover(
         under.has(cube([p[0] + x, p[1] + y, p[2] + z], 0.5)),
       ),
     ).length >= 3;
-  // nothing lies on these: they are to be seen
-  const shy = /gun|telegraph/,
-    // The boxes round them, to leave out the faces that are nowhere near one.
-    boxes = ships.flatMap((s) => [
-      ...s.solids.filter((x) => shy.test(x.id)),
-      ...s.tubes
-        .filter((t) => shy.test(t.id))
-        .map((t) => ({
-          lo: t.a.map((a, i) => Math.min(a, t.b[i]) - t.radius),
-          hi: t.a.map((a, i) => Math.max(a, t.b[i]) + t.radius),
-        })),
-      ...s.slabs
-        .filter((t) => shy.test(t.id))
-        .map((t) => {
-          const reach = t.hx + t.hz + t.hy;
-          return {
-            lo: t.o.map((x) => x - reach),
-            hi: t.o.map((x) => x + reach),
-          };
-        }),
-    ]),
+  const onIt = toBeSeen(ships),
     isBare: (boolean | undefined)[] = [],
-    bare = (i: number): boolean => {
-      if (isBare[i] === undefined) {
-        const { p, ship } = faces[i];
-        isBare[i] = false;
-        if (
-          boxes.some(({ lo, hi }) =>
-            p.every((x, k) => x > lo[k] - 0.7 && x < hi[k] + 0.7),
-          )
-        ) {
-          const [id, d] = ship.nearest(p);
-          isBare[i] = d < 0.6 && shy.test(id);
-        }
-      }
-      return isBare[i]!;
-    };
+    bare = (i: number): boolean =>
+      (isBare[i] ??= onIt(faces[i].p as number[], faces[i].ship));
   const order = faces.map((_, i) => i);
   for (let i = order.length - 1; i > 0; i--) {
     const j = R.int(0, i);
@@ -759,6 +767,7 @@ export function placeWreckGrowth(
   // the small growth, so that it fills in round them.
   if (piece?.type === "wreck" && piece.garden) {
     const G = rng("wreck garden"),
+      onGun = toBeSeen(ships),
       every = [...all.hull, ...all.plate, ...all.rod],
       faces = {
         all: every,
@@ -796,7 +805,12 @@ export function placeWreckGrowth(
           continue;
         // more small ones than large
         const s = bed.size[0] + (bed.size[1] - bed.size[0]) * G.next() ** 1.7,
-          size = Math.min(s, seat.most ?? 1e3);
+          size = Math.min(
+            s,
+            seat.most ?? 1e3,
+            // a gun stays readable under what grows on it
+            onGun(p as number[], seat.ship) ? ON_GUN : 1e3,
+          );
         // the small ones are lost in the haze long before the large ones are
         kind.within = 16 + 26 * size;
         if (lies) kind.sink = family === "massive" ? 0.12 * size : -0.02;

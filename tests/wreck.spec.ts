@@ -7,6 +7,7 @@ import { parseSite, type Site } from "../src/config/parse";
 import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { slabDistance } from "../src/terrain/slab";
+import { crusted } from "../src/terrain/crust";
 import { placeExtras } from "../src/growth/extras";
 import { placeGrowth } from "../src/growth/place";
 import { placeWreckGrowth } from "../src/growth/wreck";
@@ -1449,4 +1450,19 @@ test("no scrap of the hull hangs in the water", () => {
     });
   expect(queue.length, "solid cells joined to the floor").toBeGreaterThan(1e4);
   expect(D.reduce((n, d, i) => n + +(d < 0 && !seen[i]), 0)).toBe(0);
+});
+
+test("no gun on a long-sunk wreck is drawn bare: it is grown into the skin, like the hull", () => {
+  for (const id of ["fujikawa-maru", "usat-liberty", "ss-thistlegorm"]) {
+    const site = parseSite(
+      JSON.parse(readFileSync(resolve(root, `sites/${id}.json`), "utf8")),
+    );
+    const { ships } = createField(site);
+    const guns = ships.flatMap((s) => s.tubes.filter((t) => /gun/.test(t.id)));
+    expect(guns.length, id).toBeGreaterThan(0);
+    expect(
+      guns.filter((t) => !crusted(t)).map((t) => t.id),
+      id,
+    ).toEqual([]);
+  }
 });
