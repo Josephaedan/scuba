@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "crimson-snapper",
+  "family": "snapper",
+  "name": "Crimson Snapper",
+  "scientificName": "Lutjanus erythropterus",
+  "size": 0.45,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.02],
+      [0.12, 0.085],
+      [0.3, 0.128],
+      [0.5, 0.118],
+      [0.75, 0.068],
+      [0.92, 0.034],
+      [1, 0.037]
+    ],
+    "bot": [
+      [0, -0.032],
+      [0.1, -0.064],
+      [0.3, -0.098],
+      [0.5, -0.1],
+      [0.75, -0.062],
+      [0.92, -0.033],
+      [1, -0.037]
+    ],
+    "wid": [
+      [0, 0.028],
+      [0.12, 0.054],
+      [0.3, 0.076],
+      [0.5, 0.068],
+      [0.75, 0.035],
+      [0.92, 0.015],
+      [1, 0.008]
+    ],
+    "eye": {
+      "s": 0.14,
+      "y": 0.36,
+      "r": 0.022,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.08,
+      "y": -0.26
+    }
+  },
+  "colours": {
+    "iris": "#d8743a"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.42, 0.04, 0.03],
+      "flank": [0.78, 0.17, 0.11],
+      "belly": [0.84, 0.46, 0.4]
+    },
+    "silver": 0.3,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "net",
+        "colour": [0.55, 0.07, 0.05],
+        "density": 34,
+        "width": 0.05
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.66, 0.06, 0.03]
+    },
+    "opacity": 0.85
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 5,
+    "speed": 0.3
+  }
+}

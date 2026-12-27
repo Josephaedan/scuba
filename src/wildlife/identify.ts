@@ -45,6 +45,12 @@ function middle(a: MacroAnimal): number[] {
   return add(a.lift ? add(a.p, a.lift) : a.p, a.up, up);
 }
 
+/** Growth this near a landmark's point stands on it, m. */
+const ON_LANDMARK = 5;
+
+/** How long a landmark's name holds before the growth on it is named instead, s. */
+const READ_LANDMARK = 3;
+
 /** True if nothing blocks the way from the eye to a point L metres away along d. */
 function clearLine(
   smp: (p: number[]) => number,
@@ -188,6 +194,51 @@ export function createIdentifier(
               o,
             );
     }
+    // the named landmark in view, if any: no landmark fills the lens
+    let inView: LandmarkLabel | undefined,
+      inViewAt = [0, 0, 0];
+    if (zoom === 1 && sc.site.landmarks?.length) {
+      const far = Math.min(28, sc.settings.visR * 0.9);
+      let bestScore = Infinity;
+      for (const lm of sc.site.landmarks) {
+        const y = -(
+          lm.depth ?? Math.max(2, -sc.T.field.floorHeight(lm.x, lm.z) - 2)
+        );
+        const p = [lm.x, y, lm.z];
+        const d = sub(p, eye),
+          L = len(d);
+        if (L < 1.5 || L > far) continue;
+        const u = norm(d),
+          a = Math.acos(clamp(dot(u, F), -1, 1));
+        if (a > 0.36) continue;
+        const score = a * 2 + L / far;
+        if (
+          score < bestScore &&
+          clearLandmarkLine(sc.T.field.distance, eye, p, L, u)
+        ) {
+          bestScore = score;
+          inViewAt = p;
+          inView = {
+            id: lm.id,
+            name: lm.name,
+            approximate: !lm.source || !!lm.guess,
+          };
+        }
+      }
+    }
+
+    // An overgrown wreck nearly always has coral under the crosshair: what stands on a landmark gives way to its
+    // name until the diver has had time to read it.
+    if (
+      inView &&
+      best &&
+      best !== alone &&
+      isFixed(best) &&
+      len(sub(best.p, inViewAt)) < ON_LANDMARK &&
+      (!seenLandmarks.has(inView.id) ||
+        (curLm?.id === inView.id && curLmT < READ_LANDMARK))
+    )
+      best = null;
     if (!alonePlant) {
       inf = best
         ? isFixed(best)
@@ -216,36 +267,7 @@ export function createIdentifier(
     }
 
     // Named landmarks: calm, distinct, and never shown at the same time as a species label.
-    let bestLm: LandmarkLabel | undefined;
-    // no landmark fills the lens
-    if (!cur && zoom === 1 && sc.site.landmarks?.length) {
-      const far = Math.min(28, sc.settings.visR * 0.9);
-      let bestScore = Infinity;
-      for (const lm of sc.site.landmarks) {
-        const y = -(
-          lm.depth ?? Math.max(2, -sc.T.field.floorHeight(lm.x, lm.z) - 2)
-        );
-        const p = [lm.x, y, lm.z];
-        const d = sub(p, eye),
-          L = len(d);
-        if (L < 1.5 || L > far) continue;
-        const u = norm(d),
-          a = Math.acos(clamp(dot(u, F), -1, 1));
-        if (a > 0.36) continue;
-        const score = a * 2 + L / far;
-        if (
-          score < bestScore &&
-          clearLandmarkLine(sc.T.field.distance, eye, p, L, u)
-        ) {
-          bestScore = score;
-          bestLm = {
-            id: lm.id,
-            name: lm.name,
-            approximate: !lm.source || !!lm.guess,
-          };
-        }
-      }
-    }
+    const bestLm = cur ? undefined : inView;
     if (bestLm?.id !== curLm?.id) {
       curLm = bestLm;
       curLmT = 0;

@@ -22,6 +22,8 @@ import { DIVER, MACRO_DIVER } from "../macro/place";
 import { tightRoom } from "../diver/pose";
 /** Smaller collision radius (0.84 m wide) inside wrecks so a horizontal diver passes openings that look open without clipping. */
 const WRECK_DIVER = 0.42;
+/** How fast the diver takes and lets go their hold while looking closely, 1/s. */
+const HOLD_RATE = 5;
 import { wrap } from "../swim/swim";
 import {
   diverCurrentVelocity,
@@ -115,6 +117,7 @@ export function createFrame(
     outside = false,
     hasGpuTiming = false,
     idEase = 1,
+    grip = 0,
     bubbleInit = false;
   // Smooth lighting blend when switching time slot mid-dive.
   let shownSlot = settings.timeSlot;
@@ -171,9 +174,15 @@ export function createFrame(
     targets.resize(clk.scale);
     const t = clk.t;
     // A kick, a turn or two fingers leave the magnified view; a key already held when it opened does not.
-    if (mag.open && (input.two || SWIM_KEYS.some((k) => tap[k] > mag.since)))
+    if (mag.asked && (input.two || SWIM_KEYS.some((k) => tap[k] > mag.since)))
       mag.set(false, t);
     const held = mag.open;
+    // From when the view is asked for, the diver holds their place against the water, as with their fins or a hand
+    // on the rock. The hold is taken and let go softly: 0 is free, 1 holds still.
+    const holding = mag.asked;
+    grip += ((holding ? 1 : 0) - grip) * (1 - Math.exp(-dt * HOLD_RATE));
+    if (Math.abs(grip - (holding ? 1 : 0)) < 0.002) grip = holding ? 1 : 0;
+    const still = grip === 1;
     // A quick tap still earns a whole kick.
     const dn = (...c: string[]) => c.some((k) => K[k]),
       kk = (...c: string[]) =>
@@ -190,9 +199,11 @@ export function createFrame(
     };
     const waiting = arrival?.active ?? false;
     if (waiting) [cam.yaw, cam.pit] = first;
-    if (held || waiting) {
-      // the diver holds where they are: no glide, no lift and no turn
-      me.v = cam.v = [0, 0, 0];
+    if (holding || waiting) {
+      // no lift, no turn and no new kick, and what glide there was dies away
+      const glide = waiting || still ? 0 : Math.exp(-dt * HOLD_RATE);
+      me.v = cam.v = [me.v[0] * glide, me.v[1] * glide, me.v[2] * glide];
+      cam.p = add(cam.p, cam.v, dt);
       me.w = me.b = 0;
       me.kick = null;
     } else {
@@ -216,9 +227,9 @@ export function createFrame(
     // Ease diver drift while a species is under the crosshair so visitors can hold steady to identify it.
     const wantEase = identify.identifying ? 0.15 : 1;
     idEase += (wantEase - idEase) * (1 - Math.exp(-dt * 4));
-    if (curCfg && !held && !waiting && localCur.speed > 0) {
+    if (curCfg && !still && !waiting && localCur.speed > 0) {
       const drift = diverCurrentVelocity(localCur.v);
-      cam.p = add(cam.p, drift, dt * idEase);
+      cam.p = add(cam.p, drift, dt * idEase * (1 - grip));
     }
     // Accumulate marine snow displacement wrapped mod SNOW_BOX (never multiply a varying current by t).
     if (curCfg) {
@@ -277,7 +288,7 @@ export function createFrame(
     const SF = dirOf(cam.yaw, cam.pit),
       vy = cam.yaw + ob[0],
       own = dirOf(vy, clamp(cam.pit + ob[1], -1.45, 1.45));
-    for (let i = 0; i < 3 && !held; i++) {
+    for (let i = 0; i < 3 && !still; i++) {
       const s = smp(cam.p);
       // Let the diver come much closer to the macro rock without clipping than to other rock.
       const mr = sc.macroRock?.rock;
@@ -298,13 +309,13 @@ export function createFrame(
         if (vn_ < 0) cam.v = add(cam.v, n, -vn_);
       }
     }
-    if (T.field.ships.length > 0 && diver.bodyPoints.length && !held) {
+    if (T.field.ships.length > 0 && diver.bodyPoints.length && !still) {
       for (const bp of diver.bodyPoints) {
         const s = smp(bp);
         if (s < 0.1) cam.p = add(cam.p, grad(bp, 0.2), (0.1 - s) * 0.5);
       }
     }
-    if (diver.feet && settings.third && !held) {
+    if (diver.feet && settings.third && !still) {
       const s = smp(diver.feet);
       const footMin = diver.flutter > 0.3 ? 0.25 : 0.4;
       if (s < footMin)
@@ -316,14 +327,17 @@ export function createFrame(
     if (rad > reach) outside = true;
     else if (rad < reach - 2) outside = false;
     // no surge sways a diver who is looking closely
-    const body =
-      calm || held
-        ? cam.p
-        : add(cam.p, [
+    const body = calm
+      ? cam.p
+      : add(
+          cam.p,
+          [
             0.05 * Math.sin(t * 0.5),
             0.05 * Math.sin(t * 1.256),
             0.04 * Math.cos(t * 0.43),
-          ]);
+          ],
+          1 - grip,
+        );
     let e = body;
     view.fol =
       len(sub(view.fol, body)) > 4

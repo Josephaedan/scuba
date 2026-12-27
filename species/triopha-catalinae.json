@@ -1,0 +1,89 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "triopha-catalinae",
+  "family": "nudibranch",
+  "name": "Clown Dorid",
+  "scientificName": "Triopha catalinae",
+  "size": 0.08,
+  "shape": {
+    "width": 0.14,
+    "height": 0.17,
+    "square": 2.6,
+    "wave": 0.008,
+    "waves": 3,
+    "tail": 0.16,
+    "overhang": 0.6,
+    "foot": {
+      "base": [0.82, 0.82, 0.8],
+      "marks": [
+        {
+          "type": "spots",
+          "colour": [0.9, 0.16, 0.003],
+          "spacing": 0.1,
+          "radius": [0.014, 0.026]
+        }
+      ]
+    },
+    "mantle": {
+      "base": [0.82, 0.82, 0.8],
+      "marks": []
+    },
+    "warts": {
+      "scatter": {
+        "count": 34,
+        "radius": [0.014, 0.03],
+        "height": [0.016, 0.036]
+      },
+      "rows": [
+        {
+          "t": 0.96,
+          "count": 10,
+          "radius": 0.018,
+          "height": 0.055
+        }
+      ],
+      "side": [0.86, 0.3, 0.05],
+      "cap": [0.9, 0.16, 0.003],
+      "capSize": 0.75
+    },
+    "rhinophores": {
+      "length": 0.14,
+      "radius": 0.024,
+      "paint": {
+        "base": [0.82, 0.82, 0.8],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.9, 0.16, 0.003],
+            "at": [[0.72, 0.28]]
+          }
+        ]
+      },
+      "at": 0.16,
+      "apart": 0.055,
+      "rings": 12
+    },
+    "gills": {
+      "at": 0.77,
+      "count": 7,
+      "length": 0.17,
+      "radius": 0.015,
+      "paint": {
+        "base": [0.82, 0.82, 0.8],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.9, 0.16, 0.003],
+            "at": [[0.8, 0.22]]
+          }
+        ]
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 2,
+    "speed": 0.002
+  }
+}
