@@ -19,18 +19,18 @@
   "pattern": {
     "name": "marks",
     "colours": {
-      "back": [0.55, 0.3, 0.14],
-      "flank": [0.75, 0.5, 0.28],
-      "belly": [0.86, 0.72, 0.55]
+      "back": [0.38, 0.15, 0.05],
+      "flank": [0.66, 0.32, 0.13],
+      "belly": [0.82, 0.6, 0.4]
     },
     "silver": 0,
     "gloss": 0.4,
     "marks": [
       {
         "type": "mottle",
-        "colour": [0.62, 0.34, 0.14],
+        "colour": [0.5, 0.2, 0.06],
         "scale": 20,
-        "cover": 0.28
+        "cover": 0.3
       }
     ]
   },

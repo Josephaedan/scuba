@@ -1509,6 +1509,66 @@
       "scientificName": "Micrometrus minimus",
       "abundance": 0.25,
       "stream": "own"
+    },
+    {
+      "id": "cnemidocarpa-finmarkiensis",
+      "records": 13,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-squirt",
+      "name": "Shiny Red Sea Squirt",
+      "scientificName": "Cnemidocarpa finmarkiensis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "halocynthia-igaboja",
+      "records": 8,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-squirt",
+      "name": "Sea Hedgehog",
+      "scientificName": "Halocynthia igaboja",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "styela-montereyensis",
+      "records": 5,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-squirt",
+      "name": "Long-stalked Sea Squirt",
+      "scientificName": "Styela montereyensis",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "boltenia-villosa",
+      "records": 3,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-squirt",
+      "name": "Bristly Tunicate",
+      "scientificName": "Boltenia villosa",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "clavelina-huntsmani",
+      "records": 3,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-squirt",
+      "name": "Lightbulb Tunicate",
+      "scientificName": "Clavelina huntsmani",
+      "abundance": 0.4,
+      "stream": "own"
+    },
+    {
+      "id": "ciona-savignyi",
+      "records": 1,
+      "source": "catalogue/whalers-cove/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-squirt",
+      "name": "Pacific Transparent Sea Squirt",
+      "scientificName": "Ciona savignyi",
+      "abundance": 0.4,
+      "stream": "own"
     }
   ],
   "start": {

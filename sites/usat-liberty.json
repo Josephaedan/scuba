@@ -4717,6 +4717,106 @@
       "scientificName": "Bolbometopon muricatum",
       "abundance": 0.35,
       "stream": "own"
+    },
+    {
+      "id": "siganus-corallinus",
+      "records": 19,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "surgeonfish",
+      "name": "Coral Rabbitfish",
+      "scientificName": "Siganus corallinus",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "longibranchus-putnami",
+      "records": 32,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Longibranchus putnami",
+      "scientificName": "Longibranchus putnami",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "caloria-indica",
+      "records": 19,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Indian Caloria",
+      "scientificName": "Caloria indica",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "carminodoris-estrelyado",
+      "records": 17,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Carminodoris estrelyado",
+      "scientificName": "Carminodoris estrelyado",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "notobryon-wardi",
+      "records": 15,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Notobryon wardi",
+      "scientificName": "Notobryon wardi",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "phyllodesmium-macphersonae",
+      "records": 14,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Phyllodesmium macphersonae",
+      "scientificName": "Phyllodesmium macphersonae",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "trapania-palmula",
+      "records": 14,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "nudibranch",
+      "name": "Trapania palmula",
+      "scientificName": "Trapania palmula",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "lauriea-siagiani",
+      "records": 32,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "crab",
+      "name": "Hairy Squat Lobster",
+      "scientificName": "Lauriea siagiani",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "didemnum-molle",
+      "records": 34,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-squirt",
+      "name": "Green Barrel Sea Squirt",
+      "scientificName": "Didemnum molle",
+      "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "rhopalaea-fusca",
+      "records": 20,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "family": "sea-squirt",
+      "name": "Rhopalaea fusca",
+      "scientificName": "Rhopalaea fusca",
+      "abundance": 0.35,
+      "stream": "own"
     }
   ],
   "start": {
