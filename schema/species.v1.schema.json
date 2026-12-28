@@ -7941,6 +7941,13 @@
             "warp": {
               "$ref": "#/$defs/__schema2"
             },
+            "wave": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "soft": {
+              "exclusiveMinimum": 0,
+              "$ref": "#/$defs/__schema2"
+            },
             "from": {
               "$ref": "#/$defs/__schema2"
             },

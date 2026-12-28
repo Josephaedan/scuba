@@ -361,6 +361,7 @@ export function buildFish(F: Fish, hi: boolean) {
       N: Vec3 = n[2] * side < 0 ? [-n[0], -n[1], -n[2]] : n;
     eyeDome(put, hi, p, norm(add(N, [0.12, 0.05, 0])), E.r);
   }
+  if (F.lips) lips(F, A, put, hi);
   if (F.spikes) {
     const [count, length] = F.spikes;
     // spread over the body by the golden angle, the same on every visit
@@ -568,6 +569,60 @@ function jaws(
           0,
         );
       }
+}
+
+/** Two fleshy rolls on each side of the head, one above the painted mouth line and one below it. */
+function lips(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
+  const NS = hi ? 12 : 4,
+    NR = hi ? 10 : 4,
+    end = F.mouth.len * 0.72;
+  for (const side of [1, -1])
+    for (const [off, thick] of [
+      [0.5, 1],
+      [-0.48, 0.85],
+    ]) {
+      const at = (t: number) => {
+        const s = 0.006 + (end - 0.006) * t,
+          a =
+            Math.acos(clamp(F.mouth.y + off * (1 - 0.6 * t) - 0.9 * s, -1, 1)) *
+            side,
+          r = F.lips * thick * Math.sqrt(Math.max(0.04, 1 - t ** 3)),
+          p = A.pt(s, a),
+          [high, low] = A.sec(s),
+          out = norm([0.15, p[1] - (high + low) / 2, p[2]]);
+        const q = add(p, out, r * 0.3);
+        // the rolls of the two sides close on the middle in front
+        q[2] *= 0.1 + 0.65 * ease(t * 2.2);
+        return { s, a, r, p: q };
+      };
+      const ring = (i: number, j: number): [Vec3, Vec3, number, number] => {
+        const t = i / NS,
+          here = at(t),
+          along = norm(
+            sub(at(Math.min(1, t + 0.05)).p, at(Math.max(0, t - 0.05)).p),
+          ),
+          x = norm(cross(along, [0, 1, 0])),
+          y = cross(x, along),
+          g = (j / NR) * Math.PI * 2,
+          n = add(add([0, 0, 0], x, Math.cos(g)), y, Math.sin(g));
+        return [add(here.p, n, here.r), n, here.s, around(here.a)];
+      };
+      for (let i = 0; i < NS; i++)
+        for (let j = 0; j < NR; j++)
+          for (const [a, b] of quad(i, j)) {
+            const [p, n, u, v] = ring(a, b);
+            put(p, n, u, v, 0, 0);
+          }
+      // rounded off in front, where the two sides meet
+      const front = at(0),
+        nose = norm(sub(front.p, at(0.1).p)),
+        tip = add(front.p, nose, front.r * 0.8);
+      for (let j = 0; j < NR; j++)
+        for (const [p, n, u, v] of [ring(0, j), ring(0, j + 1)].concat([
+          [tip, nose, front.s, around(front.a)],
+        ]))
+          put(p, n, u, v, 0, 0);
+    }
 }
 
 /** Ragged, forked flaps of skin all over the body, the same on every visit. */
