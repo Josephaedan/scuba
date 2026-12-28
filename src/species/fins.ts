@@ -28,6 +28,8 @@ export const blackTips = fins(
   { base: rgb, band: rgb, tips: rgb },
   {},
 );
+/** White tips on the first dorsal fin and the tail only (a whitetip reef shark). */
+export const whiteTips = fins("white-tips", { base: rgb, tips: rgb }, {});
 export const edged = fins("edged", { base: rgb, edge: rgb }, {});
 export const dotted = fins(
   "dotted",
@@ -125,6 +127,7 @@ export type FinPattern = z.infer<
   | typeof fade
   | typeof dorsalFade
   | typeof blackTips
+  | typeof whiteTips
   | typeof edged
   | typeof dotted
   | typeof plume
@@ -155,6 +158,8 @@ export function finCode(p: FinPattern): string {
       return `c=${v3(p.colours.base)};m=${m};if(k==0u){c=mix(c,${v3(p.colours.tip)},b);}`;
     case "black-tips":
       return `c=${v3(p.colours.base)}*(.8+.4*vn(vec3f(a*12.,b*12.,f32(k))));let t=select(select(.70,.82,k==3u),.60,k==0u);let bl=ss_(t,t+.07,b+.05*vn(vec3f(a*9.,b*9.,f32(k))));if(k==0u||k==5u||k==2u){c=mix(c,${v3(p.colours.band)},ss_(t-.16,t-.02,b)*.5);}c=mix(c,${v3(p.colours.tips)},bl);m=${m};`;
+    case "white-tips":
+      return `c=${v3(p.colours.base)};m=${m};if(k==0u||k==2u){c=mix(c,${v3(p.colours.tips)},ss_(.78,.84,b+.03*vn(vec3f(a*9.,b*9.,f32(k)))));}`;
     case "edged":
       return `c=${v3(p.colours.base)};m=${m};c=mix(c,${v3(p.colours.edge)},ss_(.80,.87,b+.02*sin(a*60.)));`;
     case "dotted": {

@@ -25,6 +25,8 @@ export interface Foil {
   root?: number;
   dir?: number[];
   notch?: number;
+  /** Painted short of its tip, so that a lobe keeps the fin colour where its partner has a mark there. */
+  plain?: boolean;
 }
 
 /** A median fin along the top or bottom, drawn as rays. `s` is its start and end along the body. */

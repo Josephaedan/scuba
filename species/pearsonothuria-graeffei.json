@@ -1,0 +1,78 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "pearsonothuria-graeffei",
+  "family": "sea-cucumber",
+  "name": "Graeffe's Sea Cucumber",
+  "scientificName": "Pearsonothuria graeffei",
+  "size": 0.35,
+  "proportions": {
+    "crown": 12,
+    "shields": true
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.55, 0.45, 0.36],
+      "flank": [0.6, 0.5, 0.42],
+      "belly": [0.45, 0.36, 0.3]
+    },
+    "silver": 0,
+    "gloss": 0.3,
+    "bumps": 1.6,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.2, 0.09, 0.035],
+        "scale": 7,
+        "cover": 0.33
+      },
+      {
+        "type": "bar",
+        "colour": [0.2, 0.09, 0.035],
+        "at": 0.36,
+        "width": 0.035,
+        "soft": 0.05
+      },
+      {
+        "type": "bar",
+        "colour": [0.2, 0.09, 0.035],
+        "at": 0.66,
+        "width": 0.035,
+        "soft": 0.05
+      },
+      {
+        "type": "dots",
+        "colour": [0.012, 0.009, 0.008],
+        "density": 26,
+        "radius": 0.27,
+        "around": 1.1,
+        "from": 0.03
+      },
+      {
+        "type": "area",
+        "colour": [0.012, 0.009, 0.008],
+        "from": -0.1,
+        "to": 0.035,
+        "low": -1.4,
+        "high": 1.4,
+        "soft": 0.01
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.012, 0.009, 0.008]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 2,
+    "speed": 0
+  }
+}

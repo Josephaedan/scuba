@@ -6192,6 +6192,59 @@
       },
       "nearbyOnly": true,
       "source": "iNaturalist within 25 km; dive accounts mention turtles"
+    },
+    {
+      "id": "caranx-melampygus",
+      "records": 1,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "pygoplites-diacanthus",
+      "source": "catalogue/ss-president-coolidge/cc-by.json",
+      "stream": "own"
+    },
+    {
+      "id": "platax-pinnatus",
+      "records": 1,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "arothron-hispidus",
+      "records": 1,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "paracirrhites-forsteri",
+      "records": 1,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "fromia-monilis",
+      "records": 1,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "ancylocaris-brevicarpalis",
+      "records": 2,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "pearsonothuria-graeffei",
+      "records": 2,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "gymnothorax-flavimarginatus",
+      "records": 1,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
     }
   ]
 }

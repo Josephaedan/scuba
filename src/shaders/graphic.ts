@@ -60,7 +60,8 @@ fn paint(al:vec3f,p:vec3f,N:vec3f,V:vec3f)->vec3f{
  let C=textureSampleBias(tc,sk,uv,l,1.7).rgb;let fine=textureSampleBias(tc,sk,uv,l,.4).rgb;let Fn=textureSample(tf,sk,uv,l);let F=textureSampleBias(tf,sk,uv,l,1.);
  if(r<.5){
   var a=vec3f(0.);
-  if(u32(P.ext.w+.5)==6u){a=wings(C*C,uv);}
+  // an eagle ray flies as a manta does but keeps its own pattern: its eye is marked to tell them apart
+  if(u32(P.ext.w+.5)==6u&&P.eye.w==0.){a=wings(C*C,uv);}
   else if(P.eye.w>1.5){a=strips(C*C,uv,l,i.q,N);}
   else{a=tones(sat(fine*fine,1.12),.5-.5*N.y)*.74;}
   return vec4f(fog(paint(a*i.m.y*.68,i.p,N,V),i.p),1.);}

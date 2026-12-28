@@ -25,6 +25,7 @@ export const ENDS: Partial<Record<FishFamily, Ends>> = {
   grouper: "round",
   surgeonfish: "round",
   wrasse: "round",
+  "humphead-wrasse": "round",
   parrotfish: "round",
   goatfish: "round",
   cardinalfish: "round",

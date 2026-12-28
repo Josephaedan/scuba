@@ -81,10 +81,14 @@ const shape = z.strictObject({
 const cucumberShape = shape.extend({
   /** A crown of bushy feeding tentacles at the head end: how many. */
   crown: z.int().min(0).max(20).optional(),
+  /** The tentacles are short, flat-ended shields held to the ground. */
+  shields: z.boolean().optional(),
 });
 const rayShape = shape.extend({
-  /** The disc's outline: a maskray's, a fantail ray's, a whipray's, a skate's or a guitarfish's. */
-  outline: z.enum(["kite", "oval", "whip", "skate", "guitar"]).optional(),
+  /** The disc's outline: a maskray's, a fantail ray's, a whipray's, a skate's, a guitarfish's or an eagle ray's. */
+  outline: z
+    .enum(["kite", "oval", "whip", "skate", "guitar", "eagle"])
+    .optional(),
 });
 const brittleShape = z.strictObject({
   ...outline,
@@ -259,8 +263,8 @@ export const families = {
   ),
   angelfish: family(
     "angelfish",
-    z.discriminatedUnion("name", [P.rings, P.imperator]),
-    z.discriminatedUnion("name", [F.trimmed, F.regal]),
+    z.discriminatedUnion("name", [P.rings, P.imperator, P.marks]),
+    z.discriminatedUnion("name", [F.trimmed, F.regal, F.painted]),
   ),
   pufferfish: family(
     "pufferfish",
@@ -273,7 +277,11 @@ export const families = {
     z.discriminatedUnion("name", [F.plain, F.painted]),
   ),
   billfish: family("billfish", P.billfish, F.dorsalFade),
-  shark: family("shark", P.reefShark, F.blackTips),
+  shark: family(
+    "shark",
+    P.reefShark,
+    z.discriminatedUnion("name", [F.blackTips, F.whiteTips]),
+  ),
   grouper: family(
     "grouper",
     z.discriminatedUnion("name", [P.spotted, P.marks]),
@@ -294,7 +302,11 @@ export const families = {
     z.discriminatedUnion("name", [P.zebra, P.marks]),
     z.discriminatedUnion("name", [F.barred, F.painted]),
   ),
-  batfish: family("batfish", P.banded, F.sail),
+  batfish: family(
+    "batfish",
+    z.discriminatedUnion("name", [P.banded, P.marks]),
+    z.discriminatedUnion("name", [F.sail, F.painted]),
+  ),
   "moorish-idol": family("moorish-idol", P.idol, F.pennant),
   moray: family(
     "moray",
@@ -304,6 +316,7 @@ export const families = {
   butterflyfish: animal("butterflyfish", shape),
   surgeonfish: animal("surgeonfish", shape),
   wrasse: animal("wrasse", shape),
+  "humphead-wrasse": animal("humphead-wrasse", shape),
   parrotfish: animal("parrotfish", shape),
   triggerfish: animal("triggerfish", shape),
   goatfish: animal("goatfish", shape),
@@ -368,6 +381,7 @@ export const speciesEntry = z.discriminatedUnion("family", [
   families.butterflyfish,
   families.surgeonfish,
   families.wrasse,
+  families["humphead-wrasse"],
   families.parrotfish,
   families.triggerfish,
   families.goatfish,

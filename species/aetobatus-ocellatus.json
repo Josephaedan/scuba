@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "aetobatus-ocellatus",
+  "family": "ray",
+  "name": "White-spotted Eagle Ray",
+  "scientificName": "Aetobatus ocellatus",
+  "size": 1.8,
+  "proportions": {
+    "outline": "eagle",
+    "eye": {
+      "s": 0.1,
+      "y": 0.5,
+      "r": 0.014,
+      "pupil": 0.6
+    }
+  },
+  "colours": {
+    "iris": "#c8c0a0"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.014, 0.022, 0.03],
+      "flank": [0.022, 0.035, 0.045],
+      "belly": [0.75, 0.77, 0.76]
+    },
+    "silver": 0,
+    "gloss": 0.5,
+    "marks": [
+      {
+        "type": "dots",
+        "colour": [0.75, 0.8, 0.8],
+        "density": 17,
+        "radius": 0.17,
+        "around": 1.1,
+        "from": 0.16,
+        "to": 0.54
+      },
+      {
+        "type": "area",
+        "colour": [0.75, 0.77, 0.76],
+        "from": -0.1,
+        "to": 1.1,
+        "low": -1.4,
+        "high": -0.25,
+        "soft": 0.02
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.015, 0.022, 0.03]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "roam",
+    "count": 1,
+    "speed": 0.9
+  }
+}

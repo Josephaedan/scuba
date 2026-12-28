@@ -1,0 +1,83 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "caranx-melampygus",
+  "family": "jack",
+  "name": "Bluefin Trevally",
+  "scientificName": "Caranx melampygus",
+  "size": 0.6,
+  "proportions": {
+    "body": 0.79,
+    "top": [
+      [0, 0.02],
+      [0.05, 0.07],
+      [0.14, 0.125],
+      [0.35, 0.158],
+      [0.65, 0.108],
+      [0.9, 0.023],
+      [1, 0.015]
+    ],
+    "bot": [
+      [0, -0.048],
+      [0.08, -0.09],
+      [0.25, -0.13],
+      [0.45, -0.145],
+      [0.65, -0.095],
+      [0.9, -0.022],
+      [1, -0.015]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.046],
+      [0.35, 0.062],
+      [0.6, 0.045],
+      [0.88, 0.014],
+      [1, 0.01]
+    ],
+    "eye": {
+      "s": 0.12,
+      "y": 0.18,
+      "r": 0.02,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.09,
+      "y": -0.35
+    }
+  },
+  "colours": {
+    "iris": "#c8b850"
+  },
+  "pattern": {
+    "name": "jack",
+    "colours": {
+      "back": [0.015, 0.06, 0.16],
+      "flank": [0.18, 0.34, 0.4],
+      "belly": [0.62, 0.68, 0.68],
+      "scutes": [0.015, 0.05, 0.18]
+    },
+    "silver": 0.7,
+    "scute": [0.55, 0.62],
+    "speckles": {
+      "colour": [0, 0.015, 0.12],
+      "density": 55,
+      "radius": [0.2, 0.3],
+      "rarity": 0.25,
+      "mottle": [1, 0],
+      "mottleScale": 14
+    }
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.008, 0.07, 0.36],
+      "pectoral": [0.45, 0.46, 0.22]
+    },
+    "opacity": 0.92
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 3,
+    "speed": 1.4
+  }
+}

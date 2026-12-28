@@ -3,7 +3,7 @@
 import { Fish, foil, med, pair, tailfin } from "./base";
 import { PufferBody } from "./families";
 import type { Curve } from "./types";
-import type { Traits } from "../species/schema";
+import type { FishFamily, Traits } from "../species/schema";
 
 /** Butterflyfish and bannerfish: a thin disc with a small pointed snout. */
 export class Butterflyfish extends Fish<"butterflyfish"> {
@@ -129,9 +129,8 @@ export class Surgeonfish extends Fish<"surgeonfish"> {
   ];
 }
 
-/** Wrasse: a long body that rows along with its pectoral fins and barely beats its tail. */
-export class Wrasse extends Fish<"wrasse"> {
-  readonly family = "wrasse";
+/** What wrasses share: a long body that rows along with its pectoral fins and barely beats its tail. */
+export abstract class WrasseBody<F extends FishFamily> extends Fish<F> {
   body = 0.83;
   blunt = 0.03;
   scales = 40;
@@ -182,6 +181,77 @@ export class Wrasse extends Fish<"wrasse"> {
   ];
 }
 
+/** Wrasse: a long body that rows along with its pectoral fins and barely beats its tail. */
+export class Wrasse extends WrasseBody<"wrasse"> {
+  readonly family = "wrasse";
+}
+
+/**
+ * Humphead (Napoleon) wrasse: a very big, deep-bodied wrasse with a steep face that rises to a hump over the eye,
+ * thick lips, a small eye, big rounded fins and a slow, heavy stroke. Built on the wrasse body.
+ */
+export class HumpheadWrasse extends WrasseBody<"humphead-wrasse"> {
+  readonly family = "humphead-wrasse";
+  body = 0.81;
+  blunt = 0.02;
+  scales = 26;
+  relief = 0.3;
+  // no gill groove: the face pattern runs into the body's without a seam
+  gill = 0;
+  top: Curve = [
+    [0, -0.04],
+    [0.035, -0.014],
+    [0.07, 0.008],
+    [0.11, 0.043],
+    [0.17, 0.097],
+    [0.24, 0.147],
+    [0.34, 0.184],
+    [0.49, 0.196],
+    [0.69, 0.172],
+    [0.87, 0.118],
+    [1, 0.072],
+  ];
+  bot: Curve = [
+    [0, -0.062],
+    [0.035, -0.088],
+    [0.07, -0.102],
+    [0.11, -0.122],
+    [0.17, -0.14],
+    [0.34, -0.168],
+    [0.49, -0.166],
+    [0.69, -0.142],
+    [0.87, -0.103],
+    [1, -0.064],
+  ];
+  wid: Curve = [
+    [0, 0.022],
+    [0.04, 0.038],
+    [0.12, 0.05],
+    [0.25, 0.074],
+    [0.5, 0.07],
+    [0.8, 0.03],
+    [1, 0.012],
+  ];
+  eye = { s: 0.17, y: 0.48, r: 0.013, iris: "#b0603a", pupil: 0.55 };
+  mouth = { len: 0.13, y: -0.4 };
+  // thick fleshy lips that stand off the snout
+  lips = 0.015;
+  swim = { a0: 0.002, a1: 0.04, pow: 3, k: 4.2, flap: 0.8, rate: 1.0 };
+  fins = [
+    med(
+      0,
+      "top",
+      [0.31, 0.92],
+      [0.03, 0.042, 0.046, 0.055, 0.072, 0.056],
+      0.5,
+      40,
+    ),
+    med(1, "bot", [0.62, 0.92], [0.035, 0.052, 0.068, 0.045], 0.5, 26),
+    tailfin([0.155, 0.18, 0.19, 0.18, 0.155], [-0.6, 0.6], 18),
+    pair(3, 0.33, -0.2, [0.07, 0.115, 0.125, 0.062], [-0.6, 0.5], 0.7, 14),
+    pair(4, 0.38, -0.92, [0.045, 0.092, 0.055], [-0.9, -0.45], 0.16, 6),
+  ];
+}
 /** Parrotfish: a heavy wrasse with a beak and large scales. */
 export class Parrotfish extends Fish<"parrotfish"> {
   readonly family = "parrotfish";

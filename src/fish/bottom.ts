@@ -1,8 +1,9 @@
 // Rays and skates, brittle stars, the spiny lobster and small jellies. Like the animals of creatures.ts, each builds
 // its own mesh, in fractions of its size, and the motion weights are read by shaders/animal.ts.
 import { blob, Creature, mesh, noise, sheet, limb } from "./creatures";
+import type { Traits } from "../species/schema";
 import { cone, curve, eyeDome, type Put } from "./mesh";
-import type { Curve } from "./types";
+import type { Curve, Eye } from "./types";
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
 
@@ -116,6 +117,26 @@ const DISCS: Record<string, Disc> = {
     tail: 0.034,
     fins: [],
   },
+  // the eagle rays: long pointed wings swept back from a head that stands out in front of them, and a whip of a tail
+  eagle: {
+    half: 0.4,
+    front: [
+      [0, 0.43],
+      [0.14, 0.4],
+      [0.45, 0.33],
+      [0.75, 0.22],
+      [1, 0.085],
+    ],
+    rear: [
+      [0, 0.06],
+      [0.18, 0.13],
+      [0.4, 0.17],
+      [0.7, 0.14],
+      [1, 0.085],
+    ],
+    tail: 0.014,
+    fins: [[0.02, 0.035]],
+  },
   // the skates: a pointed snout and a stout tail with two small fins near its end
   skate: {
     half: 0.34,
@@ -173,10 +194,21 @@ export class Ray extends Creature<"ray"> {
   relief = 0.5;
   onSand = true;
   outline = "kite";
-  eye = { s: 0.2, y: 0.5, r: 0.017, iris: "#c8b060", pupil: 0.4 };
+  eye: Eye = { s: 0.2, y: 0.5, r: 0.017, iris: "#c8b060", pupil: 0.4 };
+  apply(traits: Traits<"ray">): void {
+    super.apply(traits);
+    // an eagle ray flies in open water on beating wings, as a manta does, and never lies on the sand
+    if (this.outline === "eagle") {
+      this.motion = 6;
+      this.onSand = false;
+      // all but round: it only tells the graphic look that these wings are not a manta's (shaders/graphic.ts)
+      this.eye = { ...this.eye, slit: 0.01 };
+    }
+  }
   build = (hi: boolean): Float32Array =>
     mesh((put) => {
-      const D = DISCS[this.outline],
+      const eagle = this.outline === "eagle",
+        D = DISCS[this.outline],
         front = curve(D.front),
         rear = curve(D.rear);
       /** The top of the back, at t across (-1 to 1) and c from the front edge to the rear. */
@@ -229,14 +261,8 @@ export class Ray extends Creature<"ray"> {
         ],
         girth = (t: number) =>
           D.tail * (1 - t) ** (D.caudal ? 0.8 : 1.4) + 0.0026;
-      limb(
-        put,
-        tail,
-        girth,
-        hi ? 30 : 8,
-        hi ? 10 : 5,
-        [0.5 - from, 1],
-        (t) => -t,
+      limb(put, tail, girth, hi ? 30 : 8, hi ? 10 : 5, [0.5 - from, 1], (t) =>
+        eagle ? 0 : -t,
       );
       for (const [x, high] of D.fins) {
         const y = 0.012 + girth((from - x) / (from + 0.5));
@@ -246,7 +272,7 @@ export class Ray extends Creature<"ray"> {
           (a) => [x - 0.03 - 0.028 * a, y - 0.006 + high * a * 0.8, 0],
           [0.5 - x, 0.54 - x],
           0.15,
-          -0.6,
+          eagle ? 0 : -0.6,
         );
       }
       if (D.caudal)
@@ -282,6 +308,25 @@ export class Ray extends Creature<"ray"> {
             0,
           );
         }
+      }
+      // An eagle ray's head: a deep wedge ahead of the wings, ending in a flat rounded snout.
+      if (eagle) {
+        blob(
+          put,
+          [0.418, 0.017, 0],
+          [0.086, 0.034, 0.055],
+          hi ? 18 : 6,
+          [0.03, 0.12],
+        );
+        for (const side of [1, -1])
+          eyeDome(
+            put,
+            hi,
+            [0.405, 0.028, side * 0.06],
+            norm([0.15, 0.25, side]),
+            this.eye.r,
+          );
+        return;
       }
       // Raised eyes, each with the dark breathing hole behind it.
       const eye = front(0) - (this.outline === "skate" ? 0.17 : 0.11);

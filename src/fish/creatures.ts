@@ -630,6 +630,8 @@ export class SeaCucumber extends Creature<"sea-cucumber"> {
   relief = 1.4;
   /** A crown of bushy feeding tentacles at the head end: how many. */
   crown = 0;
+  /** The tentacles end in flat shields and are held to the ground, not spread as bushy fans. */
+  shields = false;
   top: Curve = [
     [0, 0.02],
     [0.06, 0.07],
@@ -677,7 +679,25 @@ export class SeaCucumber extends Creature<"sea-cucumber"> {
       // the head is at +x: tentacles spread from it, forking twice, painted as the body's head end
       const mouth = at(0.02, 0);
       mouth[1] = 0.075;
-      for (let k = 0; k < this.crown; k++) {
+      for (let k = 0; k < (this.shields ? this.crown : 0); k++) {
+        const g = (k / this.crown) * 6.28318 + 0.4,
+          tip: Vec3 = [
+            mouth[0] + 0.055 + 0.05 * noise(k),
+            0.012,
+            mouth[2] + 0.1 * Math.sin(g) * (1 + 0.3 * noise(k + 7)),
+          ];
+        limb(
+          put,
+          (t) => add(mouth, sub(tip, mouth), t),
+          (t) => 0.02 - 0.008 * t,
+          hi ? 6 : 3,
+          hi ? 6 : 4,
+          [0.001, 0.01],
+          (t) => t * 0.3,
+        );
+        blob(put, tip, [0.03, 0.011, 0.03], hi ? 9 : 4, [0.001, 0.01], 0.3);
+      }
+      for (let k = 0; k < (this.shields ? 0 : this.crown); k++) {
         const g = (k / this.crown) * 6.28318 + 0.4,
           way = norm([0.75, 0.55 + 0.55 * Math.cos(g), 0.85 * Math.sin(g)]),
           long = 0.3 + 0.08 * noise(k),
