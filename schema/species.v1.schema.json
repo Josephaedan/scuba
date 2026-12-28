@@ -4454,6 +4454,9 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 20
+            },
+            "shields": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false

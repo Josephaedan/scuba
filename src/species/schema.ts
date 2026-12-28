@@ -81,6 +81,8 @@ const shape = z.strictObject({
 const cucumberShape = shape.extend({
   /** A crown of bushy feeding tentacles at the head end: how many. */
   crown: z.int().min(0).max(20).optional(),
+  /** The tentacles are short, flat-ended shields held to the ground. */
+  shields: z.boolean().optional(),
 });
 const rayShape = shape.extend({
   /** The disc's outline: a maskray's, a fantail ray's, a whipray's, a skate's, a guitarfish's or an eagle ray's. */
