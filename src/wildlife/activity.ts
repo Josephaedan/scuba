@@ -172,7 +172,7 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     pattern: "nocturnal",
     role: "benthic",
     nightStyle: "active",
-    slots: { earlyMorning: 0.8, afternoon: 0.8, night: 1 },
+    slots: { earlyMorning: 1, afternoon: 1, night: 1 },
     guess: true,
   },
   // Spiny lobsters hold in their crevices by day and walk out at night.
