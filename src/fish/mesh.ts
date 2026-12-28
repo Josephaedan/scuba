@@ -156,6 +156,8 @@ export function buildFish(F: Fish, hi: boolean) {
     k: number,
     r: number,
     w?: (a: number, b: number) => number,
+    /** How far along the fin paint from root to tip the grid reaches. */
+    span = 1,
   ) => {
     const Pn = (a: number, b: number): Vec3 => {
       const e = 0.01,
@@ -174,7 +176,7 @@ export function buildFish(F: Fish, hi: boolean) {
         points.push([
           P(a, b),
           Pn(a, b),
-          b,
+          b * span,
           (k + 0.04 + 0.92 * a) / 6,
           w ? w(a, b) : 0,
         ]);
@@ -270,6 +272,7 @@ export function buildFish(F: Fish, hi: boolean) {
             o.side
               ? (a: number, b: number) => side * b * Math.abs(o.tip[2])
               : undefined,
+            o.plain ? 0.7 : 1,
           );
       }
       continue;
