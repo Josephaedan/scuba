@@ -1,5 +1,6 @@
 // Start-up: builds the reef, the fish, the diver and the pipelines in the prototype's order.
 // The order of random draws is fixed. Changing it changes the whole reef.
+import type { WreckLook } from "../shaders/terrain";
 import { add } from "../maths/vec";
 import { buildZoo, type AnimalLook } from "../fish/zoo";
 import { fishOutline, fishParams } from "../fish/mesh";
@@ -159,7 +160,7 @@ export function startScene(
 
   // The ground's materials, compiling and painting while the reef is built.
   const wrecks = site.terrain.pieces.filter((p) => p.type === "wreck");
-  const wreckLook = wrecks.length
+  const wreckLook: WreckLook | undefined = wrecks.length
     ? {
         overgrowth: Math.max(...wrecks.map((w) => w.overgrowth ?? 0.35)),
         rust: Math.max(...wrecks.map((w) => w.rust ?? 0.25)),
@@ -173,13 +174,17 @@ export function startScene(
           ? { paint: true }
           : {}),
         solid: wrecks.some((w) => w.solidShading),
+        tint: !wrecks.some((w) => w.solidTint === false),
         tone: wrecks.find((w) => w.crustTone)?.crustTone,
+        // Tufts grow only on "algae"; "silt" is that wreck's colours without them.
         ...(wrecks.some((w) => w.growthKind === "algae")
           ? {
               growthKind: "algae" as const,
               softGrowth: wrecks.some((w) => w.softGrowth),
             }
-          : {}),
+          : wrecks.some((w) => w.growthKind === "silt")
+            ? { growthKind: "silt" as const }
+            : {}),
       }
     : undefined;
   const surfaces = createSurfaces(dev, site.surfaces, o.plating, wreckLook);

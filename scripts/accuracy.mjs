@@ -63,16 +63,25 @@ const clear = Object.entries(built.clearances)
 const file = read(`sites/${id}.json`);
 const ship = file.terrain.pieces.find((p) => p.type === "wreck");
 const size = ([a, b, c]) => `${a} × ${b} × ${c} m`;
+// Rows of guessed portholes would bury the openings that matter, so many small ones are counted in one row.
+const small = (h) => h.guess && Math.min(...h.size) < 1;
+const rows = (ship.holes ?? []).filter(small).length > 20;
+const listed = (ship.holes ?? []).filter((h) => !rows || !small(h));
 const openings = [
   "Size is along the ship × across it (keel side to deck side is up) × up from the keel. A source says that the",
   "opening is there, and at most its depth. Every size and exact place is a guess, as is all of a row marked guess.",
   "",
   "| Opening | Size | Where, m aft of the bow | Basis |",
   "|---|---|---|---|",
-  ...(ship.holes ?? []).map(
+  ...listed.map(
     (h, i) =>
       `| ${h.id ?? `opening ${i + 1}`} | ${size(h.size)} | ${h.at.aft} | ${h.guess ? "guess" : h.source.includes("measured by eye, about") ? h.source : `${h.source} (size and place guessed)`} |`,
   ),
+  ...(listed.length < (ship.holes?.length ?? 0)
+    ? [
+        `| ${ship.holes.length - listed.length} portholes | in rows | – | guess |`,
+      ]
+    : []),
   ...(ship.breaks?.length
     ? [
         `| break | ${ship.breaks[0].gap} m gap, both torn ends open | ${ship.breaks[0].aft} | broke in two (sourced); where is a guess |`,

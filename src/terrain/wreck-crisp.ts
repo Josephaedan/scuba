@@ -22,7 +22,10 @@ const DARK = 3,
   FLAG_DARK = 8,
   FLAG_UNION = 9,
   PAINT = 10,
-  PALE_SILT = 11;
+  PALE_SILT = 11,
+  // The Lady's paint.
+  PORCELAIN = 12,
+  CRIMSON = 13;
 
 export const CRISP_KINDS = [
   "fuselage",
@@ -34,6 +37,8 @@ export const CRISP_KINDS = [
   "silt",
   "telegraph",
   "r2d2",
+  "lady",
+  "jeep",
   "bridge",
   "gun-gear",
 ] as const;
@@ -1297,6 +1302,224 @@ export function crispPart(p: Part, base: Frame, drawn = true): Crisp {
       stop(at(0, 0.1, 0), at(0, hub, 0), 0.25);
       break;
     }
+    case "lady": {
+      // "The Lady": a porcelain relief of a lady in a long red dress with a gold lattice front, standing before a
+      // rearing white horse, in a square frame on the bulkhead. It faces forward and stands upright on the ship,
+      // so with her on her side the lady lies level, as divers see her.
+      const [wide, , tall] = p.size ?? [1.4, 0.25, 1.9],
+        U = fr.ey,
+        R: Vec3 = [-fr.ez[0], -fr.ez[1], -fr.ez[2]],
+        N = fr.ex;
+      /** x to the viewer's right and y up, in shares of the frame, and z out of the wall, m. */
+      const on = (x: number, y: number, z = 0) =>
+        add(add(add(fr.o, R, x * wide), U, y * tall), N, z + 0.14);
+      /** A moulded shape, filled from its middle and swelling towards it by `round` m. */
+      const shape = (
+        points: [number, number][],
+        tone: number,
+        z: number,
+        thick = 0.05,
+        round = 0,
+      ) => {
+        const mid = points.reduce(
+          (m, q) => [m[0] + q[0] / points.length, m[1] + q[1] / points.length],
+          [0, 0],
+        );
+        const n = points.length;
+        sheet(
+          n * 3,
+          8,
+          (u, v) => {
+            const t = Math.min(u * n, n - 1e-6),
+              i = t | 0,
+              a = points[i],
+              b = points[(i + 1) % n],
+              f = t - i;
+            return on(
+              mid[0] + (a[0] + (b[0] - a[0]) * f - mid[0]) * v,
+              mid[1] + (a[1] + (b[1] - a[1]) * f - mid[1]) * v,
+              z + round * Math.sqrt(Math.max(0, 1 - v * v)),
+            );
+          },
+          () => false,
+          tone,
+          thick,
+        );
+      };
+      const oval = (
+        x: number,
+        y: number,
+        rx: number,
+        ry: number,
+        tone: number,
+        z: number,
+        thick = 0.07,
+        round = Math.min(rx, ry) * 0.55,
+      ) =>
+        shape(
+          Array.from({ length: 14 }, (_, i): [number, number] => [
+            x + rx * Math.cos((i / 14) * 6.2832),
+            y + ry * Math.sin((i / 14) * 6.2832),
+          ]),
+          tone,
+          z,
+          thick,
+          round,
+        );
+      // The dark of the room behind, its edge broken, and the moulded frame in front of it.
+      shape(
+        Array.from({ length: 18 }, (_, i): [number, number] => {
+          const t = (i / 18) * 6.2832,
+            r = 0.92 + 0.22 * ((i * 7) % 5) * 0.25,
+            c = Math.cos(t),
+            s = Math.sin(t),
+            k = r / Math.max(Math.abs(c), Math.abs(s));
+          return [c * k, s * k * 0.9];
+        }),
+        DARK,
+        -0.08,
+      );
+      for (const k of [0.5, 0.55])
+        rod(
+          [
+            on(-k, -k, 0.05),
+            on(k, -k, 0.05),
+            on(k, k, 0.05),
+            on(-k, k, 0.05),
+            on(-k, -k, 0.05),
+          ],
+          0.045,
+          BRASS,
+        );
+      // The horse, rearing behind her with its head to the upper left.
+      oval(0.08, -0.08, 0.3, 0.17, PORCELAIN, 0.07, 0.13);
+      oval(-0.14, -0.03, 0.14, 0.17, PORCELAIN, 0.08, 0.13);
+      oval(0.28, -0.07, 0.13, 0.16, PORCELAIN, 0.08, 0.13);
+      rod(
+        [on(-0.17, 0, 0.1), on(-0.25, 0.16, 0.12), on(-0.27, 0.24, 0.13)],
+        0.11,
+        PORCELAIN,
+      );
+      rod(
+        [on(-0.27, 0.25, 0.14), on(-0.36, 0.14, 0.15), on(-0.38, 0.09, 0.15)],
+        0.065,
+        PORCELAIN,
+      );
+      rod(
+        [on(-0.24, 0.3, 0.19), on(-0.17, 0.2, 0.19), on(-0.13, 0.07, 0.17)],
+        0.035,
+        BRASS,
+      );
+      for (const x of [-0.27, -0.21])
+        rod([on(x, 0.3, 0.13), on(x + 0.02, 0.36, 0.12)], 0.025, PORCELAIN);
+      for (const leg of [
+        [
+          [-0.2, -0.08],
+          [-0.34, -0.06],
+          [-0.4, -0.18],
+        ],
+        [
+          [-0.18, -0.15],
+          [-0.28, -0.24],
+          [-0.36, -0.3],
+        ],
+        [
+          [0.22, -0.16],
+          [0.3, -0.29],
+          [0.24, -0.43],
+        ],
+        [
+          [0.32, -0.12],
+          [0.41, -0.26],
+          [0.38, -0.4],
+        ],
+      ])
+        rod(
+          leg.map(([x, y]) => on(x, y, 0.09)),
+          0.052,
+          PORCELAIN,
+        );
+      // Its golden tail, curled.
+      rod(
+        [
+          on(0.36, -0.02, 0.09),
+          on(0.45, -0.09, 0.09),
+          on(0.43, -0.22, 0.09),
+          on(0.36, -0.25, 0.09),
+          on(0.39, -0.33, 0.09),
+          on(0.46, -0.31, 0.09),
+        ],
+        0.06,
+        BRASS,
+      );
+      // Her long dress, with the gold lattice down its front.
+      shape(
+        [
+          [-0.02, 0.19],
+          [0.1, 0.19],
+          [0.22, -0.45],
+          [-0.14, -0.45],
+        ],
+        CRIMSON,
+        0.19,
+        0.11,
+        0.07,
+      );
+      shape(
+        [
+          [0.015, 0.12],
+          [0.065, 0.12],
+          [0.11, -0.45],
+          [-0.03, -0.45],
+        ],
+        BRASS,
+        0.265,
+        0.02,
+        0.07,
+      );
+      for (let k = 0; k < 7; k++) {
+        const y = 0.04 - k * 0.07;
+        rod([on(-0.01, y, 0.34), on(0.09, y - 0.06, 0.34)], 0.008, CRIMSON, 5);
+        rod([on(0.09, y, 0.34), on(-0.01, y - 0.06, 0.34)], 0.008, CRIMSON, 5);
+      }
+      // Ruff, face in its ring of hair, both arms and the two flowers.
+      oval(0.04, 0.22, 0.13, 0.05, PORCELAIN, 0.25);
+      oval(0.04, 0.32, 0.105, 0.105, BRASS, 0.22, 0.09);
+      oval(0.04, 0.315, 0.065, 0.08, PORCELAIN, 0.27, 0.11);
+      rod(
+        [on(0.09, 0.14, 0.23), on(0.24, 0.11, 0.2), on(0.39, 0.21, 0.17)],
+        0.042,
+        CRIMSON,
+      );
+      rod(
+        [on(-0.01, 0.14, 0.23), on(-0.11, 0.06, 0.24), on(-0.19, 0.12, 0.22)],
+        0.038,
+        CRIMSON,
+      );
+      for (const [x, y] of [
+        [0.41, 0.24],
+        [-0.2, 0.14],
+      ])
+        oval(x, y, 0.045, 0.038, PORCELAIN, 0.19);
+      for (const [x, y] of [
+        [0.31, 0.39],
+        [-0.33, -0.39],
+      ]) {
+        for (let k = 0; k < 6; k++)
+          oval(
+            x + 0.055 * Math.cos(k * 1.047),
+            y + 0.055 * Math.sin(k * 1.047),
+            0.04,
+            0.04,
+            BRASS,
+            0.14,
+          );
+        oval(x, y, 0.035, 0.035, CRIMSON, 0.18);
+        rod([on(x, y - 0.06, 0.1), on(x + 0.05, y - 0.17, 0.08)], 0.015, BRASS);
+      }
+      stop(add(fr.o, U, -0.3), add(fr.o, U, 0.3), 0.3);
+      break;
+    }
     case "r2d2": {
       // The compressor divers call R2-D2: an upright cylinder with a domed head, two round gauges side by side
       // like eyes, looped pipes below them and a flywheel behind.
@@ -1380,6 +1603,137 @@ export function crispPart(p: Part, base: Frame, drawn = true): Crisp {
       }
       rod([at(-R, 0, -0.2), at(-R, tall + 0.35, -0.2)], 0.07, DARK);
       stop(at(0, R, 0), at(0, tall - R, 0), R);
+      break;
+    }
+    case "jeep": {
+      // A war-time Willys jeep, known by its flat slatted grille, two headlamps, square wheel arches and
+      // folding windscreen frame. Size is length, width and height; it stands on its wheels, front along heading.
+      const [long, wide, tall] = p.size ?? [3.3, 1.6, 1.7],
+        wheel = tall * 0.21,
+        floor = wheel,
+        sill = floor + tall * 0.32,
+        nose = long / 2,
+        half = wide / 2;
+      /** A flat plate between four corners. */
+      const plate = (a: Vec3, b: Vec3, c: Vec3, d: Vec3, tone: number) => {
+        const mix = (x: Vec3, y: Vec3, t: number) => add(x, sub(y, x), t);
+        sheet(
+          6,
+          6,
+          (u, v) => mix(mix(a, b, u), mix(d, c, u), v),
+          (u, v) => vn(u * 7 + a[0] * 3, v * 7 + a[2], 0.5) > 0.78,
+          tone,
+          0.07,
+        );
+      };
+      for (const z of [-1, 1]) {
+        // The tub's side, with the step down where the driver climbs in, and the narrower bonnet's side.
+        plate(
+          at(-nose, floor, z * half),
+          at(0.1, floor, z * half),
+          at(0.1, sill - 0.18, z * half),
+          at(-nose, sill, z * half),
+          SILT,
+        );
+        plate(
+          at(0.1, floor + 0.1, z * half * 0.62),
+          at(nose - 0.05, floor + 0.1, z * half * 0.62),
+          at(nose - 0.05, sill, z * half * 0.62),
+          at(0.1, sill + 0.08, z * half * 0.66),
+          SILT,
+        );
+        // The flat front wing, and the headlamp beside the grille.
+        plate(
+          at(0.35, wheel * 2.15, z * half * 0.62),
+          at(nose, wheel * 2.15, z * half * 0.62),
+          at(nose, wheel * 2.15, z * half * 1.08),
+          at(0.35, wheel * 2.15, z * half * 1.08),
+          SILT,
+        );
+        const lamp = at(nose + 0.03, sill - 0.17, z * half * 0.45);
+        rod(ring(lamp, fr.ey, fr.ez, 0.11, 0.11), 0.035, ALLOY, 6);
+        disc(add(lamp, fr.ex, -0.03), fr.ey, fr.ez, 0.1, PORCELAIN);
+        for (const x of [-nose + 0.55, nose - 0.55]) {
+          const hub = at(x, wheel, z * (half + 0.02));
+          rod(
+            ring(hub, fr.ex, fr.ey, wheel * 0.78, wheel * 0.78),
+            wheel * 0.24,
+            DARK,
+            8,
+          );
+          disc(hub, fr.ex, fr.ey, wheel * 0.52, SILT);
+        }
+        // The windscreen's uprights.
+        rod(
+          [at(0.1, sill, z * half * 0.92), at(-0.05, tall, z * half * 0.92)],
+          0.04,
+          SILT,
+        );
+      }
+      // Grille: a frame and upright slats.
+      for (let k = 0; k < 9; k++) {
+        const z = half * 0.56 * (k / 4 - 1);
+        rod(
+          [at(nose, floor + 0.12, z), at(nose, sill - 0.04, z)],
+          0.03,
+          BRASS,
+          6,
+        );
+      }
+      for (const y of [floor + 0.1, sill])
+        rod([at(nose, y, -half * 0.62), at(nose, y, half * 0.62)], 0.05, BRASS);
+      // Bonnet, dash, tail and floor.
+      plate(
+        at(0.1, sill + 0.08, -half * 0.66),
+        at(nose - 0.02, sill, -half * 0.62),
+        at(nose - 0.02, sill, half * 0.62),
+        at(0.1, sill + 0.08, half * 0.66),
+        SILT,
+      );
+      plate(
+        at(0.1, floor, -half),
+        at(0.1, sill + 0.08, -half),
+        at(0.1, sill + 0.08, half),
+        at(0.1, floor, half),
+        SILT,
+      );
+      plate(
+        at(-nose, floor, -half),
+        at(-nose, sill, -half),
+        at(-nose, sill, half),
+        at(-nose, floor, half),
+        SILT,
+      );
+      plate(
+        at(-nose, floor, -half),
+        at(0.1, floor, -half),
+        at(0.1, floor, half),
+        at(-nose, floor, half),
+        DARK,
+      );
+      rod(
+        [at(-0.05, tall, -half * 0.92), at(-0.05, tall, half * 0.92)],
+        0.04,
+        SILT,
+      );
+      // Bumper and steering wheel.
+      rod(
+        [at(nose + 0.14, floor, -half), at(nose + 0.14, floor, half)],
+        0.07,
+        ALLOY,
+      );
+      const helm = at(-0.25, sill + 0.14, -half * 0.45);
+      rod(
+        ring(helm, norm(add(fr.ex, fr.ey, 1.4)), fr.ez, 0.2, 0.2),
+        0.022,
+        DARK,
+      );
+      rod([helm, at(0.08, sill - 0.2, -half * 0.45)], 0.025, DARK);
+      stop(
+        at(-nose + 0.5, sill - 0.2, 0),
+        at(nose - 0.5, sill - 0.2, 0),
+        half * 0.7,
+      );
       break;
     }
   }

@@ -143,7 +143,7 @@ export interface WreckLook {
   /** 0 (dull grey-olive steel) to 1 (deep rusty red-brown). */
   rust: number;
   /** Compile-time choice of overgrowth look: default coral keeps every existing site's shader byte-for-byte identical. */
-  growthKind?: "coral" | "algae";
+  growthKind?: "coral" | "algae" | "silt";
   /** A flag flies from the wreck: compile its colours in. */
   flag?: boolean;
   /** A lit compartment has painted steel and pale silt: compile them in. */
@@ -154,6 +154,8 @@ export interface WreckLook {
   softGrowth?: boolean;
   /** See `solidShading` in the site schema. */
   solid?: boolean;
+  /** See `solidTint` in the site schema. */
+  tint?: boolean;
   /** See `crustTone` in the site schema. */
   tone?: [number, number, number];
 }
@@ -169,11 +171,13 @@ export const terrainLayered = (
   choice: SurfaceChoice,
   look: WreckLook = DEFAULT_WRECK_LOOK,
 ) => {
-  const isAlgae = look.growthKind === "algae";
+  const isSilt = look.growthKind === "silt",
+    isAlgae = look.growthKind === "algae" || isSilt;
   const isSoft = isAlgae && !!look.softGrowth;
   // Algae and solid-shaded wrecks carry the material apart from the normal: where the corners of a triangle face
   // different ways, the normal between them is shorter, and a plate of the hull would pass for sand or rock.
   const carried = isAlgae || !!look.solid;
+  const tinted = !!look.solid && look.tint !== false;
   return (
     COMMON +
     surfaceWgsl(choice) +
@@ -301,7 +305,14 @@ ${isAlgae ? "" : `  if(d<16.){let own=ovs.c;ovs=wreckGrowth(ovs,bent,triN,.75,dx
   ovs.g*=calm;
   ovs.ao=clamp(ovs.ao*mix(.70,1.,smoothstep(.18,.68,coMix)),.34,1.);`
 }
-  s=Surf(mix(ovs.c,s.c,plateKeep),mix(ovs.h,s.h,plateKeep),mix(ovs.g,s.g,plateKeep),mix(ovs.ao,s.ao,plateKeep),1.);
+${
+  isSilt
+    ? `  // dark crust in clumps, and small patches where the rust shows
+  ovs.c*=1.-.55*smoothstep(.54,.68,vn(bent*.9+13.)*.65+lump*.35);
+  ovs.c=mix(ovs.c,mix(vec3f(.16,.055,.018),vec3f(.30,.12,.035),lump),smoothstep(.66,.76,vn(bent*1.6+5.))*.85);
+`
+    : ""
+}  s=Surf(mix(ovs.c,s.c,plateKeep),mix(ovs.h,s.h,plateKeep),mix(ovs.g,s.g,plateKeep),mix(ovs.ao,s.ao,plateKeep),1.);
  }
  // Pale crust / silt on edges and upward faces.
  let paleCol=${isAlgae ? "vec3f(.245,.225,.142)" : "mix(vec3f(.235,.20,.125),vec3f(.33,.125,.07),ru*.9)"};
@@ -478,7 +489,7 @@ ${
     }${
       look.paint
         ? ` // Painted steel long under water, pale, chipped and filmed over; and fine pale silt.
- if(m>12.5){
+ if(m>12.5&&m<14.5){
   let soft=vn(i.p*2.3+7.);let fine=vn(i.p*19.+3.)*.5+vn(i.p*47.+11.)*.5;
   if(m<13.5){
    var c=mix(vec3f(.27,.37,.31),vec3f(.40,.47,.39),smoothstep(.35,.65,soft));
@@ -494,10 +505,18 @@ ${
  }
 `
         : ""
-    } // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
+    } // Old painted porcelain, cream and faded pink: only the Coolidge's Lady. Chipped, and silted where it faces up.
+ if(m>14.5){
+  let fine=vn(i.p*23.+19.)*.5+vn(i.p*61.+7.)*.5;
+  var paint=select(vec3f(.52,.45,.30),vec3f(.34,.13,.11),m>15.5);
+  paint=mix(paint,vec3f(.40,.26,.08),smoothstep(.56,.76,vn(i.p*7.+3.))*.55);
+  paint=mix(paint,vec3f(.09,.065,.04),smoothstep(.73,.8,vn(i.p*19.+41.))*.6);
+  paint=mix(paint,vec3f(.17,.165,.09),smoothstep(.2,.8,N.y)*.7+smoothstep(.55,.85,vn(i.p*3.5+9.))*.28);
+  alb=paint*(.86+.24*fine);cav=mix(.75,1.,fine);gloss=.18;
+ } // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(${isSoft ? ".06,.72" : isAlgae ? ".02,.85" : ".10,.55"},i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks (softer on algae/Channel wrecks).
- let underDark=ship*ov*${look.solid ? "0." : isAlgae ? ".09" : ".25"}*smoothstep(.0,-.65,N.y)*(1.-inside);
+ let underDark=ship*ov*${tinted ? "0." : isAlgae ? ".09" : ".25"}*smoothstep(.0,-.65,N.y)*(1.-inside);
  // Sand in the bottom of a hold has only the little light baked for it taken away by the day it sees, not by the
  // plating overhead as the steel round it has: without this it shows through a hatch as a pale band.
  alb*=1.-.6*inside*(1.-ship);
@@ -533,7 +552,7 @@ ${
  `
     : ""
 }${
-      look.solid
+      tinted
         ? ` // The crust is dark blue-green, yellow-green where it faces the surface, and the hull's underside stands in its
  // own shade, darker than the water behind it, so that the ship's outline reads from far off.
  alb*=mix(vec3f(1.),mix(vec3f(.28,.5,.52),vec3f(.44,.66,.36),smoothstep(.45,.9,N.y)),ship);

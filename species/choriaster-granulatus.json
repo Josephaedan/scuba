@@ -1,0 +1,48 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "choriaster-granulatus",
+  "family": "sea-star",
+  "name": "Granulated Sea Star",
+  "scientificName": "Choriaster granulatus",
+  "size": 0.24,
+  "proportions": {
+    "arms": 5,
+    "armWidth": 0.17,
+    "cushion": 0.45
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.55, 0.22, 0.17],
+      "flank": [0.6, 0.28, 0.2],
+      "belly": [0.72, 0.5, 0.4]
+    },
+    "silver": 0,
+    "gloss": 0.22,
+    "bumps": 0.5,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.3, 0.11, 0.09],
+        "scale": 30,
+        "cover": 0.3
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.6, 0.3, 0.22]
+    },
+    "opacity": 0.92
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 3,
+    "speed": 0
+  }
+}

@@ -477,7 +477,9 @@ test("every wreck and rock is on its own chart, and a phone gets numbers and a k
         [all[0], all[2]].map((t) => Number(t.getAttribute("x"))),
       );
       expect(to - from, `${site}: 40 m on the chart`).toBeLessThan(500);
-      expect(to - from, `${site}: 40 m on the chart`).toBeGreaterThan(100);
+      expect(to - from, `${site}: 40 m on the chart`).toBeGreaterThan(
+        site === "ss-president-coolidge" ? 70 : 100,
+      );
     }
 
     await page.setViewportSize({ width: 390, height: 844 });

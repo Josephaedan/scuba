@@ -29,7 +29,7 @@ const month = <S extends z.ZodType>(value: S) =>
   z.array(value).length(12).describe("One value per month, January first.");
 
 const Sand = fact({
-  depth: z.number().min(8).max(60).describe("Depth of the sand floor, m."),
+  depth: z.number().min(8).max(75).describe("Depth of the sand floor, m."),
 });
 
 const Pinnacle = fact({
@@ -158,6 +158,8 @@ export const PART_KINDS = [
   "silt",
   "telegraph",
   "r2d2",
+  "lady",
+  "jeep",
 ] as const;
 
 const Part = fact({
@@ -197,10 +199,10 @@ const Part = fact({
             "Width of the deck over it, where that overhangs its walls.",
           ),
         windows: z
-          .enum(["ports", "panes", "square", "worn", "openings"])
+          .enum(["ports", "panes", "square", "worn", "openings", "posts"])
           .optional()
           .describe(
-            "Round ports along its walls, square panes along its front and sides, large square windows all round, the same eaten uneven, or a row of tall arched openings along its sides with stanchions before them.",
+            "Round ports along its walls, square panes along its front and sides, large square windows all round, the same eaten uneven, a row of tall arched openings along its sides with stanchions before them, or posts: the sides eaten away to thin uneven posts, some leaning or broken, with a few window frames left.",
           ),
         aft: z
           .array(
@@ -338,7 +340,7 @@ const Wreck = fact({
     .describe("Roll in degrees. Positive is onto the starboard side."),
   trim: z
     .number()
-    .min(-10)
+    .min(-15)
     .max(10)
     .optional()
     .describe("Degrees the stern rides above the bow."),
@@ -379,6 +381,12 @@ const Wreck = fact({
     .describe(
       "How rusty red the exposed steel is, 0 (dull grey-olive steel) to 1 (deep rusty red-brown). Default 0.25.",
     ),
+  solidTint: z
+    .boolean()
+    .optional()
+    .describe(
+      "With solidShading: false keeps the crust its own colours, without the dark blue-green tint. Default true.",
+    ),
   solidShading: z
     .boolean()
     .optional()
@@ -398,10 +406,10 @@ const Wreck = fact({
       "Schools swim close over the plating, as on a wreck known for its fish, instead of keeping a couple of metres off. Default false.",
     ),
   growthKind: z
-    .enum(["coral", "algae"])
+    .enum(["coral", "algae", "silt"])
     .optional()
     .describe(
-      "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks).",
+      "What covers an overgrown wreck: coral (default, tropical coralline/sponges/crust) or algae (temperate olive-tan turf, silt and hydroids; compiles out pink crust, sponge spots and cream specks) or silt (the same colours with dark crust and small rusty patches, and no tufts).",
     ),
   softGrowth: z
     .boolean()
