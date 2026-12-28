@@ -217,10 +217,11 @@ export function scenePipelines(
   /** The animals in the graphic look. */
   drawn: boolean,
 ) {
+  const ground = terrain;
   // The ground, reef and seabed alike. Each instance is a triangle of the reef mesh, or marks a seabed tile.
   const pT = pipe(
     dev,
-    terrain + query,
+    ground + query,
     "terrain",
     [
       ...(layered
@@ -242,7 +243,7 @@ export function scenePipelines(
   );
   // Where the ground is drawn from vertex buffers, the seabed tiles, which are not, have a pipeline of their own.
   const pSea = layered
-    ? pipe(dev, terrain + query, "terrain", [], { vs: "vsSea" })
+    ? pipe(dev, ground + query, "terrain", [], { vs: "vsSea" })
     : undefined;
   const pDepth = layered ? depthPipeline(dev) : undefined;
   const pF = pipe(

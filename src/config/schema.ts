@@ -142,6 +142,13 @@ export const PART_KINDS = [
   "locomotive",
   "wagon",
   "crate",
+  "twin-gun",
+  "reel",
+  "crane",
+  "flag",
+  "gate",
+  "bridge",
+  "gun-gear",
   "fuselage",
   "wing",
   "tailplane",
@@ -197,6 +204,19 @@ const Part = fact({
           .describe(
             "Round ports along its walls, square panes along its front and sides, large square windows all round, the same eaten uneven, a row of tall arched openings along its sides with stanchions before them, or posts: the sides eaten away to thin uneven posts, some leaning or broken, with a few window frames left.",
           ),
+        aft: z
+          .array(
+            z.tuple([
+              z.number(),
+              z.number(),
+              z.number().positive(),
+              z.number().positive(),
+            ]),
+          )
+          .optional()
+          .describe(
+            "Round-cornered openings in its after wall, each: to starboard of the middle, height of its centre above the floor, width, height, m.",
+          ),
       }),
     )
     .min(1)
@@ -239,6 +259,13 @@ const Part = fact({
     })
     .optional()
     .describe("The doorway through a bulkhead, centred on `at`."),
+  blades: z
+    .number()
+    .int()
+    .min(3)
+    .max(6)
+    .optional()
+    .describe("How many blades a propeller has. Default 4."),
   portholes: z
     .boolean()
     .optional()
@@ -354,12 +381,6 @@ const Wreck = fact({
     .describe(
       "How rusty red the exposed steel is, 0 (dull grey-olive steel) to 1 (deep rusty red-brown). Default 0.25.",
     ),
-  depthFirst: z
-    .boolean()
-    .optional()
-    .describe(
-      "Lays down the depth of the ground before shading it, so that each pixel is shaded once: for a wreck whose decks stand one behind another. Default false.",
-    ),
   solidTint: z
     .boolean()
     .optional()
@@ -403,6 +424,45 @@ const Wreck = fact({
     .optional()
     .describe(
       "Multiplies the length of the tufts on an algae wreck. Default 1.",
+    ),
+  bareFoot: z
+    .boolean()
+    .optional()
+    .describe(
+      "No clumps of growth on the hull within a metre of the floor. Default false.",
+    ),
+  depthFirst: z
+    .boolean()
+    .optional()
+    .describe(
+      "Draw the depth of the ground and wreck before shading them, so that hidden layers of growth are not shaded. Changes no pixel. Default false.",
+    ),
+  keepFittings: z
+    .boolean()
+    .optional()
+    .describe(
+      "Keep small solid parts that stand on a thin upper deck, which are otherwise taken for torn scraps. Default false.",
+    ),
+  fuzz: z
+    .tuple([z.number(), z.number(), z.number()])
+    .optional()
+    .describe(
+      "Colour of a pale fuzz over most of the steel of a coral wreck, with red sponge patches showing through.",
+    ),
+  well: fact({
+    from: z.number().describe("Where the dock begins, m aft of the bow."),
+    open: z
+      .number()
+      .describe("Aft of here the deck over it is gone, m aft of the bow."),
+    width: z.number().positive().describe("Width between the dock walls, m."),
+    floor: z
+      .number()
+      .positive()
+      .describe("Height of its floor over the keel, m."),
+  })
+    .optional()
+    .describe(
+      "The well deck of a dock landing ship: a trough between solid wing walls, open through the stern.",
     ),
   breaks: z
     .array(

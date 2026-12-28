@@ -144,6 +144,12 @@ export interface WreckLook {
   rust: number;
   /** Compile-time choice of overgrowth look: default coral keeps every existing site's shader byte-for-byte identical. */
   growthKind?: "coral" | "algae" | "silt";
+  /** A flag flies from the wreck: compile its colours in. */
+  flag?: boolean;
+  /** A lit compartment has painted steel and pale silt: compile them in. */
+  paint?: boolean;
+  /** See `fuzz` in the site schema. */
+  fuzz?: number[];
   /** On an algae wreck: a soft mat instead of clumps, and rust and lumps inside. */
   softGrowth?: boolean;
   /** See `solidShading` in the site schema. */
@@ -353,8 +359,21 @@ ${
   s.c=mix(s.c,turf,lies*mix(.86,.58,1.-plateKeep));
  }
 ${
-  isSoft
-    ? ` // One unbroken mat of short algae and silt, mottled at many sizes, with no edge to any patch.
+  look.fuzz
+    ? ` // A pale fuzz over most of the steel, with red and orange sponge showing through it in patches.
+ if(ship>0.){
+  let open_=smoothstep(.67,.75,vn(bent*3.3+31.)*.5+vn(bent*11.+7.)*.5);
+  var fur=vec3f(${look.fuzz.map(wgslNum).join(",")})*(.82+.24*smoothstep(.25,.75,lump))*(.8+.4*vn(i.p*13.))*(.92+.16*vn(bent*1.1+4.));
+  let algae=smoothstep(.44,.66,vn(i.p*4.3+71.)*.55+vn(i.p*11.+2.)*.45);
+  fur=mix(fur,vec3f(.15,.17,.08)*(.7+.6*vn(i.p*37.)),algae*.62)*(.86+.28*vn(i.p*31.+9.));
+  let red=mix(vec3f(.24,.04,.028),vec3f(.40,.12,.045),smoothstep(.45,.62,vn(bent*2.3+3.)))*(.7+.6*lump);
+  s.c=mix(s.c,mix(fur,red,open_*.8),ship*.9);
+ }
+`
+    : ""
+}${
+      isSoft
+        ? ` // One unbroken mat of short algae and silt, mottled at many sizes, with no edge to any patch.
  if(ship>0.){
   let near=1.-smoothstep(7.,16.,d);
   let w1=vn(bent*.4+3.);let w2=vn(bent*1.3+17.);let w3=vn(bent*3.9+29.);let w4=mix(.5,vn(i.p*12.+41.),near);
@@ -366,8 +385,8 @@ ${
   s.c=mix(s.c,mat,ship*.9);
  }
 `
-    : ""
-} // Seams and rivets last, so that they show through the thinner growth: hidden completely when plateKeep == 0.
+        : ""
+    } // Seams and rivets last, so that they show through the thinner growth: hidden completely when plateKeep == 0.
  let show=thin*(1.-.55*lies)*(1.-.5*pale);
  s.c*=1.-show*(.62*seam-.26*lip-.26*frame);
  let beside=max(smoothstep(.60,.73,across),smoothstep(2.55,2.68,butt))*ship*plateKeep;
@@ -448,15 +467,6 @@ ${
   cav=mix(cav,mix(.7,1.,fine),silt);
   gloss=mix(gloss,.0,silt);
  }
- // Old painted porcelain, cream and faded pink: only the Coolidge's Lady. Chipped, and silted where it faces up.
- if(m>9.5){
-  let fine=vn(i.p*23.+19.)*.5+vn(i.p*61.+7.)*.5;
-  var paint=select(vec3f(.52,.45,.30),vec3f(.34,.13,.11),m>10.5);
-  paint=mix(paint,vec3f(.40,.26,.08),smoothstep(.56,.76,vn(i.p*7.+3.))*.55);
-  paint=mix(paint,vec3f(.09,.065,.04),smoothstep(.73,.8,vn(i.p*19.+41.))*.6);
-  paint=mix(paint,vec3f(.17,.165,.09),smoothstep(.2,.8,N.y)*.7+smoothstep(.55,.85,vn(i.p*3.5+9.))*.28);
-  alb=paint*(.86+.24*fine);cav=mix(.75,1.,fine);gloss=.18;
- }
 ${
   look.tone
     ? ` // A deep wreck in natural light: no purple, and no pale tops.
@@ -464,7 +474,46 @@ ${
  alb=mix(alb,(min(lum,.1)+max(lum-.1,0.)*.18)*vec3f(${look.tone.map(wgslNum).join(",")}),ship*.86);
 `
     : ""
-} // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
+}${
+      look.flag
+        ? ` // A flag's cloth, long in the sea: stripes and field dulled by a film of growth.
+ if(m>9.5&&m<12.5){
+  var film=.8+.4*vn(i.p*9.);
+  film*=.55+.75*smoothstep(.3,.75,vn(i.p*2.6+5.));
+  let worn=smoothstep(.55,.75,vn(i.p*7.+13.));
+  alb=select(select(vec3f(.009,.011,.009),vec3f(.052,.075,.055),m<10.5),mix(vec3f(.010,.015,.018),vec3f(.028,.040,.030),worn),m>11.5)*film;
+  cav=1.;gloss=0.;n=N;
+ }
+`
+        : ""
+    }${
+      look.paint
+        ? ` // Painted steel long under water, pale, chipped and filmed over; and fine pale silt.
+ if(m>12.5&&m<14.5){
+  let soft=vn(i.p*2.3+7.);let fine=vn(i.p*19.+3.)*.5+vn(i.p*47.+11.)*.5;
+  if(m<13.5){
+   var c=mix(vec3f(.27,.37,.31),vec3f(.40,.47,.39),smoothstep(.35,.65,soft));
+   c=mix(c,vec3f(.17,.19,.12),smoothstep(.62,.74,vn(i.p*4.7+19.))*.55);
+   c=mix(c,vec3f(.27,.09,.045),smoothstep(.70,.76,vn(i.p*3.4+41.)*.7+fine*.3));
+   c=mix(c,vec3f(.56,.56,.46),smoothstep(.70,.80,vn(i.p*13.+5.))*.6);
+   alb=c*(.82+.36*fine);
+  }else{
+   alb=mix(vec3f(.36,.40,.31),vec3f(.44,.47,.37),soft)*(.9+.2*fine);
+   alb=mix(alb,vec3f(.22,.12,.07),smoothstep(.80,.86,vn(i.p*9.+57.))*.7);
+  }
+  cav=mix(.82,1.,fine);gloss=0.;
+ }
+`
+        : ""
+    } // Old painted porcelain, cream and faded pink: only the Coolidge's Lady. Chipped, and silted where it faces up.
+ if(m>14.5){
+  let fine=vn(i.p*23.+19.)*.5+vn(i.p*61.+7.)*.5;
+  var paint=select(vec3f(.52,.45,.30),vec3f(.34,.13,.11),m>15.5);
+  paint=mix(paint,vec3f(.40,.26,.08),smoothstep(.56,.76,vn(i.p*7.+3.))*.55);
+  paint=mix(paint,vec3f(.09,.065,.04),smoothstep(.73,.8,vn(i.p*19.+41.))*.6);
+  paint=mix(paint,vec3f(.17,.165,.09),smoothstep(.2,.8,N.y)*.7+smoothstep(.55,.85,vn(i.p*3.5+9.))*.28);
+  alb=paint*(.86+.24*fine);cav=mix(.75,1.,fine);gloss=.18;
+ } // Inside the ship it is dark: what little of the sky reaches in was baked into the vertex.
  let inside=max(min(1.,ship*12.)*(1.-smoothstep(${isSoft ? ".06,.72" : isAlgae ? ".02,.85" : ".10,.55"},i.l.x)),(1.-ship)*clamp(-i.h.z,0.,1.));
  // Undersides and downward-facing inner rims read nearly black against the bright water on overgrown wrecks (softer on algae/Channel wrecks).
  let underDark=ship*ov*${tinted ? "0." : isAlgae ? ".09" : ".25"}*smoothstep(.0,-.65,N.y)*(1.-inside);
