@@ -163,6 +163,15 @@ export function startScene(
     ? {
         overgrowth: Math.max(...wrecks.map((w) => w.overgrowth ?? 0.35)),
         rust: Math.max(...wrecks.map((w) => w.rust ?? 0.25)),
+        ...(wrecks.some((w) => w.fuzz)
+          ? { fuzz: wrecks.find((w) => w.fuzz)!.fuzz }
+          : {}),
+        ...(wrecks.some((w) => w.parts?.some((p) => p.kind === "flag"))
+          ? { flag: true }
+          : {}),
+        ...(wrecks.some((w) => w.parts?.some((p) => p.kind === "bridge"))
+          ? { paint: true }
+          : {}),
         solid: wrecks.some((w) => w.solidShading),
         tone: wrecks.find((w) => w.crustTone)?.crustTone,
         ...(wrecks.some((w) => w.growthKind === "algae")

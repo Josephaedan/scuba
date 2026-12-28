@@ -1,0 +1,120 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "epinephelus-itajara",
+  "family": "grouper",
+  "name": "Goliath Grouper",
+  "scientificName": "Epinephelus itajara",
+  "size": 1.7,
+  "proportions": {
+    "body": 0.81,
+    "top": [
+      [0, 0.024],
+      [0.12, 0.07],
+      [0.3, 0.13],
+      [0.5, 0.132],
+      [0.75, 0.093],
+      [0.92, 0.06],
+      [1, 0.06]
+    ],
+    "bot": [
+      [0, -0.067],
+      [0.1, -0.08],
+      [0.3, -0.132],
+      [0.5, -0.132],
+      [0.75, -0.09],
+      [0.92, -0.062],
+      [1, -0.064]
+    ],
+    "wid": [
+      [0, 0.052],
+      [0.12, 0.073],
+      [0.3, 0.104],
+      [0.5, 0.094],
+      [0.8, 0.044],
+      [1, 0.017]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.55,
+      "r": 0.012,
+      "pupil": 0.5
+    },
+    "mouth": {
+      "len": 0.17,
+      "y": -0.18
+    }
+  },
+  "colours": {
+    "iris": "#8a7a48"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.16, 0.13, 0.06],
+      "flank": [0.3, 0.25, 0.12],
+      "belly": [0.34, 0.3, 0.19]
+    },
+    "silver": 0.02,
+    "gloss": 0.35,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.1, 0.08, 0.04],
+        "scale": 8,
+        "cover": 0.4
+      },
+      {
+        "type": "bar",
+        "colour": [0.1, 0.085, 0.045],
+        "at": 0.3,
+        "width": 0.04,
+        "soft": 0.05,
+        "slant": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.1, 0.085, 0.045],
+        "at": 0.47,
+        "width": 0.04,
+        "soft": 0.05,
+        "slant": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.1, 0.085, 0.045],
+        "at": 0.64,
+        "width": 0.04,
+        "soft": 0.05,
+        "slant": 0.03
+      },
+      {
+        "type": "bar",
+        "colour": [0.1, 0.085, 0.045],
+        "at": 0.8,
+        "width": 0.04,
+        "soft": 0.05,
+        "slant": 0.03
+      },
+      {
+        "type": "dots",
+        "colour": [0.035, 0.03, 0.022],
+        "density": 30,
+        "radius": 0.24
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.22, 0.18, 0.09],
+      "spots": [0.04, 0.035, 0.025]
+    },
+    "opacity": 0.96
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 2,
+    "speed": 0.22
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "acanthurus-coeruleus",
+  "family": "surgeonfish",
+  "name": "Blue Tang",
+  "scientificName": "Acanthurus coeruleus",
+  "size": 0.23,
+  "proportions": {},
+  "colours": {
+    "iris": "#6a6aa0"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.015, 0.045, 0.22],
+      "flank": [0.05, 0.13, 0.42],
+      "belly": [0.09, 0.2, 0.46]
+    },
+    "silver": 0.1,
+    "gloss": 0.55,
+    "marks": [
+      {
+        "type": "lines",
+        "colour": [0.02, 0.06, 0.24],
+        "frequency": 95,
+        "angle": 1.57,
+        "width": 0.17,
+        "warp": 0.6
+      },
+      {
+        "type": "spot",
+        "colour": [0.85, 0.7, 0.1],
+        "at": [0.93, 0],
+        "radius": 0.018
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.025, 0.07, 0.3],
+      "edge": [0.12, 0.4, 0.8],
+      "pectoral": [0.35, 0.35, 0.2]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "school",
+    "count": 18,
+    "spread": 2.4,
+    "speed": [0.3, 0.9],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "sphyraena-barracuda",
+  "family": "barracuda",
+  "name": "Great Barracuda",
+  "scientificName": "Sphyraena barracuda",
+  "size": 1.05,
+  "proportions": {
+    "body": 0.84,
+    "top": [
+      [0, 0.006],
+      [0.1, 0.028],
+      [0.25, 0.048],
+      [0.5, 0.064],
+      [0.8, 0.045],
+      [0.95, 0.027],
+      [1, 0.027]
+    ],
+    "bot": [
+      [0, -0.01],
+      [0.1, -0.034],
+      [0.25, -0.05],
+      [0.5, -0.062],
+      [0.8, -0.042],
+      [0.95, -0.027],
+      [1, -0.027]
+    ],
+    "wid": [
+      [0, 0.008],
+      [0.1, 0.02],
+      [0.25, 0.035],
+      [0.5, 0.046],
+      [0.8, 0.03],
+      [1, 0.012]
+    ],
+    "eye": {
+      "s": 0.155,
+      "y": 0.3,
+      "r": 0.0145,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.13,
+      "y": -0.1
+    }
+  },
+  "colours": {
+    "iris": "#d8d6c4"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.09, 0.13, 0.13],
+      "flank": [0.55, 0.6, 0.6],
+      "belly": [0.82, 0.85, 0.84]
+    },
+    "silver": 0.85,
+    "gloss": 0.85,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.2, 0.25, 0.25],
+        "at": 0.3,
+        "width": 0.015,
+        "slant": 0.02,
+        "soft": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.2, 0.25, 0.25],
+        "at": 0.38,
+        "width": 0.015,
+        "slant": 0.02,
+        "soft": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.2, 0.25, 0.25],
+        "at": 0.46,
+        "width": 0.015,
+        "slant": 0.02,
+        "soft": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.2, 0.25, 0.25],
+        "at": 0.54,
+        "width": 0.015,
+        "slant": 0.02,
+        "soft": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.2, 0.25, 0.25],
+        "at": 0.62,
+        "width": 0.015,
+        "slant": 0.02,
+        "soft": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.2, 0.25, 0.25],
+        "at": 0.7,
+        "width": 0.015,
+        "slant": 0.02,
+        "soft": 0.02
+      },
+      {
+        "type": "spot",
+        "colour": [0.02, 0.025, 0.025],
+        "at": [0.1, -0.45],
+        "radius": 0.012
+      },
+      {
+        "type": "spot",
+        "colour": [0.02, 0.025, 0.025],
+        "at": [0.19, -0.5],
+        "radius": 0.01
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.12, 0.13, 0.12],
+      "tail": [0.03, 0.03, 0.035],
+      "tailEdge": [0.6, 0.64, 0.66]
+    },
+    "opacity": 0.85
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 7,
+    "spread": 2.6,
+    "speed": [0.25, 1.1],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

@@ -60,10 +60,12 @@ function defaultViewForSite(detail: AtlasSiteDetail): {
   const [z0, z1] = span(vs, 1);
   // The free part of the chart: right of and below the title, above the scale bar.
   const s = Math.min(900 / (x1 - x0), 450 / (z1 - z0));
+  // The Spiegel Grove's chains lead far ahead of her bow, under a long title: she is drawn lower down.
+  const drop = detail.id === "uss-spiegel-grove" ? 90 : 0;
   return {
     s,
     u0: (x0 + x1) / 2 - 820 / s,
-    v0: (z0 + z1) / 2 - 345 / s,
+    v0: (z0 + z1) / 2 - (345 + drop) / s,
   };
 }
 

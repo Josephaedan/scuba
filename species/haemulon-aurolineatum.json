@@ -1,0 +1,103 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "haemulon-aurolineatum",
+  "family": "snapper",
+  "name": "Tomtate",
+  "scientificName": "Haemulon aurolineatum",
+  "size": 0.18,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.016],
+      [0.12, 0.057],
+      [0.3, 0.09],
+      [0.5, 0.088],
+      [0.75, 0.055],
+      [0.92, 0.029],
+      [1, 0.031]
+    ],
+    "bot": [
+      [0, -0.028],
+      [0.1, -0.055],
+      [0.3, -0.08],
+      [0.5, -0.08],
+      [0.75, -0.05],
+      [0.92, -0.028],
+      [1, -0.031]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.048],
+      [0.3, 0.068],
+      [0.5, 0.062],
+      [0.75, 0.032],
+      [0.92, 0.013],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.34,
+      "r": 0.022,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.075,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#b08a40"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.3, 0.33, 0.3],
+      "flank": [0.62, 0.65, 0.62],
+      "belly": [0.8, 0.8, 0.76]
+    },
+    "silver": 0.7,
+    "gloss": 0.65,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.6, 0.42, 0.06],
+        "y": 0.05,
+        "width": 0.055,
+        "from": 0.02,
+        "to": 0.86,
+        "soft": 0.03
+      },
+      {
+        "type": "stripe",
+        "colour": [0.5, 0.38, 0.1],
+        "y": 0.55,
+        "width": 0.03,
+        "from": 0.05,
+        "to": 0.6,
+        "soft": 0.02
+      },
+      {
+        "type": "spot",
+        "colour": [0.02, 0.02, 0.018],
+        "at": [0.9, 0.05],
+        "radius": 0.028
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.5, 0.48, 0.35],
+      "tail": [0.35, 0.32, 0.18]
+    },
+    "opacity": 0.85
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "school",
+    "count": 150,
+    "spread": 2.6,
+    "speed": [0.2, 0.7],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

@@ -643,8 +643,21 @@ export function placeWreckGrowth(
   ): boolean => {
     const { data } = SPECIES[sp],
       sheet = kind.sheet ? 1 : 0,
-      isMound = kind.id === "porites" || kind.id === "dipsastraea",
-      r = s * (sheet ? 0.3 : 0.35);
+      isMound = kind.id === "porites" || kind.id === "dipsastraea";
+    let r = s * (sheet ? 0.3 : 0.35);
+    // round a gun's gear no big sponges or fans, and what else grows is small and grey-green
+    const quiet = seat.ship.quiet.some(
+      (q) => len(sub(seat.p as Vec3, q)) < 3.8,
+    );
+    if (quiet) {
+      if (/xestospongia|tube-sponge|anthogorgia|junceella/.test(kind.id))
+        return false;
+      if (kind.id === "hydroid" || kind.id === "acanthella-cavernosa") {
+        s *= 0.5;
+        r *= 0.5;
+        kind = { ...kind, tint: [0.55, 0.68, 0.55] };
+      }
+    }
     if (!kind.over) {
       // Growth is only ever added, so a seat too full for one piece stays too full for any as large.
       const full = (seat.full ??= [Infinity, Infinity]);
