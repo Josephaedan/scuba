@@ -1201,8 +1201,10 @@ export function createWreck(
       [wide, thick, every] = p.size ?? [2, 0.2, 1.4],
       long = len(sub(b, a)),
       ex = norm(sub(b, a)),
-      lean = dot(fr.ex, ex),
-      ez = norm(add(fr.ex, ex, -lean)),
+      // Its width lies fore and aft, unless it runs that way itself: then it lies athwart. Taken from a direction
+      // it runs along, there is no width to take, and the plate would be a wall without end.
+      across = Math.abs(dot(fr.ex, ex)) < 0.7 ? fr.ex : fr.ez,
+      ez = norm(add(across, ex, -dot(across, ex))),
       ey = norm(cross(ex, ez));
     const flat: Slab = {
       id: p.id,

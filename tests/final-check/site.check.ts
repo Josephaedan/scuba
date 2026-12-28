@@ -7,6 +7,7 @@ import { CLOSEST_OK } from "../../scripts/final-check-report.mjs";
 import { countFrames } from "../../scripts/frame-rate.mjs";
 import { parseSite } from "../../src/config/parse";
 import { MATERIAL, buildTerrain } from "../../src/terrain/mesh";
+import { SHORE_WATER } from "../../src/swim/shore";
 import { createField } from "../../src/terrain/field";
 import type { Vec3 } from "../../src/maths/types";
 import { root } from "../entries";
@@ -162,7 +163,30 @@ function shallows(
         at,
         floorDepth: +(-highest).toFixed(2),
         boundary: site.boundary.radius,
+        /** The least the diver came above the seabed when swum there. */
+        under: undefined as number | undefined,
       };
+}
+
+/**
+ * True where a leg ended because of the beach: at the surface, with water too shallow to swim just ahead; or, for
+ * a leg out of time while still gaining, with such water anywhere on the way left, along which the game slows a
+ * diver.
+ */
+function atShore(
+  field: ReturnType<typeof createField>,
+  at: number[],
+  to: Vec3,
+  gaining: boolean,
+): boolean {
+  const far = Math.hypot(to[0] - at[0], to[2] - at[2]) || 1;
+  if (at[1] < -1.2) return false;
+  for (let s = 0.25; s <= (gaining ? far : 2.5); s += 0.25) {
+    const x = at[0] + ((to[0] - at[0]) / far) * s,
+      z = at[2] + ((to[2] - at[2]) / far) * s;
+    if (field.floorHeight(x, z) > -SHORE_WATER) return true;
+  }
+  return false;
 }
 
 /** Swims one leg by setting the diver's speed, so that the game's own walls and floor stop them. */
@@ -178,6 +202,10 @@ function swimLeg(page: Page, leg: Leg) {
         belowFloor: number;
         belowAt: number[];
         uncovered: number;
+        /** The least the diver came above the seabed, straight down. */
+        under: number;
+        /** True if the leg's time ran out while the diver was still getting nearer. */
+        gaining: boolean;
         seconds: number;
       }>((done) => {
         const c = window.__cam,
@@ -196,6 +224,8 @@ function swimLeg(page: Page, leg: Leg) {
           belowFloor: 0,
           belowAt: [] as number[],
           uncovered: 0,
+          under: 1e3,
+          gaining: false,
           seconds: 0,
         };
         const start = performance.now();
@@ -217,6 +247,7 @@ function swimLeg(page: Page, leg: Leg) {
               out.closest = near;
               out.closestAt = p.map((x) => +x.toFixed(1));
             }
+            out.under = Math.min(out.under, p[1] - t.floorHeight(p[0], p[2]));
             if (
               p.some((x) => !Number.isFinite(x)) ||
               p[1] < t.floorHeight(p[0], p[2])
@@ -252,6 +283,7 @@ function swimLeg(page: Page, leg: Leg) {
           // no nearer for 5 s, or half a minute on one leg: stuck
           if (left < 0.8 || now - gained > 5000 || now - start > 30_000) {
             out.left = left < 0.8 ? 0 : left;
+            out.gaining = now - gained <= 5000;
             out.at = p.map((x) => +x.toFixed(1));
             out.seconds = (now - start) / 1000;
             c.v = s.v = [0, 0, 0];
@@ -599,6 +631,8 @@ for (const id of (process.env.FINAL_CHECK_SITES ?? "")
           legs: 0,
           planned: 0,
           routeLegs: 0,
+          /** Legs that the beach ended, with the way back open. */
+          shore: [] as { leg: string; at: number[] }[],
           stuck: [] as {
             leg: string;
             at: number[];
@@ -613,6 +647,7 @@ for (const id of (process.env.FINAL_CHECK_SITES ?? "")
         for (const leg of legs) {
           // a swim that only goes wrong is not worth the rest of the two minutes
           if (swim.seconds > 260 || swim.stuck.length > 7) break;
+          const began = await page.evaluate(() => [...window.__cam.p]);
           const r = await swimLeg(page, leg);
           swim.legs++;
           if (!leg.climb) swim.routeLegs++;
@@ -630,6 +665,24 @@ for (const id of (process.env.FINAL_CHECK_SITES ?? "")
             if (r.closest < CLOSEST_OK)
               swim.closestPicture = await shoot(page, "nearest-rock");
           }
+          // Stopped by the shore is as it should be, if the diver can then swim back the way they came.
+          if (r.left && leg.climb && atShore(field, r.at, leg.to, r.gaining)) {
+            const back = await swimLeg(page, {
+              ...leg,
+              from: undefined,
+              to: (leg.from ?? began) as Vec3,
+              speed: 4,
+            });
+            // not counted against the swim's time: it is a check of the leg before
+            swim.metres += back.metres;
+            if (
+              !back.left ||
+              Math.hypot(back.at[0] - r.at[0], back.at[2] - r.at[2]) > 5
+            ) {
+              swim.shore.push({ leg: leg.name, at: r.at });
+              continue;
+            }
+          }
           if (r.left) {
             const picture = await shoot(page, `stuck-${swim.stuck.length + 1}`);
             swim.stuck.push({
@@ -642,6 +695,24 @@ for (const id of (process.env.FINAL_CHECK_SITES ?? "")
             // carry on from the mark, so that one trap does not lose the rest of the course
             await page.evaluate((to) => (window.__cam.p = [...to]), leg.to);
           }
+        }
+        // into the shallows from the deeper water towards the middle of the site
+        if (result.shallows) {
+          const [x, z] = result.shallows.at,
+            out = Math.hypot(x, z),
+            along = (m: number): Vec3 => [
+              (x / out) * (out + m),
+              -0.8,
+              (z / out) * (out + m),
+            ];
+          const r = await swimLeg(page, {
+            name: "into the shallows",
+            from: along(-12),
+            to: along(8),
+            speed: 4,
+            climb: true,
+          });
+          result.shallows.under = +r.under.toFixed(2);
         }
       } finally {
         result.problems.push(...problems.map((p) => `swim: ${p}`));

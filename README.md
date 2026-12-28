@@ -69,7 +69,7 @@ npm run final-check -- --report              # write the report again from what 
 
 It builds, then writes `report.md`, `report.json` and pictures to `.t3/kept-test-output/scuba/final-check` in your home folder, or to `--out <folder>`. Runs add to what the folder holds, so a long check can be split; results of an older commit are named as such. A site takes 3 to 6 minutes, and `--once` about 7. Frame rates and load times count only with nothing else using the graphics card. The exit code says whether the check ran through, not whether the sites passed: read the report.
 
-Each site is loaded in every time slot, loaded twice to compare terrain and growth, timed at its start and at the slow views in `tests/final-check/slow-views.json`, and swum by an autopilot that sets the diver's speed (it does not press keys or kick): along every route through a wreck, past the boundary four ways, round the wreck and round the site; on a wreck site the last three keep above the masts.
+Each site is loaded in every time slot, loaded twice to compare terrain and growth, timed at its start and at the slow views in `tests/final-check/slow-views.json`, and swum by an autopilot that sets the diver's speed (it does not press keys or kick): along every route through a wreck, past the boundary four ways, round the wreck and round the site; on a wreck site the last three keep above the masts. Where a beach stops the diver, that is as it should be if they can swim back out; the check then swims into the shallows and notes how far they stay above the seabed.
 
 ## Terrain query
 
@@ -82,6 +82,8 @@ The reef mesh is still shaded from the block alone, as the prototype did it, so 
 ## Terrain as you swim
 
 The diver is not stopped at the site's `boundary`. Past it the display asks them to turn back (not with `display: "off"`, and not while it is hidden), and the seabed goes on for as far as they care to swim.
+
+The one thing that does stop them is a beach (`src/swim/shore.ts`). The diver is held at least 0.8 m down, so where the floor comes within 1.25 m of the surface they are slowed to a stop and told that the water is too shallow. Only the part of their way that climbs is taken from them: they slide along the shore and can always turn round. It reads the floor's height alone, so it works at any beach. In water under 1.8 m deep the diver also comes closer to the floor than elsewhere, down to 0.4 m.
 
 **Near rock** (`src/terrain/reef-chunks.ts`, `src/shaders/detail.ts`). The reef mesh is built once, at load, from the 0.45 m grid: growth and fish are placed on its points, so it must not change. Its triangles are sorted into 6 m chunks. Each frame the chunks in view are split by distance, into 16 within 10 m and into 4 within 20 m, and the vertex shader gives the new points their shape: undercut ledges with overhangs, cracks and knobs. The shape fades with distance before each change of split, and a point the coarser split lacks slides onto its edge, so levels meet with no gap and nothing pops. Sand, and rock by the floor, are left flat.
 

@@ -64,6 +64,11 @@ function buildCompassTapeTicks(): string {
 
 const TAPE_TICKS = buildCompassTapeTicks();
 
+/** Why the diver is asked to turn back. */
+const TURN_BACK = {
+  edge: "Turn back: you are leaving the dive site",
+  shallows: "Turn back: the water is too shallow here",
+};
 const MARKUP = `
 <div class="hud" id="log"></div>
 <button type="button" class="hud" id="menu-btn" aria-label="Open dive menu" aria-expanded="false" aria-controls="panel">
@@ -146,7 +151,7 @@ const MARKUP = `
   </svg>
 </div>
 <div class="hud off" id="hint" role="status">Press E to look closely · move the mouse to look around · E again or swim to go back</div>
-<div class="hud off" id="turn" role="status">Turn back: you are leaving the dive site</div>
+<div class="hud off" id="turn" role="status">${TURN_BACK.edge}</div>
 <div class="hud" id="macro-marker" aria-hidden="true"></div>
 <div class="hud" id="dot"></div><div class="hud" id="label"></div><div class="hud" id="landmark" role="status"></div>
 `;
@@ -208,8 +213,8 @@ export interface Display {
   label(inf: Label | null | undefined): void;
   /** The quiet landmark caption, shown only when no species label is visible. */
   landmark(inf: LandmarkLabel | null | undefined): void;
-  /** Asks the diver to turn back, or stops asking. */
-  turnBack(on: boolean): void;
+  /** Asks the diver to turn back, saying why, or stops asking. */
+  turnBack(why: keyof typeof TURN_BACK | null): void;
   /** Clears the middle of the picture for the magnified view, or gives the display back. */
   magnified(on: boolean): void;
   /** Tells the diver of the magnified view, once. False while the display is hidden. */
@@ -573,8 +578,11 @@ export function createDisplay(
       $("hint").classList.toggle("off", !on);
       return true;
     },
-    turnBack(on) {
-      $("turn").classList.toggle("off", !on);
+    turnBack(why) {
+      const turn = $("turn");
+      if (why && turn.textContent !== TURN_BACK[why])
+        turn.textContent = TURN_BACK[why];
+      turn.classList.toggle("off", !why);
     },
     macroMarker(x, y, opacity) {
       const m = $("macro-marker") as HTMLElement;
