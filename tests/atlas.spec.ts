@@ -810,13 +810,31 @@ test("the world map names no site; a pin shows its tooltip on hover or focus and
     await page.mouse.move(700, 800);
     await expect(card).toHaveCount(0);
 
-    // Hovering a dive-ready pin shows its site map preview; clicking the card opens that site page.
+    // Hovering a dive-ready pin shows its site map preview; clicking it expands that map into the site page.
+    await page.addInitScript(() => {
+      const w = window as unknown as { morphs: number };
+      w.morphs = 0;
+      new MutationObserver((changes) => {
+        for (const c of changes)
+          for (const n of c.addedNodes)
+            if (n instanceof Element && n.classList.contains("atlas-map-morph"))
+              w.morphs++;
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto(`${server.base}/index.html`);
     await page.mouse.move(...(await pinAt(page, "usat-liberty")));
     await expect(card).toHaveClass(/\bdive\b/);
     await expect(card.locator("h2")).toHaveText("USAT Liberty");
     await expect(card.locator(".atlas-card-preview")).toBeVisible();
     await card.locator(".atlas-card-preview").click();
     await expect(page).toHaveURL(/#\/site\/usat-liberty$/);
+    await expect
+      .poll(() =>
+        page.evaluate(() => (window as unknown as { morphs: number }).morphs),
+      )
+      .toBe(1);
+    await expect(page.locator(".atlas-map-morph")).toHaveCount(0);
+    await expect(page.locator(".site-hero.atlas-morphing")).toHaveCount(0);
     await page.goto(`${server.base}/index.html`);
     await expect(page.locator(".site-pin")).toHaveCount(catalogue.length);
 
@@ -872,7 +890,8 @@ test.describe("touch", () => {
       // Another pin moves it; bare sea closes it.
       await tap("silfra");
       await expect(card.locator("h2")).toHaveText("Silfra");
-      await page.touchscreen.tap(10, 800);
+      const mapBox = (await page.locator(".world-map-svg").boundingBox())!;
+      await page.touchscreen.tap(mapBox.x + 12, mapBox.y + mapBox.height - 20);
       await expect(card).toHaveCount(0);
 
       await tap("darwin-arch");
@@ -987,6 +1006,68 @@ test("a site left before its data has come does not draw over what followed", as
     await page.waitForTimeout(500);
     await expect(page.locator(".world-stage")).toBeVisible();
     await expect(page.locator(".site-page")).toHaveCount(0);
+  } finally {
+    server.close();
+  }
+});
+
+test("the card view below the atlas filters, sorts, opens dive sites with map expansion, and fits mobile", async ({
+  page,
+}) => {
+  const server = await startStaticServer();
+  try {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${server.base}/index.html`, { waitUntil: "networkidle" });
+    const cards = page.locator(".atlas-cards .site-card");
+    const liveCount = catalogue.filter((s) => s.hasDive).length;
+    await expect(cards).toHaveCount(catalogue.length);
+
+    // Default sort puts dive-ready sites first.
+    await expect(cards.first()).toHaveClass(/\blive\b/);
+    await expect(page.locator(".atlas-cards-count")).toHaveText(
+      `Showing all ${catalogue.length}`,
+    );
+
+    // Filter chips narrow the grid.
+    await page.locator('.atlas-cards-chips button[data-filter="live"]').click();
+    await expect(cards).toHaveCount(liveCount);
+    await page.locator(".atlas-cards-find").fill("liberty");
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText("USAT Liberty");
+
+    // Clear restores the full list.
+    await page.locator(".atlas-cards-clear").click();
+    await expect(cards).toHaveCount(catalogue.length);
+
+    // Sorting deepest first moves the deepest site to the front.
+    await page.locator(".atlas-cards-sort").selectOption("deepest");
+    await expect(cards.first()).toContainText("Great Blue Hole");
+    await page.locator(".atlas-cards-sort").selectOption("name");
+    await expect(cards.first()).toContainText("1000 Steps");
+
+    // Clicking a "No dive yet" card selects its tooltip on the map.
+    await page.locator('.site-card[data-site="silfra"]').click();
+    await expect(page.locator(".atlas-card h2")).toHaveText("Silfra");
+
+    // Clicking a dive-ready card expands its map thumbnail into the site page.
+    await page.locator('.site-card[data-site="usat-liberty"]').click();
+    await expect(page).toHaveURL(/#\/site\/usat-liberty$/);
+    await expect(page.locator(".site-hero h1")).toHaveText("USAT Liberty");
+    await expect(page.locator(".atlas-map-morph")).toHaveCount(0);
+
+    // Mobile (390px): Option A thumbnails visible, jump button visible, zero sideways scroll.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${server.base}/index.html`, { waitUntil: "networkidle" });
+    await expect(page.locator(".atlas-jump-sites")).toBeVisible();
+    await expect(
+      page.locator('.site-card[data-site="usat-liberty"] .site-card-pv'),
+    ).toBeVisible();
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
   } finally {
     server.close();
   }
