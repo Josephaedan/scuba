@@ -1,5 +1,6 @@
 // The sea fan family: a few thick branches in one plane, filled by a fine net of branching, joined strands.
 // The net is painted into a texture on a gently cupped sheet; the branches and, up close, the polyps are geometry.
+import { hypot2 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
 import { CoralMesh, PART } from "./geometry";
@@ -52,7 +53,7 @@ export class SeaFan {
     const reach = (a: number) => {
       const c = Math.cos(a),
         s = Math.sin(a),
-        oval = 1 / Math.hypot(c / (height - baseY), s / 0.6);
+        oval = 1 / hypot2(c / (height - baseY), s / 0.6);
       return (
         oval *
         (1 +
@@ -68,7 +69,7 @@ export class SeaFan {
     ];
     const inside = (x: number, y: number) => {
       const a = Math.atan2(x, y - baseY),
-        r = Math.hypot(x, y - baseY);
+        r = hypot2(x, y - baseY);
       return Math.abs(a) < f.spread && r < reach(a);
     };
 
@@ -324,7 +325,7 @@ export class SeaFan {
     for (const [x0, y0, x1, y1, r] of plan.net) {
       const v = R.range(0.7, 0.95);
       S.add(tx(x0), ty(y0), tx(x1), ty(y1), r * k, r * k, v);
-      const l = Math.hypot(x1 - x0, y1 - y0),
+      const l = hypot2(x1 - x0, y1 - y0),
         bumps = Math.ceil(l / (w * 1.5));
       for (let i = 0; i < bumps; i++) {
         const t = (i + R.next()) / bumps,

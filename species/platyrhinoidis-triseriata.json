@@ -1,0 +1,55 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "platyrhinoidis-triseriata",
+  "family": "ray",
+  "name": "Thornback Guitarfish",
+  "scientificName": "Platyrhinoidis triseriata",
+  "size": 0.7,
+  "proportions": {
+    "outline": "guitar"
+  },
+  "colours": {
+    "iris": "#b09858"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.21, 0.13, 0.055],
+      "flank": [0.24, 0.15, 0.065],
+      "belly": [0.78, 0.74, 0.66]
+    },
+    "silver": 0,
+    "gloss": 0.25,
+    "bumps": 0.6,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.14, 0.085, 0.035],
+        "scale": 7,
+        "cover": 0.35
+      },
+      {
+        "type": "area",
+        "colour": [0.42, 0.3, 0.15],
+        "from": 0.0,
+        "to": 0.16,
+        "low": -0.1,
+        "high": 0.7,
+        "soft": 0.06
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.2, 0.125, 0.055]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "crawl",
+    "count": 2,
+    "speed": 0.35
+  }
+}

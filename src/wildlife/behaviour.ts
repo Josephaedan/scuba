@@ -1,4 +1,5 @@
 // Wildlife behaviour: each solitary fish picks targets, steers away from rock and the diver, and swims.
+import { hypot2 } from "../maths/hypot";
 import { clamp, rr } from "../maths/util";
 import { R, drawingFrom } from "../maths/random";
 import { moveAnimal } from "./animals";
@@ -17,6 +18,8 @@ import {
   updatePanicState,
   type PanicState,
 } from "./motion";
+import { packBend } from "./spine";
+import { bendOf, turnOnCourse } from "./turning";
 
 const panicStates = new WeakMap<Individual, PanicState>();
 /** Current panic level (0..1) of a solitary animal, for tests and hooks. */
@@ -56,7 +59,7 @@ export function swimFish(
       f.ph += dt * 5 * f.F.swim.rate;
       f.d = [Math.cos(cam.yaw + a), 0, Math.sin(cam.yaw + a)];
       // an animal that stands on the rock is tipped towards the camera, to be seen from above
-      if (f.F.motion === 2 || f.F.motion === 3)
+      if (f.F.motion === 2 || f.F.motion === 3 || f.F.motion === 11)
         f.up = f.F.sit ? [0, 1, 0] : norm([-D[0], 0.9, -D[2]]);
       if ((f.F.motion >= 5 && f.F.motion <= 8) || f.F.motion === 10) {
         const tip = show.tip ?? 0;
@@ -121,7 +124,7 @@ export function swimFish(
       // Face into the current while hovering, with gentle natural sway.
       const fx = csp > 0.05 ? -cv[0] / csp + 0.25 * Math.cos(a) : Math.cos(a);
       const fz = csp > 0.05 ? -cv[2] / csp + 0.25 * Math.sin(a) : Math.sin(a);
-      const fL = Math.hypot(fx, fz) || 1;
+      const fL = hypot2(fx, fz) || 1;
       const hx = fx / fL;
       const hz = fz / fL;
       f.d = down ? [hx * (1 - down), -down, hz * (1 - down)] : [hx, 0.05, hz];
@@ -239,7 +242,10 @@ export function swimFish(
     }
     f.q = f.p;
   };
-  for (const f of indiv) drawingFrom(f.rng, () => step(f));
+  for (const f of indiv) {
+    drawingFrom(f.rng, () => step(f));
+    if (f.F.supple && f.b !== "show") turnOnCourse(f, dt);
+  }
   for (const q of groups) {
     const hi: number[] = [],
       lo: number[] = [];
@@ -252,23 +258,33 @@ export function swimFish(
           f.F.motion === 2 ||
           f.F.motion === 3 ||
           (f.F.motion >= 5 && f.F.motion <= 8) ||
-          f.F.motion === 10
+          f.F.motion === 10 ||
+          f.F.motion === 11
             ? f.up || [0, 1, 0]
-            : null;
+            : null,
+        // The big swimmers: the head's angle and the tail's (wildlife/spine.ts). Those that move as fish keep them
+        // where the others have a tail bend and a puff, the rest in the place of their speed.
+        s = f.F.supple,
+        [head, tail] = !s
+          ? [0, 0]
+          : f.b === "show"
+            ? (show.turn ?? [0, f.bend * 4])
+            : bendOf(f),
+        asFish = s && !f.F.motion;
       q.d.set(
         [
           ...p,
           f.z,
           ...f.d,
           f.ph,
-          f.F.layer,
+          f.F.layer + (s?.bank ?? 0) / 8,
           f.tint,
-          up ? up[1] : f.bend,
+          up ? up[1] : asFish ? head : f.bend,
           f.sd,
-          f.inf,
+          asFish ? tail : f.inf,
           up ? up[0] : 0,
           up ? up[2] : 0,
-          f.sp || 0,
+          s && f.F.motion ? packBend(head, tail) : f.sp || 0,
         ],
         i * 16,
       );

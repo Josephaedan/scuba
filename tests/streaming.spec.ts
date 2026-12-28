@@ -702,24 +702,49 @@ test("memory stays steady on a long swim, and a close while tiles are being made
   test.setTimeout(400_000);
   await installProbes(page);
   await openDive(page);
+  // What is held is read at the same place with the same history each time. Where a swim ends depends on the frame
+  // rate (the diver coasts on), and tiles behind are kept for a while, so the count of tiles there, one buffer
+  // each, differed by up to 13 from lap to lap with nothing leaking. Going far off first frees every tile, and
+  // the point is chosen so that the eye stays over one tile while it settles.
+  const rest = async () => {
+    for (const at of [
+      [4, -28, -300],
+      [4, -28, 81],
+    ])
+      await page.evaluate(
+        (p) =>
+          new Promise<void>((done) => {
+            const c = window.__cam;
+            c.p = [...p];
+            c.v = window.__s.v = [0, 0, 0];
+            c.yaw = window.__s.yaw = 0;
+            c.pit = window.__s.pit = 0;
+            let frames = 0;
+            const tick = () => {
+              // long enough for the eye to come to rest behind the diver, and every tile it then wants is made
+              if (++frames > 90 && !window.__stream.seabed.stats().waiting)
+                done();
+              else requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          }),
+        at,
+      );
+    const tiles = await page.evaluate(
+      () => window.__stream.seabed.stats().held,
+    );
+    return { tiles, ...(await held(page)) };
+  };
   const lap = async () => {
     await fly(page, [0, -28, 80], [300, -28, 300], 25);
     await fly(page, [300, -28, 300], [0, -28, 80], 25);
-    await page.evaluate(() => new Promise((r) => setTimeout(r, 800)));
-    return held(page);
+    return rest();
   };
   const first = await lap(),
     second = await lap(),
     third = await lap();
   console.log(JSON.stringify([first, second, third]));
-  for (const later of [second, third]) {
-    expect(Math.abs(later.buffers - first.buffers)).toBeLessThan(12);
-    expect(
-      Math.abs(later.bufferBytes - first.bufferBytes),
-      "bytes held",
-    ).toBeLessThan(200_000);
-    expect(later.textureBytes).toBe(first.textureBytes);
-  }
+  for (const later of [second, third]) expect(later).toEqual(first);
 
   // Close in the middle of a move to new ground, when tiles are waiting to be made.
   await page.evaluate(async () => {

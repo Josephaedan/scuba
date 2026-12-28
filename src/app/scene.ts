@@ -48,6 +48,7 @@ export interface View {
 /** Bind groups the frame draws with. */
 export interface Binds {
   bT: GPUBindGroup;
+  /** For the ground's depth, where it has a pass of its own. */
   bDepth?: GPUBindGroup;
   bD: GPUBindGroup;
   bFP: GPUBindGroup;
@@ -120,6 +121,7 @@ export interface Scene {
   dvb: GPUBuffer;
   dvn: number;
   dm: {
+    v: Float32Array;
     torchAt: number;
     tip: number[];
     fpViewAt: number;

@@ -1,10 +1,11 @@
-// The slow life of the world chart's sea: soft light, a tide along the coasts, faint animals and a boat or two.
+// The slow life of the world chart's sea: soft light, a tide along the coasts, faint animals and a boat or
+// two. The site maps (site-motion.ts) share its light, its fish and the way it starts and rests.
 // Drawn on one canvas between the ocean's depth bands and the land, so that land, names and pins stay above it.
 // The routes and the animals are decoration, not surveyed lanes or sightings.
 import { PALETTE } from "../atlas/index";
 
 type Point = readonly [number, number];
-type Pen = CanvasRenderingContext2D;
+export type Pen = CanvasRenderingContext2D;
 
 export interface SeaChart {
   readonly width: number;
@@ -98,7 +99,7 @@ function manta(g: Pen, t: number): void {
   g.fill();
 }
 
-function school(g: Pen, t: number): void {
+export function school(g: Pen, t: number): void {
   g.beginPath();
   for (let i = 0; i < 16; i++) {
     const x = ((i * 37) % 90) - 45 + 4 * Math.sin(t + i),
@@ -173,11 +174,43 @@ function curve(points: readonly Point[]): Point[] {
   return out;
 }
 
-function sheet(width: number, height: number): [HTMLCanvasElement, Pen] {
+export function sheet(width: number, height: number): [HTMLCanvasElement, Pen] {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   return [canvas, canvas.getContext("2d")!];
+}
+
+/**
+ * Broad patches of light (middle and reach, in chart units) that swell and fade nearly in place, with no
+ * edge to follow. Returns the function that draws them at time `t`.
+ */
+export function lightPatches(
+  patches: readonly (readonly [number, number, number])[],
+): (g: Pen, t: number, strength: number) => void {
+  const [glow, light] = sheet(128, 128);
+  const fade = light.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (let i = 0; i <= 8; i++)
+    fade.addColorStop(
+      i / 8,
+      `rgba(255,248,214,${0.5 + 0.5 * Math.cos((Math.PI * i) / 8)})`,
+    );
+  light.fillStyle = fade;
+  light.fillRect(0, 0, 128, 128);
+  return (g, t, strength) => {
+    patches.forEach(([x, y, reach], i) => {
+      const p = i * 1.7;
+      g.save();
+      g.globalAlpha = strength * (0.6 + 0.4 * Math.sin(t * 0.28 + p));
+      g.translate(
+        x + 40 * Math.sin(t * 0.07 + p),
+        y + 18 * Math.sin(t * 0.09 + p * 2),
+      );
+      g.rotate(-0.35);
+      g.drawImage(glow, -reach, -reach * 0.55, reach * 2, reach * 1.1);
+      g.restore();
+    });
+  };
 }
 
 /** Everything that stays the same from picture to picture, made once. */
@@ -203,15 +236,7 @@ function prepare(chart: SeaChart): (g: Pen, t: number) => void {
     return canvas;
   });
 
-  const [glow, light] = sheet(128, 128);
-  const fade = light.createRadialGradient(64, 64, 0, 64, 64, 64);
-  for (let i = 0; i <= 8; i++)
-    fade.addColorStop(
-      i / 8,
-      `rgba(255,248,214,${0.5 + 0.5 * Math.cos((Math.PI * i) / 8)})`,
-    );
-  light.fillStyle = fade;
-  light.fillRect(0, 0, 128, 128);
+  const light = lightPatches(LIGHT);
 
   const routes = ROUTES.map(({ there, by }) => {
     const points = curve(by.map(([lat, lon]) => project(lat, lon)));
@@ -226,19 +251,7 @@ function prepare(chart: SeaChart): (g: Pen, t: number) => void {
 
   return (g, t) => {
     g.clearRect(0, 0, width, height);
-    // Light swells and fades nearly in place, with no edge to follow.
-    LIGHT.forEach(([x, y, reach], i) => {
-      const p = i * 1.7;
-      g.save();
-      g.globalAlpha = 0.1 * (0.6 + 0.4 * Math.sin(t * 0.28 + p));
-      g.translate(
-        x + 40 * Math.sin(t * 0.07 + p),
-        y + 18 * Math.sin(t * 0.09 + p * 2),
-      );
-      g.rotate(-0.35);
-      g.drawImage(glow, -reach, -reach * 0.55, reach * 2, reach * 1.1);
-      g.restore();
-    });
+    light(g, t, 0.1);
     g.fillStyle = PALETTE.ink;
     life.forEach(([draw, [x, y], range, size], i) => {
       const f = (t / 26 + i * 0.37) % 1;
@@ -286,14 +299,16 @@ function prepare(chart: SeaChart): (g: Pen, t: number) => void {
 }
 
 /**
- * Brings the sea on `canvas` to life once the page has been drawn. It rests while the tab is hidden or the
+ * Brings the water on `canvas` to life once the page has been drawn. It rests while the tab is hidden or the
  * chart is out of view, stands still for visitors who ask for reduced motion, and ends when the chart leaves
  * the page. `stage` carries the class "sea-rest" whenever nothing should move.
  */
-export function startSea(
+export function animate(
   stage: HTMLElement,
   canvas: HTMLCanvasElement,
-  chart: SeaChart,
+  chart: { width: number; height: number },
+  prepare: () => (g: Pen, t: number) => void,
+  widest = 2560,
 ): void {
   const g = canvas.getContext("2d");
   if (!g) return;
@@ -306,7 +321,7 @@ export function startSea(
 
   const picture = () => {
     const wide = Math.min(
-      2560,
+      widest,
       Math.round(canvas.clientWidth * devicePixelRatio) || chart.width,
     );
     if (canvas.width !== wide) {
@@ -358,7 +373,7 @@ export function startSea(
   // The chart itself comes first: the sea is made ready when the browser has nothing better to do.
   const begin = () => {
     if (!stage.isConnected) return;
-    draw = prepare(chart);
+    draw = prepare();
     picture();
     canvas.classList.add("ready");
     watcher.observe(stage);
@@ -370,4 +385,12 @@ export function startSea(
   if ("requestIdleCallback" in window)
     requestIdleCallback(begin, { timeout: 1500 });
   else setTimeout(begin, 200);
+}
+
+export function startSea(
+  stage: HTMLElement,
+  canvas: HTMLCanvasElement,
+  chart: SeaChart,
+): void {
+  animate(stage, canvas, chart, () => prepare(chart));
 }

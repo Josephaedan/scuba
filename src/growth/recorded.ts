@@ -1,6 +1,7 @@
 // The shapes of the corals and anemones recorded at a site that no other family draws: bubble-tipped and
 // mushroom anemones, harp and candelabra sea fans, a finger-lobed leather coral, and three encrusting stony
 // corals told apart by their knobs, ridges and horns.
+import { hypot2 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
 import { rounded, curve, ReefMesh, SKIN, sphere } from "./builder";
@@ -14,14 +15,16 @@ function stump(
   level: Level,
   radius: number,
   height: number,
+  x = 0,
+  z = 0,
 ): void {
   const sides = [24, 14, 9][level];
   m.tube(
     [
-      [0, -0.1, 0],
-      [0, height * 0.5, 0],
-      [0, height, 0],
-      [0, height * 1.02, 0],
+      [x, -0.1, z],
+      [x, height * 0.5, z],
+      [x, height, z],
+      [x, height * 1.02, z],
     ],
     [radius * 0.62, radius * 0.7, radius, 0],
     sides,
@@ -38,8 +41,26 @@ export class Bubble extends ReefFamily {
     _: number,
     close: boolean,
   ): void {
+    const f = this.data.form,
+      polyps = f.polyps ?? 1;
+    // A colonial one is several small polyps close together, each like a little anemone.
+    for (let c = 0; c < polyps; c++) {
+      const a = c * 2.4,
+        away = polyps > 1 ? 0.3 * Math.sqrt(c) : 0;
+      this.polyp(m, R, level, close, Math.cos(a) * away, Math.sin(a) * away);
+    }
+  }
+
+  private polyp(
+    m: ReefMesh,
+    R: Rng,
+    level: Level,
+    close: boolean,
+    cx: number,
+    cz: number,
+  ): void {
     const f = this.data.form;
-    stump(m, level, f.disc * 0.8, 0.16);
+    stump(m, level, f.disc * 0.8, f.column ?? 0.16, cx, cz);
     const n = f.tentacles,
       step = [1, 2, 4][level],
       sides = [8, 6, 4][level],
@@ -53,9 +74,9 @@ export class Bubble extends ReefFamily {
         ph = R.range(0, 6.3),
         shade = R.range(0.82, 1.12),
         root: Vec3 = [
-          Math.cos(a) * f.disc * out,
-          0.15 - 0.03 * out,
-          Math.sin(a) * f.disc * out,
+          cx + Math.cos(a) * f.disc * out,
+          (f.column ?? 0.16) - 0.01 - 0.03 * out,
+          cz + Math.sin(a) * f.disc * out,
         ],
         path = curve(
           root,
@@ -109,13 +130,15 @@ export class Bubble extends ReefFamily {
 /** A few broad soft discs close together, each covered in short knobs, with a raised mouth. */
 export class Mushroom extends ReefFamily {
   protected build(m: ReefMesh, R: Rng, level: Level): void {
-    const discs = R.int(3, 5);
+    // One great flat disc, or a few close together.
+    const f = this.data.form,
+      discs = f.discs ?? R.int(3, 5);
     for (let d = 0; d < discs; d++) {
       const a = d * 2.4 + R.range(-0.4, 0.4),
         away = d ? R.range(0.26, 0.4) : 0,
         cx = Math.cos(a) * away,
         cz = Math.sin(a) * away,
-        r = R.range(0.2, 0.3),
+        r = R.range(0.2, 0.3) * (f.wide ?? 1),
         high = R.range(0.02, 0.06),
         edge = ragged(R),
         phase = R.range(0, 6.3);
@@ -153,12 +176,12 @@ export class Mushroom extends ReefFamily {
           uv: (u) => [u, 0.45],
         },
       );
-      const n = 90,
+      const n = f.warts ?? 90,
         step = [1, 3, 0][level];
       for (let i = 0; i < n; i++) {
         const v = Math.sqrt((i + 0.5) / n),
           p = at(((i * 2.39996) / (Math.PI * 2)) % 1, v),
-          length = R.range(0.012, 0.03) * (v < 0.2 ? 1.8 : 1),
+          length = R.range(0.012, 0.03) * (v < 0.2 ? 1.8 : 1) * (f.knob ?? 1),
           shade = R.range(0.8, 1.2);
         if (!step || i % step) continue;
         const top = add(p, [(p[0] - cx) * 0.06, length, (p[2] - cz) * 0.06]);
@@ -390,7 +413,7 @@ export class Ridges extends Encrusting {
           h = turn + bend * (j / 4 - 0.5),
           x = start[0] + Math.cos(h) * s,
           z = start[2] + Math.sin(h) * s,
-          on = c.at(Math.atan2(z, x), Math.max(0, 1 - Math.hypot(x, z) / 0.48));
+          on = c.at(Math.atan2(z, x), Math.max(0, 1 - hypot2(x, z) / 0.48));
         path.push([x, on[1] + 0.012 + (j % 4 ? 0.012 : 0), z]);
       }
       if (level === 2) continue;

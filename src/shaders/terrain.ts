@@ -126,6 +126,17 @@ ${plating ? PLATING : REEF}
  return vec4f(col,1.);}
 `;
 
+/**
+ * The ground of a wreck or slope site once more, its depth alone, so that what it hides is never shaded. It puts each
+ * corner exactly where `vs` of terrainLayered() does, and writes no colour. Only `vp` of the globals is read.
+ */
+export const TERRAIN_DEPTH = /*wgsl*/ `
+struct G{vp:mat4x4f};
+@group(0)@binding(0) var<uniform> g:G;
+@vertex fn vs(@location(0)p:vec3f)->@invariant @builtin(position)vec4f{return g.vp*vec4f(p,1.);}
+@fragment fn fs()->@location(0)vec4f{return vec4f(0.);}
+`;
+
 export interface WreckLook {
   /** 0 (clean steel) to 1 (completely overgrown, no plating or rivets visible). */
   overgrowth: number;
@@ -169,7 +180,7 @@ export const terrainLayered = (
     /*wgsl*/ `
 const WRECK_OVERGROWTH:f32=${wgslNum(look.overgrowth)};
 const WRECK_RUST:f32=${wgslNum(look.rust)};
-struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f${carried ? `,@location(4)m:f32` : ""}};
+struct O{@invariant @builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f${carried ? `,@location(4)m:f32` : ""}};
 // a point of a seabed tile, which is in the open: its normal's length already says sand or rock, and its light is
 // baked as the block's was, so that no edge shows between them. Its points are ten numbers, the last two that light.
 @vertex fn vsSea(@builtin(vertex_index)v:u32)->O{let o=v*10u;let q=seaShape(o);let nrm=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);

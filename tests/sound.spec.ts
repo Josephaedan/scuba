@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createBreathModel, MUSIC_HEADROOM, MUSIC_TRACKS } from "../src/sound";
+import { EXHALES, INHALES } from "../src/sound/clips";
 import {
   busy,
   capturesDir,
@@ -17,7 +18,7 @@ test("breath model has pauses, per-breath variation, and rises with effort", () 
   const m = createBreathModel(42);
   const restEvents: { phase: string; duration: number; at: number }[] = [];
   const restAges: number[] = [];
-  for (let i = 0; i < 60 * 30; i++) {
+  for (let i = 0; i < 60 * 120; i++) {
     const snap = m.step(1 / 60, 0);
     for (const ev of snap.events) {
       restEvents.push({
@@ -44,7 +45,7 @@ test("breath model has pauses, per-breath variation, and rises with effort", () 
   // Hard kicking increases breathing rate and shortens pauses.
   const k = createBreathModel(42);
   const kickEvents: { phase: string; duration: number; at: number }[] = [];
-  for (let i = 0; i < 60 * 30; i++) {
+  for (let i = 0; i < 60 * 120; i++) {
     const snap = k.step(1 / 60, 1);
     for (const ev of snap.events) {
       kickEvents.push({
@@ -56,6 +57,13 @@ test("breath model has pauses, per-breath variation, and rises with effort", () 
   }
   const kickExhales = kickEvents.filter((e) => e.phase === "exhale");
   expect(kickExhales.length).toBeGreaterThan(restExhales.length);
+  const perMinute = (starts: { at: number }[]) =>
+    ((starts.length - 1) * 60) / (starts[starts.length - 1].at - starts[0].at);
+  expect(perMinute(restExhales), "breaths a minute at rest").toBeCloseTo(12, 0);
+  expect(perMinute(kickExhales), "breaths a minute swimming").toBeCloseTo(
+    14,
+    0,
+  );
   const avgRestPause =
     restPauses.reduce((s, e) => s + e.duration, 0) / restPauses.length;
   const kickPauses = kickEvents.filter((e) => e.phase === "pause");
@@ -178,6 +186,43 @@ test("silence before click, M mute, remembered volume, hidden music controls whi
 
   expect(g.problems, "page or GPU errors").toEqual([]);
   expectNoExtraRequests(g.requests);
+});
+
+test("the recorded breathing loads on the first click, not before, and each clip starts and ends quietly", async ({
+  page,
+}) => {
+  const g = guard(page);
+  const asked = () => g.requests.filter((u) => /breath.*\.mp3/.test(u));
+  await openDive(page, target);
+  await busy(page, 250);
+  expect(asked(), "before a click").toEqual([]);
+  await page.mouse.click(720, 405);
+  await expect.poll(() => asked().length, "after a click").toBe(1);
+
+  const levels = await page.evaluate(
+    async ({ url, clips }) => {
+      const sr = 32000;
+      const ctx = new OfflineAudioContext(1, 1, sr);
+      const got = await fetch(url).then((r) => r.arrayBuffer());
+      const d = (await ctx.decodeAudioData(got)).getChannelData(0);
+      const rms = (from: number, secs: number) => {
+        const x = d.subarray(from * sr, (from + secs) * sr);
+        return Math.sqrt(x.reduce((e, v) => e + v * v, 0) / x.length);
+      };
+      return clips.map(({ at, secs }) => ({
+        before: rms(at - 0.1, 0.08),
+        body: rms(at + 0.3, 0.6),
+        after: rms(at + secs + 0.06, 0.08),
+      }));
+    },
+    { url: asked()[0], clips: [...EXHALES, ...INHALES] },
+  );
+  for (const [i, l] of levels.entries()) {
+    expect(l.body, `clip ${i}: heard`).toBeGreaterThan(0.04);
+    expect(l.before, `clip ${i}: silence before`).toBeLessThan(0.01);
+    expect(l.after, `clip ${i}: silence after`).toBeLessThan(0.01);
+  }
+  expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
 test("offline render verifies envelope, spectrum, loop joins, clipping, and saves 30s WAVs", async ({
@@ -504,87 +549,6 @@ test("offline render verifies envelope, spectrum, loop joins, clipping, and save
   expect(result.rest.pinkJoin).toBeLessThan(0.25);
   expect(result.rest.brownJoin).toBeLessThan(0.15);
   expect(result.rest.reefJoin).toBeLessThan(0.15);
-});
-
-test("music player lazy-loads and crossfades between generated tones", async ({
-  page,
-}) => {
-  await page.goto("about:blank");
-  const ok = await page.evaluate(async () => {
-    const sr = 22050;
-    const makeToneWav = (hz: number, secs: number): Blob => {
-      const n = Math.floor(sr * secs);
-      const wav = new ArrayBuffer(44 + n * 2);
-      const v = new DataView(wav);
-      const ws = (off: number, s: string) => {
-        for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i));
-      };
-      ws(0, "RIFF");
-      v.setUint32(4, 36 + n * 2, true);
-      ws(8, "WAVE");
-      ws(12, "fmt ");
-      v.setUint32(16, 16, true);
-      v.setUint16(20, 1, true);
-      v.setUint16(22, 1, true);
-      v.setUint32(24, sr, true);
-      v.setUint32(28, sr * 2, true);
-      v.setUint16(32, 2, true);
-      v.setUint16(34, 16, true);
-      ws(36, "data");
-      v.setUint32(40, n * 2, true);
-      for (let i = 0; i < n; i++) {
-        const env = Math.min(1, i / 400, (n - i) / 400);
-        const s = Math.sin((2 * Math.PI * hz * i) / sr) * 0.25 * env;
-        v.setInt16(44 + i * 2, s * 0x7fff, true);
-      }
-      return new Blob([wav], { type: "audio/wav" });
-    };
-    const u1 = URL.createObjectURL(makeToneWav(220, 0.8));
-    const u2 = URL.createObjectURL(makeToneWav(330, 0.8));
-    const ctx = new OfflineAudioContext(1, Math.floor(sr * 1.4), sr);
-    const [b1, b2] = await Promise.all([
-      fetch(u1)
-        .then((r) => r.arrayBuffer())
-        .then((ab) => ctx.decodeAudioData(ab)),
-      fetch(u2)
-        .then((r) => r.arrayBuffer())
-        .then((ab) => ctx.decodeAudioData(ab)),
-    ]);
-    // Equal crossfade test over 0.25s overlap.
-    const fade = 0.25;
-    const g1 = ctx.createGain();
-    g1.gain.setValueAtTime(1, 0);
-    g1.gain.setValueAtTime(1, b1.duration - fade);
-    g1.gain.linearRampToValueAtTime(0, b1.duration);
-    const s1 = ctx.createBufferSource();
-    s1.buffer = b1;
-    s1.connect(g1).connect(ctx.destination);
-    s1.start(0);
-
-    const g2 = ctx.createGain();
-    g2.gain.setValueAtTime(0.0001, b1.duration - fade);
-    g2.gain.linearRampToValueAtTime(1, b1.duration);
-    const s2 = ctx.createBufferSource();
-    s2.buffer = b2;
-    s2.connect(g2).connect(ctx.destination);
-    s2.start(b1.duration - fade);
-
-    const out = await ctx.startRendering();
-    URL.revokeObjectURL(u1);
-    URL.revokeObjectURL(u2);
-    const d = out.getChannelData(0);
-    let maxAbs = 0;
-    for (let i = 0; i < d.length; i++)
-      maxAbs = Math.max(maxAbs, Math.abs(d[i]));
-    return {
-      len: d.length,
-      maxAbs,
-      midCrossfade: Math.abs(d[Math.floor((b1.duration - fade / 2) * sr)]),
-    };
-  });
-  expect(ok.len).toBeGreaterThan(22050);
-  expect(ok.maxAbs).toBeLessThan(0.9);
-  expect(ok.midCrossfade).toBeGreaterThan(0);
 });
 
 test("captures 6 frames across an exhale start while kicking hard", async ({

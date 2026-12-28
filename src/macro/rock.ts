@@ -4,6 +4,7 @@
 //   plus small rubble stones half-sunk around its foot, registered into the terrain query.
 // - On wreck sites: a stretch of the EXISTING wreck surface (zero new geometry, nothing added to the terrain
 //   query) carrying dense small growth, animals, the marker, and the closer camera limit.
+import { hypot2, hypot3 } from "../maths/hypot";
 import type { Site } from "../config/parse";
 import type { Growth } from "../growth/place";
 import { amount, grows, speciesIndex, SPECIES } from "../growth/zoo";
@@ -232,7 +233,7 @@ function buildWreckStretch(site: Site, T: Terrain): MacroRock {
   const middle = (a: number[], b: number[]) => a.map((x, k) => (x + b[k]) / 2);
   const cut = (a: number[], b: number[], c: number[]): void => {
     const far = (p: number[], q: number[]) =>
-      Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+      hypot3(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
     const ab = far(a, b),
       bc = far(b, c),
       ca = far(c, a),
@@ -267,7 +268,22 @@ function buildWreckStretch(site: Site, T: Terrain): MacroRock {
       }
     }
   };
+  const apart = (o: number, q: number) =>
+    hypot3(T.V[o] - T.V[q], T.V[o + 1] - T.V[q + 1], T.V[o + 2] - T.V[q + 2]);
   for (let t = 0; t + 2 < T.I.length; t += 3) {
+    // Nearly every face of the ship is out of reach, as cut() would find for itself.
+    const [p, q, r] = [T.I[t] * 8, T.I[t + 1] * 8, T.I[t + 2] * 8],
+      longest = Math.max(apart(p, q), apart(q, r), apart(r, p));
+    if (
+      hypot3(
+        T.V[p] - anchor[0],
+        T.V[p + 1] - anchor[1],
+        T.V[p + 2] - anchor[2],
+      ) -
+        longest >
+      reach
+    )
+      continue;
     const [a, b, c] = [0, 1, 2].map((k) => {
       const o = T.I[t + k] * 8;
       const n = norm([T.V[o + 3], T.V[o + 4], T.V[o + 5]]);
@@ -321,8 +337,8 @@ function buildCoralBommie(site: Site, field: Field): MacroRock {
 
   // Pick a clear position on the reef floor or slope within reach of start.
   const isClear = (x: number, z: number) =>
-    Math.hypot(x, z) <= maxR &&
-    Math.hypot(x - start[0], z - start[2]) >= 2.2 &&
+    hypot2(x, z) <= maxR &&
+    hypot2(x - start[0], z - start[2]) >= 2.2 &&
     field.distance([x, field.floorHeight(x, z) + 0.8, z]) > 0.5;
 
   let bx = site.macroRock.x,
@@ -330,10 +346,10 @@ function buildCoralBommie(site: Site, field: Field): MacroRock {
   // Pull an auto-generated macro rock closer when the floor drops steeply so dist3 stays <= 6 m.
   if (site.macroRock.guess) {
     const fl = field.floorHeight(bx, bz);
-    if (Math.hypot(bx - start[0], fl + 0.9 - start[1], bz - start[2]) > 5.8) {
+    if (hypot3(bx - start[0], fl + 0.9 - start[1], bz - start[2]) > 5.8) {
       const dx = bx - start[0],
         dz = bz - start[2];
-      const h = Math.hypot(dx, dz) || 1;
+      const h = hypot2(dx, dz) || 1;
       bx = start[0] + (dx / h) * 2.4;
       bz = start[2] + (dz / h) * 2.4;
     }
@@ -412,12 +428,12 @@ function buildCoralBommie(site: Site, field: Field): MacroRock {
       const qx = (x - s.c[0]) / s.r[0];
       const qy = (y - s.c[1]) / s.r[1];
       const qz = (z - s.c[2]) / s.r[2];
-      const e = (Math.hypot(qx, qy, qz) - 1) * s.rm;
+      const e = (hypot3(qx, qy, qz) - 1) * s.rm;
       d = i === 0 ? e : smin(d, e, 0.12);
     }
     for (let i = 0; i < holes.length; i++) {
       const h = holes[i];
-      const e = Math.hypot(x - h.c[0], y - h.c[1], z - h.c[2]) - h.r;
+      const e = hypot3(x - h.c[0], y - h.c[1], z - h.c[2]) - h.r;
       d = ssub(d, e, 0.04);
     }
     // Rounded knobs (2–5 cm) from smooth value noise only.

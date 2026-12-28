@@ -68,6 +68,8 @@ fn paint(al:vec3f,p:vec3f,N:vec3f,V:vec3f)->vec3f{
   let d=length(uv);var c=mix(vec3f(.004,.006,.010),paint(sat(P.iris.rgb,1.3)*.7,i.p,N,V),smoothstep(.70,.80,d));
   c+=vec3f(.8,.9,.9)*down(i.p.y)*g.sunCol.rgb*smoothstep(.80,.86,reflect(-V,N).y);return vec4f(fog(c,i.p),1.);}
  if(dot(N,V)<0.){N=-N;}
+ // a jelly's bell: the water seen through it, milky towards its edge; the multisample pattern does the blending
+ if(r>4.5){if(dot(N,V)<0.){N=-N;}let edge=pow(1.-clamp(dot(N,V),0.,1.),1.8);let milk=down(i.p.y)*(g.ambCol.rgb*1.3+g.sunCol.rgb*.5);return vec4f(water(-V)*1.04+milk*(.07+.45*edge)+water(reflect(-V,N))*.08,.4+.5*edge);}
  if(r>3.5){let deep=1.-.94*smoothstep(.2,1.,i.u.x);return vec4f(fog(paint(Fn.rgb*Fn.rgb*i.m.y*.6*deep,i.p,N,V)*deep,i.p),1.);} // mouth, darker inwards
  let own=F.rgb*F.rgb;
  if(r>2.5){return vec4f(fog(paint(own*vec3f(.72,.86,1.)*i.m.y*.6,i.p,N,V),i.p),1.);} // fleshy fins, cooled to go with the strips

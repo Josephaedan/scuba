@@ -1,5 +1,5 @@
 // Contour tracing, bathymetry tinting and SVG chart rendering shared by the atlas card, site page and dive screen.
-import { floorAt, goldAt, renderReefSvg } from "./reef-map";
+import { CLEAR, floorAt, goldAt, renderReefSvg } from "./reef-map";
 import type { SiteTopo } from "./types";
 
 /** Approved palette tokens from the dive atlas design. */
@@ -232,14 +232,26 @@ export function renderCompass(
 }
 
 /** Ready-to-dive double-ring coral beacon. */
-export function renderReadyMarker(x: number, y: number, r = 13): string {
-  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + 5}" fill="none" stroke="${PALETTE.coral}" stroke-width="3"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${PALETTE.coral}" stroke="${PALETTE.shell}" stroke-width="2.5"/>`;
+export function renderReadyMarker(
+  x: number,
+  y: number,
+  r = 13,
+  ringGap = 5,
+  outerStroke = 3,
+  innerStroke = 2.5,
+): string {
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + ringGap}" fill="none" stroke="${PALETTE.coral}" stroke-width="${outerStroke}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${PALETTE.coral}" stroke="${PALETTE.shell}" stroke-width="${innerStroke}"/>`;
 }
 
 /** Pre-blurred grids cached per SiteTopo object for crisp, fast redraws. */
 const preparedCache = new WeakMap<
   SiteTopo,
-  { G: Float32Array; mask: Float32Array; top: Float32Array }
+  {
+    G: Float32Array;
+    mask: Float32Array;
+    top: Float32Array;
+    chart: Float32Array;
+  }
 >();
 
 export function prepareTopo(t: SiteTopo) {
@@ -262,10 +274,27 @@ export function prepareTopo(t: SiteTopo) {
     for (let i = 0; i < top.length; i++) {
       top[i] = t.mat[i] >= 3 ? rawTop[i] : -60;
     }
-    cached = { G, mask, top };
+    cached = { G, mask, top, chart: G };
     preparedCache.set(t, cached);
+    if (!t.wreckless && t.floor) cached.chart = bareSeaBed(t);
   }
   return cached;
+}
+
+/**
+ * The ground of a wreck's chart: one flat sea bed, and on it only what stands clear of the floor, such as
+ * a reef. Drawn as they are, the floor's own banks and ripples make patches that stop at the sides of the
+ * mapped square.
+ */
+function bareSeaBed(t: SiteTopo): Float32Array {
+  const bed = -edgeDepth(t);
+  const rise = new Float32Array(t.w * t.h);
+  for (let k = 0; k < rise.length; k++) {
+    const u = t.x0 + (k % t.w) * t.step;
+    const v = t.z0 + Math.floor(k / t.w) * t.step;
+    rise[k] = Math.max(0, t.ground[k] - floorAt(t.floor!, u, v) - CLEAR);
+  }
+  return boxBlur(rise, t.w, t.h, 5).map((r) => bed + r);
 }
 
 export interface RenderTopoOptions {
@@ -306,7 +335,7 @@ export function renderTopoSvg(
   } = opts;
   if (t.wreckless && t.floor)
     return renderReefSvg(t, MW, MH, s, u0, v0, { lines, layer: s > 4 ? 1 : 2 });
-  const { G, mask, top } = prepareTopo(t);
+  const { chart, mask, top } = prepareTopo(t);
   const px = (i: number, j: number): [number, number] => [
     (t.x0 + i * t.step - u0) * s,
     (t.z0 + j * t.step - v0) * s,
@@ -318,9 +347,12 @@ export function renderTopoSvg(
   const extend = t.wreckless || !!t.floor;
   const beyond = extend && floor <= maxDepth ? band(floor) : depthTint(36);
   let o = `<rect width="${MW}" height="${MH}" fill="${beyond}"/>`;
-  for (let d = maxDepth; d >= minDepth; d -= depthStep) {
+  // Over a flat sea bed only what is shallower is drawn: the rest would fill the mapped square unseen, and
+  // the soft edges of so many fills add up to a line along its sides.
+  const deepest = extend ? Math.min(maxDepth, floor - 1) : maxDepth;
+  for (let d = deepest; d >= minDepth; d -= depthStep) {
     const c = band(d);
-    const path = traceOutline(G, t.w, t.h, -d, px);
+    const path = traceOutline(chart, t.w, t.h, -d, px);
     if (!path) continue;
     const stroke =
       // a line deeper than the edge would only trace the sides of the mapped square
@@ -329,7 +361,7 @@ export function renderTopoSvg(
         : "";
     o += `<path d="${path}" fill="${c}" ${stroke}/>`;
   }
-  const land = traceOutline(G, t.w, t.h, -1.9, px);
+  const land = traceOutline(chart, t.w, t.h, -1.9, px);
   if (land) o += `<path d="${land}" fill="${PALETTE.shell}"/>`;
   if (t.wreckless) return o;
   const m = traceOutline(mask, t.w, t.h, 0.5, px);

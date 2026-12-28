@@ -10,7 +10,7 @@ import { add, cross, norm, sub } from "../maths/vec";
 type Point = (t: number) => Vec3;
 
 /** Numbers that look random and are the same on every visit. */
-const noise = (i: number) => {
+export const noise = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
@@ -96,7 +96,7 @@ export function limb(
 }
 
 /** An ellipsoid, painted with the hide from u0 at its +x end to u1. */
-function blob(
+export function blob(
   put: Put,
   centre: Vec3,
   [rx, ry, rz]: Vec3,
@@ -144,14 +144,19 @@ export const mesh = (draw: (put: Put) => void): Float32Array => {
 };
 
 /** What these animals share: no gills, scales or fish mouth, and an outline only for the skin painter. */
-abstract class Creature<
+export abstract class Creature<
   F extends
     | "cuttlefish"
     | "octopus"
     | "urchin"
     | "sea-star"
     | "feather-star"
-    | "sea-cucumber",
+    | "sea-cucumber"
+    | "sea-squirt"
+    | "ray"
+    | "brittle-star"
+    | "lobster"
+    | "jellyfish",
 > extends Fish<F> {
   body = 1;
   blunt = 0.02;
@@ -623,6 +628,8 @@ export class SeaCucumber extends Creature<"sea-cucumber"> {
   readonly family = "sea-cucumber";
   motion = 3;
   relief = 1.4;
+  /** A crown of bushy feeding tentacles at the head end: how many. */
+  crown = 0;
   top: Curve = [
     [0, 0.02],
     [0.06, 0.07],
@@ -666,6 +673,133 @@ export class SeaCucumber extends Creature<"sea-cucumber"> {
           Math.cos(b * 6.28318),
           Math.sin(b * 6.28318),
         ],
+      );
+      // the head is at +x: tentacles spread from it, forking twice, painted as the body's head end
+      const mouth = at(0.02, 0);
+      mouth[1] = 0.075;
+      for (let k = 0; k < this.crown; k++) {
+        const g = (k / this.crown) * 6.28318 + 0.4,
+          way = norm([0.75, 0.55 + 0.55 * Math.cos(g), 0.85 * Math.sin(g)]),
+          long = 0.3 + 0.08 * noise(k),
+          path: Point = (t) => {
+            const p = add(mouth, way, long * t);
+            p[1] = Math.max(
+              0.006,
+              p[1] + 0.07 * Math.sin(Math.PI * t) - 0.05 * t * t,
+            );
+            return p;
+          };
+        limb(
+          put,
+          path,
+          (t) => 0.018 * (1 - 0.75 * t),
+          hi ? 12 : 4,
+          hi ? 6 : 4,
+          [0.02, 0.06],
+          (t) => t * 0.3,
+        );
+        for (let i = 2; i < (hi ? 11 : 5); i++) {
+          const t = i / (hi ? 11 : 5),
+            from = path(t),
+            side = norm(cross(way, [Math.sin(i * 2.1), 1, Math.cos(i * 2.1)])),
+            tip = add(
+              add(from, side, (i % 2 ? 1 : -1) * 0.085 * (1 - 0.6 * t)),
+              way,
+              0.04,
+            );
+          tip[1] = Math.max(0.006, tip[1]);
+          limb(
+            put,
+            (u) => add(from, sub(tip, from), u),
+            (u) => 0.007 * (1 - 0.7 * u),
+            hi ? 3 : 2,
+            4,
+            [0.02, 0.06],
+            () => t * 0.3,
+          );
+        }
+      }
+    });
+}
+
+/** Sea squirts: a leathery sac on the rock with two open siphons, one at the top and one to the side. */
+export class SeaSquirt extends Creature<"sea-squirt"> {
+  readonly family = "sea-squirt";
+  motion = 3;
+  relief = 0.8;
+  build = (hi: boolean): Float32Array =>
+    mesh((put) => {
+      // [along the hide, height, radius] up the sac; the hide is painted from its foot to the rims
+      const tube = (
+        base: Vec3,
+        way: Vec3,
+        profile: [number, number, number][],
+        lumps: number,
+      ) => {
+        const axis = norm(way),
+          x = norm(cross(axis, [0, 0, 1])),
+          z = cross(x, axis);
+        // the profile's row at a (0 to 1) up the tube
+        const row = (a: number) => {
+          const i = Math.min(
+              profile.length - 2,
+              Math.floor(a * (profile.length - 1)),
+            ),
+            f = a * (profile.length - 1) - i;
+          return profile[i].map((v, j) => v + (profile[i + 1][j] - v) * f);
+        };
+        const at = (a: number, b: number): Vec3 => {
+          const [, h, r] = row(a),
+            g = b * 6.28318,
+            k = 1 + lumps * Math.sin(g * 3 + h * 23) * Math.sin(h * 17);
+          const p = add(
+            add(add(base, axis, h), x, Math.cos(g) * r * k),
+            z,
+            Math.sin(g) * r * k,
+          );
+          p[1] = Math.max(0, p[1]);
+          return p;
+        };
+        sheet(
+          put,
+          hi ? (profile.length - 1) * 5 : profile.length - 1,
+          hi ? 36 : 10,
+          at,
+          (a, b) => [row(a)[0], around(b * 6.28318), 0, 0],
+        );
+      };
+      // the sac, narrowing into the mouth siphon, over its thick lip and down into the dark
+      tube(
+        [0, 0, 0],
+        [0.12, 1, 0],
+        [
+          [0, 0, 0.14],
+          [0.15, 0.12, 0.25],
+          [0.35, 0.32, 0.27],
+          [0.55, 0.52, 0.21],
+          [0.68, 0.66, 0.14],
+          [0.8, 0.76, 0.14],
+          [0.85, 0.8, 0.165],
+          [0.86, 0.815, 0.13],
+          [0.96, 0.78, 0.1],
+          [1, 0.66, 0.02],
+        ],
+        0.07,
+      );
+      // the second siphon, out of the side
+      tube(
+        [0.1, 0.3, 0],
+        [1, 0.6, 0.15],
+        [
+          [0.4, 0, 0.13],
+          [0.62, 0.17, 0.11],
+          [0.8, 0.27, 0.095],
+          [0.85, 0.3, 0.115],
+          [0.86, 0.315, 0.09],
+          [0.96, 0.29, 0.07],
+          [1, 0.2, 0.015],
+        ],
+        0.03,
       );
     });
 }

@@ -7,8 +7,10 @@ import { parseSite, type Site } from "../src/config/parse";
 import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { slabDistance } from "../src/terrain/slab";
+import { crusted } from "../src/terrain/crust";
 import { placeExtras } from "../src/growth/extras";
 import { placeGrowth } from "../src/growth/place";
+import { placeWreckGrowth } from "../src/growth/wreck";
 import { REEF_STRIDE } from "../src/growth/builder";
 import { STRIDE } from "../src/growth/geometry";
 import { SOFT, speciesOf, SPECIES } from "../src/growth/zoo";
@@ -54,6 +56,22 @@ test("the site loads, named and marked as approximate", async ({ page }) => {
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
+test("growth outside the picture is not sent to the card", async ({ page }) => {
+  // Looking down at the deck, and then from the same place up into open water. The old cone of view still sent half as
+  // much from there.
+  const sent = async (pitch: number) => {
+    await openDive(
+      page,
+      `${url}&quality=full&loading=off&cam=-8.2,-3.9,-1.7,0.048,${pitch}`,
+    );
+    return page.evaluate(() => window.__quality().growthDrawn!.total);
+  };
+  const along = await sent(-0.64),
+    up = await sent(0.6);
+  expect(along, "pieces drawn over the deck").toBeGreaterThan(1000);
+  expect(up, "pieces drawn looking up").toBeLessThan(along * 0.15);
+});
+
 test("the built wreck has the researched size, lie and depths", () => {
   const m = measure(buildTerrain(parseSite(siteJson())));
   const near = (value: number, want: number, within: number, what: string) =>
@@ -80,7 +98,7 @@ test("the built wreck has the researched size, lie and depths", () => {
   expect(m.shore, "metres from the beach").toBeLessThan(50);
   expect(m.shallowest).toBeGreaterThan(2);
   expect(m.shallowest).toBeLessThan(6);
-  near(m.deepest, 30, 5, "deepest point");
+  near(m.deepest, 30, 1.5, "deepest point");
   // Bearing 54 deg (best fit to recorded depths along heading 323 deg) brings stern features close to the map.
   near(depthOf("rudder"), 12.5, 3, "rudder swim-through");
   near(depthOf("stern-porthole-111"), 16, 2.5, "portholes");
@@ -92,9 +110,9 @@ test("the built wreck has the researched size, lie and depths", () => {
   near(depthOf("gears"), 16, 2.5, "gears");
   near(depthOf("hold-entry"), 17.5, 2.5, "lower hold entry");
   near(depthOf("bulkhead"), 16.5, 3, "collapsed bulkhead");
-  near(depthOf("boom-upper"), 29, 3, "booms");
-  near(depthOf("anchor"), 31.5, 3, "anchor");
-  near(m.parts["anchor-chain"].max, 33, 3, "anchor chain");
+  near(depthOf("boom-upper"), 28, 1.5, "booms");
+  near(depthOf("anchor"), 28, 1.5, "anchor");
+  near(m.parts["anchor-chain"].max, 30, 1.5, "anchor chain");
   for (const [name, width] of Object.entries(m.clearances))
     expect(
       width,
@@ -1006,9 +1024,13 @@ test("growth on the wreck stands on it, muted, and leaves every way through open
   ])
     expect(kinds, "kinds grown").toContain(kind);
   expect(
-    added.filter((o) => (o.mute ?? 0) > 0.3).length / added.length,
-    "share muted toward olive and tan",
-  ).toBeGreaterThan(0.7);
+    added.filter((o) => (o.mute ?? 0) > 0.3).length,
+    "small growth muted toward olive and tan",
+  ).toBeGreaterThan(6000);
+  expect(
+    added.filter((o) => (o.mute ?? 0) < 0.2 && o.s > 0.25).length,
+    "larger corals in their own colours",
+  ).toBeGreaterThan(8000);
 
   // Every vertex of a species' shapes, as how far up the piece it is and how far out from its middle.
   const shapes = new Map<number, [number, number][]>();
@@ -1165,6 +1187,31 @@ test("growth on the wreck stands on it, muted, and leaves every way through open
   ).toEqual([]);
 });
 
+test("the coral gardens of the tropical wrecks are as large as asked for, and need their species listed", () => {
+  for (const id of ["ss-thistlegorm", "ss-yongala", "fujikawa-maru"]) {
+    const json = JSON.parse(
+        readFileSync(resolve(root, `sites/${id}.json`), "utf8"),
+      ),
+      site = parseSite(json),
+      wreck = site.terrain.pieces.find((p) => p.type === "wreck")!,
+      T = buildTerrain(site),
+      grown = placeWreckGrowth(T, site, [], []);
+    for (const species of ["dendronephthya", "sarcophyton", "porites"]) {
+      const asked = wreck
+        .garden!.filter((g) => g.species === species)
+        .reduce((n, g) => n + g.count, 0);
+      expect(
+        grown.filter((o) => SPECIES[speciesOf(o)].data.id === species).length,
+        `${species} on ${id}`,
+      ).toBeGreaterThan(asked * 0.8);
+    }
+    json.corals = [];
+    expect(() => placeWreckGrowth(T, parseSite(json), [], [])).toThrow(
+      /garden: .* must be listed/,
+    );
+  }
+});
+
 test("wreck overgrowth and rust settings are validated and drive the shader", () => {
   const withLook = (look: Record<string, unknown>) => {
     const site = siteJson() as unknown as {
@@ -1316,14 +1363,16 @@ test("no mound on the wreck floats away from the drawn surface", () => {
         }
     return best;
   };
-  // Each mound is sunk 0.05–0.06 m into the drawn surface; no mound's base may be farther than 0.065 m from it.
+  // Each small mound is sunk 0.05–0.06 m into the drawn surface, and a larger one by 0.12 of its size: no mound's
+  // base may be farther than that from it.
   const floating = mounds
     .map((o) => ({
       id: SPECIES[speciesOf(o)].data.id,
       p: o.p.map((x) => +x.toFixed(2)),
       d: distToDrawnSurface(o.p),
+      sunk: Math.max(0.065, 0.12 * o.s + 0.005),
     }))
-    .filter((m) => m.d > 0.065);
+    .filter((m) => m.d > m.sunk);
   expect(
     floating.slice(0, 8),
     `${floating.length} of ${mounds.length} mounds float off the drawn surface`,
@@ -1417,4 +1466,37 @@ test("no scrap of the hull hangs in the water", () => {
     });
   expect(queue.length, "solid cells joined to the floor").toBeGreaterThan(1e4);
   expect(D.reduce((n, d, i) => n + +(d < 0 && !seen[i]), 0)).toBe(0);
+});
+
+test("no gun on a long-sunk wreck is drawn bare: it is grown into the skin, like the hull", () => {
+  for (const id of ["fujikawa-maru", "usat-liberty", "ss-thistlegorm"]) {
+    const site = parseSite(
+      JSON.parse(readFileSync(resolve(root, `sites/${id}.json`), "utf8")),
+    );
+    const { ships } = createField(site);
+    const guns = ships.flatMap((s) => s.tubes.filter((t) => /gun/.test(t.id)));
+    expect(guns.length, id).toBeGreaterThan(0);
+    expect(
+      guns.filter((t) => !crusted(t)).map((t) => t.id),
+      id,
+    ).toEqual([]);
+  }
+});
+
+test("a landmark for a part lying on the sand stands where the part lies", () => {
+  const site = parseSite(siteJson());
+  let seen = 0;
+  for (const piece of site.terrain.pieces) {
+    if (piece.type !== "wreck") continue;
+    for (const part of piece.parts ?? []) {
+      const at = part.at as { x?: number; z?: number };
+      const mark = site.landmarks?.find((l) => l.id === part.id);
+      if (!mark || at.x === undefined || part.kind === "chain") continue;
+      seen++;
+      expect(Math.hypot(mark.x - at.x, mark.z! - at.z!), part.id).toBeLessThan(
+        1.5,
+      );
+    }
+  }
+  expect(seen).toBeGreaterThan(0);
 });

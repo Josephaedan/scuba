@@ -1,5 +1,6 @@
 // Measures a built wreck site: every number here is read off the surface mesh and the distance field, never off
 // the site file. scripts/accuracy.mjs writes them beside the researched values, and the tests check them.
+import { hypot2, hypot3 } from "../maths/hypot";
 import type { Terrain } from "./mesh";
 import { MATERIAL } from "./mesh";
 
@@ -58,7 +59,7 @@ export function measure(T: Terrain): Measurements {
     ship = field.ships[0];
   const point = (i: number) => [V[i * 8], V[i * 8 + 1], V[i * 8 + 2]];
   const isWreck = (i: number) =>
-    Math.hypot(V[i * 8 + 3], V[i * 8 + 4], V[i * 8 + 5]) > MATERIAL.wreck - 0.5;
+    hypot3(V[i * 8 + 3], V[i * 8 + 4], V[i * 8 + 5]) > MATERIAL.wreck - 0.5;
 
   /* ---------- the hull: the large connected pieces of wreck surface ---------- */
   const count = V.length / 8,
@@ -313,7 +314,7 @@ export function measure(T: Terrain): Measurements {
     const det = a * c - b * b,
       gx = (c * p - b * q) / det,
       gz = (a * q - b * p) / det;
-    return { angle: Math.atan(Math.hypot(gx, gz)) * DEG, gx, gz };
+    return { angle: Math.atan(hypot2(gx, gz)) * DEG, gx, gz };
   };
   // Seaward is the side that falls away; try both and see which.
   const one = fit(18, 30),
@@ -326,7 +327,7 @@ export function measure(T: Terrain): Measurements {
     .filter(isWreck)
     .reduce((a, b) => (V[b * 8 + 1] > V[a * 8 + 1] ? b : a));
   const up = [-seaward.gx, -seaward.gz].map(
-    (g) => g / Math.hypot(seaward.gx, seaward.gz),
+    (g) => g / hypot2(seaward.gx, seaward.gz),
   );
   const [hx, , hz] = point(top);
   const bed = (x: number, z: number) => -field.floorHeight(x, z);
@@ -344,9 +345,7 @@ export function measure(T: Terrain): Measurements {
     let least = Infinity;
     for (let i = 1; i < path.length; i++) {
       const [a, b] = [path[i - 1], path[i]],
-        steps = Math.ceil(
-          Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.2,
-        );
+        steps = Math.ceil(hypot3(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.2);
       for (let k = 0; k <= steps; k++)
         least = Math.min(
           least,

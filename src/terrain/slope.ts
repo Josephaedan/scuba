@@ -1,4 +1,5 @@
 // A sand floor that runs down a slope. Pure: no randomness, no noise, any position.
+import { hypot2, hypot3 } from "../maths/hypot";
 
 /** The `slope` terrain piece of a site. */
 export interface SlopePiece {
@@ -66,7 +67,7 @@ export function createSlope(piece: SlopePiece, deepest: number): Slope {
   const down = (x: number, z: number) =>
     (x - piece.x) * dx + (z - piece.z) * dz;
   const banks = (piece.banks ?? []).map(({ from, to, width }) => {
-    const length = Math.hypot(to.x - from.x, to.z - from.z) || 1;
+    const length = hypot2(to.x - from.x, to.z - from.z) || 1;
     return {
       from,
       rise: to.depth - from.depth,
@@ -83,7 +84,7 @@ export function createSlope(piece: SlopePiece, deepest: number): Slope {
         const px = x - b.from.x,
           pz = z - b.from.z,
           t = Math.min(Math.max((px * b.ux + pz * b.uz) / b.length, 0), 1),
-          out = Math.hypot(px - b.ux * b.length * t, pz - b.uz * b.length * t);
+          out = hypot2(px - b.ux * b.length * t, pz - b.uz * b.length * t);
         return Math.min(
           d,
           b.from.depth + b.rise * t + BANK * Math.max(0, out - b.half),
@@ -110,7 +111,7 @@ export function createSlope(piece: SlopePiece, deepest: number): Slope {
     normal: (x, z) => {
       const slopeX = (floor(x + 0.2, z) - floor(x - 0.2, z)) / 0.4,
         slopeZ = (floor(x, z + 0.2) - floor(x, z - 0.2)) / 0.4,
-        l = Math.hypot(slopeX, slopeZ, 1);
+        l = hypot3(slopeX, slopeZ, 1);
       return [slopeX / l, 1 / l, slopeZ / l];
     },
   };

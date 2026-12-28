@@ -31,7 +31,7 @@
       {
         "material": "oysters",
         "colour": [0.15, 0.11, 0.07],
-        "amount": 1.0
+        "amount": 1
       },
       {
         "material": "sponge",
@@ -61,7 +61,7 @@
     },
     "temperature": {
       "celsius": [
-        14.6, 13.9, 13.9, 14.8, 17.3, 22.2, 24.8, 25.0, 23.7, 20.8, 18.2, 16.1
+        14.6, 13.9, 13.9, 14.8, 17.3, 22.2, 24.8, 25, 23.7, 20.8, 18.2, 16.1
       ],
       "source": "NOAA Coral Reef Watch, surface (catalogue/donator/open.json, public domain). At 45 m it is colder in summer."
     },
@@ -117,7 +117,7 @@
         "plate": 1,
         "collapse": 0.3,
         "overgrowth": 0.95,
-        "rust": 1.0,
+        "rust": 1,
         "solidShading": false,
         "underGrowth": false,
         "closeSchools": true,
@@ -131,7 +131,7 @@
             [18, 5.9],
             [60, 5.95],
             [71, 5.7],
-            [75, 5.0],
+            [75, 5],
             [77, 3.9],
             [78.3, 2.4]
           ],
@@ -141,7 +141,7 @@
             [16, 4.7],
             [28, 5.6],
             [56, 5.6],
-            [66, 4.0],
+            [66, 4],
             [73, 1.2],
             [78.3, 0]
           ],
@@ -228,7 +228,7 @@
               "starboard": 0,
               "above": 6.3
             },
-            "size": [8.0, 6.8, 4.6],
+            "size": [8, 6.8, 4.6],
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
           {
@@ -238,7 +238,7 @@
               "starboard": 0.3,
               "above": 8.9
             },
-            "size": [4.6, 7.6, 5.0],
+            "size": [4.6, 7.6, 5],
             "clear": true,
             "source": "The midship house is open from above (scan)."
           },
@@ -249,7 +249,7 @@
               "starboard": -0.4,
               "above": 8.9
             },
-            "size": [5.0, 7.0, 5.2],
+            "size": [5, 7, 5.2],
             "clear": true,
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
@@ -278,7 +278,7 @@
               "starboard": 3.8,
               "above": 8.9
             },
-            "size": [1.7, 2.0, 2.4],
+            "size": [1.7, 2, 2.4],
             "guess": true
           },
           {
@@ -307,7 +307,7 @@
               "starboard": -4.9,
               "above": 7.6
             },
-            "size": [0.8, 3.6, 1.0],
+            "size": [0.8, 3.6, 1],
             "guess": true
           },
           {
@@ -334,12 +334,12 @@
               "starboard": -4.9,
               "above": 7.3
             },
-            "size": [1.0, 3.6, 1.9],
+            "size": [1, 3.6, 1.9],
             "guess": true
           },
           {
             "at": {
-              "aft": 42.0,
+              "aft": 42,
               "starboard": -4.9,
               "above": 7.8
             },
@@ -357,7 +357,7 @@
           },
           {
             "at": {
-              "aft": 48.0,
+              "aft": 48,
               "starboard": -4.9,
               "above": 7.7
             },
@@ -397,7 +397,7 @@
               "starboard": 4.9,
               "above": 7.6
             },
-            "size": [0.9, 3.6, 1.0],
+            "size": [0.9, 3.6, 1],
             "guess": true
           },
           {
@@ -448,7 +448,7 @@
               "starboard": 4.9,
               "above": 2.4
             },
-            "size": [1.4, 3.8, 1.0],
+            "size": [1.4, 3.8, 1],
             "torn": true,
             "guess": true
           }
@@ -513,7 +513,7 @@
             "id": "casing-lump-2",
             "kind": "column",
             "at": {
-              "aft": 74.0,
+              "aft": 74,
               "starboard": -0.3,
               "above": 8.8
             },
@@ -1346,7 +1346,7 @@
             "kind": "boom",
             "at": {
               "aft": 74.81,
-              "starboard": -1.0,
+              "starboard": -1,
               "above": 7.75
             },
             "to": {
@@ -1683,7 +1683,7 @@
             "kind": "boiler",
             "at": {
               "aft": 64,
-              "starboard": -4.0,
+              "starboard": -4,
               "above": 7.2
             },
             "size": [5.6, 2.1, 2.1],
@@ -1697,7 +1697,7 @@
               "starboard": 3.6,
               "above": 7.2
             },
-            "size": [4.8, 2.0, 2.0],
+            "size": [4.8, 2, 2],
             "source": "Placed from photogrammetry renders of the wreck (dive3d.eu, 2026, and the Septentrion ortho view); size estimated from them."
           },
           {
@@ -1708,7 +1708,7 @@
               "starboard": -1.6,
               "above": 6.3
             },
-            "size": [1.2, 1.5, 1.0],
+            "size": [1.2, 1.5, 1],
             "guess": true
           },
           {
@@ -1719,7 +1719,7 @@
               "starboard": 1.6,
               "above": 6.3
             },
-            "size": [1.2, 1.5, 1.0],
+            "size": [1.2, 1.5, 1],
             "guess": true
           },
           {
@@ -1730,7 +1730,7 @@
               "starboard": -1.4,
               "above": 6.3
             },
-            "size": [1.2, 1.5, 1.0],
+            "size": [1.2, 1.5, 1],
             "guess": true
           },
           {
@@ -2172,7 +2172,7 @@
               "starboard": 0,
               "above": 10.5
             },
-            "size": [6.0, 0.2, 1.7],
+            "size": [6, 0.2, 1.7],
             "source": "Superstructure left as an open frame, roof and plating mostly gone (scan)."
           },
           {
@@ -2180,12 +2180,12 @@
             "kind": "boom",
             "at": {
               "aft": 45.8,
-              "starboard": -3.0,
+              "starboard": -3,
               "above": 10.5
             },
             "to": {
               "aft": 49.6,
-              "starboard": -3.0,
+              "starboard": -3,
               "above": 10.5
             },
             "radius": 0.13,
@@ -2201,7 +2201,7 @@
             },
             "to": {
               "aft": 47.7,
-              "starboard": -3.0,
+              "starboard": -3,
               "above": 10.5
             },
             "radius": 0.12,
@@ -2217,7 +2217,7 @@
             },
             "to": {
               "aft": 49.4,
-              "starboard": -3.0,
+              "starboard": -3,
               "above": 10.5
             },
             "radius": 0.12,
@@ -2228,12 +2228,12 @@
             "kind": "boom",
             "at": {
               "aft": 45.8,
-              "starboard": -1.0,
+              "starboard": -1,
               "above": 10.5
             },
             "to": {
               "aft": 49.6,
-              "starboard": -1.0,
+              "starboard": -1,
               "above": 10.5
             },
             "radius": 0.13,
@@ -2243,13 +2243,13 @@
             "id": "post-45-8-0",
             "kind": "boom",
             "at": {
-              "aft": 46.0,
+              "aft": 46,
               "starboard": -0.95,
               "above": 8.9
             },
             "to": {
-              "aft": 46.0,
-              "starboard": -1.0,
+              "aft": 46,
+              "starboard": -1,
               "above": 10.5
             },
             "radius": 0.12,
@@ -2265,7 +2265,7 @@
             },
             "to": {
               "aft": 49.4,
-              "starboard": -1.0,
+              "starboard": -1,
               "above": 10.5
             },
             "radius": 0.12,
@@ -2276,12 +2276,12 @@
             "kind": "boom",
             "at": {
               "aft": 45.8,
-              "starboard": 3.0,
+              "starboard": 3,
               "above": 10.5
             },
             "to": {
               "aft": 49.6,
-              "starboard": 3.0,
+              "starboard": 3,
               "above": 10.5
             },
             "radius": 0.13,
@@ -2291,13 +2291,13 @@
             "id": "post-45-12-0",
             "kind": "boom",
             "at": {
-              "aft": 46.0,
+              "aft": 46,
               "starboard": 2.9,
               "above": 8.9
             },
             "to": {
-              "aft": 46.0,
-              "starboard": 3.0,
+              "aft": 46,
+              "starboard": 3,
               "above": 10.5
             },
             "radius": 0.12,
@@ -2313,7 +2313,7 @@
             },
             "to": {
               "aft": 47.7,
-              "starboard": 3.0,
+              "starboard": 3,
               "above": 10.5
             },
             "radius": 0.12,
@@ -2329,7 +2329,7 @@
             },
             "to": {
               "aft": 49.4,
-              "starboard": 3.0,
+              "starboard": 3,
               "above": 10.5
             },
             "radius": 0.12,
@@ -2357,7 +2357,7 @@
             "to": {
               "aft": 33.5,
               "starboard": -6.32,
-              "above": 11.0
+              "above": 11
             },
             "size": [1, 1, 2.1],
             "source": "Davits stand along both sides (photos and scan)."
@@ -2373,7 +2373,7 @@
             "to": {
               "aft": 39,
               "starboard": -6.43,
-              "above": 11.0
+              "above": 11
             },
             "size": [1, 1, 2.1],
             "source": "Davits stand along both sides (photos and scan)."
@@ -2389,7 +2389,7 @@
             "to": {
               "aft": 46,
               "starboard": -6.32,
-              "above": 11.0
+              "above": 11
             },
             "size": [1, 1, 2.1],
             "source": "Davits stand along both sides (photos and scan)."
@@ -2405,7 +2405,7 @@
             "to": {
               "aft": 33.5,
               "starboard": 6.32,
-              "above": 11.0
+              "above": 11
             },
             "size": [1, 1, 2.1],
             "source": "Davits stand along both sides (photos and scan)."
@@ -2421,7 +2421,7 @@
             "to": {
               "aft": 41,
               "starboard": 6.43,
-              "above": 11.0
+              "above": 11
             },
             "size": [1, 1, 2.1],
             "source": "Davits stand along both sides (photos and scan)."
@@ -2437,7 +2437,7 @@
             "to": {
               "aft": 47.5,
               "starboard": 6.2,
-              "above": 11.0
+              "above": 11
             },
             "size": [1, 1, 2.1],
             "source": "Davits stand along both sides (photos and scan)."
@@ -2630,7 +2630,7 @@
               "starboard": -1.7,
               "above": 6.3
             },
-            "size": [1.2, 1.5, 1.0],
+            "size": [1.2, 1.5, 1],
             "guess": true
           },
           {
@@ -2641,7 +2641,7 @@
               "starboard": 1.7,
               "above": 6.3
             },
-            "size": [1.2, 1.5, 1.0],
+            "size": [1.2, 1.5, 1],
             "guess": true
           },
           {
@@ -2652,7 +2652,7 @@
               "starboard": -1.5,
               "above": 6.3
             },
-            "size": [1.2, 1.5, 1.0],
+            "size": [1.2, 1.5, 1],
             "guess": true
           },
           {
@@ -2820,7 +2820,7 @@
             "kind": "plate",
             "at": {
               "x": -27.7,
-              "z": -15.0,
+              "z": -15,
               "above": 0.25
             },
             "size": [5, 3.5, 0.5],
@@ -2878,7 +2878,7 @@
             "id": "scrap-3",
             "kind": "debris",
             "at": {
-              "x": 19.0,
+              "x": 19,
               "z": 6.3,
               "above": 0.3
             },
@@ -2889,7 +2889,7 @@
             "id": "scrap-4",
             "kind": "debris",
             "at": {
-              "x": 19.0,
+              "x": 19,
               "z": 30.3,
               "above": 0.3
             },
@@ -3060,7 +3060,7 @@
             "id": "port-frame-10",
             "kind": "boom",
             "at": {
-              "aft": 27.0,
+              "aft": 27,
               "starboard": -5.5,
               "above": 1.7
             },
@@ -3139,7 +3139,7 @@
             "morphs": [0, 0, 2],
             "clump": 6,
             "near": {
-              "x": -5.0,
+              "x": -5,
               "z": 1.1,
               "depth": 39.1,
               "radius": 1.3
@@ -3205,7 +3205,7 @@
             "clump": 2,
             "near": {
               "x": 2.2,
-              "z": 8.0,
+              "z": 8,
               "depth": 39.1,
               "radius": 1.2
             }
@@ -3283,7 +3283,7 @@
             "clump": 2,
             "near": {
               "x": 2.9,
-              "z": 11.0,
+              "z": 11,
               "depth": 41.4,
               "radius": 1.2
             }
@@ -3309,7 +3309,7 @@
             "clump": 2,
             "near": {
               "x": 0.1,
-              "z": -6.0,
+              "z": -6,
               "depth": 39.1,
               "radius": 1.2
             }
@@ -3399,7 +3399,7 @@
             "morphs": [0, 0, 0, 2, 1],
             "clump": 3,
             "near": {
-              "x": -7.0,
+              "x": -7,
               "z": 1.1,
               "depth": 41.4,
               "radius": 1.2
@@ -3517,7 +3517,7 @@
             "clump": 3,
             "near": {
               "x": 1.9,
-              "z": 10.0,
+              "z": 10,
               "depth": 41.4,
               "radius": 1.2
             }
@@ -3530,7 +3530,7 @@
             "clump": 2,
             "near": {
               "x": 1.9,
-              "z": 10.0,
+              "z": 10,
               "depth": 41.4,
               "radius": 1.1
             }
@@ -3595,7 +3595,7 @@
             "clump": 3,
             "near": {
               "x": 1.1,
-              "z": -7.0,
+              "z": -7,
               "depth": 41.4,
               "radius": 1.2
             }
@@ -3711,7 +3711,7 @@
             "morphs": [0, 0, 0, 2, 1],
             "clump": 3,
             "near": {
-              "x": 10.0,
+              "x": 10,
               "z": 1.9,
               "depth": 41.4,
               "radius": 1.2
@@ -3724,7 +3724,7 @@
             "morphs": [0, 1],
             "clump": 2,
             "near": {
-              "x": 10.0,
+              "x": 10,
               "z": 1.9,
               "depth": 41.4,
               "radius": 1.1
@@ -3894,7 +3894,7 @@
             "clump": 3,
             "near": {
               "x": 0.1,
-              "z": -6.0,
+              "z": -6,
               "depth": 39.1,
               "radius": 1.2
             }
@@ -4076,7 +4076,7 @@
             "clump": 3,
             "near": {
               "x": 4.8,
-              "z": -1.0,
+              "z": -1,
               "depth": 39.1,
               "radius": 1.2
             }
@@ -4479,7 +4479,7 @@
             "clump": 3,
             "near": {
               "x": -12.2,
-              "z": -4.0,
+              "z": -4,
               "depth": 43.9,
               "radius": 1.2
             }
@@ -4803,7 +4803,7 @@
             "morphs": [0, 0, 0, 2, 1],
             "clump": 3,
             "near": {
-              "x": -4.0,
+              "x": -4,
               "z": -12.2,
               "depth": 43.9,
               "radius": 1.2
@@ -5123,6 +5123,35 @@
               }
             ]
           }
+        ],
+        "garden": [
+          {
+            "species": "paramuricea-clavata",
+            "count": 420,
+            "size": [0.5, 1.2],
+            "on": "all",
+            "morphs": [0, 0, 2],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "eunicella-cavolini",
+            "count": 260,
+            "size": [0.35, 0.8],
+            "on": "all",
+            "morphs": [0, 1],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "acanthella-cavernosa",
+            "count": 380,
+            "size": [0.18, 0.42],
+            "on": "all",
+            "morphs": [0],
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          }
         ]
       }
     ]
@@ -5207,7 +5236,7 @@
           "z": 27.8
         },
         {
-          "x": -4.0,
+          "x": -4,
           "depth": 38.4,
           "z": 5.2
         },
@@ -5219,7 +5248,7 @@
         {
           "x": 12.8,
           "depth": 37,
-          "z": 15.0
+          "z": 15
         },
         {
           "x": 5.6,
@@ -5284,7 +5313,7 @@
         "loop": {
           "x": -3.6,
           "depth": 39.6,
-          "z": 2.0,
+          "z": 2,
           "radius": {
             "x": 2,
             "z": 2

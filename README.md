@@ -2,6 +2,8 @@
 
 A WebGPU dive over a reef described by a JSON configuration, written in TypeScript, paired with a Dive Atlas home page. Richelieu Rock is the default site. The build writes two pages in `dist/`: `index.html` (the Dive Atlas, no WebGPU required) and `dive.html` (the 3D WebGPU dive). Old links with `?site=` on `index.html` redirect to `dive.html` with all query options kept.
 
+The atlas moves a little: soft light and faint animal shadows on the world map and on each site's map, a pulse where a dive starts, and a short zoom into a site, from its pin, the search or the Animals page. All of it stands still or is left out for visitors who ask for reduced motion, and rests in a hidden tab or out of view. On a site's map the shadow is of an animal recorded at that site, or a small school of fish.
+
 **Not for dive planning or real diving.** Parts of the reef shapes are guessed, not surveyed. Fish positions are random. The dive computer's no-stop time is simulated with Bühlmann ZH-L16C (1995, air). Do not use this to plan a dive.
 
 The original single-file version is kept as `richelieu-rock.html`. It is the comparison baseline.
@@ -54,6 +56,21 @@ Three more comparisons are looser than "identical", because of the terrain query
 
 `npm run fps` compares the frame rate of the two at 2560 × 1440, then measures the USAT Liberty site. Close other programs that use the GPU first. `npm run fps -- --original <file>` compares with another build.
 
+## Final check
+
+The check of every published site (all of `sites/` but `minimal` and `piece-garden`), apart from `npm test`:
+
+```sh
+npm run final-check                          # every site, then the checks made once
+npm run final-check -- --site usat-liberty   # one site (repeat, or separate with commas)
+npm run final-check -- --once                # switching between sites, and the equivalence check
+npm run final-check -- --report              # write the report again from what is there
+```
+
+It builds, then writes `report.md`, `report.json` and pictures to `.t3/kept-test-output/scuba/final-check` in your home folder, or to `--out <folder>`. Runs add to what the folder holds, so a long check can be split; results of an older commit are named as such. A site takes 3 to 6 minutes, and `--once` about 7. Frame rates and load times count only with nothing else using the graphics card. The exit code says whether the check ran through, not whether the sites passed: read the report.
+
+Each site is loaded in every time slot, loaded twice to compare terrain and growth, timed at its start and at the slow views in `tests/final-check/slow-views.json`, and swum by an autopilot that sets the diver's speed (it does not press keys or kick): along every route through a wreck, past the boundary four ways, round the wreck and round the site; on a wreck site the last three keep above the masts. Where a beach stops the diver, that is as it should be if they can swim back out; the check then swims into the shallows and notes how far they stay above the seabed.
+
 ## Terrain query
 
 Everything that needs to know where the rock is asks `src/terrain/field.ts`: `distance(p)` (metres from rock or floor, negative inside), `gradient(p)` (the way out) and `floorHeight(x, z)`. It works at any position. The diver, the other divers, the fish, the species labels, growth placement and the reef mesh use it on the CPU. The schools and the torch shadows use its WGSL form, `terrainDistance(p)`, which is appended to their shaders.
@@ -65,6 +82,8 @@ The reef mesh is still shaded from the block alone, as the prototype did it, so 
 ## Terrain as you swim
 
 The diver is not stopped at the site's `boundary`. Past it the display asks them to turn back (not with `display: "off"`, and not while it is hidden), and the seabed goes on for as far as they care to swim.
+
+The one thing that does stop them is a beach (`src/swim/shore.ts`). The diver is held at least 0.8 m down, so where the floor comes within 1.25 m of the surface they are slowed to a stop and told that the water is too shallow. Only the part of their way that climbs is taken from them: they slide along the shore and can always turn round. It reads the floor's height alone, so it works at any beach. In water under 1.8 m deep the diver also comes closer to the floor than elsewhere, down to 0.4 m.
 
 **Near rock** (`src/terrain/reef-chunks.ts`, `src/shaders/detail.ts`). The reef mesh is built once, at load, from the 0.45 m grid: growth and fish are placed on its points, so it must not change. Its triangles are sorted into 6 m chunks. Each frame the chunks in view are split by distance, into 16 within 10 m and into 4 within 20 m, and the vertex shader gives the new points their shape: undercut ledges with overhangs, cracks and knobs. The shape fades with distance before each change of split, and a point the coarser split lacks slides onto its edge, so levels meet with no gap and nothing pops. Sand, and rock by the floor, are left flat.
 
@@ -156,12 +175,13 @@ Each family is a class with the body shape, fins and way of moving its species s
 
 - `src/fish/families.ts`: `jack`, `snapper`, `clownfish`, `angelfish`, `pufferfish`, `boxfish`, `billfish`, `shark`, `grouper`, `barracuda`, `damselfish`, `lionfish`, `batfish`, `moorish-idol`, `moray`.
 - `src/fish/reef-families.ts`: `butterflyfish`, `surgeonfish`, `wrasse`, `parrotfish`, `triggerfish` (also filefish), `goatfish`, `fusilier`, `squirrelfish` (also soldierfish), `cardinalfish`, `goby` (also blennies), `scorpionfish` (also stonefish), `anglerfish` (frogfish, with a lure), `pipefish` (also ghost pipefish), `porcupinefish`.
-- `src/fish/creatures.ts`: `cuttlefish`, `octopus`, `urchin`, `sea-star`, `feather-star`, `sea-cucumber`. They build their own meshes.
+- `src/fish/creatures.ts`: `cuttlefish`, `octopus`, `urchin`, `sea-star`, `feather-star`, `sea-cucumber`, `sea-squirt`. They build their own meshes.
+- `src/fish/bottom.ts`: `ray` (also skates and guitarfish; `proportions.outline` picks the disc: `kite`, `oval`, `whip`, `skate` or `guitar`), `brittle-star`, `lobster` (spiny lobster) and `jellyfish` (a small bell; `tall`, `canals`, `tentacles` and `trail` shape it). A ray lies on open sand and, if its behaviour is `crawl`, now and then swims to another patch; brittle stars and lobsters tuck themselves against rock; jellies hang in open water.
 - `src/macro/`: `nudibranch`, `shrimp`, `mantis-shrimp`, `crab`, `snail` and `seahorse`, the small animals. Their meshes carry the colours of the entry's marks, with no skin textures; see [Small animals](#small-animals).
 
 A family has one definition of the traits it accepts, in `src/species/schema.ts`, written with zod. It gives the check at run time, the TypeScript types and the published `schema/species.v1.schema.json`. The patterns are named, parameterised WGSL in `src/species/patterns.ts` and `fins.ts`; `marks` and `painted` describe an animal as a list of bars, stripes, spots and nets. Animals that do not only swim by beating a tail (rippling fins, arms, sitting on rock) are drawn by `src/shaders/animal.ts`.
 
-**To add a species that fits a family**, copy a relative's file in `species/`, change it, and list its ID in the site file. No code is needed. A few shape options add what one outline cannot: `frills` (ragged flaps of skin) and `headDown` (how steeply a hovering animal hangs), `spiny` (a hawkfish's first dorsal fin, on `goby`), `forked` (a swallow tail, on `cardinalfish`) and, on urchins, `bands` (bare bands between the spines). `proportions` may give the body length, outlines, eye and mouth; anything left out comes from the family.
+**To add a species that fits a family**, copy a relative's file in `species/`, change it, and list its ID in the site file. No code is needed. A few shape options add what one outline cannot: `frills` (ragged flaps of skin) and `headDown` (how steeply a hovering animal hangs), `spiny` (a hawkfish's first dorsal fin, on `goby`), `forked` (a swallow tail, on `cardinalfish` and `damselfish`, for surfperches), `spikes` (how many short spines stand on the hide, and how long), `crown` (bushy feeding tentacles, on `sea-cucumber`) and, on urchins, `bands` (bare bands between the spines). `proportions` may give the body length, outlines, eye and mouth; anything left out comes from the family.
 
 The module is given one bundle (`DiveBundle`, in `src/species/bundle.ts`): the site configuration, and the entries for the species it lists.
 
@@ -198,7 +218,9 @@ A mark may have `fluorescence`, a colour given back in proportion to the blue li
 
 ## The magnified view
 
-`E` looks closely at what is in the crosshair, as a diver's macro lens does, on the reef, a wreck or the sand, in first or third person. The eye moves up its own line of sight and the view narrows, so it never enters rock; what is nearer or farther goes soft, and the torch comes up beside the lens. A small animal at the crosshair, or in third person near the diver's own line of sight, is picked out and fills more of the view; one that sits on a fan or a whip is seen from a side its host leaves open. The diver holds still, with no surge or current, and the mouse looks round the patch and no farther. `E` again, a kick, a turn or two fingers go back. With nothing within 2.3 m of the diver it does nothing. A hint says so the first time the reef is near.
+Animals of a species differ in length: a bell curve round its usual length, with a standard deviation of 12%, cut off at 30% either way (`src/wildlife/size.ts`). The label of the animal in the crosshair, one fish of a school included, shows its length and where it lies on that curve.
+
+`E` looks closely at what is in the crosshair, as a diver's macro lens does, on the reef, a wreck or the sand, in first or third person. The eye moves up its own line of sight and the view narrows, so it never enters rock; what is nearer or farther goes soft, and the torch comes up beside the lens. A small animal at the crosshair, or in third person near the diver's own line of sight, is picked out and fills more of the view; one that sits on a fan or a whip is seen from a side its host leaves open. From when it is asked for, the diver holds their place against surge and current, as with their fins or a hand on the rock, and takes and lets go the hold over about half a second. The mouse looks round the patch and no farther. `E` again, a kick, a turn or two fingers go back. With nothing within 2.3 m of the diver it does nothing. A hint says so the first time the reef is near.
 
 The patch is found from the depth that was drawn (`app/magnify.ts`, `shaders/lens.ts`). Rock, sand, growth and wrecks get a finer grain, seen only where a pixel covers less than a millimetre (`shaders/closeup.ts`, `shaders/reef.ts`). The grain is made up in code and no photograph is used as a texture.
 
@@ -228,16 +250,16 @@ if (await dive.load({ site: siteJson, entries: speciesJson })) dive.start();
 
 Call `dive.close()` when you take the dive off the page.
 
-| Call                            | What it does                                                                                                                                                                      |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createDive(element, options)`  | Makes a dive. Nothing is drawn until `load`.                                                                                                                                      |
-| `load(bundle)`                  | Checks the bundle and builds it, replacing any site loaded before. Resolves to the checked site, or to `null` if a later `load` or `close` took over. Rejects with a `DiveError`. |
-| `start()`                       | Starts the dive. Throws if no site is loaded, as before `load` and after `close`.                                                                                                 |
-| `setMonth(1 to 12)`, `month`    | The month for sea temperature and sightings. Kept across loads. The setters do nothing after `close`, and throw a `RangeError` for a value that is not listed.                    |
-| `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. It changes the light and visibility, opens and closes polyps and changes which animals are out.                           |
-| `setMagnified(on)`, `magnified` | Opens or closes the magnified view, as `E` does. It opens a few frames later, only once `start` has been called and something is near enough: listen for `magnified`.             |
-| `on(type, listener)`            | Listens. Returns a function that stops listening.                                                                                                                                 |
-| `close()`                       | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again.          |
+| Call                            | What it does                                                                                                                                                                                                                  |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createDive(element, options)`  | Makes a dive. Nothing is drawn until `load`.                                                                                                                                                                                  |
+| `load(bundle)`                  | Checks the bundle and builds it, replacing any site loaded before. Resolves to the checked site, or to `null` if a later `load` or `close` took over. Rejects with a `DiveError`.                                             |
+| `start({ intro? })`             | Starts the dive. Throws if no site is loaded, as before `load` and after `close`. With an `intro`, the diver waits at the start until `intro.until` settles, and `intro` is given the diver's mesh and pose to lead up to it. |
+| `setMonth(1 to 12)`, `month`    | The month for sea temperature and sightings. Kept across loads. The setters do nothing after `close`, and throw a `RangeError` for a value that is not listed.                                                                |
+| `setTimeSlot(slot)`, `timeSlot` | `"earlyMorning"`, `"afternoon"` (default) or `"night"`. It changes the light and visibility, opens and closes polyps and changes which animals are out.                                                                       |
+| `setMagnified(on)`, `magnified` | Opens or closes the magnified view, as `E` does. It opens a few frames later, only once `start` has been called and something is near enough: listen for `magnified`.                                                         |
+| `on(type, listener)`            | Listens. Returns a function that stops listening.                                                                                                                                                                             |
+| `close()`                       | Releases graphics memory, listeners, sound, animation, full screen and the elements it added. Safe to call twice, and while loading. A closed dive cannot be used again.                                                      |
 
 Options: `display` (`"shown"`, `"hidden"` until H is pressed, or `"off"`), `month`, `timeSlot`, `view` (`"first"` or `"third"`), `visibility` in metres, `torch`, and, for demos and tests, `camera`, `fish`, `coral`, `time`, `plating` (draws the ground as ship plating) `unscheduled` (animals take no notice of the month or time of day) and `animals` (`"graphic"`, the default, or `"natural"`).
 
@@ -315,13 +337,15 @@ Every coral and anemone that iNaturalist records within 3 km of Richelieu Rock i
 `index.html` is the dive atlas (no WebGPU required) and `dive.html` is the 3D dive. Old links with `?site=` on `index.html` redirect to `dive.html` with all query options kept.
 
 - `src/atlas/` is the deep module (`openAtlas(source)`) with `createHttpAtlasSource` and `createMemoryAtlasSource`.
+- `node scripts/build-breath.mjs <folder>` cuts the breathing clips into `src/sound/breath.mp3`. The exhales come from [a recording by sbvitug](https://freesound.org/s/634225/), the inhales from [one by davi-sh](https://freesound.org/s/490661/), both CC0 1.0 (checked 2026-12-26). The recording loads after the first click.
+- The soundtrack is optional and off until the visitor turns it on in the dive menu, which then also has its own volume and the credits. Music sits below the breathing, tracks cross-fade and the list loops, and `M` mutes everything. No track ships yet, so the music controls stay hidden: [`docs/music-tracks.md`](docs/music-tracks.md) lists the approved ones and how to add one.
 - `npm run atlas:data` runs `scripts/build-atlas-data.mjs` to generate compact JSON files under `public/atlas-data/` from `sites/*.json`, `catalogue/` (preferring resolved CC0/CC BY/CC BY-NC records), and heavily smoothed GMRT ocean bathymetry (CC BY 4.0, not for navigation). Site depth maps are computed at 0.4 m resolution from the dive's own terrain code.
 - `scripts/record-cutouts.mjs` records 6 s animated WebP loops of our own 3D animals on a transparent background into `public/atlas-data/loops/` (`--ids=…`), and one still background picture per dive into `public/atlas-data/bg/` (`--bg`). A new dive needs its own background here and in `SITES_WITH_BG`. A still first frame is shown when `prefers-reduced-motion: reduce` is set.
 - `src/atlas/buhlmann.ts` computes simulated no-stop times (Bühlmann ZH-L16C, 1995, air, sea level, GF 100/100). Not for real diving.
 
 ## Map of `src/`
 
-- `main.ts`: the demo page. It uses only the public interface.
+- `main.ts`: the dive page's first script. It shows the loading screen (`loading/`) at once and then loads `demo/page.ts`, the demo's dive, which uses only the public interface.
 - `app/`: the public interface (`dive.ts`), the start-up (`run.ts`), the frame loop (`frame.ts`), the automatic quality controller (`quality.ts`), the magnified view (`magnify.ts`), the shared scene state (`scene.ts`) and the window hooks used by the tests (`hooks.ts`).
 - `config/`: the site format (`schema.ts`) and the checks and defaults (`parse.ts`).
 - `terrain/`: the terrain query (`field.ts`, with its GPU form in `wgsl.ts`), the surface mesh built from it (`mesh.ts`), that mesh in chunks (`reef-chunks.ts`), the streamed seabed (`seabed.ts`) and its outcrops (`mounds.ts`).
@@ -358,6 +382,7 @@ Add these to the end of the address. Several can be combined.
 - `t=seconds`: the start time of the simulation clock. Default `0`.
 - `torch=0`: start with the torch off.
 - `surfaces=plating`: draw the ground as ship plating, to look at that material.
+- `loading=off`: leaves out the loading screen and the way down to the diver.
 - `schedule=off`: animals take no notice of the month or time of day, as in the prototype. The comparison with the original uses it.
 - `animals=natural`: draw the animals with photographic hides instead of the graphic look (see `docs/animal-style.md`). The comparison with the original uses it.
 - `view=first`: start in first person. Default is third person.

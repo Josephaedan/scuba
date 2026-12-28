@@ -1,0 +1,86 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "polycarpa-aurata",
+  "family": "sea-squirt",
+  "name": "Golden Sea Squirt",
+  "scientificName": "Polycarpa aurata",
+  "size": 0.11,
+  "proportions": {},
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.9, 0.37, 0.006],
+      "flank": [0.92, 0.41, 0.008],
+      "belly": [0.85, 0.45, 0.08]
+    },
+    "silver": 0,
+    "gloss": 0.55,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.82, 0.78, 0.68],
+        "scale": 7,
+        "cover": 0.3
+      },
+      {
+        "type": "lines",
+        "colour": [0.14, 0.015, 0.26],
+        "frequency": 42,
+        "angle": 0.5,
+        "width": 0.09,
+        "warp": 7,
+        "from": 0,
+        "to": 0.72
+      },
+      {
+        "type": "lines",
+        "colour": [0.17, 0.02, 0.3],
+        "frequency": 34,
+        "angle": 1.57,
+        "width": 0.07,
+        "warp": 9,
+        "from": 0,
+        "to": 0.62
+      },
+      {
+        "type": "bar",
+        "colour": [0.1, 0.012, 0.2],
+        "at": 0.77,
+        "width": 0.022,
+        "slant": 0
+      },
+      {
+        "type": "bar",
+        "colour": [0.95, 0.5, 0.02],
+        "at": 0.85,
+        "width": 0.04,
+        "slant": 0
+      },
+      {
+        "type": "area",
+        "colour": [0.008, 0.004, 0.006],
+        "from": 0.91,
+        "to": 1.2,
+        "low": -1.5,
+        "high": 1.5,
+        "soft": 0.012
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.9, 0.37, 0.006]
+    },
+    "opacity": 0.94
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 9,
+    "speed": 0
+  }
+}

@@ -5,7 +5,7 @@ import { REEF } from "../shaders/reef";
 import { SOFTCORAL } from "../shaders/softcoral";
 import { VEGETATION } from "../shaders/vegetation";
 import { DIVER } from "../shaders/diver";
-import { FISH, CULL } from "../shaders/fish";
+import { FISH, CULL, SUPPLE_FISH } from "../shaders/fish";
 import { graphic } from "../shaders/graphic";
 import { MACRO, MACRO_SHADE } from "../shaders/macro";
 import { MACRO_ROCK_VS } from "../macro/rock";
@@ -14,6 +14,7 @@ import { POST } from "../shaders/post";
 import { SKY } from "../shaders/sky";
 import { shag } from "../shaders/shag";
 import { SNOW } from "../shaders/snow";
+import { TERRAIN_DEPTH } from "../shaders/terrain";
 import { DF, HF, mod } from "./gpu";
 
 /* Every pipeline here is compiled off the graphics process's main thread, side by side. Compiled in place they
@@ -83,7 +84,7 @@ export function pipe(
 export interface Pipelines {
   pT: GPURenderPipeline;
   pSea?: GPURenderPipeline;
-  /** Lays down the depth of a wreck first, so that each pixel of it is shaded once. */
+  /** The ground of a wreck or slope site again, depth only. */
   pDepth?: GPURenderPipeline;
   pF: GPURenderPipeline;
   pS: GPURenderPipeline;
@@ -95,6 +96,8 @@ export interface Pipelines {
   pA?: GPURenderPipeline;
   /** The flocking of big animals, where a site has a school of them. */
   pBig?: GPUComputePipeline;
+  /** The big swimmers that move as fish do. */
+  pSupple?: GPURenderPipeline;
 }
 
 /** Soft corals and sea fans: ten floats per vertex, sixteen per instance, with alpha to coverage for fine edges. */
@@ -181,24 +184,19 @@ export function shagPipeline(
   ]);
 }
 
-/** The terrain's corners and nothing else. The first thing in the frame's uniforms is the view and projection. */
-const DEPTH_ONLY = /*wgsl*/ `
-struct U{vp:mat4x4f};@group(0)@binding(0)var<uniform> g:U;
-@vertex fn vs(@location(0)p:vec3f)->@builtin(position)vec4f{return g.vp*vec4f(p,1.);}
-@fragment fn fs()->@location(0)vec4f{return vec4f(0.);}`;
-
+/** Writes the ground's depth and no colour, from the first of its vertex buffers. */
 function depthPipeline(dev: GPUDevice): Promise<GPURenderPipeline> {
-  const module = mod(dev, DEPTH_ONLY, "terrain depth");
+  const m = mod(dev, TERRAIN_DEPTH, "terrain depth");
   return quiet(
     dev.createRenderPipelineAsync({
       label: "terrain depth",
       layout: "auto",
       vertex: {
-        module,
+        module: m,
         buffers: [{ arrayStride: 32, attributes: fl([0, 3]) }],
       },
-      fragment: { module, targets: [{ format: HF, writeMask: 0 }] },
-      primitive: { topology: "triangle-list", cullMode: "none" },
+      // the pass has a colour target, which this leaves alone
+      fragment: { module: m, targets: [{ format: HF, writeMask: 0 }] },
       depthStencil: {
         format: DF,
         depthWriteEnabled: true,
@@ -218,7 +216,6 @@ export function scenePipelines(
   layered: boolean,
   /** The animals in the graphic look. */
   drawn: boolean,
-  depthFirst = false,
 ) {
   // The ground, reef and seabed alike. Each instance is a triangle of the reef mesh, or marks a seabed tile.
   const pT = pipe(
@@ -247,7 +244,7 @@ export function scenePipelines(
   const pSea = layered
     ? pipe(dev, terrain + query, "terrain", [], { vs: "vsSea" })
     : undefined;
-  const pDepth = layered && depthFirst ? depthPipeline(dev) : undefined;
+  const pDepth = layered ? depthPipeline(dev) : undefined;
   const pF = pipe(
     dev,
     (drawn ? graphic(FISH) : FISH) + query,
@@ -268,9 +265,9 @@ export function scenePipelines(
   return quiet(
     Promise.all([pT, pF, pS, pN, pP, pSea, pDepth]).then(
       ([pT, pF, pS, pN, pP, pSea, pDepth]) => ({
-        pDepth,
         pT,
         pSea,
+        pDepth,
         pF,
         pS,
         pN,
@@ -310,6 +307,22 @@ export function boidsPipeline(
         entryPoint: "main",
       },
     }),
+  );
+}
+
+/** The big swimmers that move as fish do, curved in their turns. Made only when a site has one. */
+export function supplePipeline(
+  dev: GPUDevice,
+  query: string,
+  /** In the graphic look. */
+  drawn: boolean,
+): Promise<GPURenderPipeline> {
+  return pipe(
+    dev,
+    (drawn ? graphic(SUPPLE_FISH) : SUPPLE_FISH) + query,
+    "supple fish",
+    [{ arrayStride: 40, attributes: fl([0, 3], [1, 3], [2, 4]) }],
+    { a2c: 1 },
   );
 }
 

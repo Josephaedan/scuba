@@ -1,6 +1,7 @@
 // The thin framing of a wreck's hull, from the same data as the hull: ribs that show where the plating has gone,
 // deck beams, deck edges, hatch coamings and ragged edges round the tears. All of it is placed by noise, not by
 // the random stream.
+import { hypot2 } from "../maths/hypot";
 import type { Wreck } from "../config/parse";
 import { vn } from "../maths/noise";
 import { add, dot, len, norm, sub } from "../maths/vec";
@@ -149,7 +150,7 @@ export function hullPlates(h: HullFrame): Slab[] {
             q = onShip(a, b, y);
           web(p, q, sec.u, 0.6, 0.12, {
             // Round lightening holes, as in a shipbuilder's beam.
-            hole: (u, v) => Math.hypot((((u % 1) + 1) % 1) - 0.5, v) < 0.17,
+            hole: (u, v) => hypot2((((u % 1) + 1) % 1) - 0.5, v) < 0.17,
             cell: 0.14,
           });
           strip(add(p, sec.u, -0.3), add(q, sec.u, -0.3), sec.f, 0.4, 0.08);

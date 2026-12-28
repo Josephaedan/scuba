@@ -1,5 +1,6 @@
 // The public interface: put a dive in an element, load a site, start it, listen to it and close it.
 // Nothing here depends on a web framework.
+import { createArrival, type DiverView, type Intro } from "./arrival";
 import { parseSite, SiteError, type Site } from "../config/parse";
 import { bindControls } from "../input/controls";
 import { openGpu, type Gpu } from "../render/gpu";
@@ -7,7 +8,8 @@ import { trackResources } from "../render/resources";
 import { createStage, type Stage } from "../ui/stage";
 import { createFrame } from "./frame";
 import { claimHooks, dropHooks } from "./hooks";
-import { buildScene, type BuildOptions } from "./run";
+import { startGroundwork } from "./groundwork";
+import { buildScene, startScene, type BuildOptions } from "./run";
 import type { Scene } from "./scene";
 import type { DiveBundle } from "../species/bundle";
 import type { Notice } from "./run";
@@ -21,7 +23,7 @@ import {
   type QualityLevel,
   type QualityMode,
 } from "./quality";
-export type { QualityLevel, QualityMode, TimeSlot };
+export type { DiverView, Intro, QualityLevel, QualityMode, TimeSlot };
 
 export interface DiveOptions {
   /** The built-in display. "hidden" starts hidden and H shows it; "off" never builds it. Default "shown". */
@@ -119,8 +121,11 @@ export interface Dive {
    * Rejects with a DiveError, after showing the reason in the element.
    */
   load(bundle: DiveBundle): Promise<Site | null>;
-  /** Starts the dive that load() built. Throws if none is loaded. */
-  start(): void;
+  /**
+   * Starts the dive that load() built. Throws if none is loaded. With `intro`, the diver waits at the
+   * start until the intro is over, and the intro is told how they look, so that it can lead up to that view.
+   */
+  start(options?: { intro?: Intro }): void;
   /** 1 (January) to 12. The setters do nothing after close(). */
   setMonth(month: number): void;
   setTimeSlot(timeSlot: TimeSlot): void;
@@ -186,6 +191,8 @@ class Session {
   scene: Scene | null = null;
   released = false;
   lost = false;
+  /** Ends the work being done for this load away from the page. */
+  stopWork = () => {};
   private readonly abort = new AbortController();
   private raf = 0;
   private running = false;
@@ -216,6 +223,7 @@ class Session {
   start(
     afterFrame: (scene: Scene) => void,
     onFault: (e: unknown) => void,
+    intro?: Intro,
   ): void {
     const scene = this.scene;
     if (!scene || this.running) return;
@@ -240,7 +248,11 @@ class Session {
       magnify: () => scene.magnify.toggle(scene.clock.t),
       magnifiedLook: (x, y) => scene.magnify.open && scene.magnify.look(x, y),
     });
-    const frame = createFrame(scene);
+    const arrival =
+      intro && scene.settings.third
+        ? createArrival(intro, this.stage.box, scene.dm)
+        : null;
+    const frame = createFrame(scene, arrival);
     const tick = (now: number): void => {
       if (this.released) return;
       try {
@@ -261,6 +273,7 @@ class Session {
   release(): void {
     if (this.released) return;
     this.released = true;
+    this.stopWork();
     cancelAnimationFrame(this.raf);
     this.abort.abort();
     dropHooks(this);
@@ -430,6 +443,12 @@ export function createDive(
         checkBundle(bundle);
         const site = parseSite(bundle.site);
         if (!monthChosen) month = clearestMonth(site) + 1;
+        const groundwork = startGroundwork({
+          site,
+          entries: bundle.entries,
+          animals: options.animals ?? "graphic",
+        });
+        s.stopWork = groundwork.stop;
         const gpu = await openGpu(
           s.stage.canvas,
           options.cutout ? "premultiplied" : "opaque",
@@ -453,7 +472,7 @@ export function createDive(
         const initialVis = visPinned
           ? options.visibility!
           : resolveVisibility(site, month - 1, timeSlot);
-        const built = buildScene({
+        const build: BuildOptions = {
           site,
           entries: bundle.entries,
           gpu,
@@ -502,9 +521,15 @@ export function createDive(
               () => qualityMode === nextMode && qualityLevel === nextLevel,
             );
           },
-        });
+        };
         // Painting takes a while. A later load or a close ends it.
-        await built.finish(() => s.released || superseded());
+        const over = () => s.released || superseded(),
+          started = startScene(build, groundwork.plan, over),
+          ready = await groundwork.finish();
+        if (!ready || superseded()) return null;
+        if (s.lost) throw new DiveError("device-lost", LOST);
+        const built = buildScene(build, started, ready);
+        await built.finish(over);
         if (superseded()) return null;
         if (s.lost) throw new DiveError("device-lost", LOST);
         s.scene = built.scene;
@@ -553,10 +578,10 @@ export function createDive(
         throw error;
       }
     },
-    start() {
+    start({ intro } = {}) {
       if (!session?.scene) throw new Error("No site is loaded.");
       const s = session;
-      s.start(reporter(s), (e) => faulted(s, e));
+      s.start(reporter(s), (e) => faulted(s, e), intro);
     },
     setMonth(m) {
       if (closed) return;

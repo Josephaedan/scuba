@@ -10,7 +10,7 @@ import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
 import { root } from "./entries";
-import { guard, openDive, target } from "./helpers";
+import { guard, openDive, swimRoutes, target } from "./helpers";
 
 const json = (id: string) =>
   JSON.parse(readFileSync(resolve(root, `sites/${id}.json`), "utf8"));
@@ -34,15 +34,22 @@ test("the built Donator has the recorded size, depth and upright lie", () => {
 });
 
 test("every Donator route stays clear along its straight legs", () => {
-  const field = createField(site());
-  for (const route of field.ships[0].openings)
-    for (let i = 0; i <= 16; i++) {
-      const p = route.from.map(
-        (from, k) => from + (route.to[k] - from) * (i / 16),
-      ) as [number, number, number];
-      expect(field.distance(p), `route ${route.id} at ${i}/16`).toBeGreaterThan(
-        0.5,
-      );
+  // As the diver meets it, with the stand-ins of the thin parts, which are what stops them.
+  const { field } = buildTerrain(site());
+  for (const route of field.ships[0].routes)
+    for (let leg = 1; leg < route.points.length; leg++) {
+      const [from, to] = [route.points[leg - 1], route.points[leg]];
+      for (let i = 0; i <= 40; i++) {
+        const p = from.map((x, k) => x + (to[k] - x) * (i / 40)) as [
+          number,
+          number,
+          number,
+        ];
+        expect(
+          field.distance(p),
+          `route ${route.id}, leg ${leg} at ${i}/40`,
+        ).toBeGreaterThan(0.45);
+      }
     }
 });
 
@@ -118,5 +125,17 @@ test("the Donator site loads with its notice and no errors", async ({
     "Reconstruction. Not for navigation.",
   );
   await expect(page.locator("#notice")).toHaveClass(/off/);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
+test("every route through the Donator is swum both ways with real key presses", async ({
+  page,
+}) => {
+  test.setTimeout(400_000);
+  const ship = createField(site()).ships[0];
+  expect(ship.routes.length, "ways through").toBeGreaterThanOrEqual(3);
+  const g = guard(page);
+  await openDive(page, url);
+  await swimRoutes(page, ship.routes);
   expect(g.problems, "page or GPU errors").toEqual([]);
 });

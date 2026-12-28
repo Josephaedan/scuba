@@ -62,6 +62,11 @@ export function createStage(element: HTMLElement): Stage {
       notice.textContent = messages.join("\n");
       notice.classList.toggle("off", messages.length === 0);
     },
-    remove: () => outer.remove(),
+    remove() {
+      outer.remove();
+      // Chrome's style cache can keep a removed shadow tree (through the map's clip path), and with it every
+      // button and the dive its listener holds: hundreds of megabytes a load. Emptied, it keeps nothing.
+      root.replaceChildren();
+    },
   };
 }

@@ -1,4 +1,5 @@
 // Checks a site configuration and fills in what it may leave out.
+import { hypot2 } from "../maths/hypot";
 import { z } from "zod";
 import { SiteSchema, VERSION } from "./schema";
 import { createSlope } from "../terrain/slope";
@@ -371,24 +372,24 @@ export function parseSite(raw: unknown): Site {
     radius: Math.ceil(
       12 +
         Math.max(
-          Math.hypot(start.x, start.z),
+          hypot2(start.x, start.z),
           ...pinnacles(c).map(
-            (p) => Math.hypot(p.position.x, p.position.z) + p.radius.base,
+            (p) => hypot2(p.position.x, p.position.z) + p.radius.base,
           ),
           ...wrecks(c).map(
-            (w) => Math.hypot(w.position.x, w.position.z) + w.length / 2,
+            (w) => hypot2(w.position.x, w.position.z) + w.length / 2,
           ),
           ...registered.map((p) =>
             Math.max(
-              Math.hypot(p.bounds.lo[0], p.bounds.lo[2]),
-              Math.hypot(p.bounds.hi[0], p.bounds.hi[2]),
+              hypot2(p.bounds.lo[0], p.bounds.lo[2]),
+              hypot2(p.bounds.hi[0], p.bounds.hi[2]),
             ),
           ),
         ),
     ),
     guess: true,
   };
-  if (Math.hypot(start.x, start.z) > boundary.radius)
+  if (hypot2(start.x, start.z) > boundary.radius)
     reject(["start: is outside the boundary"]);
   if (start.depth >= floorAt(c)(start.x, start.z))
     reject(["start.depth: must be above the sand"]);
@@ -398,7 +399,7 @@ export function parseSite(raw: unknown): Site {
     z: start.z - 4 * Math.cos(start.yaw),
     guess: true,
   };
-  if (Math.hypot(macroRock.x, macroRock.z) > boundary.radius)
+  if (hypot2(macroRock.x, macroRock.z) > boundary.radius)
     reject(["macroRock: is outside the boundary"]);
   const adrift = checkStations(c, boundary.radius);
   if (adrift.length) reject(adrift);

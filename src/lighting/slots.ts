@@ -1,6 +1,7 @@
 // Time-of-day lighting presets and water clarity resolution.
 // Afternoon matches the prototype's fixed lighting exactly so that equivalence holds with no slot given.
 // All values without a published measurement are marked as guesses.
+import { hypot3 } from "../maths/hypot";
 import type { Site } from "../config/parse";
 import type { TimeSlot } from "../growth/zoo";
 import type { Vec3 } from "../maths/types";
@@ -203,7 +204,7 @@ export function blendLighting(
   const k = t * t * (3 - 2 * t);
   const dir = lerp3(a.sunDir, b.sunDir, k);
   // Keep direction well-formed if blended near-opposite.
-  const d = Math.hypot(dir[0], dir[1], dir[2]);
+  const d = hypot3(dir[0], dir[1], dir[2]);
   const sunDir: Vec3 =
     d > 1e-4 ? [dir[0] / d, Math.max(0.15, dir[1] / d), dir[2] / d] : b.sunDir;
   return {

@@ -56,8 +56,13 @@ export function shipIcon(
   return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><path d="M-7 1H7L4.5 6H-4.5ZM-1 0V-7H1V-5L5 -3.5L1 -2V0Z" fill="${f}" stroke="${k}" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round"/></g>`;
 }
 
-export function dotIcon(x: number, y: number, r = 4.6): string {
-  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${PALETTE.ink}" stroke="${PALETTE.shell}" stroke-width="2"/>`;
+export function dotIcon(
+  x: number,
+  y: number,
+  r = 4.6,
+  strokeWidth = 2,
+): string {
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${PALETTE.ink}" stroke="${PALETTE.shell}" stroke-width="${strokeWidth}"/>`;
 }
 
 export const DIVER_ICON = `<svg width="140" height="118" viewBox="0 0 168 118" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

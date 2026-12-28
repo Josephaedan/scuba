@@ -1,8 +1,11 @@
 // Value noise on a 4096-entry table filled from the random stream.
-import { mark, R, seed } from "./random";
+import { mark, R, restart, seed } from "./random";
 
 /** Where the random stream stood when the table was filled. The terrain's GPU query rebuilds the table from it. */
 export const PT_SEED = seed;
+// The first draws of the seed, even if something drew before this module was loaded, as a test run before can:
+// the terrain would otherwise depend on what had run.
+restart();
 export const PT = new Float32Array(4096).map(R);
 /** Puts the random stream back to just after the table was filled, which is where every reef starts. */
 export const rewindToReefStart = mark();

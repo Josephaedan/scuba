@@ -153,6 +153,43 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     slots: { earlyMorning: 0.75, afternoon: 1.0, night: 1.0 },
     guess: true,
   },
+  "sea-squirt": {
+    pattern: "cathemeral",
+    role: "benthic",
+    nightStyle: "active",
+    slots: { earlyMorning: 1, afternoon: 1, night: 1 },
+    guess: true,
+  },
+  // Rays lie out on the sand by day and forage more after dark.
+  ray: {
+    pattern: "cathemeral",
+    role: "benthic",
+    nightStyle: "active",
+    slots: { earlyMorning: 1, afternoon: 1, night: 1 },
+    guess: true,
+  },
+  "brittle-star": {
+    pattern: "nocturnal",
+    role: "benthic",
+    nightStyle: "active",
+    slots: { earlyMorning: 1, afternoon: 1, night: 1 },
+    guess: true,
+  },
+  // Spiny lobsters hold in their crevices by day and walk out at night.
+  lobster: {
+    pattern: "nocturnal",
+    role: "benthic",
+    nightStyle: "active",
+    slots: { earlyMorning: 1, afternoon: 1, night: 1 },
+    guess: true,
+  },
+  jellyfish: {
+    pattern: "cathemeral",
+    role: "benthic",
+    nightStyle: "active",
+    slots: { earlyMorning: 1, afternoon: 1, night: 1 },
+    guess: true,
+  },
   "sea-cucumber": {
     pattern: "nocturnal",
     role: "benthic",

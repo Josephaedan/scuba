@@ -1,5 +1,6 @@
 // Thin flat parts of a wreck: plates, flanges and frames, too thin for the distance block's 0.45 m cells. Each is
 // drawn as triangles of its own and given a slightly thicker stand-in, which a diver bumps into.
+import { hypot3 } from "../maths/hypot";
 import { vn } from "../maths/noise";
 import { clamp } from "../maths/util";
 import { add, dot, norm, sub, cross } from "../maths/vec";
@@ -44,15 +45,24 @@ export const slabPoint = (s: Slab, u: number, t: number, w: number): Vec3 =>
 /** A diver's stand-in is never thinner than this either side of the middle: the field would miss it. */
 const BODY = 0.3;
 
+/** How far a point is above or below a slab. It is never nearer to the slab than that. */
+export const slabHeight = (s: Slab, x: number, y: number, z: number): number =>
+  Math.abs(
+    (x - s.o[0]) * s.ey[0] + (y - s.o[1]) * s.ey[1] + (z - s.o[2]) * s.ey[2],
+  ) - Math.max(s.hy, BODY);
+
 export function slabDistance(s: Slab, x: number, y: number, z: number): number {
-  const d = sub([x, y, z], s.o),
-    u = dot(d, s.ex),
-    w = dot(d, s.ez);
+  const { o, ex, ey, ez } = s,
+    dx = x - o[0],
+    dy = y - o[1],
+    dz = z - o[2],
+    u = dx * ex[0] + dy * ex[1] + dz * ex[2],
+    w = dx * ez[0] + dy * ez[1] + dz * ez[2];
   const qu = Math.abs(u) - s.hx,
-    qt = Math.abs(dot(d, s.ey)) - Math.max(s.hy, BODY),
+    qt = Math.abs(dx * ey[0] + dy * ey[1] + dz * ey[2]) - Math.max(s.hy, BODY),
     qw = Math.abs(w) - s.hz;
   const q =
-    Math.hypot(Math.max(qu, 0), Math.max(qt, 0), Math.max(qw, 0)) +
+    hypot3(Math.max(qu, 0), Math.max(qt, 0), Math.max(qw, 0)) +
     Math.min(Math.max(qu, qt, qw), 0);
   // Far enough out that a way through an opening is not measured as running up to the plate that is not there.
   if (q < 2 && s.hole?.(clamp(u, -s.hx, s.hx), clamp(w, -s.hz, s.hz)))

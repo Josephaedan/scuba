@@ -7,10 +7,8 @@ import { fishOutline, fishParams } from "../fish/mesh";
 import type { Fish } from "../fish/base";
 import { compileSkins, paintSkins, TIERS } from "../fish/painter";
 import { createBuddies } from "../diver/buddies";
-import { diverMesh } from "../diver/mesh";
 import { makeDiver } from "../diver/pose";
 import { makeSwim } from "../swim/swim";
-import { buildTerrain } from "../terrain/mesh";
 import { skipShapes } from "../growth/shapes";
 import { placeGrowth } from "../growth/place";
 import { createReefChunks } from "../terrain/reef-chunks";
@@ -39,6 +37,7 @@ import { buf, shaderEdits, ST, VB, type Gpu } from "../render/gpu";
 import { siteEdits } from "../shaders/water";
 import {
   animalPipeline,
+  supplePipeline,
   boidsPipeline,
   cullPipeline,
   diverPipeline,
@@ -52,13 +51,14 @@ import {
   vegetationPipeline,
 } from "../render/pipelines";
 import { createTargets } from "../render/targets";
+import type { Groundwork } from "./groundwork";
+import type { FieldPlan } from "../terrain/field";
 import { createMagnifier } from "./magnify";
 import { createSurfaces } from "../materials/surfaces";
 import { CUTOUT_POST } from "../shaders/post";
 import type { Camera } from "../input/controls";
 import { createDisplay, type Settings } from "../ui/hud";
 import { createDiveSound } from "../sound";
-import { buildMiniMap } from "../ui/minimap";
 import type { TimeSlot } from "../growth/zoo";
 import type { Stage } from "../ui/stage";
 import type { Site } from "../config/parse";
@@ -122,33 +122,17 @@ export interface Notice {
 }
 
 /**
- * Builds everything a dive draws. It does not await, so the draws from the shared random stream cannot
- * be interleaved with another dive's, and every load of a site gives the same reef.
- *
- * Every buffer and texture must be made with `o.gpu.dev`: the session tracks what the device creates and
- * destroys it on close.
+ * Starts everything that needs only the site and the plan of its terrain: every shader compiles, and the ground's
+ * materials are painted, while the groundwork is done. It draws nothing from any random stream.
  */
-export function buildScene(o: BuildOptions): {
-  scene: Scene;
-  notices: Notice[];
-  /**
-   * Waits for the pipelines and the ground's materials, binds them, paints the skins and sets the test hooks.
-   * The dive can start when it resolves. `stopped` says that the dive is over, and then nothing more is done.
-   * The scene is complete only once this has resolved.
-   */
-  finish: (stopped: () => boolean) => Promise<void>;
-} {
-  const { site, stage, settings } = o;
-  const { dev, ctx, fmt } = o.gpu;
-  const cv = stage.canvas;
-  cv.setAttribute("aria-label", `3D underwater view of ${site.name}`);
-  rewindToReefStart();
-
+export function startScene(
+  o: BuildOptions,
+  plan: FieldPlan,
+  stopped: () => boolean,
+) {
+  const { site } = o;
+  const { dev, fmt } = o.gpu;
   const zoo = buildZoo(site, o.entries, o.animals);
-  const notices = zoo.problems.map((message, i): Notice => ({
-    code: i < zoo.rejected ? "invalid-species" : "species",
-    message,
-  }));
 
   // Compiling is the longest wait, so every shader starts as early as it can and compiles while the reef is
   // built. The species of each texture size come first. The first size is always made, so that there is one
@@ -158,6 +142,21 @@ export function buildScene(o: BuildOptions): {
     return tier && !list.length ? undefined : list;
   });
   const compiled = tiers.map((list) => list && compileSkins(dev, list));
+  // Fish skins, painted once per species.
+  // Each texture size has its own parameter buffer, indexed by the species' layer among that size.
+  const skins = tiers.map((list, tier) => {
+    if (!list) return undefined;
+    const spb = buf(dev, fishParams(list), ST),
+      olb = buf(dev, fishOutline(list), ST);
+    return {
+      spb,
+      ...paintSkins(dev, list, spb, olb, tier, compiled[tier]!),
+    };
+  });
+  const painting = (async () => {
+    for (const skin of skins) if (skin && !stopped()) await skin.paint(stopped);
+  })();
+  painting.catch(() => {}); // as with `compiling` below
 
   // The ground's materials, compiling and painting while the reef is built.
   const wrecks = site.terrain.pieces.filter((p) => p.type === "wreck");
@@ -181,40 +180,32 @@ export function buildScene(o: BuildOptions): {
     : undefined;
   const surfaces = createSurfaces(dev, site.surfaces, o.plating, wreckLook);
 
-  // Terrain.
-  const t0 = performance.now();
-  const T = buildTerrain(site);
   const hasCanopy = siteHasCanopy(site);
   shaderEdits.set(
     dev,
     siteEdits(
       site.waterColour,
-      T.field.layered,
+      plan.layered,
       hasCanopy,
       wrecks.some((w) => w.closeSchools),
       wrecks.some((w) => w.solidShading),
     ),
   );
-  const tv = buf(dev, T.V, VB | ST),
-    ti = buf(dev, T.I, ST | GPUBufferUsage.INDEX),
-    th = T.hull && buf(dev, T.hull, VB);
-
   // The rest of the pipelines need only the terrain's query.
   const useCurBoids = o.currentsEnabled !== false;
-  const lit = T.field.wgsl("sample");
+  const lit = plan.wgsl("sample");
   const compiling = Promise.all([
     scenePipelines(
       dev,
       fmt,
       lit,
-      T.field.layered ? surfaces.layered : surfaces.shader,
-      T.field.layered,
+      plan.layered ? surfaces.layered : surfaces.shader,
+      plan.layered,
       o.animals === "graphic",
-      wrecks.some((w) => w.depthFirst),
     ),
     boidsPipeline(
       dev,
-      T.field.wgsl("load"),
+      plan.wgsl("load"),
       useCurBoids ? boidShaderWithCurrent : boidShader,
     ),
     cullPipeline(dev, lit),
@@ -227,26 +218,79 @@ export function buildScene(o: BuildOptions): {
     site.vegetation?.length || o.plant
       ? vegetationPipeline(dev, lit)
       : undefined,
-    T.field.layered ? undefined : seatPipeline(dev, lit, surfaces.shader),
+    plan.layered ? undefined : seatPipeline(dev, lit, surfaces.shader),
     zoo.macro.length ? macroPipelines(dev, lit) : undefined,
     macroRockPipeline(
       dev,
       lit,
-      T.field.layered ? surfaces.layered : surfaces.shader,
-      T.field.layered,
+      plan.layered ? surfaces.layered : surfaces.shader,
+      plan.layered,
     ),
     zoo.schools.some((s) => s.fish.giant)
       ? boidsPipeline(
           dev,
-          T.field.wgsl("load"),
+          plan.wgsl("load"),
           useCurBoids ? bigBoidShaderWithCurrent : bigBoidShader,
         )
       : undefined,
     wreckLook?.growthKind === "algae"
       ? shagPipeline(dev, lit, wreckLook.softGrowth)
       : undefined,
+    zoo.fish.some((F) => F.supple && !F.motion)
+      ? supplePipeline(dev, lit, o.animals === "graphic")
+      : undefined,
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
+
+  return {
+    zoo,
+    skins,
+    painting,
+    surfaces,
+    useCurBoids,
+    compiling,
+  };
+}
+
+/**
+ * Builds everything a dive draws. It does not await, so the draws from the shared random stream cannot
+ * be interleaved with another dive's, and every load of a site gives the same reef.
+ *
+ * Every buffer and texture must be made with `o.gpu.dev`: the session tracks what the device creates and
+ * destroys it on close.
+ */
+export function buildScene(
+  o: BuildOptions,
+  started: ReturnType<typeof startScene>,
+  ready: Groundwork,
+): {
+  scene: Scene;
+  notices: Notice[];
+  /**
+   * Waits for the pipelines and the ground's materials, binds them, paints the skins and sets the test hooks.
+   * The dive can start when it resolves. `stopped` says that the dive is over, and then nothing more is done.
+   * The scene is complete only once this has resolved.
+   */
+  finish: (stopped: () => boolean) => Promise<void>;
+} {
+  const { site, stage, settings } = o;
+  const { dev, ctx, fmt } = o.gpu;
+  const cv = stage.canvas;
+  cv.setAttribute("aria-label", `3D underwater view of ${site.name}`);
+  rewindToReefStart();
+
+  const { zoo, skins, painting, surfaces, useCurBoids, compiling } = started;
+  const notices = zoo.problems.map((message, i): Notice => ({
+    code: i < zoo.rejected ? "invalid-species" : "species",
+    message,
+  }));
+
+  // Terrain.
+  const t0 = performance.now();
+  const T = ready.terrain;
+  const tv = buf(dev, T.V, VB | ST),
+    ti = buf(dev, T.I, ST | GPUBufferUsage.INDEX),
+    th = T.hull && buf(dev, T.hull, VB);
 
   // Growth: the prototype's draws for its shapes, then where everything goes.
   skipShapes();
@@ -258,9 +302,10 @@ export function buildScene(o: BuildOptions): {
     dev,
     vtx,
     inst,
-    T.field.floorHeight,
+    T.field,
     shown ? "" : o.fish,
     zoo.fish,
+    ready.animals,
   );
   const { FB } = pop;
   // Sponges and the like the prototype had none of, clear of the animals that sit on the rock.
@@ -315,7 +360,7 @@ export function buildScene(o: BuildOptions): {
     smpl = dev.createSampler({ magFilter: "linear", minFilter: "linear" });
 
   // Diver and buddies.
-  const dm = diverMesh(),
+  const dm = ready.diver,
     dvb = buf(dev, dm.v, VB),
     dvn = dm.v.length / 15,
     diver = makeDiver(
@@ -329,17 +374,6 @@ export function buildScene(o: BuildOptions): {
   const fpbn = buf(dev, new Float32Array(16 * 16), ST);
   const buddies = createBuddies(dev, dm.tip);
 
-  // Fish skins, painted once per species.
-  // Each texture size has its own parameter buffer, indexed by the species' layer among that size.
-  const skins = tiers.map((list, tier) => {
-    if (!list) return undefined;
-    const spb = buf(dev, fishParams(list), ST),
-      olb = buf(dev, fishOutline(list), ST);
-    return {
-      spb,
-      ...paintSkins(dev, list, spb, olb, tier, compiled[tier]!),
-    };
-  });
   const gd = new Float32Array(72),
     gu = buf(dev, gd, GPUBufferUsage.UNIFORM);
   const ventBuf = buf(dev, new Float32Array(8), GPUBufferUsage.UNIFORM);
@@ -352,19 +386,11 @@ export function buildScene(o: BuildOptions): {
     param: o.coral,
     normal: T.field.gradient,
     shadow: T.field.shadowAt,
+    shapes: ready.shapes,
   });
   if (corals.specimen) settings.third = false;
   const vegetation = createVegetation(dev, gu, T, site, o.plant);
   if (vegetation.specimen) settings.third = false;
-  const shag =
-    wreckLook?.growthKind === "algae"
-      ? createShag(
-          dev,
-          gu,
-          T,
-          wrecks.find((w) => w.growthKind === "algae")?.tuftLength,
-        )
-      : undefined;
   // The reef mesh in chunks, to be drawn finer near the eye. Its fine shape leaves the rock whole where animals
   // lie or walk; growth moves with the rock instead (terrain/seat.ts).
   // A wreck or slope site's ground is drawn as it is, so there is nothing to shape or to seat.
@@ -417,7 +443,6 @@ export function buildScene(o: BuildOptions): {
   console.log(
     `built in ${(performance.now() - t0).toFixed(0)} ms, ${(T.I.length / 3) | 0} reef triangles, ${inst.length} corals (${[0, 1, 2, 3, 4, 5].map((k) => inst.filter((o) => o.k === k).length)}), ${added.length} added, ${pop.indiv.length} fish, ${zoo.schools.reduce((a, s) => a + s.k, 0)} schooling`,
   );
-  if (shag) console.log(`wreck tufts: ${shag.count}`);
   if (vegetation.count > 0)
     console.log(`vegetation: ${vegetation.count} plants`);
 
@@ -485,7 +510,6 @@ export function buildScene(o: BuildOptions): {
           o.onMonth,
           o.onTimeSlot,
           (mode) => quality.setMode(mode, false),
-          buildMiniMap(site, T),
           sound,
         );
 
@@ -522,7 +546,7 @@ export function buildScene(o: BuildOptions): {
     },
     growth: { inst, added, vtx, corals },
     vegetation,
-    shag,
+    shag: undefined,
     T,
     reef,
     seabed,
@@ -552,6 +576,7 @@ export function buildScene(o: BuildOptions): {
       () => scene,
       zoo.fish.length + zoo.macro.length,
       hud,
+      dev,
     ),
     quality,
     gpuTimer,
@@ -592,6 +617,7 @@ export function buildScene(o: BuildOptions): {
     window.__site = site;
     window.__zoo = zoo.fish;
     window.__giants = { state: giantState, direct: directGiant };
+    window.__schoolFish = (id) => scene.identify.schoolFish(id);
     window.__show = pop.show;
     window.__macro = macro;
     window.__macroRock = scene.macroRock && {
@@ -708,6 +734,7 @@ export function buildScene(o: BuildOptions): {
     pMR,
     pBig,
     pShag,
+    pSupple,
   ]: Awaited<typeof compiling>): void => {
     // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
     const lg = (p: GPURenderPipeline, ...x: GPUBindingResource[]) =>
@@ -722,7 +749,12 @@ export function buildScene(o: BuildOptions): {
     const fb = (b: GPUBuffer, i: GPUBuffer, F: Fish) => {
       const { spb, tC, tD, tF, fsm } = skins[F.tier]!;
       return dev.createBindGroup({
-        layout: (F.motion ? pA! : sp.pF).getBindGroupLayout(0),
+        layout: (F.motion
+          ? pA!
+          : F.supple
+            ? pSupple!
+            : sp.pF
+        ).getBindGroupLayout(0),
         entries: [
           B(gu),
           B(b),
@@ -747,7 +779,7 @@ export function buildScene(o: BuildOptions): {
         : lg(sp.pSea!, B(gu), ...surfaces.bindings, B(points));
     // The seabed near the start is made now.
     seabed.update(cam.p, settings.visR, Infinity, quality.state.seabedMinLevel);
-    scene.pipes = { ...sp, pB, pK, pD, pA, pBig };
+    scene.pipes = { ...sp, pB, pK, pD, pA, pBig, pSupple };
     scene.bind = {
       bT: reef ? ground(tv) : lg(sp.pT, B(gu), ...surfaces.bindings),
       bDepth: sp.pDepth && bg(dev, sp.pDepth, B(gu)),
@@ -777,7 +809,7 @@ export function buildScene(o: BuildOptions): {
     );
     if (pVeg) vegetation.use(pVeg, curBuf);
     if (pShag)
-      shag?.use(pShag, [
+      scene.shag?.use(pShag, [
         { binding: 8, resource: sdf.createView() },
         { binding: 9, resource: smpl },
       ]);
@@ -791,10 +823,6 @@ export function buildScene(o: BuildOptions): {
   /* The long work, left to run outside this function so that the build stays one unbroken run. The loading
      message stays until the graphics card is done, not a still picture. */
   const finish = async (stopped: () => boolean): Promise<void> => {
-    const paintSkins = async () => {
-      for (const skin of skins)
-        if (skin && !stopped()) await skin.paint(stopped);
-    };
     // Asks where the drawn rock is under the growth, while the skins are still being painted.
     const seating = compiling.then(async (p) => {
       if (reef && !stopped())
@@ -810,13 +838,20 @@ export function buildScene(o: BuildOptions): {
           if (!stopped()) throw e;
         });
     });
-    const [pipelines] = await Promise.all([
+    const [pipelines, map, tufts] = await Promise.all([
       compiling,
+      ready.map,
+      ready.tufts,
       seating,
       surfaces.painted,
-      paintSkins(),
+      painting,
     ]);
     if (stopped()) return;
+    if (map) hud?.setMap(map);
+    if (tufts) {
+      scene.shag = createShag(dev, gu, tufts);
+      console.log(`wreck tufts: ${scene.shag.count}`);
+    }
     if (cutoutReady) scene.pCutout = await cutoutReady;
     if (stopped()) return;
     bind(pipelines);
