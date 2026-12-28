@@ -1155,6 +1155,12 @@
       "records": 1,
       "source": "catalogue/ss-yongala/cc-by-nc.json",
       "stream": "own"
+    },
+    {
+      "id": "aetobatus-ocellatus",
+      "records": 8,
+      "source": "catalogue/ss-yongala/cc-by-nc.json",
+      "stream": "own"
     }
   ]
 }

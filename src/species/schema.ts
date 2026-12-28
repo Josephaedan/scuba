@@ -83,8 +83,10 @@ const cucumberShape = shape.extend({
   crown: z.int().min(0).max(20).optional(),
 });
 const rayShape = shape.extend({
-  /** The disc's outline: a maskray's, a fantail ray's, a whipray's, a skate's or a guitarfish's. */
-  outline: z.enum(["kite", "oval", "whip", "skate", "guitar"]).optional(),
+  /** The disc's outline: a maskray's, a fantail ray's, a whipray's, a skate's, a guitarfish's or an eagle ray's. */
+  outline: z
+    .enum(["kite", "oval", "whip", "skate", "guitar", "eagle"])
+    .optional(),
 });
 const brittleShape = z.strictObject({
   ...outline,

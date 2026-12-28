@@ -466,6 +466,12 @@
       "records": 4,
       "source": "catalogue/darwin-arch/cc-by-nc.json",
       "stream": "own"
+    },
+    {
+      "id": "aetobatus-ocellatus",
+      "records": 2,
+      "source": "catalogue/darwin-arch/cc-by-nc.json",
+      "stream": "own"
     }
   ],
   "start": {
