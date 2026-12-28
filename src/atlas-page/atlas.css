@@ -236,10 +236,22 @@ svg text {
 .world-sea.ready {
   opacity: 1;
 }
+.site-leaders {
+  pointer-events: none;
+}
+.site-leaders line {
+  stroke: var(--ink);
+  stroke-opacity: 0.52;
+  stroke-width: 1;
+}
+.site-leaders circle {
+  fill: var(--ink);
+  fill-opacity: 0.65;
+}
 .site-pulses circle {
   fill: none;
   stroke: var(--amber);
-  stroke-width: 1.6;
+  stroke-width: 1.5;
   transform-box: fill-box;
   transform-origin: center;
   animation: site-pulse 5s ease-out infinite;
@@ -292,11 +304,11 @@ svg text {
 }
 @keyframes site-pulse {
   from {
-    transform: scale(0.9);
-    opacity: 0.6;
+    transform: scale(0.95);
+    opacity: 0.65;
   }
   to {
-    transform: scale(2.3);
+    transform: scale(2.05);
     opacity: 0;
   }
 }
@@ -418,10 +430,48 @@ svg text {
   max-width: min(250px, calc(100vw - 16px));
   z-index: 20;
   box-shadow: 0 8px 24px rgba(21, 36, 74, 0.28);
+  animation: atlas-card-in 0.12s ease-out;
+}
+
+@keyframes atlas-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .atlas-card.dive {
+  width: min(266px, calc(100vw - 16px));
+  max-width: min(266px, calc(100vw - 16px));
   cursor: pointer;
+}
+
+.atlas-card.dive:hover .atlas-btn {
+  background: #0f1b38;
+}
+
+.atlas-card-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 262 / 112;
+  border-bottom: 1.5px solid var(--ink);
+  background: #1e5058;
+}
+
+.atlas-card-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.78;
+  margin-bottom: 2px;
 }
 
 .atlas-card-body {
@@ -429,7 +479,7 @@ svg text {
 }
 
 .atlas-card-body h2 {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -438,7 +488,12 @@ svg text {
 
 .atlas-card-body p {
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13.5px;
+}
+
+.atlas-card-body .atlas-card-meta {
+  opacity: 0.86;
+  margin-top: 2px;
 }
 
 .atlas-card-near {
@@ -509,6 +564,7 @@ svg text {
 .site-page {
   background: var(--shell);
   min-height: calc(100vh - 72px);
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
 }
 
 .site-tabs {
@@ -673,69 +729,100 @@ svg text {
   font-size: 15px;
 }
 
+/* Fixed bottom dive banner — keeps Start the dive obvious and always one click away. */
+.site-dive-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 10px 44px calc(10px + env(safe-area-inset-bottom));
+  background: var(--ink);
+  color: var(--shell);
+  border-top: 3px solid var(--amber);
+  box-shadow: 0 -6px 24px rgba(21, 36, 74, 0.28);
+}
+
+.site-dive-bar-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.site-dive-bar-info b {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.site-dive-bar-info span {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(247, 227, 218, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* The red Start button — #E0341A is used nowhere else! */
 .go-dive {
+  flex: none;
   display: inline-flex;
-  align-items: stretch;
+  align-items: center;
   background: var(--red);
   color: #fff;
-  border: 4px solid #fff;
-  box-shadow:
-    0 0 0 3px var(--ink),
-    11px 11px 0 3px var(--ink);
+  border: 2.5px solid #fff;
+  box-shadow: 0 3px 0 rgba(10, 18, 42, 0.55);
   letter-spacing: 0;
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 600;
+  padding: 4px 0;
   cursor: pointer;
   z-index: 3;
   transition: transform 0.12s ease;
 }
 
 .go-dive:hover {
-  transform: translate(-2px, -2px);
+  transform: translateY(-1px);
 }
 
 .go-dive svg {
   display: block;
   flex: none;
-  margin: 0 0 0 14px;
+  width: 68px;
+  height: 46px;
+  margin: 0 0 0 12px;
 }
 
-.go-dive span {
-  padding: 0 26px 0 14px;
+.go-dive > span {
+  padding: 0 22px 0 10px;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
 .go-dive b {
-  font-size: 44px;
+  font-size: 24px;
   font-weight: 800;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   line-height: 1.05;
   white-space: nowrap;
 }
 
-/* Under the site's name, on the chart's open water. */
-.site-hero .go-dive {
-  margin-top: 16px;
-  padding: 3px 0;
-  text-shadow: none;
-  pointer-events: auto;
-}
-
-.site-hero .go-dive b {
-  font-size: 26px;
-}
-
-.site-hero .go-dive svg {
-  width: 76px;
-  height: 58px;
-  align-self: center;
-}
-
-.site-hero .go-dive span {
-  padding: 0 18px 0 12px;
+.go-dive .go-sub {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.92;
+  white-space: nowrap;
 }
 
 /* The light over the chart follows the time of the dive. */
@@ -1734,6 +1821,30 @@ svg text {
   .site-low {
     padding: 24px 16px;
   }
+  .site-dive-bar {
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+  .site-dive-bar-info b {
+    font-size: 16px;
+  }
+  .site-dive-bar-info span {
+    font-size: 12.5px;
+  }
+  .go-dive svg {
+    width: 50px;
+    height: 36px;
+    margin-left: 8px;
+  }
+  .go-dive > span {
+    padding: 0 14px 0 8px;
+  }
+  .go-dive b {
+    font-size: 19px;
+  }
+  .go-dive .go-sub {
+    font-size: 12px;
+  }
   .site-animals-body {
     grid-template-columns: 1fr;
   }
@@ -1784,24 +1895,10 @@ svg text {
     margin: 0 16px 16px;
   }
 }
-@media (min-width: 701px) and (max-width: 1280px) {
-  .site-hero .go-dive {
-    margin-top: 10px;
-  }
-  .site-hero .go-dive b {
-    font-size: 20px;
-  }
-  .site-hero .go-dive svg {
-    width: 56px;
-    height: 42px;
-    margin-left: 8px;
-  }
-  .site-hero .go-dive span {
-    padding: 0 12px 0 8px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .atlas-card {
+    animation: none;
+  }
   .go-dive,
   .site-light,
   .site-hero-title,

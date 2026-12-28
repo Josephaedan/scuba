@@ -232,8 +232,15 @@ export function renderCompass(
 }
 
 /** Ready-to-dive double-ring coral beacon. */
-export function renderReadyMarker(x: number, y: number, r = 13): string {
-  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + 5}" fill="none" stroke="${PALETTE.coral}" stroke-width="3"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${PALETTE.coral}" stroke="${PALETTE.shell}" stroke-width="2.5"/>`;
+export function renderReadyMarker(
+  x: number,
+  y: number,
+  r = 13,
+  ringGap = 5,
+  outerStroke = 3,
+  innerStroke = 2.5,
+): string {
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + ringGap}" fill="none" stroke="${PALETTE.coral}" stroke-width="${outerStroke}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${PALETTE.coral}" stroke="${PALETTE.shell}" stroke-width="${innerStroke}"/>`;
 }
 
 /** Pre-blurred grids cached per SiteTopo object for crisp, fast redraws. */
