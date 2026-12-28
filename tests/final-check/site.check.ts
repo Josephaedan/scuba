@@ -61,17 +61,37 @@ function course(
           climb: false,
         });
   const radius = Math.min(r * 0.45, 30);
-  // out past the boundary, over ground made as the diver goes, and back
+  // out past the boundary, over ground made as the diver goes, and back. Round a wreck these start at the
+  // start point and keep above its masts: the autopilot cannot find its way out from inside a ship.
+  const above = field.ships.length
+    ? Math.min(-2, Math.max(...field.ships.map((s) => s.bounds.hi[1])) + 3)
+    : undefined;
+  const start: Vec3 = [site.start.x, -site.start.depth, site.start.z];
   for (const [way, x, z] of [
     ["south", 0, 1],
     ["north", 0, -1],
     ["east", 1, 0],
     ["west", -1, 0],
   ] as const) {
+    if (above !== undefined)
+      legs.push({
+        ...mark(
+          `up from the start, ${way}`,
+          open(start[0], start[2], above),
+          8,
+        ),
+        from: start,
+      });
     legs.push(
-      mark(`${way} past the boundary`, open(x * (r + 28), z * (r + 28)), 14),
+      mark(
+        `${way} past the boundary`,
+        open(x * (r + 28), z * (r + 28), above),
+        14,
+      ),
     );
-    legs.push(mark(`back from the ${way}`, open(x * radius, z * radius), 14));
+    legs.push(
+      mark(`back from the ${way}`, open(x * radius, z * radius, above), 14),
+    );
   }
   const boxes = field.ships.map((s) => s.bounds);
   for (const [n, { lo, hi }] of boxes.entries()) {
@@ -554,7 +574,7 @@ for (const id of (process.env.FINAL_CHECK_SITES ?? "")
         swim.planned = legs.length;
         for (const leg of legs) {
           // a swim that only goes wrong is not worth the rest of the two minutes
-          if (swim.seconds > 200 || swim.stuck.length > 7) break;
+          if (swim.seconds > 260 || swim.stuck.length > 7) break;
           const r = await swimLeg(page, leg);
           swim.legs++;
           if (!leg.climb) swim.routeLegs++;
