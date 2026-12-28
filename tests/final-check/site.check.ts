@@ -127,7 +127,8 @@ function course(
       x *= 1.15;
       z *= 1.15;
     }
-    legs.push(mark(`round the site ${i}`, open(x, z), 8));
+    // round a wreck site above the masts too: a straight way between two marks can cross the ship
+    legs.push(mark(`round the site ${i}`, open(x, z, above), 8));
   }
   return legs;
 }
@@ -356,25 +357,35 @@ function pictureViews(
   field: ReturnType<typeof createField>,
 ): Record<"overview" | "close", number[]> {
   const ship = field.ships[0];
-  let mid: Vec3 = [0, field.floorHeight(0, 0) + 8, 0],
-    reach = 30,
-    top = -4;
-  if (ship) {
-    const { lo, hi } = ship.bounds;
-    mid = lo.map((x, i) => (x + hi[i]) / 2) as Vec3;
-    reach = Math.max(hi[0] - lo[0], hi[2] - lo[2]) * 0.55 + 6;
-    top = Math.min(-3, hi[1] + 12);
+  if (!ship) {
+    const mid: Vec3 = [0, field.floorHeight(0, 0) + 8, 0];
+    // from the south-east, which the sun lights
+    return {
+      overview: facing([21, -4, 21], mid),
+      close: facing(near(field, [30, -3, 9], mid, 2.5), mid),
+    };
   }
-  // from the south-east, which the sun lights
-  const out: Vec3 = [mid[0] + reach * 0.7, top, mid[2] + reach * 0.7];
-  const side: Vec3 = [
-    mid[0] + reach,
-    Math.min(-3, mid[1] + 2),
-    mid[2] + reach * 0.3,
-  ];
+  const { lo, hi } = ship.bounds;
+  const mid = lo.map((x, i) => (x + hi[i]) / 2) as Vec3;
+  // abeam: across the shorter of the ship's two level sides. A long wreck does not fit in what the water
+  // lets through, so both pictures keep to a fixed distance, not one that grows with the ship.
+  const narrow = hi[0] - lo[0] < hi[2] - lo[2] ? 0 : 2;
+  const half = (hi[narrow] - lo[narrow]) / 2;
+  const from = (out: number, along: number, y: number): Vec3 => {
+    const p: Vec3 = [mid[0], Math.min(-1.5, y), mid[2]];
+    p[narrow] += out;
+    p[2 - narrow] += along;
+    p[1] = Math.max(p[1], field.floorHeight(p[0], p[2]) + 3);
+    return p;
+  };
+  // in from the side until the hull is near enough to see what grows on it
+  const side = from(half + 20, 4, mid[1] + 4);
+  let close = side;
+  for (let k = 0.01; k < 1 && ship.distance(...close) > 7; k += 0.01)
+    close = side.map((x, i) => x + (mid[i] - x) * k) as Vec3;
   return {
-    overview: facing(out, mid),
-    close: facing(near(field, side, mid, 2.5), mid),
+    overview: facing(from(half + 22, 18, mid[1] + 20), mid),
+    close: facing(close, mid),
   };
 }
 
