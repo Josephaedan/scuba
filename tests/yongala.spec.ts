@@ -133,12 +133,12 @@ test("underGrowth carries the growth down the hull and dresses the ridge", () =>
   expect(on.filter((o) => o.tint).length).toBeGreaterThan(on.length / 2);
 });
 
-test("closeSchools and solid shading edit the shader text they are meant for", () => {
+test("closeSchools and the sunlit light edit the shader text they are meant for", () => {
   // A replacement that no longer matches would silently do nothing.
-  const [close, shaded] = siteEdits("green", false, false, true, true);
+  const [close, sunlit] = siteEdits("green", false, false, true, true);
   expect(boidShader).toContain(close[0]);
-  expect(COMMON).toContain(shaded[0]);
-  expect(siteEdits("green", false, false)).toEqual([]);
+  expect(COMMON).toContain(sunlit[0]);
+  expect(siteEdits("green", false, false, false, false)).toEqual([]);
 });
 
 test("the crimson snapper is shown red, not as the family's pale striped look", async ({
