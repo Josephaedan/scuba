@@ -6192,6 +6192,35 @@
       },
       "nearbyOnly": true,
       "source": "iNaturalist within 25 km; dive accounts mention turtles"
+    },
+    {
+      "id": "caranx-melampygus",
+      "records": 1,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "pygoplites-diacanthus",
+      "source": "catalogue/ss-president-coolidge/cc-by.json",
+      "stream": "own"
+    },
+    {
+      "id": "platax-pinnatus",
+      "records": 1,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "arothron-hispidus",
+      "records": 1,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "paracirrhites-forsteri",
+      "records": 1,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
     }
   ]
 }

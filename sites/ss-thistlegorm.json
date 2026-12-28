@@ -1634,6 +1634,18 @@
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
       "stream": "own"
+    },
+    {
+      "id": "caranx-melampygus",
+      "records": 3,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "paracirrhites-forsteri",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
+      "stream": "own"
     }
   ],
   "corals": [
