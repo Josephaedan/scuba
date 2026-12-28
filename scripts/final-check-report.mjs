@@ -26,12 +26,12 @@ export const publishedSites = (root) =>
 /** What existing tests prove, so that the check does not measure it again. */
 const PROVEN = [
   [
-    "Every route through the Liberty and Zenobia is swum with real key presses",
-    'wreck.spec "every route through the holds…", zenobia.spec "every route through MS Zenobia…"',
+    "Every route through the Liberty, Zenobia and Donator is swum with real key presses",
+    'wreck.spec "every route through the holds…", zenobia.spec "every route through MS Zenobia…", donator.spec "every route through the Donator…"',
   ],
   [
     "The routes through other wrecks are clear of the hull (sampled along each leg, no keys)",
-    "james-eagan-layne.spec, fujikawa-maru.spec, donator.spec",
+    "james-eagan-layne.spec, fujikawa-maru.spec",
   ],
   [
     "The plates stop the diver; torchlight and fish stay on their side",
