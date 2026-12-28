@@ -1652,6 +1652,12 @@
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
       "stream": "own"
+    },
+    {
+      "id": "gymnothorax-flavimarginatus",
+      "records": 5,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
+      "stream": "own"
     }
   ],
   "corals": [

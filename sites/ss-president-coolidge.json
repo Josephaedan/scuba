@@ -6239,6 +6239,12 @@
       "records": 2,
       "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
       "stream": "own"
+    },
+    {
+      "id": "gymnothorax-flavimarginatus",
+      "records": 1,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
     }
   ]
 }
