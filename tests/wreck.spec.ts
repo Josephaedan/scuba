@@ -645,8 +645,12 @@ test("far off, the wreck fades into the water, its openings and shade with it", 
       draw.apply(this, a);
     };
   });
-  // Off the deck side, every part of the ship in the middle of the picture is 25 m away or more.
-  await openDive(page, `${url}&hud=0&torch=0&cam=31.2,-8.1,-33.0,-2.21,-0.14`);
+  // Off the deck side, every part of the ship in the middle of the picture is 25 m away or more. One sees half as
+  // far again as the visibility (lighting/sight.ts), so at 13 m of it that is well into the haze.
+  await openDive(
+    page,
+    `${url}&hud=0&torch=0&vis=13&cam=31.2,-8.1,-33.0,-2.21,-0.14`,
+  );
   await busy(page, 800);
   const shoot = async () => (await page.screenshot()).toString("base64");
   const wreck = await shoot();

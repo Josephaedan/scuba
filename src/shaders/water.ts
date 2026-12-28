@@ -147,6 +147,12 @@ const SUNLIT: [string, string][] = [
     "smoothstep(vec3f(-.10),vec3f(.30),c),.3)",
   ],
   ["*s*.060*", "*s*.080*"],
+  // Daylight that reads through metres of haze is too much for pale sand at arm's length: near things get less of it,
+  // as a camera set for them would show.
+  [
+    "let v=g.cam.xyz-p;let d=length(v);let V=v/max(d,.001);",
+    "let v=g.cam.xyz-p;let d=length(v);let V=v/max(d,.001);c*=mix(.27,1.,smoothstep(1.5,9.,d));",
+  ],
 ];
 
 export function siteEdits(

@@ -557,7 +557,7 @@ ${
 `
         : ""
     } // The inside is dark, and the water before it hazes it as it does everything else at that distance.
- var col=fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.6*dark)+glow,i.p);
+ var col=fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.82*dark)+glow,i.p);
  // where one could see as far as the ground is made, it goes into the water
  if(g.fwd.w*1.25+8.>${REACH}.){col=mix(col,water(away),smoothstep(${REACH - 16}.,${REACH - 2}.,distance(i.p.xz,g.cam.xz)));}
  return vec4f(col,1.);}
