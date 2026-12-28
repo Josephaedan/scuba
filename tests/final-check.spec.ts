@@ -69,3 +69,37 @@ test("the report names the sites checked and missing, and lists faults worst fir
   // results of another commit are marked as such
   expect(md).toContain("0000000");
 });
+
+test("the shallows are a fault only if the diver gets into them, and shore stops are told apart from sticking", ({}, info) => {
+  const out = info.outputPath("check");
+  mkdirSync(join(out, "sites"), { recursive: true });
+  const shallows = { radius: 58, at: [-53, 24], floorDepth: -0.7 };
+  const swim = result("usat-liberty").swim;
+  const report = (under: number | undefined) => {
+    writeFileSync(
+      join(out, "sites", "usat-liberty.json"),
+      JSON.stringify(
+        result("usat-liberty", {
+          shallows: { ...shallows, boundary: 75, under },
+          swim: {
+            ...swim,
+            shore: [{ leg: "south past the boundary", at: [1.8, -0.8, 98] }],
+          },
+        }),
+      ),
+    );
+    execFileSync(
+      "node",
+      ["scripts/final-check.mjs", "--report", "--out", out],
+      { cwd: root },
+    );
+    return readFileSync(join(out, "report.md"), "utf8");
+  };
+
+  const held = report(0.45);
+  expect(held).toContain("None.");
+  expect(held).toContain("1 leg(s) stopped at the shore and swum out again");
+  // in the sand, or never swum there
+  expect(report(0.1)).toContain("came 0.10 m above the seabed");
+  expect(report(undefined)).toContain("was not swum");
+});

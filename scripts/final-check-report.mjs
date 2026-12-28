@@ -116,12 +116,16 @@ function faultsOf(r) {
     );
   if (s?.uncovered)
     fault(2, `ground was missing in view for ${s.uncovered} frame(s)`);
-  if (r.shallows)
+  // Where the floor comes up to the surface, the game must stop the diver before they are in it: the check
+  // swims there and notes the least they came above the seabed.
+  if (r.shallows && !(r.shallows.under >= CLOSEST_OK))
     fault(
       2,
       `from ${r.shallows.radius} m out (boundary ${r.shallows.boundary} m), as at ${r.shallows.at.join(", ")}, ` +
-        `the seabed leaves no room under the surface (it reaches ${r.shallows.floorDepth < 0 ? `${(-r.shallows.floorDepth).toFixed(1)} m above the water` : `${r.shallows.floorDepth} m depth`}): ` +
-        "a diver held 0.8 m down is pushed into it",
+        `the seabed leaves no room under the surface, and ` +
+        (r.shallows.under === undefined
+          ? "it was not swum"
+          : `a diver swimming there came ${r.shallows.under.toFixed(2)} m above the seabed (${CLOSEST_OK} m needed)`),
     );
   if (r.determinism?.differs.length)
     fault(3, `two loads gave different ${r.determinism.differs.join(" and ")}`);
@@ -235,6 +239,9 @@ export function writeReport(root, out, head) {
               `${r.site} ${r.swim.metres?.toFixed(0)} m, ${r.swim.legs} of ${r.swim.planned} legs` +
               (r.swim.routeLegs
                 ? ` (${r.swim.routeLegs} along wreck routes)`
+                : "") +
+              (r.swim.shore?.length
+                ? `, ${r.swim.shore.length} leg(s) stopped at the shore and swum out again`
                 : ""),
           )
           .join("; ") +
