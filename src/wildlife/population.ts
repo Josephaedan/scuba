@@ -3,6 +3,7 @@ import { add, dot, norm } from "../maths/vec";
 import { R, drawingFrom, namedStream } from "../maths/random";
 import { findSpots, sandSpot, shelterSpot } from "./spots";
 import { rr } from "../maths/util";
+import { drawLength } from "./size";
 import { buf, ST, VB } from "../render/gpu";
 import type { Growth, SurfacePoint } from "../growth/place";
 import type { Fish } from "../fish/base";
@@ -134,14 +135,14 @@ export function populate(
             h = a;
             d = [-Math.sin(an), 0, Math.cos(an)];
           } else if ((b === "rest" || b === "crawl") && Fi.onSand) {
-            size = z * rr(0.85, 1.12);
+            size = drawLength(z);
             const w = sandSpot(vtx, field, size, inRange);
             a = w.p;
             up = w.n;
             d = norm(add(d, up, -dot(d, up)));
             h = a;
           } else if ((b === "rest" || b === "crawl") && Fi.shelter) {
-            size = z * rr(0.85, 1.12);
+            size = drawLength(z);
             const w = shelterSpot(vtx, field, size, inRange);
             a = w.p;
             up = w.n;
@@ -151,7 +152,7 @@ export function populate(
           } else if (b === "rest" || b === "crawl") {
             spots ??= findSpots(vtx, inst, floorY);
             // the spot depends on the size, so this animal's is drawn first
-            size = z * rr(0.85, 1.12);
+            size = drawLength(z);
             const w = spots(size, Fi.sit === 0, inRange);
             a = add(w.p, w.n, Fi.sit * size);
             up = w.n;
@@ -187,7 +188,7 @@ export function populate(
             n: Fi.name,
             s: Fi.sci,
             o: Fi.seen,
-            z: size ?? z * rr(0.85, 1.12),
+            z: size ?? drawLength(z),
             b,
             v,
             p: a,

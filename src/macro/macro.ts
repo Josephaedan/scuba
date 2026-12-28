@@ -1,5 +1,6 @@
 // The small animals of a dive: places them, moves those near the eye and draws them. Their meshes are built
 // when the eye first comes near, so a dive spends nothing on them at load or from a distance.
+import { lengthFrom } from "../wildlife/size";
 import type { MacroSpecies } from "../fish/zoo";
 import type { Fish } from "../fish/base";
 import type { Growth } from "../growth/place";
@@ -207,7 +208,7 @@ export function createMacro(o: MacroOptions) {
       id,
       p,
       home: p,
-      z: species.size * (show ? 1 : 0.85 + 0.3 * rng()),
+      z: show ? species.size : lengthFrom(rng(), species.size),
       up: on?.n ?? up,
       d,
       perch,

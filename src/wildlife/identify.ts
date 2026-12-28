@@ -14,9 +14,29 @@ import type { Display, Label, LandmarkLabel } from "../ui/hud";
 import { clamp } from "../maths/util";
 import { add, dot, len, norm, sub } from "../maths/vec";
 import type { Scene } from "../app/scene";
+import { createSchoolReader, type SchoolFish } from "./school-fish";
+import type { Size } from "./size";
 
 /** Anything the eye can land on: a solitary fish, a school, a small animal or a growth shape. */
-type Target = Individual | SchoolEntry | MacroAnimal | Growth;
+type Target = Individual | SchoolEntry | SchoolFish | MacroAnimal | Growth;
+
+/** One animal, as told apart from the others of its kind. */
+const isOne = (t: Target): t is Individual | SchoolFish | MacroAnimal =>
+  !isFixed(t) && ("school" in t || !("fish" in t));
+
+/** Whether two looks landed on the same animal. A school's fish are made anew each time they are read. */
+const same = (a: Target | null, b: Target): boolean =>
+  a === b ||
+  (!!a &&
+    "school" in a &&
+    "school" in b &&
+    a.school === b.school &&
+    a.i === b.i);
+
+/** How much further from the crosshair the animal already looked at may stray, so that the label does not flit. */
+const HOLD = 1.5;
+/** How long its size stays up after the crosshair has lost it, s. */
+const LINGER = 0.6;
 
 /** Growth has a kind `k` and an up vector `u`, and no `a`. Schools have `a` (a function) so they never match. */
 const isFixed = (t: Target): t is Growth =>
@@ -104,6 +124,10 @@ export interface Identifier {
   seen: Map<string, Label>;
   /** The landmarks seen, in the order they were first viewed, by id. */
   seenLandmarks: Map<string, LandmarkLabel>;
+  /** Where the fish of a species' schools are and how long each is, as last read. Empty while far off. */
+  schoolFish(id: string): { p: number[]; length: number }[];
+  /** The length of the one animal under the crosshair, and its species' usual one. */
+  readonly size: Size | undefined;
   /** True while a species is currently under the crosshair being identified. */
   readonly identifying: boolean;
 }
@@ -113,6 +137,7 @@ export function createIdentifier(
   getScene: () => Scene,
   species: number,
   display: Display | null,
+  dev: GPUDevice,
 ): Identifier {
   const seenLog = new Map<string, Label>();
   const seenLandmarks = new Map<string, LandmarkLabel>();
@@ -120,10 +145,17 @@ export function createIdentifier(
     curT = 0,
     curLm: LandmarkLabel | undefined,
     curLmT = 0;
+  const reader = createSchoolReader(dev);
+  // the one animal looked at, how long it is, and how long ago the crosshair last lay on it
+  let held: Target | null = null,
+    size: Size | undefined,
+    lost = 0;
   const update = (F: number[], dt: number, eye: number[], zoom = 1): void => {
     const sc = getScene();
+    reader.pass(dt);
     let best = null as Target | null,
-      bs = 0.06;
+      bs = 0.06,
+      bestLength = 0;
     const chk = (
       p: number[],
       r: number,
@@ -131,6 +163,7 @@ export function createIdentifier(
       w = 1,
       // nearer and farther than this it is not named, m
       [near, far] = [0.2, sc.settings.visR * 0.75],
+      length = 0,
     ) => {
       const d = sub(p, eye),
         L = len(d);
@@ -138,7 +171,9 @@ export function createIdentifier(
       const u = norm(d),
         a = Math.acos(clamp(dot(u, F), -1, 1)),
         // through the lens the crosshair covers less of the reef
-        lim = Math.max(0.035 / zoom, r / L);
+        kept = same(held, inf),
+        lim = Math.max(0.035 / zoom, r / L) * (kept ? HOLD : 1);
+      if (kept) w /= HOLD;
       if (
         a < lim &&
         (a / lim) * w * 0.06 < bs &&
@@ -146,24 +181,41 @@ export function createIdentifier(
       ) {
         bs = (a / lim) * w * 0.06;
         best = inf;
+        bestLength = length;
       }
     };
     // the one ?fish= holds before the eye is named whatever swims behind it
     for (const f of sc.pop.indiv)
       if (f.sched?.state !== "hidden")
-        chk(f.p, f.z * 0.6, f, f.b === "show" ? 0 : 1);
-    for (const s of sc.schools) {
+        chk(f.p, f.z * 0.6, f, f.b === "show" ? 0 : 1, undefined, f.z);
+    const about = sc.schools.filter((s) => {
       const ss = schoolSchedule(s);
-      if (ss?.absent && Math.hypot(...ss.offset) > 6) continue;
-      chk(s.at, s.h * 0.6, s, 1.2);
+      return !(ss?.absent && Math.hypot(...ss.offset) > 6);
+    });
+    for (const s of about) {
+      // near enough, and not behind: its fish may stray well past its spread
+      const to = sub(s.at, eye),
+        wide = s.h * 1.5 + 2;
+      if (len(to) - wide > sc.settings.visR * 0.75 || dot(to, F) < -wide)
+        continue;
+      reader.each(s, (fish, p, length) =>
+        chk(p, length * 0.6, fish, 1, undefined, length),
+      );
+      reader.ask(s, sc.flip);
     }
     // a small animal is named only from close by, and may be looked at from closer than a fish
     for (const a of sc.macro.animals)
       if (a.fade)
-        chk(zoom > 1 ? middle(a) : a.p, a.z * 0.6, a, 0.9, [
-          0.08,
-          a.show ? 2 : nameRange(a.z) * zoom,
-        ]);
+        chk(
+          zoom > 1 ? middle(a) : a.p,
+          a.z * 0.6,
+          a,
+          0.9,
+          [0.08, a.show ? 2 : nameRange(a.z) * zoom],
+          a.z,
+        );
+    // looking into a school with no one fish under the crosshair still names it
+    if (!best) for (const s of about) chk(s.at, s.h * 0.6, s, 1.2);
     const alone = sc.growth.corals.specimen?.o;
     if (alone) chk(add(alone.p, alone.u, alone.s * 0.36), alone.s * 0.5, alone);
     const alonePlant = sc.vegetation.specimen;
@@ -239,19 +291,32 @@ export function createIdentifier(
         (curLm?.id === inView.id && curLmT < READ_LANDMARK))
     )
       best = null;
-    if (!alonePlant) {
-      inf = best
-        ? isFixed(best)
-          ? coralLabel(sc.site, best, best === alone)
-          : [
-              best.n,
-              best.s,
-              best.o,
-              ("F" in best ? best.F : best.fish).approximate,
-              !!(("F" in best ? best.F : best.fish) as { nearbyOnly?: boolean })
-                .nearbyOnly,
-            ]
-        : undefined;
+    if (!alonePlant && best) {
+      if (isFixed(best)) inf = coralLabel(sc.site, best, best === alone);
+      else {
+        const of = "school" in best ? best.school : best,
+          F: { approximate?: boolean; nearbyOnly?: boolean } =
+            "F" in of ? of.F : of.fish;
+        inf = [of.n, of.s, of.o, F.approximate, !!F.nearbyOnly];
+      }
+    }
+    if (best && isOne(best)) {
+      if (!same(held, best)) {
+        const usual =
+          "school" in best
+            ? best.school.z
+            : "species" in best
+              ? best.species.size
+              : best.F.life.size;
+        size = { length: bestLength, usual };
+        display?.size(size);
+      }
+      held = best;
+      lost = 0;
+    } else if (held && ((lost += dt) > LINGER || inf?.[0] !== cur?.[0])) {
+      held = null;
+      size = undefined;
+      display?.size(undefined);
     }
     if (inf?.[0] !== cur?.[0]) {
       cur = inf;
@@ -282,6 +347,16 @@ export function createIdentifier(
     update,
     seen: seenLog,
     seenLandmarks,
+    schoolFish(id) {
+      const out: { p: number[]; length: number }[] = [];
+      for (const s of getScene().schools)
+        if (s.fish.key === id)
+          reader.each(s, (_, p, length) => out.push({ p, length }));
+      return out;
+    },
+    get size() {
+      return size;
+    },
     get identifying() {
       return Boolean(cur);
     },

@@ -6,6 +6,7 @@ import { rr } from "../maths/util";
 import { add, norm } from "../maths/vec";
 import { B, bg } from "../render/bindings";
 import { buf, ST } from "../render/gpu";
+import { drawLength } from "./size";
 
 /**
  * Creates each school's flock: starting positions and the two flock buffers. The bind groups need the pipelines,
@@ -50,7 +51,7 @@ export function setupSchools(
       d.set(
         [
           ...clear(add(a, q, out)),
-          s.z * rr(0.8, 1.15),
+          drawLength(s.z),
           ...heading(rr(-1, 1), rr(-1, 1)),
           R() * 6,
           // the fraction is how far it banks (shaders/spine.ts)
@@ -70,7 +71,9 @@ export function setupSchools(
       for (let i = 0; i < s.k; i++) place(i);
     });
     // Built in locals, then attached to the entry. The creation order is the same as before.
-    const bufs = [buf(dev, d, ST), buf(dev, d, ST)];
+    // They can be copied from, to tell which fish the diver looks at (school-fish.ts).
+    const FLOCK = ST | GPUBufferUsage.COPY_SRC,
+      bufs = [buf(dev, d, FLOCK), buf(dev, d, FLOCK)];
     const u = dev.createBuffer({
       size: 112,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
