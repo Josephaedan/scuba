@@ -4894,6 +4894,12 @@
       "id": "cheilinus-undulatus",
       "source": "catalogue/usat-liberty/cc-by.json",
       "stream": "own"
+    },
+    {
+      "id": "triaenodon-obesus",
+      "records": 4,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
     }
   ],
   "start": {

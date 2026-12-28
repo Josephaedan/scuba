@@ -275,7 +275,11 @@ export const families = {
     z.discriminatedUnion("name", [F.plain, F.painted]),
   ),
   billfish: family("billfish", P.billfish, F.dorsalFade),
-  shark: family("shark", P.reefShark, F.blackTips),
+  shark: family(
+    "shark",
+    P.reefShark,
+    z.discriminatedUnion("name", [F.blackTips, F.whiteTips]),
+  ),
   grouper: family(
     "grouper",
     z.discriminatedUnion("name", [P.spotted, P.marks]),

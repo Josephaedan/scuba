@@ -1670,42 +1670,80 @@
           "additionalProperties": false
         },
         "fins": {
-          "type": "object",
-          "properties": {
-            "name": {
-              "type": "string",
-              "const": "black-tips"
-            },
-            "colours": {
+          "oneOf": [
+            {
               "type": "object",
               "properties": {
-                "base": {
-                  "$ref": "#/$defs/__schema15"
+                "name": {
+                  "type": "string",
+                  "const": "black-tips"
                 },
-                "band": {
-                  "$ref": "#/$defs/__schema15"
+                "colours": {
+                  "type": "object",
+                  "properties": {
+                    "base": {
+                      "$ref": "#/$defs/__schema15"
+                    },
+                    "band": {
+                      "$ref": "#/$defs/__schema15"
+                    },
+                    "tips": {
+                      "$ref": "#/$defs/__schema15"
+                    }
+                  },
+                  "required": [
+                    "base",
+                    "band",
+                    "tips"
+                  ],
+                  "additionalProperties": false
                 },
-                "tips": {
-                  "$ref": "#/$defs/__schema15"
+                "opacity": {
+                  "$ref": "#/$defs/__schema2"
                 }
               },
               "required": [
-                "base",
-                "band",
-                "tips"
+                "name",
+                "colours",
+                "opacity"
               ],
               "additionalProperties": false
             },
-            "opacity": {
-              "$ref": "#/$defs/__schema2"
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "const": "white-tips"
+                },
+                "colours": {
+                  "type": "object",
+                  "properties": {
+                    "base": {
+                      "$ref": "#/$defs/__schema15"
+                    },
+                    "tips": {
+                      "$ref": "#/$defs/__schema15"
+                    }
+                  },
+                  "required": [
+                    "base",
+                    "tips"
+                  ],
+                  "additionalProperties": false
+                },
+                "opacity": {
+                  "$ref": "#/$defs/__schema2"
+                }
+              },
+              "required": [
+                "name",
+                "colours",
+                "opacity"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "name",
-            "colours",
-            "opacity"
-          ],
-          "additionalProperties": false
+          ]
         },
         "habitat": {
           "$ref": "#/$defs/__schema23"
