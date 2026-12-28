@@ -25,6 +25,7 @@ const WRECK_DIVER = 0.42;
 /** How fast the diver takes and lets go their hold while looking closely, 1/s. */
 const HOLD_RATE = 5;
 import { wrap } from "../swim/swim";
+import { holdOffShore, shoreClear } from "../swim/shore";
 import {
   diverCurrentVelocity,
   sampleCurrent,
@@ -115,6 +116,8 @@ export function createFrame(
   const targets = sc.targets;
   let labT = 0,
     outside = false,
+    // where the shore last held the diver, while they are still being told of it
+    shore: Vec3 | null = null,
     hasGpuTiming = false,
     idEase = 1,
     grip = 0,
@@ -197,7 +200,9 @@ export function createFrame(
         (dn("ControlLeft", "ControlRight", "KeyC") ? 1 : 0),
       look: [cam.yaw, cam.pit],
     };
-    const waiting = arrival?.active ?? false;
+    const waiting = arrival?.active ?? false,
+      // where the step starts from, to hold it off the shore at its end
+      was: Vec3 = [...(cam.p as Vec3)];
     if (waiting) [cam.yaw, cam.pit] = first;
     if (holding || waiting) {
       // no lift, no turn and no new kick, and what glide there was dies away
@@ -297,11 +302,10 @@ export function createFrame(
         len(sub(cam.p, mr.centre)) < mr.radius + 1.5 &&
         mr.distance(cam.p) <= baseSmp(cam.p) + 0.05;
       const inWreck = T.field.ships.length > 0;
-      const minClear = nearMacro
-        ? MACRO_DIVER
-        : inWreck && diver.tight
-          ? WRECK_DIVER
-          : DIVER;
+      const minClear = shoreClear(
+        nearMacro ? MACRO_DIVER : inWreck && diver.tight ? WRECK_DIVER : DIVER,
+        T.field.floorHeight(cam.p[0], cam.p[2]),
+      );
       if (s < minClear) {
         const n = grad(cam.p, nearMacro ? 0.12 : inWreck ? 0.25 : 0.45);
         cam.p = add(cam.p, n, minClear - s);
@@ -322,6 +326,19 @@ export function createFrame(
         cam.p = add(cam.p, grad(diver.feet), (footMin - s) * 0.35); // keep the legs out of the rock
     }
     cam.p[1] = clamp(cam.p[1], sand + 0.4, -0.8);
+    // A beach comes up to meet the surface: the diver is stopped while there is still water to swim in.
+    if (!still) {
+      const room = holdOffShore(
+        T.field.floorHeight,
+        was,
+        cam.p as Vec3,
+        cam.v,
+        dt,
+      );
+      // the message stays until they have swum clear of where they were held
+      if (room < 0.1) shore = [...(cam.p as Vec3)];
+      else if (shore && len(sub(cam.p, shore)) > 3) shore = null;
+    }
     // Nothing stops the diver at the site's boundary: beyond it they are asked to turn back.
     const rad = hypot2(cam.p[0], cam.p[2]);
     if (rad > reach) outside = true;
@@ -919,7 +936,7 @@ export function createFrame(
       identify.update(F, labT, view.eye, zoom);
       sc.hud?.magnified(mag.open);
       hint();
-      sc.hud?.turnBack(outside);
+      sc.hud?.turnBack(shore ? "shallows" : outside ? "edge" : null);
       labT = 0;
       sc.hud?.readouts(
         -cam.p[1],

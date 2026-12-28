@@ -83,6 +83,8 @@ The reef mesh is still shaded from the block alone, as the prototype did it, so 
 
 The diver is not stopped at the site's `boundary`. Past it the display asks them to turn back (not with `display: "off"`, and not while it is hidden), and the seabed goes on for as far as they care to swim.
 
+The one thing that does stop them is a beach (`src/swim/shore.ts`). The diver is held at least 0.8 m down, so where the floor comes within 1.25 m of the surface they are slowed to a stop and told that the water is too shallow. Only the part of their way that climbs is taken from them: they slide along the shore and can always turn round. It reads the floor's height alone, so it works at any beach. In water under 1.8 m deep the diver also comes closer to the floor than elsewhere, down to 0.4 m.
+
 **Near rock** (`src/terrain/reef-chunks.ts`, `src/shaders/detail.ts`). The reef mesh is built once, at load, from the 0.45 m grid: growth and fish are placed on its points, so it must not change. Its triangles are sorted into 6 m chunks. Each frame the chunks in view are split by distance, into 16 within 10 m and into 4 within 20 m, and the vertex shader gives the new points their shape: undercut ledges with overhangs, cracks and knobs. The shape fades with distance before each change of split, and a point the coarser split lacks slides onto its edge, so levels meet with no gap and nothing pops. Sand, and rock by the floor, are left flat.
 
 **The fine shape is drawn, not queried.** The terrain query does not know it, so fish, divers and the torch behave as before. It was made shallow where that matters: it stands out from the queried surface by 0.06 m at most, far less than anything keeps from rock, and otherwise carves inwards, by up to about 0.7 m.
