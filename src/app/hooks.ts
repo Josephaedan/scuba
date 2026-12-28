@@ -91,6 +91,8 @@ declare global {
       state: typeof giantState;
       direct: typeof directGiant;
     };
+    /** Where the fish of a species' schools near the diver are, and how long each is. */
+    __schoolFish: (id: string) => { p: number[]; length: number }[];
     /** The small animals. */
     __macro: Macro;
     /** The site's macro rock, its position, kind and selected species keys. */
@@ -155,6 +157,7 @@ const HOOKS = [
   "__show",
   "__zoo",
   "__giants",
+  "__schoolFish",
   "__macro",
   "__macroRock",
   "__fps",

@@ -2,6 +2,14 @@
 // borderless mini-map with sliding compass tape and coords/bearing below (bottom left),
 // and translucent dive computer with Bühlmann ZH-L16C no-stop time (bottom right).
 // Built inside the dive's own shadow tree, so its ids never meet the host page's or another dive's.
+import {
+  CUT,
+  SPREAD,
+  deviation,
+  lengthText,
+  smallerShare,
+  type Size,
+} from "../wildlife/size";
 import type { Site } from "../config/parse";
 import type { Stage } from "./stage";
 import type { TimeSlot } from "../growth/zoo";
@@ -15,7 +23,7 @@ import {
   stepTissues,
 } from "../atlas/buhlmann";
 import { formatLatLon, PALETTE, yawToMapAngleDeg } from "../atlas/topo";
-import { formatTrackCredit, type DiveSound, type MusicTrack } from "../sound";
+import type { DiveSound, MusicTrack } from "../sound";
 import { diverMapPosition, type MiniMapInfo } from "./minimap";
 
 const MONTHS = [
@@ -64,6 +72,26 @@ function buildCompassTapeTicks(): string {
 
 const TAPE_TICKS = buildCompassTapeTicks();
 
+/** The bell curve under an animal's name: its box, and where a length lies in it, in standard deviations. */
+const CURVE_W = 200,
+  CURVE_H = 40,
+  curveX = (z: number) => ((z + CUT) / (2 * CUT)) * CURVE_W,
+  curveY = (z: number) => CURVE_H - (CURVE_H - 5) * Math.exp((-z * z) / 2);
+const BELL = Array.from({ length: 41 }, (_, i) => {
+  const z = (i / 20 - 1) * CUT;
+  return `L${curveX(z).toFixed(1)} ${curveY(z).toFixed(1)}`;
+}).join("");
+const SIZE_CURVE = `<div id="size" class="off"><p><strong id="size-length"></strong> <span id="size-share"></span></p>
+<svg viewBox="0 0 ${CURVE_W} ${CURVE_H}" aria-hidden="true"><clipPath id="size-clip"><rect id="size-below" width="0" height="${CURVE_H}"/></clipPath>
+<path class="all" d="M0 ${CURVE_H}${BELL}V${CURVE_H}Z"/><path class="below" clip-path="url(#size-clip)" d="M0 ${CURVE_H}${BELL}V${CURVE_H}Z"/>
+<path class="edge" d="M${BELL.slice(1)}"/><path id="size-line"/><circle id="size-dot" r="3.5"/></svg>
+<div class="ends"><span id="size-least"></span><span id="size-usual"></span><span id="size-most"></span></div></div>`;
+
+/** Why the diver is asked to turn back. */
+const TURN_BACK = {
+  edge: "Turn back: you are leaving the dive site",
+  shallows: "Turn back: the water is too shallow here",
+};
 const MARKUP = `
 <div class="hud" id="log"></div>
 <button type="button" class="hud" id="menu-btn" aria-label="Open dive menu" aria-expanded="false" aria-controls="panel">
@@ -146,9 +174,9 @@ const MARKUP = `
   </svg>
 </div>
 <div class="hud off" id="hint" role="status">Press E to look closely · move the mouse to look around · E again or swim to go back</div>
-<div class="hud off" id="turn" role="status">Turn back: you are leaving the dive site</div>
+<div class="hud off" id="turn" role="status">${TURN_BACK.edge}</div>
 <div class="hud" id="macro-marker" aria-hidden="true"></div>
-<div class="hud" id="dot"></div><div class="hud" id="label"></div><div class="hud" id="landmark" role="status"></div>
+<div class="hud" id="dot"></div><div class="hud" id="label"><div id="name"></div>${SIZE_CURVE}</div><div class="hud" id="landmark" role="status"></div>
 `;
 
 /** Settings the URL, the panel and the host control. */
@@ -202,12 +230,16 @@ export interface Display {
     posZ?: number,
     current?: CurrentSample,
   ): void;
+  /** Gives the map its picture, which takes longer to draw than the rest. */
+  setMap(map: MiniMapInfo): void;
   /** The label under the centre dot: the species in the crosshair, or nothing. */
   label(inf: Label | null | undefined): void;
+  /** How long the one animal in the crosshair is, on its species' curve of lengths, or nothing. */
+  size(size: Size | undefined): void;
   /** The quiet landmark caption, shown only when no species label is visible. */
   landmark(inf: LandmarkLabel | null | undefined): void;
-  /** Asks the diver to turn back, or stops asking. */
-  turnBack(on: boolean): void;
+  /** Asks the diver to turn back, saying why, or stops asking. */
+  turnBack(why: keyof typeof TURN_BACK | null): void;
   /** Clears the middle of the picture for the magnified view, or gives the display back. */
   magnified(on: boolean): void;
   /** Tells the diver of the magnified view, once. False while the display is hidden. */
@@ -227,6 +259,25 @@ function element(tag: string, text: string): HTMLElement {
   return e;
 }
 
+/** One track's credit: title and source, artist, licence, and what was changed. */
+function trackCredit(t: MusicTrack): HTMLElement {
+  const link = (href: string, text: string): HTMLElement => {
+    const a = element("a", text) as HTMLAnchorElement;
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  };
+  const li = document.createElement("li");
+  li.append(
+    link(t.sourceUrl, t.title),
+    ` by ${t.artist}, `,
+    link(t.licenceUrl, t.licence),
+    t.changes ? `. ${t.changes}` : "",
+  );
+  return li;
+}
+
 /**
  * Builds the display and wires its panel: month, view and visibility.
  * `onMonth` is told when the diver picks a month.
@@ -239,7 +290,6 @@ export function createDisplay(
   onMonth: (month: number) => void,
   onTimeSlot?: (slot: TimeSlot) => void,
   onQuality?: (mode: QualityMode) => void,
-  miniMap?: MiniMapInfo,
   sound?: DiveSound,
 ): Display {
   const ui = document.createElement("div");
@@ -252,9 +302,7 @@ export function createDisplay(
     return e;
   };
 
-  if (miniMap) {
-    $("map-layer").innerHTML = miniMap.svgContent;
-  }
+  let miniMap: MiniMapInfo | undefined;
 
   const country = site.location?.country;
   (ui.querySelector("#title h1") as HTMLElement).textContent = country
@@ -378,16 +426,7 @@ export function createDisplay(
       musicBox.classList.toggle("off", tracks.length === 0);
       if (tracks.length > 0 && credits.childElementCount === 0) {
         const list = document.createElement("ul");
-        for (const t of tracks) {
-          const li = document.createElement("li");
-          const link = document.createElement("a");
-          link.href = t.sourceUrl;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = formatTrackCredit(t);
-          li.appendChild(link);
-          list.appendChild(li);
-        }
+        for (const t of tracks) list.append(trackCredit(t));
         credits.replaceChildren(element("span", "Music credits"), list);
       }
     };
@@ -526,10 +565,14 @@ export function createDisplay(
         $("me").setAttribute("transform", `rotate(${angle.toFixed(1)})`);
       }
     },
+    setMap(map) {
+      miniMap = map;
+      $("map-layer").innerHTML = map.svgContent;
+    },
     label(inf) {
       ($("label") as HTMLElement).style.opacity = inf ? "1" : "0";
       if (inf)
-        $("label").replaceChildren(
+        $("name").replaceChildren(
           element("b", inf[0]),
           element("em", inf[1]),
           element(
@@ -542,6 +585,25 @@ export function createDisplay(
               (inf[3] ? " · approximate appearance" : ""),
           ),
         );
+    },
+    size(size) {
+      $("size").classList.toggle("off", !size);
+      if (!size) return;
+      const x = curveX(deviation(size)).toFixed(1),
+        y = curveY(deviation(size)).toFixed(1),
+        share = Math.min(99, Math.max(1, Math.round(smallerShare(size) * 100)));
+      $("size-length").textContent = lengthText(size.length);
+      $("size-share").textContent = `bigger than ${share}% of its kind`;
+      $("size-below").setAttribute("width", x);
+      $("size-line").setAttribute("d", `M${x} ${y}V${CURVE_H}`);
+      $("size-dot").setAttribute("cx", x);
+      $("size-dot").setAttribute("cy", y);
+      for (const [id, z] of [
+        ["size-least", -CUT],
+        ["size-usual", 0],
+        ["size-most", CUT],
+      ] as const)
+        $(id).textContent = lengthText(size.usual * (1 + z * SPREAD));
     },
     landmark(inf) {
       const el = $("landmark") as HTMLElement;
@@ -560,8 +622,11 @@ export function createDisplay(
       $("hint").classList.toggle("off", !on);
       return true;
     },
-    turnBack(on) {
-      $("turn").classList.toggle("off", !on);
+    turnBack(why) {
+      const turn = $("turn");
+      if (why && turn.textContent !== TURN_BACK[why])
+        turn.textContent = TURN_BACK[why];
+      turn.classList.toggle("off", !why);
     },
     macroMarker(x, y, opacity) {
       const m = $("macro-marker") as HTMLElement;

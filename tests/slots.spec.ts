@@ -264,7 +264,8 @@ test("host API and HUD buttons switch slot mid-dive with smooth fade and no erro
   }));
   expect(afterClick.api).toBe("earlyMorning");
   expect(afterClick.hook).toBe("earlyMorning");
-  expect(afterClick.vis).toBe("24 m");
+  // February's 28 m at Richelieu Rock, times the early morning's 1.08
+  expect(afterClick.vis).toBe("30 m");
   expect(problems).toEqual([]);
 });
 

@@ -1,4 +1,5 @@
-// Site page with two tabs: "Map and conditions" and "Animals".
+// Site page: the name, the Start button and the depth map stay; the "Conditions" and "Animals" tabs under
+// the map change what follows.
 import {
   CLEAR,
   depthTint,
@@ -22,7 +23,8 @@ import {
   GROUP_LABELS,
   MONTHS_SHORT,
 } from "./shared";
-import { buildHeroStats, buildStartButton, buildWhen, type When } from "./when";
+import { startSiteSea } from "./site-motion";
+import { buildHeroStats, buildWhen, type When } from "./when";
 
 function defaultViewForSite(detail: AtlasSiteDetail): {
   s: number;
@@ -32,14 +34,15 @@ function defaultViewForSite(detail: AtlasSiteDetail): {
   if (detail.id === "usat-liberty") {
     return { s: 7.1, u0: -101.4, v0: -59 };
   }
-  // Zoom to the rock itself: everything that stands clear of the floor, without the odd far boulder.
+  // Zoom to all that stands clear of the floor, without the odd far boulder. A wreck is not part of the
+  // floor: its landmarks mark it out below, and one without any is measured itself.
   const { topo } = detail;
   const { G } = prepareTopo(topo);
   const clear = 3 - edgeDepth(topo);
   const us: number[] = [];
   const vs: number[] = [];
   for (let k = 0; k < G.length; k++) {
-    if (G[k] <= clear) continue;
+    if (G[k] <= clear && (topo.landmarks.length || topo.mat[k] < 3)) continue;
     us.push(topo.x0 + (k % topo.w) * topo.step);
     vs.push(topo.z0 + Math.floor(k / topo.w) * topo.step);
   }
@@ -108,20 +111,65 @@ function placeLabel(
   return best;
 }
 
-function buildHeroMapSvg(detail: AtlasSiteDetail): string {
+/** Radius of a numbered marker on a phone's chart, in chart units: about 9 pixels there. */
+const BADGE = 33;
+
+/** Numbered markers for a phone, each beside its landmark and clear of the others. */
+function buildBadges(points: readonly [number, number][]): string {
+  const at = points.map(([x, y]): [number, number] => [x, y]);
+  for (let round = 0; round < 60; round++)
+    for (let i = 0; i < at.length; i++) {
+      for (let j = 0; j < i; j++) {
+        const dx = at[i][0] - at[j][0] || 1,
+          dy = at[i][1] - at[j][1];
+        const apart = Math.hypot(dx, dy),
+          push = (BADGE * 2.3 - apart) / 2 / apart;
+        if (push <= 0) continue;
+        at[i][0] += dx * push;
+        at[i][1] += dy * push;
+        at[j][0] -= dx * push;
+        at[j][1] -= dy * push;
+      }
+      at[i][0] = Math.max(60, Math.min(1380, at[i][0]));
+      at[i][1] = Math.max(60, Math.min(590, at[i][1]));
+    }
+  return at
+    .map(
+      ([x, y], i) =>
+        `<path d="M${points[i][0].toFixed(1)} ${points[i][1].toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${PALETTE.ink}" stroke-width="5"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${BADGE}" fill="${PALETTE.ink}" stroke="${PALETTE.shell}" stroke-width="5"/><text x="${x.toFixed(1)}" y="${(y + 15).toFixed(1)}" text-anchor="middle" fill="${PALETTE.shell}">${i + 1}</text>`,
+    )
+    .join("");
+}
+
+/**
+ * The chart in three layers. The moving water lies between the seabed and the marks, and the evening's
+ * and night's tint between the marks and the names, so that these stay easy to read.
+ */
+function buildHeroMap(detail: AtlasSiteDetail): {
+  seabed: string;
+  marks: string;
+  names: string;
+  /** What the numbered markers of a phone's chart stand for. */
+  key: string;
+  view: { s: number; u0: number; v0: number };
+  start: [number, number];
+} {
   const MW = 1440;
   const MH = 650;
   const { topo } = detail;
   const { s, u0, v0 } = defaultViewForSite(detail);
-  const { G } = prepareTopo(topo);
+  // The ground as the chart draws it.
+  const { chart } = prepareTopo(topo);
   const X = (u: number, v: number): [number, number] => [
     (u - u0) * s,
     (v - v0) * s,
   ];
 
-  let out = renderTopoSvg(topo, MW, MH, s, u0, v0, { lines: true });
+  const seabed = renderTopoSvg(topo, MW, MH, s, u0, v0, { lines: true });
+  let out = "",
+    names = "";
 
-  // Depth contour labels along the right edge
+  // Depth contour labels along the right edge, below the time of day panel
   const labelU = u0 + (MW - 88) / s;
   const labelI = Math.max(
     0,
@@ -129,11 +177,11 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
   );
   for (let d = 5; d <= 30; d += 5) {
     let j = 0;
-    while (j < topo.h - 1 && G[labelI + j * topo.w] > -d) j++;
+    while (j < topo.h - 1 && chart[labelI + j * topo.w] > -d) j++;
     if (j === 0 || j === topo.h - 1) continue; // this depth is not crossed here
     const [, py] = X(labelU, topo.z0 + j * topo.step);
-    if (py > 38 && py < MH - 24) {
-      out += `<text class="iso" x="${(MW - 70).toFixed(1)}" y="${(py + 5).toFixed(1)}" style="stroke:${depthTint(d)}" fill="${d > 22 ? PALETTE.shell : PALETTE.ink}">${d} m</text>`;
+    if (py > 200 && py < MH - 24) {
+      names += `<text class="iso" x="${(MW - 70).toFixed(1)}" y="${(py + 5).toFixed(1)}" style="stroke:${depthTint(d)}" fill="${d > 22 ? PALETTE.shell : PALETTE.ink}">${d} m</text>`;
     }
   }
 
@@ -149,8 +197,14 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
 
   const [bx, by] = X(topo.start.p[0], topo.start.p[1]);
   const taken: Box[] = [
-    [0, 0, Math.min(800, 60 + detail.name.length * 52), 185], // title
-    [900, 0, 1440, 100], // figures
+    // the title, on two lines if it is long
+    [
+      0,
+      0,
+      Math.min(800, 60 + detail.name.length * 52),
+      detail.name.length > 16 ? 210 : 155,
+    ],
+    [780, 0, 1440, 145], // figures, which are relatively larger on a narrower chart
     [1270, 455, 1390, 580], // compass
   ];
   for (const l of topo.landmarks) {
@@ -174,6 +228,7 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
   const startRight = startClash(rightStartBox) < startClash(leftStartBox);
   taken.push(startRight ? rightStartBox : leftStartBox);
 
+  const named: { at: [number, number]; label: string }[] = [];
   for (let idx = 0; idx < topo.landmarks.length; idx++) {
     const l = topo.landmarks[idx];
     const [x, y] = X(l.p[0], l.p[1]);
@@ -182,11 +237,20 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
       l.labelOffset ??
       (detail.id === "usat-liberty" ? libertyOffsets[l.name] : undefined);
     if (detail.id === "usat-liberty" && !preset) continue;
+    named.push({
+      at: [x, y],
+      label: `${esc(l.name)}${l.depth != null ? ` <span>${l.depth} m</span>` : ""}`,
+    });
     const width = Math.max(44, l.name.length * 9.6);
-    const [dx, dy] = preset ?? placeLabel(x, y, width, taken);
+    // A hand-set place under the name gives way to a free one.
+    const set =
+      preset && (x + preset[0] - width / 2 > 440 || y + preset[1] > 190)
+        ? preset
+        : undefined;
+    const [dx, dy] = set ?? placeLabel(x, y, width, taken);
     const ex = Math.max(90, Math.min(MW - 90, x + dx));
     const ey = Math.max(60, Math.min(MH - 60, y + dy));
-    if (!preset) {
+    if (!set) {
       const cy = ey + (dy < 0 ? -20 : 24);
       taken.push([ex - width / 2, cy - 24, ex + width / 2, cy + 22]);
     }
@@ -198,29 +262,32 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
       0,
       Math.min(topo.h - 1, Math.round((ey / s + v0 - topo.z0) / topo.step)),
     );
-    const under = -G[vx + vy * topo.w];
+    const under = -chart[vx + vy * topo.w];
     const onRock =
       !!topo.floor &&
       topo.wreckless &&
       prepareReef(topo).rise[vx + vy * topo.w] > CLEAR;
     const onWreck = !topo.wreckless && topo.mat[vx + vy * topo.w] >= 3;
     const ha = onRock || onWreck ? ROCK_HALO : depthTint(under);
-    const dk = preset
+    const dk = set
       ? !onRock && !onWreck && (isDeepChart(detail) || ey > 420)
       : under > 20 && !onRock && !onWreck;
-    out += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${dk ? PALETTE.shell : PALETTE.ink}" stroke-width="1.6"/>`;
-    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${PALETTE.shell}" stroke="${PALETTE.ink}" stroke-width="2"/>`;
-    out += `<g class="lm" stroke="${ha}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${dk ? PALETTE.shell : PALETTE.ink}">`;
-    out += `<text x="${ex.toFixed(1)}" y="${(ey + (dy < 0 ? -26 : 20)).toFixed(1)}" text-anchor="middle">${esc(l.name)}</text>`;
+    names += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${dk ? PALETTE.shell : PALETTE.ink}" stroke-width="1.6"/>`;
+    names += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${PALETTE.shell}" stroke="${PALETTE.ink}" stroke-width="2"/>`;
+    names += `<g class="lm" stroke="${ha}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${dk ? PALETTE.shell : PALETTE.ink}">`;
+    names += `<text x="${ex.toFixed(1)}" y="${(ey + (dy < 0 ? -26 : 20)).toFixed(1)}" text-anchor="middle">${esc(l.name)}</text>`;
     if (l.depth != null) {
-      out += `<text class="s" x="${ex.toFixed(1)}" y="${(ey + (dy < 0 ? -8 : 38)).toFixed(1)}" text-anchor="middle">${l.depth} m</text>`;
+      names += `<text class="s" x="${ex.toFixed(1)}" y="${(ey + (dy < 0 ? -8 : 38)).toFixed(1)}" text-anchor="middle">${l.depth} m</text>`;
     }
-    out += `</g>`;
+    names += `</g>`;
   }
+
+  names = `<g class="written">${names}</g><g class="badges">${buildBadges(named.map((n) => n.at))}</g>`;
+  const key = named.map((n) => `<li>${n.label}</li>`).join("");
 
   // Start point beacon
   const [sx, sy] = X(topo.start.p[0], topo.start.p[1]);
-  out += renderReadyMarker(sx, sy, 8);
+  names += renderReadyMarker(sx, sy, 8);
   const startLabelX = startRight ? sx + 24 : sx - 24;
   const startAnchor = startRight ? "start" : "end";
   const startCell =
@@ -230,10 +297,10 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     Math.round((topo.start.p[1] - topo.z0) / topo.step) * topo.w;
   const startOnRock =
     !!topo.floor && topo.wreckless && prepareReef(topo).rise[startCell] > CLEAR;
-  out += `<g class="lm" stroke="${startOnRock ? ROCK_HALO : depthTint(31)}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${startOnRock ? PALETTE.ink : PALETTE.shell}"><text x="${startLabelX.toFixed(1)}" y="${(sy + 2).toFixed(1)}" text-anchor="${startAnchor}">You start here</text><text class="s" x="${startLabelX.toFixed(1)}" y="${(sy + 20).toFixed(1)}" text-anchor="${startAnchor}">${topo.start.depth} m</text></g>`;
+  names += `<g class="lm" stroke="${startOnRock ? ROCK_HALO : depthTint(31)}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${startOnRock ? PALETTE.ink : PALETTE.shell}"><text x="${startLabelX.toFixed(1)}" y="${(sy + 2).toFixed(1)}" text-anchor="${startAnchor}">You start here</text><text class="s" x="${startLabelX.toFixed(1)}" y="${(sy + 20).toFixed(1)}" text-anchor="${startAnchor}">${topo.start.depth} m</text></g>`;
 
   // Scale bar (0, 20, 40 m)
-  const sbX = 882 - 40 * s; // ends before the Start button
+  const sbX = 882 - 40 * s;
   const sbY = 592;
   for (let i = 0; i < 4; i++) {
     out += `<rect x="${(sbX + i * 10 * s).toFixed(1)}" y="${sbY}" width="${(10 * s).toFixed(1)}" height="9" fill="${i % 2 ? PALETTE.shell : PALETTE.ink}" stroke="${PALETTE.shell}" stroke-width="1.5"/>`;
@@ -252,18 +319,30 @@ function buildHeroMapSvg(detail: AtlasSiteDetail): string {
     isDeepChart(detail) ? PALETTE.shell : PALETTE.ink,
   );
   out += renderChartFrame(MW, MH, 16, 44);
-  return out;
+  return {
+    seabed,
+    marks: out,
+    names,
+    key,
+    view: { s, u0, v0 },
+    start: [sx, sy],
+  };
 }
 
-/** Each site's chosen month and time: changing tab draws the page anew. */
+export type SiteTab = "conditions" | "animals";
+
+const TABS: readonly SiteTab[] = ["conditions", "animals"];
+
+/** Each site's chosen month and time, kept for a later visit. */
 const choices = new Map<string, When>();
 
+/** Draws the site's page, and returns the function that switches its tab. */
 export function renderSitePage(
   detail: AtlasSiteDetail,
   container: HTMLElement,
-  initialTab: "map" | "animals",
+  initialTab: SiteTab,
   onNavigate: (hash: string) => void,
-): void {
+): (tab: SiteTab) => void {
   let tab = initialTab;
   // Default to November (index 10) for USAT Liberty to match approved design, else current month.
   const when: When = choices.get(detail.id) ?? {
@@ -280,141 +359,172 @@ export function renderSitePage(
 
   const page = document.createElement("main");
   page.className = "site-page";
+  const place =
+    [detail.region, detail.country].filter(Boolean).join(", ") || "–";
 
-  function render(): void {
-    const place =
-      [detail.region, detail.country].filter(Boolean).join(", ") || "–";
-    const tabBar = document.createElement("div");
-    tabBar.className = "site-tabs";
-    tabBar.setAttribute("role", "tablist");
-    tabBar.innerHTML = `
-      <button type="button" role="tab" aria-selected="${tab === "map"}" class="${tab === "map" ? "on" : ""}" data-tab="map">Map and conditions</button>
-      <button type="button" role="tab" aria-selected="${tab === "animals"}" class="${tab === "animals" ? "on" : ""}" data-tab="animals">Animals <small>${fmtCount(detail.speciesCount, detail.speciesMore)}</small></button>
-    `;
-    tabBar.addEventListener("click", (e) => {
-      const btn = (e.target as HTMLElement).closest("button");
-      if (!btn) return;
-      const next = btn.dataset.tab as "map" | "animals";
-      if (next === tab) return;
-      tab = next;
-      onNavigate(
-        next === "animals"
-          ? `#/site/${encodeURIComponent(detail.id)}/animals`
-          : `#/site/${encodeURIComponent(detail.id)}`,
-      );
-      render();
+  const hero = document.createElement("section");
+  hero.className = isDeepChart(detail) ? "site-hero deep" : "site-hero";
+  const map = buildHeroMap(detail);
+  hero.innerHTML = `
+    <div class="site-chart">
+      <svg class="site-hero-map" viewBox="0 0 1440 650" role="img" aria-label="Depth map of ${esc(detail.name)}">${map.seabed}</svg>
+      <canvas class="site-sea" aria-hidden="true"></canvas>
+      <svg class="site-hero-map site-hero-marks" viewBox="0 0 1440 650" aria-hidden="true">${map.marks}</svg>
+      <div class="site-light"></div>
+      <svg class="site-hero-map site-hero-marks site-hero-names" viewBox="0 0 1440 650" aria-hidden="true">${map.names}</svg>
+    </div>
+    <ol class="chart-key">${map.key}</ol>
+    <div class="site-hero-title${detail.name.length > 16 ? " long" : ""}">
+      <h1>${esc(detail.name)}</h1>
+      <p>${esc(place)}</p>
+    </div>
+    <div class="site-hero-stats">${buildHeroStats(detail, when.month)}</div>
+    <div class="site-stamp">Not For Navigation</div>
+  `;
+
+  const tabBar = document.createElement("div");
+  tabBar.className = "site-tabs";
+  tabBar.setAttribute("role", "tablist");
+  tabBar.innerHTML = `
+    <button type="button" role="tab" id="site-tab-conditions" aria-controls="site-panel-conditions" data-tab="conditions">Conditions</button>
+    <button type="button" role="tab" id="site-tab-animals" aria-controls="site-panel-animals" data-tab="animals">Animals <small>${fmtCount(detail.speciesCount, detail.speciesMore)}</small></button>
+  `;
+  const buttons = [...tabBar.querySelectorAll<HTMLButtonElement>("button")];
+  const panels = TABS.map((name) => {
+    const panel = document.createElement("div");
+    panel.className = "site-panel";
+    panel.id = `site-panel-${name}`;
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", `site-tab-${name}`);
+    return panel;
+  });
+  const [conditions, animals] = panels;
+
+  // Month and time of day, and the cross section
+  const low = document.createElement("section");
+  low.className = "site-low";
+  low.innerHTML = `
+    <h2>Depth profile</h2>
+    <svg class="site-section-svg" viewBox="0 0 960 352" role="img" aria-label="Depth profile">${renderCrossSectionSvg(detail.topo, 960, 352, { labels: true, maxDepth: 36 })}</svg>
+  `;
+  conditions.append(buildWhen(detail, when, hero, page), low);
+  const diveBar = page.querySelector(".site-dive-bar");
+  page.append(hero, tabBar, ...panels);
+  if (diveBar) page.appendChild(diveBar);
+
+  /** Only what follows the tab bar changes: the map above it runs on, and the page stays where it is. */
+  function show(next: SiteTab): void {
+    tab = next;
+    buttons.forEach((button) => {
+      const on = button.dataset.tab === tab;
+      button.classList.toggle("on", on);
+      button.setAttribute("aria-selected", String(on));
+      button.tabIndex = on ? 0 : -1;
     });
+    // The month may have changed since the animals were last drawn.
+    if (tab === "animals") renderAnimals();
+    conditions.hidden = tab !== "conditions";
+    animals.hidden = tab !== "animals";
+  }
 
-    page.replaceChildren();
+  function choose(next: SiteTab): void {
+    if (next === tab) return;
+    show(next);
+    const site = `#/site/${encodeURIComponent(detail.id)}`;
+    onNavigate(next === "animals" ? `${site}/animals` : site);
+  }
 
-    if (tab === "map") {
-      page.appendChild(tabBar);
-      const hero = document.createElement("section");
-      hero.className = isDeepChart(detail) ? "site-hero deep" : "site-hero";
-      hero.innerHTML = `
-        <div class="site-chart">
-          <svg class="site-hero-map" viewBox="0 0 1440 650" role="img" aria-label="Depth map of ${esc(detail.name)}">${buildHeroMapSvg(detail)}</svg>
-          <div class="site-light"></div>
-        </div>
-        <div class="site-hero-title">
-          <h1>${esc(detail.name)}</h1>
-          <p>${esc(place)}</p>
-        </div>
-        <div class="site-hero-stats">${buildHeroStats(detail, when.month)}</div>
-        <div class="site-stamp">Not For Navigation</div>
-      `;
-      page.appendChild(hero);
-      page.appendChild(buildWhen(detail, when, hero));
+  tabBar.addEventListener("click", (e) => {
+    const button = (e.target as HTMLElement).closest("button");
+    if (button) choose(button.dataset.tab as SiteTab);
+  });
+  tabBar.addEventListener("keydown", (e) => {
+    const at = TABS.indexOf(tab);
+    const to = {
+      ArrowRight: at + 1,
+      ArrowLeft: at - 1,
+      Home: 0,
+      End: TABS.length - 1,
+    }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const i = (to + TABS.length) % TABS.length;
+    buttons[i].focus({ preventScroll: true });
+    choose(TABS[i]);
+  });
 
-      // Cross section
-      const low = document.createElement("section");
-      low.className = "site-low";
-      low.innerHTML = `
-        <h2>Depth profile</h2>
-        <svg class="site-section-svg" viewBox="0 0 960 352" role="img" aria-label="Depth profile">${renderCrossSectionSvg(detail.topo, 960, 352, { labels: true, maxDepth: 36 })}</svg>
-      `;
-      page.appendChild(low);
-    } else {
-      // Animals tab
-      const head = document.createElement("div");
-      head.className = "site-animals-head";
-      head.innerHTML = `<div><h1>${esc(detail.name)}</h1><p>${esc(place)}</p></div>`;
-      head.appendChild(buildStartButton(detail.id, when));
-      page.appendChild(head);
-      page.appendChild(tabBar);
+  function renderAnimals(): void {
+    const groups: (AnimalGroup | "all")[] = [
+      "all",
+      "fish",
+      "invertebrate",
+      "coral-anemone",
+      "shark-ray",
+      ...(detail.species.some((s) => s.group === "turtle-mammal")
+        ? (["turtle-mammal"] as const)
+        : []),
+    ];
+    const countOf = (g: AnimalGroup | "all") =>
+      g === "all"
+        ? detail.species.length
+        : detail.species.filter((s) => s.group === g).length;
 
-      const groups: (AnimalGroup | "all")[] = [
-        "all",
-        "fish",
-        "invertebrate",
-        "coral-anemone",
-        "shark-ray",
-        ...(detail.species.some((s) => s.group === "turtle-mammal")
-          ? (["turtle-mammal"] as const)
-          : []),
-      ];
-      const countOf = (g: AnimalGroup | "all") =>
-        g === "all"
-          ? detail.species.length
-          : detail.species.filter((s) => s.group === g).length;
+    const filtered =
+      activeGroup === "all"
+        ? detail.species
+        : detail.species.filter((s) => s.group === activeGroup);
+    const selected: SiteSpeciesEntry | undefined =
+      filtered.find((s) => s.id === selectedId) ?? filtered[0];
+    if (selected) selectedId = selected.id;
 
-      const filtered =
-        activeGroup === "all"
-          ? detail.species
-          : detail.species.filter((s) => s.group === activeGroup);
-      const selected: SiteSpeciesEntry | undefined =
-        filtered.find((s) => s.id === selectedId) ?? filtered[0];
-      if (selected) selectedId = selected.id;
+    const rowsToShow = showAll ? filtered : filtered.slice(0, 60);
+    const maxMo = Math.max(1, ...rowsToShow.flatMap((x) => x.monthly ?? []));
 
-      const rowsToShow = showAll ? filtered : filtered.slice(0, 60);
-      const maxMo = Math.max(1, ...rowsToShow.flatMap((x) => x.monthly ?? []));
+    const body = document.createElement("div");
+    body.className = "site-animals-body";
 
-      const body = document.createElement("div");
-      body.className = "site-animals-body";
+    const listCol = document.createElement("div");
+    listCol.className = "site-animals-list";
+    const chipsHtml = groups
+      .filter((g) => g === "all" || countOf(g) > 0)
+      .map((g) => {
+        const label = g === "all" ? "All" : GROUP_LABELS[g];
+        const num =
+          g === "all"
+            ? fmtCount(detail.speciesCount, detail.speciesMore)
+            : fmtCount(countOf(g));
+        return `<button type="button" class="${activeGroup === g ? "on" : ""}" data-group="${g}">${esc(label)} <b>${num}</b></button>`;
+      })
+      .join("");
 
-      const listCol = document.createElement("div");
-      listCol.className = "site-animals-list";
-      const chipsHtml = groups
-        .filter((g) => g === "all" || countOf(g) > 0)
-        .map((g) => {
-          const label = g === "all" ? "All" : GROUP_LABELS[g];
-          const num =
-            g === "all"
-              ? fmtCount(detail.speciesCount, detail.speciesMore)
-              : fmtCount(countOf(g));
-          return `<button type="button" class="${activeGroup === g ? "on" : ""}" data-group="${g}">${esc(label)} <b>${num}</b></button>`;
-        })
-        .join("");
+    const monthHead = MONTHS_SHORT.map(
+      (m, i) => `<span class="${i === when.month ? "on" : ""}">${m[0]}</span>`,
+    ).join("");
 
-      const monthHead = MONTHS_SHORT.map(
-        (m, i) =>
-          `<span class="${i === when.month ? "on" : ""}">${m[0]}</span>`,
-      ).join("");
-
-      const rowsHtml = rowsToShow
-        .map((s) => {
-          const cells = MONTHS_SHORT.map((_, i) => {
-            const v = s.monthly?.[i] ?? 0;
-            const bg = v
-              ? mixHexColor("#DCEAD8", "#1E5058", Math.sqrt(v / maxMo))
-              : "transparent";
-            const fg = v / maxMo > 0.3 ? PALETTE.shell : PALETTE.ink;
-            return `<span class="${i === when.month ? "cur" : ""}" style="background:${bg};color:${fg}">${v || ""}</span>`;
-          }).join("");
-          const depthRange =
-            s.depthShallowM != null && s.depthDeepM != null
-              ? `${s.depthShallowM} to ${s.depthDeepM} m`
-              : "–";
-          return `<tr class="${selected?.id === s.id ? "on" : ""}" data-species="${esc(s.id)}" tabindex="0">
+    const rowsHtml = rowsToShow
+      .map((s) => {
+        const cells = MONTHS_SHORT.map((_, i) => {
+          const v = s.monthly?.[i] ?? 0;
+          const bg = v
+            ? mixHexColor("#DCEAD8", "#1E5058", Math.sqrt(v / maxMo))
+            : "transparent";
+          const fg = v / maxMo > 0.3 ? PALETTE.shell : PALETTE.ink;
+          return `<span class="${i === when.month ? "cur" : ""}" style="background:${bg};color:${fg}">${v || ""}</span>`;
+        }).join("");
+        const depthRange =
+          s.depthShallowM != null && s.depthDeepM != null
+            ? `${s.depthShallowM} to ${s.depthDeepM} m`
+            : "–";
+        return `<tr class="${selected?.id === s.id ? "on" : ""}" data-species="${esc(s.id)}" tabindex="0">
             <td><b>${esc(s.name)}</b><i>${esc(s.scientificName)}</i></td>
             <td><div class="mm-grid">${cells}</div></td>
             <td>${esc(depthRange)}</td>
             <td>${fmtCount(s.records)}</td>
           </tr>`;
-        })
-        .join("");
+      })
+      .join("");
 
-      listCol.innerHTML = `
+    listCol.innerHTML = `
         <div class="kind-chips" role="group" aria-label="Filter by kind">${chipsHtml}</div>
         <table class="species-table">
           <thead><tr><th>${activeGroup === "all" ? "All species" : esc(GROUP_LABELS[activeGroup])}, most seen first</th><th><div class="mm-grid">${monthHead}</div></th><th>Lives at</th><th>Sightings</th></tr></thead>
@@ -423,77 +533,77 @@ export function renderSitePage(
         ${rowsToShow.length < filtered.length ? `<button type="button" class="species-more">Show all ${fmtCount(filtered.length)}</button>` : ""}
       `;
 
-      listCol.addEventListener("click", (e) => {
-        const chip = (e.target as HTMLElement).closest<HTMLButtonElement>(
-          ".kind-chips button",
-        );
-        if (chip) {
-          activeGroup = chip.dataset.group as AnimalGroup | "all";
-          showAll = false;
-          render();
-          return;
-        }
-        if ((e.target as HTMLElement).closest(".species-more")) {
-          showAll = true;
-          render();
-          return;
-        }
-        const row = (e.target as HTMLElement).closest<HTMLTableRowElement>(
-          "tbody tr",
-        );
-        if (row && row.dataset.species) {
-          selectedId = row.dataset.species;
-          render();
-        }
-      });
-      listCol.addEventListener("keydown", (e) => {
-        if (e.key !== "Enter" && e.key !== " ") return;
-        const row = (e.target as HTMLElement).closest<HTMLTableRowElement>(
-          "tbody tr",
-        );
-        if (row && row.dataset.species) {
-          e.preventDefault();
-          selectedId = row.dataset.species;
-          render();
-        }
-      });
+    listCol.addEventListener("click", (e) => {
+      const chip = (e.target as HTMLElement).closest<HTMLButtonElement>(
+        ".kind-chips button",
+      );
+      if (chip) {
+        activeGroup = chip.dataset.group as AnimalGroup | "all";
+        showAll = false;
+        renderAnimals();
+        return;
+      }
+      if ((e.target as HTMLElement).closest(".species-more")) {
+        showAll = true;
+        renderAnimals();
+        return;
+      }
+      const row = (e.target as HTMLElement).closest<HTMLTableRowElement>(
+        "tbody tr",
+      );
+      if (row && row.dataset.species) {
+        selectedId = row.dataset.species;
+        renderAnimals();
+      }
+    });
+    listCol.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const row = (e.target as HTMLElement).closest<HTMLTableRowElement>(
+        "tbody tr",
+      );
+      if (row && row.dataset.species) {
+        e.preventDefault();
+        selectedId = row.dataset.species;
+        renderAnimals();
+      }
+    });
 
-      const detCol = document.createElement("aside");
-      detCol.className = "species-detail";
-      if (selected) {
-        const media = buildAnimalLoop(
-          selected.loopUrl,
-          selected.stillUrl,
-          selected.name,
-          detail.id,
-        );
-        if (media) {
-          media.classList.add("species-media");
-          detCol.appendChild(media);
-        }
+    const detCol = document.createElement("aside");
+    detCol.className = "species-detail";
+    if (selected) {
+      const media = buildAnimalLoop(
+        selected.loopUrl,
+        selected.stillUrl,
+        selected.name,
+        detail.id,
+      );
+      if (media) {
+        media.classList.add("species-media");
+        detCol.appendChild(media);
+      }
 
-        const maxS = Math.max(1, ...(selected.monthly ?? [1]));
-        const bars = MONTHS_SHORT.map((m, i) => {
-          const v = selected.monthly?.[i] ?? 0;
-          const h = v > 0 ? Math.max(3, (v / maxS) * 60) : 0;
-          return `<div class="species-mini-bar ${i === when.month ? "on" : ""}"><i style="height:${h.toFixed(0)}px"></i><span>${m[0]}</span></div>`;
-        }).join("");
+      const maxS = Math.max(1, ...(selected.monthly ?? [1]));
+      const bars = MONTHS_SHORT.map((m, i) => {
+        const v = selected.monthly?.[i] ?? 0;
+        const h = v > 0 ? Math.max(3, (v / maxS) * 60) : 0;
+        return `<div class="species-mini-bar ${i === when.month ? "on" : ""}"><i style="height:${h.toFixed(0)}px"></i><span>${m[0]}</span></div>`;
+      }).join("");
 
-        const surveyText =
-          selected.surveys != null
-            ? detail.totalSurveys != null
-              ? `${selected.surveys} of ${detail.totalSurveys}`
-              : String(selected.surveys)
-            : "–";
+      const surveyText =
+        selected.surveys != null
+          ? detail.totalSurveys != null
+            ? `${selected.surveys} of ${detail.totalSurveys}`
+            : String(selected.surveys)
+          : "–";
 
-        const depthText =
-          selected.depthShallowM != null && selected.depthDeepM != null
-            ? `Lives from ${selected.depthShallowM} to ${selected.depthDeepM} m`
-            : "Depth range unknown";
+      const depthText =
+        selected.depthShallowM != null && selected.depthDeepM != null
+          ? `Lives from ${selected.depthShallowM} to ${selected.depthDeepM} m`
+          : "Depth range unknown";
 
-        const detBody = document.createElement("div");
-        detBody.className = "species-detail-body";
-        detBody.innerHTML = `
+      const detBody = document.createElement("div");
+      detBody.className = "species-detail-body";
+      detBody.innerHTML = `
           <h2>${esc(selected.name)}</h2>
           <p><i>${esc(selected.scientificName)}</i></p>
           <div class="species-facts">
@@ -503,20 +613,25 @@ export function renderSitePage(
           </div>
           <h3>Seen here by month</h3>
           <div class="species-mini-bars">${bars}</div>
-          <h3>Where on the ${detail.isWreck ? "wreck" : "site"}</h3>
-          <svg viewBox="58 22 902 290" style="width:100%;height:132px;display:block" preserveAspectRatio="none" aria-hidden="true">${renderCrossSectionSvg(detail.topo, 960, 352, { labels: false, maxDepth: 36 })}</svg>
           <p class="species-depth-note">${esc(depthText)}</p>
         `;
-        detCol.appendChild(detBody);
-      }
-
-      body.append(listCol, detCol);
-      page.appendChild(body);
+      detCol.appendChild(detBody);
     }
+
+    body.append(listCol, detCol);
+    animals.replaceChildren(body);
   }
 
-  render();
+  show(tab);
   container.replaceChildren(page);
+  startSiteSea(
+    hero.querySelector<HTMLElement>(".site-chart")!,
+    hero.querySelector<HTMLCanvasElement>(".site-sea")!,
+    detail,
+    map.view,
+    map.start,
+  );
+  return show;
 }
 
 function mixHexColor(a: string, b: string, t: number): string {

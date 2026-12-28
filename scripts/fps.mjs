@@ -11,6 +11,7 @@
 import { chromium } from "@playwright/test";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { countFrames } from "./frame-rate.mjs";
 import { startDistServer } from "./serve-dist.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -50,36 +51,13 @@ for (const t of [original, candidate, candidate, original, wreck, wreck]) {
     // full quality throughout, so that a slow run is measured and not answered with less detail
     t.url +
       (t.url.includes("?") ? "&" : "?") +
-      ["quality=full", query].filter(Boolean).join("&"),
+      ["quality=full", "loading=off", query].filter(Boolean).join("&"),
   );
   await page.waitForFunction(() => window.__ready === 1, null, {
     timeout: 90_000,
   });
   // Counts frames for 4.5 s after a 1.5 s warm-up.
-  const r = await page.evaluate(
-    () =>
-      new Promise((done) => {
-        const start = performance.now(),
-          times = [];
-        const tick = () => {
-          const now = performance.now();
-          if (now - start > 1500) times.push(now);
-          if (now - start < 6000) requestAnimationFrame(tick);
-          else
-            done({
-              fps: (1000 * (times.length - 1)) / (times.at(-1) - times[0]),
-              width: (
-                document.querySelector("canvas") ??
-                document
-                  .querySelector("scuba-dive")
-                  .shadowRoot.querySelector("canvas")
-              ).width,
-              at: window.__cam.p.map((x) => +x.toFixed(1)),
-            });
-        };
-        tick();
-      }),
-  );
+  const r = await countFrames(page);
   console.log(
     `${t.name.padEnd(9)} ${r.fps.toFixed(1)} fps, ${r.width} px wide, camera at ${r.at}`,
   );

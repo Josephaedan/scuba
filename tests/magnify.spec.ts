@@ -1,5 +1,8 @@
 // The magnified view: E, or setMagnified, looks closely at the patch in the crosshair.
 import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { entryJson, root } from "./entries";
 import { busy, guard, openDive, target } from "./helpers";
 import { held, installProbes, NOTHING } from "./probes";
 
@@ -103,7 +106,7 @@ const state = (page: Page) =>
 const apart = (a: number[], b: number[]) =>
   Math.hypot(...a.map((x, i) => x - b[i]));
 
-const url = `${target}?view=first&schedule=off`;
+const url = `${target}?view=first&schedule=off&current=off`;
 
 declare global {
   interface Window {
@@ -439,3 +442,86 @@ for (const [name, host] of [
     ).toBe(true);
     expect(g.problems).toEqual([]);
   });
+
+/** Richelieu Rock's nudibranchs, in a current far stronger than a diver can drift with. */
+function inStrongCurrent() {
+  const site = JSON.parse(
+    readFileSync(resolve(root, "sites/richelieu-rock.json"), "utf8"),
+  ) as {
+    species: { id: string }[];
+    conditions: { current: unknown };
+  };
+  site.species = site.species.filter(
+    (s) => entryJson(s.id)?.family === "nudibranch",
+  );
+  site.conditions.current = { speed: 2.5, bearing: 90, guess: true };
+  return { site, entries: site.species.map((s) => entryJson(s.id)) };
+}
+
+/** Opens or closes the view and reports the diver's speed, m/s, in each frame of the next `ms`. */
+const speeds = (page: Page, on: boolean, ms: number) =>
+  page.evaluate(
+    ([on, ms]) =>
+      new Promise<{ speed: number[]; nearest: number; moved: number }>(
+        (done) => {
+          const from = [...window.__cam.p],
+            speed: number[] = [];
+          let was = from,
+            at = performance.now(),
+            nearest = Infinity;
+          const t0 = at;
+          window.__demo!.dive!.setMagnified(on as boolean);
+          const step = (now: number) => {
+            const p = [...window.__cam.p],
+              dt = Math.min(0.05, (now - at) / 1000);
+            if (dt > 0.004)
+              speed.push(Math.hypot(...p.map((x, i) => x - was[i])) / dt);
+            nearest = Math.min(nearest, window.__t.smp(p));
+            was = p;
+            at = now;
+            if (now - t0 < (ms as number)) requestAnimationFrame(step);
+            else
+              done({
+                speed,
+                nearest,
+                moved: Math.hypot(...p.map((x, i) => x - from[i])),
+              });
+          };
+          requestAnimationFrame(step);
+        },
+      ),
+    [on, ms] as const,
+  );
+
+test("in a strong current the diver holds position while magnified, easing in and out", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await page.addInitScript((b) => {
+    window.__bundle = b as never;
+  }, inStrongCurrent());
+  await openDive(page, `${target}?view=first&schedule=off`);
+  const animal = await faceAnimal(page);
+  const taking = await speeds(page, true, 2000);
+  const open = await state(page);
+  expect(open.magnified).toBe(true);
+  expect(apart(open.eye, animal.p), "the animal is in view").toBeLessThan(0.45);
+  expect(taking.moved, "carried no farther once asked").toBeLessThan(0.2);
+  expect(taking.nearest, "not pushed into the rock").toBeGreaterThan(0.55);
+  // part speeds on the way: neither a dead stop nor a sudden start
+  const part = (v: number) => v > 0.06 && v < 0.25;
+  expect(taking.speed.filter(part).length, "eases in").toBeGreaterThan(3);
+  await busy(page, 1500);
+  expect(apart((await state(page)).diver, open.diver), "holds").toBeLessThan(
+    0.005,
+  );
+  const leaving = await speeds(page, false, 1500);
+  expect(
+    leaving.speed.slice(0, 2).every((v) => v < 0.12),
+    "no jerk",
+  ).toBe(true);
+  expect(leaving.speed.filter(part).length, "eases out").toBeGreaterThan(3);
+  expect(Math.max(...leaving.speed), "lets go").toBeGreaterThan(0.25);
+  expect(leaving.nearest).toBeGreaterThan(0.55);
+  expect(g.problems).toEqual([]);
+});

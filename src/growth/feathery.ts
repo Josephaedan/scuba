@@ -1,4 +1,5 @@
 // The fine growth: black coral bushes, whip corals, feather hydroids and low turf.
+import { hypot2 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
 import { curve, ReefMesh, SKIN, type Look } from "./builder";
@@ -175,7 +176,7 @@ function clumps(m: ReefMesh, R: Rng, level: Level, fine: Rng | null): void {
       across: Vec3 = [jitter(), jitter() * 0.3, jitter()],
       shade = R.range(0.8, 1.4);
     if (i % step) continue;
-    foot[1] = 0.03 * (1 - (Math.hypot(foot[0], foot[2]) / 0.56) ** 2) - 0.012;
+    foot[1] = 0.03 * (1 - (hypot2(foot[0], foot[2]) / 0.56) ** 2) - 0.012;
     const w = 0.0042 * [1, 2.8, 5][level],
       tip = add(foot, lean, h),
       look = { part: SKIN.turf, ph: i, shade };

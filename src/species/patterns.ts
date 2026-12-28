@@ -192,6 +192,8 @@ const mark = z.discriminatedUnion("type", [
     radius: num,
     from: num.optional(),
     to: num.optional(),
+    /** How close they are packed round the body against along it. Default 0.45. */
+    around: num.positive().optional(),
   }),
   /** Fine parallel lines. `angle` 0 makes upright lines, 1.57 lengthwise ones. `warp` is how wavy they are. */
   part("lines", {
@@ -252,7 +254,7 @@ function markCode(m: z.infer<typeof mark>): string {
     }
     case "dots":
       return put(
-        `(1.-ss_(${f(m.radius * 0.7)},${f(m.radius)},cell(vec2f(q.s*${f(m.density)},q.a*${f(m.density * 0.45)})).x))${between(m.from, m.to)}`,
+        `(1.-ss_(${f(m.radius * 0.7)},${f(m.radius)},cell(vec2f(q.s*${f(m.density)},q.a*${f(m.density * (m.around ?? 0.45))})).x))${between(m.from, m.to)}`,
       );
     case "lines":
       return put(

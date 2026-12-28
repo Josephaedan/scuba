@@ -1,5 +1,6 @@
 // The hard coral families: massive mounds, tables, branching clumps, tiered leaves and encrusting patches.
 // Corallites are shaded from the spacing in the species data; polyps come out of them at night.
+import { hypot3 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
 import { curve, ReefMesh, SKIN, sphere } from "./builder";
@@ -81,7 +82,7 @@ export class Massive extends ReefFamily {
       at,
       (_, v, p) => {
         // how far a lobe stands out from the plain dome, 1 in the groove between two
-        const out = Math.hypot(p[0] / 0.47, p[1] / f.height, p[2] / 0.47);
+        const out = hypot3(p[0] / 0.47, p[1] / f.height, p[2] / 0.47);
         return {
           part: SKIN.stony,
           shade:

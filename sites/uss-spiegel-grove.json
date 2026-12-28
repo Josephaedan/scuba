@@ -1103,7 +1103,7 @@
               "starboard": -7,
               "above": 16.4
             },
-            "size": [1.25, 72, 0],
+            "size": [1.25, 72, 1],
             "source": "Wikimedia Commons photos of the wreck (4.jpg, 5.jpg): breeches, boxes, handwheels and brackets about the carriage (shapes guessed)"
           },
           {
@@ -1114,7 +1114,7 @@
               "starboard": 7,
               "above": 16.4
             },
-            "size": [1.25, 72, 0],
+            "size": [1.25, 72, 1],
             "source": "Wikimedia Commons photos of the wreck (4.jpg, 5.jpg): breeches, boxes, handwheels and brackets about the carriage (shapes guessed)"
           },
           {
@@ -1125,7 +1125,7 @@
               "starboard": -7.5,
               "above": 16.4
             },
-            "size": [1.25, 68, 0],
+            "size": [1.25, 68, 1],
             "source": "Wikimedia Commons photos of the wreck (4.jpg, 5.jpg): breeches, boxes, handwheels and brackets about the carriage (shapes guessed)"
           },
           {
@@ -1136,7 +1136,7 @@
               "starboard": 7.5,
               "above": 16.4
             },
-            "size": [1.25, 74, 0],
+            "size": [1.25, 74, 1],
             "source": "Wikimedia Commons photos of the wreck (4.jpg, 5.jpg): breeches, boxes, handwheels and brackets about the carriage (shapes guessed)"
           },
           {

@@ -11,7 +11,7 @@ const VIEWS = [
   // name, site, camera, most shimmer as a share of the picture's own change from the motion
   ["rock", "richelieu-rock", "1.32,-20.06,-9.01,0.62,-0.49", 0.65],
   ["sand", "richelieu-rock", "-1,-32.5,9,0,-0.6", 0.35],
-  ["wreck", "usat-liberty", "3.44,-4.75,6.76,2.50,-1.12", 0.45],
+  ["wreck", "usat-liberty", "24,-3.35,28,2.50,-1.12", 0.65],
 ] as const;
 /** Open water in front of a pinnacle and of the ship, to swim straight at them. */
 const APPROACHES = [

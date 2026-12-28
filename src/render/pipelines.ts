@@ -5,7 +5,7 @@ import { REEF } from "../shaders/reef";
 import { SOFTCORAL } from "../shaders/softcoral";
 import { VEGETATION } from "../shaders/vegetation";
 import { DIVER } from "../shaders/diver";
-import { FISH, CULL } from "../shaders/fish";
+import { FISH, CULL, SUPPLE_FISH } from "../shaders/fish";
 import { graphic } from "../shaders/graphic";
 import { MACRO, MACRO_SHADE } from "../shaders/macro";
 import { MACRO_ROCK_VS } from "../macro/rock";
@@ -14,6 +14,7 @@ import { POST } from "../shaders/post";
 import { SKY } from "../shaders/sky";
 import { shag } from "../shaders/shag";
 import { SNOW } from "../shaders/snow";
+import { TERRAIN_DEPTH } from "../shaders/terrain";
 import { DF, HF, mod } from "./gpu";
 
 /* Every pipeline here is compiled off the graphics process's main thread, side by side. Compiled in place they
@@ -82,9 +83,9 @@ export function pipe(
 
 export interface Pipelines {
   pT: GPURenderPipeline;
-  /** Lays the ground's depth down before anything is shaded, where a wreck asks for it. */
-  pZ?: GPURenderPipeline;
   pSea?: GPURenderPipeline;
+  /** The ground of a wreck or slope site again, depth only. */
+  pDepth?: GPURenderPipeline;
   pF: GPURenderPipeline;
   pS: GPURenderPipeline;
   pN: GPURenderPipeline;
@@ -95,6 +96,8 @@ export interface Pipelines {
   pA?: GPURenderPipeline;
   /** The flocking of big animals, where a site has a school of them. */
   pBig?: GPUComputePipeline;
+  /** The big swimmers that move as fish do. */
+  pSupple?: GPURenderPipeline;
 }
 
 /** Soft corals and sea fans: ten floats per vertex, sixteen per instance, with alpha to coverage for fine edges. */
@@ -181,10 +184,28 @@ export function shagPipeline(
   ]);
 }
 
-const DEPTH_ONLY = `
-@vertex fn vsDepth(@location(0)p:vec3f)->@invariant @builtin(position) vec4f{return g.vp*vec4f(p,1.);}
-@fragment fn fsDepth()->@location(0)vec4f{return vec4f(0.);}
-`;
+/** Writes the ground's depth and no colour, from the first of its vertex buffers. */
+function depthPipeline(dev: GPUDevice): Promise<GPURenderPipeline> {
+  const m = mod(dev, TERRAIN_DEPTH, "terrain depth");
+  return quiet(
+    dev.createRenderPipelineAsync({
+      label: "terrain depth",
+      layout: "auto",
+      vertex: {
+        module: m,
+        buffers: [{ arrayStride: 32, attributes: fl([0, 3]) }],
+      },
+      // the pass has a colour target, which this leaves alone
+      fragment: { module: m, targets: [{ format: HF, writeMask: 0 }] },
+      depthStencil: {
+        format: DF,
+        depthWriteEnabled: true,
+        depthCompare: "less-equal",
+      },
+      multisample: { count: 4 },
+    }),
+  );
+}
 
 /** Terrain, fish, sky, snow and post, in the prototype's order. `query` is the terrain's WGSL. */
 export function scenePipelines(
@@ -195,15 +216,8 @@ export function scenePipelines(
   layered: boolean,
   /** The animals in the graphic look. */
   drawn: boolean,
-  depthFirst = false,
 ) {
-  // Both pipelines must put a vertex at exactly the same place.
-  const ground = depthFirst
-    ? terrain.replace(
-        "@builtin(position)c:vec4f",
-        "@invariant @builtin(position)c:vec4f",
-      )
-    : terrain;
+  const ground = terrain;
   // The ground, reef and seabed alike. Each instance is a triangle of the reef mesh, or marks a seabed tile.
   const pT = pipe(
     dev,
@@ -231,33 +245,7 @@ export function scenePipelines(
   const pSea = layered
     ? pipe(dev, ground + query, "terrain", [], { vs: "vsSea" })
     : undefined;
-  let pZ: Promise<GPURenderPipeline> | undefined;
-  if (depthFirst && layered) {
-    const m = mod(dev, ground + query + DEPTH_ONLY, "terrain depth");
-    pZ = quiet(
-      dev.createRenderPipelineAsync({
-        label: "terrain depth",
-        layout: "auto",
-        vertex: {
-          module: m,
-          entryPoint: "vsDepth",
-          buffers: [{ arrayStride: 32, attributes: fl([0, 3]) }],
-        },
-        fragment: {
-          module: m,
-          entryPoint: "fsDepth",
-          targets: [{ format: HF, writeMask: 0 }],
-        },
-        primitive: { topology: "triangle-list", cullMode: "none" },
-        depthStencil: {
-          format: DF,
-          depthWriteEnabled: true,
-          depthCompare: "less-equal",
-        },
-        multisample: { count: 4 },
-      }),
-    );
-  }
+  const pDepth = layered ? depthPipeline(dev) : undefined;
   const pF = pipe(
     dev,
     (drawn ? graphic(FISH) : FISH) + query,
@@ -276,11 +264,11 @@ export function scenePipelines(
   });
   const pP = pipe(dev, POST + query, "post", [], { post: 1, fmt });
   return quiet(
-    Promise.all([pT, pF, pS, pN, pP, pSea, pZ]).then(
-      ([pT, pF, pS, pN, pP, pSea, pZ]) => ({
+    Promise.all([pT, pF, pS, pN, pP, pSea, pDepth]).then(
+      ([pT, pF, pS, pN, pP, pSea, pDepth]) => ({
         pT,
-        pZ,
         pSea,
+        pDepth,
         pF,
         pS,
         pN,
@@ -320,6 +308,22 @@ export function boidsPipeline(
         entryPoint: "main",
       },
     }),
+  );
+}
+
+/** The big swimmers that move as fish do, curved in their turns. Made only when a site has one. */
+export function supplePipeline(
+  dev: GPUDevice,
+  query: string,
+  /** In the graphic look. */
+  drawn: boolean,
+): Promise<GPURenderPipeline> {
+  return pipe(
+    dev,
+    (drawn ? graphic(SUPPLE_FISH) : SUPPLE_FISH) + query,
+    "supple fish",
+    [{ arrayStride: 40, attributes: fl([0, 3], [1, 3], [2, 4]) }],
+    { a2c: 1 },
   );
 }
 

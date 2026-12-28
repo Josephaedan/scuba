@@ -2,6 +2,7 @@
 // Works identically with live AudioContext and OfflineAudioContext (BaseAudioContext).
 
 import type { BreathParams } from "./breath";
+import { createRecordedBreath, type RecordedBreath } from "./recorded";
 
 function makeRng(seed: number): () => number {
   let s = seed >>> 0;
@@ -104,10 +105,12 @@ export interface DiveSynth {
 /**
  * Builds the continuous dive sound graph (reef crackle, low rumble, inflator/deflator)
  * and exposes phase-synced schedulers for regulator inhale hiss and exhale bubbles.
+ * With `breaths` those play a recording: nothing until it is there, and the made-up sound if it fails to load.
  */
 export function createDiveSynth(
   ctx: BaseAudioContext,
   destination: AudioNode,
+  breaths?: Promise<AudioBuffer>,
 ): DiveSynth {
   const input = ctx.createGain();
   input.gain.value = 1;
@@ -121,6 +124,15 @@ export function createDiveSynth(
   limiter.release.value = 0.08;
   input.connect(limiter);
   limiter.connect(destination);
+
+  let recorded: RecordedBreath | "loading" | undefined = breaths && "loading";
+  breaths?.then(
+    (buffer) => (recorded = createRecordedBreath(ctx, buffer, input)),
+    (e) => {
+      recorded = undefined;
+      console.warn("The recorded breathing is not available.", e);
+    },
+  );
 
   const pinkBuf = makeLoopingNoiseBuffer(ctx, 5.0, 101, "pink");
   const whiteBuf = makeLoopingNoiseBuffer(ctx, 4.0, 202, "white");
@@ -187,6 +199,8 @@ export function createDiveSynth(
   defSrc.connect(defBP).connect(defMod).connect(defGain).connect(input);
 
   function scheduleInhale(at: number, params: BreathParams): void {
+    if (recorded === "loading") return;
+    if (recorded) return recorded.inhale(at, params);
     const start = Math.max(ctx.currentTime, at);
     const dur = Math.max(0.4, params.duration);
     const peak = (0.3 + 0.16 * params.effort) * params.level;
@@ -238,6 +252,8 @@ export function createDiveSynth(
   }
 
   function scheduleExhale(at: number, params: BreathParams): void {
+    if (recorded === "loading") return;
+    if (recorded) return recorded.exhale(at, params);
     const start = Math.max(ctx.currentTime, at);
     const dur = Math.max(0.5, params.duration);
     const rng = makeRng(params.seed);

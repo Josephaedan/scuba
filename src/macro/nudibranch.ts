@@ -1,5 +1,6 @@
 // The nudibranch family: a soft mantle over a foot, with a wavy edge; rhinophores on the head; a ring of gills
 // (dorids), warts (phyllidias), or feelers and tufts of cerata (aeolids).
+import { hypot2 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
 import type { Paint } from "../species/macro";
@@ -129,7 +130,7 @@ export function buildNudibranch(f: Body, hi: boolean): MacroMesh {
       const dx = (s - w.s) * mantle;
       if (Math.abs(dx) > w.radius) continue;
       const dz = (t - w.t) * halfWidth(w.s) * 1.25,
-        d = Math.hypot(dx, dz) / w.radius;
+        d = hypot2(dx, dz) / w.radius;
       if (d >= 1) continue;
       const own = (1 - d * d) ** 0.75 * w.height;
       h = Math.max(h, own);

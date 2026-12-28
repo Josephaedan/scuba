@@ -1,6 +1,7 @@
 // Growth placement: scatters corals, fans, anemones, hard coral, sun coral and turf over the reef by habitat.
 import { hex } from "../maths/colour";
 import { R } from "../maths/random";
+import { Crowd } from "../maths/cells";
 import { rr } from "../maths/util";
 import { add, norm } from "../maths/vec";
 import { vn } from "../maths/noise";
@@ -71,6 +72,9 @@ export const HARD = listOf("#6a5530", "#4d5a30", "#735c40", "#5a3a2a"),
     "#3f5234",
   );
 
+const root = (x: number, y: number, z: number) =>
+  Math.sqrt(x * x + y * y + z * z);
+
 /** A surface point at random on the reef. */
 export function placeGrowth(T: Terrain, site: Site): Placement {
   const { floorHeight: floorY, layered, ships } = T.field;
@@ -109,26 +113,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
     v.p[1] < -h.minDepth &&
     (!byLight || suits(h, v.p, v.l[1]));
   const inst: Growth[] = [],
-    hash = new Map<number, Growth[]>();
-  // One number for each cubic metre. A wreck site makes millions of these lookups, too many to build text for.
-  const key = (x: number, y: number, z: number) =>
-    Math.floor(x) + 2048 + 4096 * (Math.floor(y) + 2048 + 4096 * Math.floor(z));
-  const clear = (p: number[], r: number): boolean => {
-    for (let x = -1; x < 2; x++)
-      for (let y = -1; y < 2; y++)
-        for (let z = -1; z < 2; z++) {
-          const near = hash.get(key(p[0] + x, p[1] + y, p[2] + z));
-          if (!near) continue;
-          for (const o of near) {
-            const dx = o.p[0] - p[0],
-              dy = o.p[1] - p[1],
-              dz = o.p[2] - p[2];
-            if (Math.sqrt(dx * dx + dy * dy + dz * dz) < (r + o.r) * 0.62)
-              return false;
-          }
-        }
-    return true;
-  };
+    crowd = new Crowd();
   const tones = ["#6e4420", "#4e5020", "#94803e", "#5c3418"].map(hex);
   // By position, not by the random stream.
   const muted = (c: number[], p: number[]) => {
@@ -164,6 +149,9 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
       l: [V[i + 6], V[i + 7]],
     };
   };
+  // Growth is only ever added, so a place too full for one piece stays too full for any as large. This is the
+  // smallest piece each vertex has turned away.
+  const full = new Float64Array(T.reefN).fill(Infinity);
   const place = (
     k: number,
     want: number,
@@ -184,7 +172,11 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
       if (ships.length && v.l[0] < 0.2) continue;
       const s = rr(size[0], size[1]),
         r = s * (k == 0 ? 0.27 : k == 5 ? 0.2 : 0.5);
-      if (!clear(v.p, r)) continue;
+      if (r >= full[v.i]) continue;
+      if (!crowd.clear(v.p, r, 0.62, root)) {
+        full[v.i] = r;
+        continue;
+      }
       const o: Growth = {
         k,
         at: v.i,
@@ -198,9 +190,7 @@ export function placeGrowth(T: Terrain, site: Site): Placement {
         f: flex,
       };
       inst.push(o);
-      const q = key(v.p[0], v.p[1], v.p[2]);
-      hash.has(q) || hash.set(q, []);
-      hash.get(q)!.push(o);
+      crowd.add(v.p, r);
       c++;
     }
   };

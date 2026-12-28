@@ -2,6 +2,7 @@
 // telegraph, a compressor. The skin of an old wreck is drawn in 0.17 m cells and melts anything this thin, so
 // these are thin sheets and rods of their own, drawn as they are. All of it is placed by noise, not by the
 // random stream.
+import { hypot2 } from "../maths/hypot";
 import type { Wreck } from "../config/parse";
 import { vn } from "../maths/noise";
 import { add, cross, len, norm, sub } from "../maths/vec";
@@ -61,7 +62,8 @@ const turned = (a: Vec3, b: Vec3, deg: number): [Vec3, Vec3] => {
   ];
 };
 
-export function crispPart(p: Part, base: Frame): Crisp {
+/** Without `drawn` only its stand-ins are made. */
+export function crispPart(p: Part, base: Frame, drawn = true): Crisp {
   const out: Crisp = { v: [], stops: [] };
   // `heading` turns it on the spot; `tilt` rolls it over about its own length.
   const [fwd, right] = turned(base.ex, base.ez, p.heading ?? 0),
@@ -84,6 +86,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
     // what lies on a floor is never seen from below
     sides = [1, -1],
   ) {
+    if (!drawn) return;
     const has = (i: number, j: number) =>
       i >= 0 &&
       j >= 0 &&
@@ -143,6 +146,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
 
   /** A rod through the points, closed at both ends. */
   function rod(path: Vec3[], radius: number, tone: number, sides = 8) {
+    if (!drawn) return;
     const m = rods();
     for (let i = 1; i < path.length; i++) {
       m.tube(path[i - 1], path[i], radius, radius, sides, tone);
@@ -842,7 +846,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
           if (
             u > 0.2 &&
             u < 0.8 &&
-            Math.hypot(
+            hypot2(
               (((u * long) % 0.55) - 0.27) / 0.08,
               (Math.abs(round) - 1.5) / 0.08,
             ) < 1
@@ -894,7 +898,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
         14,
         18,
         (u, v) => at(seat - 0.12 * v, axis - 0.45 + 0.85 * v, (u - 0.5) * 0.5),
-        (u, v) => Math.hypot(((u * 3) % 1) - 0.5, ((v * 5) % 1) - 0.5) < 0.28,
+        (u, v) => hypot2(((u * 3) % 1) - 0.5, ((v * 5) % 1) - 0.5) < 0.28,
         BRASS,
       );
       disc(at(long / 2 - 0.28 * long, axis + 0.08, 0), fr.ez, fr.ey, 0.3, DARK);
@@ -1043,7 +1047,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
         },
         (u, v) =>
           (u > 0.86 && Math.abs(v - 0.34) < 0.035) ||
-          Math.hypot((u - 0.45) * 0.9, v - 0.55) < 0.055 ||
+          hypot2((u - 0.45) * 0.9, v - 0.55) < 0.055 ||
           vn(u * 7, v * 7, 3) > 0.62,
         BRASS,
         0.05,
@@ -1196,7 +1200,7 @@ export function crispPart(p: Part, base: Frame): Crisp {
             (v - 0.5) * wide,
           ),
         (u, v) =>
-          Math.hypot(((u * long) % 0.34) - 0.17, ((v * wide) % 0.34) - 0.17) <
+          hypot2(((u * long) % 0.34) - 0.17, ((v * wide) % 0.34) - 0.17) <
             0.09 || vn(u * long * 2 + p.id.length, v * wide * 2, 4) > 0.45,
         ALLOY,
         0.025,

@@ -1,5 +1,8 @@
 // Frame loop: steps the diver, the buddies, the fish and the schools, then draws one frame.
+import { hypot2, hypot3 } from "../maths/hypot";
+import type { Arrival } from "./arrival";
 import type { MacroAnimal } from "../macro/macro";
+import type { Fish } from "../fish/base";
 import type { Subject } from "./magnify";
 import { updateBuddies } from "../diver/buddies";
 import { swimFish } from "../wildlife/behaviour";
@@ -19,7 +22,10 @@ import { DIVER, MACRO_DIVER } from "../macro/place";
 import { tightRoom } from "../diver/pose";
 /** Smaller collision radius (0.84 m wide) inside wrecks so a horizontal diver passes openings that look open without clipping. */
 const WRECK_DIVER = 0.42;
+/** How fast the diver takes and lets go their hold while looking closely, 1/s. */
+const HOLD_RATE = 5;
 import { wrap } from "../swim/swim";
+import { holdOffShore, shoreClear } from "../swim/shore";
 import {
   diverCurrentVelocity,
   sampleCurrent,
@@ -27,25 +33,8 @@ import {
   wrapSnow,
   ZERO_CURRENT,
 } from "../swim/current";
-import { concat } from "../maths/util";
 import type { Scene } from "./scene";
 import type { Vec3 } from "../maths/types";
-
-/** The keys that move the diver. */
-const SWIM_KEYS = [
-  "KeyW",
-  "KeyS",
-  "KeyA",
-  "KeyD",
-  "KeyC",
-  "Space",
-  "ControlLeft",
-  "ControlRight",
-  "ArrowUp",
-  "ArrowDown",
-  "ArrowLeft",
-  "ArrowRight",
-];
 
 /** Returns the per-frame function: one call steps the dive and draws it. The caller drives it with requestAnimationFrame. */
 /** A small animal as the magnified view picks it out. */
@@ -65,7 +54,27 @@ function subjectOf(a: MacroAnimal): Subject {
   return { p: middle(), z: a.z, host: { now: middle, open } };
 }
 
-export function createFrame(sc: Scene): (now: number) => void {
+/** The keys that move the diver. */
+const SWIM_KEYS = [
+  "KeyW",
+  "KeyS",
+  "KeyA",
+  "KeyD",
+  "KeyC",
+  "Space",
+  "ControlLeft",
+  "ControlRight",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+];
+
+/** `arrival` is what leads up to the dive, if anything does. */
+export function createFrame(
+  sc: Scene,
+  arrival: Arrival | null = null,
+): (now: number) => void {
   const {
     dev,
     cam,
@@ -102,12 +111,16 @@ export function createFrame(sc: Scene): (now: number) => void {
   // the added pieces are drawn after the prototype's, which keeps their order
   const pieces = [...inst, ...added];
   const schools = sc.schools;
-  const { pT, pZ, pSea, pF, pS, pN, pP, pB, pK, pD, pA, pBig } = pipes;
+  const { pT, pSea, pDepth, pF, pS, pN, pP, pB, pK, pD, pA, pBig, pSupple } =
+    pipes;
   const targets = sc.targets;
   let labT = 0,
     outside = false,
+    // where the shore last held the diver, while they are still being told of it
+    shore: Vec3 | null = null,
     hasGpuTiming = false,
     idEase = 1,
+    grip = 0,
     bubbleInit = false;
   // Smooth lighting blend when switching time slot mid-dive.
   let shownSlot = settings.timeSlot;
@@ -137,12 +150,15 @@ export function createFrame(sc: Scene): (now: number) => void {
     wasMagnified = mag.open;
   }
 
+  /** The way the diver faces while they wait. */
+  const first: [number, number] = [cam.yaw, cam.pit];
+
   function frame(now: number): void {
     const raw = Math.max(0, now - clk.last), // the first frame can be stamped before the build finished
       dt = Math.min(0.05, raw / 1000);
     clk.last = now;
     clk.t += dt;
-    clk.start += dt;
+    if (!arrival?.active) clk.start += dt; // the dive time begins with the dive
     clk.fr++;
     clk.ema += (raw - clk.ema) * 0.05;
     const qState = sc.quality.state;
@@ -153,7 +169,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       source: hasGpuTiming ? "gpu" : "frame",
       frameMs: raw,
       hidden: document.hidden,
-      loading: clk.fr < 2,
+      loading: clk.fr < 2 || arrival?.active,
       dt,
     });
     // looking closely costs more a pixel, and most of that picture is soft, so fewer are drawn
@@ -161,9 +177,15 @@ export function createFrame(sc: Scene): (now: number) => void {
     targets.resize(clk.scale);
     const t = clk.t;
     // A kick, a turn or two fingers leave the magnified view; a key already held when it opened does not.
-    if (mag.open && (input.two || SWIM_KEYS.some((k) => tap[k] > mag.since)))
+    if (mag.asked && (input.two || SWIM_KEYS.some((k) => tap[k] > mag.since)))
       mag.set(false, t);
     const held = mag.open;
+    // From when the view is asked for, the diver holds their place against the water, as with their fins or a hand
+    // on the rock. The hold is taken and let go softly: 0 is free, 1 holds still.
+    const holding = mag.asked;
+    grip += ((holding ? 1 : 0) - grip) * (1 - Math.exp(-dt * HOLD_RATE));
+    if (Math.abs(grip - (holding ? 1 : 0)) < 0.002) grip = holding ? 1 : 0;
+    const still = grip === 1;
     // A quick tap still earns a whole kick.
     const dn = (...c: string[]) => c.some((k) => K[k]),
       kk = (...c: string[]) =>
@@ -178,9 +200,15 @@ export function createFrame(sc: Scene): (now: number) => void {
         (dn("ControlLeft", "ControlRight", "KeyC") ? 1 : 0),
       look: [cam.yaw, cam.pit],
     };
-    if (held) {
-      // the diver holds where they are: no glide, no lift and no turn
-      me.v = cam.v = [0, 0, 0];
+    const waiting = arrival?.active ?? false,
+      // where the step starts from, to hold it off the shore at its end
+      was: Vec3 = [...(cam.p as Vec3)];
+    if (waiting) [cam.yaw, cam.pit] = first;
+    if (holding || waiting) {
+      // no lift, no turn and no new kick, and what glide there was dies away
+      const glide = waiting || still ? 0 : Math.exp(-dt * HOLD_RATE);
+      me.v = cam.v = [me.v[0] * glide, me.v[1] * glide, me.v[2] * glide];
+      cam.p = add(cam.p, cam.v, dt);
       me.w = me.b = 0;
       me.kick = null;
     } else {
@@ -204,9 +232,9 @@ export function createFrame(sc: Scene): (now: number) => void {
     // Ease diver drift while a species is under the crosshair so visitors can hold steady to identify it.
     const wantEase = identify.identifying ? 0.15 : 1;
     idEase += (wantEase - idEase) * (1 - Math.exp(-dt * 4));
-    if (curCfg && !held && localCur.speed > 0) {
+    if (curCfg && !still && !waiting && localCur.speed > 0) {
       const drift = diverCurrentVelocity(localCur.v);
-      cam.p = add(cam.p, drift, dt * idEase);
+      cam.p = add(cam.p, drift, dt * idEase * (1 - grip));
     }
     // Accumulate marine snow displacement wrapped mod SNOW_BOX (never multiply a varying current by t).
     if (curCfg) {
@@ -224,7 +252,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       sc.bubbleCurrent[1] *= 1 - bk;
       sc.bubbleCurrent[2] *= 1 - bk;
     }
-    const bSp = Math.hypot(sc.bubbleCurrent[0], sc.bubbleCurrent[2]);
+    const bSp = hypot2(sc.bubbleCurrent[0], sc.bubbleCurrent[2]);
     const cd = sc.curData;
     const nextEnabled = curCfg ? 1 : 0;
     if (
@@ -256,7 +284,8 @@ export function createFrame(sc: Scene): (now: number) => void {
       dev.queue.writeBuffer(sc.curBuf, 0, cd);
     }
     const orb = K.KeyR && settings.third && !held;
-    if (!orb && !held) {
+    if (waiting) ob[0] = ob[1] = 0;
+    else if (!orb && !held) {
       const e = Math.exp(-dt * 5);
       ob[0] = wrap(ob[0]) * e;
       ob[1] *= e;
@@ -264,7 +293,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     const SF = dirOf(cam.yaw, cam.pit),
       vy = cam.yaw + ob[0],
       own = dirOf(vy, clamp(cam.pit + ob[1], -1.45, 1.45));
-    for (let i = 0; i < 3 && !held; i++) {
+    for (let i = 0; i < 3 && !still; i++) {
       const s = smp(cam.p);
       // Let the diver come much closer to the macro rock without clipping than to other rock.
       const mr = sc.macroRock?.rock;
@@ -273,11 +302,10 @@ export function createFrame(sc: Scene): (now: number) => void {
         len(sub(cam.p, mr.centre)) < mr.radius + 1.5 &&
         mr.distance(cam.p) <= baseSmp(cam.p) + 0.05;
       const inWreck = T.field.ships.length > 0;
-      const minClear = nearMacro
-        ? MACRO_DIVER
-        : inWreck && diver.tight
-          ? WRECK_DIVER
-          : DIVER;
+      const minClear = shoreClear(
+        nearMacro ? MACRO_DIVER : inWreck && diver.tight ? WRECK_DIVER : DIVER,
+        T.field.floorHeight(cam.p[0], cam.p[2]),
+      );
       if (s < minClear) {
         const n = grad(cam.p, nearMacro ? 0.12 : inWreck ? 0.25 : 0.45);
         cam.p = add(cam.p, n, minClear - s);
@@ -285,32 +313,48 @@ export function createFrame(sc: Scene): (now: number) => void {
         if (vn_ < 0) cam.v = add(cam.v, n, -vn_);
       }
     }
-    if (T.field.ships.length > 0 && diver.bodyPoints.length && !held) {
+    if (T.field.ships.length > 0 && diver.bodyPoints.length && !still) {
       for (const bp of diver.bodyPoints) {
         const s = smp(bp);
         if (s < 0.1) cam.p = add(cam.p, grad(bp, 0.2), (0.1 - s) * 0.5);
       }
     }
-    if (diver.feet && settings.third && !held) {
+    if (diver.feet && settings.third && !still) {
       const s = smp(diver.feet);
       const footMin = diver.flutter > 0.3 ? 0.25 : 0.4;
       if (s < footMin)
         cam.p = add(cam.p, grad(diver.feet), (footMin - s) * 0.35); // keep the legs out of the rock
     }
     cam.p[1] = clamp(cam.p[1], sand + 0.4, -0.8);
+    // A beach comes up to meet the surface: the diver is stopped while there is still water to swim in.
+    if (!still) {
+      const room = holdOffShore(
+        T.field.floorHeight,
+        was,
+        cam.p as Vec3,
+        cam.v,
+        dt,
+      );
+      // the message stays until they have swum clear of where they were held
+      if (room < 0.1) shore = [...(cam.p as Vec3)];
+      else if (shore && len(sub(cam.p, shore)) > 3) shore = null;
+    }
     // Nothing stops the diver at the site's boundary: beyond it they are asked to turn back.
-    const rad = Math.hypot(cam.p[0], cam.p[2]);
+    const rad = hypot2(cam.p[0], cam.p[2]);
     if (rad > reach) outside = true;
     else if (rad < reach - 2) outside = false;
     // no surge sways a diver who is looking closely
-    const body =
-      calm || held
-        ? cam.p
-        : add(cam.p, [
+    const body = calm
+      ? cam.p
+      : add(
+          cam.p,
+          [
             0.05 * Math.sin(t * 0.5),
             0.05 * Math.sin(t * 1.256),
             0.04 * Math.cos(t * 0.43),
-          ]);
+          ],
+          1 - grip,
+        );
     let e = body;
     view.fol =
       len(sub(view.fol, body)) > 4
@@ -362,6 +406,14 @@ export function createFrame(sc: Scene): (now: number) => void {
     e = shown.eye;
     view.eye = e;
     view.VF = F;
+    if (waiting)
+      arrival!.frame({
+        bones: diver.out,
+        at: body,
+        eye: e,
+        ahead: F,
+        span: tn,
+      });
     let lp = settings.third ? diver.lamp : add(add(body, Rt, 0.35), U, -0.3),
       ld = settings.third ? diver.ldir! : norm(sub(aim, lp)); // diver.pose sets ldir earlier in each frame
     const mo = settings.third
@@ -470,7 +522,7 @@ export function createFrame(sc: Scene): (now: number) => void {
     ]);
     dev.queue.writeBuffer(gu, 0, gd);
     seabed.update(e, settings.visR, undefined, qState.seabedMinLevel);
-    reef?.select(e, F, Math.atan(tn * Math.hypot(asp, 1)), qState.reefMinSplit);
+    reef?.select(e, F, Math.atan(tn * hypot2(asp, 1)), qState.reefMinSplit);
 
     // no further than there is ground for it to stand on
     const far =
@@ -480,6 +532,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       dt,
       density: qState.growthDensity,
       lodBias: qState.growthLodBias,
+      view: { eye: e, F, Rt, U, tn, asp },
     });
     // While the view is magnified, or on its way in or out, what it looks at stays, however near the diver: the
     // growth of the patch, and the host of any small animal in it.
@@ -494,30 +547,38 @@ export function createFrame(sc: Scene): (now: number) => void {
       );
     // The reef's growth, then that of the seabed tiles held now.
     // Which pieces are drawn is settled from the eye without the lens, so that none goes as it moves up.
-    for (const o of concat(pieces, seabed.growth())) {
-      const q = sub(o.p, from),
-        L = len(q),
-        // what the lens rests on takes its finest shape
-        looked = !!patch && len(sub(o.p, patch)) < 0.25 + o.s;
-      if (
-        L > far ||
-        // growth is meant to be seen at arm's length
-        (L < 0.2 + o.s * 0.15 && !looked && !hosts.has(o)) ||
-        (L > 3 && dot(q, own) / L < (asp > 2 ? 0.3 : 0.42))
-      )
-        continue;
-      const within = o.within ?? (o.k === 5 ? 17 : Infinity),
-        end = Math.min(far, within * qState.growthFar);
-      if (L > end) continue;
-      const near = zoomed ? len(sub(o.p, e)) : L;
-      corals.add(
-        o,
-        near,
-        edgeFade(L, end, qState.growthFar),
-        near / zoom,
-        looked,
-      );
-    }
+    // Hundreds of thousands of pieces are gone through every frame, so this makes nothing for one it passes over.
+    const cone = asp > 2 ? 0.3 : 0.42,
+      // a little over, so that the squares never turn away what the lengths would keep
+      beyond = far * far * 1.000001;
+    for (const group of [pieces, seabed.growth()])
+      for (const o of group) {
+        const x = o.p[0] - from[0],
+          y = o.p[1] - from[1],
+          z = o.p[2] - from[2];
+        if (x * x + y * y + z * z > beyond) continue;
+        const L = hypot3(x, y, z),
+          // what the lens rests on takes its finest shape
+          looked = !!patch && len(sub(o.p, patch)) < 0.25 + o.s;
+        if (
+          L > far ||
+          // growth is meant to be seen at arm's length
+          (L < 0.2 + o.s * 0.15 && !looked && !hosts.has(o)) ||
+          (L > 3 && (x * own[0] + y * own[1] + z * own[2]) / L < cone)
+        )
+          continue;
+        const within = o.within ?? (o.k === 5 ? 17 : Infinity),
+          end = Math.min(far, within * qState.growthFar);
+        if (L > end) continue;
+        const near = zoomed ? len(sub(o.p, e)) : L;
+        corals.add(
+          o,
+          near,
+          edgeFade(L, end, qState.growthFar),
+          near / zoom,
+          looked,
+        );
+      }
     corals.end(e, F, t);
     if (sc.vegetation.count > 0 || sc.vegetation.specimen) {
       const pushers: [number[], number][] = [[body, 1.05]];
@@ -660,7 +721,7 @@ export function createFrame(sc: Scene): (now: number) => void {
       // Emit deflate bubbles directly from the raised top white exhaust nozzle.
       ventPos = add(add(fpOrigin, fY, 0.078), fZ, 0.008);
     }
-    const speed = Math.hypot(me.v[0], me.v[1], me.v[2]);
+    const speed = hypot3(me.v[0], me.v[1], me.v[2]);
     const effort = held ? 0 : clamp((me.kick ? 0.85 : 0) + speed * 0.65, 0, 1);
     const breath = sc.sound.step(dt, effort, diver.inf, diver.def);
     dev.queue.writeBuffer(
@@ -677,16 +738,20 @@ export function createFrame(sc: Scene): (now: number) => void {
         0,
       ]),
     );
+    // A wreck or slope site's ground is drawn whole, but for the far sheet, which the seabed tiles replace.
+    const drawGround = () => {
+      p.setVertexBuffer(0, tv);
+      p.setIndexBuffer(ti, "uint32");
+      p.drawIndexed(T.sheet.first);
+      const after = T.sheet.first + T.sheet.count;
+      p.drawIndexed(T.I.length - after, 1, after);
+    };
     if (!isCutout) {
-      if (pZ) {
-        // The ground's depth alone, so that no layer behind another is shaded, of the ground or anything else.
-        const after = T.sheet.first + T.sheet.count;
-        p.setPipeline(pZ);
-        p.setBindGroup(0, bind.bZ!);
-        p.setVertexBuffer(0, tv);
-        p.setIndexBuffer(ti, "uint32");
-        p.drawIndexed(T.sheet.first);
-        p.drawIndexed(T.I.length - after, 1, after);
+      // Its depth goes down before anything, so that what it hides, of the growth and of itself, is not shaded.
+      if (pDepth) {
+        p.setPipeline(pDepth);
+        p.setBindGroup(0, bind.bDepth!);
+        drawGround();
       }
       corals.draw(p);
       sc.vegetation.draw(p);
@@ -716,8 +781,8 @@ export function createFrame(sc: Scene): (now: number) => void {
     }
     // Fish, then the animals that move in other ways.
     let drawing: GPURenderPipeline | undefined;
-    const use = (motion: number) => {
-      const next = motion ? pA! : pF;
+    const use = ({ motion, supple }: Fish) => {
+      const next = motion ? pA! : supple ? pSupple! : pF;
       if (next !== drawing) p.setPipeline((drawing = next));
     };
     if (!isBgOnly) {
@@ -729,7 +794,7 @@ export function createFrame(sc: Scene): (now: number) => void {
         ];
         for (const [n, g, k] of passes)
           if (n) {
-            use(q.F.motion);
+            use(q.F);
             p.setBindGroup(0, g);
             p.setVertexBuffer(0, FB[q.F.id][k].b);
             p.draw(FB[q.F.id][k].n, n);
@@ -739,7 +804,7 @@ export function createFrame(sc: Scene): (now: number) => void {
         for (const s of schools)
           for (const k of [0, 1]) {
             const vk = qState.schoolLoOnly ? 1 : k;
-            use(s.fish.motion);
+            use(s.fish);
             p.setBindGroup(0, s.rg[sc.flip][k]);
             p.setVertexBuffer(0, FB[s.fish.id][vk].b);
             p.drawIndirect(s.ar, k * 16);
@@ -754,13 +819,8 @@ export function createFrame(sc: Scene): (now: number) => void {
       p.setBindGroup(0, bind.bT);
       if (reef) reef.draw(p);
       else {
-        // A wreck or slope site's ground is drawn whole, but for the far sheet, which the seabed tiles replace.
-        p.setVertexBuffer(0, tv);
         p.setVertexBuffer(1, th!);
-        p.setIndexBuffer(ti, "uint32");
-        p.drawIndexed(T.sheet.first);
-        const after = T.sheet.first + T.sheet.count;
-        p.drawIndexed(T.I.length - after, 1, after);
+        drawGround();
         p.setPipeline(pSea!);
       }
       seabed.draw(p);
@@ -872,11 +932,11 @@ export function createFrame(sc: Scene): (now: number) => void {
       } else sc.hud.macroMarker(0, 0, 0);
     }
 
-    if ((labT += dt) > 0.12) {
+    if (!waiting && (labT += dt) > 0.12) {
       identify.update(F, labT, view.eye, zoom);
       sc.hud?.magnified(mag.open);
       hint();
-      sc.hud?.turnBack(outside);
+      sc.hud?.turnBack(shore ? "shallows" : outside ? "edge" : null);
       labT = 0;
       sc.hud?.readouts(
         -cam.p[1],

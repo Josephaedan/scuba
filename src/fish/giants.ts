@@ -236,10 +236,10 @@ export class WhaleShark extends Lofted<"whale-shark"> {
     [1, 0.011],
   ];
   swim = {
-    a0: 0.001,
-    a1: 0.052,
-    pow: 2.4,
-    k: 4.2,
+    a0: 0.006,
+    a1: 0.084,
+    pow: 1.7,
+    k: 4.6,
     flap: 0,
     rate: 0.55,
     stride: 0.85,
@@ -325,14 +325,14 @@ export class Hammerhead extends Lofted<"hammerhead"> {
     [1, 0.008],
   ];
   swim = {
-    // a relaxed cruiser: slow beats, and little but the tail moves
-    a0: 0.002,
-    a1: 0.05,
-    pow: 2.3,
-    k: 5,
+    // a relaxed cruiser: slow beats, but the whole body winds from behind the head to the tail
+    a0: 0.012,
+    a1: 0.093,
+    pow: 1.5,
+    k: 5.6,
     flap: 0,
     rate: 0.62,
-    stride: 1.25,
+    stride: 1.05,
   };
   protected detail(put: Put, hi: boolean) {
     // The hammer: a flat wing across the head, its front edge notched in the middle and twice to each side.
@@ -440,9 +440,9 @@ export class Dolphin extends Lofted<"dolphin"> {
     [1, 0.012],
   ];
   swim = {
-    a0: 0.003,
-    a1: 0.06,
-    pow: 2.6,
+    a0: 0.006,
+    a1: 0.09,
+    pow: 2.0,
     k: 4.0,
     flap: 0,
     rate: 1,
@@ -1020,9 +1020,9 @@ export class Seal extends Lofted<"seal"> {
     [1, 0.02],
   ];
   swim = {
-    a0: 0.003,
-    a1: 0.058,
-    pow: 2.2,
+    a0: 0.006,
+    a1: 0.088,
+    pow: 1.8,
     k: 3.6,
     flap: 0,
     rate: 0.9,

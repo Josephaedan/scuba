@@ -1,4 +1,5 @@
 // Buddies: two divers who hold formation near the swimmer and follow it with their own swimming physics.
+import { hypot2 } from "../maths/hypot";
 import { makeDiver, tightRoom } from "./pose";
 import { makeSwim, wrap } from "../swim/swim";
 import { add, dirOf, len, sub } from "../maths/vec";
@@ -71,7 +72,7 @@ export function updateBuddies(
       if (h < 1.0) q.p = add(q.p, grad(q.p), (1.0 - h) * (k ? 1 : 0.2));
     }
     const to = sub(g, q.p),
-      L = Math.hypot(to[0], to[2]),
+      L = hypot2(to[0], to[2]),
       S = q.s,
       far = L > 1.7,
       ly = far ? Math.atan2(to[0], -to[2]) : me.yaw,

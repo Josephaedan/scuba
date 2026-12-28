@@ -1,5 +1,7 @@
 // The species roster of one dive: built from the bundle, in the order the site lists them.
+import { hypot2 } from "../maths/hypot";
 import { ENDS, STRIPED } from "./graphic";
+import { SUPPLE, SUPPLE_FROM } from "../wildlife/spine";
 import { FAMILY_CLASSES } from "./registry";
 import type { Fish } from "./base";
 import type { Life, Path, SchoolEntry, SchoolLife } from "./types";
@@ -122,12 +124,10 @@ function anyStation(i: number, site: Site) {
   const rock = Math.max(
       12,
       ...pinnacles(site).map(
-        ({ position: p, radius }) => Math.hypot(p.x, p.z) + radius.base,
+        ({ position: p, radius }) => hypot2(p.x, p.z) + radius.base,
       ),
       // A wreck is long and narrow: go round its beam, not its ends.
-      ...wrecks(site).map(
-        ({ position: p, beam }) => Math.hypot(p.x, p.z) + beam,
-      ),
+      ...wrecks(site).map(({ position: p, beam }) => hypot2(p.x, p.z) + beam),
     ),
     out = Math.min(rock + 5 + (i % 3) * 1.5, site.boundary.radius - 4),
     x = out * Math.cos(i * 2.4),
@@ -282,6 +282,9 @@ export function buildZoo(
     });
     const { school } = F.life,
       { station } = item;
+    // Small schooling fish are moved by their own flocking, which only bends their tails.
+    if (F.motion || F.giant || (!school && F.life.size >= SUPPLE_FROM))
+      F.supple = SUPPLE[family];
     if (school && station && !station.school)
       problems.push(
         `"${item.id}" lives in a school, so its station needs a "school".`,

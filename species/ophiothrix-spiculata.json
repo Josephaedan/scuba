@@ -1,0 +1,84 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "ophiothrix-spiculata",
+  "family": "brittle-star",
+  "name": "Western Spiny Brittle Star",
+  "scientificName": "Ophiothrix spiculata",
+  "size": 0.17,
+  "proportions": {
+    "disc": 0.08,
+    "armWidth": 0.019,
+    "spines": 30,
+    "spine": 0.05
+  },
+  "colours": {
+    "iris": "#201810"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.66, 0.21, 0.02],
+      "flank": [0.62, 0.22, 0.03],
+      "belly": [0.55, 0.4, 0.25]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.04, 0.09, 0.2],
+        "at": 0.33,
+        "width": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.7, 0.6, 0.42],
+        "at": 0.4,
+        "width": 0.018
+      },
+      {
+        "type": "bar",
+        "colour": [0.04, 0.09, 0.2],
+        "at": 0.5,
+        "width": 0.022
+      },
+      {
+        "type": "bar",
+        "colour": [0.7, 0.6, 0.42],
+        "at": 0.6,
+        "width": 0.018
+      },
+      {
+        "type": "bar",
+        "colour": [0.04, 0.09, 0.2],
+        "at": 0.7,
+        "width": 0.022
+      },
+      {
+        "type": "bar",
+        "colour": [0.7, 0.6, 0.42],
+        "at": 0.8,
+        "width": 0.016
+      },
+      {
+        "type": "mottle",
+        "colour": [0.3, 0.07, 0.02],
+        "scale": 14,
+        "cover": 0.25
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.6, 0.3, 0.1]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 8,
+    "speed": 0
+  }
+}

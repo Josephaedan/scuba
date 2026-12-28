@@ -1,6 +1,6 @@
 // Loading a site: the configuration drives the page, the reef and the swim.
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import {
   busy,
@@ -117,10 +117,12 @@ async function edited(
   page: Page,
   ...changes: [RegExp, string][]
 ): Promise<string> {
-  const html = readFileSync(resolve("dist/dive.html"), "utf8");
-  const src = html.match(/<script type="module"[^>]*src="([^"]+)"/)?.[1];
-  if (!src) throw new Error("No module script found in dist/dive.html");
-  let script = readFileSync(resolve("dist", src), "utf8");
+  // The page's first script loads the dive, and the sites with it, from a script of its own.
+  const src = readdirSync(resolve("dist/assets")).find((f) =>
+    /^page-.*\.js$/.test(f),
+  );
+  if (!src) throw new Error("No script with the sites found in dist/assets");
+  let script = readFileSync(resolve("dist/assets", src), "utf8");
   for (const [from, to] of changes) {
     expect(
       script.match(new RegExp(from, "g")),
