@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { CLOSEST_OK } from "../../scripts/final-check-report.mjs";
 import { countFrames } from "../../scripts/frame-rate.mjs";
 import { parseSite } from "../../src/config/parse";
+import { MATERIAL, buildTerrain } from "../../src/terrain/mesh";
 import { createField } from "../../src/terrain/field";
 import type { Vec3 } from "../../src/maths/types";
 import { root } from "../entries";
@@ -354,6 +355,7 @@ const facing = (p: Vec3, at: Vec3) => {
 
 /** Where the two pictures of a site are taken from, worked out from its wreck or its rock. */
 function pictureViews(
+  site: ReturnType<typeof parseSite>,
   field: ReturnType<typeof createField>,
 ): Record<"overview" | "close", number[]> {
   const ship = field.ships[0];
@@ -365,27 +367,52 @@ function pictureViews(
       close: facing(near(field, [30, -3, 9], mid, 2.5), mid),
     };
   }
-  const { lo, hi } = ship.bounds;
-  const mid = lo.map((x, i) => (x + hi[i]) / 2) as Vec3;
-  // abeam: across the shorter of the ship's two level sides. A long wreck does not fit in what the water
-  // lets through, so both pictures keep to a fixed distance, not one that grows with the ship.
-  const narrow = hi[0] - lo[0] < hi[2] - lo[2] ? 0 : 2;
-  const half = (hi[narrow] - lo[narrow]) / 2;
-  const from = (out: number, along: number, y: number): Vec3 => {
-    const p: Vec3 = [mid[0], Math.min(-1.5, y), mid[2]];
-    p[narrow] += out;
-    p[2 - narrow] += along;
-    p[1] = Math.max(p[1], field.floorHeight(p[0], p[2]) + 3);
-    return p;
-  };
-  // in from the side until the hull is near enough to see what grows on it
-  const side = from(half + 20, 4, mid[1] + 4);
-  let close = side;
-  for (let k = 0.01; k < 1 && ship.distance(...close) > 7; k += 0.01)
-    close = side.map((x, i) => x + (mid[i] - x) * k) as Vec3;
+  // The wreck's box is padded and its distance is only a bound, so the pictures are placed from the corners the
+  // mesh draws as wreck. Its long axis is the one they spread along, whatever the heading.
+  const { V } = buildTerrain(site);
+  const hull: Vec3[] = [];
+  for (let i = 0; i < V.length; i += 8)
+    if (Math.hypot(V[i + 3], V[i + 4], V[i + 5]) > MATERIAL.wreck - 0.5)
+      hull.push([V[i], V[i + 1], V[i + 2]]);
+  const mean = (k: number) => hull.reduce((a, p) => a + p[k], 0) / hull.length;
+  const mid: Vec3 = [mean(0), mean(1), mean(2)];
+  let xx = 0,
+    zz = 0,
+    xz = 0;
+  for (const [x, , z] of hull) {
+    xx += (x - mid[0]) ** 2;
+    zz += (z - mid[2]) ** 2;
+    xz += (x - mid[0]) * (z - mid[2]);
+  }
+  const turn = Math.atan2(2 * xz, xx - zz) / 2;
+  const axis = [Math.cos(turn), Math.sin(turn)];
+  // abeam, on the side the sun lights
+  const abeam =
+    axis[0] - axis[1] > 0 ? [-axis[1], axis[0]] : [axis[1], -axis[0]];
+  const along = (p: Vec3) =>
+    (p[0] - mid[0]) * axis[0] + (p[2] - mid[2]) * axis[1];
+  const out = (p: Vec3) =>
+    (p[0] - mid[0]) * abeam[0] + (p[2] - mid[2]) * abeam[1];
+  const from = (p: Vec3, away: number, forward: number, up: number): Vec3 => [
+    p[0] + abeam[0] * away + axis[0] * forward,
+    Math.min(-1.5, p[1] + up),
+    p[2] + abeam[1] * away + axis[1] * forward,
+  ];
+  // the outermost part of that side, a little off midships, or further along if that falls in a break
+  let side: Vec3 | undefined;
+  for (const s of [6, -14, 22, -30, 0]) {
+    const band = hull.filter(
+      (p) =>
+        Math.abs(along(p) - s) < 3 && p[1] > field.floorHeight(p[0], p[2]) + 2,
+    );
+    if (band.length < 50) continue;
+    side = band.reduce((a, b) => (out(b) > out(a) ? b : a));
+    break;
+  }
+  side ??= hull[0];
   return {
-    overview: facing(from(half + 22, 18, mid[1] + 20), mid),
-    close: facing(close, mid),
+    overview: facing(from(side, 24, 16, 16), [mid[0], side[1], mid[2]]),
+    close: facing(from(side, 5, 1.5, 1.5), side),
   };
 }
 
@@ -625,7 +652,7 @@ for (const id of (process.env.FINAL_CHECK_SITES ?? "")
       // the two pictures, as a diver with a very clear day would see them
       const shots = await atSize(browser, { width: 1600, height: 900 });
       try {
-        for (const [name, v] of Object.entries(pictureViews(field))) {
+        for (const [name, v] of Object.entries(pictureViews(site, field))) {
           await openDive(
             shots.page,
             `${target}?site=${id}&hud=0&view=first&t=20&vis=${name === "overview" ? 70 : 24}&cam=${v.map((x) => x.toFixed(2)).join(",")}`,
