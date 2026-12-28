@@ -2,6 +2,14 @@
 // borderless mini-map with sliding compass tape and coords/bearing below (bottom left),
 // and translucent dive computer with Bühlmann ZH-L16C no-stop time (bottom right).
 // Built inside the dive's own shadow tree, so its ids never meet the host page's or another dive's.
+import {
+  CUT,
+  SPREAD,
+  deviation,
+  lengthText,
+  smallerShare,
+  type Size,
+} from "../wildlife/size";
 import type { Site } from "../config/parse";
 import type { Stage } from "./stage";
 import type { TimeSlot } from "../growth/zoo";
@@ -63,6 +71,21 @@ function buildCompassTapeTicks(): string {
 }
 
 const TAPE_TICKS = buildCompassTapeTicks();
+
+/** The bell curve under an animal's name: its box, and where a length lies in it, in standard deviations. */
+const CURVE_W = 200,
+  CURVE_H = 40,
+  curveX = (z: number) => ((z + CUT) / (2 * CUT)) * CURVE_W,
+  curveY = (z: number) => CURVE_H - (CURVE_H - 5) * Math.exp((-z * z) / 2);
+const BELL = Array.from({ length: 41 }, (_, i) => {
+  const z = (i / 20 - 1) * CUT;
+  return `L${curveX(z).toFixed(1)} ${curveY(z).toFixed(1)}`;
+}).join("");
+const SIZE_CURVE = `<div id="size" class="off"><p><strong id="size-length"></strong> <span id="size-share"></span></p>
+<svg viewBox="0 0 ${CURVE_W} ${CURVE_H}" aria-hidden="true"><clipPath id="size-clip"><rect id="size-below" width="0" height="${CURVE_H}"/></clipPath>
+<path class="all" d="M0 ${CURVE_H}${BELL}V${CURVE_H}Z"/><path class="below" clip-path="url(#size-clip)" d="M0 ${CURVE_H}${BELL}V${CURVE_H}Z"/>
+<path class="edge" d="M${BELL.slice(1)}"/><path id="size-line"/><circle id="size-dot" r="3.5"/></svg>
+<div class="ends"><span id="size-least"></span><span id="size-usual"></span><span id="size-most"></span></div></div>`;
 
 /** Why the diver is asked to turn back. */
 const TURN_BACK = {
@@ -153,7 +176,7 @@ const MARKUP = `
 <div class="hud off" id="hint" role="status">Press E to look closely · move the mouse to look around · E again or swim to go back</div>
 <div class="hud off" id="turn" role="status">${TURN_BACK.edge}</div>
 <div class="hud" id="macro-marker" aria-hidden="true"></div>
-<div class="hud" id="dot"></div><div class="hud" id="label"></div><div class="hud" id="landmark" role="status"></div>
+<div class="hud" id="dot"></div><div class="hud" id="label"><div id="name"></div>${SIZE_CURVE}</div><div class="hud" id="landmark" role="status"></div>
 `;
 
 /** Settings the URL, the panel and the host control. */
@@ -211,6 +234,8 @@ export interface Display {
   setMap(map: MiniMapInfo): void;
   /** The label under the centre dot: the species in the crosshair, or nothing. */
   label(inf: Label | null | undefined): void;
+  /** How long the one animal in the crosshair is, on its species' curve of lengths, or nothing. */
+  size(size: Size | undefined): void;
   /** The quiet landmark caption, shown only when no species label is visible. */
   landmark(inf: LandmarkLabel | null | undefined): void;
   /** Asks the diver to turn back, saying why, or stops asking. */
@@ -547,7 +572,7 @@ export function createDisplay(
     label(inf) {
       ($("label") as HTMLElement).style.opacity = inf ? "1" : "0";
       if (inf)
-        $("label").replaceChildren(
+        $("name").replaceChildren(
           element("b", inf[0]),
           element("em", inf[1]),
           element(
@@ -560,6 +585,25 @@ export function createDisplay(
               (inf[3] ? " · approximate appearance" : ""),
           ),
         );
+    },
+    size(size) {
+      $("size").classList.toggle("off", !size);
+      if (!size) return;
+      const x = curveX(deviation(size)).toFixed(1),
+        y = curveY(deviation(size)).toFixed(1),
+        share = Math.min(99, Math.max(1, Math.round(smallerShare(size) * 100)));
+      $("size-length").textContent = lengthText(size.length);
+      $("size-share").textContent = `bigger than ${share}% of its kind`;
+      $("size-below").setAttribute("width", x);
+      $("size-line").setAttribute("d", `M${x} ${y}V${CURVE_H}`);
+      $("size-dot").setAttribute("cx", x);
+      $("size-dot").setAttribute("cy", y);
+      for (const [id, z] of [
+        ["size-least", -CUT],
+        ["size-usual", 0],
+        ["size-most", CUT],
+      ] as const)
+        $(id).textContent = lengthText(size.usual * (1 + z * SPREAD));
     },
     landmark(inf) {
       const el = $("landmark") as HTMLElement;

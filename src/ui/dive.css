@@ -411,7 +411,7 @@ input:focus-visible {
   transform: translateX(-50%);
 }
 .magnified #hint {
-  bottom: 135px;
+  bottom: 230px;
 }
 #dot {
   left: 50%;
@@ -447,6 +447,58 @@ input:focus-visible {
   display: block;
   color: #ffb81c;
   font-size: 12px;
+}
+#size {
+  width: 226px;
+  margin: 8px auto 0;
+  padding-top: 7px;
+  border-top: 1px solid rgba(247, 227, 218, 0.22);
+  font-size: 12px;
+}
+#size p {
+  margin: 0 0 2px;
+}
+#size strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+#size svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+#size .all {
+  fill: rgba(247, 227, 218, 0.14);
+}
+#size .below {
+  fill: rgba(255, 184, 28, 0.5);
+}
+#size .edge {
+  fill: none;
+  stroke: rgba(247, 227, 218, 0.7);
+  stroke-width: 1.2;
+}
+#size-line {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+#size-dot {
+  fill: #fff;
+}
+#size .ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #f7e3da;
+  opacity: 0.85;
+}
+/* a phone on its side has no room for the curve */
+@media (max-height: 520px) {
+  #size svg,
+  #size .ends {
+    display: none;
+  }
 }
 #landmark {
   left: 50%;

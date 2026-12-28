@@ -571,6 +571,7 @@ export function buildScene(
       () => scene,
       zoo.fish.length + zoo.macro.length,
       hud,
+      dev,
     ),
     quality,
     gpuTimer,
@@ -611,6 +612,7 @@ export function buildScene(
     window.__site = site;
     window.__zoo = zoo.fish;
     window.__giants = { state: giantState, direct: directGiant };
+    window.__schoolFish = (id) => scene.identify.schoolFish(id);
     window.__show = pop.show;
     window.__macro = macro;
     window.__macroRock = scene.macroRock && {
