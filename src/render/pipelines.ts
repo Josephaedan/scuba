@@ -14,6 +14,7 @@ import { POST } from "../shaders/post";
 import { SKY } from "../shaders/sky";
 import { shag } from "../shaders/shag";
 import { SNOW } from "../shaders/snow";
+import { TERRAIN_DEPTH } from "../shaders/terrain";
 import { DF, HF, mod } from "./gpu";
 
 /* Every pipeline here is compiled off the graphics process's main thread, side by side. Compiled in place they
@@ -83,6 +84,8 @@ export function pipe(
 export interface Pipelines {
   pT: GPURenderPipeline;
   pSea?: GPURenderPipeline;
+  /** The ground of a wreck or slope site again, depth only. */
+  pDepth?: GPURenderPipeline;
   pF: GPURenderPipeline;
   pS: GPURenderPipeline;
   pN: GPURenderPipeline;
@@ -181,6 +184,29 @@ export function shagPipeline(
   ]);
 }
 
+/** Writes the ground's depth and no colour, from the first of its vertex buffers. */
+function depthPipeline(dev: GPUDevice): Promise<GPURenderPipeline> {
+  const m = mod(dev, TERRAIN_DEPTH, "terrain depth");
+  return quiet(
+    dev.createRenderPipelineAsync({
+      label: "terrain depth",
+      layout: "auto",
+      vertex: {
+        module: m,
+        buffers: [{ arrayStride: 32, attributes: fl([0, 3]) }],
+      },
+      // the pass has a colour target, which this leaves alone
+      fragment: { module: m, targets: [{ format: HF, writeMask: 0 }] },
+      depthStencil: {
+        format: DF,
+        depthWriteEnabled: true,
+        depthCompare: "less-equal",
+      },
+      multisample: { count: 4 },
+    }),
+  );
+}
+
 /** Terrain, fish, sky, snow and post, in the prototype's order. `query` is the terrain's WGSL. */
 export function scenePipelines(
   dev: GPUDevice,
@@ -218,6 +244,7 @@ export function scenePipelines(
   const pSea = layered
     ? pipe(dev, terrain + query, "terrain", [], { vs: "vsSea" })
     : undefined;
+  const pDepth = layered ? depthPipeline(dev) : undefined;
   const pF = pipe(
     dev,
     (drawn ? graphic(FISH) : FISH) + query,
@@ -236,10 +263,11 @@ export function scenePipelines(
   });
   const pP = pipe(dev, POST + query, "post", [], { post: 1, fmt });
   return quiet(
-    Promise.all([pT, pF, pS, pN, pP, pSea]).then(
-      ([pT, pF, pS, pN, pP, pSea]) => ({
+    Promise.all([pT, pF, pS, pN, pP, pSea, pDepth]).then(
+      ([pT, pF, pS, pN, pP, pSea, pDepth]) => ({
         pT,
         pSea,
+        pDepth,
         pF,
         pS,
         pN,
