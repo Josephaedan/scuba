@@ -1,0 +1,30 @@
+{
+  "size": 0.18,
+  "colours": {
+    "iris": "#a06040"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.2, 0.23, 0.07],
+      "flank": [0.3, 0.32, 0.18],
+      "belly": [0.7, 0.6, 0.42]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": []
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.3, 0.16]
+    },
+    "opacity": 0.8
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 2,
+    "speed": 0.7
+  }
+}

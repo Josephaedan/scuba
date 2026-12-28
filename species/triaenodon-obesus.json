@@ -1,0 +1,80 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "triaenodon-obesus",
+  "family": "shark",
+  "name": "Whitetip Reef Shark",
+  "scientificName": "Triaenodon obesus",
+  "size": 1.4,
+  "proportions": {
+    "body": 0.77,
+    "top": [
+      [0, 0.022],
+      [0.04, 0.042],
+      [0.12, 0.058],
+      [0.35, 0.068],
+      [0.55, 0.056],
+      [0.8, 0.028],
+      [0.95, 0.019],
+      [1, 0.022]
+    ],
+    "bot": [
+      [0, -0.016],
+      [0.04, -0.028],
+      [0.15, -0.044],
+      [0.35, -0.056],
+      [0.55, -0.048],
+      [0.8, -0.024],
+      [0.95, -0.017],
+      [1, -0.016]
+    ],
+    "wid": [
+      [0, 0.055],
+      [0.04, 0.066],
+      [0.12, 0.072],
+      [0.3, 0.066],
+      [0.5, 0.05],
+      [0.8, 0.02],
+      [0.95, 0.011],
+      [1, 0.009]
+    ],
+    "eye": {
+      "s": 0.09,
+      "y": 0.2,
+      "r": 0.008,
+      "pupil": 0.45,
+      "slit": 1
+    },
+    "mouth": {
+      "len": 0,
+      "y": -1
+    }
+  },
+  "colours": {
+    "iris": "#b8c0a0"
+  },
+  "pattern": {
+    "name": "reef-shark",
+    "colours": {
+      "back": [0.085, 0.095, 0.11],
+      "belly": [0.6, 0.61, 0.6],
+      "flash": [0.3, 0.32, 0.34]
+    },
+    "gillSlits": 5,
+    "slitSpacing": 0.0155
+  },
+  "fins": {
+    "name": "white-tips",
+    "colours": {
+      "base": [0.07, 0.08, 0.095],
+      "tips": [0.9, 0.92, 0.9]
+    },
+    "opacity": 1
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "cruise",
+    "count": 2,
+    "speed": 0.8
+  },
+  "shyness": 0.45
+}

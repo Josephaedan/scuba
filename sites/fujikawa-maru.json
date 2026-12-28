@@ -1449,6 +1449,12 @@
         }
       },
       "source": "iNaturalist obscured record within 25 km (catalogue/fujikawa-maru/cc-by-nc.json)"
+    },
+    {
+      "id": "pearsonothuria-graeffei",
+      "records": 1,
+      "source": "catalogue/fujikawa-maru/cc-by-nc.json",
+      "stream": "own"
     }
   ],
   "corals": [

@@ -234,6 +234,13 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.65 },
     guess: true,
   },
+  "humphead-wrasse": {
+    pattern: "diurnal",
+    role: "reef",
+    nightStyle: "rest",
+    slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.5 },
+    guess: true,
+  },
   butterflyfish: {
     pattern: "diurnal",
     role: "reef",

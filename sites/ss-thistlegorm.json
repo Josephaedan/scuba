@@ -1628,6 +1628,36 @@
       "family": "moray",
       "records": 5,
       "stream": "own"
+    },
+    {
+      "id": "cheilinus-undulatus",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "caranx-melampygus",
+      "records": 3,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "paracirrhites-forsteri",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "pearsonothuria-graeffei",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "gymnothorax-flavimarginatus",
+      "records": 5,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
+      "stream": "own"
     }
   ],
   "corals": [

@@ -168,6 +168,8 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   gape = 0;
   /** A head built as two jaws, with teeth, nostrils and a lined mouth. */
   jaws = false;
+  /** Thick lips standing off the snout above and below the mouth line: their radius, in fractions of the length. */
+  lips = 0;
   /** How far into the rock an animal in a crevice sits, in fractions of its length. */
   sink = 0;
   /** How far a hovering animal hangs head down, 0 level to nearly 1 upright. */

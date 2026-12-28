@@ -201,6 +201,10 @@ const mark = z.discriminatedUnion("type", [
     angle: num,
     width: num,
     warp: num.optional(),
+    /** How many waves the wavering makes to a body length. Default 14. */
+    wave: num.optional(),
+    /** How gradually the lines start and stop. Default 0.015. */
+    soft: num.positive().optional(),
     from: num.optional(),
     to: num.optional(),
   }),
@@ -230,11 +234,11 @@ export const marks = z.strictObject({
 function markCode(m: z.infer<typeof mark>): string {
   const col = v3(m.colour),
     put = (amount: string) => `c=mix(c,${col},${amount});`,
-    between = (from?: number, to?: number) =>
+    between = (from?: number, to?: number, soft = 0.015) =>
       (from === undefined
         ? ""
-        : `*ss_(${f(from - 0.015)},${f(from + 0.015)},q.s)`) +
-      (to === undefined ? "" : `*ss_(${f(to + 0.015)},${f(to - 0.015)},q.s)`);
+        : `*ss_(${f(from - soft)},${f(from + soft)},q.s)`) +
+      (to === undefined ? "" : `*ss_(${f(to + soft)},${f(to - soft)},q.s)`);
   switch (m.type) {
     case "bar":
       return put(
@@ -258,7 +262,7 @@ function markCode(m: z.infer<typeof mark>): string {
       );
     case "lines":
       return put(
-        `ss_(${f(1 - m.width * 2 - 0.15)},${f(1 - m.width * 2 + 0.15)},sin((q.s*${f(Math.cos(m.angle))}+q.y*${f(0.16 * Math.sin(m.angle))})*${f(m.frequency)}+${f(m.warp ?? 1.2)}*vn(q.p*14.)))${between(m.from, m.to)}`,
+        `ss_(${f(1 - m.width * 2 - 0.15)},${f(1 - m.width * 2 + 0.15)},sin((q.s*${f(Math.cos(m.angle))}+q.y*${f(0.16 * Math.sin(m.angle))})*${f(m.frequency)}+${f(m.warp ?? 1.2)}*vn(q.p*${f(m.wave ?? 14)})))${between(m.from, m.to, m.soft)}`,
       );
     case "area": {
       const soft = m.soft ?? 0.03;

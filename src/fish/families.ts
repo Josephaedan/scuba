@@ -218,6 +218,14 @@ export class Billfish extends Fish<"billfish"> {
 }
 export class Shark extends Fish<"shark"> {
   readonly family = "shark";
+  // a whitetip wears white on the first dorsal and the upper tail lobe only
+  override apply(t: Traits<"shark">): void {
+    super.apply(t);
+    if (t.fins.name === "white-tips")
+      this.fins = this.fins.map((f) =>
+        f.foil?.tail === -1 ? { ...f, foil: { ...f.foil, plain: true } } : f,
+      );
+  }
   body = 0.77;
   blunt = 0.055;
   e = 2.05;

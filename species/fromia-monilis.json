@@ -1,0 +1,72 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "fromia-monilis",
+  "family": "sea-star",
+  "name": "Tiled Sea Star",
+  "scientificName": "Fromia monilis",
+  "size": 0.09,
+  "proportions": {
+    "arms": 5,
+    "armWidth": 0.072
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.8, 0.45, 0.26],
+      "flank": [0.8, 0.45, 0.26],
+      "belly": [0.8, 0.66, 0.48]
+    },
+    "silver": 0,
+    "gloss": 0.25,
+    "bumps": 1,
+    "marks": [
+      {
+        "type": "net",
+        "colour": [0.45, 0.025, 0.004],
+        "density": 17,
+        "width": 0.22
+      },
+      {
+        "type": "area",
+        "colour": [0.45, 0.025, 0.004],
+        "from": -0.1,
+        "to": 0.28,
+        "low": -1.4,
+        "high": 1.4,
+        "soft": 0.015
+      },
+      {
+        "type": "area",
+        "colour": [0.45, 0.025, 0.004],
+        "from": 0.76,
+        "to": 1.1,
+        "low": -1.4,
+        "high": 1.4,
+        "soft": 0.05
+      },
+      {
+        "type": "dots",
+        "colour": [0.8, 0.5, 0.3],
+        "density": 22,
+        "radius": 0.24,
+        "from": 0.8
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.45, 0.025, 0.004]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 4,
+    "speed": 0
+  }
+}
