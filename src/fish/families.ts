@@ -43,9 +43,9 @@ export class Jack extends Fish<"jack"> {
   eye = { s: 0.115, y: 0.18, r: 0.021, iris: "#c8c2a0", pupil: 0.55 };
   mouth = { len: 0.09, y: -0.35 };
   swim = {
-    a0: 0.002,
-    a1: 0.075,
-    pow: 3.2,
+    a0: 0.004,
+    a1: 0.09,
+    pow: 2.7,
     k: 4.6,
     flap: 0.06,
     rate: 1.2,
@@ -110,9 +110,9 @@ export class Barracuda extends Fish<"barracuda"> {
   eye = { s: 0.155, y: 0.3, r: 0.0145, iris: "#c9c6a8", pupil: 0.55 };
   mouth = { len: 0.13, y: -0.1 };
   swim = {
-    a0: 0.002,
-    a1: 0.062,
-    pow: 2.8,
+    a0: 0.005,
+    a1: 0.085,
+    pow: 2.1,
     k: 5.5,
     flap: 0.05,
     rate: 0.8,
@@ -172,9 +172,9 @@ export class Billfish extends Fish<"billfish"> {
   eye = { s: 0.262, y: 0.02, r: 0.0125, iris: "#4a5a66", pupil: 0.62 };
   mouth = { len: 0.135, y: -0.35, from: 0.17 };
   swim = {
-    a0: 0.001,
-    a1: 0.058,
-    pow: 4,
+    a0: 0.004,
+    a1: 0.08,
+    pow: 2.8,
     k: 3.6,
     flap: 0.02,
     rate: 1.1,
@@ -257,10 +257,10 @@ export class Shark extends Fish<"shark"> {
   eye = { s: 0.085, y: 0.12, r: 0.0068, iris: "#55513c", pupil: 0.42, slit: 1 };
   mouth = { len: 0.0, y: -1 };
   swim = {
-    a0: 0.004,
-    a1: 0.072,
-    pow: 1.9,
-    k: 5.8,
+    a0: 0.012,
+    a1: 0.1,
+    pow: 1.5,
+    k: 6,
     flap: 0.03,
     rate: 0.62,
     stride: 0.85,
