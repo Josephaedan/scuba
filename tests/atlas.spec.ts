@@ -703,9 +703,7 @@ test("at laptop and tablet widths nothing lies on a chart's names, and nothing r
         await expect(page.locator(".go-dive")).toBeVisible();
         const covered = await page.evaluate(() => {
           const over = [
-            ...document.querySelectorAll(
-              ".go-dive, .sun, .site-hero-stats, .site-stamp",
-            ),
+            ...document.querySelectorAll(".sun, .site-hero-stats, .site-stamp"),
           ].map((el) => el.getBoundingClientRect());
           const meet = (a: DOMRect, b: DOMRect) =>
             Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 &&
@@ -725,6 +723,13 @@ test("at laptop and tablet widths nothing lies on a chart's names, and nothing r
           names: [],
           stacked: 0,
         });
+        // Start dive lives in a fixed bottom banner, never inside the hero chart.
+        await expect(page.locator(".site-hero .go-dive")).toHaveCount(0);
+        const barStyle = await page.locator(".site-dive-bar").evaluate((el) => {
+          const s = getComputedStyle(el);
+          return { position: s.position, bottom: s.bottom };
+        });
+        expect(barStyle).toEqual({ position: "fixed", bottom: "0px" });
       }
       await page.goto(`${server.base}/index.html#/animals`);
       await expect(page.locator(".animals-near span").first()).toBeVisible();
@@ -791,6 +796,7 @@ test("the world map names no site; a pin shows its tooltip on hover or focus and
     await expect(card.locator("h2")).toHaveText("Silfra");
     await expect(card).toContainText("Iceland");
     await expect(card).toContainText("No dive yet");
+    await expect(card.locator(".atlas-card-preview")).toHaveCount(0);
     await expect(page.locator('.site-pin[data-site="silfra"]')).toHaveClass(
       /\bon\b/,
     );
@@ -803,6 +809,16 @@ test("the world map names no site; a pin shows its tooltip on hover or focus and
     await expect(card).toHaveCount(1);
     await page.mouse.move(700, 800);
     await expect(card).toHaveCount(0);
+
+    // Hovering a dive-ready pin shows its site map preview; clicking the card opens that site page.
+    await page.mouse.move(...(await pinAt(page, "usat-liberty")));
+    await expect(card).toHaveClass(/\bdive\b/);
+    await expect(card.locator("h2")).toHaveText("USAT Liberty");
+    await expect(card.locator(".atlas-card-preview")).toBeVisible();
+    await card.locator(".atlas-card-preview").click();
+    await expect(page).toHaveURL(/#\/site\/usat-liberty$/);
+    await page.goto(`${server.base}/index.html`);
+    await expect(page.locator(".site-pin")).toHaveCount(catalogue.length);
 
     // Keyboard focus shows it too.
     await page.locator('.site-pin[data-site="silfra"]').focus();

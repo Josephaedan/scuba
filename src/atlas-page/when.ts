@@ -158,15 +158,27 @@ function radios(
     });
 }
 
+function buildDiveBarMeta(detail: AtlasSiteDetail, when: When): string {
+  const tempC = detail.conditions.temperatureC?.[when.month];
+  const visM = detail.conditions.visibilityM?.[when.month];
+  const parts = [
+    fmtDepth(detail.depthM),
+    tempC != null ? `${tempC.toFixed(1)} °C` : null,
+    visM != null ? `${Math.round(visM)} m vis` : null,
+  ].filter(Boolean);
+  return `<b>${esc(detail.name)}</b><span>${esc(parts.join(" · "))}</span>`;
+}
+
 /**
  * The picker under the chart, with the sun slider added to the chart itself and the
- * Start button under the site's name.
+ * Start button placed in a fixed banner at the bottom of `page`.
  * It writes the choice into `when` and updates the page in place.
  */
 export function buildWhen(
   detail: AtlasSiteDetail,
   when: When,
   hero: HTMLElement,
+  page: HTMLElement,
 ): HTMLElement {
   const special = specialByMonth(detail.species, detail.conditions.sightings);
   const strip = document.createElement("section");
@@ -194,8 +206,14 @@ export function buildWhen(
     </div>
   `;
   hero.appendChild(sun);
+
+  const diveBar = document.createElement("div");
+  diveBar.className = "site-dive-bar";
+  const barInfo = document.createElement("div");
+  barInfo.className = "site-dive-bar-info";
   const start = buildStartButton(detail.id, when);
-  hero.querySelector(".site-hero-title")!.appendChild(start);
+  diveBar.append(barInfo, start);
+  page.appendChild(diveBar);
 
   const scroller = strip.querySelector<HTMLElement>(".when-scroll")!;
   const labels = strip.querySelector<HTMLElement>(".when-labels")!;
@@ -237,6 +255,7 @@ export function buildWhen(
       detail,
       when.month,
     );
+    barInfo.innerHTML = buildDiveBarMeta(detail, when);
     start.href = diveUrl(detail.id, when);
     start.querySelector(".go-sub")!.textContent = subtitle(when);
   }

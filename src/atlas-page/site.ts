@@ -200,10 +200,9 @@ function buildHeroMap(detail: AtlasSiteDetail): {
       0,
       0,
       Math.min(800, 60 + detail.name.length * 52),
-      detail.name.length > 16 ? 275 : 185,
+      detail.name.length > 16 ? 210 : 155,
     ],
     [780, 0, 1440, 145], // figures, which are relatively larger on a narrower chart
-    [0, 0, 440, 320], // the Start button, under the title
     [1270, 455, 1390, 580], // compass
   ];
   for (const l of topo.landmarks) {
@@ -241,9 +240,9 @@ function buildHeroMap(detail: AtlasSiteDetail): {
       label: `${esc(l.name)}${l.depth != null ? ` <span>${l.depth} m</span>` : ""}`,
     });
     const width = Math.max(44, l.name.length * 9.6);
-    // A hand-set place under the name and the Start button gives way to a free one.
+    // A hand-set place under the name gives way to a free one.
     const set =
-      preset && (x + preset[0] - width / 2 > 440 || y + preset[1] > 320)
+      preset && (x + preset[0] - width / 2 > 440 || y + preset[1] > 190)
         ? preset
         : undefined;
     const [dx, dy] = set ?? placeLabel(x, y, width, taken);
@@ -299,7 +298,7 @@ function buildHeroMap(detail: AtlasSiteDetail): {
   names += `<g class="lm" stroke="${startOnRock ? ROCK_HALO : depthTint(31)}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="${startOnRock ? PALETTE.ink : PALETTE.shell}"><text x="${startLabelX.toFixed(1)}" y="${(sy + 2).toFixed(1)}" text-anchor="${startAnchor}">You start here</text><text class="s" x="${startLabelX.toFixed(1)}" y="${(sy + 20).toFixed(1)}" text-anchor="${startAnchor}">${topo.start.depth} m</text></g>`;
 
   // Scale bar (0, 20, 40 m)
-  const sbX = 882 - 40 * s; // ends before the Start button
+  const sbX = 882 - 40 * s;
   const sbY = 592;
   for (let i = 0; i < 4; i++) {
     out += `<rect x="${(sbX + i * 10 * s).toFixed(1)}" y="${sbY}" width="${(10 * s).toFixed(1)}" height="9" fill="${i % 2 ? PALETTE.shell : PALETTE.ink}" stroke="${PALETTE.shell}" stroke-width="1.5"/>`;
@@ -406,8 +405,10 @@ export function renderSitePage(
     <h2>Depth profile</h2>
     <svg class="site-section-svg" viewBox="0 0 960 352" role="img" aria-label="Depth profile">${renderCrossSectionSvg(detail.topo, 960, 352, { labels: true, maxDepth: 36 })}</svg>
   `;
-  conditions.append(buildWhen(detail, when, hero), low);
+  conditions.append(buildWhen(detail, when, hero, page), low);
+  const diveBar = page.querySelector(".site-dive-bar");
   page.append(hero, tabBar, ...panels);
+  if (diveBar) page.appendChild(diveBar);
 
   /** Only what follows the tab bar changes: the map above it runs on, and the page stays where it is. */
   function show(next: SiteTab): void {

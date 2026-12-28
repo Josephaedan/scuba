@@ -5,11 +5,11 @@ import { esc, fmtCount, fmtDepth } from "./shared";
 import { zoomInto } from "./zoom";
 
 /** How near a pin's middle the pointer must be, in screen pixels. */
-const REACH = { mouse: 16, touch: 24 };
+const REACH = { mouse: 12, touch: 24 };
 /** Pins this much nearer than the one already open take its place: less is a shaky hand. */
-const HOLD = 3;
+const HOLD = 1.5;
 /** Pins closer together than this look like one mark, so the tooltip offers them all. */
-const CLUSTER = 12;
+const CLUSTER = 10;
 /** Time for the pointer to cross from a pin to its tooltip. */
 const GRACE_MS = 250;
 
@@ -17,6 +17,8 @@ export interface PinMap {
   readonly sites: readonly AtlasSiteSummary[];
   /** Where a place lies on the chart, in chart units. */
   readonly project: (lat: number, lon: number) => readonly [number, number];
+  /** Optional rendered marker positions (after overlap separation), keyed by site id. */
+  readonly positions?: ReadonlyMap<string, readonly [number, number]>;
   /** The chart's width in chart units. */
   readonly width: number;
   /** A site whose tooltip is open from the start, as asked for by a link. */
@@ -39,8 +41,25 @@ export function attachPinTooltip(stage: HTMLElement, map: PinMap): void {
   for (const el of svg.querySelectorAll<SVGGElement>(".site-pin")) {
     const site = map.sites.find((s) => s.id === el.dataset.site);
     if (!site) continue;
-    const [x, y] = map.project(site.latitude, site.longitude);
+    const [x, y] =
+      map.positions?.get(site.id) ?? map.project(site.latitude, site.longitude);
     pins.push({ site, el, x, y });
+  }
+
+  /** Cache parsed preview SVGs so hovering back and forth over large wrecks stays instant. */
+  const previewCache = new Map<string, SVGSVGElement>();
+  function getPreviewSvg(site: AtlasSiteSummary): SVGSVGElement | null {
+    if (!site.previewSvg) return null;
+    let node = previewCache.get(site.id);
+    if (!node) {
+      node = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      node.setAttribute("class", "atlas-card-preview");
+      node.setAttribute("viewBox", "0 0 262 112");
+      node.setAttribute("aria-hidden", "true");
+      node.innerHTML = site.previewSvg;
+      previewCache.set(site.id, node);
+    }
+    return node;
   }
 
   const card = document.createElement("aside");
@@ -103,7 +122,7 @@ export function attachPinTooltip(stage: HTMLElement, map: PinMap): void {
     const px = box.x + pin.x * k;
     const py = box.y + pin.y * k;
     const area = stage.getBoundingClientRect();
-    const gap = pin.site.hasDive ? 18 : 12;
+    const gap = pin.site.hasDive ? 18 : 11;
     const w = card.offsetWidth;
     const h = card.offsetHeight;
     const left = Math.max(area.left, 0) + 8;
@@ -146,16 +165,18 @@ export function attachPinTooltip(stage: HTMLElement, map: PinMap): void {
       site.speciesCount != null
         ? `${fmtCount(site.speciesCount, site.speciesMore)} species`
         : "Species –";
+    const kind = site.isWreck ? "Wreck dive" : "Reef dive";
     card.setAttribute("aria-label", site.name);
     card.classList.toggle("dive", site.hasDive);
     card.innerHTML = `
       <div class="atlas-card-body">
+        ${site.hasDive ? `<span class="atlas-card-kicker">${kind}</span>` : ""}
         <h2>${esc(site.name)}</h2>
         <p>${esc(where)}</p>
-        <p>${esc(depth)}, ${esc(species)}</p>
+        <p class="atlas-card-meta">${esc(depth)} · ${esc(species)}</p>
         ${
           site.hasDive
-            ? `<a class="atlas-btn" href="#/site/${encodeURIComponent(site.id)}">Open site</a>`
+            ? `<a class="atlas-btn" href="#/site/${encodeURIComponent(site.id)}">Open dive map →</a>`
             : `<span class="atlas-no-dive">No dive yet</span>`
         }
       </div>
@@ -165,11 +186,15 @@ export function attachPinTooltip(stage: HTMLElement, map: PinMap): void {
           : ""
       }
     `;
+    if (site.hasDive) {
+      const preview = getPreviewSvg(site);
+      if (preview) card.prepend(preview);
+    }
     pin.el.classList.add("on");
     pin.el.setAttribute("aria-describedby", card.id);
     ring.setAttribute("cx", pin.x.toFixed(1));
     ring.setAttribute("cy", pin.y.toFixed(1));
-    ring.setAttribute("r", site.hasDive ? "18" : "11");
+    ring.setAttribute("r", site.hasDive ? "11.5" : "7");
     stage.appendChild(card);
     place(pin);
   }
