@@ -184,6 +184,8 @@ test("off by default, nothing fetched until turned on, settings remembered, cred
   await page.keyboard.press("KeyM");
   await expect.poll(() => audioState(page)).toBe("running");
 
+  // the playing page goes first, or its next track can be asked for after the list is cleared
+  await page.goto("about:blank");
   g.requests.length = 0;
   await openDive(page, target);
   await busy(page, 300);

@@ -36,6 +36,8 @@ export function namedStream(name: string): () => number {
 }
 
 const shared = seeded(seed);
+/** Puts the shared stream back to its start. */
+export const restart = shared.mark();
 let current: () => number = shared;
 export const R = () => current();
 
