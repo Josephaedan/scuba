@@ -1,0 +1,157 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "ancylocaris-brevicarpalis",
+  "family": "shrimp",
+  "name": "Peacock-tail Anemone Shrimp",
+  "scientificName": "Ancylocaris brevicarpalis",
+  "size": 0.035,
+  "shape": {
+    "carapace": {
+      "length": 0.36,
+      "width": 0.1,
+      "height": 0.12
+    },
+    "rostrum": {
+      "length": 0.2,
+      "rise": 0.15
+    },
+    "abdomen": {
+      "length": 0.5,
+      "bend": -0.35,
+      "width": 0.085
+    },
+    "fan": {
+      "length": 0.17,
+      "spread": 0.5
+    },
+    "eyes": {
+      "radius": 0.036,
+      "stalk": 0.05,
+      "colour": [0.2, 0.18, 0.16],
+      "cap": [0.03, 0.02, 0.02]
+    },
+    "stance": 0.2,
+    "tilt": 0,
+    "body": {
+      "base": [0.36, 0.3, 0.34],
+      "marks": [
+        {
+          "type": "patches",
+          "colour": [0.93, 0.92, 0.94],
+          "rim": [0.55, 0.4, 0.55],
+          "rimWidth": 0.012,
+          "at": [[0.22, 0]],
+          "radius": 0.085,
+          "ragged": 0.05
+        },
+        {
+          "type": "patches",
+          "colour": [0.93, 0.92, 0.94],
+          "at": [
+            [0.5, 0.45],
+            [0.58, 0],
+            [0.68, 0.4]
+          ],
+          "radius": 0.052,
+          "ragged": 0.1,
+          "stretch": 1.3
+        },
+        {
+          "type": "patches",
+          "colour": [0.93, 0.92, 0.94],
+          "at": [[0.9, 0]],
+          "radius": 0.04
+        },
+        {
+          "type": "patches",
+          "colour": [0.45, 0.13, 0.02],
+          "rim": [0.93, 0.92, 0.94],
+          "rimWidth": 0.022,
+          "at": [
+            [0.955, 0.55],
+            [0.955, 0],
+            [0.985, 0.28]
+          ],
+          "radius": 0.018
+        }
+      ]
+    },
+    "legs": {
+      "reach": 0.3,
+      "radius": 0.011,
+      "paint": {
+        "base": [0.36, 0.3, 0.34],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.06, 0.015, 0.35],
+            "at": [
+              [0.35, 0.04],
+              [0.68, 0.035],
+              [0.93, 0.03]
+            ]
+          },
+          {
+            "type": "bands",
+            "colour": [0.93, 0.92, 0.94],
+            "at": [[0.5, 0.02]]
+          }
+        ]
+      }
+    },
+    "claws": {
+      "kind": "long",
+      "length": 0.34,
+      "size": 0.022,
+      "paint": {
+        "base": [0.36, 0.3, 0.34],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.06, 0.015, 0.35],
+            "at": [
+              [0.35, 0.04],
+              [0.68, 0.035],
+              [0.93, 0.03]
+            ]
+          },
+          {
+            "type": "bands",
+            "colour": [0.93, 0.92, 0.94],
+            "at": [[0.5, 0.02]]
+          }
+        ]
+      }
+    },
+    "antennae": [
+      {
+        "length": 0.95,
+        "radius": 0.004,
+        "way": [0.75, 0.5, 0.45],
+        "droop": 0.3,
+        "paint": {
+          "base": [0.93, 0.92, 0.94],
+          "marks": [
+            {
+              "type": "bands",
+              "colour": [0.06, 0.015, 0.35],
+              "at": [
+                [0.2, 0.03],
+                [0.4, 0.03],
+                [0.6, 0.03],
+                [0.8, 0.03]
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "habitat": "anemone",
+  "behaviour": {
+    "movement": "perch",
+    "count": 2,
+    "speed": 0.012,
+    "group": 2
+  }
+}
