@@ -45,6 +45,13 @@ const RECORDED: [string, number][] = [
   ["urticina-piscivora", 40],
   ["balanophyllia-elegans", 55],
   ["tethya-californiana", 36],
+  ["corynactis-californica", 60],
+  ["epiactis-prolifera", 45],
+  ["urtibrina-rimicola", 40],
+  ["urticina-grebelnyi", 22],
+  ["anthopleura-artemisia", 24],
+  ["anthopleura-sola", 18],
+  ["metridium-farcimen", 22],
 ];
 
 /** `avoid` are places where an animal rests. */

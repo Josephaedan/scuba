@@ -48,6 +48,8 @@ export interface View {
 /** Bind groups the frame draws with. */
 export interface Binds {
   bT: GPUBindGroup;
+  /** For the ground's depth, where it has a pass of its own. */
+  bDepth?: GPUBindGroup;
   bD: GPUBindGroup;
   bFP: GPUBindGroup;
   bX: GPUBindGroup[];

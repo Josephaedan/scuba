@@ -157,6 +157,14 @@ const DETAILED: Record<string, string[]> = {
     "henricia-leviuscula",
     "embiotoca-jacksoni",
     "mesocentrotus-franciscanus",
+    "ophioplocus-esmarki",
+    "ophiothrix-spiculata",
+    "ophiopteris-papillosa",
+    "platyrhinoidis-triseriata",
+    "caliraja-stellulata",
+    "panulirus-interruptus",
+    "mitrocoma-cellularia",
+    "annatiara-affinis",
   ],
   "usat-liberty": [
     "polycarpa-aurata",
@@ -166,6 +174,10 @@ const DETAILED: Record<string, string[]> = {
     "mexichromis-multituberculata",
     "bodianus-dictynna",
     "chaetodon-kleinii",
+    "neotrygon-caeruleopunctata",
+    "ophiothrix-purpurea",
+    "taeniura-lymma",
+    "pateobatis-jenkinsii",
   ],
 };
 

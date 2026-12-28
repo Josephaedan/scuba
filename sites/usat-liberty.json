@@ -2728,6 +2728,30 @@
             "on": "top",
             "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
             "guess": true
+          },
+          {
+            "species": "radianthus-doreensis",
+            "count": 26,
+            "size": [0.38, 0.62],
+            "on": "top",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-22; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "amplexidiscus-fenestrafer",
+            "count": 24,
+            "size": [0.5, 0.8],
+            "on": "top",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-22; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "heteractis-aurora",
+            "count": 30,
+            "size": [0.25, 0.45],
+            "on": "top",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-22; numbers, sizes and places are guesses",
+            "guess": true
           }
         ]
       }
@@ -3009,6 +3033,30 @@
       "scientificName": "Sarcophyton sp.",
       "records": 15,
       "source": "iNaturalist, within a few km of the wreck, retrieved 2026-12-27"
+    },
+    {
+      "id": "heteractis-aurora",
+      "kind": "anemone",
+      "name": "Beaded Sea Anemone",
+      "scientificName": "Heteractis aurora",
+      "records": 11,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "radianthus-doreensis",
+      "kind": "anemone",
+      "name": "Long-tentacled Sea Anemone",
+      "scientificName": "Radianthus doreensis",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "amplexidiscus-fenestrafer",
+      "kind": "anemone",
+      "name": "Giant Elephant-ear Mushroom",
+      "scientificName": "Amplexidiscus fenestrafer",
+      "records": 10,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
     }
   ],
   "species": [
@@ -4816,6 +4864,30 @@
       "name": "Rhopalaea fusca",
       "scientificName": "Rhopalaea fusca",
       "abundance": 0.35,
+      "stream": "own"
+    },
+    {
+      "id": "neotrygon-caeruleopunctata",
+      "records": 19,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "ophiothrix-purpurea",
+      "records": 12,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "taeniura-lymma",
+      "records": 4,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own"
+    },
+    {
+      "id": "pateobatis-jenkinsii",
+      "records": 1,
+      "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own"
     }
   ],

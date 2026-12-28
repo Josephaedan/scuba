@@ -1,0 +1,54 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "mitrocoma-cellularia",
+  "family": "jellyfish",
+  "name": "Cross Jelly",
+  "scientificName": "Mitrocoma cellularia",
+  "size": 0.1,
+  "proportions": {
+    "tall": 0.32,
+    "canals": 4,
+    "tentacles": 110,
+    "trail": 0.8
+  },
+  "colours": {
+    "iris": "#c8d8e0"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.75, 0.8, 0.86],
+      "flank": [0.75, 0.8, 0.86],
+      "belly": [0.82, 0.86, 0.9]
+    },
+    "silver": 0,
+    "gloss": 0.8,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.95, 0.95, 0.92],
+        "at": 0.36,
+        "width": 0.08
+      },
+      {
+        "type": "bar",
+        "colour": [0.9, 0.88, 0.8],
+        "at": 0.79,
+        "width": 0.07
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.8, 0.82, 0.85]
+    },
+    "opacity": 0.6
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "drift",
+    "count": 6,
+    "speed": 0.05
+  }
+}
