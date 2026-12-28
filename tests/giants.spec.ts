@@ -15,6 +15,8 @@ const HERE = [
   "whale-shark",
   "common-bottlenose-dolphin",
   "oceanic-manta-ray",
+  "caranx-melampygus",
+  "aetobatus-ocellatus",
 ];
 const VISITORS = [
   "hawksbill-turtle",
