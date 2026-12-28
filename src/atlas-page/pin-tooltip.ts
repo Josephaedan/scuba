@@ -2,7 +2,7 @@
 // what is there. A mouse shows it by hovering and opens the site with one click; a finger needs two taps.
 import type { AtlasSiteSummary } from "../atlas/index";
 import { esc, fmtCount, fmtDepth } from "./shared";
-import { zoomInto } from "./zoom";
+import { zoomFromPreview, zoomInto } from "./zoom";
 
 /** How near a pin's middle the pointer must be, in screen pixels. */
 const REACH = { mouse: 12, touch: 24 };
@@ -33,8 +33,16 @@ interface Pin {
   y: number;
 }
 
+export interface PinTooltipHandle {
+  /** Opens a site's tooltip on the map by id (used by the card view's "No dive yet" cards). */
+  selectSite(siteId: string): void;
+}
+
 /** Gives the pins in `stage` their tooltip. The stage must be in the page. */
-export function attachPinTooltip(stage: HTMLElement, map: PinMap): void {
+export function attachPinTooltip(
+  stage: HTMLElement,
+  map: PinMap,
+): PinTooltipHandle {
   const svg = stage.querySelector<SVGSVGElement>(".world-map-svg")!;
   const ring = svg.querySelector<SVGCircleElement>(".pin-ring")!;
   const pins: Pin[] = [];
@@ -206,14 +214,31 @@ export function attachPinTooltip(stage: HTMLElement, map: PinMap): void {
     const k = box.width / map.width;
     const x = (box.x - area.x + pin.x * k) / area.width;
     const y = (box.y - area.y + pin.y * k) / area.height;
+    const hash = `#/site/${encodeURIComponent(pin.site.id)}`;
+
+    // If the dive site preview map is visible, expand it directly into the site page's depth map.
+    const previewEl =
+      shown === pin && card.isConnected
+        ? card.querySelector<SVGSVGElement>(".atlas-card-preview")
+        : null;
+    const previewRect = previewEl?.getBoundingClientRect();
+    const preview =
+      previewEl &&
+      previewRect &&
+      previewRect.width > 0 &&
+      previewRect.height > 0
+        ? {
+            rect: previewRect,
+            svg: previewEl.cloneNode(true) as SVGSVGElement,
+          }
+        : null;
+
     hide();
-    zoomInto(
-      stage,
-      x,
-      y,
-      `#/site/${encodeURIComponent(pin.site.id)}`,
-      map.onNavigate,
-    );
+    if (preview) {
+      zoomFromPreview(stage, x, y, preview, hash, map.onNavigate);
+    } else {
+      zoomInto(stage, x, y, hash, map.onNavigate);
+    }
   }
 
   stage.addEventListener("pointerdown", (e) => {
@@ -297,4 +322,11 @@ export function attachPinTooltip(stage: HTMLElement, map: PinMap): void {
 
   const asked = pins.find((p) => p.site.id === map.initialSelectId);
   if (asked) show(asked, false);
+
+  return {
+    selectSite(siteId: string): void {
+      const target = pins.find((p) => p.site.id === siteId);
+      if (target) show(target, false);
+    },
+  };
 }

@@ -299,6 +299,31 @@ svg text {
   will-change: transform;
 }
 
+/* The dive site preview map expanding directly into the site page's hero depth map. */
+.atlas-map-morph {
+  position: fixed;
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  border: 1.5px solid var(--ink);
+  background: #1e5058;
+  box-shadow: 0 12px 32px rgba(21, 36, 74, 0.3);
+}
+.atlas-map-morph svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.site-hero.atlas-morphing {
+  overflow: visible;
+}
+.site-hero.atlas-morphing .site-chart {
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
 .sea-rest .site-pulses circle {
   animation-play-state: paused;
 }
@@ -550,6 +575,370 @@ svg text {
   background: var(--shell);
   font-weight: 700;
   font-size: 14px;
+}
+
+/* Mobile jump button tucked under the map key; hidden on desktop. */
+.atlas-jump-sites {
+  display: none;
+}
+
+/* ---------- Dive Sites Card View (below world chart) ---------- */
+.atlas-cards {
+  background: var(--shell);
+  color: var(--ink);
+  border-top: 2px solid var(--ink);
+}
+
+.atlas-cards-bar {
+  background: var(--ink);
+  color: var(--shell);
+  padding: 14px 32px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.atlas-cards-bar h2 {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.atlas-cards-bar small {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.8;
+  margin-left: 8px;
+}
+
+.atlas-cards-count {
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.atlas-cards-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 14px 32px;
+  background: #fff3ec;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.atlas-cards-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.atlas-cards-chips button,
+.atlas-cards-clear {
+  border: 1.5px solid var(--ink);
+  background: var(--shell);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 6px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.atlas-cards-chips button b {
+  margin-left: 3px;
+  opacity: 0.82;
+}
+
+.atlas-cards-chips button:hover,
+.atlas-cards-clear:hover {
+  background: var(--amber);
+}
+
+.atlas-cards-chips button.on {
+  background: var(--ink);
+  color: var(--shell);
+}
+
+.atlas-cards-chips button.coral.on {
+  background: var(--coral);
+  color: var(--ink);
+}
+
+.atlas-cards-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.atlas-cards-find,
+.atlas-cards-sort {
+  border: 1.5px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 10px;
+}
+
+.atlas-cards-find {
+  min-width: 220px;
+}
+
+.atlas-cards-sort {
+  cursor: pointer;
+}
+
+.atlas-cards-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.atlas-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px 32px 28px;
+}
+
+.site-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: #fff7f2;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.12s ease;
+}
+
+.site-card.live {
+  background: #fff;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.site-card:hover {
+  transform: translate(-1px, -1px);
+}
+
+.site-card-thumb {
+  position: relative;
+  aspect-ratio: 262 / 112;
+  border-bottom: 1.5px solid var(--ink);
+  background: #1e5058;
+  overflow: hidden;
+}
+
+.site-card-pv {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.site-card-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: #e6ebe9;
+  font-size: 12px;
+  font-weight: 700;
+  color: #364565;
+}
+
+.site-card-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border: 1.5px solid var(--ink);
+  background: var(--shell);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.site-card-badge.live {
+  background: var(--coral);
+}
+
+.site-card:not(.live) .site-card-thumb .site-card-badge {
+  display: none;
+}
+
+.site-card-badge.inline {
+  display: none;
+  position: static;
+}
+
+.site-card-body {
+  padding: 11px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.site-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.site-card-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--deep);
+}
+
+.site-card-body h3 {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.site-card-where {
+  font-size: 13px;
+  font-weight: 500;
+  color: #364565;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.site-card-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.site-card-meta {
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.site-card-cta {
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.site-card-cta.muted {
+  opacity: 0.62;
+  font-weight: 700;
+}
+
+.atlas-cards-empty {
+  padding: 28px 32px 36px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+@media (max-width: 1180px) {
+  .atlas-cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .atlas-cards-bar,
+  .atlas-cards-controls,
+  .atlas-cards-grid {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .atlas-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .atlas-cards-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    width: 100%;
+    scrollbar-width: none;
+  }
+  .atlas-cards-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .atlas-cards-chips button {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+  .atlas-cards-tools {
+    width: 100%;
+  }
+  .atlas-cards-find {
+    flex: 1;
+    min-width: 0;
+  }
+  .atlas-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 14px 16px 22px;
+  }
+  /* Option A: compact horizontal cards with real bathymetric map thumbnails on mobile. */
+  .site-card {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+  }
+  .site-card-thumb {
+    border-bottom: 0;
+    border-right: 1.5px solid var(--ink);
+    aspect-ratio: auto;
+    min-height: 78px;
+  }
+  .site-card-thumb .site-card-badge {
+    display: none;
+  }
+  .site-card-badge.inline {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 6px;
+  }
+  .site-card-empty span {
+    display: none;
+  }
+  .site-card-body {
+    padding: 8px 10px;
+    justify-content: center;
+  }
+  .site-card-body h3 {
+    font-size: 15px;
+  }
+  .site-card-foot {
+    padding-top: 4px;
+  }
+  .site-card-cta {
+    display: none;
+  }
 }
 
 .atlas-credit {
@@ -1769,6 +2158,18 @@ svg text {
     margin: 10px 16px 12px;
     width: fit-content;
   }
+  .atlas-jump-sites {
+    display: block;
+    margin: 0 16px 14px;
+    padding: 10px 14px;
+    text-align: center;
+    background: var(--amber);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    font-size: 15px;
+    font-weight: 800;
+  }
   .site-tabs {
     padding: 0 12px;
     overflow-x: auto;
@@ -1899,6 +2300,7 @@ svg text {
   .atlas-card {
     animation: none;
   }
+  .site-card,
   .go-dive,
   .site-light,
   .site-hero-title,

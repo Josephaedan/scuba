@@ -9,7 +9,8 @@ import {
 } from "../atlas/index";
 import { attachPinTooltip } from "./pin-tooltip";
 import { startSea } from "./sea-motion";
-import { dotIcon, esc, shipIcon } from "./shared";
+import { dotIcon, esc, prefersReducedMotion, shipIcon } from "./shared";
+import { renderSiteCards } from "./site-cards";
 
 const AW = 1440;
 const AH = 828;
@@ -211,6 +212,8 @@ export function renderHomePage(
       <div class="atlas-depth-swatches">${swatches}</div>
       <p class="atlas-depth-labels"><span>0 m</span><span>1,800</span><span>3,800+</span></p>
     </div>
+
+    <a class="atlas-jump-sites" href="#atlas-sites">Browse all ${sites.length} sites ↓</a>
   `;
 
   const credit = document.createElement("footer");
@@ -218,13 +221,27 @@ export function renderHomePage(
   credit.textContent = `${world.credit} ${world.landCredit}`;
 
   container.replaceChildren(stage, credit);
-  attachPinTooltip(stage, {
+  const tooltip = attachPinTooltip(stage, {
     sites,
     project: projectLatLon,
     positions,
     width: AW,
     initialSelectId,
     onNavigate,
+  });
+  const cards = renderSiteCards({
+    sites,
+    stage,
+    onNavigate,
+    onSelectOnMap: (siteId) => tooltip.selectSite(siteId),
+  });
+  container.insertBefore(cards, credit);
+
+  stage.querySelector(".atlas-jump-sites")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    cards.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
   });
   startSea(stage, stage.querySelector<HTMLCanvasElement>(".world-sea")!, {
     width: AW,
