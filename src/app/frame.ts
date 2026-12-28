@@ -32,7 +32,6 @@ import {
   wrapSnow,
   ZERO_CURRENT,
 } from "../swim/current";
-import { concat } from "../maths/util";
 import type { Scene } from "./scene";
 import type { Vec3 } from "../maths/types";
 
@@ -111,7 +110,8 @@ export function createFrame(
   // the added pieces are drawn after the prototype's, which keeps their order
   const pieces = [...inst, ...added];
   const schools = sc.schools;
-  const { pT, pSea, pF, pS, pN, pP, pB, pK, pD, pA, pBig, pSupple } = pipes;
+  const { pT, pSea, pDepth, pF, pS, pN, pP, pB, pK, pD, pA, pBig, pSupple } =
+    pipes;
   const targets = sc.targets;
   let labT = 0,
     outside = false,
@@ -515,6 +515,7 @@ export function createFrame(
       dt,
       density: qState.growthDensity,
       lodBias: qState.growthLodBias,
+      view: { eye: e, F, Rt, U, tn, asp },
     });
     // While the view is magnified, or on its way in or out, what it looks at stays, however near the diver: the
     // growth of the patch, and the host of any small animal in it.
@@ -529,30 +530,38 @@ export function createFrame(
       );
     // The reef's growth, then that of the seabed tiles held now.
     // Which pieces are drawn is settled from the eye without the lens, so that none goes as it moves up.
-    for (const o of concat(pieces, seabed.growth())) {
-      const q = sub(o.p, from),
-        L = len(q),
-        // what the lens rests on takes its finest shape
-        looked = !!patch && len(sub(o.p, patch)) < 0.25 + o.s;
-      if (
-        L > far ||
-        // growth is meant to be seen at arm's length
-        (L < 0.2 + o.s * 0.15 && !looked && !hosts.has(o)) ||
-        (L > 3 && dot(q, own) / L < (asp > 2 ? 0.3 : 0.42))
-      )
-        continue;
-      const within = o.within ?? (o.k === 5 ? 17 : Infinity),
-        end = Math.min(far, within * qState.growthFar);
-      if (L > end) continue;
-      const near = zoomed ? len(sub(o.p, e)) : L;
-      corals.add(
-        o,
-        near,
-        edgeFade(L, end, qState.growthFar),
-        near / zoom,
-        looked,
-      );
-    }
+    // Hundreds of thousands of pieces are gone through every frame, so this makes nothing for one it passes over.
+    const cone = asp > 2 ? 0.3 : 0.42,
+      // a little over, so that the squares never turn away what the lengths would keep
+      beyond = far * far * 1.000001;
+    for (const group of [pieces, seabed.growth()])
+      for (const o of group) {
+        const x = o.p[0] - from[0],
+          y = o.p[1] - from[1],
+          z = o.p[2] - from[2];
+        if (x * x + y * y + z * z > beyond) continue;
+        const L = hypot3(x, y, z),
+          // what the lens rests on takes its finest shape
+          looked = !!patch && len(sub(o.p, patch)) < 0.25 + o.s;
+        if (
+          L > far ||
+          // growth is meant to be seen at arm's length
+          (L < 0.2 + o.s * 0.15 && !looked && !hosts.has(o)) ||
+          (L > 3 && (x * own[0] + y * own[1] + z * own[2]) / L < cone)
+        )
+          continue;
+        const within = o.within ?? (o.k === 5 ? 17 : Infinity),
+          end = Math.min(far, within * qState.growthFar);
+        if (L > end) continue;
+        const near = zoomed ? len(sub(o.p, e)) : L;
+        corals.add(
+          o,
+          near,
+          edgeFade(L, end, qState.growthFar),
+          near / zoom,
+          looked,
+        );
+      }
     corals.end(e, F, t);
     if (sc.vegetation.count > 0 || sc.vegetation.specimen) {
       const pushers: [number[], number][] = [[body, 1.05]];
@@ -712,7 +721,21 @@ export function createFrame(
         0,
       ]),
     );
+    // A wreck or slope site's ground is drawn whole, but for the far sheet, which the seabed tiles replace.
+    const drawGround = () => {
+      p.setVertexBuffer(0, tv);
+      p.setIndexBuffer(ti, "uint32");
+      p.drawIndexed(T.sheet.first);
+      const after = T.sheet.first + T.sheet.count;
+      p.drawIndexed(T.I.length - after, 1, after);
+    };
     if (!isCutout) {
+      // Its depth goes down before anything, so that what it hides, of the growth and of itself, is not shaded.
+      if (pDepth) {
+        p.setPipeline(pDepth);
+        p.setBindGroup(0, bind.bDepth!);
+        drawGround();
+      }
       corals.draw(p);
       sc.vegetation.draw(p);
       sc.shag?.draw(p, e, F, settings.visR, qState.growthFar);
@@ -779,13 +802,8 @@ export function createFrame(
       p.setBindGroup(0, bind.bT);
       if (reef) reef.draw(p);
       else {
-        // A wreck or slope site's ground is drawn whole, but for the far sheet, which the seabed tiles replace.
-        p.setVertexBuffer(0, tv);
         p.setVertexBuffer(1, th!);
-        p.setIndexBuffer(ti, "uint32");
-        p.drawIndexed(T.sheet.first);
-        const after = T.sheet.first + T.sheet.count;
-        p.drawIndexed(T.I.length - after, 1, after);
+        drawGround();
         p.setPipeline(pSea!);
       }
       seabed.draw(p);

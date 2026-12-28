@@ -97,6 +97,30 @@ export interface Specimen {
   drawn: Drawn[];
 }
 
+/** The picture's edges: a piece wholly past one of them is not sent to the card. */
+export interface PictureEdges {
+  eye: Vec;
+  F: Vec;
+  Rt: Vec;
+  U: Vec;
+  /** Half the picture's height one metre ahead, and its width to its height. */
+  tn: number;
+  asp: number;
+}
+
+/** Whether a ball lies wholly outside the picture. */
+function unseen(v: PictureEdges, p: ArrayLike<number>, r: number): boolean {
+  const x = p[0] - v.eye[0],
+    y = p[1] - v.eye[1],
+    z = p[2] - v.eye[2],
+    ahead = x * v.F[0] + y * v.F[1] + z * v.F[2];
+  if (ahead < -r) return true;
+  const outside = (side: Vec, half: number) =>
+    Math.abs(x * side[0] + y * side[1] + z * side[2]) - ahead * half >
+    r * hypot2(1, half);
+  return outside(v.Rt, v.tn * v.asp) || outside(v.U, v.tn);
+}
+
 interface Mesh {
   vertices: GPUBuffer;
   indices: GPUBuffer | undefined;
@@ -126,6 +150,8 @@ export interface Corals {
       density?: number;
       /** Multiplier on LOD distance (> 1 uses coarser meshes sooner). 1 = unchanged. */
       lodBias?: number;
+      /** Where the picture's edges are. Without it every piece added is drawn. */
+      view?: PictureEdges;
     },
   ): void;
   /** Diagnostic counts for tests: how many cached visible pieces have up-to-date shadows. */
@@ -258,6 +284,14 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   const reaches: { top: number; radius: number }[] = [];
   // how far each species spreads where it meets the rock, in units of a piece's size
   const bases: number[] = [];
+  // how far any corner of a species' shapes is from where it stands, in units of a piece's size
+  const extents: number[] = [];
+  const measure = (sp: number, data: Float32Array, stride: number) => {
+    let most = extents[sp] ?? 0;
+    for (let i = 0; i < data.length; i += stride)
+      most = Math.max(most, hypot3(data[i], data[i + 1], data[i + 2]));
+    extents[sp] = most;
+  };
   const spread = (sp: number, data: Float32Array, stride: number) => {
     let most = bases[sp] ?? 0;
     for (let i = 0; i < data.length; i += stride)
@@ -274,6 +308,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     const { v: data, i } =
       (!close && o.shapes?.[shapeKey(sp, v, level)]) ||
       shapeOf(sp, v, level, close);
+    measure(sp, data, i ? REEF_STRIDE : STRIDE);
     if (!i) {
       if (level === 0) spread(sp, data, STRIDE);
       return {
@@ -363,8 +398,8 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     return b;
   };
 
-  /** The pieces added in this frame. */
-  const added = new Set<Growth>();
+  /** Counts the frames, so that each piece's row can say when it was last added. */
+  let frame = 0;
   const rows = new Map<
     Growth,
     {
@@ -375,6 +410,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       sh: number;
       targetSh: number;
       sun: number;
+      frame: number;
     }
   >();
   const makeRow = (p: Growth, sp: number, morph: number) => {
@@ -419,6 +455,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   let useBaked = true;
   let curDensity = 1;
   let curLodBias = 1;
+  let view: PictureEdges | undefined;
   let pending: {
     p: Growth;
     r: NonNullable<ReturnType<typeof rows.get>>;
@@ -555,13 +592,14 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     },
     begin(slot, dir, opts) {
       for (const b of byLevel) b.n = 0;
-      added.clear();
+      frame++;
       open = SPECIES.map((s) => openness(s.data, slot));
       pending.length = 0;
       settlingCount = 0;
       immediateSun = !!opts?.immediate;
       curDensity = opts?.density ?? 1;
       curLodBias = opts?.lodBias ?? 1;
+      view = opts?.view;
       const dt = opts?.dt ?? 1 / 60;
       easeRate = immediateSun ? 1 : Math.min(1, dt * 8);
       if (dir && o.shadow) {
@@ -603,7 +641,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     forget(o) {
       rows.delete(o);
     },
-    drew: (p) => added.has(p),
+    drew: (p) => rows.get(p)?.frame === frame,
     add(p, distance, share = 1, seenAt = distance, close = false) {
       const fadeMul =
         share * (curDensity >= 1 ? 1 : growthFade(growthKeep(p.p), curDensity));
@@ -627,6 +665,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
             sh: row[13],
             targetSh: row[13],
             sun: -1,
+            frame: 0,
           }),
         );
       }
@@ -658,7 +697,19 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         r.row[13] = r.sh;
       }
       if (p.seat) drawnAt(p, distance, r.row);
-      added.add(p);
+      r.frame = frame;
+      // The shaders move corners: a surge and a current that bend the top, lumps, stirring tentacles.
+      const ext = extents[r.sp],
+        size = r.row[3];
+      if (
+        view &&
+        unseen(
+          view,
+          r.row,
+          size * (1.3 * ext + 0.3 + 4 * r.row[11] * ext * ext) + 0.3,
+        )
+      )
+        return;
       if (close && r.sp >= SOFT.length)
         push(r.sp, r.variant, 0, r.row, fadeMul, closeUp(r.sp, r.variant));
       else
