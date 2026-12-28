@@ -183,7 +183,10 @@ const MARKUP = `
 export interface Settings {
   month: number;
   third: boolean;
+  /** The visibility the conditions give, m. */
   visR: number;
+  /** Metres of sight for each metre of that. See lighting/sight.ts. */
+  clarity: number;
   /** True when the host, URL or diver explicitly chose visibility, so month/slot changes leave it alone. */
   visPinned?: boolean;
   torch: number;

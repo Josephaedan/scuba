@@ -1,5 +1,4 @@
 // Terrain render shader: bare rock and sand from the painted materials, with the site's growth over the rock.
-import { LEE } from "./water";
 import { COMMON } from "./common";
 import type { SurfaceChoice } from "../materials/presets";
 import { LAYERS, TILES } from "./materials";
@@ -553,24 +552,13 @@ ${
     : ""
 }${
       tinted
-        ? ` // The crust is dark blue-green, yellow-green where it faces the surface, and the hull's underside stands in its
- // own shade, darker than the water behind it, so that the ship's outline reads from far off.
- alb*=mix(vec3f(1.),mix(vec3f(.28,.5,.52),vec3f(.44,.66,.36),smoothstep(.45,.9,N.y)),ship);
- let shade=mix(1.,mix(.3,1.,smoothstep(-.3,.6,N.y)),ship);
- var surf=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.78*dark)+glow)*shade*exp(-beam()*d);
- // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
- // Only the surface is tinted, not the water before it, which would turn a far hull pale pink.
- let w=vec3f(.25,.6,.15);let own=dot(surf,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
- // A hull this size keeps a little of the day's scatter out of the water round it, so that its outline reads.
- let lee=${LEE};
- var col=mix(surf,own,ship*.8*smoothstep(.04,.45,exp(-beam().y*d)))+water(away)*(1.-exp(-beam()*max(d-9.*dark,0.)))*(1.-.72*dark*(1.-smoothstep(11.,17.,d)))*lee;
+        ? ` // The crust is a little blue-green, yellow-green where it faces the surface.
+ alb*=mix(vec3f(1.),mix(vec3f(.62,.80,.80),vec3f(.74,.90,.68),smoothstep(.45,.9,N.y)),ship);
 `
-        : ` var col=(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-${isSoft ? ".80" : isAlgae ? ".38" : ".78"}*dark)+glow)*exp(-beam()*d)+water(away)*(1.-exp(-beam()*max(d-${isSoft ? "30." : isAlgae ? "2." : "9."}*dark,0.)))*(1.-${isSoft ? ".90" : isAlgae ? ".32" : ".72"}*dark*(1.-smoothstep(${isSoft ? "40.,60." : "11.,17."},d)))${isSoft ? "*(1.-.45*ship*smoothstep(4.,13.,d)*(1.-smoothstep(28.,50.,d)))" : ""};
- // Close to, the crust keeps its own olive and tan instead of turning the colour of the water; far off it does not.
- let w=vec3f(.25,.6,.15);let own=dot(col,w)*mix(vec3f(1.),alb/max(dot(alb,w),.001),.8);
- col=mix(col,own,ship*${isAlgae ? ".3" : ".8"}*smoothstep(.04,.45,exp(-beam().y*d)));
-`
-    } // where one could see as far as the ground is made, it goes into the water
+        : ""
+    } // The inside is dark, and the water before it hazes it as it does everything else at that distance.
+ var col=fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)*(1.-.82*dark)+glow,i.p);
+ // where one could see as far as the ground is made, it goes into the water
  if(g.fwd.w*1.25+8.>${REACH}.){col=mix(col,water(away),smoothstep(${REACH - 16}.,${REACH - 2}.,distance(i.p.xz,g.cam.xz)));}
  return vec4f(col,1.);}
 `

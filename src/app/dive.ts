@@ -17,6 +17,7 @@ import type { Notice } from "./run";
 export type { DiveBundle, Notice, Site };
 
 import type { TimeSlot } from "../growth/zoo";
+import { CLARITY } from "../lighting/sight";
 import { clearestMonth, resolveVisibility } from "../lighting/slots";
 import {
   checkQualityMode,
@@ -54,6 +55,8 @@ export interface DiveOptions {
   unscheduled?: boolean;
   /** How the animals are drawn: "graphic" (default), clear strips of colour, or "natural", photographic hides. */
   animals?: BuildOptions["animals"];
+  /** The daylight: "sunlit" (default), or "prototype", as the original had it. For tests. */
+  light?: BuildOptions["light"];
   /** Enables or disables ocean currents and surge. Default true. */
   currents?: boolean;
   /** Where the simulation clock starts, in seconds. Default 0. */
@@ -472,7 +475,12 @@ export function createDive(
         const initialVis = visPinned
           ? options.visibility!
           : resolveVisibility(site, month - 1, timeSlot);
+        // Pictures for the atlas are lit by a neutral light of their own.
+        const light = options.cutout
+          ? "prototype"
+          : (options.light ?? "sunlit");
         const build: BuildOptions = {
+          light,
           site,
           entries: bundle.entries,
           gpu,
@@ -480,6 +488,7 @@ export function createDive(
           settings: {
             torch: options.torch === false ? 0 : 1,
             visR: initialVis,
+            clarity: light === "sunlit" ? CLARITY : 1,
             visPinned,
             month: month - 1,
             timeSlot,

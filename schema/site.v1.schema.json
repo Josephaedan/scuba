@@ -701,7 +701,7 @@
                     "maximum": 1
                   },
                   "solidTint": {
-                    "description": "With solidShading: false keeps the crust its own colours, without the dark blue-green tint. Default true.",
+                    "description": "With solidShading: false keeps the crust its own colours, without the light blue-green tint. Default true.",
                     "type": "boolean"
                   },
                   "solidShading": {

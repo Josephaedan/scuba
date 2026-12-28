@@ -24,8 +24,6 @@ const LEVANT: [string, string][] = [
   ["vec3f(.12,.30,.25)", "vec3f(.18,.52,.66)"],
   ["exp(g.cam.y*.022)", "exp(g.cam.y*.008)"],
   ["const KD=vec3f(.068,.031,.036);", "const KD=vec3f(.115,.019,.030);"],
-  // The growth takes the water's colour even close to, as it does in the photos.
-  ["ship*.8*smoothstep(.04,.45", "ship*.3*smoothstep(.04,.45"],
   // Its photos show no beams to speak of, and looking down from the sun they would fan out strongly.
   ["*s*.060*", "*s*.024*"],
   // Pale sand, not the dark grit of the other wrecks' seabed.
@@ -94,8 +92,6 @@ const AZURE: [string, string][] = [
   ["vec3f(.12,.30,.25)", "vec3f(.07,.20,.34)"],
   // Little of the sun gets down there as shafts: at full strength they lay a milky veil over the ship.
   ["s*.060*", "s*.018*"],
-  // And the ship turns blue with distance as the photos do, instead of holding its own colour far off.
-  ["col=mix(col,own,ship*.8*", "col=mix(col,own,ship*.35*"],
   ["exp(g.cam.y*.022)", "exp(g.cam.y*.007)"],
   ["const KD=vec3f(.068,.031,.036);", "const KD=vec3f(.019,.015,.017);"],
   // Daylight is all blue down there, which turns rust navy: nearer grey, so that the wreck keeps its red-brown.
@@ -131,15 +127,34 @@ const CLOSE: [string, string][] = [
   ["let m=.55+f.p.w;if(h<m*2.2)", "let m=f.p.w;if(h<m*2.2)"],
 ];
 
-/** How much of the haze before it a thing on a solid-shaded wreck takes, `d` metres off: a little less from 7 to 34 m. */
-export const LEE = "(1.-.18*smoothstep(7.,13.,d)*(1.-smoothstep(22.,34.,d)))";
-
-/** What grows and swims there takes the same haze as the hull, or it shows as pale blotches on it. */
-const SHADED: [string, string][] = [
+/**
+ * The light of a clear, sunlit dive: more light from all round and up off the sand, a stronger sun, less colour lost
+ * with depth, and shadows that keep their detail. The shaders as written keep the prototype's darker light, which the
+ * comparison with the original needs.
+ */
+const SUNLIT: [string, string][] = [
   [
-    "return c*T+water(v/max(d,.001))*(1.-T);}",
-    `return c*T+water(v/max(d,.001))*(1.-T)*${LEE};}`,
+    "((.24+.22*n.y)*ao*ao+.05)",
+    "(((.30+.20*n.y)*ao+.10+.14*max(-n.y,0.))*1.9)",
   ],
+  ["((.3+.2*n.y)*ao*ao+.07)", "(((.34+.18*n.y)*ao+.11+.12*max(-n.y,0.))*1.9)"],
+  ["(.22+.18*n.y)*g.ambCol.rgb", "(.42+.22*n.y)*g.ambCol.rgb"],
+  ["2.1*nl*sh", "3.15*nl*sh"],
+  ["1.75*nl*", "2.6*nl*"],
+  ["exp(KD*min(y,0.))", "exp(KD*vec3f(.45,.6,.6)*min(y,0.))"],
+  [
+    "smoothstep(vec3f(-.10),vec3f(.30),c),.55)",
+    "smoothstep(vec3f(-.10),vec3f(.30),c),.3)",
+  ],
+  ["*s*.060*", "*s*.080*"],
+  // Daylight that reads through metres of haze is too much for pale sand at arm's length: pale things close by get
+  // less of it, as a camera set for them would show.
+  [
+    "let v=g.cam.xyz-p;let d=length(v);let V=v/max(d,.001);",
+    "let v=g.cam.xyz-p;let d=length(v);let V=v/max(d,.001);c*=mix(1.-.73*smoothstep(.07,.26,dot(alb,vec3f(.25,.6,.15))),1.,smoothstep(1.5,9.,d));",
+  ],
+  // The holds stay darker than the hull outside, though more of the day gets down to them.
+  [".95*cargoFill", ".38*cargoFill"],
 ];
 
 export function siteEdits(
@@ -155,7 +170,7 @@ export function siteEdits(
   wreck = false,
   canopy = false,
   close = false,
-  shaded = false,
+  sunlit = true,
 ): [string, string][] {
   return [
     ...(water === "blue"
@@ -175,6 +190,6 @@ export function siteEdits(
     ...(canopy ? CANOPY : []),
     ...(wreck ? WRECK : []),
     ...(close ? CLOSE : []),
-    ...(shaded ? SHADED : []),
+    ...(sunlit ? SUNLIT : []),
   ];
 }

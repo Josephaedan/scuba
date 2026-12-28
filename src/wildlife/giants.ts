@@ -2,6 +2,7 @@
 // floor, surface and diver by their whole bodies; up to the surface to breathe; turtles resting on the bottom
 // and iguanas grazing on shallow rock. A rare visitor comes and goes beyond what the diver can see.
 // Everything random comes from streams of each animal's own.
+import { sight } from "../lighting/sight";
 import type { Scene } from "../app/scene";
 import type { Individual } from "./population";
 import { namedStream } from "../maths/random";
@@ -143,7 +144,7 @@ function onLoop(f: Individual, g: Giant, ahead: number) {
 
 /** How far off the diver cannot make it out: further for a bigger animal. */
 const outOfSight = (f: Individual, sc: Scene) =>
-  sc.settings.visR * 1.7 + 2 + f.z;
+  sight(sc.settings) * 1.7 + 2 + f.z;
 
 /** Open water, beyond what the diver can see, at the depth of its loop. */
 function farPoint(f: Individual, sc: Scene, g: Giant, from: number[]) {

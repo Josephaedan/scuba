@@ -1,4 +1,5 @@
 // Wildlife behaviour: each solitary fish picks targets, steers away from rock and the diver, and swims.
+import { sight } from "../lighting/sight";
 import { hypot2 } from "../maths/hypot";
 import { clamp, rr } from "../maths/util";
 import { R, drawingFrom } from "../maths/random";
@@ -85,7 +86,7 @@ export function swimFish(
         settings.timeSlot,
         eye,
         VF,
-        settings.visR,
+        sight(settings),
         sc.T.field,
         sc.schools,
         dt,
@@ -291,8 +292,8 @@ export function swimFish(
       // a later species is not drawn once it would be a speck, and takes the coarse mesh sooner
       const far =
         (f.F.own
-          ? Math.min(settings.visR * 1.7 + 2, Math.max(7, f.z * 70))
-          : settings.visR * 1.7 + 2) * fishFar;
+          ? Math.min(sight(settings) * 1.7 + 2, Math.max(7, f.z * 70))
+          : sight(settings) * 1.7 + 2) * fishFar;
       if (
         (!sc.cutout || f.b === "show") &&
         f.sched?.state !== "hidden" &&

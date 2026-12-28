@@ -1,5 +1,6 @@
 // Start-up: builds the reef, the fish, the diver and the pipelines in the prototype's order.
 // The order of random draws is fixed. Changing it changes the whole reef.
+import { sight } from "../lighting/sight";
 import type { WreckLook } from "../shaders/terrain";
 import { add } from "../maths/vec";
 import { buildZoo, type AnimalLook } from "../fish/zoo";
@@ -94,6 +95,8 @@ export interface BuildOptions {
   unscheduled: boolean;
   /** How the animals are drawn. */
   animals: AnimalLook;
+  /** "sunlit", or "prototype": the darker light and shorter sight that the comparison with the original needs. */
+  light: "sunlit" | "prototype";
   /** Whether current & surge simulation pipelines are compiled (false for prototype equivalence). Default true. */
   currentsEnabled?: boolean;
   /** Where the simulation clock starts, in seconds. */
@@ -197,7 +200,7 @@ export function startScene(
       plan.layered,
       hasCanopy,
       wrecks.some((w) => w.closeSchools),
-      wrecks.some((w) => w.solidShading),
+      o.light === "sunlit",
     ),
   );
   // The rest of the pipelines need only the terrain's query.
@@ -472,7 +475,7 @@ export function buildScene(
       site,
       settings.month,
       settings.timeSlot,
-      settings.visR,
+      sight(settings),
       cam.p,
       T.field,
     );
@@ -787,7 +790,12 @@ export function buildScene(
         ? lg(sp.pT, B(gu), ...surfaces.bindings, B(points), B(reef.pin), B(ti))
         : lg(sp.pSea!, B(gu), ...surfaces.bindings, B(points));
     // The seabed near the start is made now.
-    seabed.update(cam.p, settings.visR, Infinity, quality.state.seabedMinLevel);
+    seabed.update(
+      cam.p,
+      sight(settings),
+      Infinity,
+      quality.state.seabedMinLevel,
+    );
     scene.pipes = { ...sp, pB, pK, pD, pA, pBig, pSupple };
     scene.bind = {
       bT: reef ? ground(tv) : lg(sp.pT, B(gu), ...surfaces.bindings),

@@ -45,6 +45,7 @@ function options(): DiveOptions {
     plating: q.get("surfaces") === "plating",
     unscheduled: q.get("schedule") === "off",
     animals: q.get("animals") === "natural" ? "natural" : "graphic",
+    light: q.get("light") === "prototype" ? "prototype" : "sunlit",
     currents: q.get("current") !== "off",
     cutout: q.get("cutout") === "1",
     noWorld: q.get("bg") === "1",

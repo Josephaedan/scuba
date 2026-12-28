@@ -1,4 +1,5 @@
 // Frame loop: steps the diver, the buddies, the fish and the schools, then draws one frame.
+import { sight } from "../lighting/sight";
 import { hypot2, hypot3 } from "../maths/hypot";
 import type { Arrival } from "./arrival";
 import type { MacroAnimal } from "../macro/macro";
@@ -472,7 +473,7 @@ export function createFrame(
       ...e,
       t,
       ...F,
-      settings.visR,
+      sight(settings),
       sc.cutout ? 0 : settings.torch,
       // exposed for the subject, as a close photograph is, or its pale parts would bleach
       sc.cutout
@@ -521,12 +522,12 @@ export function createFrame(
       lightNow.torchPower,
     ]);
     dev.queue.writeBuffer(gu, 0, gd);
-    seabed.update(e, settings.visR, undefined, qState.seabedMinLevel);
+    seabed.update(e, sight(settings), undefined, qState.seabedMinLevel);
     reef?.select(e, F, Math.atan(tn * hypot2(asp, 1)), qState.reefMinSplit);
 
     // no further than there is ground for it to stand on
     const far =
-      Math.min(settings.visR * 1.25 + 2, REACH - 2) * qState.growthFar;
+      Math.min(sight(settings) * 1.25 + 2, REACH - 2) * qState.growthFar;
     corals.begin(settings.timeSlot, lightNow.sunDir, {
       immediate: clk.fr === 1,
       dt,
@@ -592,7 +593,7 @@ export function createFrame(
         e,
         F,
         asp,
-        settings.visR,
+        sight(settings),
         t,
         pushers,
         qState.growthLodBias,
@@ -619,7 +620,7 @@ export function createFrame(
         settings.month,
         settings.timeSlot,
         view.eye,
-        settings.visR,
+        sight(settings),
         T.field,
         dt,
       );
@@ -755,7 +756,7 @@ export function createFrame(
       }
       corals.draw(p);
       sc.vegetation.draw(p);
-      sc.shag?.draw(p, e, F, settings.visR, qState.growthFar);
+      sc.shag?.draw(p, e, F, sight(settings), qState.growthFar);
       if (!isBgOnly) {
         // the diver is behind the lens, and must not stand in its way
         if (settings.third && zoomed < 0.35) {
