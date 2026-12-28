@@ -59,7 +59,7 @@ export function swimFish(
       f.ph += dt * 5 * f.F.swim.rate;
       f.d = [Math.cos(cam.yaw + a), 0, Math.sin(cam.yaw + a)];
       // an animal that stands on the rock is tipped towards the camera, to be seen from above
-      if (f.F.motion === 2 || f.F.motion === 3)
+      if (f.F.motion === 2 || f.F.motion === 3 || f.F.motion === 11)
         f.up = f.F.sit ? [0, 1, 0] : norm([-D[0], 0.9, -D[2]]);
       if ((f.F.motion >= 5 && f.F.motion <= 8) || f.F.motion === 10) {
         const tip = show.tip ?? 0;
@@ -258,7 +258,8 @@ export function swimFish(
           f.F.motion === 2 ||
           f.F.motion === 3 ||
           (f.F.motion >= 5 && f.F.motion <= 8) ||
-          f.F.motion === 10
+          f.F.motion === 10 ||
+          f.F.motion === 11
             ? f.up || [0, 1, 0]
             : null,
         // The big swimmers: the head's angle and the tail's (wildlife/spine.ts). Those that move as fish keep them

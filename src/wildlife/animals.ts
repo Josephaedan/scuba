@@ -5,6 +5,7 @@ import type { Individual } from "./population";
 import type { Scene } from "../app/scene";
 import { clamp, rr } from "../maths/util";
 import { add, dot, len, norm, sub } from "../maths/vec";
+import { floorNormal } from "./spots";
 
 /** d without its part along up: the way along the slope. */
 const along = (d: number[], up: number[]) =>
@@ -64,6 +65,51 @@ function crawl(f: Individual, sc: Scene, dt: number): void {
   f.q = f.p;
 }
 
+/** A ray: lies on the sand, now and then lifts off and swims to another patch near home, and settles again. */
+function glide(f: Individual, sc: Scene, dt: number): void {
+  const { distance: smp, floorHeight } = sc.T.field;
+  f.ph += dt * 3;
+  const away = sub(f.p, sc.cam.p);
+  let speed = f.sp ?? 0;
+  f.to -= dt;
+  // a diver right over it sends it off
+  if (speed === 0 && len(away) < 1.2) {
+    f.t = add(f.p, norm([away[0], 0, away[2]]), 3);
+    speed = 0.7;
+    f.to = 6;
+  } else if (speed === 0 && f.to < 0) {
+    f.t = add(f.h, [rr(-3, 3), 0, rr(-3, 3)]);
+    speed = f.v;
+    f.to = rr(7, 14);
+  }
+  if (speed > 0) {
+    const to = sub(f.t, f.p),
+      far = hypot2(to[0], to[2]),
+      dir = norm([to[0], 0, to[2] + 1e-4]);
+    f.d = norm(add(f.d, dir, dt * 1.6));
+    const next = add(f.p, norm([f.d[0], 0, f.d[2]]), speed * dt),
+      floor = floorHeight(next[0], next[2]);
+    // low over the sand, lower as it nears its patch; it stops short of anything in the way
+    const high = Math.min(0.35, far * 0.35) * clamp(f.to, 0, 1) + 0.008;
+    if (far < 0.25 || f.to < 0 || smp([next[0], floor + 0.5, next[2]]) < 0.2) {
+      speed = 0;
+      f.to = rr(12, 35);
+    } else {
+      next[1] = f.p[1] + (floor + high - f.p[1]) * Math.min(1, dt * 2);
+      next[1] = Math.max(next[1], floor + 0.008);
+      f.p = next;
+    }
+  }
+  const [x, y, z] = f.p;
+  // settling: down to the sand, and along its slope
+  if (speed === 0)
+    f.p = [x, y + (floorHeight(x, z) + 0.008 - y) * Math.min(1, dt * 2.5), z];
+  f.up = norm(add(f.up!, floorNormal(floorHeight, x, z), dt * 3));
+  f.d = along(f.d, f.up);
+  f.sp = speed;
+  f.q = f.p;
+}
+
 /** Hangs near its place, drifting a little, and turns to watch a diver who comes close. */
 function drift(f: Individual, sc: Scene, dt: number, t: number): void {
   const { distance: smp, gradient: grad } = sc.T.field;
@@ -101,6 +147,8 @@ export function moveAnimal(
   t: number,
 ): void {
   if (how === "rest") rest(f, dt, t);
-  else if (how === "crawl") crawl(f, sc, dt);
+  else if (how === "crawl")
+    if (f.F.onSand) glide(f, sc, dt);
+    else crawl(f, sc, dt);
   else drift(f, sc, dt, t);
 }

@@ -1,7 +1,7 @@
 // Population: places every solitary fish at load, handles ?fish=, and builds the per-species GPU buffers.
 import { add, dot, norm } from "../maths/vec";
 import { R, drawingFrom, namedStream } from "../maths/random";
-import { findSpots } from "./spots";
+import { findSpots, sandSpot, shelterSpot } from "./spots";
 import { rr } from "../maths/util";
 import { buf, ST, VB } from "../render/gpu";
 import type { Growth, SurfacePoint } from "../growth/place";
@@ -83,13 +83,17 @@ export function populate(
   dev: GPUDevice,
   vtx: () => SurfacePoint,
   inst: Growth[],
-  floorY: (x: number, z: number) => number,
+  field: {
+    floorHeight: (x: number, z: number) => number;
+    distance: (p: number[]) => number;
+  },
   fishParam: string,
   zoo: Fish[],
   /** The near and the far mesh of each species. */
   meshes: [Float32Array, Float32Array][],
 ): Population {
-  const anem = inst.filter((o) => o.k === 2),
+  const floorY = field.floorHeight,
+    anem = inst.filter((o) => o.k === 2),
     indiv: Individual[] = [];
   let spots: ReturnType<typeof findSpots> | undefined;
   // The first animals come from the shared stream. Each later species draws from a stream of its own.
@@ -129,6 +133,21 @@ export function populate(
             ]);
             h = a;
             d = [-Math.sin(an), 0, Math.cos(an)];
+          } else if ((b === "rest" || b === "crawl") && Fi.onSand) {
+            size = z * rr(0.85, 1.12);
+            const w = sandSpot(vtx, field, size, inRange);
+            a = w.p;
+            up = w.n;
+            d = norm(add(d, up, -dot(d, up)));
+            h = a;
+          } else if ((b === "rest" || b === "crawl") && Fi.shelter) {
+            size = z * rr(0.85, 1.12);
+            const w = shelterSpot(vtx, field, size, inRange);
+            a = w.p;
+            up = w.n;
+            // looking out of its hole
+            d = norm(add(w.face, up, -dot(w.face, up)));
+            h = a;
           } else if (b === "rest" || b === "crawl") {
             spots ??= findSpots(vtx, inst, floorY);
             // the spot depends on the size, so this animal's is drawn first
@@ -151,7 +170,9 @@ export function populate(
                 w.p[1] > -7 ||
                 (t < 2000 && !inRange(w.p[1])) ||
                 (b === "perch" && Math.abs(w.n[1]) > 0.6) ||
-                (b === "hover" && w.n[1] > 0.5))
+                (b === "hover" && w.n[1] > 0.5) ||
+                // a jelly hangs in open water
+                (Fi.openWater && field.distance(add(w.p, w.n, 1.4)) < 0.6))
             );
             a = add(
               w.p,
@@ -179,7 +200,8 @@ export function populate(
             rng,
             path: life.b === "cruise" ? life.path : undefined,
             ph: R() * 9,
-            to: 0,
+            // a ray lies a while before it first moves, each its own time
+            to: Fi.onSand ? 8 + ((i * 7.3 + Fi.id * 3.1) % 20) : 0,
             tint: rr(0.88, 1.1),
             sd: R() * 6,
             bend: 0,

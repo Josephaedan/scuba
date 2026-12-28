@@ -82,6 +82,28 @@ const cucumberShape = shape.extend({
   /** A crown of bushy feeding tentacles at the head end: how many. */
   crown: z.int().min(0).max(20).optional(),
 });
+const rayShape = shape.extend({
+  /** The disc's outline: a maskray's, a fantail ray's, a whipray's, a skate's or a guitarfish's. */
+  outline: z.enum(["kite", "oval", "whip", "skate", "guitar"]).optional(),
+});
+const brittleShape = z.strictObject({
+  ...outline,
+  /** The disc's radius and an arm's width at its root, in fractions of the span of the arms. */
+  disc: num.positive().optional(),
+  armWidth: num.positive().optional(),
+  /** Spines on each side of an arm, and how long they are. */
+  spines: z.int().min(0).max(80).optional(),
+  spine: num.min(0).optional(),
+});
+const jellyShape = z.strictObject({
+  ...outline,
+  /** The bell's height, its width being 1. */
+  tall: num.positive().optional(),
+  /** Canals from the top to the rim, the tentacles round it, and how long they hang. */
+  canals: z.int().min(0).max(40).optional(),
+  tentacles: z.int().min(0).max(200).optional(),
+  trail: num.min(0).optional(),
+});
 const urchinShape = z.strictObject({
   ...outline,
   /** Spines: how many, and their length and width in fractions of the whole animal. */
@@ -297,6 +319,10 @@ export const families = {
   octopus: animal("octopus", shape),
   "sea-cucumber": animal("sea-cucumber", cucumberShape),
   "sea-squirt": animal("sea-squirt", shape),
+  ray: animal("ray", rayShape),
+  "brittle-star": animal("brittle-star", brittleShape),
+  lobster: animal("lobster", shape),
+  jellyfish: animal("jellyfish", jellyShape),
   urchin: animal("urchin", urchinShape),
   "sea-star": animal("sea-star", starShape),
   "feather-star": animal("feather-star", starShape),
@@ -357,6 +383,10 @@ export const speciesEntry = z.discriminatedUnion("family", [
   families.octopus,
   families["sea-cucumber"],
   families["sea-squirt"],
+  families.ray,
+  families["brittle-star"],
+  families.lobster,
+  families.jellyfish,
   families.urchin,
   families["sea-star"],
   families["feather-star"],
@@ -403,7 +433,10 @@ export type FishFamily = Exclude<FamilyName, MacroFamily>;
 type Extras = Partial<
   z.infer<typeof shape> &
     z.infer<typeof urchinShape> &
-    z.infer<typeof starShape>
+    z.infer<typeof starShape> &
+    z.infer<typeof rayShape> &
+    z.infer<typeof brittleShape> &
+    z.infer<typeof jellyShape>
 >;
 
 /** A family's generic look, for a species that has no entry: src/fish/looks/<family>.json. */

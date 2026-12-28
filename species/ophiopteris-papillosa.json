@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "ophiopteris-papillosa",
+  "family": "brittle-star",
+  "name": "Flat-spined Brittle Star",
+  "scientificName": "Ophiopteris papillosa",
+  "size": 0.22,
+  "proportions": {
+    "disc": 0.09,
+    "armWidth": 0.026,
+    "spines": 20,
+    "spine": 0.048
+  },
+  "colours": {
+    "iris": "#181008"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.085, 0.045, 0.022],
+      "flank": [0.1, 0.055, 0.028],
+      "belly": [0.34, 0.24, 0.14]
+    },
+    "silver": 0,
+    "gloss": 0.35,
+    "bumps": 1,
+    "marks": [
+      {
+        "type": "bar",
+        "colour": [0.48, 0.33, 0.16],
+        "at": 0.36,
+        "width": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.48, 0.33, 0.16],
+        "at": 0.55,
+        "width": 0.022
+      },
+      {
+        "type": "bar",
+        "colour": [0.48, 0.33, 0.16],
+        "at": 0.74,
+        "width": 0.022
+      },
+      {
+        "type": "mottle",
+        "colour": [0.04, 0.02, 0.01],
+        "scale": 13,
+        "cover": 0.3
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.1, 0.06, 0.03]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 4,
+    "speed": 0
+  }
+}
