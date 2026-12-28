@@ -35,6 +35,7 @@ test("each change of light still finds the shader text it replaces, in every wat
     FLESH,
     POST,
     surfaceWgsl(DEFAULT_SURFACES),
+    terrainLayered(DEFAULT_SURFACES, { overgrowth: 0.9, rust: 0.9 }),
     VEGETATION,
   ].join("\n");
   for (const water of WATERS) {
