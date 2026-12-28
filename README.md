@@ -67,9 +67,9 @@ npm run final-check -- --once                # switching between sites, and the 
 npm run final-check -- --report              # write the report again from what is there
 ```
 
-It builds, then writes `report.md`, `report.json` and pictures to `.t3/kept-test-output/scuba/final-check` in your home folder, or to `--out <folder>`. Runs add to what the folder holds, so a long check can be split; results of an older commit are named as such. A site takes about 2 minutes, a wreck with routes about 4, and `--once` about 6. Frame rates and load times count only with nothing else using the graphics card. The exit code says whether the check ran through, not whether the sites passed: read the report.
+It builds, then writes `report.md`, `report.json` and pictures to `.t3/kept-test-output/scuba/final-check` in your home folder, or to `--out <folder>`. Runs add to what the folder holds, so a long check can be split; results of an older commit are named as such. A site takes 3 to 6 minutes, and `--once` about 7. Frame rates and load times count only with nothing else using the graphics card. The exit code says whether the check ran through, not whether the sites passed: read the report.
 
-Each site is loaded in every time slot, loaded twice to compare terrain and growth, timed at its start and at the slow views in `tests/final-check/slow-views.json`, and swum by an autopilot that sets the diver's speed (it does not press keys or kick): along every route through a wreck, past the boundary four ways, round the wreck and round the site.
+Each site is loaded in every time slot, loaded twice to compare terrain and growth, timed at its start and at the slow views in `tests/final-check/slow-views.json`, and swum by an autopilot that sets the diver's speed (it does not press keys or kick): along every route through a wreck, past the boundary four ways, round the wreck and round the site; on a wreck site the last three keep above the masts.
 
 ## Terrain query
 
