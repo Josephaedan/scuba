@@ -1,4 +1,5 @@
 // Identification: which species is in the crosshair, and the log of species seen.
+import { sight } from "../lighting/sight";
 import type { Site } from "../config/parse";
 import { siteCoral, SPECIES, speciesOf } from "../growth/zoo";
 import { PLANTS } from "../growth/plant-species";
@@ -162,7 +163,7 @@ export function createIdentifier(
       inf: Target,
       w = 1,
       // nearer and farther than this it is not named, m
-      [near, far] = [0.2, sc.settings.visR * 0.75],
+      [near, far] = [0.2, sight(sc.settings) * 0.75],
       length = 0,
     ) => {
       const d = sub(p, eye),
@@ -196,7 +197,7 @@ export function createIdentifier(
       // near enough, and not behind: its fish may stray well past its spread
       const to = sub(s.at, eye),
         wide = s.h * 1.5 + 2;
-      if (len(to) - wide > sc.settings.visR * 0.75 || dot(to, F) < -wide)
+      if (len(to) - wide > sight(sc.settings) * 0.75 || dot(to, F) < -wide)
         continue;
       reader.each(s, (fish, p, length) =>
         chk(p, length * 0.6, fish, 1, undefined, length),
@@ -229,7 +230,7 @@ export function createIdentifier(
     if (!best) {
       const qs = sc.quality.state;
       const gFar =
-        Math.min(sc.settings.visR * 1.25 + 2, REACH - 2) * qs.growthFar;
+        Math.min(sight(sc.settings) * 1.25 + 2, REACH - 2) * qs.growthFar;
       for (const list of [sc.growth.inst, sc.growth.added, sc.seabed.growth()])
         for (const o of list)
           if (
@@ -250,7 +251,7 @@ export function createIdentifier(
     let inView: LandmarkLabel | undefined,
       inViewAt = [0, 0, 0];
     if (zoom === 1 && sc.site.landmarks?.length) {
-      const far = Math.min(28, sc.settings.visR * 0.9);
+      const far = Math.min(28, sight(sc.settings) * 0.9);
       let bestScore = Infinity;
       for (const lm of sc.site.landmarks) {
         const y = -(

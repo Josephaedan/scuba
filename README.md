@@ -384,6 +384,7 @@ Add these to the end of the address. Several can be combined.
 - `surfaces=plating`: draw the ground as ship plating, to look at that material.
 - `loading=off`: leaves out the loading screen and the way down to the diver.
 - `schedule=off`: animals take no notice of the month or time of day, as in the prototype. The comparison with the original uses it.
+- `light=prototype`: the original's darker light and shorter sight, instead of the clear, sunlit look. The comparison with the original uses it.
 - `animals=natural`: draw the animals with photographic hides instead of the graphic look (see `docs/animal-style.md`). The comparison with the original uses it.
 - `view=first`: start in first person. Default is third person.
 - `vis=metres`: how far the view reaches. Default `22`.

@@ -385,7 +385,7 @@ const Wreck = fact({
     .boolean()
     .optional()
     .describe(
-      "With solidShading: false keeps the crust its own colours, without the dark blue-green tint. Default true.",
+      "With solidShading: false keeps the crust its own colours, without the light blue-green tint. Default true.",
     ),
   solidShading: z
     .boolean()
