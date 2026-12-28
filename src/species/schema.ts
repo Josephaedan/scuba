@@ -259,8 +259,8 @@ export const families = {
   ),
   angelfish: family(
     "angelfish",
-    z.discriminatedUnion("name", [P.rings, P.imperator]),
-    z.discriminatedUnion("name", [F.trimmed, F.regal]),
+    z.discriminatedUnion("name", [P.rings, P.imperator, P.marks]),
+    z.discriminatedUnion("name", [F.trimmed, F.regal, F.painted]),
   ),
   pufferfish: family(
     "pufferfish",
@@ -294,7 +294,11 @@ export const families = {
     z.discriminatedUnion("name", [P.zebra, P.marks]),
     z.discriminatedUnion("name", [F.barred, F.painted]),
   ),
-  batfish: family("batfish", P.banded, F.sail),
+  batfish: family(
+    "batfish",
+    z.discriminatedUnion("name", [P.banded, P.marks]),
+    z.discriminatedUnion("name", [F.sail, F.painted]),
+  ),
   "moorish-idol": family("moorish-idol", P.idol, F.pennant),
   moray: family(
     "moray",

@@ -963,6 +963,9 @@
                 "shoulderLine"
               ],
               "additionalProperties": false
+            },
+            {
+              "$ref": "#/$defs/__schema18"
             }
           ]
         },
@@ -1071,6 +1074,9 @@
                 "opacity"
               ],
               "additionalProperties": false
+            },
+            {
+              "$ref": "#/$defs/__schema21"
             }
           ]
         },
@@ -2486,116 +2492,130 @@
           "additionalProperties": false
         },
         "pattern": {
-          "type": "object",
-          "properties": {
-            "name": {
-              "type": "string",
-              "const": "banded"
-            },
-            "colours": {
+          "oneOf": [
+            {
               "type": "object",
               "properties": {
-                "back": {
-                  "$ref": "#/$defs/__schema15"
+                "name": {
+                  "type": "string",
+                  "const": "banded"
                 },
-                "flank": {
-                  "$ref": "#/$defs/__schema15"
+                "colours": {
+                  "type": "object",
+                  "properties": {
+                    "back": {
+                      "$ref": "#/$defs/__schema15"
+                    },
+                    "flank": {
+                      "$ref": "#/$defs/__schema15"
+                    },
+                    "belly": {
+                      "$ref": "#/$defs/__schema15"
+                    },
+                    "band": {
+                      "$ref": "#/$defs/__schema15"
+                    },
+                    "rear": {
+                      "$ref": "#/$defs/__schema15"
+                    },
+                    "spot": {
+                      "$ref": "#/$defs/__schema15"
+                    }
+                  },
+                  "required": [
+                    "back",
+                    "flank",
+                    "belly",
+                    "band",
+                    "rear",
+                    "spot"
+                  ],
+                  "additionalProperties": false
                 },
-                "belly": {
-                  "$ref": "#/$defs/__schema15"
+                "silver": {
+                  "$ref": "#/$defs/__schema2"
                 },
-                "band": {
-                  "$ref": "#/$defs/__schema15"
+                "eyeBand": {
+                  "$ref": "#/$defs/__schema27"
                 },
-                "rear": {
-                  "$ref": "#/$defs/__schema15"
+                "bodyBand": {
+                  "$ref": "#/$defs/__schema27"
                 },
                 "spot": {
-                  "$ref": "#/$defs/__schema15"
+                  "$ref": "#/$defs/__schema17"
                 }
               },
               "required": [
-                "back",
-                "flank",
-                "belly",
-                "band",
-                "rear",
+                "name",
+                "colours",
+                "silver",
+                "eyeBand",
+                "bodyBand",
                 "spot"
               ],
               "additionalProperties": false
             },
-            "silver": {
-              "$ref": "#/$defs/__schema2"
-            },
-            "eyeBand": {
-              "$ref": "#/$defs/__schema27"
-            },
-            "bodyBand": {
-              "$ref": "#/$defs/__schema27"
-            },
-            "spot": {
-              "$ref": "#/$defs/__schema17"
+            {
+              "$ref": "#/$defs/__schema18"
             }
-          },
-          "required": [
-            "name",
-            "colours",
-            "silver",
-            "eyeBand",
-            "bodyBand",
-            "spot"
-          ],
-          "additionalProperties": false
+          ]
         },
         "fins": {
-          "type": "object",
-          "properties": {
-            "name": {
-              "type": "string",
-              "const": "sail"
-            },
-            "colours": {
+          "oneOf": [
+            {
               "type": "object",
               "properties": {
-                "root": {
-                  "$ref": "#/$defs/__schema15"
+                "name": {
+                  "type": "string",
+                  "const": "sail"
                 },
-                "tip": {
-                  "$ref": "#/$defs/__schema15"
+                "colours": {
+                  "type": "object",
+                  "properties": {
+                    "root": {
+                      "$ref": "#/$defs/__schema15"
+                    },
+                    "tip": {
+                      "$ref": "#/$defs/__schema15"
+                    },
+                    "pectoral": {
+                      "$ref": "#/$defs/__schema15"
+                    },
+                    "pelvic": {
+                      "$ref": "#/$defs/__schema15"
+                    },
+                    "tail": {
+                      "$ref": "#/$defs/__schema15"
+                    },
+                    "tailTip": {
+                      "$ref": "#/$defs/__schema15"
+                    }
+                  },
+                  "required": [
+                    "root",
+                    "tip",
+                    "pectoral",
+                    "pelvic",
+                    "tail",
+                    "tailTip"
+                  ],
+                  "additionalProperties": false
                 },
-                "pectoral": {
-                  "$ref": "#/$defs/__schema15"
-                },
-                "pelvic": {
-                  "$ref": "#/$defs/__schema15"
-                },
-                "tail": {
-                  "$ref": "#/$defs/__schema15"
-                },
-                "tailTip": {
-                  "$ref": "#/$defs/__schema15"
+                "opacity": {
+                  "$ref": "#/$defs/__schema2"
                 }
               },
               "required": [
-                "root",
-                "tip",
-                "pectoral",
-                "pelvic",
-                "tail",
-                "tailTip"
+                "name",
+                "colours",
+                "opacity"
               ],
               "additionalProperties": false
             },
-            "opacity": {
-              "$ref": "#/$defs/__schema2"
+            {
+              "$ref": "#/$defs/__schema21"
             }
-          },
-          "required": [
-            "name",
-            "colours",
-            "opacity"
-          ],
-          "additionalProperties": false
+          ]
         },
         "habitat": {
           "$ref": "#/$defs/__schema23"
