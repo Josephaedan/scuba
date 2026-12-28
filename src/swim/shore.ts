@@ -17,10 +17,10 @@ const SHALLOW_CLEAR = 0.4;
 export const shoreClear = (clear: number, floor: number): number =>
   floor > -SHALLOWS ? Math.min(clear, SHALLOW_CLEAR) : clear;
 /**
- * How fast the diver may make up the beach, m/s for each metre of floor still to rise before the limit: they slow
- * to a stop as they near it.
+ * How fast the floor may rise under the diver, m/s for each metre it still has to rise before the limit: they slow
+ * to a stop as they near it, and swim freely where it hardly rises at all.
  */
-const CLIMB_RATE = 4;
+const CLIMB_RATE = 1.5;
 /** How fast a diver who is past the limit is floated back to it, m/s. */
 const BACK = 0.6;
 /** Half the span the floor's slope is measured over, m. */
@@ -49,7 +49,10 @@ export function holdOffShore(
   const long = Math.hypot(ux, uz) || 1;
   ux /= long;
   uz /= long;
-  const most = Math.max(0, room(from[0], from[2])) * CLIMB_RATE;
+  // m/s up the beach: the steeper it is, the slower
+  const most =
+    (Math.max(0, room(from[0], from[2])) * CLIMB_RATE) /
+    Math.max(steep / (2 * SPAN), 0.001);
   const climb = (to[0] - from[0]) * ux + (to[2] - from[2]) * uz - most * dt;
   if (climb > 0) {
     to[0] -= ux * climb;
