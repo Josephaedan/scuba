@@ -184,14 +184,20 @@ test.describe("live WebGPU currents, HUD and captures", () => {
     expect(startState.dive.current.speed).toBeGreaterThan(0.2);
 
     // Let the diver float with no keys held and verify drift matches the current direction.
-    await busy(page, 1800);
-    const drifted = await page.evaluate(() => ({
-      pos: [...window.__cam.p],
-      cur: window.__dive().current,
-    }));
-    const dx = drifted.pos[0] - startState.pos[0];
-    const dz = drifted.pos[2] - startState.pos[2];
-    const dist = Math.hypot(dx, dz);
+    // The drift is slowed on purpose while an animal is under the crosshair, and the dive runs slower than the
+    // clock on a busy machine, so this waits for the distance and not for a time.
+    let drifted, dx, dz, dist;
+    const until = Date.now() + 30_000;
+    do {
+      await busy(page, 400);
+      drifted = await page.evaluate(() => ({
+        pos: [...window.__cam.p],
+        cur: window.__dive().current,
+      }));
+      dx = drifted.pos[0] - startState.pos[0];
+      dz = drifted.pos[2] - startState.pos[2];
+      dist = Math.hypot(dx, dz);
+    } while (dist <= 0.15 && Date.now() < until);
     expect(dist).toBeGreaterThan(0.15);
     const dotFlow = dx * drifted.cur.v[0] + dz * drifted.cur.v[2];
     expect(dotFlow).toBeGreaterThan(0);

@@ -114,7 +114,6 @@
         "bottom": 53.5,
         "solidShading": true,
         "solidTint": false,
-        "depthFirst": true,
         "growthKind": "silt",
         "plate": 1.1,
         "collapse": 0.12,

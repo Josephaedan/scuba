@@ -1,15 +1,22 @@
 // USS Spiegel Grove (Key Largo, Florida): an upright dock landing ship with an open well deck, its cranes, gun
 // mounts and flag, and the ways a diver can swim.
 import { expect, test, type Page } from "@playwright/test";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
 import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
 import { root } from "./entries";
-import { guard, openDive, target } from "./helpers";
+import { busy, guard, openDive, target } from "./helpers";
 import { compare } from "./pictures";
+
+declare global {
+  interface Window {
+    /** Test only: leaves out the draws that lay the ground's depth down, and counts them. */
+    __depth: { skip: boolean; drawn: number; skipped: number };
+  }
+}
 
 const siteJson = () =>
   JSON.parse(
@@ -171,45 +178,54 @@ test("every way through is swum there and back", async ({ page }) => {
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
-test("drawing the depth first changes no pixel", async ({ browser }) => {
-  const entries = siteJson()
-    .species.map((s: { id: string }) => resolve(root, `species/${s.id}.json`))
-    .filter(existsSync)
-    .map((file: string) => JSON.parse(readFileSync(file, "utf8")));
+test("drawing the depth first changes no pixel", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const g = guard(page);
+  await page.addInitScript(() => {
+    // every frame at the same moment, so that nothing moves
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (frame) => raf(() => frame(5000));
+    // The ground's depth is always laid down first. This leaves it out on request, in the same dive, so that
+    // nothing else differs between the pictures.
+    window.__depth = { skip: false, drawn: 0, skipped: 0 };
+    const pass = GPURenderPassEncoder.prototype;
+    const depthOnly = new WeakMap<GPURenderPassEncoder, boolean>();
+    const { setPipeline, drawIndexed } = pass;
+    pass.setPipeline = function (pipeline) {
+      depthOnly.set(this, pipeline.label === "terrain depth");
+      return setPipeline.call(this, pipeline);
+    };
+    pass.drawIndexed = function (...args) {
+      if (depthOnly.get(this)) {
+        if (window.__depth.skip) return void window.__depth.skipped++;
+        window.__depth.drawn++;
+      }
+      return drawIndexed.apply(this, args);
+    };
+  });
   // amidships from off the port side, and inside the bridge
   const views = [
     "66.42,-17.80,10.91,-1.24,-0.13",
     "28.19,-20.40,-14.84,-2.57,-0.19",
   ];
-  const picture = async (depthFirst: boolean, cam: string) => {
-    const site = siteJson();
-    site.terrain.pieces[0].depthFirst = depthFirst;
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 900 },
-    });
-    const g = guard(page);
-    await page.addInitScript(
-      (bundle) => {
-        window.__bundle = bundle;
-        // every frame at the same moment, so that nothing moves
-        const raf = window.requestAnimationFrame.bind(window);
-        window.requestAnimationFrame = (frame) => raf(() => frame(5000));
-      },
-      { site, entries },
-    );
-    await openDive(page, `${url}&bg=1&hud=0&quality=full&cam=${cam}`);
-    // long enough for the scene to settle: sooner, a few pixels still change from one load to the next
-    await page.waitForTimeout(1500);
-    const shot = await page.screenshot();
-    expect(g.problems, "page or GPU errors").toEqual([]);
-    return { page, shot };
+  const picture = async (skip: boolean) => {
+    const before = await page.evaluate((s) => {
+      window.__depth.skip = s;
+      return { ...window.__depth };
+    }, skip);
+    await busy(page, 600);
+    const after = await page.evaluate(() => ({ ...window.__depth }));
+    const count = skip ? "skipped" : "drawn";
+    expect(after[count], `depth draws ${count}`).toBeGreaterThan(before[count]);
+    return page.screenshot();
   };
   for (const cam of views) {
-    const without = await picture(false, cam),
-      withIt = await picture(true, cam);
-    const change = await compare(withIt.page, without.shot, withIt.shot);
+    await openDive(page, `${url}&bg=1&hud=0&quality=full&cam=${cam}`);
+    await busy(page, 1500);
+    const withIt = await picture(false),
+      without = await picture(true);
+    const change = await compare(page, without, withIt);
     expect(change.share, `pixels changed at ${cam}`).toBe(0);
-    await without.page.close();
-    await withIt.page.close();
   }
+  expect(g.problems, "page or GPU errors").toEqual([]);
 });
