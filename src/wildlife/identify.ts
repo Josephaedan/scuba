@@ -211,7 +211,7 @@ export function createIdentifier(
           zoom > 1 ? middle(a) : a.p,
           a.z * 0.6,
           a,
-          0.9,
+          a.show ? 0 : 0.9,
           [0.08, a.show ? 2 : nameRange(a.z) * zoom],
           a.z,
         );

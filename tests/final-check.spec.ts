@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { publishedSites } from "../scripts/final-check-report.mjs";
 import { root } from "./entries";
 
 const result = (site: string, over: Record<string, unknown> = {}) => ({
@@ -53,7 +54,8 @@ test("the report names the sites checked and missing, and lists faults worst fir
   expect(report.missing).toContain("zenobia");
   expect(report.missing).not.toContain("minimal");
   expect(report.missing).not.toContain("piece-garden");
-  expect(report.missing).toHaveLength(9);
+  const published = publishedSites(root);
+  expect(report.missing).toHaveLength(published.length - 2);
   expect(report.faults.map((f: { site: string }) => f.site)).toEqual([
     "darwin-arch",
     "usat-liberty",
@@ -61,7 +63,7 @@ test("the report names the sites checked and missing, and lists faults worst fir
   ]);
   expect(report.faults[1].text).toContain("41.2 fps");
   expect(report.faults[2].text).toContain("9.0 s");
-  expect(report.config.sites).toBe(11);
+  expect(report.config.sites).toBe(published.length);
   expect(report.config.meanBytes).toBeGreaterThan(1000);
 
   const md = readFileSync(join(out, "report.md"), "utf8");
