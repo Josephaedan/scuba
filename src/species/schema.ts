@@ -58,6 +58,10 @@ const proportions = z.strictObject({
   spiny: z.boolean().optional(),
   /** A deeply forked tail (surfperch). */
   forked: z.boolean().optional(),
+  /** A forked tail whose lobes run out to points: the length of their outer rays (anthias, sergeants). */
+  lyre: num.positive().optional(),
+  /** Multiplies the length of the pectoral fins. */
+  pectoral: num.positive().optional(),
 });
 
 /** For families whose shape the family class holds: an entry gives only what differs. */
@@ -328,6 +332,7 @@ export const families = {
   "humphead-wrasse": animal("humphead-wrasse", shape),
   parrotfish: animal("parrotfish", shape),
   triggerfish: animal("triggerfish", shape),
+  filefish: animal("filefish", shape),
   goatfish: animal("goatfish", shape),
   fusilier: animal("fusilier", shape),
   squirrelfish: animal("squirrelfish", shape),
@@ -398,6 +403,7 @@ export const speciesEntry = z.discriminatedUnion("family", [
   families["humphead-wrasse"],
   families.parrotfish,
   families.triggerfish,
+  families.filefish,
   families.goatfish,
   families.fusilier,
   families.squirrelfish,

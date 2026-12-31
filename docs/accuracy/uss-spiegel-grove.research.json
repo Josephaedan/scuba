@@ -9,7 +9,11 @@
     "**Fish:** sighting frequencies of 76 surveys on the wreck, April 2002 to August 2007 ([REEF five-year report](https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf)).",
     "**Shape and place on the seabed:** drawn by eye from US Navy photos of her and her sisters afloat and a NOAA BlueTopo depth grid. No general arrangement plan and no wreck site plan with measurements was found.",
     "**Look:** seven freely licensed photos of the wreck on Wikimedia Commons (bow, maneuvering bridge, deck reel, two of a gun mount, two of the flag). They were looked at only, and are not stored in this repository.",
-    "**Respect:** divers have died inside this wreck. No remains and no accident are shown."
+    "**Respect:** divers have died inside this wreck. No remains and no accident are shown.",
+    "**Life, recorded on this wreck:** fish from Table 3 of the REEF report (with their sighting frequency, or none where only REEF volunteers saw them); lionfish, a reef shark, a sea slug and a murex snail from iNaturalist and GBIF records at the wreck (CC0 and CC BY-NC).",
+    "**Sponges and corals, recorded on this wreck:** eight sponges on her decks in November 2006 (5.7% of the fore deck, 12% of the mid, 6.8% of the aft) and six more by May 2008, with no gorgonians then and a few small hard corals ([Pawlik et al. 2008](https://doi.org/10.3354/meps07615)). Orange cup coral in large populations, and the oysters *Hyotissa hyotis* and *H. mcgintyi* ([Bieler et al. 2017](https://doi.org/10.7717/peerj.3158), CC BY 4.0). One deepwater sea fan, *Iciligorgia schrammi* ([iNaturalist](https://www.inaturalist.org/observations/421221681), CC BY-NC 4.0).",
+    "**Recorded on a neighbouring Key Largo wreck only:** the Caribbean spiny lobster, on the Benwood, about 2.6 km south-west in shallow water (iNaturalist). Nothing is placed on the strength of a record from elsewhere in the Keys or the wider region.",
+    "**Recorded on this wreck but not shown, for want of a model:** gray and French angelfish, rock beauty, hamlets and sea basses (harlequin bass, chalk bass, tobaccofish), Spanish and spotfin hogfish, filefishes, gray, mutton, dog and cubera snappers, banded and foureye butterflyfish, the bearded fireworm, the foam oysters as animals, and among sponges *Iotrochota birotulata*, *Niphates erecta* and *N. digitalis*, *Callyspongia fallax*, *Mycale laxissima* and *Strongylacidon* sp., with the 2008 arrivals other than *Scopalina*."
   ],
   "rows": [
     {
@@ -104,11 +108,14 @@
   "disagreements": [
     "**Depth of the top deck:** Wikipedia gives about 18 m and Scuba Diving 60 ft to the wheelhouse top; a REEF summary gives 85 ft for the top deck. The main deck is built at about 29 m.",
     "**Deepest water:** 130 ft in some guides, 134–135 ft in others.",
-    "**Position:** Wikipedia's 25.06672 N, 80.30019 W is about 1.1 km east of the hull seen in NOAA BlueTopo and of the opendiving-commons point (25.06667 N, 80.31084 W). The BlueTopo position is used."
+    "**Position:** Wikipedia's 25.06672 N, 80.30019 W is about 1.1 km east of the hull seen in NOAA BlueTopo and of the opendiving-commons point (25.06667 N, 80.31084 W). The BlueTopo position is used.",
+    "**Corals and gorgonians:** the 2006 sponge survey found no gorgonians and few hard corals; a [2013 DAN article](https://dan.org/alert-diver/article/the-evolution-of-a-shipwreck/) says corals and gorgonians had colonised her, and a deepwater sea fan was recorded in 2026. A few dozen fans are drawn, a guess."
   ],
   "open": [
     "No general arrangement plan of the class was found, so deck heights, house sizes and every fitting's place are by eye.",
-    "Which compartments and cut-outs are open today, and their sizes."
+    "Which compartments and cut-outs are open today, and their sizes.",
+    "No survey of hydroids, black coral or motile invertebrates on the wreck was found. Black coral was drawn before and is now left out.",
+    "The sponge survey is from 2006 to 2008; what covers her now has not been measured."
   ],
   "guesses": [
     "Storey sizes of the superstructure, the bridge compartment, its doorway, windows and console.",
@@ -116,7 +123,9 @@
     "Well deck width, ends and floor; the strip of helicopter deck; the angle of the stern gate; crane jib angles.",
     "Every opening's size and exact place, and all four ways through.",
     "The flag's frame, size and place.",
-    "Visibility month by month, and the current's speed and bearing (guides say none to very strong)."
+    "Visibility month by month, and the current's speed and bearing (guides say none to very strong).",
+    "How many of each animal swim here, how big, and where. The schools are enlarged and placed by the parts of the wreck most dived so that they show.",
+    "How many sea fans, cup corals and sponges grow, their sizes, places and colours; the amounts of hydroid, oyster and turf."
   ],
   "weak": [
     "The growth is painted in general: a pale fuzz with red patches. It is flatter and more even than the photos.",
@@ -124,12 +133,16 @@
     "The gun mounts' carriages are smoother than in the photos, which show many separate, angular pieces.",
     "The flag is cleaner and stiffer than the real one, and the steps of its short lengths show at its edge.",
     "Seen from far off and low down, the sand just before the hull catches blue light and can read as water under it.",
-    "Most fish but the commonest are drawn as their families."
+    "Most fish but the commonest are drawn as their families, so hues and markings are often wrong; the trumpetfish wears the pipefish's look and the sea slug the nudibranch family's, not its blue and yellow.",
+    "The deepwater sea fan has the giant sea fan's shape, and the young hard corals are the crust mounds already drawn.",
+    "The deepwater sea fan, the murex and the reef shark each rest on a single record."
   ],
   "credits": [
     "NOAA BlueTopo (public domain); NOAA Coral Reef Watch sea surface temperature (public domain).",
     "Observation counts: iNaturalist (CC BY-NC 4.0 and freer). Position: opendiving-commons (ODbL 1.0).",
     "REEF, five-year monitoring report, for fish sighting frequencies (facts only).",
-    "Sail Fish Scuba, DAN, ScubaDock and ScubaBoard are cited in the site file from the first research pass and were not read again."
+    "Sail Fish Scuba, DAN, ScubaDock and ScubaBoard are cited in the site file from the first research pass and were not read again.",
+    "Pawlik et al. 2008 (facts only); Bieler et al. 2017, PeerJ (CC BY 4.0).",
+    "Animal records: iNaturalist (CC BY-NC 4.0) and GBIF, including Diveboard (CC BY-NC 4.0)."
   ]
 }

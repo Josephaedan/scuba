@@ -1,0 +1,144 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "epibulus-insidiator",
+  "family": "wrasse",
+  "name": "Slingjaw Wrasse",
+  "scientificName": "Epibulus insidiator",
+  "size": 0.35,
+  "proportions": {
+    "body": 0.8,
+    "blunt": 0.03,
+    "lyre": 0.27,
+    "scales": 26,
+    "relief": 1.2,
+    "top": [
+      [0, 0.012],
+      [0.05, 0.055],
+      [0.12, 0.1],
+      [0.24, 0.158],
+      [0.4, 0.185],
+      [0.56, 0.172],
+      [0.75, 0.115],
+      [0.9, 0.064],
+      [1, 0.062]
+    ],
+    "bot": [
+      [0, -0.04],
+      [0.05, -0.086],
+      [0.14, -0.128],
+      [0.3, -0.166],
+      [0.48, -0.17],
+      [0.68, -0.122],
+      [0.9, -0.064],
+      [1, -0.062]
+    ],
+    "eye": {
+      "s": 0.175,
+      "y": 0.42,
+      "r": 0.019,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.13,
+      "y": -0.18
+    }
+  },
+  "colours": {
+    "iris": "#c84818"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.03, 0.06, 0.04],
+      "flank": [0.09, 0.1, 0.07],
+      "belly": [0.12, 0.09, 0.08]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.36, 0.33, 0.16],
+        "from": 0.27,
+        "to": 0.66,
+        "low": -0.45,
+        "high": 0.35,
+        "soft": 0.09
+      },
+      {
+        "type": "lines",
+        "colour": [0.055, 0.058, 0.04],
+        "frequency": 190,
+        "angle": 0.85,
+        "width": 0.06,
+        "warp": 0,
+        "from": 0.29,
+        "to": 0.96,
+        "soft": 0.05
+      },
+      {
+        "type": "lines",
+        "colour": [0.055, 0.058, 0.04],
+        "frequency": 190,
+        "angle": -0.85,
+        "width": 0.06,
+        "warp": 0,
+        "from": 0.29,
+        "to": 0.96,
+        "soft": 0.05
+      },
+      {
+        "type": "area",
+        "colour": [0.78, 0.22, 0.01],
+        "from": 0.22,
+        "to": 0.45,
+        "low": 0.25,
+        "high": 1.4,
+        "soft": 0.04
+      },
+      {
+        "type": "area",
+        "colour": [0.82, 0.8, 0.76],
+        "from": 0,
+        "to": 0.27,
+        "low": -1.3,
+        "high": 1.3,
+        "soft": 0.012
+      },
+      {
+        "type": "stripe",
+        "colour": [0.02, 0.02, 0.02],
+        "y": 0.32,
+        "width": 0.04,
+        "from": 0.02,
+        "to": 0.33,
+        "slope": -0.3
+      },
+      {
+        "type": "stripe",
+        "colour": [0.72, 0.6, 0.05],
+        "y": 0.18,
+        "width": 0.035,
+        "from": 0.04,
+        "to": 0.16,
+        "slope": 0.8
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.04, 0.05, 0.035],
+      "dorsal": [0.14, 0.09, 0.03],
+      "pectoral": [0.32, 0.22, 0.015],
+      "tail": [0.05, 0.07, 0.05]
+    },
+    "opacity": 0.95
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 1,
+    "speed": 0.4
+  }
+}
