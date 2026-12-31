@@ -84,6 +84,14 @@ const surgeonShape = shape.extend({
   /** A unicornfish's horn: how far it stands forward of the forehead, in fractions of length. */
   horn: num.min(0).optional(),
 });
+/** A shark's fin on the back: its root from and to along the body, how far back and up its tip is, and its chord. */
+const backFin = z.tuple([num, num, num, num, num]).optional();
+const sharkShape = proportions.extend({
+  dorsal: backFin,
+  second: backFin,
+  /** A pectoral fin's tip, back, down and out from its root, and its chord. */
+  pectoral: z.tuple([num, num, num, num]).optional(),
+});
 const cucumberShape = shape.extend({
   /** A crown of bushy feeding tentacles at the head end: how many. */
   crown: z.int().min(0).max(20).optional(),
@@ -228,7 +236,13 @@ function family<
   Name extends string,
   Body extends z.ZodType,
   Fins extends z.ZodType,
->(name: Name, pattern: Body, fins: Fins) {
+  Shape extends z.ZodType = typeof proportions,
+>(
+  name: Name,
+  pattern: Body,
+  fins: Fins,
+  shapes: Shape = proportions as z.ZodType as Shape,
+) {
   return z.strictObject({
     $schema: z.string().optional(),
     id: kebab,
@@ -236,7 +250,7 @@ function family<
     name: text,
     scientificName: text,
     size: num.positive().max(40).describe("Total length, m."),
-    proportions,
+    proportions: shapes,
     colours: z.strictObject({ iris: z.string().regex(/^#[0-9a-f]{6}$/) }),
     pattern,
     fins,
@@ -288,7 +302,8 @@ export const families = {
   shark: family(
     "shark",
     P.reefShark,
-    z.discriminatedUnion("name", [F.blackTips, F.whiteTips]),
+    z.discriminatedUnion("name", [F.blackTips, F.whiteTips, F.duskyTips]),
+    sharkShape,
   ),
   grouper: family(
     "grouper",
@@ -333,6 +348,7 @@ export const families = {
   squirrelfish: animal("squirrelfish", shape),
   cardinalfish: animal("cardinalfish", shape),
   "zebra-shark": animal("zebra-shark", shape),
+  "sea-snake": animal("sea-snake", shape),
   remora: animal("remora", shape),
   lizardfish: animal("lizardfish", shape),
   goby: animal("goby", shape),
@@ -403,6 +419,7 @@ export const speciesEntry = z.discriminatedUnion("family", [
   families.squirrelfish,
   families.cardinalfish,
   families["zebra-shark"],
+  families["sea-snake"],
   families.remora,
   families.lizardfish,
   families.goby,
@@ -467,6 +484,7 @@ type Extras = Partial<
     z.infer<typeof urchinShape> &
     z.infer<typeof starShape> &
     z.infer<typeof rayShape> &
+    z.infer<typeof sharkShape> &
     z.infer<typeof brittleShape> &
     z.infer<typeof jellyShape>
 >;

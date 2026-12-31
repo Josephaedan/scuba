@@ -30,6 +30,13 @@ export const blackTips = fins(
 );
 /** White tips on the first dorsal fin and the tail only (a whitetip reef shark). */
 export const whiteTips = fins("white-tips", { base: rgb, tips: rgb }, {});
+/** Dusky tips that fade in, and on the tail a dark rear margin (grey reef shark). */
+export const duskyTips = fins(
+  "dusky-tips",
+  { base: rgb, tips: rgb, margin: rgb.optional() },
+  /** How dark the tips are, 0 to 1. */
+  { dusk: num },
+);
 export const edged = fins("edged", { base: rgb, edge: rgb }, {});
 export const dotted = fins(
   "dotted",
@@ -115,6 +122,8 @@ export const painted = fins(
     edge: paint,
     tailEdge: paint,
     spots: paint,
+    /** The first dorsal fin or banner, where it is not the colour of the others. */
+    first: paint,
     /** The tip of a goby's or rockfish's first, spiny dorsal fin. */
     spineTip: paint,
   },
@@ -137,6 +146,7 @@ export type FinPattern = z.infer<
   | typeof dorsalFade
   | typeof blackTips
   | typeof whiteTips
+  | typeof duskyTips
   | typeof edged
   | typeof dotted
   | typeof plume
@@ -169,6 +179,15 @@ export function finCode(p: FinPattern): string {
       return `c=${v3(p.colours.base)}*(.8+.4*vn(vec3f(a*12.,b*12.,f32(k))));let t=select(select(.70,.82,k==3u),.60,k==0u);let bl=ss_(t,t+.07,b+.05*vn(vec3f(a*9.,b*9.,f32(k))));if(k==0u||k==5u||k==2u){c=mix(c,${v3(p.colours.band)},ss_(t-.16,t-.02,b)*.5);}c=mix(c,${v3(p.colours.tips)},bl);m=${m};`;
     case "white-tips":
       return `c=${v3(p.colours.base)};m=${m};if(k==0u||k==2u){c=mix(c,${v3(p.colours.tips)},ss_(.78,.84,b+.03*vn(vec3f(a*9.,b*9.,f32(k)))));}`;
+    case "dusky-tips": {
+      const k = p.colours;
+      return (
+        `c=${v3(k.base)}*(.85+.3*vn(vec3f(a*12.,b*12.,f32(k))));m=${m};c=mix(c,${v3(k.tips)},ss_(.55,.95,b)*${f(p.dusk)});` +
+        (k.margin
+          ? `if(k==2u){c=mix(c,${v3(k.margin)},ss_(.6,.72,a+.03*vn(vec3f(a*9.,b*9.,2.))));}`
+          : "")
+      );
+    }
     case "edged":
       return `c=${v3(p.colours.base)};m=${m};c=mix(c,${v3(p.colours.edge)},ss_(.80,.87,b+.02*sin(a*60.)));`;
     case "dotted": {
@@ -206,6 +225,7 @@ export function finCode(p: FinPattern): string {
       return (
         `c=${v3(k.base)};m=${m};` +
         of("k==0u||k==5u", k.dorsal) +
+        of("k==5u", k.first) +
         of("k==1u", k.anal) +
         of("k==2u", k.tail, `m=max(m,.8);`) +
         of("k==3u", k.pectoral, "m=.4;") +

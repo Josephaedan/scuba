@@ -46,6 +46,7 @@ export const DEFAULT_STRIDE: Record<FamilyName, number> = {
   goby: 0.6,
   pipefish: 0.55,
   moray: 0.5,
+  "sea-snake": 0.55,
   // Benthic / invertebrates (rarely cruise steadily)
   cuttlefish: 0.6,
   octopus: 0.6,
@@ -109,6 +110,7 @@ export const DEFAULT_SHYNESS: Record<FamilyName, number> = {
   clownfish: 0.15,
   lionfish: 0.1,
   moray: 0.1,
+  "sea-snake": 0.1,
   pufferfish: 0.15,
   boxfish: 0.15,
   porcupinefish: 0.15,

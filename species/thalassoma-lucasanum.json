@@ -1,0 +1,91 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "thalassoma-lucasanum",
+  "family": "wrasse",
+  "name": "Cortez Rainbow Wrasse",
+  "scientificName": "Thalassoma lucasanum",
+  "size": 0.13,
+  "proportions": {
+    "deep": 0.9
+  },
+  "colours": {
+    "iris": "#a03020"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.02, 0.014, 0.012],
+      "flank": [0.02, 0.014, 0.012],
+      "belly": [0.7, 0.45, 0.35]
+    },
+    "silver": 0,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "area",
+        "colour": [0.012, 0.01, 0.012],
+        "from": -0.1,
+        "to": 1.1,
+        "low": -0.42,
+        "high": 1.3,
+        "soft": 0.02
+      },
+      {
+        "type": "stripe",
+        "colour": [0.92, 0.66, 0.02],
+        "y": 0.36,
+        "width": 0.14,
+        "from": 0.02,
+        "to": 1.05,
+        "soft": 0.05
+      },
+      {
+        "type": "stripe",
+        "colour": [0.92, 0.66, 0.02],
+        "y": -0.45,
+        "width": 0.15,
+        "from": 0.04,
+        "to": 1.05,
+        "soft": 0.05
+      },
+      {
+        "type": "stripe",
+        "colour": [0.6, 0.1, 0.03],
+        "y": -0.62,
+        "width": 0.07,
+        "from": 0.45,
+        "to": 1.05,
+        "soft": 0.06
+      },
+      {
+        "type": "stripe",
+        "colour": [0.45, 0.65, 0.85],
+        "y": 0.36,
+        "width": 0.1,
+        "from": -0.1,
+        "to": 0.2,
+        "soft": 0.05
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.5, 0.16, 0.04],
+      "dorsal": [0.04, 0.02, 0.015],
+      "anal": [0.55, 0.1, 0.04],
+      "tail": [0.55, 0.12, 0.04],
+      "pectoral": [0.6, 0.45, 0.25],
+      "pelvic": [0.7, 0.5, 0.35]
+    },
+    "opacity": 0.85
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "school",
+    "count": 14,
+    "spread": 1.0,
+    "speed": [0.4, 1.0],
+    "steering": [0.45, 1.6, 0.9, 0.15]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "carcharhinus-amblyrhynchos",
+  "family": "shark",
+  "name": "Grey Reef Shark",
+  "scientificName": "Carcharhinus amblyrhynchos",
+  "size": 1.8,
+  "proportions": {
+    "eye": {
+      "s": 0.085,
+      "y": 0.12,
+      "r": 0.007,
+      "pupil": 0.42,
+      "slit": 1
+    },
+    "mouth": {
+      "len": 0,
+      "y": -1
+    },
+    "body": 0.77,
+    "top": [
+      [0, 0.018],
+      [0.05, 0.043],
+      [0.15, 0.07],
+      [0.35, 0.092],
+      [0.55, 0.073],
+      [0.8, 0.033],
+      [0.95, 0.022],
+      [1, 0.024]
+    ],
+    "bot": [
+      [0, -0.013],
+      [0.05, -0.029],
+      [0.15, -0.053],
+      [0.35, -0.075],
+      [0.55, -0.062],
+      [0.8, -0.028],
+      [0.95, -0.018],
+      [1, -0.018]
+    ],
+    "wid": [
+      [0, 0.04],
+      [0.04, 0.055],
+      [0.12, 0.068],
+      [0.3, 0.076],
+      [0.5, 0.061],
+      [0.8, 0.023],
+      [0.95, 0.012],
+      [1, 0.009]
+    ],
+    "dorsal": [0.37, 0.53, -0.115, 0.115, 0.022]
+  },
+  "colours": {
+    "iris": "#55513c"
+  },
+  "pattern": {
+    "name": "reef-shark",
+    "colours": {
+      "back": [0.1, 0.098, 0.09],
+      "belly": [0.64, 0.64, 0.61],
+      "flash": [0.13, 0.128, 0.12]
+    },
+    "gillSlits": 5,
+    "slitSpacing": 0.0155
+  },
+  "fins": {
+    "name": "dusky-tips",
+    "colours": {
+      "base": [0.11, 0.108, 0.1],
+      "tips": [0.012, 0.012, 0.012],
+      "margin": [0.006, 0.006, 0.006]
+    },
+    "dusk": 0.85,
+    "opacity": 1
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "cruise",
+    "count": 4,
+    "speed": 1.2
+  },
+  "shyness": 0.45
+}

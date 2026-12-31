@@ -125,6 +125,13 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     slots: { earlyMorning: 0.65, afternoon: 1.0, night: 1.0 },
     guess: true,
   },
+  "sea-snake": {
+    pattern: "cathemeral",
+    role: "predator",
+    nightStyle: "rest",
+    slots: { earlyMorning: 0.95, afternoon: 1.0, night: 0.85 },
+    guess: true,
+  },
   moray: {
     pattern: "nocturnal",
     role: "predator",

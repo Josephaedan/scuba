@@ -3,7 +3,7 @@
 // says which traits it accepts (src/species/schema.ts). To add a body type, extend its nearest relative.
 import { Fish, foil, med, pair, tailfin } from "./base";
 import { clamp } from "../maths/util";
-import type { Curve } from "./types";
+import type { Curve, Fin } from "./types";
 import type { Traits } from "../species/schema";
 import type { FishFamily } from "../species/schema";
 
@@ -222,6 +222,20 @@ export class Shark extends Fish<"shark"> {
   // a whitetip wears white on the first dorsal and the upper tail lobe only
   override apply(t: Traits<"shark">): void {
     super.apply(t);
+    // a species may give its own first and second dorsal and pectoral fins
+    const { dorsal, second, pectoral } = t.proportions ?? {};
+    this.fins = this.fins.map((f) => {
+      const o = f.foil;
+      if (!o) return f;
+      const back = f.k === 0 ? dorsal : f.k === 5 ? second : undefined;
+      if (back) {
+        const [from, to, x, y, chord] = back;
+        return foil(f.k, { ...o, s: [from, to], tip: [x, y], chord });
+      }
+      if (f.k !== 3 || !pectoral) return f;
+      const [x, y, z, chord] = pectoral;
+      return foil(3, { ...o, tip: [x, y, z], chord });
+    });
     if (t.fins.name === "white-tips")
       this.fins = this.fins.map((f) =>
         f.foil?.tail === -1 ? { ...f, foil: { ...f.foil, plain: true } } : f,
@@ -463,6 +477,64 @@ export class ZebraShark extends Fish<"zebra-shark"> {
       curve: 0.008,
     }),
   ];
+}
+
+/**
+ * Sea snake: the moray's long body with no fins at all. A small blunt head on a slight neck, a thick even body and
+ * a tail pressed flat into an upright paddle. It swims in long waves that grow towards the tail.
+ */
+export class SeaSnake extends Fish<"sea-snake"> {
+  readonly family = "sea-snake";
+  body = 0.995;
+  blunt = 0.018;
+  scales = 0;
+  relief = 0.3;
+  gill = 0;
+  e = 2.1;
+  top: Curve = [
+    [0, 0.008],
+    [0.015, 0.018],
+    [0.035, 0.022],
+    [0.075, 0.019],
+    [0.2, 0.027],
+    [0.45, 0.031],
+    [0.68, 0.027],
+    [0.82, 0.019],
+    [0.88, 0.028],
+    [0.94, 0.035],
+    [0.98, 0.028],
+    [1, 0.008],
+  ];
+  bot: Curve = [
+    [0, -0.007],
+    [0.015, -0.014],
+    [0.035, -0.018],
+    [0.075, -0.018],
+    [0.2, -0.028],
+    [0.45, -0.031],
+    [0.68, -0.027],
+    [0.82, -0.019],
+    [0.88, -0.027],
+    [0.94, -0.033],
+    [0.98, -0.027],
+    [1, -0.008],
+  ];
+  wid: Curve = [
+    [0, 0.008],
+    [0.015, 0.015],
+    [0.035, 0.018],
+    [0.075, 0.015],
+    [0.2, 0.022],
+    [0.45, 0.025],
+    [0.68, 0.02],
+    [0.82, 0.011],
+    [0.9, 0.0045],
+    [1, 0.0018],
+  ];
+  eye = { s: 0.027, y: 0.34, r: 0.0055, iris: "#3a2c18", pupil: 0.7 };
+  mouth = { len: 0.04, y: -0.3 };
+  swim = { a0: 0.006, a1: 0.075, pow: 0.8, k: 12, flap: 0, rate: 0.7 };
+  fins: Fin[] = [];
 }
 
 /* ---- reef fish ---- */

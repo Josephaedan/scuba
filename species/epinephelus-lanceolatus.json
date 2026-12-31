@@ -1,0 +1,97 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "epinephelus-lanceolatus",
+  "family": "grouper",
+  "name": "Giant Grouper",
+  "scientificName": "Epinephelus lanceolatus",
+  "size": 1.8,
+  "proportions": {
+    "body": 0.81,
+    "top": [
+      [0, 0.022],
+      [0.1, 0.078],
+      [0.25, 0.137],
+      [0.45, 0.148],
+      [0.72, 0.108],
+      [0.9, 0.068],
+      [1, 0.066]
+    ],
+    "bot": [
+      [0, -0.064],
+      [0.1, -0.092],
+      [0.3, -0.142],
+      [0.5, -0.136],
+      [0.75, -0.092],
+      [0.92, -0.066],
+      [1, -0.066]
+    ],
+    "wid": [
+      [0, 0.056],
+      [0.12, 0.082],
+      [0.3, 0.11],
+      [0.5, 0.096],
+      [0.8, 0.044],
+      [1, 0.018]
+    ],
+    "eye": {
+      "s": 0.125,
+      "y": 0.55,
+      "r": 0.0115,
+      "pupil": 0.5
+    },
+    "mouth": {
+      "len": 0.18,
+      "y": -0.16
+    }
+  },
+  "colours": {
+    "iris": "#8a7a48"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.075, 0.062, 0.042],
+      "flank": [0.16, 0.135, 0.09],
+      "belly": [0.27, 0.24, 0.17]
+    },
+    "silver": 0,
+    "gloss": 0.3,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.055, 0.045, 0.03],
+        "scale": 11,
+        "cover": 0.42
+      },
+      {
+        "type": "mottle",
+        "colour": [0.34, 0.29, 0.19],
+        "scale": 26,
+        "cover": 0.2
+      },
+      {
+        "type": "dots",
+        "colour": [0.45, 0.39, 0.25],
+        "density": 34,
+        "radius": 0.22,
+        "to": 0.35
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.46, 0.3, 0.025],
+      "spots": [0.025, 0.018, 0.008]
+    },
+    "opacity": 0.97,
+    "spottedPectorals": true,
+    "spotFineness": 1.4
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 1,
+    "speed": 0.2
+  }
+}

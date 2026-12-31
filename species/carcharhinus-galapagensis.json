@@ -1,0 +1,83 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "carcharhinus-galapagensis",
+  "family": "shark",
+  "name": "Galapagos Shark",
+  "scientificName": "Carcharhinus galapagensis",
+  "size": 2.4,
+  "proportions": {
+    "eye": {
+      "s": 0.085,
+      "y": 0.12,
+      "r": 0.007,
+      "pupil": 0.42,
+      "slit": 1
+    },
+    "mouth": {
+      "len": 0,
+      "y": -1
+    },
+    "body": 0.77,
+    "top": [
+      [0, 0.018],
+      [0.05, 0.044],
+      [0.15, 0.069],
+      [0.35, 0.089],
+      [0.55, 0.072],
+      [0.8, 0.032],
+      [0.95, 0.021],
+      [1, 0.023]
+    ],
+    "bot": [
+      [0, -0.012],
+      [0.05, -0.029],
+      [0.15, -0.054],
+      [0.35, -0.075],
+      [0.55, -0.064],
+      [0.8, -0.028],
+      [0.95, -0.017],
+      [1, -0.017]
+    ],
+    "wid": [
+      [0, 0.042],
+      [0.04, 0.057],
+      [0.12, 0.069],
+      [0.3, 0.078],
+      [0.5, 0.062],
+      [0.8, 0.023],
+      [0.95, 0.012],
+      [1, 0.009]
+    ],
+    "dorsal": [0.34, 0.51, -0.125, 0.135, 0.022],
+    "pectoral": [-0.11, -0.055, 0.17, 0.028]
+  },
+  "colours": {
+    "iris": "#55513c"
+  },
+  "pattern": {
+    "name": "reef-shark",
+    "colours": {
+      "back": [0.12, 0.105, 0.078],
+      "belly": [0.66, 0.65, 0.6],
+      "flash": [0.16, 0.145, 0.11]
+    },
+    "gillSlits": 5,
+    "slitSpacing": 0.0155
+  },
+  "fins": {
+    "name": "dusky-tips",
+    "colours": {
+      "base": [0.12, 0.108, 0.085],
+      "tips": [0.03, 0.028, 0.024]
+    },
+    "dusk": 0.6,
+    "opacity": 1
+  },
+  "habitat": "open-water",
+  "behaviour": {
+    "movement": "cruise",
+    "count": 2,
+    "speed": 1.1
+  },
+  "shyness": 0.3
+}
