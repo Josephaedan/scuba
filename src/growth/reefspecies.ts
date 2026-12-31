@@ -176,8 +176,12 @@ export const REEF: ReefData[] = [
     family: "cupCluster",
     feeds: SUN_CORAL,
     wave: 0.012,
-    morphs: morphs(["#ffc41c", "#e2662a"], ["#ffae10", "#d44434"]),
-    form: { cups: 36, tube: 0.11, radius: 0.038 },
+    morphs: morphs(
+      ["#f7a40c", "#d0481a"],
+      ["#f08a08", "#b83028"],
+      ["#f0ac1c", "#c25e46"],
+    ),
+    form: { cups: 58, tube: 0.085, radius: 0.047, dome: 0.19 },
   }),
   species({
     id: "tubastraea-violacea",

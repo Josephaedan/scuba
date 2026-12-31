@@ -103,7 +103,9 @@ export class CupCluster extends ReefFamily {
     close: boolean,
   ): void {
     const f = this.data.form;
-    crust(m, R, level, SKIN.cupWall, 0.3, 0.07, 0.025);
+    // a colony that stands up in a rounded head carries its cups on a thicker base
+    const rise = f.dome ?? 0.07;
+    crust(m, R, level, SKIN.cupWall, f.dome ? 0.22 : 0.3, rise, 0.025);
     for (let i = 0; i < f.cups; i++) {
       const s = sphere(i, f.cups * 2.1),
         dir = norm([
@@ -113,7 +115,7 @@ export class CupCluster extends ReefFamily {
         ]),
         foot: Vec3 = [
           s[0] * 0.21 + R.range(-0.02, 0.02),
-          s[1] * 0.07,
+          s[1] * rise,
           s[2] * 0.21 + R.range(-0.02, 0.02),
         ];
       cup(
