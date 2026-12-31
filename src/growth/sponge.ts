@@ -1,5 +1,4 @@
 // The sponge families: barrels, tube clusters, lumpy cup sponges and red encrusting sheets.
-import { hypot2 } from "../maths/hypot";
 import { add, cross, norm, sub } from "../maths/vec";
 import { curve, ReefMesh, SKIN, sphere } from "./builder";
 import { crust, lumps, ReefFamily, type Level } from "./family";
