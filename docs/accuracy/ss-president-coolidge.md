@@ -21,7 +21,7 @@ value lies inside what the sources give.
 | Side she lies on | port | port | none | [Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge) |
 | Bow heading | not found as a number; bow points to the shore | 0.1° | – | [McFadyen dive index](https://michaelmcfadyenscuba.info/viewpage.php?page_id=27) |
 | Shallowest | 15 to 21 m (upper side at the bow) | 14.8 m | -0.2 m | [McFadyen stern](https://michaelmcfadyenscuba.info/viewpage.php?page_id=622); [Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge) |
-| Deepest (keel at the stern) | 70 to 73 m | 72.0 m | within range | [McFadyen stern](https://michaelmcfadyenscuba.info/viewpage.php?page_id=622); [Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge) |
+| Deepest (keel at the stern) | 70 to 73 m | 72.4 m | within range | [McFadyen stern](https://michaelmcfadyenscuba.info/viewpage.php?page_id=622); [Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge) |
 | Upper bow gun | 15 to 18 m | 16.1 m (15.4 to 16.7) | within range | [Triton](https://tritonexplorers.com/10-must-see-treasures-on-the-ss-president-coolidge-shipwreck/) |
 | The Lady | 39 to 42 m | 39.1 m (39.1 to 39.1) | within range | [McFadyen dining room](https://michaelmcfadyenscuba.info/viewpage.php?page_id=618); [Divernet](https://divernet.com/world-dives/appointment-with-the-president/) |
 | Engine room | 48 to 51 m | 50.7 m (50.7 to 55.7) | within range | [McFadyen engine room](https://michaelmcfadyenscuba.info/viewpage.php?page_id=27) |
@@ -86,6 +86,7 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 - The places of guns, winches, jeeps, lorries, shells, drop tanks, engine room fittings and The Lady.
 - Monthly visibility (28 m every month; the source gives 10 to 30 m).
 - How The Lady sits: she is modelled lying on her side with the ship. The photos seen do not show which way is up, and no source read says whether she was re-mounted upright.
+- Where each animal and coral stands, how deep it keeps and how many there are. The species are recorded near the wreck; the depth bands follow the habits of the kind, and the growth changes with depth (hard and leather corals at the bow, soft corals and sponges amidships, big fans and sun corals towards the stern) without a record of which grows where.
 
 ## Where the reconstruction is weak
 
@@ -93,9 +94,11 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 - The bulldozer or tank, artillery, field gun, ambulances and most small cargo are not modelled.
 - The Lady is rounded relief built from simple shapes, not a copy of the moulded porcelain.
 - The growth is smoother and more even than in the photos, and the standing posts and frames read thicker and paler than the dark, thin steel of the promenade photo.
+- Many fish, sea stars and feather stars have no model of their own and wear their family's plain look, so their colours are only roughly right. The anemonefish listed for the site do not appear: a wreck places no anemones for them to live in.
 
 ## Credits
 
 - [Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge) (CC BY-SA 4.0), facts only.
 - Michael McFadyen's dive pages, [Scuba Diving](https://www.scubadiving.com/history-vanuatu-president-coolidge-shipwreck), [rEvo 2026](https://wreckedinmyrevo.com/2026/07/28/ss-president-coolidge-espiritu-santo-vanuatu-60-220-fsw/), [Triton](https://tritonexplorers.com/10-must-see-treasures-on-the-ss-president-coolidge-shipwreck/), [Divernet](https://divernet.com/world-dives/appointment-with-the-president/): read for facts and look; no text or picture copied.
 - Sea temperatures: NOAA Coral Reef Watch (public domain). Species records: iNaturalist (CC BY-NC 4.0). Position: OpenStreetMap contributors (ODbL).
+- Reef Life Survey data through the Integrated Marine Observing System (IMOS), Australian Ocean Data Network (CC BY 4.0).

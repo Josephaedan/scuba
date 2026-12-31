@@ -137,17 +137,20 @@
     "The shape and exact place of the bow gun and its stepped base, the sea fans, the line a diver comes down, the standing window frames and the lumps along the hull's edges. They are placed to look as the photos do, not measured.",
     "The places of guns, winches, jeeps, lorries, shells, drop tanks, engine room fittings and The Lady.",
     "Monthly visibility (28 m every month; the source gives 10 to 30 m).",
-    "How The Lady sits: she is modelled lying on her side with the ship. The photos seen do not show which way is up, and no source read says whether she was re-mounted upright."
+    "How The Lady sits: she is modelled lying on her side with the ship. The photos seen do not show which way is up, and no source read says whether she was re-mounted upright.",
+    "Where each animal and coral stands, how deep it keeps and how many there are. The species are recorded near the wreck; the depth bands follow the habits of the kind, and the growth changes with depth (hard and leather corals at the bow, soft corals and sponges amidships, big fans and sun corals towards the stern) without a record of which grows where."
   ],
   "weak": [
     "The interior is far simpler than the ship: a few open routes, not nine decks. The lobby, dining room, smoking rooms, lifts, soda fountain and toilets are not modelled.",
     "The bulldozer or tank, artillery, field gun, ambulances and most small cargo are not modelled.",
     "The Lady is rounded relief built from simple shapes, not a copy of the moulded porcelain.",
-    "The growth is smoother and more even than in the photos, and the standing posts and frames read thicker and paler than the dark, thin steel of the promenade photo."
+    "The growth is smoother and more even than in the photos, and the standing posts and frames read thicker and paler than the dark, thin steel of the promenade photo.",
+    "Many fish, sea stars and feather stars have no model of their own and wear their family's plain look, so their colours are only roughly right. The anemonefish listed for the site do not appear: a wreck places no anemones for them to live in."
   ],
   "credits": [
     "[Wikipedia](https://en.wikipedia.org/wiki/SS_President_Coolidge) (CC BY-SA 4.0), facts only.",
     "Michael McFadyen's dive pages, [Scuba Diving](https://www.scubadiving.com/history-vanuatu-president-coolidge-shipwreck), [rEvo 2026](https://wreckedinmyrevo.com/2026/07/28/ss-president-coolidge-espiritu-santo-vanuatu-60-220-fsw/), [Triton](https://tritonexplorers.com/10-must-see-treasures-on-the-ss-president-coolidge-shipwreck/), [Divernet](https://divernet.com/world-dives/appointment-with-the-president/): read for facts and look; no text or picture copied.",
-    "Sea temperatures: NOAA Coral Reef Watch (public domain). Species records: iNaturalist (CC BY-NC 4.0). Position: OpenStreetMap contributors (ODbL)."
+    "Sea temperatures: NOAA Coral Reef Watch (public domain). Species records: iNaturalist (CC BY-NC 4.0). Position: OpenStreetMap contributors (ODbL).",
+    "Reef Life Survey data through the Integrated Marine Observing System (IMOS), Australian Ocean Data Network (CC BY 4.0)."
   ]
 }
