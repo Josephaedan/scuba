@@ -505,7 +505,7 @@
           },
           {
             "species": "tube-sponge",
-            "count": 560,
+            "count": 624,
             "size": [0.3, 0.7],
             "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
             "guess": true
@@ -520,7 +520,7 @@
           },
           {
             "species": "encrusting-coral",
-            "count": 1900,
+            "count": 2160,
             "size": [0.5, 1.3],
             "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
             "guess": true
@@ -541,7 +541,7 @@
           },
           {
             "species": "dendronephthya",
-            "count": 1560,
+            "count": 1680,
             "size": [0.3, 0.8],
             "on": "shade",
             "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
@@ -549,7 +549,7 @@
           },
           {
             "species": "tubastraea-coccinea",
-            "count": 1500,
+            "count": 1680,
             "size": [0.25, 0.6],
             "on": "shade",
             "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
@@ -633,6 +633,69 @@
             "size": [0.4, 0.7],
             "on": "top",
             "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "ctenocella-pectinata",
+            "count": 140,
+            "size": [1.3, 2.4],
+            "on": "side",
+            "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json, or listed above); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "melithaea-ochracea",
+            "count": 120,
+            "size": [1.1, 2],
+            "on": "side",
+            "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json, or listed above); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "junceella",
+            "count": 160,
+            "size": [1.5, 2.6],
+            "on": "top",
+            "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json, or listed above); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "acropora-table",
+            "count": 90,
+            "size": [1.2, 2],
+            "on": "top",
+            "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json, or listed above); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "sarcophyton",
+            "count": 120,
+            "size": [1.1, 1.7],
+            "on": "top",
+            "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json, or listed above); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "dendronephthya",
+            "count": 320,
+            "size": [0.9, 1.6],
+            "on": "side",
+            "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json, or listed above); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "xestospongia-testudinaria",
+            "count": 30,
+            "size": [1.2, 2.2],
+            "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json, or listed above); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "tubastraea-micranthus",
+            "count": 120,
+            "size": [0.8, 1.4],
+            "on": "side",
+            "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json, or listed above); numbers, sizes and places are guesses",
             "guess": true
           }
         ]
@@ -782,7 +845,8 @@
             "rate": 0.06
           }
         }
-      }
+      },
+      "abundance": 8
     },
     {
       "id": "longfin-batfish",
@@ -809,7 +873,8 @@
             "rate": 0.05
           }
         }
-      }
+      },
+      "abundance": 4
     },
     {
       "id": "giant-trevally",
@@ -826,13 +891,14 @@
           },
           "rise": 1.5
         }
-      }
+      },
+      "abundance": 6
     },
     {
       "id": "regal-demoiselle",
       "records": 46,
       "stream": "own",
-      "abundance": 1.1,
+      "abundance": 1.6,
       "station": {
         "school": {
           "x": {
@@ -860,7 +926,7 @@
       "id": "bigeye-snapper",
       "records": 43,
       "stream": "own",
-      "abundance": 1.8,
+      "abundance": 2.2,
       "station": {
         "school": {
           "x": {
@@ -888,7 +954,12 @@
     {
       "id": "coral-grouper",
       "records": 37,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 7,
+      "depth": {
+        "shallow": 15,
+        "deep": 26
+      }
     },
     {
       "id": "thalassoma-lunare",
@@ -898,7 +969,30 @@
     {
       "id": "siganus-javus",
       "records": 35,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 3,
+      "station": {
+        "school": {
+          "x": {
+            "middle": -7,
+            "swing": 1,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 16,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": -12,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      }
     },
     {
       "id": "gymnothorax-javanicus",
@@ -909,7 +1003,7 @@
       "id": "lutjanus-fulviflamma",
       "records": 26,
       "stream": "own",
-      "abundance": 4,
+      "abundance": 9,
       "station": {
         "school": {
           "x": {
@@ -920,20 +1014,62 @@
           },
           "depth": {
             "middle": 15.8,
-            "swing": 0.3,
+            "swing": 0.5,
             "wave": "cos",
             "rate": 0.05
           },
           "z": {
             "middle": -21.5,
             "swing": 1,
-            "wave": "sin",
+            "wave": "cos",
             "rate": 0.05
           }
         }
       },
-      "spread": 2.6,
-      "size": 0.34
+      "spread": 2.2,
+      "size": 0.34,
+      "alsoAt": [
+        {
+          "x": {
+            "middle": -7,
+            "swing": 0.5,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 18,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.05
+          },
+          "z": {
+            "middle": 8,
+            "swing": 3,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        },
+        {
+          "x": {
+            "middle": 13,
+            "swing": 1,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 24,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.05
+          },
+          "z": {
+            "middle": 52,
+            "swing": 2,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        }
+      ]
     },
     {
       "id": "scarus-ghobban",
@@ -953,13 +1089,59 @@
     {
       "id": "gnathanodon-speciosus",
       "records": 19,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 8,
+      "station": {
+        "school": {
+          "x": {
+            "middle": -10,
+            "swing": 1,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 18,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": 5,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      },
+      "alsoAt": [
+        {
+          "x": {
+            "middle": 10,
+            "swing": 2,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 23,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": 44,
+            "swing": 3,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      ],
+      "spread": 2.5
     },
     {
       "id": "caesio-cuning",
       "records": 18,
       "stream": "own",
-      "abundance": 2,
+      "abundance": 7,
       "station": {
         "school": {
           "x": {
@@ -977,18 +1159,65 @@
           "z": {
             "middle": -25,
             "swing": 1,
-            "wave": "sin",
+            "wave": "cos",
             "rate": 0.07
           }
         }
       },
-      "spread": 3.2,
-      "size": 0.42
+      "spread": 2.8,
+      "size": 0.42,
+      "alsoAt": [
+        {
+          "x": {
+            "middle": -9,
+            "swing": 1,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 16.5,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": -7,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        },
+        {
+          "x": {
+            "middle": 7,
+            "swing": 1.5,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 18,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": 44,
+            "swing": 3,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      ]
     },
     {
       "id": "plectorhinchus-gibbosus",
       "records": 16,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 5,
+      "depth": {
+        "shallow": 18,
+        "deep": 31
+      }
     },
     {
       "id": "pterocaesio-chrysozona",
@@ -1000,30 +1229,52 @@
             "middle": -4,
             "swing": 0.7,
             "wave": "sin",
-            "rate": 0.07
+            "rate": 0.06
           },
           "depth": {
             "middle": 15,
             "swing": 0.5,
             "wave": "cos",
-            "rate": 0.07
+            "rate": 0.06
           },
           "z": {
             "middle": -22,
             "swing": 3,
-            "wave": "sin",
-            "rate": 0.07
+            "wave": "cos",
+            "rate": 0.06
           }
         }
       },
-      "abundance": 3,
-      "spread": 3
+      "abundance": 7,
+      "spread": 3,
+      "alsoAt": [
+        {
+          "x": {
+            "middle": -8,
+            "swing": 1,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 15.5,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": 2,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      ]
     },
     {
       "id": "lutjanus-quinquelineatus",
       "records": 15,
       "stream": "own",
-      "abundance": 5,
+      "abundance": 10,
       "station": {
         "school": {
           "x": {
@@ -1034,20 +1285,62 @@
           },
           "depth": {
             "middle": 16,
-            "swing": 0.3,
+            "swing": 0.5,
             "wave": "cos",
             "rate": 0.06
           },
           "z": {
             "middle": -25,
             "swing": 1,
-            "wave": "sin",
+            "wave": "cos",
             "rate": 0.06
           }
         }
       },
       "size": 0.36,
-      "spread": 2.6
+      "spread": 2.2,
+      "alsoAt": [
+        {
+          "x": {
+            "middle": -7.5,
+            "swing": 0.5,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 19,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.05
+          },
+          "z": {
+            "middle": -2,
+            "swing": 3,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        },
+        {
+          "x": {
+            "middle": 8,
+            "swing": 0.5,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 26,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.05
+          },
+          "z": {
+            "middle": 47,
+            "swing": 2,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        }
+      ]
     },
     {
       "id": "acanthurus-xanthopterus",
@@ -1061,25 +1354,49 @@
       "station": {
         "school": {
           "x": {
-            "middle": -13,
-            "swing": 4,
+            "middle": -12,
+            "swing": 2,
             "wave": "sin",
-            "rate": 0.06
+            "rate": 0.05
           },
           "depth": {
-            "middle": 15.5,
-            "swing": 1.2,
+            "middle": 14,
+            "swing": 0.5,
             "wave": "cos",
             "rate": 0.05
           },
           "z": {
-            "middle": 2,
-            "swing": 10,
+            "middle": -4,
+            "swing": 8,
             "wave": "cos",
             "rate": 0.05
           }
         }
-      }
+      },
+      "abundance": 8,
+      "alsoAt": [
+        {
+          "x": {
+            "middle": 18,
+            "swing": 2,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 20,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.05
+          },
+          "z": {
+            "middle": 48,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        }
+      ],
+      "spread": 3
     },
     {
       "id": "dascyllus-trimaculatus",
@@ -1132,19 +1449,127 @@
           "z": {
             "middle": -22.5,
             "swing": 1,
-            "wave": "sin",
+            "wave": "cos",
             "rate": 0.06
           }
         }
       },
-      "abundance": 2,
-      "spread": 3,
-      "size": 0.36
+      "abundance": 7,
+      "spread": 2.8,
+      "size": 0.36,
+      "alsoAt": [
+        {
+          "x": {
+            "middle": -10,
+            "swing": 1,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 13,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": 9,
+            "swing": 5,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        },
+        {
+          "x": {
+            "middle": 10,
+            "swing": 1.5,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 19,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": 56,
+            "swing": 3,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      ]
     },
     {
       "id": "bigeye-trevally",
       "records": 8,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 2.4,
+      "station": {
+        "school": {
+          "x": {
+            "middle": -11,
+            "swing": 1.5,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 15,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": 0,
+            "swing": 6,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      },
+      "alsoAt": [
+        {
+          "x": {
+            "middle": -9,
+            "swing": 1.5,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 13,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": -20,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        },
+        {
+          "x": {
+            "middle": 14,
+            "swing": 2,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 21,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": 46,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      ],
+      "spread": 4
     },
     {
       "id": "lethrinus-nebulosus",
@@ -1159,7 +1584,12 @@
     {
       "id": "diagramma-pictum",
       "records": 1,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 5,
+      "depth": {
+        "shallow": 20,
+        "deep": 31
+      }
     },
     {
       "id": "blacktip-reef-shark",
@@ -1226,7 +1656,12 @@
       "family": "snapper",
       "records": 49,
       "stream": "own",
-      "source": "iNaturalist catalogue (catalogue/ss-yongala/cc-by-nc.json)"
+      "source": "iNaturalist catalogue (catalogue/ss-yongala/cc-by-nc.json)",
+      "abundance": 8,
+      "depth": {
+        "shallow": 17,
+        "deep": 31
+      }
     },
     {
       "id": "leopard-coralgrouper",
@@ -1235,13 +1670,19 @@
       "family": "grouper",
       "records": 49,
       "stream": "own",
-      "source": "iNaturalist catalogue (catalogue/ss-yongala/cc-by-nc.json); approximate family look"
+      "source": "iNaturalist catalogue (catalogue/ss-yongala/cc-by-nc.json); approximate family look",
+      "abundance": 8,
+      "depth": {
+        "shallow": 15,
+        "deep": 28
+      }
     },
     {
       "id": "cheilinus-undulatus",
       "records": 83,
       "source": "catalogue/ss-yongala/cc-by-nc.json",
-      "stream": "own"
+      "stream": "own",
+      "abundance": 3
     },
     {
       "id": "caranx-melampygus",
@@ -1271,7 +1712,12 @@
       "id": "aetobatus-ocellatus",
       "records": 8,
       "source": "catalogue/ss-yongala/cc-by-nc.json",
-      "stream": "own"
+      "stream": "own",
+      "abundance": 5,
+      "depth": {
+        "shallow": 16,
+        "deep": 27
+      }
     },
     {
       "id": "naso-unicornis",
@@ -1301,7 +1747,12 @@
       "id": "stegostoma-tigrinum",
       "records": 1,
       "source": "catalogue/ss-yongala/cc-by-nc.json",
-      "stream": "own"
+      "stream": "own",
+      "abundance": 4,
+      "depth": {
+        "shallow": 24,
+        "deep": 31
+      }
     },
     {
       "id": "ecsenius-bicolor",
@@ -1332,14 +1783,14 @@
       "station": {
         "school": {
           "x": {
-            "middle": -12,
+            "middle": -13,
             "swing": 3,
             "wave": "sin",
             "rate": 0.05
           },
           "depth": {
             "middle": 11,
-            "swing": 0.6,
+            "swing": 0.5,
             "wave": "cos",
             "rate": 0.05
           },
@@ -1350,7 +1801,30 @@
             "rate": 0.05
           }
         }
-      }
+      },
+      "abundance": 3,
+      "alsoAt": [
+        {
+          "x": {
+            "middle": 16,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 17,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.05
+          },
+          "z": {
+            "middle": 52,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        }
+      ]
     },
     {
       "id": "taeniamia-fucata",
@@ -1475,29 +1949,51 @@
       "records": 1,
       "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
       "stream": "own",
-      "abundance": 0.5,
+      "abundance": 2,
       "station": {
         "school": {
           "x": {
-            "middle": -17,
-            "swing": 3,
+            "middle": -15,
+            "swing": 2,
             "wave": "sin",
             "rate": 0.04
           },
           "depth": {
-            "middle": 20,
-            "swing": 0.6,
+            "middle": 19,
+            "swing": 0.5,
             "wave": "cos",
             "rate": 0.04
           },
           "z": {
-            "middle": -22,
+            "middle": -6,
             "swing": 12,
             "wave": "cos",
             "rate": 0.04
           }
         }
-      }
+      },
+      "alsoAt": [
+        {
+          "x": {
+            "middle": 17,
+            "swing": 2,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": {
+            "middle": 22,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.04
+          },
+          "z": {
+            "middle": 42,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.04
+          }
+        }
+      ]
     },
     {
       "id": "kyphosus-cinerascens",
@@ -1514,7 +2010,7 @@
           },
           "depth": {
             "middle": 13,
-            "swing": 0.6,
+            "swing": 0.5,
             "wave": "cos",
             "rate": 0.06
           },
@@ -1525,7 +2021,30 @@
             "rate": 0.06
           }
         }
-      }
+      },
+      "abundance": 4,
+      "alsoAt": [
+        {
+          "x": {
+            "middle": -8,
+            "swing": 1,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 17,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": -12,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      ]
     },
     {
       "id": "scarus-rubroviolaceus",
@@ -1581,7 +2100,7 @@
       "name": "Doubleline Fusilier",
       "scientificName": "Pterocaesio digramma",
       "size": 0.22,
-      "abundance": 5,
+      "abundance": 9,
       "stream": "own",
       "station": {
         "school": {
@@ -1593,19 +2112,41 @@
           },
           "depth": {
             "middle": 12,
-            "swing": 0.6,
+            "swing": 0.5,
             "wave": "cos",
             "rate": 0.06
           },
           "z": {
             "middle": -6,
-            "swing": 14,
+            "swing": 12,
             "wave": "cos",
             "rate": 0.06
           }
         }
       },
-      "spread": 3
+      "spread": 3,
+      "alsoAt": [
+        {
+          "x": {
+            "middle": 14,
+            "swing": 2,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 17,
+            "swing": 0.5,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": 50,
+            "swing": 5,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      ]
     },
     {
       "id": "pterocaesio-marri",
@@ -1681,7 +2222,7 @@
       "name": "Moses' Snapper",
       "scientificName": "Lutjanus russellii",
       "size": 0.34,
-      "abundance": 4,
+      "abundance": 8,
       "stream": "own",
       "depth": {
         "shallow": 16,
@@ -1816,7 +2357,7 @@
       "name": "Spotted Coral Grouper",
       "scientificName": "Plectropomus maculatus",
       "size": 0.5,
-      "abundance": 1,
+      "abundance": 5,
       "stream": "own",
       "depth": {
         "shallow": 17,
@@ -1831,10 +2372,10 @@
       "name": "Tomato Grouper",
       "scientificName": "Cephalopholis sonnerati",
       "size": 0.4,
-      "abundance": 0.5,
+      "abundance": 2,
       "stream": "own",
       "depth": {
-        "shallow": 20,
+        "shallow": 18,
         "deep": 31
       }
     },
@@ -2146,11 +2687,11 @@
       "name": "Pink Whipray",
       "scientificName": "Pateobatis fai",
       "size": 1.4,
-      "abundance": 1,
+      "abundance": 6,
       "stream": "own",
       "depth": {
-        "shallow": 27,
-        "deep": 33
+        "shallow": 25,
+        "deep": 31
       }
     },
     {
@@ -2205,11 +2746,11 @@
       "family": "sea-cucumber",
       "name": "Eye-spotted Sea Cucumber",
       "scientificName": "Stichopus ocellatus",
-      "size": 0.3,
-      "abundance": 4,
+      "size": 0.45,
+      "abundance": 10,
       "stream": "own",
       "depth": {
-        "shallow": 28,
+        "shallow": 25,
         "deep": 33
       }
     },
@@ -2220,11 +2761,11 @@
       "family": "sea-cucumber",
       "name": "Elephant Trunkfish",
       "scientificName": "Holothuria fuscopunctata",
-      "size": 0.45,
-      "abundance": 1.5,
+      "size": 0.6,
+      "abundance": 8,
       "stream": "own",
       "depth": {
-        "shallow": 28,
+        "shallow": 25,
         "deep": 33
       }
     },
@@ -2249,10 +2790,10 @@
       "scientificName": "Taeniurops meyeni",
       "source": "Yongala Dive, Marine life (https://yongaladive.squarespace.com/marine-life), read 2027-01-01; facts only; not in the site's iNaturalist records (the catalogue has it from within 25 km only)",
       "size": 1.8,
-      "abundance": 2,
+      "abundance": 7,
       "depth": {
-        "shallow": 24,
-        "deep": 33
+        "shallow": 25,
+        "deep": 31
       },
       "stream": "own"
     },
