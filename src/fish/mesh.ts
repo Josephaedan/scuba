@@ -363,6 +363,7 @@ export function buildFish(F: Fish, hi: boolean) {
   }
   if (F.lips) lips(F, A, put, hi);
   if (F.horn) horn(F, A, put, hi);
+  if (F.legs) legs(F, A, put, hi);
   if (F.sucker) sucker(F, A, put, hi);
   if (F.spikes) {
     const [count, length] = F.spikes;
@@ -725,6 +726,148 @@ function sucker(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
         ],
         3,
       );
+  }
+}
+
+/**
+ * A frogfish's limbs: each pectoral fin an arm with an elbow, ending in a broad hand of fingers laid on the
+ * ground, and each pelvic fin a short foot under the chin. All are painted as the flank is.
+ */
+function legs(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
+  const NR = hi ? 10 : 5,
+    NS = hi ? 5 : 2;
+  /** A round tube from p to q, its radius going from r to t. With a part it is painted as that fin is. */
+  const tube = (
+    p: Vec3,
+    q: Vec3,
+    r: number,
+    t: number,
+    s: number,
+    fin?: number,
+  ) => {
+    const d = norm(sub(q, p)),
+      x = norm(cross(d, [0, 0, 1])),
+      y = cross(d, x);
+    const ring = (i: number, j: number): [Vec3, Vec3, number, number] => {
+      const k = i / NS,
+        g = (j / NR) * Math.PI * 2,
+        n = add(add([0, 0, 0], x, Math.cos(g)), y, Math.sin(g)),
+        // rounded off at both ends
+        round = r + (t - r) * k;
+      return [
+        add(add(p, sub(q, p), k), n, round),
+        n,
+        s + 0.1 * k,
+        0.45 + 0.25 * Math.abs(Math.cos(g)),
+      ];
+    };
+    for (let i = 0; i < NS; i++)
+      for (let j = 0; j < NR; j++)
+        for (const [a, b] of quad(i, j)) {
+          point(ring(a, b));
+        }
+    for (let j = 0; j < NR; j++)
+      for (const v of [ring(NS, j), ring(NS, j + 1)].concat([
+        [add(q, d, t * 0.8), d, s + 0.1, 0.55],
+      ]))
+        point(v);
+    function point([pt, n, u, v]: [Vec3, Vec3, number, number]) {
+      if (fin === undefined) put(pt, n, u, v, 0, 0);
+      else put(pt, n, 0.3, (fin + 0.5) / 6, 3, 0);
+    }
+  };
+  // the mouth: two thick lips arching down to the corners on each side of the face, dark between them
+  for (const side of [1, -1])
+    for (const [drop, thick, fin] of [
+      [0, 0.022, undefined],
+      [0.17, 0.009, 4],
+      [0.36, 0.024, undefined],
+    ]) {
+      const at = (t: number) => {
+        const s = 0.012 + 0.135 * t,
+          y = 0.42 - 0.62 * t * t - drop!,
+          p = A.pt(s, Math.acos(clamp(y, -1, 1)) * side);
+        p[2] *= 1.02;
+        return add(p, [0.008 * (1 - t), 0, side * 0.008 * t]);
+      };
+      const n = hi ? 6 : 2;
+      for (let i = 0; i < n; i++)
+        tube(
+          at(i / n),
+          at((i + 1) / n),
+          thick! * (1 - (0.35 * i) / n),
+          thick! * (1 - (0.35 * (i + 1)) / n),
+          0.3,
+          fin,
+        );
+    }
+  // the second and third spines of the back are thick knobs on the head
+  for (const [s, tall] of [
+    [0.19, 0.055],
+    [0.3, 0.065],
+  ]) {
+    const root = A.pt(s, 0);
+    tube(
+      add(root, [0, -0.02, 0]),
+      add(root, [-0.02, tall * 0.7, 0]),
+      0.028,
+      0.017,
+      s,
+    );
+  }
+  // the lure's bait, a pale tuft at the end of the rod (buildFish), in the pectorals' colour
+  const bait = add(A.pt(F.eye.s * 0.6, 0), [F.lure * 0.45, F.lure * 0.9, 0]);
+  for (let i = 0; i < 7; i++) {
+    const g = i * 0.9;
+    tube(
+      bait,
+      add(bait, [
+        0.028 * Math.cos(g),
+        0.022 * Math.sin(g),
+        0.012 * (i % 3) - 0.012,
+      ]),
+      0.01,
+      0.004,
+      0.3,
+      3,
+    );
+  }
+  for (const side of [1, -1]) {
+    // the arm: out and back from the flank to the elbow, then forward and down to the wrist
+    const shoulder = A.pt(0.5, side * 1.95),
+      elbow = add(shoulder, [-0.085, -0.045, side * 0.075]),
+      wrist = add(elbow, [0.035, -0.085, side * 0.02]);
+    shoulder[2] *= 0.75;
+    tube(shoulder, elbow, 0.07, 0.042, 0.5);
+    tube(elbow, wrist, 0.044, 0.038, 0.55);
+    for (let i = 0; i < 5; i++) {
+      const g = (i - 2) * 0.42,
+        end = add(wrist, [
+          0.085 * Math.cos(g),
+          -0.022,
+          side * (0.012 + 0.07 * Math.sin(g)),
+        ]);
+      tube(wrist, end, 0.027, 0.012, 0.6);
+    }
+    // the foot under the chin
+    const hip = A.pt(0.22, side * 2.6),
+      ankle = add(hip, [0.015, -0.06, side * 0.035]);
+    hip[1] += 0.02;
+    tube(hip, ankle, 0.044, 0.028, 0.2);
+    for (let i = 0; i < 4; i++) {
+      const g = (i - 1.5) * 0.45;
+      tube(
+        ankle,
+        add(ankle, [
+          0.06 * Math.cos(g),
+          -0.015,
+          side * (0.008 + 0.05 * Math.sin(g)),
+        ]),
+        0.015,
+        0.006,
+        0.25,
+      );
+    }
   }
 }
 

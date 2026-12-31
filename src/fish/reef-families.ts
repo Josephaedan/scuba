@@ -799,9 +799,8 @@ export class Scorpionfish extends Fish<"scorpionfish"> {
   }
 }
 
-/** Anglerfish (frogfish): a deep bag of a body, an upturned mouth, a lure, and paired fins it stands on. */
-export class Anglerfish extends Fish<"anglerfish"> {
-  readonly family = "anglerfish";
+/** What anglerfish and frogfish share: a deep bag of a body, an upturned mouth, a lure and a perch on the rock. */
+export abstract class AnglerBody<F extends FishFamily> extends Fish<F> {
   motion = 3;
   // the belly reaches 0.25 below the middle: it rests on it, not in the rock
   sit = 0.26;
@@ -849,6 +848,77 @@ export class Anglerfish extends Fish<"anglerfish"> {
     tailfin([0.2, 0.25, 0.27, 0.25, 0.2], [-0.72, 0.72], 11),
     pair(3, 0.5, -0.35, [0.13, 0.2, 0.22, 0.19, 0.12], [-1.0, 0.35], 0.95, 10),
     pair(4, 0.24, -0.93, [0.1, 0.15, 0.13], [-1.6, -0.9], 0.55, 6),
+  ];
+}
+
+/** Anglerfish: a ragged bag of a body covered in short spines, and paired fins it stands on. */
+export class Anglerfish extends AnglerBody<"anglerfish"> {
+  readonly family = "anglerfish";
+}
+
+/**
+ * Frogfish: the anglerfish's body, fatter and rounder and covered in soft lumps in place of spines, with thick
+ * lips, a long lure, a big round tail and pectoral fins grown into jointed arms that it walks and sits on.
+ */
+export class Frogfish extends AnglerBody<"frogfish"> {
+  readonly family = "frogfish";
+  sit = 0.27;
+  spikes: [number, number] = [0, 0];
+  legs = true;
+  lure = 0.17;
+  body = 0.76;
+  blunt = 0.1;
+  relief = 1;
+  top: Curve = [
+    [0, 0.085],
+    [0.07, 0.17],
+    [0.18, 0.232],
+    [0.33, 0.25],
+    [0.52, 0.215],
+    [0.72, 0.135],
+    [0.87, 0.072],
+    [1, 0.06],
+  ];
+  bot: Curve = [
+    [0, -0.045],
+    [0.08, -0.13],
+    [0.22, -0.19],
+    [0.42, -0.21],
+    [0.62, -0.165],
+    [0.8, -0.085],
+    [0.9, -0.058],
+    [1, -0.055],
+  ];
+  wid: Curve = [
+    [0, 0.07],
+    [0.1, 0.125],
+    [0.3, 0.155],
+    [0.55, 0.12],
+    [0.8, 0.048],
+    [1, 0.028],
+  ];
+  eye = { s: 0.13, y: 0.6, r: 0.022, iris: "#c8a030", pupil: 0.5 };
+  // the lips are built (mesh.ts), so no mouth is painted
+  mouth = { len: 0, y: -1 };
+  // soft warts and hollows all over
+  ridge = (s: number, a: number) =>
+    (0.11 *
+      Math.max(0, Math.sin(s * 23 + 2 * Math.sin(a * 2))) *
+      Math.max(0, Math.sin(a * 5 + s * 9)) +
+      0.035 * Math.sin(s * 47 + a * 3) * Math.sin(a * 9 - s * 13)) *
+    Math.min(1, s * 8);
+  fins = [
+    med(
+      0,
+      "top",
+      [0.4, 0.93],
+      [0.045, 0.085, 0.1, 0.1, 0.085, 0.045],
+      0.6,
+      13,
+      { web: 0.9 },
+    ),
+    med(1, "bot", [0.66, 0.9], [0.06, 0.095, 0.065], 0.7, 8),
+    tailfin([0.19, 0.245, 0.265, 0.245, 0.19], [-0.75, 0.75], 10),
   ];
 }
 

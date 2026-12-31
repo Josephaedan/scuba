@@ -346,6 +346,13 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     slots: { earlyMorning: 0.95, afternoon: 1.0, night: 0.95 },
     guess: true,
   },
+  frogfish: {
+    pattern: "cathemeral",
+    role: "benthic",
+    nightStyle: "rest",
+    slots: { earlyMorning: 0.95, afternoon: 1.0, night: 0.95 },
+    guess: true,
+  },
   pipefish: {
     pattern: "diurnal",
     role: "reef",
