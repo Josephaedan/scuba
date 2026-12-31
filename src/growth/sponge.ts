@@ -18,25 +18,25 @@ function profile(points: [number, number][], v: number): [number, number] {
 
 export class Barrel extends ReefFamily {
   protected build(m: ReefMesh, R: Rng, level: Level): void {
-    const belly = R.range(0.35, 0.43),
-      lip = R.range(0.26, 0.33),
-      tall = R.range(0.8, 0.96),
+    const belly = R.range(0.39, 0.45),
+      lip = R.range(0.25, 0.31),
+      tall = R.range(0.74, 0.92),
       k = [R.range(0, 6.3), R.range(0, 6.3), R.range(0, 6.3)],
       knob = lumps(R, 1),
       // up the outside, over the thick lip and down into the hollow
       shape: [number, number][] = [
-        [0.3, -0.1],
-        [0.29, 0.05],
-        [belly * 0.94, 0.2 * tall],
-        [belly, 0.42 * tall],
-        [belly * 0.96, 0.64 * tall],
-        [lip * 1.12, 0.86 * tall],
-        [lip, tall],
-        [lip * 0.86, tall + 0.015],
-        [lip * 0.66, tall - 0.03],
-        [lip * 0.55, 0.7 * tall],
-        [lip * 0.35, 0.5 * tall],
-        [0.001, 0.46 * tall],
+        [0.34, -0.1],
+        [0.35, 0.05],
+        [belly * 0.98, 0.2 * tall],
+        [belly, 0.4 * tall],
+        [belly * 0.92, 0.62 * tall],
+        [lip * 1.22, 0.84 * tall],
+        [lip * 1.06, tall],
+        [lip * 0.94, tall + 0.015],
+        [lip * 0.8, tall - 0.025],
+        [lip * 0.68, 0.7 * tall],
+        [lip * 0.45, 0.46 * tall],
+        [0.001, 0.38 * tall],
       ];
     const [nu, nv] = [
       [96, 55],
@@ -49,17 +49,18 @@ export class Barrel extends ReefFamily {
       (u, v) => {
         const a = u * Math.PI * 2,
           [r, y] = profile(shape, v),
-          outside = v < 0.5 ? 1 : Math.max(0, 1 - (v - 0.5) * 9);
-        // deep, broken, roughly upright ridges with knobs on them
-        const w = a * 11 + 2.2 * Math.sin(y * 9 + a * 3 + k[0]),
-          ridge = 1 - Math.abs(Math.sin(w / 2)) ** 0.6,
+          // the fins end short of the lip, which stands clean above them
+          outside = v < 0.4 ? 1 : Math.max(0, 1 - (v - 0.4) * 9);
+        // deep upright fins, wandering a little, with broad valleys between them and toothed edges
+        const w = a * 15 + 1.5 * Math.sin(y * 8 + a * 2 + k[0]),
+          ridge = (1 - Math.abs(Math.sin(w / 2))) ** 1.4,
           rough =
-            0.75 +
-            0.5 * knob(a * 7 + y * 13, y * 19 - a * 5) +
-            0.3 * Math.sin(a * 23 + k[1]) * Math.sin(y * 41 + k[2]),
+            0.9 +
+            0.25 * knob(a * 7 + y * 13, y * 19 - a * 5) +
+            0.2 * Math.sin(a * 23 + k[1]) * Math.sin(y * 41 + k[2]),
           out =
             r +
-            outside * 0.085 * ridge * rough +
+            outside * 0.125 * ridge * rough +
             (v > 0.5 ? 0.008 * Math.sin(a * 19 + y * 31) : 0),
           rimWave = v > 0.45 && v < 0.75 ? 0.035 * knob(a * 2.2, 1) : 0;
         return [Math.cos(a) * out, y + rimWave, Math.sin(a) * out];
@@ -67,11 +68,14 @@ export class Barrel extends ReefFamily {
       (u, v, p) => ({
         part: SKIN.sponge,
         shade:
-          v > 0.65
-            ? Math.max(0.16, 0.7 - (v - 0.65) * 2.2)
-            : 0.45 +
-              0.45 * Math.min(1, p[1] / tall) +
-              3.2 * (hypot2(p[0], p[2]) - profile(shape, v)[0]),
+          // a pale rim, then dark down into the hollow
+          v > 0.5 && v <= 0.65
+            ? 1.2
+            : v > 0.65
+              ? Math.max(0.16, 0.7 - (v - 0.65) * 2.2)
+              : 0.3 +
+                0.45 * Math.min(1, p[1] / tall) +
+                4.6 * (hypot2(p[0], p[2]) - profile(shape, v)[0]),
       }),
       { wrap: true, flip: true },
     );
