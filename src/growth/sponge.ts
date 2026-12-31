@@ -18,65 +18,94 @@ function profile(points: [number, number][], v: number): [number, number] {
 
 export class Barrel extends ReefFamily {
   protected build(m: ReefMesh, R: Rng, level: Level): void {
-    const belly = R.range(0.39, 0.45),
-      lip = R.range(0.25, 0.31),
-      tall = R.range(0.74, 0.92),
+    const belly = R.range(0.45, 0.5),
+      mouth = R.range(0.17, 0.21),
+      tall = R.range(0.66, 0.8),
+      fins = R.int(46, 57),
       k = [R.range(0, 6.3), R.range(0, 6.3), R.range(0, 6.3)],
       knob = lumps(R, 1),
-      // up the outside, over the thick lip and down into the hollow
+      // up the outside, widest low down, over the thin lip and down into the hollow
       shape: [number, number][] = [
-        [0.34, -0.1],
-        [0.35, 0.05],
-        [belly * 0.98, 0.2 * tall],
-        [belly, 0.4 * tall],
-        [belly * 0.92, 0.62 * tall],
-        [lip * 1.22, 0.84 * tall],
-        [lip * 1.06, tall],
-        [lip * 0.94, tall + 0.015],
-        [lip * 0.8, tall - 0.025],
-        [lip * 0.68, 0.7 * tall],
-        [lip * 0.45, 0.46 * tall],
-        [0.001, 0.38 * tall],
+        [0.36, -0.1],
+        [belly * 0.93, 0.05],
+        [belly, 0.2 * tall],
+        [belly * 0.97, 0.36 * tall],
+        [belly * 0.87, 0.53 * tall],
+        [belly * 0.72, 0.69 * tall],
+        [belly * 0.57, 0.83 * tall],
+        [mouth * 1.18, 0.94 * tall],
+        [mouth * 1.08, tall + 0.012],
+        [mouth * 0.95, tall + 0.004],
+        [mouth * 0.82, 0.8 * tall],
+        [mouth * 0.55, 0.55 * tall],
+        [0.001, 0.45 * tall],
       ];
-    const [nu, nv] = [
-      [96, 55],
-      [48, 33],
-      [20, 11],
-    ][level];
+    // Six columns to a fin near by, four to half as many further off, and none in the distance.
+    const count = level ? Math.round(fins / 2) : fins,
+      [nu, nv] = [
+        [count * 6, 46],
+        [count * 4, 22],
+        [20, 11],
+      ][level];
+    // How far up a fin's crest a point is, 0 in the groove and 1 on the edge.
+    const ridge = (a: number, y: number) => {
+      const w =
+          a * count +
+          2.6 * Math.sin(y * 8 + a * 3 + k[0]) +
+          0.6 * Math.sin(y * 17 - a * 7 + k[1]),
+        // Where one set of fins gives way to a second set half a fin over, they fork or break off.
+        other = Math.min(
+          1,
+          Math.max(
+            0,
+            0.5 +
+              4 *
+                Math.sin(a * 5 + y * 5 + k[1]) *
+                Math.sin(a * 3 - y * 6 + k[2]),
+          ),
+        ),
+        crest = (x: number) => (1 - Math.abs(Math.sin(x / 2))) ** 1.3;
+      return Math.max(crest(w) * (1 - other), crest(w + Math.PI) * other);
+    };
+    // the fins run up to just under the lip
+    const outside = (v: number) =>
+      v < 0.54 ? 1 : Math.max(0, 1 - (v - 0.54) * 10);
     m.surface(
       nu,
       nv,
       (u, v) => {
         const a = u * Math.PI * 2,
           [r, y] = profile(shape, v),
-          // the fins end short of the lip, which stands clean above them
-          outside = v < 0.4 ? 1 : Math.max(0, 1 - (v - 0.4) * 9);
-        // deep upright fins, wandering a little, with broad valleys between them and toothed edges
-        const w = a * 15 + 1.5 * Math.sin(y * 8 + a * 2 + k[0]),
-          ridge = (1 - Math.abs(Math.sin(w / 2))) ** 1.4,
-          rough =
-            0.9 +
-            0.25 * knob(a * 7 + y * 13, y * 19 - a * 5) +
-            0.2 * Math.sin(a * 23 + k[1]) * Math.sin(y * 41 + k[2]),
+          fin =
+            level === 2
+              ? 0.3
+              : ridge(a, y) * (0.9 + 0.2 * Math.sin(a * 11 + y * 4 + k[2])),
           out =
             r +
-            outside * 0.125 * ridge * rough +
-            (v > 0.5 ? 0.008 * Math.sin(a * 19 + y * 31) : 0),
-          rimWave = v > 0.45 && v < 0.75 ? 0.035 * knob(a * 2.2, 1) : 0;
+            outside(v) * Math.min(1, 0.45 + v * 3) * 0.042 * fin +
+            (v > 0.5 ? 0.004 * Math.sin(a * 19 + y * 31) : 0),
+          rimWave = v > 0.55 && v < 0.82 ? 0.025 * knob(a * 2.2, 1) : 0;
         return [Math.cos(a) * out, y + rimWave, Math.sin(a) * out];
       },
-      (u, v, p) => ({
-        part: SKIN.sponge,
-        shade:
-          // a pale rim, then dark down into the hollow
-          v > 0.5 && v <= 0.65
-            ? 1.2
-            : v > 0.65
-              ? Math.max(0.16, 0.7 - (v - 0.65) * 2.2)
-              : 0.3 +
-                0.45 * Math.min(1, p[1] / tall) +
-                4.6 * (hypot2(p[0], p[2]) - profile(shape, v)[0]),
-      }),
+      (u, v, p) => {
+        const height = Math.min(1, p[1] / tall),
+          fin =
+            level === 2 ? 0.3 : ridge(u * Math.PI * 2, profile(shape, v)[1]);
+        return {
+          part: SKIN.sponge,
+          shade:
+            // a pale rim, then dark down into the hollow
+            v > 0.62 && v <= 0.76
+              ? 1.15
+              : v > 0.76
+                ? Math.max(0.16, 0.6 - (v - 0.76) * 2.2)
+                : // pale edges to the fins and shadow between them
+                  0.42 +
+                  0.34 * height +
+                  outside(v) * (1.05 * fin * fin - 0.18) +
+                  (1 - outside(v)) * 0.12,
+        };
+      },
       { wrap: true, flip: true },
     );
   }
