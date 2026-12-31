@@ -354,9 +354,9 @@ export class ZebraShark extends Fish<"zebra-shark"> {
     [0.216, 0.083],
     [0.346, 0.086],
     [0.519, 0.061],
-    [0.692, 0.043],
-    [0.865, 0.033],
-    [1, 0.017],
+    [0.692, 0.048],
+    [0.865, 0.042],
+    [1, 0.031],
   ];
   bot: Curve = [
     [0, -0.018],
@@ -364,9 +364,9 @@ export class ZebraShark extends Fish<"zebra-shark"> {
     [0.13, -0.049],
     [0.303, -0.056],
     [0.476, -0.047],
-    [0.649, -0.035],
-    [0.865, -0.024],
-    [1, -0.013],
+    [0.649, -0.039],
+    [0.865, -0.033],
+    [1, -0.028],
   ];
   wid: Curve = [
     [0, 0.048],
@@ -403,11 +403,12 @@ export class ZebraShark extends Fish<"zebra-shark"> {
     // the first dorsal at mid back, running out of the ridge, and the smaller second close behind it
     foil(0, {
       on: "top",
-      s: [0.363, 0.493],
-      tip: [-0.075, 0.062],
-      chord: 0.048,
+      s: [0.35, 0.52],
+      tip: [-0.086, 0.098],
+      chord: 0.038,
       curve: 0.008,
       th: 0.01,
+      full: true,
     }),
     foil(5, {
       on: "top",
@@ -426,29 +427,32 @@ export class ZebraShark extends Fish<"zebra-shark"> {
     // the tail: a long low blade, hardly raised, with next to no lower lobe
     foil(2, {
       tail: 1,
-      tip: [-0.27, 0.036],
-      chord: 0.07,
+      tip: [-0.27, 0.038],
+      chord: 0.084,
       dir: [-0.05, -1],
       root: 0.12,
       curve: 0.006,
       notch: 1,
+      full: true,
     }),
     foil(2, {
       tail: -1,
-      tip: [-0.075, -0.024],
+      tip: [-0.14, -0.02],
       chord: 0.04,
       dir: [-1, 0.1],
       root: 0.1,
       curve: 0.004,
+      full: true,
     }),
     foil(3, {
       side: 1,
-      s: [0.208, 0.346],
+      s: [0.19, 0.35],
       y: -0.72,
-      tip: [-0.07, -0.038, 0.11],
-      chord: 0.082,
+      tip: [-0.085, -0.07, 0.19],
+      chord: 0.105,
       curve: 0.008,
       th: 0.01,
+      full: true,
     }),
     foil(4, {
       side: 1,
@@ -818,18 +822,19 @@ export class Angelfish extends Fish<"angelfish"> {
   override apply(t: Traits<"angelfish">): void {
     super.apply(t);
     if (!this.lobes) return;
-    // pointed rear corners on the dorsal and anal fins, and long pelvic fins
+    // rounded lobes at the back of the dorsal and anal fins, a large pectoral and long pelvic fins
     this.fins = [
       med(
         0,
         "top",
         [0.26, 0.97],
-        [0.028, 0.04, 0.05, 0.062, 0.095, 0.14, 0.03],
+        [0.028, 0.04, 0.052, 0.072, 0.11, 0.15, 0.1],
         0.95,
         34,
       ),
-      med(1, "bot", [0.5, 0.97], [0.042, 0.062, 0.09, 0.13, 0.03], 0.95, 24),
-      ...this.fins.slice(2, -1),
+      med(1, "bot", [0.5, 0.97], [0.042, 0.064, 0.095, 0.125, 0.075], 0.95, 24),
+      this.fins[2],
+      pair(3, 0.34, -0.14, [0.14, 0.2, 0.205, 0.15], [-0.85, 0.45], 0.45, 18),
       pair(4, 0.35, -0.93, [0.08, 0.27, 0.07], [-0.75, -0.45], 0.12, 6),
     ];
   }

@@ -208,7 +208,9 @@ export function buildFish(F: Fish, hi: boolean) {
             s = o.tail;
           r0 = [x + 0.03, s * 0.01, 0];
           r1 = [x - o.root! * 0.35, -s * 0.004, 0];
-          r0[1] = s * Math.abs(A.sec(0.97)[s > 0 ? 0 : 1]) * 0.7;
+          r0[1] = s * Math.abs(A.sec(0.97)[s > 0 ? 0 : 1]) * (o.full ? 1 : 0.7);
+          // a broad blade starts at the full depth of the tail stalk, with no notch under it
+          if (o.full && s > 0) r1 = [x + 0.012, -Math.abs(A.sec(0.97)[1]), 0];
           t0 = [x + 0.02 + o.tip[0], o.tip[1], 0];
           ax = [0, 0, 1];
         } else if (o.side) {
@@ -246,7 +248,7 @@ export function buildFish(F: Fish, hi: boolean) {
                 bow = Math.sin(Math.PI * Math.min(1, b)) * cu;
               const ho =
                 1 -
-                0.34 *
+                (o.full ? 0 : 0.34) *
                   Math.sin(Math.PI * Math.min(1, b * 1.02)) *
                   (F.ends || b < 0.9 ? 1 : (1 - b) * 10) -
                 (o.notch ? 0.42 * Math.exp(-(((b - 0.8) / 0.05) ** 2)) : 0);

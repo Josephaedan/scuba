@@ -8621,6 +8621,9 @@
         "spottedPectorals": {
           "type": "boolean"
         },
+        "thinEdge": {
+          "type": "boolean"
+        },
         "spotFineness": {
           "exclusiveMinimum": 0,
           "$ref": "#/$defs/__schema2"
