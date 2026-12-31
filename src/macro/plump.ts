@@ -1,4 +1,4 @@
-// The slugs with cerata (aeolids), drawn smooth and in one piece: a long body with an arched back that flows out
+// The slugs with cerata (aeolids), drawn smooth and in one piece: a short, chubby body with an arched back that flows out
 // into a wavy skirt with a rolled, coloured rim, and horns and tufts of soft flames that grow out of it.
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
@@ -72,13 +72,13 @@ const SLICE: [number, number, number][] = [
   [0, 1.04, 0],
   [0.42, 1, 0],
   [0.8, 0.8, 0],
-  [0.92, 0.5, 0.05],
-  [1.1, 0.36, 0.5],
-  [1.5, 0.42, 1],
-  [1.52, 0.2, 1],
-  [1.02, 0.2, 0.5],
-  [0.86, 0.08, 0],
-  [0.6, 0, 0],
+  [0.94, 0.58, 0.05],
+  [1.1, 0.46, 0.5],
+  [1.42, 0.5, 1],
+  [1.44, 0.32, 1],
+  [1.04, 0.32, 0.5],
+  [0.96, 0.08, 0],
+  [0.7, 0, 0],
   [0, 0, 0],
 ];
 const LAST = SLICE.length - 1,
@@ -99,11 +99,14 @@ function accentOf(f: Body): Vec3 {
 export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
   const b = new Builder(),
     n = (x: number) => Math.max(4, Math.round(x * (hi ? 1 : 0.4))),
-    wide = f.width * 1.12,
-    tall = f.height * 1.6,
-    middle = tall * 0.3,
+    // shorter and much plumper than the real animal; the slender ones stay a little longer
+    long = f.width < 0.065 ? 0.95 : 0.8,
+    wide = 0.05 + f.width * 1.3,
+    tall = wide * 1.8,
+    /** The height that the body closes to at its ends: low at the mouth, so that the face slopes down to its lip. */
+    middle = (u: number) => tall * (0.4 - 0.2 * (1 - smooth(0.02, 0.26, u))),
     accent = accentOf(f),
-    reach = f.mantle.marks.some((m) => m.type === "stripes") ? 0.07 : 0.004;
+    streak = f.mantle.marks.some((m) => m.type === "stripes") ? 0.07 : 0.004;
   /** How far the body has opened at u from the point at either end, over a length of `front` or `back`. */
   const open = (u: number, front: number, back: number, square: number) => {
     const d = Math.min(1, u / front, (1 - u) / back);
@@ -118,10 +121,12 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
       skirt = SKIRT(u),
       wave =
         tall *
-        0.15 *
-        Math.sin(u * 19 + side * 0.5) *
-        smooth(0.2, 0.36, u) *
-        smooth(1, 0.86, u),
+          0.075 *
+          Math.sin(u * 19 + side * 0.5) *
+          smooth(0.2, 0.36, u) *
+          smooth(1, 0.86, u) -
+        // at the head it dips to the ground, as a lip
+        tall * 0.24 * (1 - smooth(0.04, 0.26, u)),
       weights = [
         (1 - q) ** 3 / 6,
         (3 * q ** 3 - 6 * q * q + 4) / 6,
@@ -135,15 +140,16 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
         // the slice is mirrored at the back and at the belly
         [pz, py, rim] = SLICE[j < 0 ? -j : j > LAST ? 2 * LAST - j : j],
         out = pz > 0.86 ? 0.86 + (pz - 0.86) * skirt : pz,
-        high = py > 0.45 ? py * HIGH(u) : py;
+        high = py > 0.55 ? py * HIGH(u) : py;
       z += w * (j < 0 || j > LAST ? -out : out);
       y += w * (high * tall + rim * wave);
     });
-    const up = y > middle ? open(u, 0.2, 0.26, 2) : open(u, 0.07, 0.12, 2);
+    const low = middle(u),
+      up = y > low ? open(u, 0.26, 0.34, 2) : open(u, 0.09, 0.16, 2);
     return [
-      0.5 - u,
-      middle + (y - middle) * up,
-      side * z * wide * WIDE(u) * open(u, 0.085, 0.2, 2.3),
+      long * (0.5 - u),
+      Math.max(0, low + (y - low) * up),
+      side * z * wide * WIDE(u) * open(u, 0.13, 0.26, 2.3),
     ];
   };
   const out = (u: number, t: number): Vec3 => {
@@ -178,9 +184,9 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
         f.width,
         p,
       );
-    let c = above(u - reach);
+    let c = above(u - streak);
     for (let k = 1; k < 8; k++)
-      c = blend(c, above(u + reach * ((2 * k) / 7 - 1)), 1 / (k + 1));
+      c = blend(c, above(u + streak * ((2 * k) / 7 - 1)), 1 / (k + 1));
     if (a > 6)
       c = blend(
         c,
@@ -320,9 +326,9 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
         u: 0.05,
         t: side * 3.5,
         way: [0.9, 0.35, side * 0.62],
-        length: clamp(o.length * 0.68, 0.14, 0.23),
+        length: clamp(o.length * 0.55, 0.12, 0.18),
         real: o.length,
-        radius: clamp(o.radius * 1.15, 0.015, 0.019),
+        radius: clamp(o.radius * 1.6, 0.021, 0.026),
         belly: 0,
         end: 0.8,
         bend: [-0.1, 0.32, side * 0.1],
@@ -339,9 +345,9 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
       u: 0.145,
       t: side * 1.7,
       way: [0.12, 1, side * 0.3],
-      length: clamp(r.length * 0.85, 0.125, 0.16),
+      length: clamp(r.length * 0.85, 0.13, 0.16),
       real: r.length,
-      radius: clamp(r.radius * 1.2, 0.015, 0.019),
+      radius: clamp(r.radius * 1.7, 0.022, 0.027),
       belly: 0.12,
       end: 0.75,
       bend: [0.12, 0, side * 0.06],
@@ -355,23 +361,23 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
   // the cerata: tufts of three flames down each side of a bare back, larger towards the tail
   const c = f.cerata;
   if (c) {
-    const thick = clamp(c.radius * 1.6, 0.018, 0.024),
-      long = clamp(c.length * 0.8, 0.13, 0.17),
-      from = 0.29,
-      to = 0.87,
-      count = clamp(c.tufts - 1, 5, 8);
+    const thick = clamp(c.radius * 2, 0.025, 0.031),
+      reach = clamp(c.length * 0.9, 0.15, 0.19),
+      from = 0.31,
+      to = 0.85,
+      count = clamp(c.tufts - 2, 5, 7);
     let i = 0;
     for (const side of [1, -1])
       for (let j = 0; j < count; j++) {
         const q = j / (count - 1),
           u = from + (to - from) * q,
-          size = 0.62 + 0.42 * smooth(0, 0.65, q) - 0.28 * smooth(0.75, 1, q),
+          size = 0.56 + 0.5 * smooth(0, 0.65, q) - 0.28 * smooth(0.75, 1, q),
           t = 2.35 + 0.25 * (j % 2);
         // the tall one in the middle, then one before and below it, and one behind and below
         for (const [du, dt, lean, share] of [
           [0, 0, -0.45, 1],
-          [-0.022, 0.75, -0.05, 0.62],
-          [0.026, 0.6, -0.95, 0.72],
+          [-0.034, 0.75, -0.05, 0.62],
+          [0.036, 0.6, -0.95, 0.72],
         ]) {
           i++;
           const at = side * (t + dt),
@@ -384,7 +390,7 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
               o_[1] * 0.7 + 0.55 - dt * 0.35,
               o_[2] * (0.6 + dt * 0.5),
             ],
-            length: long * size * share * (0.94 + 0.12 * noise(i + 4)),
+            length: reach * size * share * (0.94 + 0.12 * noise(i + 4)),
             real: c.length,
             radius: thick * (0.45 + 0.55 * size) * (0.6 + 0.4 * share),
             belly: 0.3,
