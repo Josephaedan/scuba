@@ -1,33 +1,33 @@
-// The shelled snail family: a smooth egg (cowries), a spindle with long beaks, or a murex with fronds, over a
-// soft foot with two tentacles.
+// The shelled snail family, drawn smooth and chubby: a smooth egg (cowries), a spindle with long beaks, or a murex with stubby fronds, over a
+// plump foot with a round head and two tentacles.
 import { hypot2 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import { add, norm } from "../maths/vec";
 import { Builder, Move, type MacroMesh } from "./mesh";
-import { lerp, painted, smooth, thread } from "./parts";
+import { eyeball, lerp, painted, rounded, smooth, thread } from "./parts";
 import type { Shape } from "./shapes";
 
 type Body = Shape<"snail">;
 
 /** The same along a turret, a plain coiled cone with no canal. */
 const TURRET: [number, number][] = [
-  [0, 0.03],
-  [0.35, 0.48],
-  [0.66, 0.84],
-  [0.8, 1],
-  [0.92, 0.8],
-  [1, 0.3],
+  [0, 0.12],
+  [0.35, 0.56],
+  [0.66, 0.92],
+  [0.8, 1.04],
+  [0.92, 0.86],
+  [1, 0.4],
 ];
 
 /** Half width of a murex shell along it, from the tip of the spire (0) to the end of the canal (1). */
 const MUREX: [number, number][] = [
-  [0, 0.02],
-  [0.36, 0.72],
-  [0.47, 1],
-  [0.6, 0.88],
-  [0.74, 0.36],
-  [0.86, 0.19],
-  [1, 0.09],
+  [0, 0.12],
+  [0.3, 0.7],
+  [0.47, 1.06],
+  [0.62, 0.94],
+  [0.78, 0.46],
+  [0.88, 0.3],
+  [1, 0.2],
 ];
 
 /**
@@ -47,7 +47,7 @@ function murex(b: Builder, f: Body, lift: number, hi: boolean): void {
     const [a, ra] = shape[i - 1],
       [c, rc] = shape[i],
       u = Math.min(1, Math.max(0, (s - a) / (c - a)));
-    return ra + (rc - ra) * u;
+    return (ra + (rc - ra) * smooth(-0.35, 1.35, u)) * rounded(s, 0.05);
   };
   const centre = (s: number): Vec3 => {
     // a turret's mouth is behind its head; a murex's canal reaches forward over it
@@ -60,18 +60,19 @@ function murex(b: Builder, f: Body, lift: number, hi: boolean): void {
   const open = (s: number, g: number) =>
     hypot2((s - mouth.s) / mouth.ds, (g - mouth.g) / mouth.dg);
   const at = (s: number, g: number, out = 0): Vec3 => {
-    const turn = s * 8 + g / 6.28318,
+    const turn = s * (turret ? 5.2 : 6) + g / 6.28318,
       step = turn - Math.floor(turn),
       // the whorls step in where they meet, and three ridges run down them
       suture =
         1 -
-        (turret ? 0.24 : s < 0.42 ? 0.17 : 0.06) * (1 - smooth(0, 0.3, step)),
+        (turret ? 0.26 : s < 0.45 ? 0.16 : 0.03) *
+          (1 - Math.sin(Math.PI * step) ** 0.6),
       ridge = turret
-        ? 1 + 0.04 * Math.sin(g * 26)
-        : 1 + 0.17 * Math.max(0, Math.cos(3 * g)) ** 5,
+        ? 1 + 0.02 * Math.sin(g * 16)
+        : 1 + 0.15 * Math.max(0, Math.cos(3 * g)) ** 3,
       rough = turret
         ? 1
-        : 1 + 0.05 * Math.sin(s * 71 + g * 5) * Math.sin(g * 13),
+        : 1 + 0.025 * Math.sin(s * 38 + g * 3) * Math.sin(g * 7),
       r = R * profile(s) * suture * ridge * rough + out,
       c = centre(s);
     return [c[0], c[1] + Math.cos(g) * r, Math.sin(g) * r * wide];
@@ -105,28 +106,28 @@ function murex(b: Builder, f: Body, lift: number, hi: boolean): void {
       return at(
         mouth.s + Math.cos(a) * mouth.ds,
         mouth.g + Math.sin(a) * mouth.dg,
-        0.008 + 0.006 * Math.sin(a * 9),
+        0.01,
       );
     },
-    () => R * 0.07,
+    () => R * 0.1,
     hi ? 44 : 18,
-    6,
+    hi ? 10 : 6,
     () => ({ c: f.lip, gloss: 0.8 }),
   );
 
-  // the fronds: flat branched spines down the three ridges, longest on the last whorl
+  // the fronds: stubby round-ended fingers down the three ridges, longest on the last whorl
   const S = f.spines;
   const frond = (from: Vec3, to: Vec3, radius: number, s: number) =>
     b.tube(
       (t) => lerp(from, to, t),
-      (t) => radius * (1 - 0.8 * t) * (1 + 0.3 * Math.sin(t * 17)),
-      hi ? 7 : 3,
-      5,
+      (t) => radius * (1.15 - 0.45 * t) * rounded(0.5 + t / 2, 0.14),
+      hi ? 12 : 4,
+      hi ? 9 : 5,
       (t, _, p) => ({
         c: lerp(painted(f.shell, s, 0, 1, R, p), S.colour, t),
         gloss: f.gloss,
       }),
-      0.55,
+      0.85,
     );
   let made = 0;
   for (const s of [0.5, 0.42, 0.6, 0.32, 0.7, 0.23, 0.84, 0.15])
@@ -139,19 +140,28 @@ function murex(b: Builder, f: Body, lift: number, hi: boolean): void {
         out: Vec3 = [0.25, Math.cos(g), Math.sin(g) * wide],
         tip = add(root, norm(out), size);
       // it would go into the ground: turn it along it
-      tip[1] = Math.max(0.01, tip[1]);
-      frond(root, tip, size * 0.2, s);
+      const thick = Math.max(0.02, size * 0.2);
+      tip[1] = Math.max(thick, tip[1]);
+      frond(root, tip, thick, s);
+      // short knobs do not branch
+      if (size < 0.09) continue;
       for (const side of [1, -1]) {
-        const from = lerp(root, tip, 0.45),
-          to = add(lerp(root, tip, 0.8), [side * size * 0.32, 0, 0]);
+        const from = lerp(root, tip, 0.3),
+          to = add(lerp(root, tip, 0.86), [side * size * 0.36, 0, 0]);
         to[1] = Math.max(0.01, to[1]);
-        frond(from, to, size * 0.09, s);
+        frond(from, to, size * 0.17, s);
       }
     }
 }
 
-export function buildSnail(f: Body, hi: boolean): MacroMesh {
-  const b = new Builder(),
+export function buildSnail(given: Body, hi: boolean): MacroMesh {
+  const plump = given.form === "spindle" ? 1.35 : 1.12,
+    f = {
+      ...given,
+      width: given.width * plump,
+      height: given.height * plump,
+    };
+  const b = new Builder(true),
     k = hi ? 1 : 0.45,
     n = (x: number) => Math.max(3, Math.round(x * k)),
     // the shell of a cowry sits down into its foot
@@ -166,8 +176,8 @@ export function buildSnail(f: Body, hi: boolean): MacroMesh {
         const q = Math.sin(Math.PI * (0.02 + 0.96 * s));
         // a spindle draws out into two long thin beaks
         return spindle
-          ? 0.13 + 0.87 * smooth(0.05, 0.95, q ** 3.6)
-          : q ** f.taper;
+          ? (0.3 + 0.7 * smooth(0.05, 0.95, q ** 2.6)) * rounded(s, 0.06)
+          : Math.min(1, q ** (f.taper * 0.82)) * rounded(s, 0.07);
       };
     const shellAt = (s: number, t: number): Vec3 => {
       const g = t * Math.PI,
@@ -182,12 +192,15 @@ export function buildSnail(f: Body, hi: boolean): MacroMesh {
         Math.sin(g) * f.width * r,
       ];
     };
+    // the rings lie closer together at both ends
+    const end = (a: number) => 0.5 - 0.5 * Math.cos(Math.PI * a);
     b.sheet(
       n(150),
       n(90),
-      (s, v) => shellAt(s, v * 2 - 1),
-      (s, v, p) => {
-        const t = v * 2 - 1,
+      (a, v) => shellAt(end(a), v * 2 - 1),
+      (a, v, p) => {
+        const s = end(a),
+          t = v * 2 - 1,
           col = painted(f.shell, s, t, 1, (f.width + f.height) / 2, p),
           // the opening underneath
           lip = smooth(0.84, 0.92, Math.abs(t)),
@@ -202,56 +215,78 @@ export function buildSnail(f: Body, hi: boolean): MacroMesh {
         return [s < 0.02 ? 1 : s > 0.98 ? -1 : 0, Math.cos(g), Math.sin(g)];
       },
     );
-    for (const s of [0, 1])
-      b.blob(
-        lerp(shellAt(s, 0), shellAt(s, 1), 0.5),
-        [0.012, f.height * profile(s) * 0.7, f.width * profile(s) * 0.9],
-        5,
-        (_, p) => ({
-          c: painted(f.shell, s, 0.3, 1, f.width, p),
-          gloss: f.gloss,
-        }),
-      );
   }
 
-  // the foot, spread on whatever it is crawling over
+  // the foot: one plump body, low and wide, with a round head that looks out in front
   const coiled = f.form === "murex" || f.form === "turret",
-    long = f.form === "spindle" ? 0.62 : coiled ? 0.45 : 0.95,
-    wide = f.width * (coiled ? 0.6 : 1.02);
-  b.leaf(
-    (t) => [0.52 - long * t, 0.02, 0],
-    [0, 0, 1],
-    (t) => wide * Math.sin(Math.PI * (0.06 + 0.9 * t)) ** 0.6,
-    0.035,
-    n(34),
-    n(20),
-    (t, q, p) => ({
-      c: painted(f.foot, t, q, long, wide, p),
-      gloss: 0.5,
-      move: Move.mantle,
-      weight: 0.3 * Math.abs(q),
-      phase: t,
-    }),
+    long = f.form === "spindle" ? 0.8 : coiled ? 0.62 : 1.02,
+    wide = f.width * (coiled ? 0.62 : f.form === "spindle" ? 0.95 : 0.98),
+    thick = 0.055,
+    nose = 0.6;
+  /** The foot's half width, t from the head back. */
+  const spread = (t: number) => {
+    const head = Math.min(wide, 0.085),
+      body = head + (wide - head) * smooth(0.08, 0.34, t);
+    return body * (1 - 0.45 * smooth(0.6, 1, t));
+  };
+  const along = (a: number) => 0.5 - 0.5 * Math.cos(Math.PI * a);
+  b.sheet(
+    n(60),
+    n(36),
+    (a, v) => {
+      const t = along(a),
+        g = (v * 2 - 1) * Math.PI,
+        cs = Math.cos(g),
+        end = rounded(t, 0.12),
+        // the head stands higher than the sole behind it
+        high = thick * (1 + 0.55 * (1 - smooth(0.1, 0.3, t)));
+      return [
+        nose - long * t,
+        0.012 + (cs > 0 ? cs ** 0.8 * high * 1.35 : cs * 0.012) * end,
+        Math.sin(g) * spread(t) * end,
+      ];
+    },
+    (a, v, p) => {
+      const q = Math.sin((v * 2 - 1) * Math.PI);
+      return {
+        c: painted(f.foot, along(a), q, long, wide, p),
+        gloss: 0.45,
+        move: Move.mantle,
+        weight: 0.25 * Math.abs(q) * smooth(0.15, 0.4, along(a)),
+        phase: along(a),
+      };
+    },
+    (a, v) => {
+      const g = (v * 2 - 1) * Math.PI;
+      return a < 0.03
+        ? [1, 0.2, 0]
+        : a > 0.97
+          ? [-1, 0.2, 0]
+          : [0, Math.cos(g), Math.sin(g)];
+    },
   );
-  // two tentacles with a dark eye at the root of each
+  // two soft tentacles with an eye at the root of each
   const T = f.tentacles;
   for (const side of [1, -1]) {
-    const from: Vec3 = [0.49, 0.045, side * 0.05];
+    const from: Vec3 = [nose - 0.055, thick * 1.5, side * 0.045];
     thread(
       b,
       from,
-      norm([0.8, 0.35, side * 0.4]),
-      T.length,
-      T.radius,
-      0.25,
-      () => ({ c: T.colour, gloss: 0.5, phase: side }),
-      n(14),
+      norm([0.45, 0.95, side * 0.4]),
+      T.length * 0.75 + 0.02,
+      Math.max(0.015, T.radius * 1.25),
+      0.2,
+      () => ({ c: T.colour, gloss: 0.45, phase: side }),
+      n(20),
     );
-    b.blob(
-      add(from, [0.004, 0.012, side * 0.012]),
-      [0.011, 0.011, 0.011],
-      5,
-      () => ({ c: [0.008, 0.008, 0.008], gloss: 0.9 }),
+    eyeball(
+      b,
+      add(from, [0.03, -0.006, side * 0.02]),
+      0.021,
+      side,
+      n(12),
+      () => [0.008, 0.008, 0.01],
+      0,
     );
   }
   return b.build();

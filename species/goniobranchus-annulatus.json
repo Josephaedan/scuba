@@ -97,6 +97,30 @@
           }
         ]
       }
+    },
+    "figure": {
+      "winding": 0,
+      "rim": 0,
+      "length": 0.84,
+      "width": 0.1647,
+      "height": 0.3078,
+      "head": 1,
+      "neck": 0.96,
+      "tail": 0.15,
+      "skirt": 0.7,
+      "hood": true,
+      "frill": 0.09,
+      "waves": 3,
+      "horns": {
+        "length": 0.13,
+        "radius": 0.021
+      },
+      "plumes": {
+        "count": 9,
+        "length": 0.16,
+        "radius": 0.0201,
+        "lobes": 0
+      }
     }
   },
   "habitat": "rock",

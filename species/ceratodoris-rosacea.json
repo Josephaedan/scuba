@@ -14,39 +14,84 @@
     "tail": 0.1,
     "overhang": 0.75,
     "foot": {
-      "base": [0.88, 0.1, 0.46],
+      "base": [0.86, 0.05, 0.17],
       "marks": []
     },
     "mantle": {
-      "base": [0.92, 0.12, 0.52],
-      "marks": [
-        {
-          "type": "spots",
-          "colour": [0.98, 0.35, 0.68],
-          "spacing": 0.06,
-          "radius": [0.012, 0.02]
-        }
-      ]
+      "base": [0.86, 0.05, 0.17],
+      "marks": []
     },
     "rhinophores": {
       "length": 0.16,
       "radius": 0.02,
       "paint": {
-        "base": [0.95, 0.22, 0.58],
-        "marks": []
+        "base": [0.95, 0.3, 0.42],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.95, 0.55, 0.6],
+            "at": [[1, 0.03]]
+          }
+        ]
       },
       "at": 0.2,
       "apart": 0.055,
-      "rings": 10
+      "rings": 0
     },
-    "gills": {
-      "at": 0.76,
-      "count": 7,
-      "length": 0.14,
-      "radius": 0.014,
+    "figure": {
+      "winding": 0,
+      "rim": 0,
+      "length": 0.68,
+      "width": 0.1,
+      "height": 0.17,
+      "head": 1,
+      "neck": 0.9,
+      "tail": 0.25,
+      "skirt": 0,
+      "horns": {
+        "length": 0.2,
+        "radius": 0.022
+      },
+      "tufts": {
+        "groups": 7,
+        "rows": 4,
+        "per": 1,
+        "from": 0.1,
+        "to": 0.92,
+        "top": 0.4,
+        "low": 3.6,
+        "length": 0.32,
+        "radius": 0.0215,
+        "belly": 0.1,
+        "end": 0.85,
+        "fan": 0,
+        "fill": 0.6,
+        "lean": 0.05,
+        "splay": 0.9,
+        "lift": 0.35,
+        "curl": 0.25,
+        "hook": 0.12,
+        "clear": 0.3,
+        "peak": 0.5,
+        "fall": 0.35
+      }
+    },
+    "cerata": {
+      "tufts": 7,
+      "perTuft": 4,
+      "length": 0.32,
+      "radius": 0.01,
+      "from": 0.1,
+      "to": 0.92,
       "paint": {
-        "base": [0.96, 0.26, 0.62],
-        "marks": []
+        "base": [0.9, 0.08, 0.2],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.97, 0.5, 0.58],
+            "at": [[1, 0.06]]
+          }
+        ]
       }
     }
   },

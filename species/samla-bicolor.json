@@ -14,39 +14,103 @@
     "tail": 0.14,
     "overhang": 0.8,
     "foot": {
-      "base": [0.74, 0.46, 0.88],
+      "base": [0.86, 0.84, 0.86],
       "marks": []
     },
     "mantle": {
-      "base": [0.74, 0.46, 0.88],
-      "marks": [
-        {
-          "type": "spots",
-          "colour": [0.96, 0.54, 0.04],
-          "spacing": 0.055,
-          "radius": [0.012, 0.02]
-        }
-      ]
+      "base": [0.86, 0.84, 0.86],
+      "marks": []
     },
     "rhinophores": {
       "length": 0.13,
       "radius": 0.02,
       "paint": {
-        "base": [0.96, 0.54, 0.04],
-        "marks": []
+        "base": [0.86, 0.84, 0.86],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.93, 0.36, 0.02],
+            "at": [[0.72, 0.022]]
+          }
+        ]
       },
       "at": 0.19,
       "apart": 0.058,
-      "rings": 13
+      "rings": 0
     },
-    "gills": {
-      "at": 0.77,
-      "count": 9,
-      "length": 0.16,
-      "radius": 0.014,
+    "figure": {
+      "winding": 0.03,
+      "rim": 0,
+      "length": 1,
+      "width": 0.056,
+      "height": 0.12,
+      "head": 1.25,
+      "neck": 0.9,
+      "tail": 0.5,
+      "skirt": 0,
+      "feelers": {
+        "length": 0.26,
+        "radius": 0.018
+      },
+      "horns": {
+        "length": 0.16,
+        "radius": 0.019
+      },
+      "tufts": {
+        "groups": 4,
+        "rows": 1,
+        "per": 3,
+        "from": 0.2,
+        "to": 0.84,
+        "top": 2.2,
+        "low": 2.2,
+        "length": 0.23,
+        "radius": 0.0235,
+        "belly": 0.15,
+        "end": 1.15,
+        "fan": 0.5,
+        "fill": 0.25,
+        "lean": 0.25,
+        "splay": 0.15,
+        "lift": 0.35,
+        "curl": 0.15,
+        "clear": 0.25,
+        "peak": 0.25,
+        "fall": 0.6
+      }
+    },
+    "tentacles": {
+      "length": 0.26,
+      "radius": 0.012,
       "paint": {
-        "base": [0.96, 0.54, 0.04],
-        "marks": []
+        "base": [0.86, 0.84, 0.86],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.95, 0.95, 0.97],
+            "at": [[0.9, 0.04]]
+          }
+        ]
+      },
+      "at": 0.03,
+      "apart": 0.03
+    },
+    "cerata": {
+      "tufts": 5,
+      "perTuft": 4,
+      "length": 0.21,
+      "radius": 0.012,
+      "from": 0.2,
+      "to": 0.86,
+      "paint": {
+        "base": [0.86, 0.84, 0.86],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.93, 0.36, 0.02],
+            "at": [[0.68, 0.022]]
+          }
+        ]
       }
     }
   },

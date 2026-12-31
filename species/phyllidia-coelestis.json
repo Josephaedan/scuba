@@ -46,15 +46,15 @@
       "rows": [
         {
           "t": 0,
-          "count": 8,
-          "radius": 0.04,
-          "height": 0.05
+          "count": 6,
+          "radius": 0.064,
+          "height": 0.05500000000000001
         },
         {
           "t": 0.6,
-          "count": 10,
-          "radius": 0.022,
-          "height": 0.022
+          "count": 8,
+          "radius": 0.0352,
+          "height": 0.0242
         }
       ],
       "side": [0.3, 0.55, 0.75],
@@ -71,6 +71,24 @@
       "at": 0.17,
       "apart": 0.055,
       "rings": 16
+    },
+    "figure": {
+      "winding": 0,
+      "rim": 0,
+      "length": 0.85,
+      "width": 0.1525,
+      "height": 0.23939999999999997,
+      "head": 1,
+      "neck": 0.96,
+      "tail": 0,
+      "skirt": 0.7,
+      "hood": true,
+      "frill": 0.02,
+      "waves": 3,
+      "horns": {
+        "length": 0.13,
+        "radius": 0.021
+      }
     }
   },
   "habitat": "rock",

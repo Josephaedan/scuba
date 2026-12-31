@@ -19,17 +19,25 @@ say there whether it wears strips.
 ## Small animals
 
 The small animals, seen through the magnifier, are the exception: they are drawn **cute**, rounder and stouter than in
-life, because thin, spiky parts look unpleasant close up. So far this covers the spiky nudibranchs (aeolids).
+life, because thin, spiky parts look unpleasant close up. This covers all of
+them: nudibranchs, shrimps, mantis shrimps, crabs, snails and seahorses.
 
 - One smooth body, without fine grain. Horns, feelers and cerata grow out of it with a soft foot in the body's colour,
   and end round, never in a point.
+- Warts are soft domes of the skin itself, evenly spread, with the pattern beneath showing between them. Gills are a
+  crown of a few plump plumes.
 - Fewer and thicker cerata than the real animal has, so that they do not read as bristles.
 - **Each keeps its own outline.** Look at photographs for what sets it apart, such as a long bare tail, a winding body,
   separate tufts or a pompom of long fingers, and exaggerate that. If two of them would look alike in one colour, it
   has gone wrong.
 - Colours and markings stay the animal's own.
 
-The outline is the `figure` in the animal's entry; `src/macro/plump.ts` draws it.
+- Legs and feelers are short, thick and one smooth piece, with round tips (`limb` and `thread` in
+  `src/macro/parts.ts`). Claws are mittens, teeth are scallops and spines are round knobs or stubby fronds.
+- Eyes are a little larger than life, dark and shiny, with one spot of light. No feeler hangs over them.
+
+A slug's outline is the `figure` in its entry; `src/macro/nudibranch.ts` draws it. The others take theirs from the
+measures of the real animal, and their builders in `src/macro/` make it plumper.
 
 ## Colour
 

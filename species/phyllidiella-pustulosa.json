@@ -21,10 +21,9 @@
       "base": [0.025, 0.025, 0.03],
       "marks": [
         {
-          "type": "spots",
-          "colour": [0.88, 0.62, 0.68],
-          "spacing": 0.062,
-          "radius": [0.015, 0.024]
+          "type": "edge",
+          "colour": [0.72, 0.27, 0.33],
+          "width": 0.012
         }
       ]
     },
@@ -39,14 +38,32 @@
       "apart": 0.058,
       "rings": 13
     },
-    "gills": {
-      "at": 0.77,
-      "count": 9,
-      "length": 0.16,
-      "radius": 0.014,
-      "paint": {
-        "base": [0.04, 0.04, 0.045],
-        "marks": []
+    "figure": {
+      "winding": 0,
+      "rim": 0,
+      "length": 0.95,
+      "width": 0.1403,
+      "height": 0.1938,
+      "head": 1,
+      "neck": 0.96,
+      "tail": 0,
+      "skirt": 0.75,
+      "hood": true,
+      "frill": 0.04,
+      "waves": 4,
+      "horns": {
+        "length": 0.13,
+        "radius": 0.021
+      }
+    },
+    "warts": {
+      "side": [0.72, 0.27, 0.33],
+      "cap": [0.85, 0.42, 0.47],
+      "capSize": 0.5,
+      "scatter": {
+        "count": 52,
+        "radius": [0.038, 0.056],
+        "height": [0.018, 0.026]
       }
     }
   },

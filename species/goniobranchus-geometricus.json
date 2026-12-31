@@ -36,9 +36,9 @@
     },
     "warts": {
       "scatter": {
-        "count": 38,
-        "radius": [0.022, 0.042],
-        "height": [0.018, 0.03]
+        "count": 44,
+        "radius": [0.04, 0.056],
+        "height": [0.024, 0.034]
       },
       "side": [0.5, 0.36, 0.45],
       "cap": [0.86, 0.82, 0.8],
@@ -75,6 +75,30 @@
             "at": [[0.8, 0.22]]
           }
         ]
+      }
+    },
+    "figure": {
+      "winding": 0,
+      "rim": 0,
+      "length": 0.92,
+      "width": 0.1281,
+      "height": 0.22799999999999998,
+      "head": 1,
+      "neck": 0.96,
+      "tail": 0.25,
+      "skirt": 0.75,
+      "hood": true,
+      "frill": 0.05,
+      "waves": 3,
+      "horns": {
+        "length": 0.17,
+        "radius": 0.024
+      },
+      "plumes": {
+        "count": 7,
+        "length": 0.13,
+        "radius": 0.0232,
+        "lobes": 0
       }
     }
   },

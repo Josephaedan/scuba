@@ -25,7 +25,16 @@ export const painted = (
   p: Vec3,
 ) => colourAt(paint, { s, t, ds: length, dt: radius * 3.14, p });
 
-/** Jointed pieces through these points, tapering, waisted at the joints, with one paint along all of them. */
+/** How thick a limb with round ends is, x of the way along, against its full thickness; `cap` is an end's share. */
+export const rounded = (x: number, cap: number) => {
+  const d = Math.min(1, x / cap, (1 - x) / cap);
+  return Math.sqrt(Math.max(0, 1 - (1 - d) ** 2));
+};
+
+/**
+ * A soft limb through these joints, in one piece: it bends round at each, is a little fuller between them and ends
+ * in a round tip. One paint runs along all of it.
+ */
 export function limb(
   b: Builder,
   joints: Vec3[],
@@ -36,40 +45,62 @@ export function limb(
   more: Partial<Attr> = {},
   flat = 1,
 ): void {
-  const lengths = joints.slice(1).map((p, i) => len(sub(p, joints[i]))),
-    total = lengths.reduce((x, y) => x + y, 0);
-  let before = 0;
-  for (let i = 0; i < lengths.length; i++) {
-    const from = joints[i],
-      to = joints[i + 1],
-      start = before / total,
-      share = lengths[i] / total,
-      r0 = radius[i],
-      r1 = radius[i + 1];
-    b.tube(
-      (t) => lerp(from, to, t),
-      (t) =>
-        (r0 + (r1 - r0) * t) *
-        (0.76 + 0.34 * Math.sin(Math.PI * (0.08 + 0.84 * t)) ** 0.7),
-      nt,
-      ns,
-      (t, a, p) => {
-        const s = start + share * t;
-        return {
-          c: painted(paint, s, a, total, (r0 + r1) / 2, p),
-          gloss: 0.65,
-          thin: Math.max(r0, r1) < 0.008 ? Math.max(r0, r1) : 0,
-          weight: s,
-          ...more,
-        };
-      },
-      flat,
-    );
-    before += lengths[i];
-  }
+  const stops = [0];
+  for (let i = 1; i < joints.length; i++)
+    stops.push(stops[i - 1] + len(sub(joints[i], joints[i - 1])));
+  const total = stops[stops.length - 1],
+    last = radius[radius.length - 1];
+  /** Which piece s is on, and how far along it. */
+  const piece = (s: number): [number, number] => {
+    const x = Math.min(1, Math.max(0, s)) * total;
+    let i = 0;
+    while (i < stops.length - 2 && stops[i + 1] < x) i++;
+    return [i, (x - stops[i]) / Math.max(1e-6, stops[i + 1] - stops[i])];
+  };
+  const straight = (s: number): Vec3 => {
+    const [i, t] = piece(s);
+    return lerp(joints[i], joints[i + 1], t);
+  };
+  const path = (s: number): Vec3 => {
+    const near = Math.min(0.13, s, 1 - s);
+    let p: Vec3 = [0, 0, 0];
+    for (const q of [-1, -0.5, 0, 0.5, 1])
+      p = add(p, straight(s + q * near), 0.2);
+    return p;
+  };
+  // the rings lie closer together at the round ends
+  const along = (a: number) => {
+    const e = 0.5 - 0.5 * Math.cos(a * Math.PI);
+    return a + (e - a) * 0.75;
+  };
+  const cap = Math.min(0.45, (last * 1.1) / total);
+  b.tube(
+    (a) => path(along(a)),
+    (a) => {
+      const s = along(a),
+        [i, t] = piece(s);
+      return (
+        (radius[i] + (radius[i + 1] - radius[i]) * smooth(0, 1, t)) *
+        (0.93 + 0.13 * Math.sin(Math.PI * t)) *
+        rounded(s, cap)
+      );
+    },
+    Math.max(6, Math.round(nt * (joints.length - 1) * 0.8)),
+    ns,
+    (a, around, p) => {
+      const s = along(a);
+      return {
+        c: painted(paint, s, around, total, last, p),
+        gloss: 0.5,
+        weight: s,
+        ...more,
+      };
+    },
+    flat,
+  );
 }
 
-/** A thread from `from` going `way`, curving down by `droop` of its length. */
+/** A soft feeler from `from` going `way`, curving down by `droop` of its length, with a round end. */
 export function thread(
   b: Builder,
   from: Vec3,
@@ -82,19 +113,46 @@ export function thread(
 ): void {
   const path = (t: number): Vec3 => {
     const p = add(from, way, length * t);
-    p[1] = Math.max(0.006, p[1] - droop * length * t * t);
+    p[1] = Math.max(radius, p[1] - droop * length * t * t);
     return p;
   };
+  const thick = (t: number) => radius * (1 - 0.3 * t);
   b.tube(
     path,
-    (t) => radius * (1 - 0.6 * t),
+    (t) => thick(t) * rounded(t, Math.min(0.3, (radius * 1.5) / length)),
     nt,
-    5,
+    7,
     (t, _, p) => ({
-      thin: radius * (1 - 0.6 * t),
+      thin: radius < 0.008 ? thick(t) : 0,
       move: Move.antenna,
       weight: t,
       ...attr(t, p),
     }),
   );
+}
+
+/** A shiny round eye that looks out ahead and to its side, with a spot of light in it. */
+export function eyeball(
+  b: Builder,
+  centre: Vec3,
+  radius: number,
+  side: number,
+  n: number,
+  colour: (facing: number, unit: Vec3) => Vec3,
+  weight = 0.6,
+): void {
+  const look = [0.62, 0.32, side * 0.72],
+    light = [0.42, 0.72, side * 0.55];
+  const dot = (u: Vec3, v: number[]) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  b.blob(centre, [radius, radius, radius], n, (u) => ({
+    c: lerp(
+      colour(dot(u, look), u),
+      [0.9, 0.93, 0.95],
+      smooth(0.93, 0.965, dot(u, light)),
+    ),
+    gloss: 1,
+    move: Move.eye,
+    weight,
+    phase: side,
+  }));
 }

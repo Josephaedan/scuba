@@ -61,6 +61,9 @@ export class Builder {
   private readonly v: Vertex[] = [];
   private readonly i: number[] = [];
 
+  /** `soft` skin is what its parts have unless they say otherwise. */
+  constructor(private readonly soft = false) {}
+
   /**
    * A grid of na by nb quads over two parameters from 0 to 1. Normals come from the grid's own slope, turned
    * to agree with `out`, the way away from the inside.
@@ -102,7 +105,7 @@ export class Builder {
           weight: t.weight ?? 0,
           phase: t.phase ?? 0,
           thin: t.thin ?? 0,
-          soft: t.soft ?? false,
+          soft: t.soft ?? this.soft,
         });
       }
     for (let i = 0; i < na; i++)

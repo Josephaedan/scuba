@@ -102,6 +102,30 @@
         "base": [0.85, 0.8, 0.72],
         "marks": []
       }
+    },
+    "figure": {
+      "winding": 0,
+      "rim": 0,
+      "length": 0.95,
+      "width": 0.2013,
+      "height": 0.1938,
+      "head": 1,
+      "neck": 0.96,
+      "tail": 0,
+      "skirt": 0.9,
+      "hood": true,
+      "frill": 0.035,
+      "waves": 3,
+      "horns": {
+        "length": 0.13,
+        "radius": 0.021
+      },
+      "plumes": {
+        "count": 9,
+        "length": 0.15,
+        "radius": 0.0238,
+        "lobes": 0
+      }
     }
   },
   "habitat": "rock",
