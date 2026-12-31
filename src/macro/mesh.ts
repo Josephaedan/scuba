@@ -112,7 +112,10 @@ export class Builder {
       }
   }
 
-  /** A round limb along a path, closed at both ends. `flat` squashes its section sideways. */
+  /**
+   * A round limb along a path, closed at both ends. `flat` squashes its section sideways. `beside` is a way that
+   * the path never takes: a limb that curls through the upright needs one, or it would twist there.
+   */
   tube(
     path: (t: number) => Vec3,
     radius: (t: number) => number,
@@ -120,12 +123,15 @@ export class Builder {
     ns: number,
     attr: (t: number, around: number, p: Vec3) => Attr,
     flat = 1,
+    beside?: Vec3,
   ): void {
     const frames: [Vec3, Vec3, Vec3][] = [];
     for (let i = 0; i <= nt; i++) {
       const t = i / nt,
         d = norm(sub(path(Math.min(1, t + 0.01)), path(Math.max(0, t - 0.01)))),
-        x = norm(cross(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
+        x = norm(
+          cross(d, beside ?? (Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
+        ),
         y = cross(x, d);
       frames.push([path(t), x, y]);
     }

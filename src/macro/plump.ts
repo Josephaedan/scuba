@@ -1,5 +1,5 @@
-// The slugs with cerata (aeolids), drawn smooth and in one piece: a short, chubby body with an arched back that flows out
-// into a wavy skirt with a rolled, coloured rim, and horns and tufts of soft flames that grow out of it.
+// The slugs with cerata (aeolids), drawn smooth and in one piece: a chubby body, with horns, feelers and soft
+// fingers that grow out of it. The entry's `figure` gives each its own outline.
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
 import type { Paint } from "../species/macro";
@@ -42,27 +42,50 @@ const curve = (at: [number, number][]) => (u: number) => {
     [b, y] = at[i];
   return x + (y - x) * smooth(a, b, u);
 };
-/** Along the body from head to tail: how wide it is, how high its back, and how far its skirt stands out. */
-const WIDE = curve([
-    [0, 1],
-    [0.09, 1],
-    [0.21, 0.76],
-    [0.5, 1],
-    [1, 0.66],
-  ]),
-  HIGH = curve([
-    [0, 0.72],
-    [0.16, 0.76],
-    [0.52, 1],
-    [1, 0.5],
-  ]),
-  SKIRT = curve([
-    [0, 1],
-    [0.08, 1],
-    [0.2, 0.12],
-    [0.34, 1],
-    [1, 1],
-  ]);
+/** How far the skirt stands out along the body: least at the neck. */
+const SKIRT = curve([
+  [0, 1],
+  [0.08, 1],
+  [0.2, 0.12],
+  [0.34, 1],
+  [1, 1],
+]);
+
+/** For an aeolid whose entry gives no figure of its own. */
+const PLAIN: NonNullable<Body["figure"]> = {
+  length: 0.8,
+  width: 0.14,
+  height: 0.24,
+  head: 1,
+  neck: 0.8,
+  tail: 0.3,
+  winding: 0,
+  skirt: 0.3,
+  rim: 0,
+  feelers: { length: 0.17, radius: 0.022 },
+  horns: { length: 0.14, radius: 0.022 },
+  tufts: {
+    groups: 6,
+    rows: 2,
+    per: 2,
+    from: 0.3,
+    to: 0.85,
+    top: 1.8,
+    low: 3,
+    length: 0.17,
+    radius: 0.024,
+    belly: 0.3,
+    end: 0.8,
+    fan: 0.3,
+    fill: 0.6,
+    lean: 0.5,
+    splay: 0.1,
+    lift: 0.5,
+    curl: 0.2,
+    peak: 0.6,
+    fall: 0.5,
+  },
+};
 
 /**
  * Half of a slice through the body, from the middle of the back round to the middle of the belly, as the control
@@ -99,12 +122,28 @@ function accentOf(f: Body): Vec3 {
 export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
   const b = new Builder(),
     n = (x: number) => Math.max(4, Math.round(x * (hi ? 1 : 0.4))),
-    // shorter and much plumper than the real animal; the slender ones stay a little longer
-    long = f.width < 0.065 ? 0.95 : 0.8,
-    wide = 0.05 + f.width * 1.3,
-    tall = wide * 1.8,
+    look = f.figure ?? PLAIN,
+    { length: long, width: wide, height: tall } = look,
+    // a slender tail runs out to a small round end
+    thin = (u: number) =>
+      1 - 0.86 * smooth(1 - look.tail, 1, u) * (look.tail && 1),
+    broad = curve([
+      [0, look.head],
+      [0.09, look.head],
+      [0.21, look.neck],
+      [0.48, 1],
+      [1, look.tail ? 0.9 : 0.66],
+    ]),
+    high = curve([
+      [0, 0.72],
+      [0.16, 0.76],
+      [0.5, 1],
+      [1, look.tail ? 0.85 : 0.5],
+    ]),
+    close = look.tail ? 0.05 : 0.3,
     /** The height that the body closes to at its ends: low at the mouth, so that the face slopes down to its lip. */
-    middle = (u: number) => tall * (0.4 - 0.2 * (1 - smooth(0.02, 0.26, u))),
+    middle = (u: number) =>
+      tall * thin(u) * (0.4 - 0.2 * (1 - smooth(0.02, 0.26, u))),
     accent = accentOf(f),
     streak = f.mantle.marks.some((m) => m.type === "stripes") ? 0.07 : 0.004;
   /** How far the body has opened at u from the point at either end, over a length of `front` or `back`. */
@@ -118,15 +157,16 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
       side = t < 0 ? -1 : 1,
       i = Math.min(LAST - 1, Math.floor(a)),
       q = a - i,
-      skirt = SKIRT(u),
+      skirt = SKIRT(u) * look.skirt,
       wave =
         tall *
           0.075 *
           Math.sin(u * 19 + side * 0.5) *
           smooth(0.2, 0.36, u) *
-          smooth(1, 0.86, u) -
+          smooth(1, 0.86, u) *
+          look.skirt -
         // at the head it dips to the ground, as a lip
-        tall * 0.24 * (1 - smooth(0.04, 0.26, u)),
+        tall * 0.24 * (0.3 + 0.7 * look.skirt) * (1 - smooth(0.04, 0.26, u)),
       weights = [
         (1 - q) ** 3 / 6,
         (3 * q ** 3 - 6 * q * q + 4) / 6,
@@ -140,16 +180,33 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
         // the slice is mirrored at the back and at the belly
         [pz, py, rim] = SLICE[j < 0 ? -j : j > LAST ? 2 * LAST - j : j],
         out = pz > 0.86 ? 0.86 + (pz - 0.86) * skirt : pz,
-        high = py > 0.55 ? py * HIGH(u) : py;
+        rise = py > 0.55 ? py * high(u) : py;
       z += w * (j < 0 || j > LAST ? -out : out);
-      y += w * (high * tall + rim * wave);
+      y += w * (rise * tall * thin(u) + rim * wave);
     });
     const low = middle(u),
-      up = y > low ? open(u, 0.26, 0.34, 2) : open(u, 0.09, 0.16, 2);
+      up =
+        y > low ? open(u, 0.26, close * 1.2, 2) : open(u, 0.09, close * 0.6, 2);
     return [
       long * (0.5 - u),
       Math.max(0, low + (y - low) * up),
-      side * z * wide * WIDE(u) * open(u, 0.13, 0.26, 2.3),
+      side * z * wide * broad(u) * thin(u) * open(u, 0.13, close, 2.3),
+    ];
+  };
+  /** The way round a bend that the winding body makes at x, and a point moved along with it. */
+  const turn = (x: number) =>
+    Math.atan(look.winding * 7.5 * Math.cos(x * 7.5 + 0.9));
+  const wind = ([x, y, z]: Vec3): Vec3 => {
+    const a = turn(x),
+      side = look.winding * Math.sin(x * 7.5 + 0.9);
+    return [x - Math.sin(a) * z, y, side + Math.cos(a) * z];
+  };
+  const turned = ([x, y, z]: Vec3, at: number): Vec3 => {
+    const a = turn(at);
+    return [
+      x * Math.cos(a) - z * Math.sin(a),
+      y,
+      x * Math.sin(a) + z * Math.cos(a),
     ];
   };
   const out = (u: number, t: number): Vec3 => {
@@ -196,7 +253,11 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
     const near = Math.abs(a - RIM),
       rim = 1 - smooth(0.75, 1.15, near),
       flush = 0.34 * (1 - smooth(0.8, 3.6, near));
-    return blend(c, accent, Math.max(rim, flush) * smooth(0.12, 0.5, SKIRT(u)));
+    return blend(
+      c,
+      accent,
+      look.rim * Math.max(rim, flush) * smooth(0.12, 0.5, SKIRT(u)),
+    );
   };
 
   // the rings lie closer together at both ends, so that they close without slivers
@@ -217,7 +278,7 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
   b.sheet(
     n(150),
     n(100),
-    (a, q) => skin(ring(a), (q * 2 - 1) * LAST),
+    (a, q) => wind(skin(ring(a), (q * 2 - 1) * LAST)),
     (a, q, p) => {
       const u = ring(a),
         t = (q * 2 - 1) * LAST;
@@ -227,6 +288,7 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
         move: Move.mantle,
         weight:
           0.45 *
+          look.skirt *
           (1 - smooth(0.6, 2, Math.abs(Math.abs(t) - RIM))) *
           smooth(0.2, 0.36, u) *
           smooth(1, 0.86, u),
@@ -239,7 +301,7 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
         ? [1, 0, 0]
         : a === 1
           ? [-1, 0, 0]
-          : out(ring(a), (q * 2 - 1) * LAST),
+          : turned(out(ring(a), (q * 2 - 1) * LAST), long * (0.5 - ring(a))),
   );
 
   interface Finger {
@@ -260,16 +322,20 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
     phase: number;
     nt: number;
     ns: number;
+    /** Where it grows if not on the body's own skin: the place, the way out of it and the colour there. */
+    from?: [p: Vec3, up: Vec3, c: Colour];
+    /** It keeps the body's colour along all of it. */
+    plain?: boolean;
   }
   /** A soft flame that grows out of the skin: a flared foot in the body's own colour, and a round end. */
   const finger = (g: Finger) => {
     const d = norm(g.way),
       { length, radius } = g,
-      foot = skin(g.u, g.t),
+      foot = g.from?.[0] ?? skin(g.u, g.t),
       // it starts under the skin, so that no edge shows
-      up = out(g.u, g.t),
+      up = g.from?.[1] ?? out(g.u, g.t),
       root = add(foot, up, -radius * 0.5),
-      body = colour(g.u, g.t, foot),
+      body = g.from?.[2] ?? colour(g.u, g.t, foot),
       dome = (radius * g.end) / length,
       along = (a: number) =>
         a < 0.7
@@ -290,7 +356,7 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
     b.tube(
       (a) => {
         const q = along(a);
-        return add(add(root, d, length * q), g.bend, length * q * q);
+        return wind(add(add(root, d, length * q), g.bend, length * q * q));
       },
       thick,
       n(g.nt),
@@ -306,15 +372,23 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
             0.4,
           );
         return {
-          c: blend(body, soft, smooth(0.05, 0.45, q)),
+          c: g.plain ? body : blend(body, soft, smooth(0.03, 0.36, q)),
           gloss: 0.5,
           move: g.move,
           weight: q * q * 0.8,
           phase: g.phase,
           soft: true,
-          face: [up, 1 - smooth(0.02, 0.3, q)],
+          face: [turned(up, foot[0]), 1 - smooth(0.02, 0.3, q)],
         };
       },
+      1,
+      // square to the plane that it curls in
+      turned(
+        Math.hypot(...cross(d, g.bend)) > 0.02
+          ? norm(cross(d, g.bend))
+          : norm(cross(d, Math.abs(d[1]) < 0.7 ? [0, 1, 0] : [1, 0, 0])),
+        foot[0],
+      ),
     );
   };
 
@@ -326,9 +400,9 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
         u: 0.05,
         t: side * 3.5,
         way: [0.9, 0.35, side * 0.62],
-        length: clamp(o.length * 0.55, 0.12, 0.18),
+        length: look.feelers.length,
         real: o.length,
-        radius: clamp(o.radius * 1.6, 0.021, 0.026),
+        radius: look.feelers.radius,
         belly: 0,
         end: 0.8,
         bend: [-0.1, 0.32, side * 0.1],
@@ -345,9 +419,9 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
       u: 0.145,
       t: side * 1.7,
       way: [0.12, 1, side * 0.3],
-      length: clamp(r.length * 0.85, 0.13, 0.16),
+      length: look.horns.length,
       real: r.length,
-      radius: clamp(r.radius * 1.7, 0.022, 0.027),
+      radius: look.horns.radius,
       belly: 0.12,
       end: 0.75,
       bend: [0.12, 0, side * 0.06],
@@ -358,52 +432,127 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
       ns: 16,
     });
 
-  // the cerata: tufts of three flames down each side of a bare back, larger towards the tail
   const c = f.cerata;
-  if (c) {
-    const thick = clamp(c.radius * 2, 0.025, 0.031),
-      reach = clamp(c.length * 0.9, 0.15, 0.19),
-      from = 0.31,
-      to = 0.85,
-      count = clamp(c.tufts - 2, 5, 7);
-    let i = 0;
-    for (const side of [1, -1])
-      for (let j = 0; j < count; j++) {
-        const q = j / (count - 1),
-          u = from + (to - from) * q,
-          size = 0.56 + 0.5 * smooth(0, 0.65, q) - 0.28 * smooth(0.75, 1, q),
-          t = 2.35 + 0.25 * (j % 2);
-        // the tall one in the middle, then one before and below it, and one behind and below
-        for (const [du, dt, lean, share] of [
-          [0, 0, -0.45, 1],
-          [-0.034, 0.75, -0.05, 0.62],
-          [0.036, 0.6, -0.95, 0.72],
-        ]) {
+  if (!c) return b.build();
+  // the cerata
+  const w = look.tufts,
+    apart = (w.to - w.from) / w.groups;
+  let i = 0;
+  for (const side of [1, -1])
+    for (let j = 0; j < w.groups; j++)
+      for (let row = 0; row < w.rows; row++)
+        for (let k = 0; k < w.per; k++) {
           i++;
-          const at = side * (t + dt),
-            o_ = out(u + du, at);
+          const across = w.per > 1 ? (k / (w.per - 1)) * 2 - 1 : 0,
+            down = w.rows > 1 ? row / (w.rows - 1) : 0,
+            u =
+              w.from +
+              apart *
+                (j +
+                  0.5 +
+                  across * 0.5 * w.fill +
+                  // rows stand in each other's gaps
+                  (row % 2 ? 0.25 : -0.25) *
+                    (w.rows > 1 && w.per === 1 ? 1 : 0) +
+                  (noise(i) - 0.5) * 0.16),
+            t =
+              side *
+              (w.top + (w.low - w.top) * down + (noise(i + 9) - 0.5) * 0.25),
+            q = (u - w.from) / (w.to - w.from),
+            size =
+              (1 - w.fall * Math.abs(q - w.peak) ** 1.4) *
+              (1 - 0.25 * down) *
+              (1 - 0.22 * across * across) *
+              (0.92 + 0.16 * noise(i + 4)),
+            o_ = out(u, t),
+            fan = across * w.fan + (noise(i + 21) - 0.5) * 0.16,
+            way = norm([
+              o_[0] - w.lean - w.splay * (2 * q - 1),
+              o_[1] + w.lift * (1 - 0.4 * down),
+              o_[2],
+            ]);
           finger({
-            u: u + du,
-            t: at,
-            way: [
-              o_[0] + lean,
-              o_[1] * 0.7 + 0.55 - dt * 0.35,
-              o_[2] * (0.6 + dt * 0.5),
-            ],
-            length: reach * size * share * (0.94 + 0.12 * noise(i + 4)),
+            u,
+            t,
+            way: add(
+              [
+                way[0] * Math.cos(fan),
+                way[1] * Math.cos(fan),
+                way[2] * Math.cos(fan),
+              ],
+              [1, 0, 0],
+              -Math.sin(fan),
+            ),
+            length: w.length * size,
             real: c.length,
-            radius: thick * (0.45 + 0.55 * size) * (0.6 + 0.4 * share),
-            belly: 0.3,
-            end: 0.8,
-            bend: [-0.2, 0.22, 0],
+            radius: w.radius * (0.4 + 0.6 * size),
+            belly: w.belly,
+            end: w.end,
+            bend: [-0.3 * w.curl, w.curl, -side * 0.7 * w.curl],
             paint: c.paint,
             move: Move.cerata,
-            phase: j * 1.3 + side,
-            nt: 18,
-            ns: 12,
+            phase: j * 1.3 + side + row * 0.4,
+            nt: w.length > 0.25 ? 20 : 15,
+            ns: 10,
           });
         }
+
+  // the arms, each with its fan of fingers, the longest in the middle
+  for (const arm of look.arms ?? [])
+    for (const side of [1, -1]) {
+      const t = side * 3,
+        foot = skin(arm.at, t),
+        way = norm([arm.ahead, 0.12, side]),
+        body = colour(arm.at, t, foot),
+        palm = add(foot, way, arm.length - arm.radius * 1.9);
+      finger({
+        u: arm.at,
+        t,
+        way,
+        length: arm.length,
+        real: 1,
+        radius: arm.radius,
+        belly: 0,
+        end: 0.95,
+        bend: [0, 0, 0],
+        paint: c.paint,
+        plain: true,
+        move: Move.still,
+        phase: 0,
+        nt: 26,
+        ns: 20,
+      });
+      for (let k = 0; k < arm.fingers; k++) {
+        const across = (k / (arm.fingers - 1)) * 2 - 1,
+          a = across * 1.45,
+          forward: Vec3 = [
+            way[0] * Math.cos(a) - way[2] * Math.sin(a) * side,
+            0.1 + 0.16 * (k % 2),
+            way[2] * Math.cos(a) + way[0] * Math.sin(a) * side,
+          ],
+          size = 1 - 0.62 * Math.abs(across) ** 1.2;
+        finger({
+          u: arm.at,
+          t,
+          from: [
+            add(palm, norm(forward), arm.radius * 0.7),
+            norm(forward),
+            body,
+          ],
+          way: forward,
+          length: arm.reach * size,
+          real: c.length,
+          radius: w.radius * (0.55 + 0.45 * size),
+          belly: w.belly,
+          end: w.end,
+          bend: [-0.12, 0.05, 0],
+          paint: c.paint,
+          move: Move.cerata,
+          phase: k * 0.7 + side + arm.at * 9,
+          nt: 18,
+          ns: 10,
+        });
       }
-  }
+    }
   return b.build();
 }

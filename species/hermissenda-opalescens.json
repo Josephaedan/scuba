@@ -108,6 +108,46 @@
           }
         ]
       }
+    },
+    "figure": {
+      "length": 1,
+      "width": 0.105,
+      "height": 0.2,
+      "head": 1,
+      "neck": 0.85,
+      "tail": 0.42,
+      "winding": 0.02,
+      "skirt": 0.25,
+      "rim": 0.7,
+      "feelers": {
+        "length": 0.27,
+        "radius": 0.021
+      },
+      "horns": {
+        "length": 0.14,
+        "radius": 0.019
+      },
+      "tufts": {
+        "groups": 8,
+        "rows": 4,
+        "per": 1,
+        "from": 0.24,
+        "to": 0.76,
+        "top": 0.7,
+        "low": 3.6,
+        "length": 0.15,
+        "radius": 0.0195,
+        "belly": 0.35,
+        "end": 0.75,
+        "fan": 0,
+        "fill": 0.6,
+        "lean": 0.7,
+        "lift": 0.5,
+        "curl": 0.12,
+        "peak": 0.35,
+        "fall": 0.7,
+        "splay": 0.1
+      }
     }
   },
   "habitat": "rock",
