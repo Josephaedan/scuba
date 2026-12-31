@@ -17,6 +17,7 @@ import {
   Batfish,
   MoorishIdol,
   Moray,
+  Remora,
 } from "./families";
 import {
   Butterflyfish,
@@ -56,6 +57,7 @@ import {
 } from "./giants";
 
 export const FAMILY_CLASSES: Record<FishFamily, new () => Fish> = {
+  remora: Remora,
   jack: Jack,
   snapper: Snapper,
   clownfish: Clownfish,

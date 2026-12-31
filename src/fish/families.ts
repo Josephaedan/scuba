@@ -749,6 +749,76 @@ export class MoorishIdol extends Fish<"moorish-idol"> {
   ];
 }
 
+/**
+ * Sharksucker (remora): a long slim body with a broad flat head, a jutting lower jaw, the sucker disc on top of the
+ * head (its first dorsal fin, reshaped) and long low dorsal and anal fins set far back.
+ */
+export class Remora extends Fish<"remora"> {
+  readonly family = "remora";
+  body = 0.87;
+  blunt = 0.025;
+  scales = 0;
+  relief = 0.3;
+  gill = 0.3;
+  sucker: [number, number] = [0.02, 0.29];
+  top: Curve = [
+    [0, -0.002],
+    [0.03, 0.012],
+    [0.09, 0.024],
+    [0.2, 0.031],
+    [0.32, 0.038],
+    [0.44, 0.047],
+    [0.6, 0.042],
+    [0.8, 0.026],
+    [0.93, 0.014],
+    [1, 0.015],
+  ];
+  bot: Curve = [
+    [0, -0.018],
+    [0.04, -0.034],
+    [0.12, -0.049],
+    [0.26, -0.058],
+    [0.42, -0.058],
+    [0.62, -0.045],
+    [0.82, -0.025],
+    [0.93, -0.014],
+    [1, -0.015],
+  ];
+  wid: Curve = [
+    [0, 0.018],
+    [0.05, 0.045],
+    [0.15, 0.056],
+    [0.3, 0.05],
+    [0.5, 0.038],
+    [0.75, 0.021],
+    [1, 0.007],
+  ];
+  eye = { s: 0.1, y: 0.06, r: 0.012, iris: "#8a5a30", pupil: 0.55 };
+  mouth = { len: 0.075, y: 0.18 };
+  swim = { a0: 0.004, a1: 0.085, pow: 1.8, k: 6, flap: 0.15, rate: 1 };
+  fins = [
+    med(
+      0,
+      "top",
+      [0.52, 0.94],
+      [0.075, 0.06, 0.035, 0.027, 0.023, 0.014],
+      0.9,
+      30,
+    ),
+    med(
+      1,
+      "bot",
+      [0.52, 0.94],
+      [0.072, 0.058, 0.034, 0.026, 0.022, 0.014],
+      0.9,
+      30,
+    ),
+    tailfin([0.135, 0.12, 0.105, 0.12, 0.135], [-0.42, 0.42], 18),
+    pair(3, 0.3, 0.0, [0.03, 0.09, 0.12, 0.05], [-0.25, 0.25], 0.3, 12),
+    pair(4, 0.32, -0.9, [0.045, 0.09, 0.035], [-0.6, -0.3], 0.14, 6),
+  ];
+}
+
 /* ---- slow and odd ---- */
 /** The puffer's body, shared by the puffers and the boxfish. */
 export abstract class PufferBody<F extends FishFamily> extends Fish<F> {

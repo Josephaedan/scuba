@@ -363,6 +363,7 @@ export function buildFish(F: Fish, hi: boolean) {
   }
   if (F.lips) lips(F, A, put, hi);
   if (F.horn) horn(F, A, put, hi);
+  if (F.sucker) sucker(F, A, put, hi);
   if (F.spikes) {
     const [count, length] = F.spikes;
     // spread over the body by the golden angle, the same on every visit
@@ -660,6 +661,71 @@ function horn(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
       [add(tip, [0.004, 0, 0]), [1, 0, 0], s - 0.02, 0.08],
     ]))
       put(p, n, u, v, 0, 0);
+}
+
+/**
+ * A sharksucker's disc: a flat oval pad on the head with a raised rim and two rows of slanted slats. It is
+ * painted as fins are, the pad in the pelvic fins' colour and the rim and slats in the pectorals'.
+ */
+function sucker(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
+  const [from, to] = F.sucker!,
+    NS = hi ? 24 : 6;
+  /** A point on the disc: t along it from front to back, x across it from -1 to 1, raised by h. */
+  const at = (t: number, x: number, h: number): Vec3 => {
+    const s = from + (to - from) * t,
+      half = A.sec(s)[2] * 0.82 * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 4));
+    return [0.5 - F.body * s, A.sec(s)[0] + h - 0.004 * x * x, x * half];
+  };
+  const face = (p: Vec3[], k: number) => {
+    const n = norm(cross(sub(p[1], p[0]), sub(p[2], p[0]))),
+      up: Vec3 = n[1] < 0 ? [-n[0], -n[1], -n[2]] : n;
+    for (const i of [0, 1, 2, 0, 2, 3])
+      put(p[i], up, 0.35, (k + 0.5) / 6, 3, 0);
+  };
+  for (let i = 0; i < NS; i++) {
+    const a = i / NS,
+      b = (i + 1) / NS;
+    face(
+      [at(a, -1, 0.005), at(a, 1, 0.005), at(b, 1, 0.005), at(b, -1, 0.005)],
+      4,
+    );
+    for (const side of [-1, 1]) {
+      // the rim, down to the hide
+      face(
+        [
+          at(a, side, 0.009),
+          at(b, side, 0.009),
+          at(b, side * 1.12, -0.003),
+          at(a, side * 1.12, -0.003),
+        ],
+        3,
+      );
+      face(
+        [
+          at(a, side * 0.86, 0.005),
+          at(b, side * 0.86, 0.005),
+          at(b, side, 0.009),
+          at(a, side, 0.009),
+        ],
+        3,
+      );
+    }
+  }
+  if (!hi) return;
+  const slats = 19;
+  for (let i = 1; i < slats; i++) {
+    const t = i / slats;
+    for (const side of [-1, 1])
+      face(
+        [
+          at(t, side * 0.08, 0.0085),
+          at(t + 0.028, side * 0.82, 0.0085),
+          at(t + 0.052, side * 0.82, 0.0055),
+          at(t + 0.024, side * 0.08, 0.0055),
+        ],
+        3,
+      );
+  }
 }
 
 /** Ragged, forked flaps of skin all over the body, the same on every visit. */

@@ -6249,6 +6249,12 @@
       "id": "naso-unicornis",
       "source": "catalogue/ss-president-coolidge/cc-by.json",
       "stream": "own"
+    },
+    {
+      "id": "echeneis-naucrates",
+      "records": 2,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
+      "stream": "own"
     }
   ]
 }

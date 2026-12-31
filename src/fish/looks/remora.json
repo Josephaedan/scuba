@@ -1,0 +1,62 @@
+{
+  "size": 0.65,
+  "colours": {
+    "iris": "#8a5a30"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.13, 0.13, 0.14],
+      "flank": [0.24, 0.24, 0.25],
+      "belly": [0.4, 0.4, 0.39]
+    },
+    "silver": 0.1,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.6, 0.62, 0.62],
+        "y": 0.44,
+        "width": 0.09,
+        "from": 0.05,
+        "to": 0.97,
+        "soft": 0.05
+      },
+      {
+        "type": "stripe",
+        "colour": [0.6, 0.62, 0.62],
+        "y": -0.4,
+        "width": 0.1,
+        "from": 0.05,
+        "to": 0.97,
+        "soft": 0.06
+      },
+      {
+        "type": "stripe",
+        "colour": [0.012, 0.012, 0.016],
+        "y": 0.04,
+        "width": 0.34,
+        "from": 0,
+        "to": 1.1,
+        "soft": 0.06
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.035, 0.035, 0.042],
+      "pectoral": [0.035, 0.035, 0.045],
+      "pelvic": [0.1, 0.1, 0.11],
+      "edge": [0.65, 0.66, 0.66],
+      "tailEdge": [0.45, 0.46, 0.48]
+    },
+    "opacity": 0.96
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 2,
+    "speed": 0.5
+  }
+}

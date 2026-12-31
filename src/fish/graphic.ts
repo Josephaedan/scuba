@@ -32,6 +32,7 @@ export const ENDS: Partial<Record<FishFamily, Ends>> = {
   goby: "round",
   pufferfish: "round",
   boxfish: "round",
+  remora: "sharp",
 };
 
 /** Plain, dark-backed swimmers. The others are known by their own pattern, and keep it. */

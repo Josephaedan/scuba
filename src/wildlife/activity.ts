@@ -67,6 +67,13 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0.35 },
     guess: true,
   },
+  remora: {
+    pattern: "crepuscular",
+    role: "predator",
+    nightStyle: "shelter",
+    slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0.35 },
+    guess: true,
+  },
   barracuda: {
     pattern: "crepuscular",
     role: "predator",

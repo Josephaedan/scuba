@@ -51,6 +51,7 @@ export const DEFAULT_STRIDE: Record<FamilyName, number> = {
   octopus: 0.6,
   scorpionfish: 0.55,
   anglerfish: 0.55,
+  remora: 0.65,
   "sea-cucumber": 0.5,
   "sea-squirt": 0.5,
   ray: 0.8,
@@ -120,6 +121,7 @@ export const DEFAULT_SHYNESS: Record<FamilyName, number> = {
   cuttlefish: 0.4,
   pipefish: 0.35,
   goby: 0.4,
+  remora: 0.35,
   squirrelfish: 0.4,
   // Shy / skittish
   hammerhead: 0.65,
