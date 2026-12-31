@@ -17,6 +17,8 @@ import {
   Batfish,
   MoorishIdol,
   Moray,
+  Remora,
+  ZebraShark,
 } from "./families";
 import {
   Butterflyfish,
@@ -34,6 +36,9 @@ import {
   Anglerfish,
   Pipefish,
   Porcupinefish,
+  Lizardfish,
+  Frogfish,
+  Fangblenny,
 } from "./reef-families";
 import {
   Cuttlefish,
@@ -56,6 +61,11 @@ import {
 } from "./giants";
 
 export const FAMILY_CLASSES: Record<FishFamily, new () => Fish> = {
+  "zebra-shark": ZebraShark,
+  fangblenny: Fangblenny,
+  frogfish: Frogfish,
+  lizardfish: Lizardfish,
+  remora: Remora,
   jack: Jack,
   snapper: Snapper,
   clownfish: Clownfish,

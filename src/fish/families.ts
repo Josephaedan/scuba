@@ -2,6 +2,7 @@
 // swimming. A species is a data entry in species/ that names a family and states what it looks like; the family
 // says which traits it accepts (src/species/schema.ts). To add a body type, extend its nearest relative.
 import { Fish, foil, med, pair, tailfin } from "./base";
+import { clamp } from "../maths/util";
 import type { Curve } from "./types";
 import type { Traits } from "../species/schema";
 import type { FishFamily } from "../species/schema";
@@ -333,6 +334,137 @@ export class Shark extends Fish<"shark"> {
   ];
 }
 
+/**
+ * Zebra shark: the shark's foil fins on a shape of its own. A broad, blunt head, ridges running along the back and
+ * sides, and a long low tail nearly as long as the body. It lies on the bottom by day.
+ */
+export class ZebraShark extends Fish<"zebra-shark"> {
+  readonly family = "zebra-shark";
+  body = 0.74;
+  blunt = 0.07;
+  e = 2.2;
+  scales = 0;
+  relief = 0.35;
+  gill = 0;
+  sit = 0.055;
+  top: Curve = [
+    [0, 0.012],
+    [0.035, 0.039],
+    [0.104, 0.062],
+    [0.216, 0.083],
+    [0.346, 0.086],
+    [0.519, 0.061],
+    [0.692, 0.048],
+    [0.865, 0.042],
+    [1, 0.031],
+  ];
+  bot: Curve = [
+    [0, -0.018],
+    [0.035, -0.036],
+    [0.13, -0.049],
+    [0.303, -0.056],
+    [0.476, -0.047],
+    [0.649, -0.039],
+    [0.865, -0.033],
+    [1, -0.028],
+  ];
+  wid: Curve = [
+    [0, 0.048],
+    [0.035, 0.074],
+    [0.104, 0.09],
+    [0.19, 0.09],
+    [0.346, 0.069],
+    [0.519, 0.042],
+    [0.692, 0.023],
+    [0.865, 0.012],
+    [1, 0.007],
+  ];
+  // one ridge along the back ahead of the first dorsal, and two down each side
+  ridge = (s: number, a: number): number => {
+    const x = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))),
+      at = (a0: number) => Math.exp(-(((x - a0) / 0.14) ** 2)),
+      along = clamp((s - 0.12) * 10, 0, 1) * clamp((1 - s) * 6, 0, 1);
+    return (
+      along * (0.2 * at(0) * (s < 0.4 ? 1 : 0) + 0.17 * (at(0.72) + at(1.35)))
+    );
+  };
+  eye = { s: 0.082, y: 0.22, r: 0.0075, iris: "#8a8a72", pupil: 0.4, slit: 1 };
+  mouth = { len: 0.048, y: -0.62 };
+  swim = {
+    a0: 0.006,
+    a1: 0.085,
+    pow: 1.7,
+    k: 6.5,
+    flap: 0.03,
+    rate: 0.45,
+    stride: 0.8,
+  };
+  fins = [
+    // the first dorsal at mid back, running out of the ridge, and the smaller second close behind it
+    foil(0, {
+      on: "top",
+      s: [0.35, 0.52],
+      tip: [-0.086, 0.098],
+      chord: 0.038,
+      curve: 0.008,
+      th: 0.01,
+      full: true,
+    }),
+    foil(5, {
+      on: "top",
+      s: [0.571, 0.649],
+      tip: [-0.045, 0.038],
+      chord: 0.03,
+      curve: 0.008,
+    }),
+    foil(1, {
+      on: "bot",
+      s: [0.692, 0.778],
+      tip: [-0.055, -0.03],
+      chord: 0.022,
+      curve: 0.008,
+    }),
+    // the tail: a long low blade, hardly raised, with next to no lower lobe
+    foil(2, {
+      tail: 1,
+      tip: [-0.27, 0.038],
+      chord: 0.084,
+      dir: [-0.05, -1],
+      root: 0.12,
+      curve: 0.006,
+      notch: 1,
+      full: true,
+    }),
+    foil(2, {
+      tail: -1,
+      tip: [-0.14, -0.02],
+      chord: 0.04,
+      dir: [-1, 0.1],
+      root: 0.1,
+      curve: 0.004,
+      full: true,
+    }),
+    foil(3, {
+      side: 1,
+      s: [0.19, 0.35],
+      y: -0.72,
+      tip: [-0.085, -0.07, 0.19],
+      chord: 0.105,
+      curve: 0.008,
+      th: 0.01,
+      full: true,
+    }),
+    foil(4, {
+      side: 1,
+      s: [0.458, 0.545],
+      y: -0.8,
+      tip: [-0.06, -0.028, 0.05],
+      chord: 0.032,
+      curve: 0.008,
+    }),
+  ];
+}
+
 /* ---- reef fish ---- */
 export class Snapper extends Fish<"snapper"> {
   readonly family = "snapper";
@@ -399,8 +531,16 @@ export class Grouper extends Fish<"grouper"> {
     pair(4, 0.36, -0.86, [0.07, 0.12, 0.08], [-0.9, -0.4], 0.2, 7),
   ];
   spiny = false;
+  forked = false;
   override apply(t: Traits<"grouper">): void {
     super.apply(t);
+    // coralgroupers: a tail cut slightly inwards instead of rounded
+    if (this.forked)
+      this.fins = this.fins.map((f) =>
+        f.k === 2
+          ? tailfin([0.215, 0.185, 0.155, 0.185, 0.215], [-0.64, 0.64])
+          : f,
+      );
     if (!this.spiny) return;
     // Pacific rockfish (Sebastes): heavy head, thick webbed notched spiny dorsal, soft rear dorsal, tucked pectorals.
     this.fins = [
@@ -678,6 +818,26 @@ export class Angelfish extends Fish<"angelfish"> {
   ];
   eye = { s: 0.155, y: 0.3, r: 0.0195, iris: "#a86c20", pupil: 0.55 };
   mouth = { len: 0.04, y: -0.2 };
+  lobes = false;
+  override apply(t: Traits<"angelfish">): void {
+    super.apply(t);
+    if (!this.lobes) return;
+    // rounded lobes at the back of the dorsal and anal fins, a large pectoral and long pelvic fins
+    this.fins = [
+      med(
+        0,
+        "top",
+        [0.26, 0.97],
+        [0.028, 0.04, 0.052, 0.072, 0.11, 0.15, 0.1],
+        0.95,
+        34,
+      ),
+      med(1, "bot", [0.5, 0.97], [0.042, 0.064, 0.095, 0.125, 0.075], 0.95, 24),
+      this.fins[2],
+      pair(3, 0.34, -0.14, [0.14, 0.2, 0.205, 0.15], [-0.85, 0.45], 0.45, 18),
+      pair(4, 0.35, -0.93, [0.08, 0.27, 0.07], [-0.75, -0.45], 0.12, 6),
+    ];
+  }
   swim = { a0: 0.003, a1: 0.045, pow: 2.2, k: 4, flap: 0.6, rate: 0.8 };
   fins = [
     med(
@@ -746,6 +906,76 @@ export class MoorishIdol extends Fish<"moorish-idol"> {
     tailfin([0.165, 0.145, 0.13, 0.145, 0.165], [-0.62, 0.62]),
     pair(3, 0.37, -0.08, [0.07, 0.1, 0.1, 0.06], [-0.5, 0.35], 0.5, 14),
     pair(4, 0.38, -0.93, [0.07, 0.14, 0.08], [-0.9, -0.55], 0.1, 6),
+  ];
+}
+
+/**
+ * Sharksucker (remora): a long slim body with a broad flat head, a jutting lower jaw, the sucker disc on top of the
+ * head (its first dorsal fin, reshaped) and long low dorsal and anal fins set far back.
+ */
+export class Remora extends Fish<"remora"> {
+  readonly family = "remora";
+  body = 0.87;
+  blunt = 0.025;
+  scales = 0;
+  relief = 0.3;
+  gill = 0.3;
+  sucker: [number, number] = [0.02, 0.29];
+  top: Curve = [
+    [0, -0.002],
+    [0.03, 0.012],
+    [0.09, 0.024],
+    [0.2, 0.031],
+    [0.32, 0.038],
+    [0.44, 0.047],
+    [0.6, 0.042],
+    [0.8, 0.026],
+    [0.93, 0.014],
+    [1, 0.015],
+  ];
+  bot: Curve = [
+    [0, -0.018],
+    [0.04, -0.034],
+    [0.12, -0.049],
+    [0.26, -0.058],
+    [0.42, -0.058],
+    [0.62, -0.045],
+    [0.82, -0.025],
+    [0.93, -0.014],
+    [1, -0.015],
+  ];
+  wid: Curve = [
+    [0, 0.018],
+    [0.05, 0.045],
+    [0.15, 0.056],
+    [0.3, 0.05],
+    [0.5, 0.038],
+    [0.75, 0.021],
+    [1, 0.007],
+  ];
+  eye = { s: 0.1, y: 0.06, r: 0.012, iris: "#8a5a30", pupil: 0.55 };
+  mouth = { len: 0.075, y: 0.18 };
+  swim = { a0: 0.004, a1: 0.085, pow: 1.8, k: 6, flap: 0.15, rate: 1 };
+  fins = [
+    med(
+      0,
+      "top",
+      [0.52, 0.94],
+      [0.075, 0.06, 0.035, 0.027, 0.023, 0.014],
+      0.9,
+      30,
+    ),
+    med(
+      1,
+      "bot",
+      [0.52, 0.94],
+      [0.072, 0.058, 0.034, 0.026, 0.022, 0.014],
+      0.9,
+      30,
+    ),
+    tailfin([0.135, 0.12, 0.105, 0.12, 0.135], [-0.42, 0.42], 18),
+    pair(3, 0.3, 0.0, [0.03, 0.09, 0.12, 0.05], [-0.25, 0.25], 0.3, 12),
+    pair(4, 0.32, -0.9, [0.045, 0.09, 0.035], [-0.6, -0.3], 0.14, 6),
   ];
 }
 

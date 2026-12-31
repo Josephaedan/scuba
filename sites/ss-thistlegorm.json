@@ -1658,6 +1658,30 @@
       "records": 5,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
       "stream": "own"
+    },
+    {
+      "id": "naso-unicornis",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "echeneis-naucrates",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "antennarius-pictus",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
+      "stream": "own"
+    },
+    {
+      "id": "plagiotremus-rhinorhynchos",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
+      "stream": "own"
     }
   ],
   "corals": [

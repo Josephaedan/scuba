@@ -208,7 +208,9 @@ export function buildFish(F: Fish, hi: boolean) {
             s = o.tail;
           r0 = [x + 0.03, s * 0.01, 0];
           r1 = [x - o.root! * 0.35, -s * 0.004, 0];
-          r0[1] = s * Math.abs(A.sec(0.97)[s > 0 ? 0 : 1]) * 0.7;
+          r0[1] = s * Math.abs(A.sec(0.97)[s > 0 ? 0 : 1]) * (o.full ? 1 : 0.7);
+          // a broad blade starts at the full depth of the tail stalk, with no notch under it
+          if (o.full && s > 0) r1 = [x + 0.012, -Math.abs(A.sec(0.97)[1]), 0];
           t0 = [x + 0.02 + o.tip[0], o.tip[1], 0];
           ax = [0, 0, 1];
         } else if (o.side) {
@@ -246,7 +248,7 @@ export function buildFish(F: Fish, hi: boolean) {
                 bow = Math.sin(Math.PI * Math.min(1, b)) * cu;
               const ho =
                 1 -
-                0.34 *
+                (o.full ? 0 : 0.34) *
                   Math.sin(Math.PI * Math.min(1, b * 1.02)) *
                   (F.ends || b < 0.9 ? 1 : (1 - b) * 10) -
                 (o.notch ? 0.42 * Math.exp(-(((b - 0.8) / 0.05) ** 2)) : 0);
@@ -362,6 +364,9 @@ export function buildFish(F: Fish, hi: boolean) {
     eyeDome(put, hi, p, norm(add(N, [0.12, 0.05, 0])), E.r);
   }
   if (F.lips) lips(F, A, put, hi);
+  if (F.horn) horn(F, A, put, hi);
+  if (F.legs) legs(F, A, put, hi);
+  if (F.sucker) sucker(F, A, put, hi);
   if (F.spikes) {
     const [count, length] = F.spikes;
     // spread over the body by the golden angle, the same on every visit
@@ -623,6 +628,249 @@ function lips(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
         ]))
           put(p, n, u, v, 0, 0);
     }
+}
+
+/** A round tapering horn from the forehead, just ahead of the eye, pointing forward: a unicornfish's. */
+function horn(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
+  const s = F.eye.s * 0.72,
+    top = A.pt(s, 0),
+    root: Vec3 = [top[0] - 0.012, top[1] - 0.016, 0],
+    tip: Vec3 = [top[0] + F.horn, top[1] + 0.004, 0],
+    NS = hi ? 8 : 3,
+    NR = hi ? 10 : 5;
+  const ring = (i: number, j: number): [Vec3, Vec3, number, number] => {
+    const t = i / NS,
+      g = (j / NR) * Math.PI * 2,
+      // thick where it leaves the head, blunt at the end
+      r = 0.026 * (1 - t) ** 1.6 + 0.0085 * Math.sqrt(1 - t ** 6),
+      c = add(root, sub(tip, root), t),
+      n: Vec3 = [0.25, Math.cos(g), Math.sin(g)];
+    return [
+      [c[0], c[1] + Math.cos(g) * r, c[2] + Math.sin(g) * r * 0.8],
+      norm(n),
+      // painted as the back of the head
+      s - 0.02 * t,
+      0.02 + 0.12 * (0.5 - 0.5 * Math.cos(g)),
+    ];
+  };
+  for (let i = 0; i < NS; i++)
+    for (let j = 0; j < NR; j++)
+      for (const [a, b] of quad(i, j)) {
+        const [p, n, u, v] = ring(a, b);
+        put(p, n, u, v, 0, 0);
+      }
+  for (let j = 0; j < NR; j++)
+    for (const [p, n, u, v] of [ring(NS, j), ring(NS, j + 1)].concat([
+      [add(tip, [0.004, 0, 0]), [1, 0, 0], s - 0.02, 0.08],
+    ]))
+      put(p, n, u, v, 0, 0);
+}
+
+/**
+ * A sharksucker's disc: a flat oval pad on the head with a raised rim and two rows of slanted slats. It is
+ * painted as fins are, the pad in the pelvic fins' colour and the rim and slats in the pectorals'.
+ */
+function sucker(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
+  const [from, to] = F.sucker!,
+    NS = hi ? 24 : 6;
+  /** A point on the disc: t along it from front to back, x across it from -1 to 1, raised by h. */
+  const at = (t: number, x: number, h: number): Vec3 => {
+    const s = from + (to - from) * t,
+      half = A.sec(s)[2] * 0.82 * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 4));
+    return [0.5 - F.body * s, A.sec(s)[0] + h - 0.004 * x * x, x * half];
+  };
+  const face = (p: Vec3[], k: number) => {
+    const n = norm(cross(sub(p[1], p[0]), sub(p[2], p[0]))),
+      up: Vec3 = n[1] < 0 ? [-n[0], -n[1], -n[2]] : n;
+    for (const i of [0, 1, 2, 0, 2, 3])
+      put(p[i], up, 0.35, (k + 0.5) / 6, 3, 0);
+  };
+  for (let i = 0; i < NS; i++) {
+    const a = i / NS,
+      b = (i + 1) / NS;
+    face(
+      [at(a, -1, 0.005), at(a, 1, 0.005), at(b, 1, 0.005), at(b, -1, 0.005)],
+      4,
+    );
+    for (const side of [-1, 1]) {
+      // the rim, down to the hide
+      face(
+        [
+          at(a, side, 0.009),
+          at(b, side, 0.009),
+          at(b, side * 1.12, -0.003),
+          at(a, side * 1.12, -0.003),
+        ],
+        3,
+      );
+      face(
+        [
+          at(a, side * 0.86, 0.005),
+          at(b, side * 0.86, 0.005),
+          at(b, side, 0.009),
+          at(a, side, 0.009),
+        ],
+        3,
+      );
+    }
+  }
+  if (!hi) return;
+  const slats = 19;
+  for (let i = 1; i < slats; i++) {
+    const t = i / slats;
+    for (const side of [-1, 1])
+      face(
+        [
+          at(t, side * 0.08, 0.0085),
+          at(t + 0.028, side * 0.82, 0.0085),
+          at(t + 0.052, side * 0.82, 0.0055),
+          at(t + 0.024, side * 0.08, 0.0055),
+        ],
+        3,
+      );
+  }
+}
+
+/**
+ * A frogfish's limbs: each pectoral fin an arm with an elbow, ending in a broad hand of fingers laid on the
+ * ground, and each pelvic fin a short foot under the chin. All are painted as the flank is.
+ */
+function legs(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
+  const NR = hi ? 10 : 5,
+    NS = hi ? 5 : 2;
+  /** A round tube from p to q, its radius going from r to t. With a part it is painted as that fin is. */
+  const tube = (
+    p: Vec3,
+    q: Vec3,
+    r: number,
+    t: number,
+    s: number,
+    fin?: number,
+  ) => {
+    const d = norm(sub(q, p)),
+      x = norm(cross(d, [0, 0, 1])),
+      y = cross(d, x);
+    const ring = (i: number, j: number): [Vec3, Vec3, number, number] => {
+      const k = i / NS,
+        g = (j / NR) * Math.PI * 2,
+        n = add(add([0, 0, 0], x, Math.cos(g)), y, Math.sin(g)),
+        // rounded off at both ends
+        round = r + (t - r) * k;
+      return [
+        add(add(p, sub(q, p), k), n, round),
+        n,
+        s + 0.1 * k,
+        0.45 + 0.25 * Math.abs(Math.cos(g)),
+      ];
+    };
+    for (let i = 0; i < NS; i++)
+      for (let j = 0; j < NR; j++)
+        for (const [a, b] of quad(i, j)) {
+          point(ring(a, b));
+        }
+    for (let j = 0; j < NR; j++)
+      for (const v of [ring(NS, j), ring(NS, j + 1)].concat([
+        [add(q, d, t * 0.8), d, s + 0.1, 0.55],
+      ]))
+        point(v);
+    function point([pt, n, u, v]: [Vec3, Vec3, number, number]) {
+      if (fin === undefined) put(pt, n, u, v, 0, 0);
+      else put(pt, n, 0.3, (fin + 0.5) / 6, 3, 0);
+    }
+  };
+  // the mouth: two thick lips arching down to the corners on each side of the face, dark between them
+  for (const side of [1, -1])
+    for (const [drop, thick, fin] of [
+      [0, 0.022, undefined],
+      [0.17, 0.009, 4],
+      [0.36, 0.024, undefined],
+    ]) {
+      const at = (t: number) => {
+        const s = 0.012 + 0.135 * t,
+          y = 0.42 - 0.62 * t * t - drop!,
+          p = A.pt(s, Math.acos(clamp(y, -1, 1)) * side);
+        p[2] *= 1.02;
+        return add(p, [0.008 * (1 - t), 0, side * 0.008 * t]);
+      };
+      const n = hi ? 6 : 2;
+      for (let i = 0; i < n; i++)
+        tube(
+          at(i / n),
+          at((i + 1) / n),
+          thick! * (1 - (0.35 * i) / n),
+          thick! * (1 - (0.35 * (i + 1)) / n),
+          0.3,
+          fin,
+        );
+    }
+  // the second and third spines of the back are thick knobs on the head
+  for (const [s, tall] of [
+    [0.19, 0.055],
+    [0.3, 0.065],
+  ]) {
+    const root = A.pt(s, 0);
+    tube(
+      add(root, [0, -0.02, 0]),
+      add(root, [-0.02, tall * 0.7, 0]),
+      0.028,
+      0.017,
+      s,
+    );
+  }
+  // the lure's bait, a pale tuft at the end of the rod (buildFish), in the pectorals' colour
+  const bait = add(A.pt(F.eye.s * 0.6, 0), [F.lure * 0.45, F.lure * 0.9, 0]);
+  for (let i = 0; i < 7; i++) {
+    const g = i * 0.9;
+    tube(
+      bait,
+      add(bait, [
+        0.028 * Math.cos(g),
+        0.022 * Math.sin(g),
+        0.012 * (i % 3) - 0.012,
+      ]),
+      0.01,
+      0.004,
+      0.3,
+      3,
+    );
+  }
+  for (const side of [1, -1]) {
+    // the arm: out and back from the flank to the elbow, then forward and down to the wrist
+    const shoulder = A.pt(0.5, side * 1.95),
+      elbow = add(shoulder, [-0.085, -0.045, side * 0.075]),
+      wrist = add(elbow, [0.035, -0.085, side * 0.02]);
+    shoulder[2] *= 0.75;
+    tube(shoulder, elbow, 0.07, 0.042, 0.5);
+    tube(elbow, wrist, 0.044, 0.038, 0.55);
+    for (let i = 0; i < 5; i++) {
+      const g = (i - 2) * 0.42,
+        end = add(wrist, [
+          0.085 * Math.cos(g),
+          -0.022,
+          side * (0.012 + 0.07 * Math.sin(g)),
+        ]);
+      tube(wrist, end, 0.027, 0.012, 0.6);
+    }
+    // the foot under the chin
+    const hip = A.pt(0.22, side * 2.6),
+      ankle = add(hip, [0.015, -0.06, side * 0.035]);
+    hip[1] += 0.02;
+    tube(hip, ankle, 0.044, 0.028, 0.2);
+    for (let i = 0; i < 4; i++) {
+      const g = (i - 1.5) * 0.45;
+      tube(
+        ankle,
+        add(ankle, [
+          0.06 * Math.cos(g),
+          -0.015,
+          side * (0.008 + 0.05 * Math.sin(g)),
+        ]),
+        0.015,
+        0.006,
+        0.25,
+      );
+    }
+  }
 }
 
 /** Ragged, forked flaps of skin all over the body, the same on every visit. */

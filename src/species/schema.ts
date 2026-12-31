@@ -30,6 +30,8 @@ const curve = z
   );
 /** The body's shape. Lengths are fractions of total length. Outlines run from snout (0) to tail base (1). */
 const proportions = z.strictObject({
+  /** An angelfish with pointed rear fin corners and long pelvic fins. */
+  lobes: z.boolean().optional(),
   body: num,
   top: curve,
   bot: curve,
@@ -77,6 +79,10 @@ const shape = z.strictObject({
   spiny: z.boolean().optional(),
   /** Short spines standing on the hide: how many, and how long. */
   spikes: z.tuple([z.int().min(0).max(200), num.min(0)]).optional(),
+});
+const surgeonShape = shape.extend({
+  /** A unicornfish's horn: how far it stands forward of the forehead, in fractions of length. */
+  horn: num.min(0).optional(),
 });
 const cucumberShape = shape.extend({
   /** A crown of bushy feeding tentacles at the head end: how many. */
@@ -316,7 +322,8 @@ export const families = {
     z.discriminatedUnion("name", [F.gradient, F.painted]),
   ),
   butterflyfish: animal("butterflyfish", shape),
-  surgeonfish: animal("surgeonfish", shape),
+  surgeonfish: animal("surgeonfish", surgeonShape),
+  fangblenny: animal("fangblenny", shape),
   wrasse: animal("wrasse", shape),
   "humphead-wrasse": animal("humphead-wrasse", shape),
   parrotfish: animal("parrotfish", shape),
@@ -325,8 +332,12 @@ export const families = {
   fusilier: animal("fusilier", shape),
   squirrelfish: animal("squirrelfish", shape),
   cardinalfish: animal("cardinalfish", shape),
+  "zebra-shark": animal("zebra-shark", shape),
+  remora: animal("remora", shape),
+  lizardfish: animal("lizardfish", shape),
   goby: animal("goby", shape),
   scorpionfish: animal("scorpionfish", shape),
+  frogfish: animal("frogfish", shape),
   anglerfish: animal("anglerfish", shape),
   pipefish: animal("pipefish", shape),
   porcupinefish: animal("porcupinefish", shape),
@@ -382,6 +393,7 @@ export const speciesEntry = z.discriminatedUnion("family", [
   families.moray,
   families.butterflyfish,
   families.surgeonfish,
+  families.fangblenny,
   families.wrasse,
   families["humphead-wrasse"],
   families.parrotfish,
@@ -390,8 +402,12 @@ export const speciesEntry = z.discriminatedUnion("family", [
   families.fusilier,
   families.squirrelfish,
   families.cardinalfish,
+  families["zebra-shark"],
+  families.remora,
+  families.lizardfish,
   families.goby,
   families.scorpionfish,
+  families.frogfish,
   families.anglerfish,
   families.pipefish,
   families.porcupinefish,
@@ -447,7 +463,7 @@ export type FishFamily = Exclude<FamilyName, MacroFamily>;
 
 /** What the proportions of later families may also give. */
 type Extras = Partial<
-  z.infer<typeof shape> &
+  z.infer<typeof surgeonShape> &
     z.infer<typeof urchinShape> &
     z.infer<typeof starShape> &
     z.infer<typeof rayShape> &

@@ -24,6 +24,8 @@ export interface Foil {
   tail?: number;
   root?: number;
   dir?: number[];
+  /** A broad fin, its rear edge not hollowed. */
+  full?: boolean;
   notch?: number;
   /** Painted short of its tip, so that a lobe keeps the fin colour where its partner has a mark there. */
   plain?: boolean;

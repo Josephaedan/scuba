@@ -1,0 +1,129 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "synodus-variegatus",
+  "family": "lizardfish",
+  "name": "Variegated Lizardfish",
+  "scientificName": "Synodus variegatus",
+  "size": 0.24,
+  "proportions": {},
+  "colours": {
+    "iris": "#c89040"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.38, 0.27, 0.21],
+      "flank": [0.55, 0.45, 0.39],
+      "belly": [0.66, 0.6, 0.55]
+    },
+    "silver": 0,
+    "gloss": 0.3,
+    "bumps": 0.6,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.34, 0.13, 0.07],
+        "scale": 30,
+        "cover": 0.4
+      },
+      {
+        "type": "area",
+        "colour": [0.3, 0.13, 0.08],
+        "from": -0.05,
+        "to": 0.22,
+        "low": -0.1,
+        "high": 1.6,
+        "soft": 0.07
+      },
+      {
+        "type": "bar",
+        "colour": [0.19, 0.035, 0.028],
+        "at": 0.31,
+        "width": 0.03,
+        "slant": 0.012,
+        "soft": 0.026
+      },
+      {
+        "type": "bar",
+        "colour": [0.19, 0.035, 0.028],
+        "at": 0.455,
+        "width": 0.033,
+        "slant": 0.012,
+        "soft": 0.026
+      },
+      {
+        "type": "bar",
+        "colour": [0.19, 0.035, 0.028],
+        "at": 0.6,
+        "width": 0.035,
+        "slant": 0.012,
+        "soft": 0.026
+      },
+      {
+        "type": "bar",
+        "colour": [0.19, 0.035, 0.028],
+        "at": 0.755,
+        "width": 0.03,
+        "slant": 0.012,
+        "soft": 0.026
+      },
+      {
+        "type": "bar",
+        "colour": [0.19, 0.035, 0.028],
+        "at": 0.91,
+        "width": 0.028,
+        "slant": 0.012,
+        "soft": 0.026
+      },
+      {
+        "type": "mottle",
+        "colour": [0.6, 0.5, 0.43],
+        "scale": 52,
+        "cover": 0.2
+      },
+      {
+        "type": "mottle",
+        "colour": [0.24, 0.06, 0.04],
+        "scale": 64,
+        "cover": 0.2
+      },
+      {
+        "type": "area",
+        "colour": [0.66, 0.6, 0.55],
+        "from": 0.04,
+        "to": 0.98,
+        "low": -1.6,
+        "high": -0.62,
+        "soft": 0.05
+      },
+      {
+        "type": "dots",
+        "colour": [0.7, 0.68, 0.62],
+        "density": 42,
+        "radius": 0.22
+      },
+      {
+        "type": "dots",
+        "colour": [0.12, 0.04, 0.03],
+        "density": 58,
+        "radius": 0.26,
+        "to": 0.26
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.55, 0.48, 0.42],
+      "pectoral": [0.55, 0.5, 0.46],
+      "spots": [0.24, 0.07, 0.04]
+    },
+    "opacity": 0.75
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 2,
+    "speed": 0
+  }
+}

@@ -118,7 +118,16 @@ export const painted = fins(
     /** The tip of a goby's or rockfish's first, spiny dorsal fin. */
     spineTip: paint,
   },
-  {},
+  /** The spots stay off the pelvic fins. */
+  {
+    plainPelvic: z.boolean().optional(),
+    /** The spots go on the pectoral fins too. */
+    spottedPectorals: z.boolean().optional(),
+    /** Only a thin line along the edges. */
+    thinEdge: z.boolean().optional(),
+    /** How many times finer the spots are than usual. */
+    spotFineness: num.positive().optional(),
+  },
 );
 
 export type FinPattern = z.infer<
@@ -202,16 +211,16 @@ export function finCode(p: FinPattern): string {
         of("k==3u", k.pectoral, "m=.4;") +
         of("k==4u", k.pelvic) +
         (k.spots
-          ? `if(k!=3u){c=mix(c,${v3(k.spots)},1.-ss_(.2,.28,cell(vec2f(b*6.,a*11.+f32(k)*3.)).x));}`
+          ? `if(${p.spottedPectorals ? "true" : "k!=3u"}${p.plainPelvic ? "&&k!=4u" : ""}){c=mix(c,${v3(k.spots)},1.-ss_(.2,.28,cell(vec2f(b*${f(6 * (p.spotFineness ?? 1))},a*${f(11 * (p.spotFineness ?? 1))}+f32(k)*3.)).x));}`
           : "") +
         (k.edge
-          ? `if(k==0u||k==1u||k==5u){c=mix(c,${v3(k.edge)},ss_(.74,.82,b));}`
+          ? `if(k==0u||k==1u||k==5u){c=mix(c,${v3(k.edge)},ss_(${p.thinEdge ? ".83,.88" : ".74,.82"},b));}`
           : "") +
         (k.spineTip
           ? `if(k==5u){c=mix(c,${v3(k.spineTip)},ss_(.62,.72,b));}`
           : "") +
         (k.tailEdge
-          ? `if(k==2u){c=mix(c,${v3(k.tailEdge)},ss_(.78,.86,b));}`
+          ? `if(k==2u){c=mix(c,${v3(k.tailEdge)},ss_(${p.thinEdge ? ".85,.9" : ".78,.86"},b));}`
           : "")
       );
     }

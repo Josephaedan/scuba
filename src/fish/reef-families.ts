@@ -127,6 +127,31 @@ export class Surgeonfish extends Fish<"surgeonfish"> {
     pair(3, 0.3, -0.15, [0.09, 0.16, 0.16, 0.08], [-0.6, 0.4], 0.55, 14),
     pair(4, 0.33, -0.92, [0.05, 0.09, 0.05], [-0.9, -0.5], 0.14, 6),
   ];
+  filament = 0;
+  apply(t: Traits<"surgeonfish">): void {
+    super.apply(t);
+    if (!this.filament) return;
+    // a unicornfish: lower fins, and a thread trailing from each tip of the tail
+    const f = this.filament,
+      lobe = [0.2, 0.165, 0.135, 0.115, 0.102, 0.095];
+    this.fins = [
+      med(
+        0,
+        "top",
+        [0.25, 0.92],
+        [0.028, 0.045, 0.048, 0.05, 0.05, 0.03],
+        0.7,
+        34,
+      ),
+      med(1, "bot", [0.5, 0.92], [0.032, 0.046, 0.048, 0.025], 0.7, 24),
+      tailfin(
+        [0.2 + f, ...lobe.slice(1), 0.092, ...lobe.slice(1).reverse(), 0.2 + f],
+        [-0.66, 0.66],
+        22,
+      ),
+      ...this.fins.slice(3),
+    ];
+  }
 }
 
 /** What wrasses share: a long body that rows along with its pectoral fins and barely beats its tail. */
@@ -252,6 +277,64 @@ export class HumpheadWrasse extends WrasseBody<"humphead-wrasse"> {
     pair(4, 0.38, -0.92, [0.045, 0.092, 0.055], [-0.9, -0.45], 0.16, 6),
   ];
 }
+/**
+ * Fangblenny: a very slim swimming blenny built on the wrasse body, with a pointed snout over a small underslung
+ * mouth, one long dorsal fin from behind the head to the tail, and a rippling way of swimming.
+ */
+export class Fangblenny extends WrasseBody<"fangblenny"> {
+  readonly family = "fangblenny";
+  body = 0.86;
+  blunt = 0.02;
+  scales = 0;
+  relief = 0.2;
+  gill = 0.22;
+  top: Curve = [
+    [0, -0.004],
+    [0.05, 0.034],
+    [0.11, 0.054],
+    [0.22, 0.062],
+    [0.45, 0.064],
+    [0.7, 0.055],
+    [0.9, 0.037],
+    [1, 0.035],
+  ];
+  bot: Curve = [
+    [0, -0.02],
+    [0.05, -0.036],
+    [0.12, -0.052],
+    [0.3, -0.063],
+    [0.5, -0.062],
+    [0.75, -0.048],
+    [0.92, -0.033],
+    [1, -0.034],
+  ];
+  wid: Curve = [
+    [0, 0.008],
+    [0.08, 0.028],
+    [0.2, 0.035],
+    [0.5, 0.029],
+    [0.8, 0.016],
+    [1, 0.007],
+  ];
+  eye = { s: 0.095, y: 0.36, r: 0.025, iris: "#e0b020", pupil: 0.55 };
+  mouth = { len: 0.055, y: -0.55 };
+  swim = { a0: 0.01, a1: 0.07, pow: 1.6, k: 7.5, flap: 0.5, rate: 1.1 };
+  fins = [
+    med(
+      0,
+      "top",
+      [0.19, 0.96],
+      [0.028, 0.043, 0.046, 0.047, 0.047, 0.038],
+      0.7,
+      40,
+    ),
+    med(1, "bot", [0.47, 0.96], [0.032, 0.042, 0.043, 0.033], 0.7, 26),
+    tailfin([0.25, 0.16, 0.085, 0.16, 0.25], [-0.62, 0.62], 16),
+    pair(3, 0.24, -0.35, [0.05, 0.075, 0.065, 0.04], [-0.7, 0.3], 0.5, 10),
+    pair(4, 0.23, -0.95, [0.035, 0.065], [-0.7, -0.45], 0.1, 3),
+  ];
+}
+
 /** Parrotfish: a heavy wrasse with a beak and large scales. */
 export class Parrotfish extends Fish<"parrotfish"> {
   readonly family = "parrotfish";
@@ -577,9 +660,8 @@ export class Cardinalfish extends Fish<"cardinalfish"> {
   ];
 }
 
-/** Gobies, blennies, hawkfish and lizardfish: small fish that rest on the rock on their fins. */
-export class Goby extends Fish<"goby"> {
-  readonly family = "goby";
+/** What gobies and lizardfish share: a long body that rests on its belly and paired fins, and hardly swims. */
+export abstract class GobyBody<F extends FishFamily> extends Fish<F> {
   motion = 3;
   sit = 0.085;
   body = 0.81;
@@ -624,6 +706,11 @@ export class Goby extends Fish<"goby"> {
     pair(3, 0.27, -0.45, [0.11, 0.17, 0.17, 0.11], [-0.85, 0.25], 0.65, 14),
     pair(4, 0.27, -0.88, [0.08, 0.12, 0.08], [-0.75, -0.3], 0.45, 6),
   ];
+}
+
+/** Gobies, blennies and hawkfish: small fish that rest on the rock on their fins. */
+export class Goby extends GobyBody<"goby"> {
+  readonly family = "goby";
   /** A tall first dorsal fin of separate spines, as hawkfish have. */
   spiny = false;
   apply(t: Traits<"goby">): void {
@@ -637,6 +724,62 @@ export class Goby extends Fish<"goby"> {
       ...this.fins.slice(2),
     ];
   }
+}
+
+/**
+ * Lizardfish: a long round body built on the goby's, a pointed flat head with the eyes high and forward, a mouth
+ * reaching far behind them that shows its teeth, big pelvic fins it props itself on, and a small forked tail.
+ */
+export class Lizardfish extends GobyBody<"lizardfish"> {
+  readonly family = "lizardfish";
+  sit = 0.07;
+  body = 0.86;
+  blunt = 0.012;
+  scales = 60;
+  relief = 0.3;
+  gill = 0.25;
+  top: Curve = [
+    [0, -0.002],
+    [0.04, 0.024],
+    [0.09, 0.047],
+    [0.18, 0.062],
+    [0.3, 0.068],
+    [0.5, 0.061],
+    [0.75, 0.04],
+    [0.92, 0.024],
+    [1, 0.025],
+  ];
+  bot: Curve = [
+    [0, -0.014],
+    [0.05, -0.038],
+    [0.12, -0.054],
+    [0.25, -0.062],
+    [0.45, -0.058],
+    [0.75, -0.038],
+    [0.92, -0.022],
+    [1, -0.024],
+  ];
+  wid: Curve = [
+    [0, 0.012],
+    [0.05, 0.038],
+    [0.13, 0.058],
+    [0.25, 0.058],
+    [0.5, 0.043],
+    [0.8, 0.022],
+    [1, 0.01],
+  ];
+  eye = { s: 0.09, y: 0.74, r: 0.024, iris: "#c8a050", pupil: 0.55 };
+  mouth = { len: 0.17, y: -0.12 };
+  jaws = true;
+  gape = 0.17;
+  fins = [
+    med(0, "top", [0.34, 0.49], [0.095, 0.08, 0.05, 0.025], 0.7, 12),
+    med(5, "top", [0.79, 0.83], [0.022, 0.012], 0.7, 3),
+    med(1, "bot", [0.68, 0.82], [0.045, 0.032, 0.012], 0.7, 9),
+    tailfin([0.17, 0.125, 0.085, 0.125, 0.17], [-0.55, 0.55], 16),
+    pair(3, 0.25, -0.2, [0.055, 0.09, 0.05], [-0.6, 0.2], 0.55, 12),
+    pair(4, 0.3, -0.82, [0.08, 0.14, 0.11], [-0.75, -0.25], 0.5, 8),
+  ];
 }
 
 /** Scorpionfish and stonefish: a heavy head, ragged spines, and patience. */
@@ -714,9 +857,8 @@ export class Scorpionfish extends Fish<"scorpionfish"> {
   }
 }
 
-/** Anglerfish (frogfish): a deep bag of a body, an upturned mouth, a lure, and paired fins it stands on. */
-export class Anglerfish extends Fish<"anglerfish"> {
-  readonly family = "anglerfish";
+/** What anglerfish and frogfish share: a deep bag of a body, an upturned mouth, a lure and a perch on the rock. */
+export abstract class AnglerBody<F extends FishFamily> extends Fish<F> {
   motion = 3;
   // the belly reaches 0.25 below the middle: it rests on it, not in the rock
   sit = 0.26;
@@ -764,6 +906,77 @@ export class Anglerfish extends Fish<"anglerfish"> {
     tailfin([0.2, 0.25, 0.27, 0.25, 0.2], [-0.72, 0.72], 11),
     pair(3, 0.5, -0.35, [0.13, 0.2, 0.22, 0.19, 0.12], [-1.0, 0.35], 0.95, 10),
     pair(4, 0.24, -0.93, [0.1, 0.15, 0.13], [-1.6, -0.9], 0.55, 6),
+  ];
+}
+
+/** Anglerfish: a ragged bag of a body covered in short spines, and paired fins it stands on. */
+export class Anglerfish extends AnglerBody<"anglerfish"> {
+  readonly family = "anglerfish";
+}
+
+/**
+ * Frogfish: the anglerfish's body, fatter and rounder and covered in soft lumps in place of spines, with thick
+ * lips, a long lure, a big round tail and pectoral fins grown into jointed arms that it walks and sits on.
+ */
+export class Frogfish extends AnglerBody<"frogfish"> {
+  readonly family = "frogfish";
+  sit = 0.27;
+  spikes: [number, number] = [0, 0];
+  legs = true;
+  lure = 0.17;
+  body = 0.76;
+  blunt = 0.1;
+  relief = 1;
+  top: Curve = [
+    [0, 0.085],
+    [0.07, 0.17],
+    [0.18, 0.232],
+    [0.33, 0.25],
+    [0.52, 0.215],
+    [0.72, 0.135],
+    [0.87, 0.072],
+    [1, 0.06],
+  ];
+  bot: Curve = [
+    [0, -0.045],
+    [0.08, -0.13],
+    [0.22, -0.19],
+    [0.42, -0.21],
+    [0.62, -0.165],
+    [0.8, -0.085],
+    [0.9, -0.058],
+    [1, -0.055],
+  ];
+  wid: Curve = [
+    [0, 0.07],
+    [0.1, 0.125],
+    [0.3, 0.155],
+    [0.55, 0.12],
+    [0.8, 0.048],
+    [1, 0.028],
+  ];
+  eye = { s: 0.13, y: 0.6, r: 0.022, iris: "#c8a030", pupil: 0.5 };
+  // the lips are built (mesh.ts), so no mouth is painted
+  mouth = { len: 0, y: -1 };
+  // soft warts and hollows all over
+  ridge = (s: number, a: number) =>
+    (0.11 *
+      Math.max(0, Math.sin(s * 23 + 2 * Math.sin(a * 2))) *
+      Math.max(0, Math.sin(a * 5 + s * 9)) +
+      0.035 * Math.sin(s * 47 + a * 3) * Math.sin(a * 9 - s * 13)) *
+    Math.min(1, s * 8);
+  fins = [
+    med(
+      0,
+      "top",
+      [0.4, 0.93],
+      [0.045, 0.085, 0.1, 0.1, 0.085, 0.045],
+      0.6,
+      13,
+      { web: 0.9 },
+    ),
+    med(1, "bot", [0.66, 0.9], [0.06, 0.095, 0.065], 0.7, 8),
+    tailfin([0.19, 0.245, 0.265, 0.245, 0.19], [-0.75, 0.75], 10),
   ];
 }
 

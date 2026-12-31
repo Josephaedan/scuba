@@ -172,6 +172,12 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   lips = 0;
   /** How far into the rock an animal in a crevice sits, in fractions of its length. */
   sink = 0;
+  /** Stands on paired fins grown into jointed limbs, as a frogfish does. */
+  legs = false;
+  /** A sucker disc on top of the head, from and to where along the body (a sharksucker's). */
+  sucker?: [from: number, to: number];
+  /** A horn standing forward off the forehead, over the eye: its length, in fractions of the length. */
+  horn = 0;
   /** How far a hovering animal hangs head down, 0 level to nearly 1 upright. */
   headDown = 0;
   /** Ragged flaps of skin standing off the body: how many. */

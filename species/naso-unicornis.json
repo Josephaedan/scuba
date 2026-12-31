@@ -1,0 +1,84 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "naso-unicornis",
+  "family": "surgeonfish",
+  "name": "Bluespine Unicornfish",
+  "scientificName": "Naso unicornis",
+  "size": 0.45,
+  "proportions": {
+    "body": 0.8,
+    "blunt": 0.04,
+    "top": [
+      [0, -0.022],
+      [0.04, 0.02],
+      [0.09, 0.066],
+      [0.17, 0.125],
+      [0.28, 0.162],
+      [0.45, 0.172],
+      [0.65, 0.14],
+      [0.8, 0.08],
+      [0.92, 0.031],
+      [1, 0.024]
+    ],
+    "bot": [
+      [0, -0.05],
+      [0.05, -0.074],
+      [0.12, -0.1],
+      [0.25, -0.14],
+      [0.45, -0.162],
+      [0.65, -0.132],
+      [0.8, -0.078],
+      [0.92, -0.03],
+      [1, -0.024]
+    ],
+    "eye": { "s": 0.15, "y": 0.45, "r": 0.02, "pupil": 0.55 },
+    "mouth": { "len": 0.05, "y": -0.5 },
+    "horn": 0.09,
+    "filament": 0.12
+  },
+  "colours": {
+    "iris": "#d0ae38"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.13, 0.15, 0.12],
+      "flank": [0.24, 0.29, 0.24],
+      "belly": [0.45, 0.48, 0.34]
+    },
+    "silver": 0.12,
+    "gloss": 0.4,
+    "bumps": 0.3,
+    "marks": [
+      {
+        "type": "spot",
+        "colour": [0.02, 0.36, 0.72],
+        "rim": [0.015, 0.05, 0.1],
+        "at": [0.855, 0.02],
+        "radius": 0.017
+      },
+      {
+        "type": "spot",
+        "colour": [0.02, 0.36, 0.72],
+        "rim": [0.015, 0.05, 0.1],
+        "at": [0.925, 0.02],
+        "radius": 0.015
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.3, 0.32, 0.25],
+      "dorsal": [0.24, 0.22, 0.09],
+      "anal": [0.24, 0.22, 0.09],
+      "tail": [0.2, 0.26, 0.25],
+      "pectoral": [0.3, 0.35, 0.33],
+      "edge": [0.03, 0.22, 0.5],
+      "tailEdge": [0.12, 0.34, 0.45]
+    },
+    "opacity": 0.92
+  },
+  "habitat": "reef",
+  "behaviour": { "movement": "roam", "count": 3, "speed": 0.35 }
+}

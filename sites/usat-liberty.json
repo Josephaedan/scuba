@@ -4906,6 +4906,11 @@
       "records": 24,
       "source": "catalogue/usat-liberty/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own"
+    },
+    {
+      "id": "naso-unicornis",
+      "source": "catalogue/usat-liberty/cc-by.json",
+      "stream": "own"
     }
   ],
   "start": {

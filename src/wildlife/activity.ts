@@ -67,6 +67,13 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0.35 },
     guess: true,
   },
+  remora: {
+    pattern: "crepuscular",
+    role: "predator",
+    nightStyle: "shelter",
+    slots: { earlyMorning: 1.0, afternoon: 1.0, night: 0.35 },
+    guess: true,
+  },
   barracuda: {
     pattern: "crepuscular",
     role: "predator",
@@ -162,6 +169,13 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
   },
   // Rays lie out on the sand by day and forage more after dark.
   ray: {
+    pattern: "cathemeral",
+    role: "benthic",
+    nightStyle: "active",
+    slots: { earlyMorning: 1, afternoon: 1, night: 1 },
+    guess: true,
+  },
+  "zebra-shark": {
     pattern: "cathemeral",
     role: "benthic",
     nightStyle: "active",
@@ -318,6 +332,20 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.7 },
     guess: true,
   },
+  fangblenny: {
+    pattern: "diurnal",
+    role: "benthic",
+    nightStyle: "rest",
+    slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.7 },
+    guess: true,
+  },
+  lizardfish: {
+    pattern: "diurnal",
+    role: "benthic",
+    nightStyle: "rest",
+    slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.7 },
+    guess: true,
+  },
   scorpionfish: {
     pattern: "cathemeral",
     role: "predator",
@@ -326,6 +354,13 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     guess: true,
   },
   anglerfish: {
+    pattern: "cathemeral",
+    role: "benthic",
+    nightStyle: "rest",
+    slots: { earlyMorning: 0.95, afternoon: 1.0, night: 0.95 },
+    guess: true,
+  },
+  frogfish: {
     pattern: "cathemeral",
     role: "benthic",
     nightStyle: "rest",
