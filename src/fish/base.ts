@@ -58,6 +58,16 @@ export const pair = (
   out: number,
   rays = 14,
 ): PairFin => ({ k, s, y, l, ang, out, rays });
+/** The fins with the tail drawn out into two pointed lobes, their outer rays `l` long. */
+export const lyreTail = <T extends Fin>(
+  fins: T[],
+  l: number,
+): (T | TailFin)[] =>
+  fins.map((f) =>
+    f.k === 2
+      ? tailfin([l, l * 0.6, 0.11, 0.095, 0.11, l * 0.6, l], [-0.6, 0.6], 22)
+      : f,
+  );
 /** A foil fin. */
 export const foil = (k: FoilFin["k"], o: Foil): FoilFin => ({ k, foil: o });
 
@@ -176,6 +186,8 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   legs = false;
   /** A sucker disc on top of the head, from and to where along the body (a sharksucker's). */
   sucker?: [from: number, to: number];
+  /** A forked tail with pointed lobes, how long they are (see lyreTail). */
+  lyre = 0;
   /** A horn standing forward off the forehead, over the eye: its length, in fractions of the length. */
   horn = 0;
   /** How far a hovering animal hangs head down, 0 level to nearly 1 upright. */
@@ -196,7 +208,7 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
 
   /** Takes on the look in a species entry, or a family's generic look. */
   apply(t: Traits<F>): void {
-    const { eye, deep, thick, ...shape } = t.proportions ?? {};
+    const { eye, deep, thick, pectoral, ...shape } = t.proportions ?? {};
     Object.assign(this, shape);
     const scale = (c: Curve, k: number): Curve => c.map(([s, v]) => [s, v * k]);
     if (deep) {
@@ -204,6 +216,10 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
       this.bot = scale(this.bot, deep);
     }
     if (thick) this.wid = scale(this.wid, thick);
+    if (pectoral)
+      this.fins = this.fins.map((f) =>
+        f.k === 3 && "l" in f ? { ...f, l: f.l.map((v) => v * pectoral) } : f,
+      );
     this.eye = { ...this.eye, ...eye, iris: t.colours.iris };
     // The big ocean animals (giants.ts) have hides and no ray fins, and take on their looks themselves.
     const painted = t as unknown as Traits<"shark">;

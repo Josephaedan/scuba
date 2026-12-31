@@ -1,7 +1,7 @@
 // Families and body types. Each is a class holding the shape its species share: anatomy, fins, the way of
 // swimming. A species is a data entry in species/ that names a family and states what it looks like; the family
 // says which traits it accepts (src/species/schema.ts). To add a body type, extend its nearest relative.
-import { Fish, foil, med, pair, tailfin } from "./base";
+import { Fish, foil, lyreTail, med, pair, tailfin } from "./base";
 import { clamp } from "../maths/util";
 import type { Curve } from "./types";
 import type { Traits } from "../species/schema";
@@ -471,6 +471,10 @@ export class Snapper extends Fish<"snapper"> {
   scales = 50;
   eye = { s: 0.13, y: 0.34, r: 0.022, iris: "#c9b48a", pupil: 0.55 };
   swim = { a0: 0.004, a1: 0.085, pow: 2.2, k: 5.2, flap: 0.15, rate: 1 };
+  override apply(t: Traits<"snapper">): void {
+    super.apply(t);
+    if (this.lyre) this.fins = lyreTail(this.fins, this.lyre);
+  }
 }
 export class Grouper extends Fish<"grouper"> {
   readonly family = "grouper";
@@ -624,6 +628,7 @@ export class Damselfish extends Fish<"damselfish"> {
       tailfin([0.15, 0.17, 0.155, 0.17, 0.15], [-0.6, 0.6]),
       ...this.fins.slice(3),
     ];
+    if (this.lyre) this.fins = lyreTail(this.fins, this.lyre);
   }
 }
 export class Clownfish extends Fish<"clownfish"> {

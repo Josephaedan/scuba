@@ -1,0 +1,134 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "oxycheilinus-digramma",
+  "family": "wrasse",
+  "name": "Linedcheek Wrasse",
+  "scientificName": "Oxycheilinus digramma",
+  "size": 0.28,
+  "proportions": {
+    "body": 0.81,
+    "blunt": 0.01,
+    "scales": 34,
+    "relief": 0.9,
+    "top": [
+      [0, 0.006],
+      [0.09, 0.043],
+      [0.22, 0.092],
+      [0.4, 0.116],
+      [0.65, 0.102],
+      [0.9, 0.06],
+      [1, 0.056]
+    ],
+    "bot": [
+      [0, -0.016],
+      [0.09, -0.05],
+      [0.25, -0.096],
+      [0.48, -0.108],
+      [0.72, -0.084],
+      [0.9, -0.056],
+      [1, -0.056]
+    ],
+    "eye": {
+      "s": 0.17,
+      "y": 0.42,
+      "r": 0.02,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.11,
+      "y": -0.24
+    }
+  },
+  "colours": {
+    "iris": "#e06830"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.18, 0.05, 0.035],
+      "flank": [0.42, 0.14, 0.09],
+      "belly": [0.68, 0.52, 0.46]
+    },
+    "silver": 0.1,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "lines",
+        "colour": [0.3, 0.09, 0.06],
+        "frequency": 220,
+        "angle": 0.85,
+        "width": 0.05,
+        "warp": 0,
+        "from": 0.3,
+        "to": 0.95,
+        "soft": 0.05
+      },
+      {
+        "type": "lines",
+        "colour": [0.3, 0.09, 0.06],
+        "frequency": 220,
+        "angle": -0.85,
+        "width": 0.05,
+        "warp": 0,
+        "from": 0.3,
+        "to": 0.95,
+        "soft": 0.05
+      },
+      {
+        "type": "stripe",
+        "colour": [0.7, 0.62, 0.56],
+        "y": -0.04,
+        "width": 0.05,
+        "from": 0.28,
+        "to": 0.95,
+        "soft": 0.08
+      },
+      {
+        "type": "area",
+        "colour": [0.62, 0.46, 0.42],
+        "from": 0.06,
+        "to": 0.3,
+        "low": -1.2,
+        "high": 0.05,
+        "soft": 0.04
+      },
+      {
+        "type": "lines",
+        "colour": [0.4, 0.03, 0.05],
+        "frequency": 330,
+        "angle": 0.75,
+        "width": 0.15,
+        "warp": 0.6,
+        "from": 0.08,
+        "to": 0.3
+      },
+      {
+        "type": "stripe",
+        "colour": [0.28, 0.03, 0.04],
+        "y": 0.62,
+        "width": 0.035,
+        "from": 0,
+        "to": 0.15,
+        "slope": 0.6
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.4, 0.1, 0.07],
+      "pectoral": [0.6, 0.35, 0.25],
+      "pelvic": [0.55, 0.3, 0.24],
+      "tail": [0.45, 0.22, 0.16],
+      "edge": [0.55, 0.14, 0.08],
+      "tailEdge": [0.55, 0.36, 0.3]
+    },
+    "opacity": 0.82
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 2,
+    "speed": 0.45
+  }
+}
