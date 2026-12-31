@@ -45,6 +45,30 @@
       "scientificName": "Ctenocella pectinata",
       "records": 3,
       "source": "iNaturalist, within a few km of the wreck, retrieved 2026-12-27"
+    },
+    {
+      "id": "radianthus-magnifica",
+      "kind": "anemone",
+      "name": "Magnificent Sea Anemone",
+      "scientificName": "Radianthus magnifica",
+      "records": 2,
+      "source": "catalogue/ss-yongala/cc-by-nc.json"
+    },
+    {
+      "id": "tubastraea-coccinea",
+      "kind": "sun-coral",
+      "name": "Orange Cup Coral",
+      "scientificName": "Tubastraea coccinea",
+      "records": 10,
+      "source": "catalogue/ss-yongala/cc-by-nc.json"
+    },
+    {
+      "id": "xestospongia-testudinaria",
+      "kind": "sponge",
+      "name": "Giant Barrel Sponge",
+      "scientificName": "Xestospongia testudinaria",
+      "records": 4,
+      "source": "catalogue/ss-yongala/cc-by-nc.json"
     }
   ],
   "surfaces": {

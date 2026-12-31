@@ -6245,5 +6245,15 @@
       "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
       "stream": "own"
     }
+  ],
+  "corals": [
+    {
+      "id": "radianthus-magnifica",
+      "kind": "anemone",
+      "name": "Magnificent Sea Anemone",
+      "scientificName": "Radianthus magnifica",
+      "records": 2,
+      "source": "catalogue/ss-president-coolidge/cc-by-nc.json"
+    }
   ]
 }

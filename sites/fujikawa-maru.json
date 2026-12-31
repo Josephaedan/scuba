@@ -1482,6 +1482,14 @@
       "scientificName": "Acanthogorgia sp.",
       "records": 1,
       "source": "iNaturalist, within a few km of the wreck, retrieved 2026-12-27"
+    },
+    {
+      "id": "radianthus-magnifica",
+      "kind": "anemone",
+      "name": "Magnificent Sea Anemone",
+      "scientificName": "Radianthus magnifica",
+      "records": 1,
+      "source": "catalogue/fujikawa-maru/cc-by-nc.json"
     }
   ]
 }
