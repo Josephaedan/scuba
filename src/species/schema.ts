@@ -30,6 +30,8 @@ const curve = z
   );
 /** The body's shape. Lengths are fractions of total length. Outlines run from snout (0) to tail base (1). */
 const proportions = z.strictObject({
+  /** An angelfish with pointed rear fin corners and long pelvic fins. */
+  lobes: z.boolean().optional(),
   body: num,
   top: curve,
   bot: curve,

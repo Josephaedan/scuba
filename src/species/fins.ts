@@ -118,7 +118,8 @@ export const painted = fins(
     /** The tip of a goby's or rockfish's first, spiny dorsal fin. */
     spineTip: paint,
   },
-  {},
+  /** The spots stay off the pelvic fins. */
+  { plainPelvic: z.boolean().optional() },
 );
 
 export type FinPattern = z.infer<
@@ -202,7 +203,7 @@ export function finCode(p: FinPattern): string {
         of("k==3u", k.pectoral, "m=.4;") +
         of("k==4u", k.pelvic) +
         (k.spots
-          ? `if(k!=3u){c=mix(c,${v3(k.spots)},1.-ss_(.2,.28,cell(vec2f(b*6.,a*11.+f32(k)*3.)).x));}`
+          ? `if(k!=3u${p.plainPelvic ? "&&k!=4u" : ""}){c=mix(c,${v3(k.spots)},1.-ss_(.2,.28,cell(vec2f(b*6.,a*11.+f32(k)*3.)).x));}`
           : "") +
         (k.edge
           ? `if(k==0u||k==1u||k==5u){c=mix(c,${v3(k.edge)},ss_(.74,.82,b));}`

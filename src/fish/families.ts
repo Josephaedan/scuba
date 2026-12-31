@@ -678,6 +678,25 @@ export class Angelfish extends Fish<"angelfish"> {
   ];
   eye = { s: 0.155, y: 0.3, r: 0.0195, iris: "#a86c20", pupil: 0.55 };
   mouth = { len: 0.04, y: -0.2 };
+  lobes = false;
+  override apply(t: Traits<"angelfish">): void {
+    super.apply(t);
+    if (!this.lobes) return;
+    // pointed rear corners on the dorsal and anal fins, and long pelvic fins
+    this.fins = [
+      med(
+        0,
+        "top",
+        [0.26, 0.97],
+        [0.028, 0.04, 0.05, 0.062, 0.095, 0.14, 0.03],
+        0.95,
+        34,
+      ),
+      med(1, "bot", [0.5, 0.97], [0.042, 0.062, 0.09, 0.13, 0.03], 0.95, 24),
+      ...this.fins.slice(2, -1),
+      pair(4, 0.35, -0.93, [0.08, 0.27, 0.07], [-0.75, -0.45], 0.12, 6),
+    ];
+  }
   swim = { a0: 0.003, a1: 0.045, pow: 2.2, k: 4, flap: 0.6, rate: 0.8 };
   fins = [
     med(
