@@ -1,0 +1,89 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "cratena-peregrina",
+  "family": "nudibranch",
+  "name": "Cratena Slug",
+  "scientificName": "Cratena peregrina",
+  "size": 0.045,
+  "shape": {
+    "width": 0.075,
+    "height": 0.1,
+    "square": 1.9,
+    "wave": 0,
+    "waves": 0,
+    "tail": 0.24,
+    "overhang": 0,
+    "foot": {
+      "base": [0.85, 0.84, 0.86],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.86, 0.84, 0.84],
+      "marks": [
+        {
+          "type": "patches",
+          "colour": [0.9, 0.16, 0.004],
+          "at": [[0.1, 0.45]],
+          "radius": 0.016,
+          "stretch": 1.8
+        }
+      ]
+    },
+    "rhinophores": {
+      "length": 0.2,
+      "radius": 0.014,
+      "paint": {
+        "base": [0.82, 0.7, 0.62],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.85, 0.1, 0.004],
+            "at": [[0.55, 0.055]]
+          }
+        ]
+      },
+      "at": 0.14,
+      "apart": 0.03,
+      "rings": 0
+    },
+    "tentacles": {
+      "length": 0.4,
+      "radius": 0.018,
+      "paint": {
+        "base": [0.86, 0.86, 0.9],
+        "marks": []
+      },
+      "at": 0.03,
+      "apart": 0.03
+    },
+    "cerata": {
+      "tufts": 7,
+      "perTuft": 9,
+      "length": 0.22,
+      "radius": 0.012,
+      "from": 0.24,
+      "to": 0.88,
+      "paint": {
+        "base": [0.26, 0.045, 0.035],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.11, 0.07, 0.42],
+            "at": [[0.86, 0.015]]
+          },
+          {
+            "type": "bands",
+            "colour": [0.6, 0.66, 0.9],
+            "at": [[0.98, 0.008]]
+          }
+        ]
+      }
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 3,
+    "speed": 0.002
+  }
+}

@@ -6,6 +6,75 @@ import { curve, ReefMesh, rounded, SKIN, sphere } from "./builder";
 import { crust, ReefFamily, type Level } from "./family";
 import type { Rng } from "./rng";
 
+/**
+ * A closed cup as orange cup coral has it: the wall swells into a thick rounded lip that stands above a small
+ * polyp sunk in the middle. Built as surfaces, so that the whole lip keeps the wall's colour.
+ */
+function lipped(
+  m: ReefMesh,
+  level: Level,
+  foot: Vec3,
+  dir: Vec3,
+  height: number,
+  r: number,
+  sides: number,
+  ring: (a: number, k: number) => Vec3,
+  shade: number,
+): void {
+  // [radius, height above the mouth, brightness], in cup radii, up the wall and over the lip
+  const wall = level
+    ? [
+        [1.1, -height / r, 0.6],
+        [0.96, -0.35, 0.95],
+        [1.1, 0.32, 1.15],
+        [0.74, 0.42, 1.1],
+        [0.55, -0.3, 0.55],
+      ]
+    : [
+        [1.1, -height / r, 0.6],
+        [0.93, (-0.5 * height) / r, 0.85],
+        [0.94, -0.3, 0.95],
+        [1.14, 0.08, 1.05],
+        [1.06, 0.38, 1.2],
+        [0.86, 0.5, 1.2],
+        [0.68, 0.34, 0.9],
+        [0.55, -0.3, 0.55],
+      ];
+  const at = (a: number, k: number, y: number): Vec3 =>
+    add(add(add(foot, dir, height), ring(a, r * k)), dir, r * y);
+  m.marks.push(foot);
+  m.surface(
+    sides,
+    wall.length - 1,
+    (u, v) => {
+      const [k, y] = wall[Math.round(v * (wall.length - 1))];
+      return at(u * Math.PI * 2, k, y);
+    },
+    (_, v) => ({
+      part: SKIN.cupWall,
+      shade: shade * wall[Math.round(v * (wall.length - 1))][2],
+    }),
+    // below the band where the wall shader turns to the polyp's colour
+    { wrap: true, uv: (u, v) => [u, 0.45 * v] },
+  );
+  // the floor of the cup, and the closed polyp standing in it, well below the lip
+  m.surface(
+    sides,
+    1,
+    (u, v) => at(u * Math.PI * 2, 0.55 - 0.2 * v, -0.3),
+    { part: SKIN.cupMouth, shade },
+    { wrap: true, uv: (u) => [u, 0] },
+  );
+  m.surface(
+    sides,
+    2,
+    (u, v) =>
+      at(u * Math.PI * 2, 0.35 * (1 - v), -0.3 + 0.34 * Math.sin(v * 1.57)),
+    { part: SKIN.cupWall, shade: shade * 1.2 },
+    { wrap: true, uv: (u) => [u, 0.73] },
+  );
+}
+
 /** One cup at `foot`, pointing `dir`: its ridged wall, rolled lip, sunken mouth and tentacles. */
 function cup(
   m: ReefMesh,
@@ -17,6 +86,8 @@ function cup(
   r: number,
   arm: number,
   close: boolean,
+  /** A raised rounded lip, with the closed polyp sunk inside it. */
+  rim = false,
 ): void {
   const mouth = add(foot, dir, height),
     s = norm(cross(dir, Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
@@ -25,33 +96,36 @@ function cup(
       add(add([0, 0, 0], s, Math.cos(a) * k), t, Math.sin(a) * k),
     shade = R.range(0.82, 1.12);
   const sides = close ? 16 : [9, 6, 4][level];
-  m.tube(
-    [
-      foot,
-      add(foot, dir, height * 0.55),
-      mouth,
-      add(mouth, dir, r * 0.22),
-      add(mouth, dir, r * 0.05),
-    ],
-    [r * 1.15, r * 0.94, r * 1.02, r * 0.82, r * 0.6],
-    sides,
-    { part: SKIN.cupWall, shade },
-    (i) => shade * [0.6, 0.85, 1.05, 1.15, 0.8][i],
-    false,
-    close,
-  );
-  m.surface(
-    sides,
-    level ? 1 : 3,
-    (u, v) =>
-      add(
-        add(mouth, ring(u * Math.PI * 2, r * 0.62 * (1 - v))),
-        dir,
-        r * (0.05 - 0.22 * Math.sin((v * Math.PI) / 1.4)),
-      ),
-    { part: SKIN.cupMouth, shade },
-    { wrap: true },
-  );
+  if (rim) lipped(m, level, foot, dir, height, r, sides, ring, shade);
+  else {
+    m.tube(
+      [
+        foot,
+        add(foot, dir, height * 0.55),
+        mouth,
+        add(mouth, dir, r * 0.22),
+        add(mouth, dir, r * 0.05),
+      ],
+      [r * 1.15, r * 0.94, r * 1.02, r * 0.82, r * 0.6],
+      sides,
+      { part: SKIN.cupWall, shade },
+      (i) => shade * [0.6, 0.85, 1.05, 1.15, 0.8][i],
+      false,
+      close,
+    );
+    m.surface(
+      sides,
+      level ? 1 : 3,
+      (u, v) =>
+        add(
+          add(mouth, ring(u * Math.PI * 2, r * 0.62 * (1 - v))),
+          dir,
+          r * (0.05 - 0.22 * Math.sin((v * Math.PI) / 1.4)),
+        ),
+      { part: SKIN.cupMouth, shade },
+      { wrap: true },
+    );
+  }
   const turn = R.range(0, 6.3),
     ph = R.range(0, 6.3),
     base = add(mouth, dir, -r * 0.2);
@@ -60,7 +134,7 @@ function cup(
     const a = turn + (k / 18) * Math.PI * 2,
       out = ring(a, 1),
       length = arm * R.range(0.7, 1.15) * (k % 2 ? 0.8 : 1),
-      root = add(add(mouth, out, r * 0.76), dir, r * 0.12),
+      root = add(add(mouth, out, r * (rim ? 0.6 : 0.76)), dir, r * 0.12),
       way = norm(
         add(add(out, dir, k % 2 ? 1.4 : 0.6), dir, R.range(-0.2, 0.3)),
       );
@@ -103,7 +177,9 @@ export class CupCluster extends ReefFamily {
     close: boolean,
   ): void {
     const f = this.data.form;
-    crust(m, R, level, SKIN.cupWall, 0.3, 0.07, 0.025);
+    // a colony that stands up in a rounded head carries its cups on a thicker base
+    const rise = f.dome ?? 0.07;
+    crust(m, R, level, SKIN.cupWall, f.dome ? 0.22 : 0.3, rise, 0.025);
     for (let i = 0; i < f.cups; i++) {
       const s = sphere(i, f.cups * 2.1),
         dir = norm([
@@ -113,7 +189,7 @@ export class CupCluster extends ReefFamily {
         ]),
         foot: Vec3 = [
           s[0] * 0.21 + R.range(-0.02, 0.02),
-          s[1] * 0.07,
+          s[1] * rise,
           s[2] * 0.21 + R.range(-0.02, 0.02),
         ];
       cup(
@@ -126,6 +202,7 @@ export class CupCluster extends ReefFamily {
         f.radius * R.range(0.8, 1.15),
         f.radius * 1.9,
         close,
+        !!f.rim,
       );
     }
   }

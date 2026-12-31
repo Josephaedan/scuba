@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "echinaster-luzonicus",
+  "family": "sea-star",
+  "name": "Luzon Sea Star",
+  "scientificName": "Echinaster luzonicus",
+  "size": 0.16,
+  "proportions": {
+    "arms": 6,
+    "armWidth": 0.052,
+    "uneven": 0.3
+  },
+  "colours": {
+    "iris": "#101010"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.6, 0.045, 0.012],
+      "flank": [0.66, 0.08, 0.02],
+      "belly": [0.7, 0.2, 0.06]
+    },
+    "silver": 0,
+    "gloss": 0.25,
+    "bumps": 1.5,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.72, 0.13, 0.008],
+        "scale": 12,
+        "cover": 0.3
+      },
+      {
+        "type": "mottle",
+        "colour": [0.24, 0.02, 0.018],
+        "scale": 20,
+        "cover": 0.25
+      },
+      {
+        "type": "mottle",
+        "colour": [0.72, 0.42, 0.3],
+        "scale": 30,
+        "cover": 0.14
+      },
+      {
+        "type": "dots",
+        "colour": [0.05, 0.006, 0.004],
+        "density": 34,
+        "radius": 0.3,
+        "around": 1.2
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.4, 0.05, 0.02]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "rest",
+    "count": 3,
+    "speed": 0
+  }
+}

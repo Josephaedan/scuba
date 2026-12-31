@@ -9093,6 +9093,11 @@
         "spine": {
           "exclusiveMinimum": 0,
           "$ref": "#/$defs/__schema2"
+        },
+        "uneven": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       },
       "additionalProperties": false

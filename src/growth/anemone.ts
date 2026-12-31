@@ -37,7 +37,9 @@ export class Anemone extends ReefFamily {
       nv,
       (u, v) => {
         const a = u * Math.PI * 2,
-          r = rim(a) * (0.62 + 0.4 * v * v) * (1 + 0.04 * Math.sin(a * 17) * v);
+          // a column that bulges like a barrel, drawn in again under the disc
+          full = 0.62 + 0.4 * v * v + (f.bulge ?? 0) * Math.sin(v * Math.PI),
+          r = rim(a) * full * (1 + 0.04 * Math.sin(a * 17) * v);
         return [
           Math.cos(a) * r,
           -0.12 + (top(a, 1) + 0.12) * v,
@@ -94,6 +96,8 @@ export class Anemone extends ReefFamily {
       const radius = points.map((_, k) => {
         const t = k / segments;
         const beads = f.beads && level === 0 ? (k % 2 ? 1.3 : 0.85) : 1;
+        // a finger of one width all along, swollen at its blunt end
+        if (f.knob) return thick * (k === segments ? f.knob : 1.05 - 0.2 * t);
         return thick * (1.12 - 0.45 * t) * (k === segments ? 0.8 : beads);
       });
       const tip = add(
@@ -112,6 +116,21 @@ export class Anemone extends ReefFamily {
           look,
           (k) => lit(k / soft.tip),
           true,
+        );
+      } else if (f.knob) {
+        // the swelling rounds off over two more rings
+        const way = norm(add(points[segments], points[segments - 1], -1)),
+          end = radius[segments];
+        m.tube(
+          [
+            ...points,
+            add(points[segments], way, end * 0.7),
+            add(points[segments], way, end),
+          ],
+          [...radius, end * 0.7, 0],
+          sides,
+          look,
+          (k) => lit(k / segments),
         );
       } else
         m.tube([...points, tip], [...radius, 0], sides, look, (k) =>

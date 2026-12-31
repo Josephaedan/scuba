@@ -106,21 +106,25 @@ export const REEF: ReefData[] = [
     feeds: ANEMONE,
     sway: 0.04,
     wave: 0.05,
+    // next to none: the shader draws this kind's column plain
+    cell: 1e-6,
     // the first two are chosen by the tan pieces of the prototype's growth list, the last two by the purple
     morphs: morphs(
-      ["#b8964e", "#8e3c50"],
-      ["#a88a30", "#6e3c8a"],
-      ["#9a7cb8", "#8a2f62"],
-      ["#7a78a8", "#2f6a72"],
+      ["#bdb594", "#743656"],
+      ["#a08858", "#542832"],
+      ["#a897bc", "#663280"],
+      ["#b2bc8a", "#1f6e68"],
     ),
     form: {
       tentacles: 340,
-      length: 0.22,
+      length: 0.23,
       thick: 0.019,
       disc: 0.36,
-      column: 0.27,
+      column: 0.33,
       beads: 0,
       curl: 1.15,
+      bulge: 0.34,
+      knob: 1.15,
     },
   }),
   species({
@@ -174,8 +178,12 @@ export const REEF: ReefData[] = [
     family: "cupCluster",
     feeds: SUN_CORAL,
     wave: 0.012,
-    morphs: morphs(["#ffc41c", "#e2662a"], ["#ffae10", "#d44434"]),
-    form: { cups: 36, tube: 0.11, radius: 0.038 },
+    morphs: morphs(
+      ["#f7a40c", "#d0481a"],
+      ["#f08a08", "#b83028"],
+      ["#f0ac1c", "#c25e46"],
+    ),
+    form: { cups: 58, tube: 0.085, radius: 0.047, dome: 0.19, rim: 1 },
   }),
   species({
     id: "tubastraea-violacea",
@@ -340,6 +348,7 @@ export const REEF: ReefData[] = [
       ["#c08088", "#7c3830"],
       ["#ac8898", "#5c3e4a"],
       ["#b89478", "#7e5038"],
+      ["#aeb2b8", "#62626e"],
     ),
   }),
   species({

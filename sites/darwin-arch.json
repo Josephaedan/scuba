@@ -507,5 +507,15 @@
       "depthFalloff": 0.1,
       "source": "divenavigator.com and galapagosscubadiving.com (1-5 kt, prevailing SE to NW across the shelf)."
     }
-  }
+  },
+  "corals": [
+    {
+      "id": "tubastraea-coccinea",
+      "kind": "sun-coral",
+      "name": "Orange Cup Coral",
+      "scientificName": "Tubastraea coccinea",
+      "records": 10,
+      "source": "catalogue/darwin-arch/cc-by-nc.json"
+    }
+  ]
 }
