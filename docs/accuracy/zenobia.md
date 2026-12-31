@@ -75,23 +75,47 @@ Torn edges of openings (`ragged`), the uneven bridge windows, the pale sand colo
 
 ## Recorded Species (Levantine Mediterranean)
 
-- **Exact species entries in `species/`:**
-  - `indian-lionfish` (_Pterois miles_) — invasive Lessepsian species established on MS Zenobia since ~2015 ([GoToDive][GD], [DP Diving][DP]).
-  - `green-turtle` (_Chelonia mydas_) — recorded visiting the superstructure/bridge ([GoToDive][GD]).
-- **Family-look stand-ins (listed in PR):**
-  - `chromis-chromis` (_Chromis chromis_, own entry, checked against Commons photos) — dominant schooling fish visible in photos 1, 6, 7, 8, 10.
-  - `mediterranean-barracuda` (_Sphyraena sphyraena_, own entry): "schools of greater barracudas" and "large dusky groupers" ([Larnaca Region][LR2]).
-  - `dusky-grouper` (_Epinephelus marginatus_, family `grouper`).
-  - `greater-amberjack` (_Seriola dumerili_, family `jack`).
-  - `mediterranean-moray` (_Muraena helena_, family `moray`).
+No peer-reviewed checklist of the wreck was found. Each species below is marked by where it is recorded:
+**wreck** (a source names the Zenobia, or an observation is within about 1 km of it) or **region** (left out unless noted).
 
-  - `diplodus-vulgaris` (_Diplodus vulgaris_, own entry, checked against Commons photos).
+Sources: **LR** the species list for the wreck by [Larnaka Region][LR2]; **EP** [Enalia Physis, _Ecology of the Zenobia
+shipwreck_][EP] (A. Petrou; C. Jimenez and others), slides and photographs; **iNat** `catalogue/zenobia/cc-by-nc.json`
+(CC BY-NC 4.0, within 1 km); **GBIF/OBIS** queries of 2027-01-01 in boxes of about 0.5 to 1.3 km round the wreck, which
+return the same iNaturalist observations and add no survey of the ship. Read on 2027-01-01. Numbers, sizes and places of
+every school, animal and growth piece are **GUESS**.
 
-Also shown as family looks, from the iNaturalist records in `catalogue/zenobia/cc-by-nc.json` (CC BY-NC 4.0): _Balistes capriscus_ (2), _Sparisoma cretense_ (2), _Oblada melanurus_ (2), _Parupeneus forsskali_ (2), _Thalassoma pavo_ (1), _Siganus luridus_ (1, drawn as a surgeonfish). Recorded and with their own entries: _Diplodus vulgaris_ (5), _Pterois miles_ (3), _Seriola dumerili_ (2, family look), _Chromis chromis_ (1).
+| Species                                                                                            | Recorded | Source                    | Drawn as                       |
+| -------------------------------------------------------------------------------------------------- | -------- | ------------------------- | ------------------------------ |
+| _Chromis chromis_, _Diplodus vulgaris_, _Oblada melanurus_                                         | wreck    | LR, iNat                  | own entries, schools           |
+| _Sphyraena sphyraena_, _Seriola dumerili_, _Caranx crysos_                                         | wreck    | LR (iNat for _Seriola_)   | own entries, schools           |
+| _Siganus luridus_                                                                                  | wreck    | LR, iNat                  | own entry, schools             |
+| _Epinephelus marginatus_, _Muraena helena_, _Sargocentron rubrum_, _Fistularia commersonii_        | wreck    | LR                        | own entries                    |
+| _Pterois miles_ (also at the propeller, [Scubaverse][SV]), _Sparisoma cretense_, _Diadema setosum_ | wreck    | LR, iNat                  | own entries                    |
+| _Chelonia mydas_                                                                                   | wreck    | [GoToDive][GD]            | own entry                      |
+| _Balistes capriscus_, _Parupeneus forsskali_, _Thalassoma pavo_                                    | wreck    | LR, iNat                  | family look                    |
+| _Coris julis_, _Apogon imberbis_, _Scorpaena_ sp., _Siganus rivulatus_, _Trachinotus ovatus_       | wreck    | LR                        | family look                    |
+| _Torquigener flavimaculosus_, _Octopus vulgaris_, _Paracentrotus lividus_                          | wreck    | LR                        | family look                    |
+| _Echinaster sepositus_, _Synaptula reciprocans_, _Flabellina affinis_                              | wreck    | iNat (LR for _Synaptula_) | family look                    |
+| _Chondrosia reniformis_, _Sarcotragus foetidus_ / _S. spinosulus_                                  | wreck    | LR, iNat, EP photos       | another sponge's shape         |
+| _Madracis pharensis_, _Phyllangia mouchezii_                                                       | wreck    | LR, EP photos             | another coral's shape          |
+| Orange and red encrusting and branching sponges (not identified), hydroids                         | wreck    | EP photos                 | another species' shape         |
+| _Padina pavonica_, _Sargassum_ sp., _Peyssonnelia_ sp.                                             | wreck    | EP slide 44               | only as the general algal turf |
 
-`mediterranean-barracuda`, `greater-amberjack`, `saddled-bream` and `dusky-spinefoot` have entries whose shape and colours are taken from a near relative already in the guide (_Sphyraena viridensis_, _Caranx crysos_, _Diplodus vulgaris_, _Siganus javus_): a **GUESS**. Where each school gathers, how large it is and the groupers' size (0.8 m) are **GUESS**.
+Recorded on the wreck but **not shown**, because the family's look would be wrong: _Serranus cabrilla_, _S. scriba_ and
+_Epinephelus costae_ (the grouper look is red with blue spots), _Diplodus sargus_ and _Lithognathus mormyrus_ (the
+snapper look is yellow-striped), and the oysters _Pinctada radiata_ and _Spondylus gaederopus_ (no bivalve family).
 
-No tropical corals, reef butterflies, or Indo-Pacific reef fish are included.
+Left out: records only from Larnaca Bay or the region (among them _Sphyraena viridensis_, _Sarpa salpa_,
+_Lagocephalus sceleratus_, _Hermodice carunculata_, _Epinephelus aeneus_, _Mycteroperca rubra_), dolphins (occasional
+visitors in LR), and claims found only in one dive-booking article (spiny lobster, cuttlefish, shrimps, gorgonians,
+hammerheads). Jacks, barracuda, groupers and lionfish are all supported by LR. No tropical reef corals or reef fish are
+included: the hard corals here are Mediterranean cup and crust corals.
+
+`mediterranean-barracuda`, `greater-amberjack`, `saddled-bream` and `dusky-spinefoot` have entries whose shape and colours
+are taken from a near relative (_Sphyraena viridensis_, _Caranx crysos_, _Diplodus vulgaris_, _Siganus javus_): a **GUESS**.
+
+[EP]: https://www.slideshare.net/slideshow/ecology-of-the-zenobia-shipwreck-and-marine-research/36557306
+[SV]: https://scubaverse.com/cyprus-a-closer-look-part-2-the-legendary-zenobia/
 
 ## Respect & Rules
 

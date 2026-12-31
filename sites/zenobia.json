@@ -1050,7 +1050,7 @@
             "id": "passage-stay-0",
             "kind": "column",
             "at": {
-              "x": 5.0,
+              "x": 5,
               "z": 1.8,
               "above": 14.9
             },
@@ -1068,7 +1068,7 @@
             "id": "passage-stay-1",
             "kind": "column",
             "at": {
-              "x": 5.0,
+              "x": 5,
               "z": 6.5,
               "above": 13.4
             },
@@ -1088,7 +1088,7 @@
             "at": {
               "x": 5.3,
               "z": 3.4,
-              "above": 12.0
+              "above": 12
             },
             "to": {
               "x": 5.3,
@@ -1294,7 +1294,7 @@
             "id": "stanchion-3",
             "kind": "column",
             "at": {
-              "aft": 62.0,
+              "aft": 62,
               "starboard": 13.9,
               "above": 19.2
             },
@@ -1317,7 +1317,7 @@
               "above": 19.2
             },
             "to": {
-              "aft": 62.0,
+              "aft": 62,
               "starboard": 15.2,
               "above": 19.2
             },
@@ -1438,7 +1438,7 @@
             "id": "stanchion-8",
             "kind": "column",
             "at": {
-              "aft": 74.0,
+              "aft": 74,
               "starboard": 13.9,
               "above": 19.2
             },
@@ -1461,7 +1461,7 @@
               "above": 19.2
             },
             "to": {
-              "aft": 74.0,
+              "aft": 74,
               "starboard": 15.2,
               "above": 19.2
             },
@@ -1492,7 +1492,7 @@
             "id": "top-rail-9",
             "kind": "column",
             "at": {
-              "aft": 74.0,
+              "aft": 74,
               "starboard": 15.2,
               "above": 19.2
             },
@@ -1546,7 +1546,7 @@
             "id": "stanchion-12",
             "kind": "column",
             "at": {
-              "aft": 86.0,
+              "aft": 86,
               "starboard": 13.9,
               "above": 19.2
             },
@@ -1569,7 +1569,7 @@
               "above": 19.2
             },
             "to": {
-              "aft": 86.0,
+              "aft": 86,
               "starboard": 15.2,
               "above": 19.2
             },
@@ -1600,7 +1600,7 @@
             "id": "top-rail-13",
             "kind": "column",
             "at": {
-              "aft": 86.0,
+              "aft": 86,
               "starboard": 15.2,
               "above": 19.2
             },
@@ -1726,7 +1726,7 @@
             "id": "stanchion-17",
             "kind": "column",
             "at": {
-              "aft": 98.0,
+              "aft": 98,
               "starboard": 13.9,
               "above": 19.2
             },
@@ -1749,7 +1749,7 @@
               "above": 19.2
             },
             "to": {
-              "aft": 98.0,
+              "aft": 98,
               "starboard": 15.2,
               "above": 19.2
             },
@@ -1834,7 +1834,7 @@
             "id": "stanchion-21",
             "kind": "column",
             "at": {
-              "aft": 110.0,
+              "aft": 110,
               "starboard": 13.9,
               "above": 19.2
             },
@@ -1857,7 +1857,7 @@
               "above": 19.2
             },
             "to": {
-              "aft": 110.0,
+              "aft": 110,
               "starboard": 15.2,
               "above": 19.2
             },
@@ -1888,7 +1888,7 @@
             "id": "top-rail-22",
             "kind": "column",
             "at": {
-              "aft": 110.0,
+              "aft": 110,
               "starboard": 15.2,
               "above": 19.2
             },
@@ -2050,7 +2050,7 @@
             "id": "stanchion-29",
             "kind": "column",
             "at": {
-              "aft": 134.0,
+              "aft": 134,
               "starboard": 13.9,
               "above": 19.2
             },
@@ -2086,7 +2086,7 @@
             "id": "top-rail-30",
             "kind": "column",
             "at": {
-              "aft": 134.0,
+              "aft": 134,
               "starboard": 15.2,
               "above": 19.2
             },
@@ -2212,7 +2212,7 @@
             "id": "stanchion-34",
             "kind": "column",
             "at": {
-              "aft": 146.0,
+              "aft": 146,
               "starboard": 13.9,
               "above": 19.2
             },
@@ -2235,7 +2235,7 @@
               "above": 19.2
             },
             "to": {
-              "aft": 146.0,
+              "aft": 146,
               "starboard": 15.2,
               "above": 19.2
             },
@@ -2266,7 +2266,7 @@
             "id": "top-rail-35",
             "kind": "column",
             "at": {
-              "aft": 146.0,
+              "aft": 146,
               "starboard": 15.2,
               "above": 19.2
             },
@@ -2362,7 +2362,7 @@
             },
             "to": {
               "x": -15.5,
-              "z": -37.0,
+              "z": -37,
               "above": 26.95
             },
             "radius": 0.1,
@@ -2380,7 +2380,7 @@
             },
             "to": {
               "x": -15.5,
-              "z": -29.0,
+              "z": -29,
               "above": 26.95
             },
             "radius": 0.1,
@@ -2412,7 +2412,7 @@
             "at": {
               "x": -9.6,
               "z": -37.1,
-              "above": 27.0
+              "above": 27
             },
             "to": {
               "x": -16.55,
@@ -2448,7 +2448,7 @@
             "at": {
               "x": -9.6,
               "z": -26.6,
-              "above": 27.0
+              "above": 27
             },
             "to": {
               "x": -16.55,
@@ -2569,7 +2569,7 @@
             "id": "stalk-0",
             "kind": "column",
             "at": {
-              "aft": 30.0,
+              "aft": 30,
               "starboard": 13.6,
               "above": 3.18
             },
@@ -3435,7 +3435,7 @@
             "at": {
               "aft": 55.15,
               "starboard": 13.6,
-              "above": 3.0
+              "above": 3
             },
             "to": {
               "aft": 55.14,
@@ -3726,7 +3726,7 @@
               "above": 4.28
             },
             "to": {
-              "aft": 61.0,
+              "aft": 61,
               "starboard": 14.88,
               "above": 4.02
             },
@@ -4339,7 +4339,7 @@
             },
             "to": {
               "aft": 76.31,
-              "starboard": 15.0,
+              "starboard": 15,
               "above": 3.83
             },
             "radius": 0.076,
@@ -4623,7 +4623,7 @@
             "at": {
               "aft": 83.42,
               "starboard": 13.6,
-              "above": 3.0
+              "above": 3
             },
             "to": {
               "aft": 83.87,
@@ -6713,7 +6713,94 @@
             "guess": true
           }
         ],
-        "closeSchools": true
+        "closeSchools": true,
+        "garden": [
+          {
+            "species": "xestospongia-testudinaria",
+            "count": 260,
+            "size": [0.3, 0.75],
+            "morphs": [3],
+            "mute": 0.45,
+            "source": "Growth recorded on the wreck (see this site's corals and docs/accuracy/zenobia.md); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "monanchora-clathrata",
+            "count": 2600,
+            "size": [0.45, 1.3],
+            "mute": 0.05,
+            "source": "Growth recorded on the wreck (see this site's corals and docs/accuracy/zenobia.md); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "encrusting-coral",
+            "count": 900,
+            "size": [0.4, 1],
+            "morphs": [1, 3],
+            "mute": 0.3,
+            "source": "Growth recorded on the wreck (see this site's corals and docs/accuracy/zenobia.md); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "balanophyllia-elegans",
+            "count": 1800,
+            "size": [0.2, 0.45],
+            "mute": 0.3,
+            "source": "Growth recorded on the wreck (see this site's corals and docs/accuracy/zenobia.md); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "acanthella-cavernosa",
+            "count": 900,
+            "size": [0.25, 0.65],
+            "mute": 0.1,
+            "source": "Growth recorded on the wreck (see this site's corals and docs/accuracy/zenobia.md); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "tethya-californiana",
+            "count": 500,
+            "size": [0.22, 0.5],
+            "mute": 0.6,
+            "source": "Growth recorded on the wreck (see this site's corals and docs/accuracy/zenobia.md); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "hydroid",
+            "count": 2000,
+            "size": [0.4, 0.9],
+            "mute": 0.2,
+            "source": "Growth recorded on the wreck (see this site's corals and docs/accuracy/zenobia.md); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "turf",
+            "count": 1600,
+            "size": [0.35, 0.8],
+            "morphs": [1, 4],
+            "mute": 0.2,
+            "source": "Growth recorded on the wreck (see this site's corals and docs/accuracy/zenobia.md); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "balanophyllia-elegans",
+            "count": 700,
+            "size": [0.2, 0.4],
+            "on": "shade",
+            "mute": 0.2,
+            "source": "Growth recorded on the wreck (see this site's corals and docs/accuracy/zenobia.md); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "monanchora-clathrata",
+            "count": 800,
+            "size": [0.4, 1],
+            "on": "shade",
+            "mute": 0.2,
+            "source": "Growth recorded on the wreck (see this site's corals and docs/accuracy/zenobia.md); numbers, sizes and places are guesses",
+            "guess": true
+          }
+        ]
       }
     ]
   },
@@ -6721,7 +6808,9 @@
     {
       "id": "indian-lionfish",
       "stream": "own",
-      "records": 3
+      "records": 3,
+      "abundance": 3,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01); a school at the propeller, https://scubaverse.com/cyprus-a-closer-look-part-2-the-legendary-zenobia/. On the wreck; numbers and places are guesses."
     },
     {
       "id": "green-turtle",
@@ -6738,9 +6827,37 @@
         },
         "guess": true
       },
-      "abundance": 0.7,
+      "abundance": 4.2,
       "records": 1,
-      "spread": 2.5
+      "spread": 2.5,
+      "alsoAt": [
+        {
+          "x": -14,
+          "depth": 13.5,
+          "z": -40
+        },
+        {
+          "x": -3,
+          "depth": 12.5,
+          "z": -8
+        },
+        {
+          "x": 1,
+          "depth": 13,
+          "z": 42
+        },
+        {
+          "x": -14,
+          "depth": 21,
+          "z": 12
+        },
+        {
+          "x": -8,
+          "depth": 13,
+          "z": -70
+        }
+      ],
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
     },
     {
       "id": "mediterranean-barracuda",
@@ -6754,7 +6871,25 @@
         "guess": true
       },
       "spread": 2.5,
-      "abundance": 1
+      "abundance": 8,
+      "alsoAt": [
+        {
+          "x": 15,
+          "depth": 18,
+          "z": -20
+        },
+        {
+          "x": -15,
+          "depth": 12,
+          "z": 22
+        },
+        {
+          "x": -8,
+          "depth": 21,
+          "z": 98
+        }
+      ],
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
     },
     {
       "id": "dusky-grouper",
@@ -6762,8 +6897,9 @@
       "scientificName": "Epinephelus marginatus",
       "family": "grouper",
       "stream": "own",
-      "abundance": 3,
-      "size": 0.8
+      "abundance": 4,
+      "size": 0.8,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
     },
     {
       "id": "greater-amberjack",
@@ -6778,11 +6914,26 @@
         "guess": true
       },
       "spread": 2,
-      "abundance": 1
+      "abundance": 4,
+      "alsoAt": [
+        {
+          "x": -19,
+          "depth": 24,
+          "z": 28
+        },
+        {
+          "x": -4,
+          "depth": 20,
+          "z": 102
+        }
+      ],
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
     },
     {
       "id": "muraena-helena",
-      "stream": "own"
+      "stream": "own",
+      "abundance": 2,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
     },
     {
       "id": "diplodus-vulgaris",
@@ -6796,8 +6947,31 @@
         "guess": true
       },
       "records": 5,
-      "abundance": 0.6,
-      "spread": 2.5
+      "abundance": 4,
+      "spread": 2.5,
+      "alsoAt": [
+        {
+          "x": -13,
+          "depth": 28,
+          "z": -20
+        },
+        {
+          "x": -13,
+          "depth": 19,
+          "z": -50
+        },
+        {
+          "x": -16,
+          "depth": 37,
+          "z": 14
+        },
+        {
+          "x": -1,
+          "depth": 13.5,
+          "z": -28
+        }
+      ],
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
     },
     {
       "id": "grey-triggerfish",
@@ -6805,12 +6979,16 @@
       "scientificName": "Balistes capriscus",
       "family": "triggerfish",
       "records": 2,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 4,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
     },
     {
       "id": "sparisoma-cretense",
       "records": 2,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 4,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
     },
     {
       "id": "saddled-bream",
@@ -6825,7 +7003,25 @@
         "guess": true
       },
       "spread": 3.5,
-      "abundance": 1
+      "abundance": 6,
+      "alsoAt": [
+        {
+          "x": -16,
+          "depth": 13,
+          "z": -45
+        },
+        {
+          "x": -15,
+          "depth": 18,
+          "z": 58
+        },
+        {
+          "x": 5,
+          "depth": 11.5,
+          "z": 2
+        }
+      ],
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
     },
     {
       "id": "red-sea-goatfish",
@@ -6833,7 +7029,9 @@
       "scientificName": "Parupeneus forsskali",
       "family": "goatfish",
       "records": 2,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 6,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
     },
     {
       "id": "ornate-wrasse",
@@ -6841,17 +7039,258 @@
       "scientificName": "Thalassoma pavo",
       "family": "wrasse",
       "records": 1,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 12,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
     },
     {
       "id": "dusky-spinefoot",
       "records": 1,
       "stream": "own",
       "station": {
-        "school": { "x": -11, "depth": 13.5, "z": 47 },
+        "school": {
+          "x": -11,
+          "depth": 13.5,
+          "z": 47
+        },
         "guess": true
       },
-      "spread": 3
+      "spread": 3,
+      "abundance": 5,
+      "alsoAt": [
+        {
+          "x": -13,
+          "depth": 17,
+          "z": -30
+        },
+        {
+          "x": 3,
+          "depth": 13,
+          "z": 66
+        },
+        {
+          "x": -12,
+          "depth": 30,
+          "z": -4
+        }
+      ],
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "caranx-crysos",
+      "stream": "own",
+      "abundance": 0.8,
+      "spread": 3.5,
+      "station": {
+        "school": {
+          "x": -19,
+          "depth": 11.5,
+          "z": -18
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": -8,
+          "depth": 12,
+          "z": 72
+        }
+      ],
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "mediterranean-rainbow-wrasse",
+      "name": "Mediterranean Rainbow Wrasse",
+      "scientificName": "Coris julis",
+      "family": "wrasse",
+      "stream": "own",
+      "abundance": 10,
+      "size": 0.18,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "sargocentron-rubrum",
+      "stream": "own",
+      "abundance": 6,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "cardinalfish",
+      "name": "Mediterranean Cardinalfish",
+      "scientificName": "Apogon imberbis",
+      "family": "cardinalfish",
+      "stream": "own",
+      "abundance": 7,
+      "size": 0.11,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "red-scorpionfish",
+      "name": "Red Scorpionfish",
+      "scientificName": "Scorpaena sp.",
+      "family": "scorpionfish",
+      "stream": "own",
+      "abundance": 6,
+      "size": 0.25,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "marbled-spinefoot",
+      "name": "Marbled Spinefoot",
+      "scientificName": "Siganus rivulatus",
+      "family": "surgeonfish",
+      "stream": "own",
+      "abundance": 5,
+      "size": 0.22,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "pompano",
+      "name": "Pompano",
+      "scientificName": "Trachinotus ovatus",
+      "family": "jack",
+      "stream": "own",
+      "abundance": 4,
+      "size": 0.4,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "yellowspotted-puffer",
+      "name": "Yellowspotted Pufferfish",
+      "scientificName": "Torquigener flavimaculosus",
+      "family": "pufferfish",
+      "stream": "own",
+      "abundance": 3,
+      "size": 0.14,
+      "depth": {
+        "shallow": 30,
+        "deep": 43
+      },
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "fistularia-commersonii",
+      "stream": "own",
+      "abundance": 3,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "common-octopus",
+      "name": "Common Octopus",
+      "scientificName": "Octopus vulgaris",
+      "family": "octopus",
+      "stream": "own",
+      "abundance": 5,
+      "size": 0.6,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "diadema-setosum",
+      "stream": "own",
+      "abundance": 9,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "purple-sea-urchin",
+      "name": "Purple Sea Urchin",
+      "scientificName": "Paracentrotus lividus",
+      "family": "urchin",
+      "stream": "own",
+      "abundance": 12,
+      "size": 0.11,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01) On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "mediterranean-red-sea-star",
+      "name": "Mediterranean Red Sea Star",
+      "scientificName": "Echinaster sepositus",
+      "family": "sea-star",
+      "stream": "own",
+      "abundance": 8,
+      "size": 0.18,
+      "records": 1,
+      "source": "catalogue/zenobia/cc-by-nc.json (iNaturalist within 1 km, CC BY-NC 4.0). On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "synaptula-reciprocans",
+      "name": "Worm Sea Cucumber",
+      "scientificName": "Synaptula reciprocans",
+      "family": "sea-cucumber",
+      "stream": "own",
+      "abundance": 14,
+      "size": 0.2,
+      "records": 3,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01); catalogue/zenobia/cc-by-nc.json. On the wreck; numbers and places are guesses."
+    },
+    {
+      "id": "flabellina-affinis",
+      "name": "Mediterranean Violet Aeolid",
+      "scientificName": "Flabellina affinis",
+      "family": "nudibranch",
+      "stream": "own",
+      "abundance": 2,
+      "size": 0.035,
+      "records": 1,
+      "source": "catalogue/zenobia/cc-by-nc.json (iNaturalist within 1 km, CC BY-NC 4.0). On the wreck; numbers and places are guesses."
+    }
+  ],
+  "corals": [
+    {
+      "id": "balanophyllia-elegans",
+      "kind": "sun-coral",
+      "name": "Hidden Cup Coral",
+      "scientificName": "Phyllangia mouchezii",
+      "guess": true,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01); cup corals in the photos of Enalia Physis (A. Petrou; C. Jimenez and others), Ecology of the Zenobia shipwreck, https://www.slideshare.net/slideshow/ecology-of-the-zenobia-shipwreck-and-marine-research/36557306 (retrieved 2027-01-01). Drawn with another species' shape."
+    },
+    {
+      "id": "encrusting-coral",
+      "kind": "hard-coral",
+      "name": "Cave Star Coral",
+      "scientificName": "Madracis pharensis",
+      "guess": true,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01). Drawn with another species' shape."
+    },
+    {
+      "id": "monanchora-clathrata",
+      "kind": "sponge",
+      "name": "Encrusting Sponges",
+      "scientificName": "Porifera",
+      "guess": true,
+      "source": "Orange and red crusts in the photos of Enalia Physis (A. Petrou; C. Jimenez and others), Ecology of the Zenobia shipwreck, https://www.slideshare.net/slideshow/ecology-of-the-zenobia-shipwreck-and-marine-research/36557306 (retrieved 2027-01-01). Drawn with another species' shape."
+    },
+    {
+      "id": "acanthella-cavernosa",
+      "kind": "sponge",
+      "name": "Orange Branching Sponge",
+      "scientificName": "Porifera",
+      "guess": true,
+      "source": "Photos of Enalia Physis (A. Petrou; C. Jimenez and others), Ecology of the Zenobia shipwreck, https://www.slideshare.net/slideshow/ecology-of-the-zenobia-shipwreck-and-marine-research/36557306 (retrieved 2027-01-01). Drawn with another species' shape."
+    },
+    {
+      "id": "tethya-californiana",
+      "kind": "sponge",
+      "name": "Kidney Sponge",
+      "scientificName": "Chondrosia reniformis",
+      "records": 2,
+      "guess": true,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01); catalogue/zenobia/cc-by-nc.json. Drawn with another species' shape."
+    },
+    {
+      "id": "xestospongia-testudinaria",
+      "kind": "sponge",
+      "name": "Black Leather Sponge",
+      "scientificName": "Sarcotragus foetidus",
+      "guess": true,
+      "source": "Larnaka Region, species list for the Zenobia wreck, https://larnakaregion.com/zenobia-wreck (retrieved 2027-01-01); S. spinosulus in catalogue/zenobia/cc-by-nc.json; photos of Enalia Physis (A. Petrou; C. Jimenez and others), Ecology of the Zenobia shipwreck, https://www.slideshare.net/slideshow/ecology-of-the-zenobia-shipwreck-and-marine-research/36557306 (retrieved 2027-01-01). Drawn with another species' shape."
+    },
+    {
+      "id": "hydroid",
+      "kind": "hydroid",
+      "name": "Hydroids",
+      "scientificName": "Hydrozoa",
+      "guess": true,
+      "source": "Hydroid-like stalks and fuzz in Zenobia_2003_2.jpg and the photos of Enalia Physis (A. Petrou; C. Jimenez and others), Ecology of the Zenobia shipwreck, https://www.slideshare.net/slideshow/ecology-of-the-zenobia-shipwreck-and-marine-research/36557306 (retrieved 2027-01-01); identification is a guess."
     }
   ]
 }
