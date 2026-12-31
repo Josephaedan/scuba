@@ -141,8 +141,13 @@ fn cells(q:vec3f)->V{
  }else if(part==0){
   if(dot(n,V_)<0.){n=-n;}
   let a=atan2(i.q.z,i.q.x);
-  alb=i.trunk*(.75+.5*vn(i.q*23.))*(.88+.24*smoothstep(-.2,.7,sin(a*44.)));
-  let v=cells(i.q/.02);alb=mix(alb,mix(i.col,i.trunk,.5),(1.-smoothstep(.12,.3,v.a))*(1.-smoothstep(.2,.5,foot/.02)));
+  if(i.k.x<.00001){
+   // a kind with next to no cell has a smooth, plain column: no pale dots, and only faint fine lines
+   alb=i.trunk*(.92+.16*vn(i.q*23.))*(.97+.06*smoothstep(-.2,.7,sin(a*44.)));
+  }else{
+   alb=i.trunk*(.75+.5*vn(i.q*23.))*(.88+.24*smoothstep(-.2,.7,sin(a*44.)));
+   let v=cells(i.q/.02);alb=mix(alb,mix(i.col,i.trunk,.5),(1.-smoothstep(.12,.3,v.a))*(1.-smoothstep(.2,.5,foot/.02)));
+  }
   glow=.5;wet=.05;
  }else if(part==4){
   if(dot(n,V_)<0.){n=-n;}

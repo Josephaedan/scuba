@@ -106,9 +106,11 @@ export const REEF: ReefData[] = [
     feeds: ANEMONE,
     sway: 0.04,
     wave: 0.05,
+    // next to none: the shader draws this kind's column plain
+    cell: 1e-6,
     // the first two are chosen by the tan pieces of the prototype's growth list, the last two by the purple
     morphs: morphs(
-      ["#bdb594", "#97305e"],
+      ["#bdb594", "#743656"],
       ["#a08858", "#542832"],
       ["#a897bc", "#663280"],
       ["#b2bc8a", "#1f6e68"],
