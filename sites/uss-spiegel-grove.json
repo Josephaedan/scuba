@@ -17,56 +17,70 @@
     "sea-fan": 0,
     "anemone": 0,
     "hard-coral": 0,
-    "sun-coral": 0,
+    "sun-coral": 1,
     "whip-coral": 0,
-    "black-coral": 0.5,
-    "sponge": 0.6,
-    "hydroid": 0.8,
-    "turf": 1,
-    "source": "Wikimedia Commons photos of the wreck: pale fuzz, red and orange sponge patches and a few dark bushes; no Indo-Pacific corals are placed"
+    "black-coral": 0,
+    "sponge": 2,
+    "hydroid": 1.4,
+    "turf": 2.2,
+    "source": "Sponges from the 2006 survey of this wreck, orange cup corals and oysters from the 2012 collections (see corals and surfaces); hydroid and turf amounts from Wikimedia Commons photos of the wreck. No soft corals or black coral are recorded on her. Amounts are guesses"
   },
   "corals": [
     {
+      "id": "tubastraea-coccinea",
+      "kind": "sun-coral",
+      "name": "Orange Cup Coral",
+      "scientificName": "Tubastraea coccinea",
+      "records": 1,
+      "source": "Recorded on this wreck: Bieler et al. 2017, PeerJ 5:e3158 (CC BY 4.0, https://doi.org/10.7717/peerj.3158), large populations; iNaturalist observation 421223373 (CC BY-NC 4.0)"
+    },
+    {
+      "id": "annella-mollis",
+      "kind": "sea-fan",
+      "name": "Deepwater Sea Fan",
+      "scientificName": "Iciligorgia schrammi",
+      "morphs": [0, 2],
+      "records": 1,
+      "source": "Recorded on this wreck: iNaturalist observation 421221681, at this wreck (CC BY-NC 4.0, https://www.inaturalist.org/observations/421221681). Drawn with the giant sea fan's shape"
+    },
+    {
+      "id": "porites",
+      "kind": "hard-coral",
+      "name": "Young Hard Corals",
+      "scientificName": "Scleractinia",
+      "source": "Recorded on this wreck: Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks: a few small hard coral recruits in 2006, many more and of more kinds in 2008; no species named"
+    },
+    {
       "id": "monanchora-clathrata",
       "kind": "sponge",
-      "name": "Red Encrusting Sponge",
-      "scientificName": "Monanchora arbuscula",
-      "guess": true
+      "name": "Overgrowing Sponge",
+      "scientificName": "Desmapsamma anchorata",
+      "morphs": [0, 2],
+      "source": "Recorded on this wreck: Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks; the highest cover of any sponge"
     },
     {
       "id": "tube-sponge",
       "kind": "sponge",
-      "name": "Branching Tube Sponge",
+      "name": "Branching Vase Sponge",
       "scientificName": "Callyspongia vaginalis",
-      "guess": true
-    },
-    {
-      "id": "xestospongia-testudinaria",
-      "kind": "sponge",
-      "name": "Giant Barrel Sponge",
-      "scientificName": "Xestospongia muta",
-      "guess": true
+      "morphs": [0, 2],
+      "source": "Recorded on this wreck: Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks; with Callyspongia fallax the largest sponges there"
     },
     {
       "id": "acanthella-cavernosa",
       "kind": "sponge",
-      "name": "Orange Elephant Ear Sponge",
-      "scientificName": "Agelas clathrodes",
-      "guess": true
+      "name": "Orange Lumpy Sponge",
+      "scientificName": "Scopalina ruetzleri",
+      "morphs": [0, 2],
+      "source": "Recorded on this wreck: Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks; a later arrival of 2008, at very low numbers"
     },
     {
       "id": "hydroid",
       "kind": "hydroid",
-      "name": "Stinging Hydroid",
-      "scientificName": "Aglaophenia sp.",
-      "guess": true
-    },
-    {
-      "id": "antipathes",
-      "kind": "black-coral",
-      "name": "Bushy Black Coral",
-      "scientificName": "Antipathes sp.",
-      "guess": true
+      "name": "Hydroids",
+      "scientificName": "Hydrozoa",
+      "guess": true,
+      "source": "Wikimedia Commons photos of the wreck: pale fuzz. No survey names a hydroid on her"
     }
   ],
   "surfaces": {
@@ -89,6 +103,10 @@
       {
         "material": "barnacles",
         "amount": 0.45
+      },
+      {
+        "material": "oysters",
+        "amount": 0.35
       }
     ]
   },
@@ -161,6 +179,461 @@
         "fuzz": [0.27, 0.32, 0.25],
         "growthKind": "coral",
         "source": "Thomaston-class dock landing ship, 510 x 84 ft (NavSource, Wikipedia), upright on her keel since July 2005. Heading 068 measured by eye from the NOAA BlueTopo hillshade (which end is the bow read from the open well aft). Hull depth and keel depth fitted to BlueTopo depths: sand 39 to 42 m, well floor 37 to 38 m, main deck about 29 m.",
+        "without": [
+          "xestospongia-testudinaria",
+          "antipathes",
+          "acanthella-cavernosa"
+        ],
+        "gorgonians": [
+          {
+            "species": "annella-mollis",
+            "count": 20,
+            "size": [0.8, 1.5],
+            "morphs": [0, 2],
+            "source": "iNaturalist observation 421221681, at this wreck (CC BY-NC 4.0, https://www.inaturalist.org/observations/421221681); numbers, sizes and places are guesses. None were found in the 2006 survey",
+            "guess": true
+          },
+          {
+            "species": "tubastraea-coccinea",
+            "count": 1900,
+            "size": [0.12, 0.3],
+            "clump": 3,
+            "morphs": [0, 1, 2],
+            "source": "Bieler et al. 2017, PeerJ 5:e3158 (CC BY 4.0, https://doi.org/10.7717/peerj.3158): large populations on this wreck; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "tube-sponge",
+            "count": 320,
+            "size": [0.4, 1.0],
+            "morphs": [0, 2],
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks: the largest sponges there, standing well above the decks; numbers, sizes and places are guesses",
+            "guess": true,
+            "tint": [1.15, 1, 0.85]
+          },
+          {
+            "species": "acanthella-cavernosa",
+            "count": 30,
+            "size": [0.08, 0.18],
+            "morphs": [0, 2],
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks: very low numbers; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "tube-sponge",
+            "count": 40,
+            "size": [0.6, 1.3],
+            "morphs": [0, 2],
+            "clump": 3,
+            "near": {
+              "x": 8,
+              "z": -14,
+              "depth": 21,
+              "radius": 11,
+              "source": "place guessed: the start",
+              "guess": true
+            },
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks: the largest sponges there, standing well above the decks; numbers, sizes and places are guesses",
+            "guess": true,
+            "tint": [1.15, 1, 0.85]
+          },
+          {
+            "species": "tubastraea-coccinea",
+            "count": 150,
+            "size": [0.14, 0.3],
+            "morphs": [0, 1, 2],
+            "clump": 5,
+            "near": {
+              "x": 8,
+              "z": -14,
+              "depth": 21,
+              "radius": 11,
+              "source": "place guessed: the start",
+              "guess": true
+            },
+            "source": "Bieler et al. 2017, PeerJ 5:e3158 (CC BY 4.0, https://doi.org/10.7717/peerj.3158): large populations on this wreck; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "monanchora-clathrata",
+            "count": 35,
+            "size": [0.3, 0.6],
+            "morphs": [0, 2],
+            "clump": 2,
+            "near": {
+              "x": 8,
+              "z": -14,
+              "depth": 21,
+              "radius": 11,
+              "source": "place guessed: the start",
+              "guess": true
+            },
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "annella-mollis",
+            "count": 4,
+            "size": [0.9, 1.4],
+            "morphs": [0, 2],
+            "clump": 1,
+            "near": {
+              "x": 8,
+              "z": -14,
+              "depth": 21,
+              "radius": 11,
+              "source": "place guessed: the start",
+              "guess": true
+            },
+            "source": "iNaturalist observation 421221681, at this wreck (CC BY-NC 4.0, https://www.inaturalist.org/observations/421221681); numbers, sizes and places are guesses. None were found in the 2006 survey",
+            "guess": true
+          },
+          {
+            "species": "tube-sponge",
+            "count": 40,
+            "size": [0.6, 1.3],
+            "morphs": [0, 2],
+            "clump": 3,
+            "near": {
+              "x": 16,
+              "z": -7,
+              "depth": 18,
+              "radius": 10,
+              "source": "place guessed: the superstructure",
+              "guess": true
+            },
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks: the largest sponges there, standing well above the decks; numbers, sizes and places are guesses",
+            "guess": true,
+            "tint": [1.15, 1, 0.85]
+          },
+          {
+            "species": "tubastraea-coccinea",
+            "count": 150,
+            "size": [0.14, 0.3],
+            "morphs": [0, 1, 2],
+            "clump": 5,
+            "near": {
+              "x": 16,
+              "z": -7,
+              "depth": 18,
+              "radius": 10,
+              "source": "place guessed: the superstructure",
+              "guess": true
+            },
+            "source": "Bieler et al. 2017, PeerJ 5:e3158 (CC BY 4.0, https://doi.org/10.7717/peerj.3158): large populations on this wreck; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "monanchora-clathrata",
+            "count": 35,
+            "size": [0.3, 0.6],
+            "morphs": [0, 2],
+            "clump": 2,
+            "near": {
+              "x": 16,
+              "z": -7,
+              "depth": 18,
+              "radius": 10,
+              "source": "place guessed: the superstructure",
+              "guess": true
+            },
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "annella-mollis",
+            "count": 4,
+            "size": [0.9, 1.4],
+            "morphs": [0, 2],
+            "clump": 1,
+            "near": {
+              "x": 16,
+              "z": -7,
+              "depth": 18,
+              "radius": 10,
+              "source": "place guessed: the superstructure",
+              "guess": true
+            },
+            "source": "iNaturalist observation 421221681, at this wreck (CC BY-NC 4.0, https://www.inaturalist.org/observations/421221681); numbers, sizes and places are guesses. None were found in the 2006 survey",
+            "guess": true
+          },
+          {
+            "species": "tube-sponge",
+            "count": 40,
+            "size": [0.6, 1.3],
+            "morphs": [0, 2],
+            "clump": 3,
+            "near": {
+              "x": -25,
+              "z": -1,
+              "depth": 22,
+              "radius": 10,
+              "source": "place guessed: the cranes",
+              "guess": true
+            },
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks: the largest sponges there, standing well above the decks; numbers, sizes and places are guesses",
+            "guess": true,
+            "tint": [1.15, 1, 0.85]
+          },
+          {
+            "species": "tubastraea-coccinea",
+            "count": 150,
+            "size": [0.14, 0.3],
+            "morphs": [0, 1, 2],
+            "clump": 5,
+            "near": {
+              "x": -25,
+              "z": -1,
+              "depth": 22,
+              "radius": 10,
+              "source": "place guessed: the cranes",
+              "guess": true
+            },
+            "source": "Bieler et al. 2017, PeerJ 5:e3158 (CC BY 4.0, https://doi.org/10.7717/peerj.3158): large populations on this wreck; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "monanchora-clathrata",
+            "count": 35,
+            "size": [0.3, 0.6],
+            "morphs": [0, 2],
+            "clump": 2,
+            "near": {
+              "x": -25,
+              "z": -1,
+              "depth": 22,
+              "radius": 10,
+              "source": "place guessed: the cranes",
+              "guess": true
+            },
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "annella-mollis",
+            "count": 4,
+            "size": [0.9, 1.4],
+            "morphs": [0, 2],
+            "clump": 1,
+            "near": {
+              "x": -25,
+              "z": -1,
+              "depth": 22,
+              "radius": 10,
+              "source": "place guessed: the cranes",
+              "guess": true
+            },
+            "source": "iNaturalist observation 421221681, at this wreck (CC BY-NC 4.0, https://www.inaturalist.org/observations/421221681); numbers, sizes and places are guesses. None were found in the 2006 survey",
+            "guess": true
+          },
+          {
+            "species": "tube-sponge",
+            "count": 40,
+            "size": [0.6, 1.3],
+            "morphs": [0, 2],
+            "clump": 3,
+            "near": {
+              "x": -38,
+              "z": 15,
+              "depth": 30,
+              "radius": 14,
+              "source": "place guessed: the well deck",
+              "guess": true
+            },
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks: the largest sponges there, standing well above the decks; numbers, sizes and places are guesses",
+            "guess": true,
+            "tint": [1.15, 1, 0.85]
+          },
+          {
+            "species": "tubastraea-coccinea",
+            "count": 150,
+            "size": [0.14, 0.3],
+            "morphs": [0, 1, 2],
+            "clump": 5,
+            "near": {
+              "x": -38,
+              "z": 15,
+              "depth": 30,
+              "radius": 14,
+              "source": "place guessed: the well deck",
+              "guess": true
+            },
+            "source": "Bieler et al. 2017, PeerJ 5:e3158 (CC BY 4.0, https://doi.org/10.7717/peerj.3158): large populations on this wreck; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "monanchora-clathrata",
+            "count": 35,
+            "size": [0.3, 0.6],
+            "morphs": [0, 2],
+            "clump": 2,
+            "near": {
+              "x": -38,
+              "z": 15,
+              "depth": 30,
+              "radius": 14,
+              "source": "place guessed: the well deck",
+              "guess": true
+            },
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "annella-mollis",
+            "count": 4,
+            "size": [0.9, 1.4],
+            "morphs": [0, 2],
+            "clump": 1,
+            "near": {
+              "x": -38,
+              "z": 15,
+              "depth": 30,
+              "radius": 14,
+              "source": "place guessed: the well deck",
+              "guess": true
+            },
+            "source": "iNaturalist observation 421221681, at this wreck (CC BY-NC 4.0, https://www.inaturalist.org/observations/421221681); numbers, sizes and places are guesses. None were found in the 2006 survey",
+            "guess": true
+          },
+          {
+            "species": "tube-sponge",
+            "count": 40,
+            "size": [0.6, 1.3],
+            "morphs": [0, 2],
+            "clump": 3,
+            "near": {
+              "x": 66,
+              "z": -27,
+              "depth": 26,
+              "radius": 13,
+              "source": "place guessed: the bow",
+              "guess": true
+            },
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks: the largest sponges there, standing well above the decks; numbers, sizes and places are guesses",
+            "guess": true,
+            "tint": [1.15, 1, 0.85]
+          },
+          {
+            "species": "tubastraea-coccinea",
+            "count": 150,
+            "size": [0.14, 0.3],
+            "morphs": [0, 1, 2],
+            "clump": 5,
+            "near": {
+              "x": 66,
+              "z": -27,
+              "depth": 26,
+              "radius": 13,
+              "source": "place guessed: the bow",
+              "guess": true
+            },
+            "source": "Bieler et al. 2017, PeerJ 5:e3158 (CC BY 4.0, https://doi.org/10.7717/peerj.3158): large populations on this wreck; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "monanchora-clathrata",
+            "count": 35,
+            "size": [0.3, 0.6],
+            "morphs": [0, 2],
+            "clump": 2,
+            "near": {
+              "x": 66,
+              "z": -27,
+              "depth": 26,
+              "radius": 13,
+              "source": "place guessed: the bow",
+              "guess": true
+            },
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "annella-mollis",
+            "count": 4,
+            "size": [0.9, 1.4],
+            "morphs": [0, 2],
+            "clump": 1,
+            "near": {
+              "x": 66,
+              "z": -27,
+              "depth": 26,
+              "radius": 13,
+              "source": "place guessed: the bow",
+              "guess": true
+            },
+            "source": "iNaturalist observation 421221681, at this wreck (CC BY-NC 4.0, https://www.inaturalist.org/observations/421221681); numbers, sizes and places are guesses. None were found in the 2006 survey",
+            "guess": true
+          },
+          {
+            "species": "tube-sponge",
+            "count": 40,
+            "size": [0.6, 1.3],
+            "morphs": [0, 2],
+            "clump": 3,
+            "near": {
+              "x": -68,
+              "z": 28,
+              "depth": 30,
+              "radius": 13,
+              "source": "place guessed: the stern",
+              "guess": true
+            },
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks: the largest sponges there, standing well above the decks; numbers, sizes and places are guesses",
+            "guess": true,
+            "tint": [1.15, 1, 0.85]
+          },
+          {
+            "species": "tubastraea-coccinea",
+            "count": 150,
+            "size": [0.14, 0.3],
+            "morphs": [0, 1, 2],
+            "clump": 5,
+            "near": {
+              "x": -68,
+              "z": 28,
+              "depth": 30,
+              "radius": 13,
+              "source": "place guessed: the stern",
+              "guess": true
+            },
+            "source": "Bieler et al. 2017, PeerJ 5:e3158 (CC BY 4.0, https://doi.org/10.7717/peerj.3158): large populations on this wreck; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "monanchora-clathrata",
+            "count": 35,
+            "size": [0.3, 0.6],
+            "morphs": [0, 2],
+            "clump": 2,
+            "near": {
+              "x": -68,
+              "z": 28,
+              "depth": 30,
+              "radius": 13,
+              "source": "place guessed: the stern",
+              "guess": true
+            },
+            "source": "Pawlik et al. 2008, Mar Ecol Prog Ser, doi 10.3354/meps07615 (facts only): sponge survey of this wreck's decks; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "annella-mollis",
+            "count": 4,
+            "size": [0.9, 1.4],
+            "morphs": [0, 2],
+            "clump": 1,
+            "near": {
+              "x": -68,
+              "z": 28,
+              "depth": 30,
+              "radius": 13,
+              "source": "place guessed: the stern",
+              "guess": true
+            },
+            "source": "iNaturalist observation 421221681, at this wreck (CC BY-NC 4.0, https://www.inaturalist.org/observations/421221681); numbers, sizes and places are guesses. None were found in the 2006 survey",
+            "guess": true
+          }
+        ],
         "form": {
           "deck": [
             [0, 1],
@@ -2111,7 +2584,8 @@
       "name": "Bluehead Wrasse",
       "scientificName": "Thalassoma bifasciatum",
       "family": "wrasse",
-      "size": 0.12
+      "size": 0.12,
+      "abundance": 8
     },
     {
       "id": "canthigaster-rostrata",
@@ -2121,13 +2595,42 @@
       "size": 0.09,
       "name": "Sharpnose Puffer",
       "scientificName": "Canthigaster rostrata",
-      "family": "pufferfish"
+      "family": "pufferfish",
+      "abundance": 2
     },
     {
       "id": "acanthurus-coeruleus",
       "records": 57,
       "stream": "own",
-      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)"
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "abundance": 2.5,
+      "station": {
+        "school": {
+          "x": 2,
+          "depth": 21,
+          "z": -20
+        },
+        "source": "place guessed, over the parts of the wreck most dived",
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 29,
+          "depth": 21,
+          "z": -31
+        },
+        {
+          "x": -23,
+          "depth": 29,
+          "z": 12
+        },
+        {
+          "x": -22.8,
+          "depth": 31.8,
+          "z": 25
+        }
+      ],
+      "spread": 1.3
     },
     {
       "id": "chaetodon-sedentarius",
@@ -2137,7 +2640,8 @@
       "size": 0.13,
       "name": "Reef Butterflyfish",
       "scientificName": "Chaetodon sedentarius",
-      "family": "butterflyfish"
+      "family": "butterflyfish",
+      "abundance": 4
     },
     {
       "id": "stegastes-partitus",
@@ -2147,10 +2651,12 @@
       "size": 0.09,
       "name": "Bicolor Damselfish",
       "scientificName": "Stegastes partitus",
-      "family": "damselfish"
+      "family": "damselfish",
+      "abundance": 3
     },
     {
       "id": "clepticus-parrae",
+      "abundance": 2.2,
       "records": 51,
       "stream": "own",
       "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
@@ -2161,7 +2667,25 @@
           "z": -13.22
         },
         "source": "place guessed, over the parts of the wreck most dived"
-      }
+      },
+      "alsoAt": [
+        {
+          "x": 5,
+          "depth": 17,
+          "z": -18
+        },
+        {
+          "x": 55.2,
+          "depth": 20,
+          "z": -28.8
+        },
+        {
+          "x": -24,
+          "depth": 25,
+          "z": 11
+        }
+      ],
+      "spread": 2.5
     },
     {
       "id": "acanthurus-bahianus",
@@ -2171,10 +2695,12 @@
       "size": 0.25,
       "name": "Ocean Surgeonfish",
       "scientificName": "Acanthurus bahianus",
-      "family": "surgeonfish"
+      "family": "surgeonfish",
+      "abundance": 5
     },
     {
       "id": "caranx-ruber",
+      "abundance": 2.2,
       "records": 48,
       "stream": "own",
       "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
@@ -2185,10 +2711,24 @@
           "z": -21.73
         },
         "source": "place guessed, over the parts of the wreck most dived"
-      }
+      },
+      "alsoAt": [
+        {
+          "x": 5,
+          "depth": 19,
+          "z": -18
+        },
+        {
+          "x": 27,
+          "depth": 20,
+          "z": -28
+        }
+      ],
+      "spread": 2
     },
     {
       "id": "abudefduf-saxatilis",
+      "abundance": 2,
       "records": 47,
       "stream": "own",
       "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
@@ -2199,7 +2739,20 @@
           "z": -17.84
         },
         "source": "place guessed, over the parts of the wreck most dived"
-      }
+      },
+      "alsoAt": [
+        {
+          "x": 1,
+          "depth": 20.5,
+          "z": -22
+        },
+        {
+          "x": 28,
+          "depth": 21,
+          "z": -30
+        }
+      ],
+      "spread": 1.3
     },
     {
       "id": "chromis-scotti",
@@ -2209,10 +2762,12 @@
       "size": 0.09,
       "name": "Purple Reeffish",
       "scientificName": "Chromis scotti",
-      "family": "damselfish"
+      "family": "damselfish",
+      "abundance": 3
     },
     {
       "id": "haemulon-aurolineatum",
+      "abundance": 2.6,
       "records": 46,
       "stream": "own",
       "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
@@ -2223,7 +2778,30 @@
           "z": 8.43
         },
         "source": "place guessed, over the parts of the wreck most dived"
-      }
+      },
+      "alsoAt": [
+        {
+          "x": 3,
+          "depth": 21,
+          "z": -19
+        },
+        {
+          "x": -23,
+          "depth": 28,
+          "z": 10
+        },
+        {
+          "x": -25.2,
+          "depth": 31.6,
+          "z": 25
+        },
+        {
+          "x": 34.6,
+          "depth": 24.5,
+          "z": 0.4
+        }
+      ],
+      "spread": 1.3
     },
     {
       "id": "scarus-iseri",
@@ -2233,7 +2811,8 @@
       "size": 0.24,
       "name": "Striped Parrotfish",
       "scientificName": "Scarus iseri",
-      "family": "parrotfish"
+      "family": "parrotfish",
+      "abundance": 6
     },
     {
       "id": "lachnolaimus-maximus",
@@ -2243,10 +2822,12 @@
       "size": 0.45,
       "name": "Hogfish",
       "scientificName": "Lachnolaimus maximus",
-      "family": "wrasse"
+      "family": "wrasse",
+      "abundance": 2.5
     },
     {
       "id": "caranx-crysos",
+      "abundance": 1.3,
       "records": 41,
       "stream": "own",
       "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
@@ -2257,7 +2838,20 @@
           "z": -10.15
         },
         "source": "place guessed, over the parts of the wreck most dived"
-      }
+      },
+      "alsoAt": [
+        {
+          "x": 5,
+          "depth": 16,
+          "z": -20
+        },
+        {
+          "x": 26,
+          "depth": 18,
+          "z": -26
+        }
+      ],
+      "spread": 3
     },
     {
       "id": "sphyraena-barracuda",
@@ -2266,12 +2860,14 @@
       "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
       "station": {
         "school": {
-          "x": 10.96,
-          "depth": 17.3,
-          "z": -24.92
+          "x": 3,
+          "depth": 19,
+          "z": -18
         },
-        "source": "place guessed, over the parts of the wreck most dived"
-      }
+        "source": "place guessed, over the parts of the wreck most dived",
+        "guess": true
+      },
+      "abundance": 1.7
     },
     {
       "id": "mycteroperca-bonaci",
@@ -2291,7 +2887,8 @@
       "size": 0.35,
       "name": "Blackfin Snapper",
       "scientificName": "Lutjanus buccanella",
-      "family": "snapper"
+      "family": "snapper",
+      "abundance": 2
     },
     {
       "id": "pseudupeneus-maculatus",
@@ -2301,16 +2898,19 @@
       "size": 0.22,
       "name": "Spotted Goatfish",
       "scientificName": "Pseudupeneus maculatus",
-      "family": "goatfish"
+      "family": "goatfish",
+      "abundance": 4
     },
     {
       "id": "holacanthus-ciliaris",
       "records": 21,
       "stream": "own",
-      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)"
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "abundance": 3
     },
     {
       "id": "ocyurus-chrysurus",
+      "abundance": 2.2,
       "records": 14,
       "stream": "own",
       "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
@@ -2321,13 +2921,37 @@
           "z": 18.92
         },
         "source": "place guessed, over the parts of the wreck most dived"
-      }
+      },
+      "alsoAt": [
+        {
+          "x": 3,
+          "depth": 21.5,
+          "z": -17
+        },
+        {
+          "x": 27,
+          "depth": 22,
+          "z": -27
+        },
+        {
+          "x": -68.6,
+          "depth": 29,
+          "z": 17.0
+        },
+        {
+          "x": -23,
+          "depth": 27,
+          "z": 11
+        }
+      ],
+      "spread": 1.8
     },
     {
       "id": "epinephelus-itajara",
       "records": 7,
       "stream": "own",
-      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)"
+      "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
+      "abundance": 1.5
     },
     {
       "id": "ginglymostoma-cirratum",
@@ -2341,6 +2965,7 @@
     },
     {
       "id": "chaetodipterus-faber",
+      "abundance": 1.8,
       "records": 1,
       "stream": "own",
       "source": "REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, April 2002 to August 2007 (sighting frequency of 76 surveys)",
@@ -2351,7 +2976,708 @@
           "z": -30.38
         },
         "source": "place guessed, over the parts of the wreck most dived"
+      },
+      "alsoAt": [
+        {
+          "x": 8,
+          "depth": 19,
+          "z": -15
+        }
+      ]
+    },
+    {
+      "id": "aulostomus-maculatus",
+      "records": 45,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 59.2% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Trumpetfish",
+      "scientificName": "Aulostomus maculatus",
+      "family": "pipefish",
+      "size": 0.6,
+      "abundance": 2
+    },
+    {
+      "id": "chromis-insolata",
+      "records": 43,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 56.6% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Sunshinefish",
+      "scientificName": "Chromis insolata",
+      "family": "damselfish",
+      "size": 0.1,
+      "abundance": 2.5,
+      "depth": {
+        "shallow": 20,
+        "deep": 40
       }
+    },
+    {
+      "id": "sparisoma-aurofrenatum",
+      "records": 42,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 55.3% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Redband Parrotfish",
+      "scientificName": "Sparisoma aurofrenatum",
+      "family": "parrotfish",
+      "size": 0.24,
+      "abundance": 6
+    },
+    {
+      "id": "sparisoma-atomarium",
+      "records": 37,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 48.7% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Greenblotch Parrotfish",
+      "scientificName": "Sparisoma atomarium",
+      "family": "parrotfish",
+      "size": 0.1,
+      "abundance": 4,
+      "depth": {
+        "shallow": 22,
+        "deep": 40
+      }
+    },
+    {
+      "id": "chromis-enchrysura",
+      "records": 34,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 44.7% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Yellowtail Reeffish",
+      "scientificName": "Chromis enchrysura",
+      "family": "damselfish",
+      "size": 0.09,
+      "abundance": 2.5,
+      "depth": {
+        "shallow": 24,
+        "deep": 40
+      }
+    },
+    {
+      "id": "chromis-multilineata",
+      "records": 33,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 43.4% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Brown Chromis",
+      "scientificName": "Chromis multilineata",
+      "family": "damselfish",
+      "size": 0.11,
+      "abundance": 2.5,
+      "depth": {
+        "shallow": 16,
+        "deep": 26
+      }
+    },
+    {
+      "id": "decapterus-punctatus",
+      "records": 30,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 39.5% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Round Scad",
+      "scientificName": "Decapterus punctatus",
+      "family": "fusilier",
+      "size": 0.18,
+      "abundance": 8,
+      "station": {
+        "school": {
+          "x": 6,
+          "depth": 17,
+          "z": -19
+        },
+        "source": "place guessed, over the parts of the wreck most dived",
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 25,
+          "depth": 18,
+          "z": -25
+        }
+      ],
+      "spread": 1.3
+    },
+    {
+      "id": "acanthurus-chirurgus",
+      "records": 29,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 38.2% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Doctorfish",
+      "scientificName": "Acanthurus chirurgus",
+      "family": "surgeonfish",
+      "size": 0.24,
+      "abundance": 4
+    },
+    {
+      "id": "chromis-cyanea",
+      "records": 25,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 32.9% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Blue Chromis",
+      "scientificName": "Chromis cyanea",
+      "family": "damselfish",
+      "size": 0.09,
+      "abundance": 2.5,
+      "depth": {
+        "shallow": 16,
+        "deep": 28
+      }
+    },
+    {
+      "id": "haemulon-striatum",
+      "records": 24,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 31.6% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Striped Grunt",
+      "scientificName": "Haemulon striatum",
+      "family": "snapper",
+      "size": 0.2,
+      "abundance": 4
+    },
+    {
+      "id": "gnatholepis-thompsoni",
+      "records": 23,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 30.3% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Goldspot Goby",
+      "scientificName": "Gnatholepis thompsoni",
+      "family": "goby",
+      "size": 0.06,
+      "abundance": 4
+    },
+    {
+      "id": "cephalopholis-cruentata",
+      "records": 22,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 28.9% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Graysby",
+      "scientificName": "Cephalopholis cruentata",
+      "family": "grouper",
+      "size": 0.26,
+      "abundance": 0.75
+    },
+    {
+      "id": "haemulon-melanurum",
+      "records": 19,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 25.0% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Cottonwick",
+      "scientificName": "Haemulon melanurum",
+      "family": "snapper",
+      "size": 0.22,
+      "abundance": 4
+    },
+    {
+      "id": "sparisoma-chrysopterum",
+      "records": 19,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 25.0% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Redtail Parrotfish",
+      "scientificName": "Sparisoma chrysopterum",
+      "family": "parrotfish",
+      "size": 0.3,
+      "abundance": 3
+    },
+    {
+      "id": "anisotremus-virginicus",
+      "records": 18,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 23.7% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Porkfish",
+      "scientificName": "Anisotremus virginicus",
+      "family": "snapper",
+      "size": 0.26,
+      "abundance": 4
+    },
+    {
+      "id": "caranx-bartholomaei",
+      "records": 18,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 23.7% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Yellow Jack",
+      "scientificName": "Caranx bartholomaei",
+      "family": "jack",
+      "size": 0.45,
+      "abundance": 2,
+      "depth": {
+        "shallow": 14,
+        "deep": 30
+      }
+    },
+    {
+      "id": "decapterus-macarellus",
+      "records": 18,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 23.7% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Mackerel Scad",
+      "scientificName": "Decapterus macarellus",
+      "family": "fusilier",
+      "size": 0.22,
+      "abundance": 6,
+      "station": {
+        "school": {
+          "x": -48.2,
+          "depth": 19,
+          "z": 19.5
+        },
+        "source": "place guessed, over the parts of the wreck most dived",
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": -24,
+          "depth": 22,
+          "z": 9
+        }
+      ]
+    },
+    {
+      "id": "chaetodon-ocellatus",
+      "records": 15,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 19.7% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Spotfin Butterflyfish",
+      "scientificName": "Chaetodon ocellatus",
+      "family": "butterflyfish",
+      "size": 0.16,
+      "abundance": 3
+    },
+    {
+      "id": "coryphopterus-glaucofraenum",
+      "records": 15,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 19.7% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Bridled Goby",
+      "scientificName": "Coryphopterus glaucofraenum",
+      "family": "goby",
+      "size": 0.06,
+      "abundance": 2.5
+    },
+    {
+      "id": "epinephelus-morio",
+      "records": 13,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 17.1% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Red Grouper",
+      "scientificName": "Epinephelus morio",
+      "family": "grouper",
+      "size": 0.55,
+      "abundance": 0.25,
+      "depth": {
+        "shallow": 26,
+        "deep": 40
+      }
+    },
+    {
+      "id": "haemulon-plumieri",
+      "records": 13,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 17.1% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "White Grunt",
+      "scientificName": "Haemulon plumieri",
+      "family": "snapper",
+      "size": 0.3,
+      "abundance": 4
+    },
+    {
+      "id": "sphoeroides-spengleri",
+      "records": 13,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 17.1% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Bandtail Puffer",
+      "scientificName": "Sphoeroides spengleri",
+      "family": "pufferfish",
+      "size": 0.15,
+      "abundance": 0.7
+    },
+    {
+      "id": "stegastes-variabilis",
+      "records": 12,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 15.8% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Cocoa Damselfish",
+      "scientificName": "Stegastes variabilis",
+      "family": "damselfish",
+      "size": 0.1,
+      "abundance": 1.5
+    },
+    {
+      "id": "scarus-taeniopterus",
+      "records": 12,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 15.8% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Princess Parrotfish",
+      "scientificName": "Scarus taeniopterus",
+      "family": "parrotfish",
+      "size": 0.24,
+      "abundance": 4
+    },
+    {
+      "id": "inermia-vittata",
+      "records": 11,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 14.5% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Boga",
+      "scientificName": "Inermia vittata",
+      "family": "fusilier",
+      "size": 0.18,
+      "abundance": 6,
+      "station": {
+        "school": {
+          "x": 17.9,
+          "depth": 16,
+          "z": 6.8
+        },
+        "source": "place guessed, over the parts of the wreck most dived",
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 9,
+          "depth": 16,
+          "z": -18
+        }
+      ]
+    },
+    {
+      "id": "greater-amberjack",
+      "records": 11,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 14.5% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "abundance": 1.2,
+      "station": {
+        "school": {
+          "x": 7,
+          "depth": 18,
+          "z": -16
+        },
+        "source": "place guessed, over the parts of the wreck most dived",
+        "guess": true
+      }
+    },
+    {
+      "id": "seriola-rivoliana",
+      "records": 11,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 14.5% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Almaco Jack",
+      "scientificName": "Seriola rivoliana",
+      "family": "jack",
+      "size": 0.7,
+      "abundance": 0.75,
+      "depth": {
+        "shallow": 15,
+        "deep": 32
+      }
+    },
+    {
+      "id": "rainbow-runner",
+      "records": 10,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 13.2% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "abundance": 0.5
+    },
+    {
+      "id": "caranx-latus",
+      "records": 8,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 10.5% sighting frequency of 76 surveys, April 2002 to August 2007; DAN Alert Diver 2020 (https://dan.org/?p=12685): schools in midwater above the wheelhouse",
+      "name": "Horse-eye Jack",
+      "scientificName": "Caranx latus",
+      "family": "jack",
+      "size": 0.55,
+      "abundance": 3,
+      "depth": {
+        "shallow": 12,
+        "deep": 19
+      }
+    },
+    {
+      "id": "scarus-coelestinus",
+      "records": 8,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 10.5% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Midnight Parrotfish",
+      "scientificName": "Scarus coelestinus",
+      "family": "parrotfish",
+      "size": 0.5
+    },
+    {
+      "id": "sparisoma-viride",
+      "records": 7,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 9.2% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Stoplight Parrotfish",
+      "scientificName": "Sparisoma viride",
+      "family": "parrotfish",
+      "size": 0.35,
+      "abundance": 3
+    },
+    {
+      "id": "cephalopholis-fulva",
+      "records": 6,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 7.9% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Coney",
+      "scientificName": "Cephalopholis fulva",
+      "family": "grouper",
+      "size": 0.26,
+      "abundance": 0.5
+    },
+    {
+      "id": "lutjanus-synagris",
+      "records": 5,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 6.6% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Lane Snapper",
+      "scientificName": "Lutjanus synagris",
+      "family": "snapper",
+      "size": 0.3,
+      "abundance": 0.8,
+      "depth": {
+        "shallow": 26,
+        "deep": 40
+      }
+    },
+    {
+      "id": "atherinidae",
+      "records": 5,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 6.6% sighting frequency of 76 surveys, April 2002 to August 2007; DAN Alert Diver 2020 (https://dan.org/?p=12685): huge seasonal schools of glass minnows in the holds and wheelhouse",
+      "name": "Silversides (glass minnows)",
+      "scientificName": "Atherinidae",
+      "family": "fusilier",
+      "size": 0.07,
+      "abundance": 10,
+      "station": {
+        "school": {
+          "x": -30.4,
+          "depth": 32,
+          "z": 15.5
+        },
+        "source": "place guessed, over the parts of the wreck most dived",
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": -26,
+          "depth": 30,
+          "z": 11
+        },
+        {
+          "x": -45.6,
+          "depth": 33,
+          "z": 15.2
+        }
+      ],
+      "spread": 1.3
+    },
+    {
+      "id": "lutjanus-apodus",
+      "records": 4,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 5.3% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Schoolmaster",
+      "scientificName": "Lutjanus apodus",
+      "family": "snapper",
+      "size": 0.32,
+      "abundance": 0.6
+    },
+    {
+      "id": "halichoeres-bivittatus",
+      "records": 4,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 5.3% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Slippery Dick",
+      "scientificName": "Halichoeres bivittatus",
+      "family": "wrasse",
+      "size": 0.15
+    },
+    {
+      "id": "scorpaena-plumieri",
+      "records": 2,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 2.6% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Spotted Scorpionfish",
+      "scientificName": "Scorpaena plumieri",
+      "family": "scorpionfish",
+      "size": 0.26,
+      "abundance": 2
+    },
+    {
+      "id": "gymnothorax-moringa",
+      "records": 2,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 2.6% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Spotted Moray",
+      "scientificName": "Gymnothorax moringa",
+      "family": "moray",
+      "size": 0.7,
+      "abundance": 0.7
+    },
+    {
+      "id": "diodon-holocanthus",
+      "records": 1,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 1.3% sighting frequency of 76 surveys, April 2002 to August 2007"
+    },
+    {
+      "id": "sargocentron-coruscum",
+      "records": 1,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 1.3% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Reef Squirrelfish",
+      "scientificName": "Sargocentron coruscum",
+      "family": "squirrelfish",
+      "size": 0.13
+    },
+    {
+      "id": "canthidermis-sufflamen",
+      "records": 1,
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); 1.3% sighting frequency of 76 surveys, April 2002 to August 2007",
+      "name": "Ocean Triggerfish",
+      "scientificName": "Canthidermis sufflamen",
+      "family": "triggerfish",
+      "size": 0.45,
+      "depth": {
+        "shallow": 12,
+        "deep": 25
+      }
+    },
+    {
+      "id": "holocentrus-rufus",
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); listed as seen by REEF surveyors outside the monitoring events, no frequency",
+      "name": "Longspine Squirrelfish",
+      "scientificName": "Holocentrus rufus",
+      "family": "squirrelfish",
+      "size": 0.24,
+      "abundance": 1
+    },
+    {
+      "id": "holocentrus-adscensionis",
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); listed as seen by REEF surveyors outside the monitoring events, no frequency",
+      "name": "Squirrelfish",
+      "scientificName": "Holocentrus adscensionis",
+      "family": "squirrelfish",
+      "size": 0.25,
+      "abundance": 0.7
+    },
+    {
+      "id": "diodon-hystrix",
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); listed as seen by REEF surveyors outside the monitoring events, no frequency"
+    },
+    {
+      "id": "antennarius-multiocellatus",
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); listed as seen by REEF surveyors outside the monitoring events, no frequency",
+      "name": "Longlure Frogfish",
+      "scientificName": "Antennarius multiocellatus",
+      "family": "frogfish",
+      "size": 0.12
+    },
+    {
+      "id": "narcine-brasiliensis",
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); listed as seen by REEF surveyors outside the monitoring events, no frequency",
+      "name": "Lesser Electric Ray",
+      "scientificName": "Narcine brasiliensis",
+      "family": "ray",
+      "size": 0.35,
+      "depth": {
+        "shallow": 36,
+        "deep": 41
+      }
+    },
+    {
+      "id": "hawksbill-turtle",
+      "stream": "own",
+      "source": "Recorded on this wreck: REEF, Fish Monitoring on the Spiegel Grove Artificial Reef, final report 2007, Table 3 (https://www.reef.org/reef_files/monitoring/SpiegelGrove_5year_report.pdf); listed as seen by REEF surveyors outside the monitoring events, no frequency",
+      "visit": {
+        "everyMinutes": 10,
+        "staysMinutes": 3,
+        "guess": true
+      },
+      "station": {
+        "loop": {
+          "x": 0,
+          "depth": 20,
+          "z": 0,
+          "radius": {
+            "x": 45,
+            "z": 30
+          },
+          "rise": 3
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "pterois-volitans",
+      "records": 1,
+      "stream": "own",
+      "abundance": 0.75,
+      "source": "Recorded on this wreck: iNaturalist observation 422284424 (CC BY-NC 4.0) and GBIF occurrences at the wreck; an invader that arrived after REEF's 2002 to 2007 surveys"
+    },
+    {
+      "id": "carcharhinus-perezii",
+      "records": 1,
+      "stream": "own",
+      "source": "Recorded on this wreck: one Diveboard record in GBIF at the wreck (CC BY-NC 4.0, https://www.gbif.org)",
+      "name": "Caribbean Reef Shark",
+      "scientificName": "Carcharhinus perezii",
+      "family": "shark",
+      "size": 1.8,
+      "visit": {
+        "everyMinutes": 12,
+        "staysMinutes": 3,
+        "guess": true
+      },
+      "station": {
+        "loop": {
+          "x": 0,
+          "depth": 27,
+          "z": 0,
+          "radius": {
+            "x": 80,
+            "z": 45
+          },
+          "rise": 4
+        },
+        "guess": true
+      }
+    },
+    {
+      "id": "felimare-picta",
+      "records": 1,
+      "stream": "own",
+      "source": "Recorded on this wreck: iNaturalist observation 75630256 (CC BY-NC 4.0). Drawn with the family's look, not its own blue and yellow",
+      "name": "Regal Sea Goddess",
+      "scientificName": "Felimare picta",
+      "family": "nudibranch",
+      "size": 0.09
+    },
+    {
+      "id": "hexaplex-fulvescens",
+      "records": 1,
+      "stream": "own",
+      "abundance": 0.5,
+      "source": "Recorded on this wreck: iNaturalist observation 419573541 (CC BY-NC 4.0)",
+      "name": "Giant Eastern Murex",
+      "scientificName": "Hexaplex fulvescens",
+      "family": "snail",
+      "size": 0.13
+    },
+    {
+      "id": "panulirus-argus",
+      "stream": "own",
+      "source": "Recorded on a neighbouring Key Largo wreck, the Benwood, about 2.6 km south-west, not on this one: iNaturalist within 0.3 km of the Benwood (CC BY-NC 4.0 and freer)",
+      "name": "Caribbean Spiny Lobster",
+      "scientificName": "Panulirus argus",
+      "family": "lobster",
+      "size": 0.35,
+      "abundance": 2
     }
   ]
 }

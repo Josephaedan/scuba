@@ -1,6 +1,6 @@
 // The fish shapes that came with the full species list of Richelieu Rock: each class holds one shape of fin and
 // body, and the way it swims. An entry gives only what differs from it (proportions, `deep`, `thick`).
-import { Fish, foil, med, pair, tailfin } from "./base";
+import { Fish, foil, lyreTail, med, pair, tailfin } from "./base";
 import { PufferBody } from "./families";
 import type { Curve } from "./types";
 import type { FishFamily, Traits } from "../species/schema";
@@ -209,6 +209,10 @@ export abstract class WrasseBody<F extends FishFamily> extends Fish<F> {
 /** Wrasse: a long body that rows along with its pectoral fins and barely beats its tail. */
 export class Wrasse extends WrasseBody<"wrasse"> {
   readonly family = "wrasse";
+  override apply(t: Traits<"wrasse">): void {
+    super.apply(t);
+    if (this.lyre) this.fins = lyreTail(this.fins, this.lyre);
+  }
 }
 
 /**
@@ -386,6 +390,10 @@ export class Parrotfish extends Fish<"parrotfish"> {
     pair(3, 0.31, -0.08, [0.1, 0.165, 0.16, 0.08], [-0.65, 0.45], 0.65, 14),
     pair(4, 0.34, -0.9, [0.05, 0.1, 0.06], [-0.9, -0.45], 0.16, 6),
   ];
+  override apply(t: Traits<"parrotfish">): void {
+    super.apply(t);
+    if (this.lyre) this.fins = lyreTail(this.fins, this.lyre);
+  }
 }
 
 /** Triggerfish: deep and angular, eyes set far back, swimming by waving its dorsal and anal fins. */
@@ -433,6 +441,62 @@ export class Triggerfish extends Fish<"triggerfish"> {
     tailfin([0.17, 0.165, 0.17, 0.165, 0.17], [-0.62, 0.62], 16),
     pair(3, 0.385, 0.02, [0.05, 0.085, 0.085, 0.05], [-0.6, 0.5], 0.6, 12),
     pair(4, 0.42, -0.95, [0.02, 0.04, 0.02], [-1.0, -0.6], 0.1, 4),
+  ];
+}
+
+/**
+ * Filefish: the triggerfish's way of swimming on a long thin body, with a drawn-out snout and a small upturned
+ * mouth, one spine standing over the eye, low dorsal and anal fins set far back and a long broad tail.
+ */
+export class Filefish extends Fish<"filefish"> {
+  readonly family = "filefish";
+  motion = 1;
+  body = 0.69;
+  blunt = 0.01;
+  scales = 0;
+  relief = 0.3;
+  gill = 0;
+  top: Curve = [
+    [0, 0.008],
+    [0.08, 0.014],
+    [0.17, 0.034],
+    [0.27, 0.078],
+    [0.4, 0.096],
+    [0.56, 0.095],
+    [0.75, 0.064],
+    [0.92, 0.024],
+    [1, 0.024],
+  ];
+  bot: Curve = [
+    [0, -0.008],
+    [0.08, -0.022],
+    [0.19, -0.05],
+    [0.33, -0.092],
+    [0.5, -0.112],
+    [0.68, -0.088],
+    [0.9, -0.028],
+    [1, -0.026],
+  ];
+  wid: Curve = [
+    [0, 0.01],
+    [0.08, 0.017],
+    [0.22, 0.032],
+    [0.45, 0.042],
+    [0.75, 0.024],
+    [1, 0.008],
+  ];
+  eye = { s: 0.27, y: 0.45, r: 0.019, iris: "#c89a30", pupil: 0.55 };
+  mouth = { len: 0.035, y: 0.05, beak: 1 };
+  // the puckered lips at the end of the snout
+  lips = 0.0065;
+  swim = { a0: 0.002, a1: 0.035, pow: 2.6, k: 3, flap: 0.4, rate: 0.8 };
+  fins = [
+    // the spine over the eye
+    med(5, "top", [0.262, 0.292], [0.085, 0.03, 0.004], 0.25, 3),
+    med(0, "top", [0.52, 0.89], [0.035, 0.056, 0.05, 0.04, 0.02], 0.5, 28),
+    med(1, "bot", [0.55, 0.89], [0.035, 0.058, 0.05, 0.04, 0.02], 0.5, 28),
+    tailfin([0.29, 0.315, 0.33, 0.315, 0.29], [-0.33, 0.33], 14),
+    pair(3, 0.38, 0.0, [0.03, 0.055, 0.055, 0.03], [-0.5, 0.45], 0.55, 10),
   ];
 }
 

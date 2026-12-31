@@ -1,0 +1,105 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "pomacentrus-moluccensis",
+  "family": "damselfish",
+  "name": "Lemon Damsel",
+  "scientificName": "Pomacentrus moluccensis",
+  "size": 0.072,
+  "proportions": {
+    "body": 0.75,
+    "top": [
+      [0, 0.038],
+      [0.1, 0.112],
+      [0.3, 0.165],
+      [0.5, 0.162],
+      [0.75, 0.098],
+      [0.92, 0.046],
+      [1, 0.046]
+    ],
+    "bot": [
+      [0, -0.044],
+      [0.1, -0.101],
+      [0.3, -0.148],
+      [0.5, -0.146],
+      [0.75, -0.09],
+      [0.92, -0.044],
+      [1, -0.046]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.048],
+      [0.3, 0.068],
+      [0.5, 0.062],
+      [0.75, 0.032],
+      [0.92, 0.013],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.24,
+      "r": 0.03,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.07,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#e8c030"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.62, 0.34, 0],
+      "flank": [0.9, 0.55, 0.004],
+      "belly": [0.94, 0.65, 0.02]
+    },
+    "silver": 0,
+    "gloss": 0.5,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [0.55, 0.3, 0.6],
+        "y": -0.16,
+        "width": 0.03,
+        "from": 0.02,
+        "to": 0.17,
+        "slope": 0.5
+      },
+      {
+        "type": "stripe",
+        "colour": [0.55, 0.3, 0.6],
+        "y": -0.36,
+        "width": 0.025,
+        "from": 0.05,
+        "to": 0.2,
+        "slope": 0.4
+      },
+      {
+        "type": "spot",
+        "colour": [0.25, 0.14, 0.02],
+        "at": [0.3, 0.02],
+        "radius": 0.011
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.9, 0.52, 0.004],
+      "pectoral": [0.95, 0.65, 0.04]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 12,
+    "speed": 0.25
+  },
+  "activity": {
+    "pattern": "diurnal",
+    "source": "https://www.fishbase.se/summary/Pomacentrus-moluccensis.html"
+  }
+}
