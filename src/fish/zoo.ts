@@ -164,8 +164,20 @@ function life(
         b: behaviour.steering,
       },
     };
-  const v = behaviour.speed,
-    n = Math.round(Math.min(MOST_ALONE, wanted));
+  const v = behaviour.speed;
+  // A fish that keeps its place shoals where the site gives it a school station: sweepers in holds, anthias over decks.
+  if (behaviour.movement === "stay" && station?.school)
+    return {
+      size,
+      school: {
+        k: Math.round(wanted ?? 1),
+        a: centre(station.school),
+        h: item.spread ?? 0.8,
+        v: [v * 0.5, v],
+        b: [0.45, 1.6, 0.9, 0.15],
+      },
+    };
+  const n = Math.round(Math.min(MOST_ALONE, wanted));
   const { movement } = behaviour;
   if (movement === "rest" || movement === "crawl" || movement === "drift")
     return { n, size, v, b: movement };

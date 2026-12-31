@@ -1485,7 +1485,7 @@
       "id": "indian-lionfish",
       "records": 19,
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "depth": {
         "shallow": 14,
         "deep": 30
@@ -1502,7 +1502,7 @@
       "id": "longfin-batfish",
       "records": 14,
       "stream": "own",
-      "abundance": 2,
+      "abundance": 4,
       "depth": {
         "shallow": 8,
         "deep": 18
@@ -1519,19 +1519,19 @@
       "id": "scorpaenopsis-oxycephala",
       "records": 9,
       "stream": "own",
-      "abundance": 2
+      "abundance": 4
     },
     {
       "id": "yellow-boxfish",
       "records": 6,
       "stream": "own",
-      "abundance": 1
+      "abundance": 1.5
     },
     {
       "id": "gymnothorax-javanicus",
       "records": 6,
       "stream": "own",
-      "abundance": 1.5,
+      "abundance": 3,
       "depth": {
         "shallow": 16,
         "deep": 31
@@ -1541,19 +1541,19 @@
       "id": "linckia-multifora",
       "records": 5,
       "stream": "own",
-      "abundance": 2
+      "abundance": 4
     },
     {
       "id": "cirrhitichthys-oxycephalus",
       "records": 4,
       "stream": "own",
-      "abundance": 1.5
+      "abundance": 3
     },
     {
       "id": "pterocaesio-chrysozona",
       "records": 4,
       "stream": "own",
-      "abundance": 3.5,
+      "abundance": 6,
       "station": {
         "school": {
           "x": {
@@ -1587,6 +1587,11 @@
           "x": 13,
           "depth": 12,
           "z": -16
+        },
+        {
+          "x": 31,
+          "depth": 15,
+          "z": -33
         }
       ]
     },
@@ -1594,7 +1599,7 @@
       "id": "abudefduf-vaigiensis",
       "records": 3,
       "stream": "own",
-      "abundance": 3.5,
+      "abundance": 6,
       "station": {
         "school": {
           "x": {
@@ -1628,6 +1633,16 @@
           "x": -2,
           "depth": 18,
           "z": 50
+        },
+        {
+          "x": 28,
+          "depth": 18,
+          "z": -42
+        },
+        {
+          "x": 7,
+          "depth": 17,
+          "z": 58
         }
       ]
     },
@@ -1635,7 +1650,7 @@
       "id": "turrum-fulvoguttatum",
       "records": 3,
       "stream": "own",
-      "abundance": 2,
+      "abundance": 4,
       "depth": {
         "shallow": 9,
         "deep": 26
@@ -1645,13 +1660,13 @@
       "id": "fistularia-commersonii",
       "records": 2,
       "stream": "own",
-      "abundance": 1
+      "abundance": 2
     },
     {
       "id": "caesio-caerulaurea",
       "records": 2,
       "stream": "own",
-      "abundance": 3,
+      "abundance": 5,
       "station": {
         "school": {
           "x": {
@@ -1679,6 +1694,11 @@
         {
           "x": -4,
           "depth": 14,
+          "z": 62
+        },
+        {
+          "x": 11,
+          "depth": 20,
           "z": 62
         }
       ]
@@ -1723,7 +1743,7 @@
       "id": "ctenochaetus-striatus",
       "records": 2,
       "stream": "own",
-      "abundance": 1.5
+      "abundance": 3
     },
     {
       "id": "dascyllus-trimaculatus",
@@ -1757,7 +1777,7 @@
       "id": "balistoides-viridescens",
       "records": 1,
       "stream": "own",
-      "abundance": 1
+      "abundance": 2
     },
     {
       "id": "lethrinus-nebulosus",
@@ -1768,7 +1788,7 @@
       "id": "cheilodipterus-macrodon",
       "records": 1,
       "stream": "own",
-      "abundance": 1.5,
+      "abundance": 3,
       "depth": {
         "shallow": 18,
         "deep": 31
@@ -1778,7 +1798,7 @@
       "id": "parupeneus-macronemus",
       "records": 1,
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "depth": {
         "shallow": 24,
         "deep": 32
@@ -1831,7 +1851,7 @@
       "id": "hymenocera-picta",
       "records": 1,
       "stream": "own",
-      "abundance": 1
+      "abundance": 1.5
     },
     {
       "id": "crimson-soldierfish",
@@ -1840,7 +1860,7 @@
       "family": "squirrelfish",
       "records": 19,
       "stream": "own",
-      "abundance": 5,
+      "abundance": 10,
       "depth": {
         "shallow": 18,
         "deep": 30
@@ -1851,7 +1871,38 @@
         "licence": "CC-BY-NC-4.0",
         "retrieved": "2026-12-31",
         "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in the northern Red Sea (26-30N, 32.5-35E) by month of year"
-      }
+      },
+      "spread": 0.9,
+      "station": {
+        "school": {
+          "x": {
+            "middle": -2.5,
+            "swing": 0.6,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 24.5,
+            "swing": 0.2,
+            "wave": "sin",
+            "rate": 0.128
+          },
+          "z": {
+            "middle": -44,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 2,
+          "depth": 24.5,
+          "z": -38
+        }
+      ]
     },
     {
       "id": "broomtail-wrasse",
@@ -1860,7 +1911,7 @@
       "family": "wrasse",
       "records": 12,
       "stream": "own",
-      "abundance": 2.5,
+      "abundance": 5,
       "monthlyRecords": {
         "counts": [43, 22, 43, 27, 30, 40, 48, 79, 40, 60, 53, 33],
         "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Cheilinus%20lunulatus&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
@@ -1876,7 +1927,7 @@
       "family": "angelfish",
       "records": 9,
       "stream": "own",
-      "abundance": 1.5,
+      "abundance": 3,
       "monthlyRecords": {
         "counts": [16, 7, 8, 13, 12, 22, 31, 27, 22, 28, 14, 24],
         "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Pomacanthus%20maculosus&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
@@ -1892,7 +1943,7 @@
       "family": "fusilier",
       "records": 6,
       "stream": "own",
-      "abundance": 7,
+      "abundance": 10,
       "station": {
         "school": {
           "x": {
@@ -1931,6 +1982,16 @@
           "x": -9,
           "depth": 12,
           "z": -62
+        },
+        {
+          "x": 29,
+          "depth": 17,
+          "z": -39
+        },
+        {
+          "x": 12,
+          "depth": 19,
+          "z": 60
         }
       ],
       "monthlyRecords": {
@@ -1948,14 +2009,14 @@
       "family": "butterflyfish",
       "records": 5,
       "stream": "own",
-      "abundance": 2.5
+      "abundance": 5
     },
     {
       "id": "cheilinus-undulatus",
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "depth": {
         "shallow": 10,
         "deep": 30
@@ -1966,7 +2027,7 @@
       "records": 3,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
       "stream": "own",
-      "abundance": 2.5,
+      "abundance": 5,
       "depth": {
         "shallow": 9,
         "deep": 22
@@ -1977,21 +2038,21 @@
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
       "stream": "own",
-      "abundance": 1
+      "abundance": 2
     },
     {
       "id": "pearsonothuria-graeffei",
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
       "stream": "own",
-      "abundance": 1
+      "abundance": 2
     },
     {
       "id": "gymnothorax-flavimarginatus",
       "records": 5,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "depth": {
         "shallow": 14,
         "deep": 31
@@ -2026,7 +2087,7 @@
       "records": 8,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 4,
+      "abundance": 8,
       "depth": {
         "shallow": 8,
         "deep": 20
@@ -2059,6 +2120,16 @@
           "x": 4,
           "depth": 13,
           "z": 8
+        },
+        {
+          "x": 4,
+          "depth": 14,
+          "z": -40
+        },
+        {
+          "x": 7,
+          "depth": 14,
+          "z": -33
         }
       ]
     },
@@ -2067,7 +2138,7 @@
       "records": 6,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1.5,
+      "abundance": 3,
       "depth": {
         "shallow": 24,
         "deep": 32
@@ -2085,7 +2156,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1.5,
+      "abundance": 3,
       "depth": {
         "shallow": 16,
         "deep": 29
@@ -2129,7 +2200,7 @@
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 3.5,
+      "abundance": 5,
       "station": {
         "school": {
           "x": {
@@ -2158,6 +2229,11 @@
           "x": 6,
           "depth": 10,
           "z": -22
+        },
+        {
+          "x": 30,
+          "depth": 19,
+          "z": -44
         }
       ]
     },
@@ -2169,7 +2245,7 @@
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1.25,
+      "abundance": 2.5,
       "depth": {
         "shallow": 10,
         "deep": 26
@@ -2183,7 +2259,7 @@
       "records": 3,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "depth": {
         "shallow": 9,
         "deep": 19
@@ -2224,14 +2300,50 @@
       "scientificName": "Pempheris tominagai",
       "family": "cardinalfish",
       "records": 2,
-      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0); https://en.wikipedia.org/wiki/SS_Thistlegorm and dive guides, e.g. https://www.liveaboard.com/diving/egypt/thistlegorm (retrieved 2027-01-01): sweepers, glassfish and soldierfish shoal in the holds; which species, numbers and places are guesses",
       "stream": "own",
-      "abundance": 5,
+      "abundance": 10,
       "size": 0.1,
       "depth": {
         "shallow": 19,
         "deep": 30
-      }
+      },
+      "spread": 0.9,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 0.5,
+            "swing": 1,
+            "wave": "sin",
+            "rate": 0.1
+          },
+          "depth": {
+            "middle": 23.5,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.16000000000000003
+          },
+          "z": {
+            "middle": -43,
+            "swing": 1,
+            "wave": "cos",
+            "rate": 0.1
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": -2,
+          "depth": 24,
+          "z": -35
+        },
+        {
+          "x": 1,
+          "depth": 24,
+          "z": -52
+        }
+      ]
     },
     {
       "id": "cheilodipterus-lachneri",
@@ -2241,7 +2353,7 @@
       "records": 3,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 3.5,
+      "abundance": 7,
       "depth": {
         "shallow": 18,
         "deep": 31
@@ -2255,7 +2367,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "depth": {
         "shallow": 16,
         "deep": 30
@@ -2269,7 +2381,7 @@
       "records": 4,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "depth": {
         "shallow": 16,
         "deep": 31
@@ -2283,7 +2395,7 @@
       "records": 9,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 5,
+      "abundance": 10,
       "size": 0.09,
       "depth": {
         "shallow": 9,
@@ -2295,7 +2407,38 @@
         "licence": "CC-BY-NC-4.0",
         "retrieved": "2026-12-31",
         "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in the northern Red Sea (26-30N, 32.5-35E) by month of year"
-      }
+      },
+      "spread": 1.6,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 4.5,
+            "swing": 0.8,
+            "wave": "sin",
+            "rate": 0.07
+          },
+          "depth": {
+            "middle": 14.5,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.11200000000000002
+          },
+          "z": {
+            "middle": -37,
+            "swing": 2,
+            "wave": "cos",
+            "rate": 0.07
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": -4,
+          "depth": 14,
+          "z": -12
+        }
+      ]
     },
     {
       "id": "chaetodon-paucifasciatus",
@@ -2305,7 +2448,7 @@
       "records": 4,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 2.5
+      "abundance": 5
     },
     {
       "id": "chaetodon-fasciatus",
@@ -2315,7 +2458,7 @@
       "records": 4,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 2.5,
+      "abundance": 5,
       "size": 0.19
     },
     {
@@ -2326,7 +2469,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "size": 0.12
     },
     {
@@ -2337,7 +2480,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "size": 0.18
     },
     {
@@ -2348,7 +2491,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "size": 0.2
     },
     {
@@ -2359,7 +2502,7 @@
       "records": 4,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 2,
+      "abundance": 4,
       "size": 0.25
     },
     {
@@ -2370,7 +2513,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1
+      "abundance": 1.5
     },
     {
       "id": "scarus-ferrugineus",
@@ -2380,14 +2523,14 @@
       "records": 4,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 2.5
+      "abundance": 5
     },
     {
       "id": "scarus-niger",
       "records": 3,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1.5
+      "abundance": 3
     },
     {
       "id": "scarus-fuscopurpureus",
@@ -2397,7 +2540,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "size": 0.3
     },
     {
@@ -2408,7 +2551,7 @@
       "records": 4,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1.5,
+      "abundance": 3,
       "size": 0.4
     },
     {
@@ -2419,7 +2562,7 @@
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "size": 0.18
     },
     {
@@ -2437,7 +2580,7 @@
       "records": 3,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1
+      "abundance": 1.5
     },
     {
       "id": "coris-aygula",
@@ -2457,7 +2600,7 @@
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 2,
+      "abundance": 4,
       "size": 0.14
     },
     {
@@ -2488,7 +2631,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "size": 0.07
     },
     {
@@ -2499,7 +2642,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 2,
+      "abundance": 4,
       "size": 0.08
     },
     {
@@ -2510,7 +2653,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 3
+      "abundance": 6
     },
     {
       "id": "pomacentrus-trichrourus",
@@ -2520,7 +2663,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1.5
+      "abundance": 3
     },
     {
       "id": "dascyllus-marginatus",
@@ -2530,7 +2673,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 1.5,
       "size": 0.06
     },
     {
@@ -2541,7 +2684,7 @@
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "size": 0.09
     },
     {
@@ -2562,7 +2705,7 @@
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 1.5,
       "size": 0.15
     },
     {
@@ -2573,7 +2716,7 @@
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 1.5,
       "size": 0.13
     },
     {
@@ -2602,7 +2745,7 @@
       "records": 3,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "size": 0.3
     },
     {
@@ -2646,7 +2789,7 @@
       "records": 18,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 3,
+      "abundance": 6,
       "size": 0.6,
       "depth": {
         "shallow": 16,
@@ -2678,7 +2821,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 2,
       "size": 0.25
     },
     {
@@ -2703,7 +2846,7 @@
       "records": 6,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 2,
+      "abundance": 4,
       "size": 0.1
     },
     {
@@ -2714,7 +2857,7 @@
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1
+      "abundance": 1.5
     },
     {
       "id": "ecsenius-dentex",
@@ -2724,7 +2867,7 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 1.5,
       "size": 0.06
     },
     {
@@ -2735,7 +2878,7 @@
       "records": 12,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
+      "abundance": 1.5,
       "monthlyRecords": {
         "counts": [18, 16, 13, 18, 22, 39, 32, 27, 23, 33, 56, 18],
         "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Chromodoris%20quadricolor&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
@@ -2752,7 +2895,7 @@
       "records": 7,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1
+      "abundance": 1.5
     }
   ],
   "corals": [

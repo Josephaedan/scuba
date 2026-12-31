@@ -111,6 +111,18 @@ export function createFrame(
   const { inst, added, corals } = growth;
   // the added pieces are drawn after the prototype's, which keeps their order
   const pieces = [...inst, ...added];
+  // Where each group's pieces stand, side by side. Read from the pieces themselves, which lie all over memory,
+  // this was most of a frame's script on a crowded wreck. No piece moves once placed.
+  const spots = new WeakMap<object, Float64Array>();
+  const spotsOf = (group: readonly { p: number[] }[]): Float64Array => {
+    let at = spots.get(group);
+    if (at?.length !== group.length * 3) {
+      at = new Float64Array(group.length * 3);
+      for (let i = 0; i < group.length; i++) at.set(group[i].p, i * 3);
+      spots.set(group, at);
+    }
+    return at;
+  };
   const schools = sc.schools;
   const { pT, pSea, pDepth, pF, pS, pN, pP, pB, pK, pD, pA, pBig, pSupple } =
     pipes;
@@ -552,13 +564,15 @@ export function createFrame(
     const cone = asp > 2 ? 0.3 : 0.42,
       // a little over, so that the squares never turn away what the lengths would keep
       beyond = far * far * 1.000001;
-    for (const group of [pieces, seabed.growth()])
-      for (const o of group) {
-        const x = o.p[0] - from[0],
-          y = o.p[1] - from[1],
-          z = o.p[2] - from[2];
+    for (const group of [pieces, seabed.growth()]) {
+      const at = spotsOf(group);
+      for (let i = 0; i < group.length; i++) {
+        const x = at[i * 3] - from[0],
+          y = at[i * 3 + 1] - from[1],
+          z = at[i * 3 + 2] - from[2];
         if (x * x + y * y + z * z > beyond) continue;
-        const L = hypot3(x, y, z),
+        const o = group[i],
+          L = hypot3(x, y, z),
           // what the lens rests on takes its finest shape
           looked = !!patch && len(sub(o.p, patch)) < 0.25 + o.s;
         if (
@@ -580,6 +594,7 @@ export function createFrame(
           looked,
         );
       }
+    }
     corals.end(e, F, t);
     if (sc.vegetation.count > 0 || sc.vegetation.specimen) {
       const pushers: [number[], number][] = [[body, 1.05]];
