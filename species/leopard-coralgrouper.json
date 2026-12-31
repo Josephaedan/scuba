@@ -48,8 +48,19 @@
     "silver": 0.04,
     "gloss": 0.45,
     "marks": [
-      { "type": "dots", "colour": [0.07, 0.4, 0.9], "density": 66, "around": 0.5, "radius": 0.21 },
-      { "type": "spot", "colour": [0.03, 0.22, 0.85], "at": [0.145, 0.5], "radius": 0.034 }
+      {
+        "type": "dots",
+        "colour": [0.07, 0.4, 0.9],
+        "density": 66,
+        "around": 0.5,
+        "radius": 0.21
+      },
+      {
+        "type": "spot",
+        "colour": [0.03, 0.22, 0.85],
+        "at": [0.145, 0.5],
+        "radius": 0.034
+      }
     ]
   },
   "fins": {

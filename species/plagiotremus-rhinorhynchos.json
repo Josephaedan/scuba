@@ -19,10 +19,42 @@
     "silver": 0.05,
     "gloss": 0.5,
     "marks": [
-      { "type": "stripe", "colour": [0.015, 0.02, 0.05], "y": 0.42, "width": 0.22, "from": 0, "to": 1.1, "soft": 0.05 },
-      { "type": "stripe", "colour": [0.015, 0.02, 0.05], "y": -0.34, "width": 0.22, "from": 0, "to": 1.1, "soft": 0.05 },
-      { "type": "stripe", "colour": [0.03, 0.52, 0.9], "y": 0.42, "width": 0.11, "from": 0, "to": 1.1, "soft": 0.04 },
-      { "type": "stripe", "colour": [0.06, 0.58, 0.95], "y": -0.34, "width": 0.11, "from": 0, "to": 1.1, "soft": 0.04 }
+      {
+        "type": "stripe",
+        "colour": [0.015, 0.02, 0.05],
+        "y": 0.42,
+        "width": 0.22,
+        "from": 0,
+        "to": 1.1,
+        "soft": 0.05
+      },
+      {
+        "type": "stripe",
+        "colour": [0.015, 0.02, 0.05],
+        "y": -0.34,
+        "width": 0.22,
+        "from": 0,
+        "to": 1.1,
+        "soft": 0.05
+      },
+      {
+        "type": "stripe",
+        "colour": [0.03, 0.52, 0.9],
+        "y": 0.42,
+        "width": 0.11,
+        "from": 0,
+        "to": 1.1,
+        "soft": 0.04
+      },
+      {
+        "type": "stripe",
+        "colour": [0.06, 0.58, 0.95],
+        "y": -0.34,
+        "width": 0.11,
+        "from": 0,
+        "to": 1.1,
+        "soft": 0.04
+      }
     ]
   },
   "fins": {

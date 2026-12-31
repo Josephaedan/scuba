@@ -48,16 +48,90 @@
     "silver": 0.05,
     "gloss": 0.4,
     "marks": [
-      { "type": "bar", "colour": [0.012, 0.014, 0.022], "at": 0.39, "width": 0.037, "slant": 0.03, "soft": 0.02 },
-      { "type": "bar", "colour": [0.012, 0.014, 0.022], "at": 0.51, "width": 0.037, "slant": 0.025, "soft": 0.02 },
-      { "type": "bar", "colour": [0.012, 0.014, 0.022], "at": 0.63, "width": 0.037, "slant": 0.015, "soft": 0.02 },
-      { "type": "bar", "colour": [0.012, 0.014, 0.022], "at": 0.75, "width": 0.035, "slant": 0, "soft": 0.02 },
-      { "type": "bar", "colour": [0.012, 0.014, 0.022], "at": 0.87, "width": 0.03, "slant": -0.01, "soft": 0.02 },
-      { "type": "dots", "colour": [0.02, 0.16, 0.75], "density": 52, "around": 0.5, "radius": 0.31, "from": 0.29, "to": 1.05 },
-      { "type": "area", "colour": [0.014, 0.018, 0.034], "from": -0.2, "to": 0.27, "low": -3, "high": 3, "soft": 0.018 },
-      { "type": "bar", "colour": [0.82, 0.84, 0.76], "at": 0.205, "width": 0.017, "slant": 0.045, "soft": 0.004 },
-      { "type": "area", "colour": [0.014, 0.018, 0.034], "from": 0.1, "to": 0.26, "low": -3, "high": -0.72, "soft": 0.015 },
-      { "type": "area", "colour": [0.1, 0.09, 0.11], "from": -0.2, "to": 0.035, "low": -0.75, "high": -0.05, "soft": 0.008 }
+      {
+        "type": "bar",
+        "colour": [0.012, 0.014, 0.022],
+        "at": 0.39,
+        "width": 0.037,
+        "slant": 0.03,
+        "soft": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.012, 0.014, 0.022],
+        "at": 0.51,
+        "width": 0.037,
+        "slant": 0.025,
+        "soft": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.012, 0.014, 0.022],
+        "at": 0.63,
+        "width": 0.037,
+        "slant": 0.015,
+        "soft": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.012, 0.014, 0.022],
+        "at": 0.75,
+        "width": 0.035,
+        "slant": 0,
+        "soft": 0.02
+      },
+      {
+        "type": "bar",
+        "colour": [0.012, 0.014, 0.022],
+        "at": 0.87,
+        "width": 0.03,
+        "slant": -0.01,
+        "soft": 0.02
+      },
+      {
+        "type": "dots",
+        "colour": [0.02, 0.16, 0.75],
+        "density": 52,
+        "around": 0.5,
+        "radius": 0.31,
+        "from": 0.29,
+        "to": 1.05
+      },
+      {
+        "type": "area",
+        "colour": [0.014, 0.018, 0.034],
+        "from": -0.2,
+        "to": 0.27,
+        "low": -3,
+        "high": 3,
+        "soft": 0.018
+      },
+      {
+        "type": "bar",
+        "colour": [0.82, 0.84, 0.76],
+        "at": 0.205,
+        "width": 0.017,
+        "slant": 0.045,
+        "soft": 0.004
+      },
+      {
+        "type": "area",
+        "colour": [0.014, 0.018, 0.034],
+        "from": 0.1,
+        "to": 0.26,
+        "low": -3,
+        "high": -0.72,
+        "soft": 0.015
+      },
+      {
+        "type": "area",
+        "colour": [0.1, 0.09, 0.11],
+        "from": -0.2,
+        "to": 0.035,
+        "low": -0.75,
+        "high": -0.05,
+        "soft": 0.008
+      }
     ]
   },
   "fins": {
