@@ -36,6 +36,9 @@ import { initSchedule } from "../wildlife/schedule";
 import { B, arr, bg } from "../render/bindings";
 import { buf, shaderEdits, ST, VB, type Gpu } from "../render/gpu";
 import { siteEdits } from "../shaders/water";
+import type { Photoreal } from "../photoreal/flags";
+import { MOTE_COUNT, photorealEdits } from "../photoreal/edits";
+import { createPhotorealPost, usesPost } from "../photoreal/post";
 import {
   animalPipeline,
   supplePipeline,
@@ -99,6 +102,8 @@ export interface BuildOptions {
   light: "sunlit" | "prototype";
   /** Whether current & surge simulation pipelines are compiled (false for prototype equivalence). Default true. */
   currentsEnabled?: boolean;
+  /** PROTOTYPE (#134): which photorealistic techniques are on. */
+  photoreal: Photoreal;
   /** Where the simulation clock starts, in seconds. */
   time: number;
   /** Which dive number rotates the macro rock's species selection. */
@@ -193,16 +198,16 @@ export function startScene(
   const surfaces = createSurfaces(dev, site.surfaces, o.plating, wreckLook);
 
   const hasCanopy = siteHasCanopy(site);
-  shaderEdits.set(
-    dev,
-    siteEdits(
+  shaderEdits.set(dev, [
+    ...siteEdits(
       site.waterColour,
       plan.layered,
       hasCanopy,
       wrecks.some((w) => w.closeSchools),
       o.light === "sunlit",
     ),
-  );
+    ...photorealEdits(o.photoreal),
+  ]);
   // The rest of the pipelines need only the terrain's query.
   const useCurBoids = o.currentsEnabled !== false;
   const lit = plan.wgsl("sample");
@@ -261,6 +266,7 @@ export function startScene(
     surfaces,
     useCurBoids,
     compiling,
+    lit,
   };
 }
 
@@ -602,6 +608,19 @@ export function buildScene(
   };
   // finish() adds the pipelines and what is bound to them.
   const scene = built as Scene;
+  // PROTOTYPE (#134): its own passes after the scene.
+  const photorealReady =
+    usesPost(o.photoreal) && !o.cutout
+      ? createPhotorealPost(
+          dev,
+          fmt,
+          started.lit,
+          gu,
+          () => [sdf.createView(), smpl],
+          o.photoreal,
+        )
+      : undefined;
+  photorealReady?.catch(() => {});
   const cutoutReady = o.cutout
     ? (() => {
         const mod = dev.createShaderModule({
@@ -870,6 +889,8 @@ export function buildScene(
       console.log(`wreck tufts: ${scene.shag.count}`);
     }
     if (cutoutReady) scene.pCutout = await cutoutReady;
+    if (photorealReady) scene.photoreal = await photorealReady;
+    scene.motes = o.photoreal.water || o.photoreal.best ? MOTE_COUNT : 0;
     if (stopped()) return;
     bind(pipelines);
     // closing while this waits rejects it, which is of no account then

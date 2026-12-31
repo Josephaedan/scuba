@@ -849,7 +849,10 @@ export function createFrame(
         p.setBindGroup(0, bind.bN);
         // no bubbles across the lens: 90 are two alternating diver breaths (45 each), 30 are the BCD deflate vent
         // and the marine snow goes with them: so near the lens it would break up into dots
-        p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2720);
+        p.draw(
+          4,
+          zoomed ? Math.round(2600 * (1 - zoomed)) : 2720 + (sc.motes ?? 0),
+        );
       }
     }
     p.end();
@@ -876,27 +879,38 @@ export function createFrame(
       ? views.hdr
       : mag.lens(en, views.hdr, views.dep, W, H);
     sc.gpuTimer.resolve(en);
-    const o = en.beginRenderPass({
-      colorAttachments: [
-        {
-          view: sc.ctx.getCurrentTexture().createView(),
-          loadOp: "clear",
-          storeOp: "store",
-          ...(isCutout ? { clearValue: [0, 0, 0, 0] } : {}),
-        },
-      ],
-    });
-    o.setPipeline(isCutout && sc.pCutout ? sc.pCutout : pP);
-    o.setBindGroup(
-      0,
-      isCutout && sc.pCutout
-        ? sc.post(views.hdr, views.dep)
-        : soft === views.hdr
-          ? targets.bP
-          : sc.post(soft, views.dep),
-    );
-    o.draw(3);
-    o.end();
+    if (sc.photoreal && !isCutout) {
+      sc.photoreal.encode(
+        en,
+        soft,
+        views.dep,
+        W,
+        H,
+        sc.ctx.getCurrentTexture().createView(),
+      );
+    } else {
+      const o = en.beginRenderPass({
+        colorAttachments: [
+          {
+            view: sc.ctx.getCurrentTexture().createView(),
+            loadOp: "clear",
+            storeOp: "store",
+            ...(isCutout ? { clearValue: [0, 0, 0, 0] } : {}),
+          },
+        ],
+      });
+      o.setPipeline(isCutout && sc.pCutout ? sc.pCutout : pP);
+      o.setBindGroup(
+        0,
+        isCutout && sc.pCutout
+          ? sc.post(views.hdr, views.dep)
+          : soft === views.hdr
+            ? targets.bP
+            : sc.post(soft, views.dep),
+      );
+      o.draw(3);
+      o.end();
+    }
     dev.queue.submit([en.finish()]);
     mag.submitted();
 

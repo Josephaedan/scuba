@@ -1,0 +1,997 @@
+[
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "current",
+  "error": "TimeoutError: page.waitForFunction: Timeout 180000ms exceeded.",
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "water",
+  "loadMs": 125349,
+  "card": "google swiftshader",
+  "frames": 0,
+  "error": "TypeError: Cannot read properties of undefined (reading 'toFixed')"
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "light",
+  "loadMs": 50584,
+  "card": "intel gen-12lp",
+  "frames": 31,
+  "ms": 314.7,
+  "median": 322.4
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "surface",
+  "loadMs": 8831,
+  "card": "intel gen-12lp",
+  "frames": 24,
+  "ms": 361.7,
+  "median": 366
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "current",
+  "error": "TimeoutError: page.waitForFunction: Timeout 180000ms exceeded.",
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "animals",
+  "loadMs": 121587,
+  "card": "google swiftshader",
+  "frames": 0,
+  "error": "TypeError: Cannot read properties of undefined (reading 'toFixed')"
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "camera",
+  "loadMs": 49058,
+  "card": "intel gen-12lp",
+  "frames": 0,
+  "error": "TypeError: Cannot read properties of undefined (reading 'toFixed')",
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "all",
+  "loadMs": 14294,
+  "card": "intel gen-12lp",
+  "frames": 19,
+  "ms": 533.8,
+  "median": 539.6
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "best",
+  "loadMs": 11097,
+  "card": "intel gen-12lp",
+  "frames": 31,
+  "ms": 315.4,
+  "median": 319.4
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "current",
+  "loadMs": 9017,
+  "card": "intel gen-12lp",
+  "frames": 26,
+  "ms": 328.1,
+  "median": 329.5
+ },
+ {
+  "site": "reef",
+  "level": "high",
+  "flags": "current",
+  "loadMs": 7453,
+  "card": "intel gen-12lp",
+  "frames": 46,
+  "ms": 240.6,
+  "median": 242.4
+ },
+ {
+  "site": "reef",
+  "level": "high",
+  "flags": "water",
+  "loadMs": 9413,
+  "card": "intel gen-12lp",
+  "frames": 36,
+  "ms": 225.6,
+  "median": 226.5,
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "high",
+  "flags": "light",
+  "loadMs": 7957,
+  "card": "intel gen-12lp",
+  "frames": 43,
+  "ms": 235.7,
+  "median": 239.1
+ },
+ {
+  "site": "reef",
+  "level": "high",
+  "flags": "surface",
+  "loadMs": 11143,
+  "card": "intel gen-12lp",
+  "frames": 37,
+  "ms": 263.9,
+  "median": 267.9
+ },
+ {
+  "site": "reef",
+  "level": "high",
+  "flags": "current",
+  "loadMs": 12123,
+  "card": "intel gen-12lp",
+  "frames": 41,
+  "ms": 242.8,
+  "median": 246.8
+ },
+ {
+  "site": "reef",
+  "level": "high",
+  "flags": "animals",
+  "loadMs": 11278,
+  "card": "intel gen-12lp",
+  "frames": 35,
+  "ms": 248.4,
+  "median": 252
+ },
+ {
+  "site": "reef",
+  "level": "high",
+  "flags": "camera",
+  "loadMs": 7668,
+  "card": "intel gen-12lp",
+  "frames": 31,
+  "ms": 327.2,
+  "median": 329.3
+ },
+ {
+  "site": "reef",
+  "level": "high",
+  "flags": "all",
+  "loadMs": 9758,
+  "card": "intel gen-12lp",
+  "frames": 26,
+  "ms": 387.5,
+  "median": 394.9
+ },
+ {
+  "site": "reef",
+  "level": "high",
+  "flags": "best",
+  "loadMs": 11836,
+  "card": "intel gen-12lp",
+  "frames": 35,
+  "ms": 232.4,
+  "median": 238.3
+ },
+ {
+  "site": "reef",
+  "level": "high",
+  "flags": "current",
+  "loadMs": 7479,
+  "card": "intel gen-12lp",
+  "frames": 41,
+  "ms": 242.8,
+  "median": 246.7
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "current",
+  "error": "TimeoutError: page.waitForFunction: Timeout 180000ms exceeded.",
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "water",
+  "loadMs": 91530,
+  "card": "google swiftshader",
+  "frames": 0,
+  "error": "TypeError: Cannot read properties of undefined (reading 'toFixed')"
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "light",
+  "loadMs": 29139,
+  "card": "intel gen-12lp",
+  "frames": 98,
+  "ms": 119.2,
+  "median": 123.8
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "surface",
+  "loadMs": 6701,
+  "card": "intel gen-12lp",
+  "frames": 78,
+  "ms": 133.5,
+  "median": 136.2
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "current",
+  "loadMs": 6688,
+  "card": "intel gen-12lp",
+  "frames": 0,
+  "error": "TypeError: Cannot read properties of undefined (reading 'toFixed')",
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "animals",
+  "loadMs": 7402,
+  "card": "intel gen-12lp",
+  "frames": 94,
+  "ms": 125.6,
+  "median": 127.2
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "camera",
+  "loadMs": 7171,
+  "card": "intel gen-12lp",
+  "frames": 72,
+  "ms": 163.6,
+  "median": 165.8
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "all",
+  "loadMs": 7176,
+  "card": "intel gen-12lp",
+  "frames": 61,
+  "ms": 194.5,
+  "median": 196.6
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "best",
+  "loadMs": 7092,
+  "card": "intel gen-12lp",
+  "frames": 0,
+  "error": "TypeError: Cannot read properties of undefined (reading 'toFixed')",
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "current",
+  "loadMs": 6990,
+  "card": "intel gen-12lp",
+  "frames": 96,
+  "ms": 123.3,
+  "median": 124.6
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "current",
+  "error": "TimeoutError: page.waitForFunction: Timeout 180000ms exceeded.",
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "water",
+  "loadMs": 8176,
+  "card": "intel gen-12lp",
+  "frames": 55,
+  "ms": 178.6,
+  "median": 180.2
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "light",
+  "loadMs": 8808,
+  "card": "intel gen-12lp",
+  "frames": 66,
+  "ms": 178.4,
+  "median": 180.1
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "surface",
+  "loadMs": 7393,
+  "card": "intel gen-12lp",
+  "frames": 60,
+  "ms": 200.7,
+  "median": 202.6
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "current",
+  "loadMs": 7943,
+  "card": "intel gen-12lp",
+  "frames": 64,
+  "ms": 185.7,
+  "median": 187.3
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "animals",
+  "loadMs": 7333,
+  "card": "intel gen-12lp",
+  "frames": 63,
+  "ms": 188.1,
+  "median": 190.3
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "camera",
+  "loadMs": 7708,
+  "card": "intel gen-12lp",
+  "frames": 0,
+  "error": "TypeError: Cannot read properties of undefined (reading 'toFixed')",
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "all",
+  "loadMs": 8618,
+  "card": "intel gen-12lp",
+  "frames": 1,
+  "ms": 298.8,
+  "median": 298.8,
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "best",
+  "loadMs": 10365,
+  "card": "intel gen-12lp",
+  "frames": 64,
+  "ms": 176.9,
+  "median": 181.5
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "current",
+  "loadMs": 6994,
+  "card": "intel gen-12lp",
+  "frames": 57,
+  "ms": 184.4,
+  "median": 188.3
+ },
+ {
+  "site": "wreck",
+  "level": "full",
+  "flags": "current",
+  "loadMs": 12968,
+  "card": "intel gen-12lp",
+  "frames": 42,
+  "ms": 285.9,
+  "median": 288.7
+ },
+ {
+  "site": "wreck",
+  "level": "full",
+  "flags": "water",
+  "loadMs": 11834,
+  "card": "intel gen-12lp",
+  "frames": 46,
+  "ms": 262.1,
+  "median": 263.6
+ },
+ {
+  "site": "wreck",
+  "level": "full",
+  "flags": "light",
+  "loadMs": 11675,
+  "card": "intel gen-12lp",
+  "frames": 41,
+  "ms": 292.1,
+  "median": 293.8
+ },
+ {
+  "site": "wreck",
+  "level": "full",
+  "flags": "surface",
+  "loadMs": 12537,
+  "card": "intel gen-12lp",
+  "frames": 40,
+  "ms": 296.7,
+  "median": 304.4
+ },
+ {
+  "site": "wreck",
+  "level": "full",
+  "flags": "current",
+  "loadMs": 12561,
+  "card": "intel gen-12lp",
+  "frames": 41,
+  "ms": 284.4,
+  "median": 292.7
+ },
+ {
+  "site": "wreck",
+  "level": "full",
+  "flags": "animals",
+  "loadMs": 13172,
+  "card": "intel gen-12lp",
+  "frames": 41,
+  "ms": 288.5,
+  "median": 293.9
+ },
+ {
+  "site": "wreck",
+  "level": "full",
+  "flags": "camera",
+  "loadMs": 12992,
+  "card": "intel gen-12lp",
+  "frames": 31,
+  "ms": 374.2,
+  "median": 382.2
+ },
+ {
+  "site": "wreck",
+  "level": "full",
+  "flags": "all",
+  "loadMs": 13836,
+  "card": "intel gen-12lp",
+  "frames": 27,
+  "ms": 445.7,
+  "median": 449.9
+ },
+ {
+  "site": "wreck",
+  "level": "full",
+  "flags": "best",
+  "loadMs": 13187,
+  "card": "intel gen-12lp",
+  "frames": 42,
+  "ms": 287.9,
+  "median": 289.6
+ },
+ {
+  "site": "wreck",
+  "level": "full",
+  "flags": "current",
+  "loadMs": 11201,
+  "card": "intel gen-12lp",
+  "frames": 41,
+  "ms": 290.5,
+  "median": 291.8
+ },
+ {
+  "site": "wreck",
+  "level": "high",
+  "flags": "current",
+  "loadMs": 12900,
+  "card": "intel gen-12lp",
+  "frames": 53,
+  "ms": 223.9,
+  "median": 228.9
+ },
+ {
+  "site": "wreck",
+  "level": "high",
+  "flags": "water",
+  "loadMs": 12878,
+  "card": "intel gen-12lp",
+  "frames": 57,
+  "ms": 207.2,
+  "median": 210.8
+ },
+ {
+  "site": "wreck",
+  "level": "high",
+  "flags": "light",
+  "loadMs": 13542,
+  "card": "intel gen-12lp",
+  "frames": 51,
+  "ms": 231.1,
+  "median": 234.5
+ },
+ {
+  "site": "wreck",
+  "level": "high",
+  "flags": "surface",
+  "loadMs": 11905,
+  "card": "intel gen-12lp",
+  "frames": 50,
+  "ms": 236.4,
+  "median": 237.6
+ },
+ {
+  "site": "wreck",
+  "level": "high",
+  "flags": "current",
+  "loadMs": 10965,
+  "card": "intel gen-12lp",
+  "frames": 53,
+  "ms": 224.2,
+  "median": 225.8
+ },
+ {
+  "site": "wreck",
+  "level": "high",
+  "flags": "animals",
+  "loadMs": 11269,
+  "card": "intel gen-12lp",
+  "frames": 53,
+  "ms": 223.6,
+  "median": 227.1
+ },
+ {
+  "site": "wreck",
+  "level": "high",
+  "flags": "camera",
+  "loadMs": 12766,
+  "card": "intel gen-12lp",
+  "frames": 42,
+  "ms": 285.5,
+  "median": 290.5
+ },
+ {
+  "site": "wreck",
+  "level": "high",
+  "flags": "all",
+  "loadMs": 13103,
+  "card": "intel gen-12lp",
+  "frames": 34,
+  "ms": 345.4,
+  "median": 350.6
+ },
+ {
+  "site": "wreck",
+  "level": "high",
+  "flags": "best",
+  "loadMs": 13008,
+  "card": "intel gen-12lp",
+  "frames": 52,
+  "ms": 228,
+  "median": 231.6
+ },
+ {
+  "site": "wreck",
+  "level": "high",
+  "flags": "current",
+  "loadMs": 12268,
+  "card": "intel gen-12lp",
+  "frames": 53,
+  "ms": 222.4,
+  "median": 225.2
+ },
+ {
+  "site": "wreck",
+  "level": "low",
+  "flags": "current",
+  "loadMs": 16029,
+  "card": "intel gen-12lp",
+  "frames": 70,
+  "ms": 152.2,
+  "median": 154.6
+ },
+ {
+  "site": "wreck",
+  "level": "low",
+  "flags": "water",
+  "loadMs": 14913,
+  "card": "intel gen-12lp",
+  "frames": 71,
+  "ms": 146.7,
+  "median": 148
+ },
+ {
+  "site": "wreck",
+  "level": "low",
+  "flags": "light",
+  "loadMs": 19163,
+  "card": "intel gen-12lp",
+  "frames": 69,
+  "ms": 149.8,
+  "median": 154
+ },
+ {
+  "site": "wreck",
+  "level": "low",
+  "flags": "surface",
+  "loadMs": 17650,
+  "card": "intel gen-12lp",
+  "frames": 74,
+  "ms": 143.5,
+  "median": 145.3
+ },
+ {
+  "site": "wreck",
+  "level": "low",
+  "flags": "current",
+  "loadMs": 17336,
+  "card": "intel gen-12lp",
+  "frames": 87,
+  "ms": 130.7,
+  "median": 134.1
+ },
+ {
+  "site": "wreck",
+  "level": "low",
+  "flags": "animals",
+  "loadMs": 15852,
+  "card": "intel gen-12lp",
+  "frames": 82,
+  "ms": 129,
+  "median": 131.1
+ },
+ {
+  "site": "wreck",
+  "level": "low",
+  "flags": "camera",
+  "loadMs": 16222,
+  "card": "intel gen-12lp",
+  "frames": 75,
+  "ms": 156.7,
+  "median": 161.2
+ },
+ {
+  "site": "wreck",
+  "level": "low",
+  "flags": "all",
+  "loadMs": 15004,
+  "card": "intel gen-12lp",
+  "frames": 58,
+  "ms": 203.3,
+  "median": 206.2
+ },
+ {
+  "site": "wreck",
+  "level": "low",
+  "flags": "best",
+  "loadMs": 19785,
+  "card": "intel gen-12lp",
+  "frames": 84,
+  "ms": 137.5,
+  "median": 144.3
+ },
+ {
+  "site": "wreck",
+  "level": "low",
+  "flags": "current",
+  "loadMs": 13966,
+  "card": "intel gen-12lp",
+  "frames": 92,
+  "ms": 127.4,
+  "median": 130.4
+ },
+ {
+  "site": "wreck",
+  "level": "medium",
+  "flags": "current",
+  "loadMs": 13975,
+  "card": "intel gen-12lp",
+  "frames": 68,
+  "ms": 172.4,
+  "median": 174.8
+ },
+ {
+  "site": "wreck",
+  "level": "medium",
+  "flags": "water",
+  "loadMs": 12932,
+  "card": "intel gen-12lp",
+  "frames": 72,
+  "ms": 162.5,
+  "median": 167.2
+ },
+ {
+  "site": "wreck",
+  "level": "medium",
+  "flags": "light",
+  "loadMs": 14869,
+  "card": "intel gen-12lp",
+  "frames": 65,
+  "ms": 181.7,
+  "median": 185.3
+ },
+ {
+  "site": "wreck",
+  "level": "medium",
+  "flags": "surface",
+  "loadMs": 13331,
+  "card": "intel gen-12lp",
+  "frames": 63,
+  "ms": 185,
+  "median": 189.9
+ },
+ {
+  "site": "wreck",
+  "level": "medium",
+  "flags": "current",
+  "loadMs": 14206,
+  "card": "intel gen-12lp",
+  "frames": 67,
+  "ms": 174.1,
+  "median": 178.6
+ },
+ {
+  "site": "wreck",
+  "level": "medium",
+  "flags": "animals",
+  "loadMs": 14955,
+  "card": "intel gen-12lp",
+  "frames": 67,
+  "ms": 175.2,
+  "median": 179.8
+ },
+ {
+  "site": "wreck",
+  "level": "medium",
+  "flags": "camera",
+  "loadMs": 14190,
+  "card": "intel gen-12lp",
+  "frames": 53,
+  "ms": 223.3,
+  "median": 226.2
+ },
+ {
+  "site": "wreck",
+  "level": "medium",
+  "flags": "all",
+  "loadMs": 13565,
+  "card": "intel gen-12lp",
+  "frames": 43,
+  "ms": 271.7,
+  "median": 274.3
+ },
+ {
+  "site": "wreck",
+  "level": "medium",
+  "flags": "best",
+  "loadMs": 11195,
+  "card": "intel gen-12lp",
+  "frames": 66,
+  "ms": 178.9,
+  "median": 182.3
+ },
+ {
+  "site": "wreck",
+  "level": "medium",
+  "flags": "current",
+  "loadMs": 12141,
+  "card": "intel gen-12lp",
+  "frames": 68,
+  "ms": 171.8,
+  "median": 176
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "current",
+  "loadMs": 9418,
+  "card": "intel gen-12lp",
+  "frames": 36,
+  "ms": 324.4,
+  "median": 327.1
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "water",
+  "loadMs": 8914,
+  "card": "intel gen-12lp",
+  "frames": 40,
+  "ms": 301.4,
+  "median": 303.4
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "animals",
+  "loadMs": 8472,
+  "card": "intel gen-12lp",
+  "frames": 36,
+  "ms": 332.1,
+  "median": 333.4
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "camera",
+  "loadMs": 8982,
+  "card": "intel gen-12lp",
+  "frames": 0,
+  "error": "TypeError: Cannot read properties of undefined (reading 'toFixed')",
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "current",
+  "error": "TimeoutError: page.waitForFunction: Timeout 180000ms exceeded.",
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "current",
+  "loadMs": 8451,
+  "card": "intel gen-12lp",
+  "frames": 96,
+  "ms": 123.1,
+  "median": 124.9
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "water",
+  "loadMs": 8921,
+  "card": "intel gen-12lp",
+  "frames": 102,
+  "ms": 116.6,
+  "median": 118
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "best",
+  "loadMs": 9245,
+  "card": "intel gen-12lp",
+  "frames": 100,
+  "ms": 117.9,
+  "median": 120.2
+ },
+ {
+  "site": "reef",
+  "level": "low",
+  "flags": "current",
+  "loadMs": 8382,
+  "card": "intel gen-12lp",
+  "frames": 84,
+  "ms": 124,
+  "median": 125.5
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "current",
+  "loadMs": 8983,
+  "card": "intel gen-12lp",
+  "frames": 54,
+  "ms": 184,
+  "median": 185.3
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "camera",
+  "loadMs": 9700,
+  "card": "intel gen-12lp",
+  "frames": 1,
+  "ms": 252.7,
+  "median": 252.7,
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "all",
+  "loadMs": 10434,
+  "card": "intel gen-12lp",
+  "frames": 0,
+  "error": "TypeError: Cannot read properties of undefined (reading 'toFixed')",
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "current",
+  "loadMs": 9407,
+  "card": "intel gen-12lp",
+  "frames": 0,
+  "error": "TypeError: Cannot read properties of undefined (reading 'toFixed')",
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "current",
+  "loadMs": 9828,
+  "card": "intel gen-12lp",
+  "frames": 53,
+  "ms": 186.4,
+  "median": 189.1
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "camera",
+  "loadMs": 9967,
+  "card": "intel gen-12lp",
+  "frames": 40,
+  "ms": 249.3,
+  "median": 252.9
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "all",
+  "loadMs": 10507,
+  "card": "intel gen-12lp",
+  "frames": 0,
+  "error": "TypeError: Cannot read properties of undefined (reading 'toFixed')",
+  "problem": "The graphics device was lost. Reload to continue."
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "current",
+  "loadMs": 10205,
+  "card": "intel gen-12lp",
+  "frames": 53,
+  "ms": 184.8,
+  "median": 187.1
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "all",
+  "loadMs": 7456,
+  "card": "intel gen-12lp",
+  "frames": 40,
+  "ms": 296.4,
+  "median": 298.9
+ },
+ {
+  "site": "reef",
+  "level": "medium",
+  "flags": "camera",
+  "loadMs": 7055,
+  "card": "intel gen-12lp",
+  "frames": 48,
+  "ms": 247.2,
+  "median": 249.9
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "all",
+  "loadMs": 7372,
+  "card": "intel gen-12lp",
+  "frames": 23,
+  "ms": 528.8,
+  "median": 531.6
+ },
+ {
+  "site": "reef",
+  "level": "full",
+  "flags": "camera",
+  "loadMs": 6919,
+  "card": "intel gen-12lp",
+  "frames": 0,
+  "error": "TypeError: Cannot read properties of undefined (reading 'toFixed')",
+  "problem": "The graphics device was lost. Reload to continue."
+ }
+]

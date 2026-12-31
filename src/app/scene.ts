@@ -69,6 +69,9 @@ export interface Scene {
   noWorld?: boolean;
   /** Post pipeline for cutout mode (only created when cutout is true). */
   pCutout?: GPURenderPipeline;
+  /** PROTOTYPE (#134). */
+  photoreal?: import("../photoreal/post").PhotorealPost;
+  motes?: number;
   site: Site;
   stage: Stage;
   /** The built-in display, or null when the host turned it off. */

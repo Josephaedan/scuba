@@ -50,6 +50,7 @@ function options(): DiveOptions {
     cutout: q.get("cutout") === "1",
     noWorld: q.get("bg") === "1",
     time: +(q.get("t") || 0),
+    photoreal: q.get("photoreal") ?? "",
     dive: (() => {
       const d = q.get("dive");
       if (d !== null && /^\d+$/.test(d)) return +d;

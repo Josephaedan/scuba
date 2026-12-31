@@ -1,3 +1,4 @@
+import { parsePhotoreal } from "../photoreal/flags";
 // The public interface: put a dive in an element, load a site, start it, listen to it and close it.
 // Nothing here depends on a web framework.
 import { createArrival, type DiverView, type Intro } from "./arrival";
@@ -59,6 +60,8 @@ export interface DiveOptions {
   light?: BuildOptions["light"];
   /** Enables or disables ocean currents and surge. Default true. */
   currents?: boolean;
+  /** PROTOTYPE (#134): techniques of the photorealistic attempt, such as "water,light" or "all". */
+  photoreal?: string;
   /** Where the simulation clock starts, in seconds. Default 0. */
   time?: number;
   /** Which dive number rotates the macro rock's species selection. Default 0 (deterministic). */
@@ -449,7 +452,9 @@ export function createDive(
         const groundwork = startGroundwork({
           site,
           entries: bundle.entries,
-          animals: options.animals ?? "graphic",
+          animals: parsePhotoreal(options.photoreal).animals
+            ? "natural"
+            : (options.animals ?? "graphic"),
         });
         s.stopWork = groundwork.stop;
         const gpu = await openGpu(
@@ -503,9 +508,12 @@ export function createDive(
           plant: options.plant ?? "",
           plating: options.plating ?? false,
           unscheduled: options.unscheduled ?? false,
-          animals: options.animals ?? "graphic",
+          animals: parsePhotoreal(options.photoreal).animals
+            ? "natural"
+            : (options.animals ?? "graphic"),
           currentsEnabled: options.currents !== false,
           time: options.time ?? 0,
+          photoreal: parsePhotoreal(options.photoreal),
           dive: options.dive ?? 0,
           cutout: options.cutout ?? false,
           noWorld: options.noWorld ?? false,
