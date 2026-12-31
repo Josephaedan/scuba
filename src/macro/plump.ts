@@ -1,5 +1,5 @@
-// The slugs with cerata (aeolids), drawn round and soft: one closed, plump body from a rounded head to a rounded
-// tail, with stout feelers and gummy fingers that grow out of it.
+// The slugs with cerata (aeolids), drawn smooth and in one piece: a long body with an arched back that flows out
+// into a wavy skirt with a rolled, coloured rim, and horns and tufts of soft flames that grow out of it.
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
 import type { Paint } from "../species/macro";
@@ -32,69 +32,129 @@ const blend = (a: Colour, b: Colour, t: number): Colour => {
   return c;
 };
 
-/** How plump it is along its length: a round head, a soft neck, a full belly, a thick tail. */
-const PLUMP: [number, number][] = [
-  [0, 0.86],
-  [0.14, 0.88],
-  [0.27, 0.86],
-  [0.48, 1],
-  [0.72, 0.84],
-  [1, 0.44],
-];
-const plump = (u: number) => {
+/** A smooth curve through [place, value] pairs. */
+const curve = (at: [number, number][]) => (u: number) => {
   const i = Math.max(
       1,
-      PLUMP.findIndex(([at]) => at >= u),
+      at.findIndex(([x]) => x >= u),
     ),
-    [a, x] = PLUMP[i - 1],
-    [b, y] = PLUMP[i];
+    [a, x] = at[i - 1],
+    [b, y] = at[i];
   return x + (y - x) * smooth(a, b, u);
 };
+/** Along the body from head to tail: how wide it is, how high its back, and how far its skirt stands out. */
+const WIDE = curve([
+    [0, 1],
+    [0.09, 1],
+    [0.21, 0.76],
+    [0.5, 1],
+    [1, 0.66],
+  ]),
+  HIGH = curve([
+    [0, 0.72],
+    [0.16, 0.76],
+    [0.52, 1],
+    [1, 0.5],
+  ]),
+  SKIRT = curve([
+    [0, 1],
+    [0.08, 1],
+    [0.2, 0.12],
+    [0.34, 1],
+    [1, 1],
+  ]);
+
+/**
+ * Half of a slice through the body, from the middle of the back round to the middle of the belly, as the control
+ * points of a smooth curve: out and up in widths and heights, and how much of the point belongs to the rim.
+ */
+const SLICE: [number, number, number][] = [
+  [0, 1.04, 0],
+  [0.42, 1, 0],
+  [0.8, 0.8, 0],
+  [0.92, 0.5, 0.05],
+  [1.1, 0.36, 0.5],
+  [1.5, 0.42, 1],
+  [1.52, 0.2, 1],
+  [1.02, 0.2, 0.5],
+  [0.86, 0.08, 0],
+  [0.6, 0, 0],
+  [0, 0, 0],
+];
+const LAST = SLICE.length - 1,
+  /** Where the rim is. */
+  RIM = 5.5;
+
+/** The strongest colour of the horns and feelers, which the rim takes up. */
+function accentOf(f: Body): Vec3 {
+  const vivid = (c: Vec3) => Math.max(...c) - Math.min(...c);
+  return [f.rhinophores.paint, ...(f.tentacles ? [f.tentacles.paint] : [])]
+    .flatMap((p) => [
+      p.base,
+      ...p.marks.flatMap((m) => ("colour" in m ? [m.colour] : [])),
+    ])
+    .reduce((a, b) => (vivid(b) > vivid(a) ? b : a));
+}
 
 export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
-  // The body is shorter than the real animal's, which makes it rounder. A slender one, known by its length, keeps it.
-  const LONG = f.width < 0.065 ? 1 : 0.8,
-    b = new Builder(),
+  const b = new Builder(),
     n = (x: number) => Math.max(4, Math.round(x * (hi ? 1 : 0.4))),
-    mantle = 1 - f.tail,
-    wide = f.width * 1.62,
-    tall = f.height * 1.8,
-    head = (wide * 0.95) / LONG,
-    end = (wide * 0.5) / LONG;
-  /** The body's size at u, from the head (0) to the tail (1), closed at both ends by a round dome. */
-  const size = (u: number) => {
-    const front = u < head ? Math.sqrt(1 - (1 - u / head) ** 2) : 1,
-      back = u > 1 - end ? Math.sqrt(1 - ((u - 1 + end) / end) ** 2) : 1;
-    return plump(u) * front * back;
+    wide = f.width * 1.12,
+    tall = f.height * 1.6,
+    middle = tall * 0.3,
+    accent = accentOf(f),
+    reach = f.mantle.marks.some((m) => m.type === "stripes") ? 0.07 : 0.004;
+  /** How far the body has opened at u from the point at either end, over a length of `front` or `back`. */
+  const open = (u: number, front: number, back: number, square: number) => {
+    const d = Math.min(1, u / front, (1 - u) / back);
+    return Math.max(0, 1 - (1 - d) ** square) ** (1 / square);
   };
-  /** A point of the skin: t is 0 on the back, 1 and -1 at the sides, 2 and -2 under the belly. */
+  /** A point of the skin: t runs from 0 on the back to `LAST` under the belly, and below 0 on the other side. */
   const skin = (u: number, t: number): Vec3 => {
-    const r = size(u),
-      whole = plump(u),
-      a = (t * Math.PI) / 2,
-      up = Math.cos(a),
-      // the middle line sinks towards the tail, so that all of the belly rests on the ground
-      middle = tall * 0.4 * whole;
+    const a = Math.abs(t),
+      side = t < 0 ? -1 : 1,
+      i = Math.min(LAST - 1, Math.floor(a)),
+      q = a - i,
+      skirt = SKIRT(u),
+      wave =
+        tall *
+        0.15 *
+        Math.sin(u * 19 + side * 0.5) *
+        smooth(0.2, 0.36, u) *
+        smooth(1, 0.86, u),
+      weights = [
+        (1 - q) ** 3 / 6,
+        (3 * q ** 3 - 6 * q * q + 4) / 6,
+        (-3 * q ** 3 + 3 * q * q + 3 * q + 1) / 6,
+        q ** 3 / 6,
+      ];
+    let z = 0,
+      y = 0;
+    weights.forEach((w, k) => {
+      const j = i - 1 + k,
+        // the slice is mirrored at the back and at the belly
+        [pz, py, rim] = SLICE[j < 0 ? -j : j > LAST ? 2 * LAST - j : j],
+        out = pz > 0.86 ? 0.86 + (pz - 0.86) * skirt : pz,
+        high = py > 0.45 ? py * HIGH(u) : py;
+      z += w * (j < 0 || j > LAST ? -out : out);
+      y += w * (high * tall + rim * wave);
+    });
+    const up = y > middle ? open(u, 0.2, 0.26, 2) : open(u, 0.07, 0.12, 2);
     return [
-      LONG * (0.5 - u),
-      middle + up * r * tall * (up > 0 ? 0.6 : 0.4),
-      Math.sin(a) * r * wide,
+      0.5 - u,
+      middle + (y - middle) * up,
+      side * z * wide * WIDE(u) * open(u, 0.085, 0.2, 2.3),
     ];
   };
   const out = (u: number, t: number): Vec3 => {
-    const e = 0.01,
-      v = clamp(u, 0.02, 0.98),
-      way = norm(
-        cross(
-          sub(skin(v, t + e), skin(v, t - e)),
-          sub(skin(v + e, t), skin(v - e, t)),
-        ),
+    const e = 0.004,
+      v = clamp(u, 0.006, 0.994);
+    return norm(
+      cross(
+        sub(skin(v, t + e * 9), skin(v, t - e * 9)),
+        sub(skin(v - e, t), skin(v + e, t)),
       ),
-      p = skin(v, t),
-      from = sub(p, [p[0], tall * 0.4 * plump(v), 0]);
-    return way[1] * from[1] + way[2] * from[2] < 0
-      ? [-way[0], -way[1], -way[2]]
-      : way;
+    );
   };
   const paint = (
     q: Paint,
@@ -104,183 +164,240 @@ export function buildPlumpSlug(f: Body, hi: boolean): MacroMesh {
     dt: number,
     p: Vec3,
   ) => colourAt(q, { s, t, ds, dt, p });
-  /** The body's colour: the mantle's above, melting into the foot's below. */
+  /** The body's colour: the mantle's above, warming towards the rim, and the foot's below. */
   const painted = (u: number, t: number, p: Vec3) => {
     const a = Math.abs(t),
-      side = t < 0 ? -1 : 1,
-      above = paint(f.mantle, u, clamp(t, -1, 1), mantle, f.width, p);
-    if (a < 0.95) return above;
-    const below = paint(f.foot, u, side * clamp(2 - a, 0, 1), 1, f.width, p);
-    return blend(above, below, smooth(0.95, 1.2, a));
+      side = t < 0 ? -1 : 1;
+    // a stripe that starts or ends along the back does so softly
+    const above = (s: number) =>
+      paint(
+        f.mantle,
+        clamp(s, 0, 1),
+        side * Math.min(1, a / 4.4),
+        1 - f.tail,
+        f.width,
+        p,
+      );
+    let c = above(u - reach);
+    for (let k = 1; k < 8; k++)
+      c = blend(c, above(u + reach * ((2 * k) / 7 - 1)), 1 / (k + 1));
+    if (a > 6)
+      c = blend(
+        c,
+        paint(f.foot, u, side * clamp((LAST - a) / 4, 0, 1), 1, f.width, p),
+        smooth(6, 7, a),
+      );
+    const near = Math.abs(a - RIM),
+      rim = 1 - smooth(0.75, 1.15, near),
+      flush = 0.34 * (1 - smooth(0.8, 3.6, near));
+    return blend(c, accent, Math.max(rim, flush) * smooth(0.12, 0.5, SKIRT(u)));
   };
 
-  // the rings follow the domes at both ends, so that they close without slivers
+  // the rings lie closer together at both ends, so that they close without slivers
   const ring = (a: number) =>
     a < 0.2
-      ? head * (1 - Math.cos((a / 0.2) * (Math.PI / 2)))
-      : a > 0.88
-        ? 1 - end * (1 - Math.cos(((1 - a) / 0.12) * (Math.PI / 2)))
-        : head + ((1 - end - head) * (a - 0.2)) / 0.68;
+      ? 0.09 * (1 - Math.cos((a / 0.2) * (Math.PI / 2)))
+      : a > 0.84
+        ? 1 - 0.12 * (1 - Math.cos(((1 - a) / 0.16) * (Math.PI / 2)))
+        : 0.09 + (0.79 * (a - 0.2)) / 0.64;
   /** The same, with one colour at the very tips, where stripes would pinch together to a dark speck. */
   const colour = (u: number, t: number, p: Vec3) => {
     const tip = u < 0.5 ? 0 : 1,
-      near = 1 - smooth(0.004, 0.03, Math.abs(u - tip));
+      near = 1 - smooth(0.0005, 0.006, Math.abs(u - tip));
     return near
-      ? blend(painted(u, t, p), painted(tip, 0, skin(tip, 0)), near)
+      ? blend(painted(u, t, p), painted(tip, RIM, skin(tip, RIM)), near)
       : painted(u, t, p);
   };
   b.sheet(
-    n(130),
-    n(76),
-    (a, q) => skin(ring(a), q * 4 - 2),
-    (a, q, p) => ({
-      c: colour(ring(a), q * 4 - 2, p),
-      gloss: 0.4,
-      move: Move.mantle,
-      weight: 0,
-      soft: true,
-    }),
+    n(150),
+    n(100),
+    (a, q) => skin(ring(a), (q * 2 - 1) * LAST),
+    (a, q, p) => {
+      const u = ring(a),
+        t = (q * 2 - 1) * LAST;
+      return {
+        c: colour(u, t, p),
+        gloss: 0.4,
+        move: Move.mantle,
+        weight:
+          0.45 *
+          (1 - smooth(0.6, 2, Math.abs(Math.abs(t) - RIM))) *
+          smooth(0.2, 0.36, u) *
+          smooth(1, 0.86, u),
+        phase: t < 0 ? 0.5 : 0,
+        soft: true,
+      };
+    },
     (a, q) =>
-      a === 0 ? [1, 0, 0] : a === 1 ? [-1, 0, 0] : out(ring(a), q * 4 - 2),
+      a === 0
+        ? [1, 0, 0]
+        : a === 1
+          ? [-1, 0, 0]
+          : out(ring(a), (q * 2 - 1) * LAST),
   );
 
-  /**
-   * A soft finger that grows out of the skin at (u, t): a flared foot in the body's own colour, one thickness
-   * all along, and a round end. `swell` makes it fuller towards the end.
-   */
-  const finger = (
-    u: number,
-    t: number,
-    way: Vec3,
-    length: number,
+  interface Finger {
+    /** Where on the skin it grows. */
+    u: number;
+    t: number;
+    way: Vec3;
+    length: number;
     /** The real part's length, by which its markings are measured. */
-    real: number,
-    radius: number,
-    swell: number,
-    bend: Vec3,
-    paintOf: Paint,
-    move: Move,
-    phase: number,
-    nt: number,
-    ns: number,
-  ) => {
-    const d = norm(way),
-      foot = skin(u, t),
+    real: number;
+    radius: number;
+    /** How much fuller it is in its lower half, and how thick its round end is, against its root. */
+    belly: number;
+    end: number;
+    bend: Vec3;
+    paint: Paint;
+    move: Move;
+    phase: number;
+    nt: number;
+    ns: number;
+  }
+  /** A soft flame that grows out of the skin: a flared foot in the body's own colour, and a round end. */
+  const finger = (g: Finger) => {
+    const d = norm(g.way),
+      { length, radius } = g,
+      foot = skin(g.u, g.t),
       // it starts under the skin, so that no edge shows
-      up = out(u, t),
-      root = add(foot, up, -radius * 0.4),
-      body = colour(u, t, foot),
-      dome = (radius * swell) / length,
+      up = out(g.u, g.t),
+      root = add(foot, up, -radius * 0.5),
+      body = colour(g.u, g.t, foot),
+      dome = (radius * g.end) / length,
       along = (a: number) =>
-        a < 0.62
-          ? (a / 0.62) * (1 - dome)
-          : 1 - dome + dome * Math.sin(((a - 0.62) / 0.38) * (Math.PI / 2)),
+        a < 0.7
+          ? (a / 0.7) * (1 - dome)
+          : 1 - dome + dome * Math.sin(((a - 0.7) / 0.3) * (Math.PI / 2)),
       thick = (a: number) => {
         const q = along(a),
-          flare = 1 + 0.5 * Math.exp(-((q / 0.16) ** 2)),
-          round = a > 0.62 ? Math.cos(((a - 0.62) / 0.38) * (Math.PI / 2)) : 1;
-        return radius * (1 + (swell - 1) * smooth(0.1, 0.8, q)) * flare * round;
+          flare = 1 + 0.75 * Math.exp(-((q / 0.17) ** 2)),
+          round = a > 0.7 ? Math.cos(((a - 0.7) / 0.3) * (Math.PI / 2)) : 1,
+          taper = 1 + (g.end - 1) * smooth(0.25, 1, q);
+        return (
+          radius *
+          (taper + g.belly * Math.sin(Math.PI * Math.min(1, q * 1.25)) ** 2) *
+          flare *
+          round
+        );
       };
     b.tube(
       (a) => {
         const q = along(a);
-        return add(add(root, d, length * q), bend, length * q * q);
+        return add(add(root, d, length * q), g.bend, length * q * q);
       },
       thick,
-      n(nt),
-      n(ns),
+      n(g.nt),
+      n(g.ns),
       (a, around, p): Attr => {
-        const q = along(a);
+        const q = along(a),
+          // its bands melt into each other
+          at = (x: number) =>
+            paint(g.paint, clamp(x, 0, 1), around, g.real, radius * 3, p),
+          soft = blend(
+            blend(at(q - 0.05), at(q + 0.05), 0.5),
+            blend(at(q - 0.1), at(q + 0.1), 0.5),
+            0.4,
+          );
         return {
-          c: blend(
-            body,
-            paint(paintOf, q, around, real, radius * 3, p),
-            smooth(0.04, 0.32, q),
-          ),
+          c: blend(body, soft, smooth(0.05, 0.45, q)),
           gloss: 0.5,
-          move,
+          move: g.move,
           weight: q * q * 0.8,
-          phase,
+          phase: g.phase,
           soft: true,
-          face: [up, 1 - smooth(0.02, 0.26, q)],
+          face: [up, 1 - smooth(0.02, 0.3, q)],
         };
       },
     );
   };
 
-  // the feelers at the mouth, short and stout
+  // the feelers, from the corners of the mouth
   const o = f.tentacles;
   if (o)
     for (const side of [1, -1])
-      finger(
-        0.055,
-        side * 0.85,
-        [0.95, 0.32, side * 0.62],
-        clamp(o.length * 0.62, 0.13, 0.2),
-        o.length,
-        clamp(o.radius * 1.7, 0.024, 0.03),
-        1.05,
-        [-0.12, 0.3, side * 0.12],
-        o.paint,
-        Move.sway,
-        side * 2.9,
-        24,
-        18,
-      );
-  // the rhinophores on the head: two soft clubs
+      finger({
+        u: 0.05,
+        t: side * 3.5,
+        way: [0.9, 0.35, side * 0.62],
+        length: clamp(o.length * 0.68, 0.14, 0.23),
+        real: o.length,
+        radius: clamp(o.radius * 1.15, 0.015, 0.019),
+        belly: 0,
+        end: 0.8,
+        bend: [-0.1, 0.32, side * 0.1],
+        paint: o.paint,
+        move: Move.sway,
+        phase: side * 2.9,
+        nt: 26,
+        ns: 16,
+      });
+  // the rhinophores: two horns that rise out of the head
   const r = f.rhinophores;
   for (const side of [1, -1])
-    finger(
-      0.17,
-      side * 0.36,
-      [0.3, 1, side * 0.42],
-      clamp(r.length * 0.72, 0.1, 0.13),
-      r.length,
-      clamp(r.radius * 1.35, 0.017, 0.022),
-      1.3,
-      [-0.15, 0, side * 0.05],
-      r.paint,
-      Move.sway,
-      side * 1.7,
-      24,
-      18,
-    );
+    finger({
+      u: 0.145,
+      t: side * 1.7,
+      way: [0.12, 1, side * 0.3],
+      length: clamp(r.length * 0.85, 0.125, 0.16),
+      real: r.length,
+      radius: clamp(r.radius * 1.2, 0.015, 0.019),
+      belly: 0.12,
+      end: 0.75,
+      bend: [0.12, 0, side * 0.06],
+      paint: r.paint,
+      move: Move.sway,
+      phase: side * 1.7,
+      nt: 26,
+      ns: 16,
+    });
 
-  // the cerata: plump fingers in three staggered rows down each side
+  // the cerata: tufts of three flames down each side of a bare back, larger towards the tail
   const c = f.cerata;
   if (c) {
-    const thick = clamp(c.radius * 2.4, 0.027, 0.035),
-      long = clamp(c.length * 0.72, 0.115, 0.17),
+    const thick = clamp(c.radius * 1.6, 0.018, 0.024),
+      long = clamp(c.length * 0.8, 0.13, 0.17),
       from = 0.29,
-      to = 0.9,
-      count = Math.round(((to - from) * LONG) / (thick * 2.6));
+      to = 0.87,
+      count = clamp(c.tufts - 1, 5, 8);
     let i = 0;
     for (const side of [1, -1])
-      [0.38, 0.74].forEach((t, row) => {
-        for (let j = 0; j < count; j++) {
+      for (let j = 0; j < count; j++) {
+        const q = j / (count - 1),
+          u = from + (to - from) * q,
+          size = 0.62 + 0.42 * smooth(0, 0.65, q) - 0.28 * smooth(0.75, 1, q),
+          t = 2.35 + 0.25 * (j % 2);
+        // the tall one in the middle, then one before and below it, and one behind and below
+        for (const [du, dt, lean, share] of [
+          [0, 0, -0.45, 1],
+          [-0.022, 0.75, -0.05, 0.62],
+          [0.026, 0.6, -0.95, 0.72],
+        ]) {
           i++;
-          const q = (j + 0.5 + (row % 2 ? 0.25 : -0.25)) / count,
-            u = from + (to - from) * q + (noise(i) - 0.5) * 0.012,
-            // smaller towards the tail and lower down
-            small = (1 - 0.36 * q) * (1 - 0.16 * row),
-            o_ = out(u, side * t);
-          finger(
-            u,
-            side * (t + (noise(i + 9) - 0.5) * 0.06),
-            [o_[0] - 0.55, o_[1] + 0.3, o_[2]],
-            long * small * (0.94 + 0.14 * noise(i + 4)),
-            c.length,
-            thick * (0.55 + 0.45 * small),
-            1.3,
-            [-0.16, 0.14, 0],
-            c.paint,
-            Move.cerata,
-            i * 1.3,
-            16,
-            14,
-          );
+          const at = side * (t + dt),
+            o_ = out(u + du, at);
+          finger({
+            u: u + du,
+            t: at,
+            way: [
+              o_[0] + lean,
+              o_[1] * 0.7 + 0.55 - dt * 0.35,
+              o_[2] * (0.6 + dt * 0.5),
+            ],
+            length: long * size * share * (0.94 + 0.12 * noise(i + 4)),
+            real: c.length,
+            radius: thick * (0.45 + 0.55 * size) * (0.6 + 0.4 * share),
+            belly: 0.3,
+            end: 0.8,
+            bend: [-0.2, 0.22, 0],
+            paint: c.paint,
+            move: Move.cerata,
+            phase: j * 1.3 + side,
+            nt: 18,
+            ns: 12,
+          });
         }
-      });
+      }
   }
   return b.build();
 }
