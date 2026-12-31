@@ -211,7 +211,9 @@ function placeOnSurface(
     best ??= ground.surface.point(R());
     return { p: best.p, up: best.n, onRock: onRockSurface || undefined };
   };
-  const hosts = ground.growth.filter((o) => {
+  // only those two sit by a host, and to look through all the growth for every other species is slow
+  const onHost = habitat === "anemone" || habitat === "hydroid";
+  const hosts = (onHost ? ground.growth : []).filter((o) => {
     if (habitat === "anemone")
       return o.k === 2 && SPECIES[speciesOf(o)].data.kind === "anemone";
     return (
