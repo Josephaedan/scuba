@@ -127,6 +127,24 @@ export class Surgeonfish extends Fish<"surgeonfish"> {
     pair(3, 0.3, -0.15, [0.09, 0.16, 0.16, 0.08], [-0.6, 0.4], 0.55, 14),
     pair(4, 0.33, -0.92, [0.05, 0.09, 0.05], [-0.9, -0.5], 0.14, 6),
   ];
+  filament = 0;
+  apply(t: Traits<"surgeonfish">): void {
+    super.apply(t);
+    if (!this.filament) return;
+    // a unicornfish: lower fins, and a thread trailing from each tip of the tail
+    const f = this.filament,
+      lobe = [0.2, 0.165, 0.135, 0.115, 0.102, 0.095];
+    this.fins = [
+      med(0, "top", [0.25, 0.92], [0.028, 0.045, 0.048, 0.05, 0.05, 0.03], 0.7, 34),
+      med(1, "bot", [0.5, 0.92], [0.032, 0.046, 0.048, 0.025], 0.7, 24),
+      tailfin(
+        [0.2 + f, ...lobe.slice(1), 0.092, ...lobe.slice(1).reverse(), 0.2 + f],
+        [-0.66, 0.66],
+        22,
+      ),
+      ...this.fins.slice(3),
+    ];
+  }
 }
 
 /** What wrasses share: a long body that rows along with its pectoral fins and barely beats its tail. */

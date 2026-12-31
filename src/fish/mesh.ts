@@ -362,6 +362,7 @@ export function buildFish(F: Fish, hi: boolean) {
     eyeDome(put, hi, p, norm(add(N, [0.12, 0.05, 0])), E.r);
   }
   if (F.lips) lips(F, A, put, hi);
+  if (F.horn) horn(F, A, put, hi);
   if (F.spikes) {
     const [count, length] = F.spikes;
     // spread over the body by the golden angle, the same on every visit
@@ -623,6 +624,42 @@ function lips(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
         ]))
           put(p, n, u, v, 0, 0);
     }
+}
+
+/** A round tapering horn from the forehead, just ahead of the eye, pointing forward: a unicornfish's. */
+function horn(F: Fish, A: ReturnType<typeof anatomy>, put: Put, hi: boolean) {
+  const s = F.eye.s * 0.72,
+    top = A.pt(s, 0),
+    root: Vec3 = [top[0] - 0.012, top[1] - 0.016, 0],
+    tip: Vec3 = [top[0] + F.horn, top[1] + 0.004, 0],
+    NS = hi ? 8 : 3,
+    NR = hi ? 10 : 5;
+  const ring = (i: number, j: number): [Vec3, Vec3, number, number] => {
+    const t = i / NS,
+      g = (j / NR) * Math.PI * 2,
+      // thick where it leaves the head, blunt at the end
+      r = 0.026 * (1 - t) ** 1.6 + 0.0085 * Math.sqrt(1 - t ** 6),
+      c = add(root, sub(tip, root), t),
+      n: Vec3 = [0.25, Math.cos(g), Math.sin(g)];
+    return [
+      [c[0], c[1] + Math.cos(g) * r, c[2] + Math.sin(g) * r * 0.8],
+      norm(n),
+      // painted as the back of the head
+      s - 0.02 * t,
+      0.02 + 0.12 * (0.5 - 0.5 * Math.cos(g)),
+    ];
+  };
+  for (let i = 0; i < NS; i++)
+    for (let j = 0; j < NR; j++)
+      for (const [a, b] of quad(i, j)) {
+        const [p, n, u, v] = ring(a, b);
+        put(p, n, u, v, 0, 0);
+      }
+  for (let j = 0; j < NR; j++)
+    for (const [p, n, u, v] of [ring(NS, j), ring(NS, j + 1)].concat([
+      [add(tip, [0.004, 0, 0]), [1, 0, 0], s - 0.02, 0.08],
+    ]))
+      put(p, n, u, v, 0, 0);
 }
 
 /** Ragged, forked flaps of skin all over the body, the same on every visit. */

@@ -3140,7 +3140,74 @@
           "$ref": "#/$defs/__schema2"
         },
         "proportions": {
-          "$ref": "#/$defs/__schema29"
+          "type": "object",
+          "properties": {
+            "body": {
+              "$ref": "#/$defs/__schema30"
+            },
+            "top": {
+              "$ref": "#/$defs/__schema31"
+            },
+            "bot": {
+              "$ref": "#/$defs/__schema32"
+            },
+            "wid": {
+              "$ref": "#/$defs/__schema33"
+            },
+            "eye": {
+              "$ref": "#/$defs/__schema34"
+            },
+            "mouth": {
+              "$ref": "#/$defs/__schema35"
+            },
+            "blunt": {
+              "$ref": "#/$defs/__schema36"
+            },
+            "e": {
+              "$ref": "#/$defs/__schema37"
+            },
+            "gill": {
+              "$ref": "#/$defs/__schema38"
+            },
+            "scales": {
+              "$ref": "#/$defs/__schema39"
+            },
+            "relief": {
+              "$ref": "#/$defs/__schema40"
+            },
+            "spiny": {
+              "$ref": "#/$defs/__schema41"
+            },
+            "forked": {
+              "$ref": "#/$defs/__schema42"
+            },
+            "deep": {
+              "$ref": "#/$defs/__schema43"
+            },
+            "thick": {
+              "$ref": "#/$defs/__schema44"
+            },
+            "banner": {
+              "$ref": "#/$defs/__schema45"
+            },
+            "filament": {
+              "$ref": "#/$defs/__schema46"
+            },
+            "frills": {
+              "$ref": "#/$defs/__schema47"
+            },
+            "headDown": {
+              "$ref": "#/$defs/__schema48"
+            },
+            "spikes": {
+              "$ref": "#/$defs/__schema49"
+            },
+            "horn": {
+              "minimum": 0,
+              "$ref": "#/$defs/__schema2"
+            }
+          },
+          "additionalProperties": false
         },
         "colours": {
           "type": "object",

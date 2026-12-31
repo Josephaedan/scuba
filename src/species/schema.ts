@@ -78,6 +78,10 @@ const shape = z.strictObject({
   /** Short spines standing on the hide: how many, and how long. */
   spikes: z.tuple([z.int().min(0).max(200), num.min(0)]).optional(),
 });
+const surgeonShape = shape.extend({
+  /** A unicornfish's horn: how far it stands forward of the forehead, in fractions of length. */
+  horn: num.min(0).optional(),
+});
 const cucumberShape = shape.extend({
   /** A crown of bushy feeding tentacles at the head end: how many. */
   crown: z.int().min(0).max(20).optional(),
@@ -314,7 +318,7 @@ export const families = {
     z.discriminatedUnion("name", [F.gradient, F.painted]),
   ),
   butterflyfish: animal("butterflyfish", shape),
-  surgeonfish: animal("surgeonfish", shape),
+  surgeonfish: animal("surgeonfish", surgeonShape),
   wrasse: animal("wrasse", shape),
   "humphead-wrasse": animal("humphead-wrasse", shape),
   parrotfish: animal("parrotfish", shape),
@@ -445,7 +449,7 @@ export type FishFamily = Exclude<FamilyName, MacroFamily>;
 
 /** What the proportions of later families may also give. */
 type Extras = Partial<
-  z.infer<typeof shape> &
+  z.infer<typeof surgeonShape> &
     z.infer<typeof urchinShape> &
     z.infer<typeof starShape> &
     z.infer<typeof rayShape> &
