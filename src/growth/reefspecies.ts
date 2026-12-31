@@ -181,7 +181,7 @@ export const REEF: ReefData[] = [
       ["#f08a08", "#b83028"],
       ["#f0ac1c", "#c25e46"],
     ),
-    form: { cups: 58, tube: 0.085, radius: 0.047, dome: 0.19 },
+    form: { cups: 58, tube: 0.085, radius: 0.047, dome: 0.19, rim: 1 },
   }),
   species({
     id: "tubastraea-violacea",
