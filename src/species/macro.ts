@@ -337,6 +337,8 @@ export const crabBody = z.strictObject({
     widest: unit,
     /** Small teeth along the front edge, how many to a side. */
     teeth: z.int().min(0).max(12),
+    /** Round knobs over the back of a spiny one. */
+    knobs: z.int().min(0).max(60).optional(),
     paint,
   }),
   /** A long horn between the eyes, in body lengths. */

@@ -1,10 +1,10 @@
-// The mantis shrimp family: a shield over the head, a long flat body of rings, a fan at the end, clubs folded
+// The mantis shrimp family, drawn smooth and chubby: a shield over the head, a long flat body of rings, a fan at the end, clubs folded
 // under the chin, walking legs, leaf-like scales on the feelers and big eyes on stalks.
 import { hypot2 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import { add, norm } from "../maths/vec";
 import { Builder, Move, type MacroMesh } from "./mesh";
-import { lerp, limb, painted, smooth, thread } from "./parts";
+import { eyeball, lerp, limb, painted, smooth, thread } from "./parts";
 import type { Shape } from "./shapes";
 
 type Body = Shape<"mantis-shrimp">;
@@ -12,10 +12,19 @@ type Body = Shape<"mantis-shrimp">;
 const mix = (a: Vec3, b: Vec3, t: number) => lerp(a, b, t);
 
 export function buildMantis(f: Body, hi: boolean): MacroMesh {
-  const b = new Builder(),
+  const b = new Builder(true),
     k = hi ? 1 : 0.45,
     n = (x: number) => Math.max(3, Math.round(x * k)),
-    { carapace: c, abdomen: a } = f;
+    c = {
+      ...f.carapace,
+      width: f.carapace.width * 1.15,
+      height: f.carapace.height * 1.35,
+    },
+    a = {
+      ...f.abdomen,
+      width: f.abdomen.width * 1.2,
+      height: f.abdomen.height * 1.35,
+    };
   // the body lies along x: head at the front, the rear end curled down a little; raised on its legs
   const front = 0.3,
     back = -0.36,
@@ -34,9 +43,12 @@ export function buildMantis(f: Body, hi: boolean): MacroMesh {
     (u, v) => {
       const x = front - 0.12 - u * (front - 0.12 - back),
         seg = u * rings,
-        ring = 1 + 0.085 * (1 - (seg % 1)) ** 1.6 - 0.04,
+        ring = 0.96 + 0.075 * Math.sin(Math.PI * (seg % 1)) ** 0.6,
         ang = (v * 2 - 1) * Math.PI,
-        taper = 1 - 0.14 * smooth(0.6, 1, u),
+        // it narrows to the tail and closes round
+        taper =
+          (1 - 0.3 * smooth(0.45, 1, u)) *
+          Math.sqrt(1 - Math.max(0, (u - 0.93) / 0.07) ** 2),
         w = a.width * ring * taper,
         h = a.height * ring * taper,
         cs = Math.cos(ang);
@@ -52,7 +64,7 @@ export function buildMantis(f: Body, hi: boolean): MacroMesh {
         seam = 1 - smooth(0.04, 0.13, Math.min(seg, 1 - seg)),
         col = painted(f.body, u, t, front - back, a.width, p);
       return {
-        c: mix(col, a.seam, seam * 0.9),
+        c: mix(col, a.seam, seam * 0.75),
         gloss: 0.75,
         move: Move.tail,
         weight: u * u,
@@ -69,10 +81,13 @@ export function buildMantis(f: Body, hi: boolean): MacroMesh {
     n(100),
     n(64),
     (u, v) => {
-      const x = front - u * c.length,
+      const x = front + 0.02 - u * u ** 0.25 * (c.length + 0.02),
         ang = (v * 2 - 1) * Math.PI,
         cs = Math.cos(ang),
-        k2 = 0.62 + 0.38 * Math.sin(Math.PI * (0.14 + 0.72 * u));
+        // a round forehead
+        k2 =
+          (0.7 + 0.3 * Math.sin(Math.PI * (0.14 + 0.72 * u))) *
+          Math.sqrt(1 - (1 - Math.min(1, (u + 0.004) / 0.3)) ** 2);
       return [
         x,
         spine(x) + cs * c.height * k2 * (cs < 0 ? 0.45 : 1),
@@ -88,19 +103,13 @@ export function buildMantis(f: Body, hi: boolean): MacroMesh {
       return [u < 0.02 ? 1 : 0, Math.cos(g), Math.sin(g)];
     },
   );
-  b.blob(
-    [front - 0.005, spine(front) - 0.005, 0],
-    [0.02, c.height * 0.55, c.width * 0.58],
-    n(8),
-    (_, p) => ({
-      c: painted(f.shield, 0.02, 0.2, c.length, c.width, p),
-      gloss: 0.8,
-    }),
-  );
-
   // tail: the telson in the middle and a blade to each side, broad and edged
-  const end: Vec3 = [back + 0.01, spine(back) + 0.005, 0],
-    t = f.tail;
+  const end: Vec3 = [back + 0.035, spine(back) + 0.012, 0],
+    t = {
+      ...f.tail,
+      length: f.tail.length * 1.2 + 0.02,
+      width: f.tail.width * 1.1,
+    };
   for (const [spread, long, wide] of [
     [0, 0.95, 1.15],
     [0.55, 1.05, 0.8],
@@ -115,8 +124,8 @@ export function buildMantis(f: Body, hi: boolean): MacroMesh {
       (u) => add(add(end, way, l * u), [0, spread ? -0.006 : 0.004, 0], u),
       side,
       (u) =>
-        t.width * wide * Math.sin(Math.PI * (0.12 + 0.82 * u)) ** 0.7 * 0.5,
-      0.006,
+        t.width * wide * Math.sin(Math.PI * (0.16 + 0.8 * u)) ** 0.55 * 0.5,
+      0.014,
       n(20),
       n(14),
       (u, q, p) => {
@@ -143,26 +152,30 @@ export function buildMantis(f: Body, hi: boolean): MacroMesh {
     limb(
       b,
       [root, centre],
-      [E.radius * 0.42, E.radius * 0.5],
+      [E.radius * 0.55, E.radius * 0.6],
       f.antennae.paint,
       n(10),
       n(10),
       { move: Move.eye, weight: 1, phase: side },
     );
-    b.blob(centre, [E.radius * 0.9, E.radius, E.radius], n(22), (u) => {
-      const band = 1 - smooth(0.04, 0.11, Math.abs(u[1] - 0.05 + u[0] * 0.1)),
-        dot =
-          smooth(0.965, 0.995, u[0] * 0.8 + u[1] * 0.3 + u[2] * side * 0.5) *
-          0.9;
-      const own = mix(E.colour, E.band, band);
-      return {
-        c: mix(own, [0.004, 0.004, 0.006], dot),
-        gloss: 1,
-        move: Move.eye,
-        weight: 1,
-        phase: side,
-      };
-    });
+    eyeball(
+      b,
+      centre,
+      E.radius * 1.1,
+      side,
+      n(22),
+      (facing, u) =>
+        mix(
+          mix(
+            E.colour,
+            E.band,
+            1 - smooth(0.04, 0.11, Math.abs(u[1] - 0.05 + u[0] * 0.1)),
+          ),
+          [0.004, 0.004, 0.006],
+          smooth(0.8, 0.88, facing),
+        ),
+      1,
+    );
   }
 
   // feelers and their leaf-like scales
@@ -177,8 +190,8 @@ export function buildMantis(f: Body, hi: boolean): MacroMesh {
         b,
         add(from, [0.01, 0.015 * i, -side * 0.012 * i]),
         norm(way),
-        A.length * (i ? 0.75 : 1),
-        A.radius,
+        A.length * (i ? 0.6 : 0.8),
+        A.radius * 1.5,
         0.25,
         (u, p) => ({
           c: painted(A.paint, u, 0, A.length, A.radius, p),
@@ -190,13 +203,13 @@ export function buildMantis(f: Body, hi: boolean): MacroMesh {
     const S = f.scales,
       out = norm([0.35, 0.35, side * 0.9]),
       root = add(from, [0, -0.012, side * 0.02]);
-    limb(b, [from, add(root, out, 0.03)], [0.014, 0.012], A.paint, n(6), n(8));
+    limb(b, [from, add(root, out, 0.03)], [0.02, 0.018], A.paint, n(6), n(8));
     b.leaf(
       (u) => add(root, out, 0.03 + S.length * u),
       // stood nearly on edge, so that its face shows from the front
       norm([0.15, 0.85, -side * 0.45]),
-      (u) => S.width * Math.sin(Math.PI * (0.08 + 0.86 * u)) ** 0.6 * 0.5,
-      0.005,
+      (u) => S.width * Math.sin(Math.PI * (0.08 + 0.87 * u)) ** 0.55 * 0.5,
+      0.014,
       n(24),
       n(18),
       (u, q, p) => {
@@ -234,7 +247,7 @@ export function buildMantis(f: Body, hi: boolean): MacroMesh {
     limb(
       b,
       [shoulder, elbow, wrist],
-      [C.size * 0.55, C.size * 0.62, C.size * 0.5],
+      [C.size * 0.7, C.size * 0.75, C.size * 0.65],
       C.paint,
       n(16),
       n(12),
@@ -243,7 +256,7 @@ export function buildMantis(f: Body, hi: boolean): MacroMesh {
     );
     b.blob(
       add(wrist, [0.012, -0.012, 0]),
-      [C.size * 0.95, C.size * 0.75, C.size * 0.62],
+      [C.size * 1.1, C.size * 0.95, C.size * 0.85],
       n(14),
       (_, p) => ({
         c: painted(C.paint, 0.95, 0.4, 0.2, C.size, p),
@@ -266,11 +279,11 @@ export function buildMantis(f: Body, hi: boolean): MacroMesh {
           spine(x) - 0.07,
           side * L.reach * 0.75,
         ],
-        foot: Vec3 = [x + 0.04 - i * 0.05, 0.004, side * L.reach];
+        foot: Vec3 = [x + 0.04 - i * 0.05, 0.007, side * L.reach];
       limb(
         b,
         [root, knee, foot],
-        [L.radius, L.radius * 0.7, L.radius * 0.3],
+        [L.radius * 1.4, L.radius * 1.3, L.radius],
         L.paint,
         n(10),
         n(8),
@@ -287,10 +300,10 @@ export function buildMantis(f: Body, hi: boolean): MacroMesh {
       b.leaf(
         (u) => lerp(from, to, u),
         [1, 0, 0],
-        (u) => 0.022 * Math.sin(Math.PI * (0.12 + 0.82 * u)),
-        0.002,
-        hi ? 6 : 3,
-        3,
+        (u) => 0.029 * Math.sin(Math.PI * (0.16 + 0.8 * u)) ** 0.6,
+        0.01,
+        hi ? 12 : 4,
+        hi ? 8 : 3,
         (u, q, p) => ({
           c: painted(f.swimmers, u, q, 0.08, 0.02, p),
           gloss: 0.5,

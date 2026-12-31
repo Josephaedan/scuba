@@ -12,6 +12,7 @@
       "height": 0.14,
       "widest": 0.58,
       "teeth": 6,
+      "knobs": 26,
       "paint": {
         "base": [0.42, 0.16, 0.07],
         "marks": [

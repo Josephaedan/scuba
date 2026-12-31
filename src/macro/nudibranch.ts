@@ -135,7 +135,7 @@ export function buildNudibranch(f: Body, hi: boolean): MacroMesh {
     hood = look.hood ?? false,
     /** Where the painted mantle ends: at the rim under a hood, else low on the side. */
     brim = hood ? 5.7 : 4.4,
-    waves = (look.waves || 3) * 6.283,
+    waves = look.waves ? look.waves * 6.283 : 19,
     frill = look.frill ?? 0.075,
     { length: long, width: wide, height: tall } = look,
     // a slender tail runs out to a small round end

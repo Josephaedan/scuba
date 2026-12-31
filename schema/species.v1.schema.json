@@ -7814,6 +7814,11 @@
                   "minimum": 0,
                   "maximum": 12
                 },
+                "knobs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60
+                },
                 "paint": {
                   "$ref": "#/$defs/__schema63"
                 }

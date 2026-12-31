@@ -1,4 +1,4 @@
-// The shrimp family: a shield over head and chest with its horn, a segmented tail bent under, a tail fan,
+// The shrimp family, drawn smooth and chubby: a shield over head and chest with its horn, a segmented tail bent under, a tail fan,
 // walking legs, claws (flat paddles, long arms or small pincers), feelers and eyes on stalks.
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
@@ -6,18 +6,9 @@ import type { Paint } from "../species/macro";
 import type { Shape } from "./shapes";
 import { Builder, Move, type MacroMesh } from "./mesh";
 import { colourAt } from "./paint";
+import { eyeball, lerp, limb as softLimb, rounded, smooth } from "./parts";
 
 type Body = Shape<"shrimp">;
-
-const lerp = (a: Vec3, b: Vec3, t: number): Vec3 => [
-  a[0] + (b[0] - a[0]) * t,
-  a[1] + (b[1] - a[1]) * t,
-  a[2] + (b[2] - a[2]) * t,
-];
-const smooth = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 
 /**
  * The line down the middle of the body, from the front of the shield (s = 0) to the root of the fan and on to its
@@ -79,31 +70,29 @@ function axisOf(f: Body) {
   return { total, c: c / total, a: (c + a) / total, sample };
 }
 
-/** Half width and half height of the body at s. */
+/** Half width and half height of the body at s: a plump chest and a soft tail, a little fuller at each ring. */
 function sectionOf(f: Body, c: number, a: number) {
-  const { width, height } = f.carapace;
+  const width = f.carapace.width * 1.25,
+    height = f.carapace.height * 1.15,
+    root = f.abdomen.width * 1.25;
   return (s: number): [number, number] => {
-    if (s <= c) {
-      const u = s / c,
-        // narrow at the eyes, full over the chest, drawn in a little at the neck of the tail
-        k = 0.42 + 0.58 * Math.sin(Math.PI * (0.06 + 0.64 * u)) ** 0.7,
-        nose = smooth(0, 0.08, u) * 0.55 + 0.45;
-      return [width * k * nose, height * k * nose];
-    }
-    const u = Math.min(1, (s - c) / (a - c)),
-      seg = u * 6,
-      // each ring of the tail overlaps the one behind it
-      ring = 1 + 0.09 * (1 - (seg % 1)) ** 1.5 - 0.05,
-      thin = f.abdomen.width * (1 - 0.6 * u ** 1.2) * (u >= 1 ? 1 : ring),
-      join = smooth(0, 0.12, u),
-      w = width * 0.9 * (1 - join) + thin * join,
-      h = height * 0.9 * (1 - join) + thin * 1.12 * join;
-    return [w, h];
+    const u = Math.min(1, Math.max(0, (s - c) / (a - c))),
+      x = Math.min(1, s / c),
+      // a round face, full over the chest
+      face = Math.sqrt(Math.max(0, 1 - (1 - Math.min(1, x / 0.3)) ** 2)),
+      chest = face * (0.74 + 0.26 * Math.sin(Math.PI * (0.1 + 0.62 * x))),
+      ring = 1 + 0.045 * Math.sin(Math.PI * ((u * 6) % 1)) ** 0.7,
+      thin = root * (1 - 0.52 * u ** 1.3) * ring,
+      join = smooth(-0.12, 0.2, (s - c) / (a - c));
+    return [
+      width * chest * (1 - join) + thin * join,
+      height * chest * (1 - join) + thin * 1.1 * join,
+    ];
   };
 }
 
 export function buildShrimp(f: Body, hi: boolean): MacroMesh {
-  const b = new Builder(),
+  const b = new Builder(true),
     k = hi ? 1 : 0.45,
     n = (x: number) => Math.max(3, Math.round(x * k)),
     axis = axisOf(f),
@@ -137,31 +126,26 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
     p: Vec3,
   ) => colourAt(paint, { s, t, ds: length, dt: radius * 3.14, p });
 
-  // the shield and the tail
+  // the shield and the tail, with rings closer together at the round face
+  const bodyAt = (a: number) =>
+    axis.a * (0.35 * a * a * (3 - 2 * a) + 0.65 * a ** 1.35);
   b.sheet(
     n(220),
     n(100),
-    (a, q) => skin(a * axis.a, q * 2 - 1),
+    (a, q) => skin(bodyAt(a), q * 2 - 1),
     (a, q, p) => ({
-      c: paintBody(a * axis.a, q * 2 - 1, p),
+      c: paintBody(bodyAt(a), q * 2 - 1, p),
       gloss: 0.7,
-      move: a * axis.a > axis.c ? Move.tail : Move.still,
-      weight: Math.max(0, (a * axis.a - axis.c) / (axis.a - axis.c)),
+      move: bodyAt(a) > axis.c ? Move.tail : Move.still,
+      weight: Math.max(0, (bodyAt(a) - axis.c) / (axis.a - axis.c)),
     }),
     (a, q) => {
-      const [, up] = axis.sample(a * axis.a),
+      const [, up] = axis.sample(bodyAt(a)),
         g = (q * 2 - 1) * Math.PI;
       if (a < 0.002) return [1, 0, 0];
       return add(add([0, 0, 0], up, Math.cos(g)), [0, 0, 1], Math.sin(g));
     },
   );
-  // closed in front
-  b.blob(skin(0.012, 0), [0.012, 0.012, 0.012], 4, (_, p) => ({
-    c: paintBody(0.01, 0.3, p),
-    gloss: 0.7,
-  }));
-
-  /** A limb of jointed pieces through these points, tapering, with its colours along all of it. */
   const limb = (
     joints: Vec3[],
     radius: number[],
@@ -169,44 +153,10 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
     move: Move,
     phase: number,
     flat = 1,
-    ns = 10,
-  ) => {
-    const lengths = joints
-        .slice(1)
-        .map((p, i) => Math.hypot(...sub(p, joints[i]))),
-      total = lengths.reduce((x, y) => x + y, 0);
-    let before = 0;
-    for (let i = 0; i < lengths.length; i++) {
-      const from = joints[i],
-        to = joints[i + 1],
-        start = before / total,
-        share = lengths[i] / total,
-        r0 = radius[i],
-        r1 = radius[i + 1];
-      b.tube(
-        (t) => lerp(from, to, t),
-        // swollen in the middle of a piece, waisted at its joints
-        (t) =>
-          (r0 + (r1 - r0) * t) *
-          (0.72 + 0.4 * Math.sin(Math.PI * (0.08 + 0.84 * t)) ** 0.7),
-        n(20),
-        n(ns),
-        (t, a, p) => {
-          const s = start + share * t;
-          return {
-            c: paintLimb(paint, s, a, total, (r0 + r1) / 2, p),
-            gloss: 0.65,
-            move,
-            weight: s,
-            phase,
-            thin: Math.max(r0, r1) < 0.008 ? Math.max(r0, r1) : 0,
-          };
-        },
-        flat,
-      );
-      before += lengths[i];
-    }
-  };
+    ns = 12,
+  ) => softLimb(b, joints, radius, paint, n(16), n(ns), { move, phase }, flat);
+  /** How thick the legs are drawn. */
+  const leg = Math.max(0.017, f.legs.radius * 1.5);
 
   /** A point under the body, at s, out to the side. */
   const under = (s: number, side: number): Vec3 => {
@@ -223,10 +173,10 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
         s = axis.c * (0.45 + 0.5 * along),
         root = under(s, side),
         spread = 1 - along,
-        out = L.reach * (0.85 + 0.15 * spread),
+        out = L.reach * 0.85 * (0.85 + 0.15 * spread),
         foot: Vec3 = [
           root[0] + (spread - 0.45) * L.reach * 1.1,
-          0.004,
+          leg * 0.4,
           side * out,
         ],
         knee: Vec3 = [
@@ -241,7 +191,7 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
         ];
       limb(
         [root, knee, ankle, foot],
-        [L.radius, L.radius * 0.82, L.radius * 0.6, L.radius * 0.28],
+        [leg, leg, leg * 0.85, leg * 0.7],
         L.paint,
         Move.leg,
         i * 2.1 + (side > 0 ? 0 : 3.14),
@@ -260,10 +210,10 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
         elbow = add(root, [l * 0.24, 0.02, side * l * 0.34]),
         wrist = add(elbow, [l * 0.22, -0.01, -side * l * 0.04]),
         palm = add(wrist, [l * 0.28, -root[1] * 0.45, -side * l * 0.1]),
-        r = cl.size;
+        r = Math.max(0.028, cl.size * 1.25);
       limb(
         [root, elbow, wrist, palm],
-        [r * 0.45, r * 0.6, r * 0.75, r],
+        [r * 0.7, r * 0.75, r * 0.9, r],
         cl.paint,
         Move.pick,
         phase,
@@ -274,13 +224,13 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
       for (const open of [1, -1]) {
         const tip = add(palm, [
             l * 0.13,
-            -0.012 + open * 0.008,
-            -side * open * 0.012,
+            -0.006 + open * 0.01,
+            -side * open * r * 0.5,
           ]),
-          mid = add(lerp(palm, tip, 0.5), [0, 0, open * side * 0.012]);
+          mid = add(lerp(palm, tip, 0.5), [0, 0, -open * side * r * 0.4]);
         limb(
           [palm, mid, tip],
-          [r * 0.6, r * 0.35, r * 0.08],
+          [r * 0.66, r * 0.6, r * 0.45],
           cl.paint,
           Move.pick,
           phase,
@@ -293,7 +243,7 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
           end: Vec3 = [knee[0] + reach * 0.55, 0.01, side * (0.05 + j * 0.05)];
         limb(
           [from, knee, end],
-          [L.radius * 0.7, L.radius * 0.55, L.radius * 0.3],
+          [leg * 0.8, leg * 0.75, leg * 0.65],
           L.paint,
           Move.pick,
           phase + j,
@@ -302,7 +252,7 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
     } else if (cl.kind === "paddle") {
       const root = under(axis.c * 0.3, side),
         wrist: Vec3 = [root[0] + 0.09, root[1] + 0.005, side * 0.11],
-        r = cl.size * 0.16;
+        r = cl.size * 0.19;
       limb(
         [root, add(lerp(root, wrist, 0.5), [0, 0.03, side * 0.02]), wrist],
         [r, r, r * 1.2],
@@ -333,8 +283,8 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
           cl.size *
           0.62 *
           Math.sin(Math.PI * (0.07 + 0.85 * t)) ** 0.6 *
-          (1 - 0.12 * Math.max(0, Math.sin(t * 21))),
-        cl.size * 0.11,
+          (1 - 0.05 * Math.max(0, Math.sin(t * 21))),
+        cl.size * 0.2,
         n(46),
         n(26),
         (t, a, p) => ({
@@ -351,7 +301,7 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
           end = add(from, [0.04, -0.012 + q * 0.02, -side * 0.01]);
         limb(
           [from, end],
-          [cl.size * 0.13, cl.size * 0.09],
+          [cl.size * 0.17, cl.size * 0.15],
           cl.paint,
           Move.pick,
           phase,
@@ -362,13 +312,14 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
         end: Vec3 = [knee[0] + 0.04, 0.012, side * 0.016];
       limb(
         [mouth, knee, end],
-        [L.radius * 0.8, L.radius * 0.6, L.radius * 0.3],
+        [leg * 0.8, leg * 0.75, leg * 0.65],
         L.paint,
         Move.pick,
         phase + 1.7,
       );
     } else {
-      const root = under(axis.c * 0.34, side),
+      const pinch = Math.max(0.024, cl.size),
+        root = under(axis.c * 0.34, side),
         elbow = add(root, [cl.length * 0.42, -0.02, side * 0.07]),
         wrist: Vec3 = [
           elbow[0] + cl.length * 0.4,
@@ -378,15 +329,19 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
         tip: Vec3 = [wrist[0] + cl.length * 0.25, 0.015, side * 0.055];
       limb(
         [root, elbow, wrist],
-        [cl.size * 0.6, cl.size * 0.55, cl.size * 0.7],
+        [pinch * 0.75, pinch * 0.75, pinch * 0.9],
         cl.paint,
         Move.pick,
         phase,
       );
       for (const open of [1, -1])
         limb(
-          [wrist, add(lerp(wrist, tip, 0.55), [0, open * 0.008, 0]), tip],
-          [cl.size * 0.75, cl.size * 0.4, cl.size * 0.1],
+          [
+            wrist,
+            add(lerp(wrist, tip, 0.55), [0, open * pinch * 0.5, 0]),
+            add(tip, [0, open * pinch * 0.35, 0]),
+          ],
+          [pinch * 0.8, pinch * 0.65, pinch * 0.5],
           cl.paint,
           Move.pick,
           phase,
@@ -396,7 +351,7 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
     const end = add(mouth, [0.05, -0.04, side * 0.012]);
     limb(
       [mouth, add(mouth, [0.045, 0.002, side * 0.012]), end],
-      [L.radius * 0.5, L.radius * 0.45, L.radius * 0.22],
+      [leg * 0.65, leg * 0.65, leg * 0.55],
       L.paint,
       Move.pick,
       phase * 2 + 1,
@@ -413,10 +368,10 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
       b.leaf(
         (t) => lerp(from, end, t),
         [1, 0, 0],
-        (t) => 0.011 * Math.sin(Math.PI * (0.15 + 0.8 * t)),
-        0.002,
-        hi ? 5 : 3,
-        2,
+        (t) => 0.019 * Math.sin(Math.PI * (0.2 + 0.75 * t)) ** 0.6,
+        0.007,
+        hi ? 10 : 4,
+        hi ? 8 : 3,
         (t, a, p) => ({
           c: paintLimb(L.paint, t * 0.7, a, 0.07, 0.01, p),
           gloss: 0.5,
@@ -449,8 +404,8 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
       b.leaf(
         (t) => add(add(from, way, l * t), up, -0.012 * t * t),
         side,
-        (t) => l * wide * Math.sin(Math.PI * (0.12 + 0.82 * t)) ** 0.8,
-        0.004,
+        (t) => l * wide * 1.15 * Math.sin(Math.PI * (0.18 + 0.8 * t)) ** 0.55,
+        0.011,
         n(20),
         n(10),
         (t, q, p) => ({
@@ -463,85 +418,72 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
     }
   }
 
-  // the horn between the eyes: a thin blade with a toothed back
-  const [nose, noseUp] = axis.sample(0.02),
+  // the horn between the eyes, stout and round at its tip
+  const [nose, noseUp] = axis.sample(axis.c * 0.2),
     horn = f.rostrum;
   {
-    const from = add(nose, noseUp, section(0.05)[1] * 0.6),
+    const from = add(nose, noseUp, section(axis.c * 0.2)[1] * 0.6),
       way = norm([
         Math.cos(horn.rise + f.tilt),
         Math.sin(horn.rise + f.tilt),
         0,
       ]),
-      tip = add(from, way, horn.length),
-      up: Vec3 = [-way[1], way[0], 0];
-    b.leaf(
-      (t) => lerp(add(from, way, -0.06), tip, t),
-      up,
-      (t) =>
-        section(0.08)[1] *
-          0.42 *
-          (1 - t) ** 0.8 *
-          (1 + 0.3 * Math.max(0, Math.sin(t * 40)) * smooth(0.2, 0.4, t)) +
-        0.0015,
-      0.006,
-      n(50),
-      n(6),
+      long = horn.length * 0.75 + 0.05,
+      thick = Math.min(0.032, 0.016 + horn.length * 0.06);
+    b.tube(
+      (t) => add(from, way, long * t),
+      (t) => thick * (1.15 - 0.6 * t) * rounded(0.5 + t / 2, 0.08),
+      n(26),
+      n(12),
       (t, q, p) => ({
         c: paintBody(0.02 + 0.05 * (1 - t), q * 0.5, p),
-        gloss: 0.7,
+        gloss: 0.5,
       }),
     );
   }
 
-  // eyes on stalks
-  const E = f.eyes;
+  // big eyes on short stalks
+  const E = f.eyes,
+    big = E.radius * 1.15 + 0.006;
   for (const side of [1, -1]) {
-    const root = skin(axis.c * 0.16, side * 0.28),
+    const root = skin(axis.c * 0.17, side * 0.3),
       centre = add(root, [
-        E.stalk * 0.5,
-        E.stalk * 0.45,
-        side * E.stalk * 0.75,
+        E.stalk * 0.35,
+        E.stalk * 0.35 + big * 0.35,
+        side * (E.stalk * 0.35 + big * 0.35),
       ]);
-    limb(
-      [root, centre],
-      [E.radius * 0.62, E.radius * 0.62],
-      L.paint,
-      Move.eye,
+    limb([root, centre], [big * 0.62, big * 0.62], L.paint, Move.eye, side);
+    eyeball(
+      b,
+      centre,
+      big,
       side,
-    );
-    const look = norm([0.55, 0.3, side * 0.8]);
-    b.blob(centre, [E.radius, E.radius, E.radius], n(18), (u) => {
-      const facing = u[0] * look[0] + u[1] * look[1] + u[2] * look[2],
-        dark = smooth(0.55, 0.8, facing),
-        speck = smooth(
-          0.985,
-          0.999,
-          u[0] * 0.2 + u[1] * 0.75 + u[2] * side * 0.63,
+      n(20),
+      (facing, u) => {
+        const dark = smooth(0.5, 0.64, facing),
+          cap = Math.max(
+            smooth(0.22, 0.34, facing) * (1 - dark),
+            smooth(0.55, 0.68, u[1]) * (1 - dark),
+          );
+        return lerp(
+          E.cap ? lerp(E.colour, E.cap, cap) : E.colour,
+          [0.004, 0.004, 0.005],
+          dark,
         );
-      const cap = E.cap
-        ? Math.max(
-            smooth(0.3, 0.42, facing) * (1 - smooth(0.62, 0.7, facing)),
-            smooth(0.55, 0.68, u[1]),
-          )
-        : 0;
-      return {
-        c: [0, 1, 2].map((i) => {
-          const own = E.colour[i] * (1 - dark) + 0.004 * dark;
-          return own + ((E.cap?.[i] ?? own) - own) * cap + speck * 0.8;
-        }) as Vec3,
-        gloss: 1,
-        move: Move.eye,
-        weight: 1,
-        phase: side,
-      };
-    });
+      },
+      1,
+    );
   }
 
   // feelers
-  const [head] = axis.sample(0.03);
-  for (const [i, a] of f.antennae.entries())
+  const [head] = axis.sample(axis.c * 0.1);
+  for (const [i, given] of f.antennae.entries())
     for (const side of [1, -1]) {
+      const a = {
+        ...given,
+        length: given.length * 0.72,
+        radius: Math.max(0.0065, given.radius * 1.5),
+      };
       const from = add(head, [
           0.015,
           -0.01 - i * 0.006,
@@ -558,16 +500,16 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
         };
       b.tube(
         path,
-        (t) => a.radius * (1 - 0.6 * t),
+        (t) => a.radius * (1 - 0.35 * t) * rounded(t, 0.02),
         n(48),
-        hi ? 6 : 4,
+        hi ? 7 : 4,
         (t, q, p) => ({
           c: paintLimb(a.paint, t, q, a.length, a.radius, p),
           gloss: 0.5,
           move: Move.antenna,
           weight: t,
           phase: i * 2.2 + side * 1.3,
-          thin: a.radius * (1 - 0.6 * t),
+          thin: a.radius < 0.008 ? a.radius * (1 - 0.35 * t) : 0,
         }),
       );
     }
@@ -587,12 +529,12 @@ export function buildShrimp(f: Body, hi: boolean): MacroMesh {
           fl.length * 0.4,
           side * fl.length * 0.2,
         ]);
-      limb([from, mid], [0.012, 0.009], fl.paint, Move.sway, side * 1.9);
+      limb([from, mid], [0.017, 0.015], fl.paint, Move.sway, side * 1.9);
       b.leaf(
         (t) => lerp(mid, tip, t),
         norm([0.75, -0.45, side * 0.5]),
-        (t) => fl.width * Math.sin(Math.PI * (0.1 + 0.8 * t)) ** 0.7,
-        0.004,
+        (t) => fl.width * Math.sin(Math.PI * (0.1 + 0.85 * t)) ** 0.6,
+        0.016,
         n(20),
         n(14),
         (t, q, p) => ({

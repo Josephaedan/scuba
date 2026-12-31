@@ -1,9 +1,9 @@
-// The seahorse family: ringed armour from a long snout to a tail that curls round a stalk, a crown of knobs,
+// The seahorse family, drawn smooth and chubby: soft rings from a long snout to a tail that curls round a stalk, a crown of knobs,
 // big eyes and a fluttering fin. It stands upright: the stalk it holds is the y axis, and its size is its height.
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
 import { Builder, Move, type MacroMesh } from "./mesh";
-import { lerp, painted, smooth } from "./parts";
+import { lerp, painted, rounded, smooth } from "./parts";
 import type { Shape } from "./shapes";
 
 type Body = Shape<"seahorse">;
@@ -35,10 +35,10 @@ function spline(points: Vec3[]) {
 }
 
 export function buildSeahorse(f: Body, hi: boolean): MacroMesh {
-  const b = new Builder(),
+  const b = new Builder(true),
     k = hi ? 1 : 0.45,
     n = (x: number) => Math.max(3, Math.round(x * k)),
-    g = f.girth;
+    g = f.girth * 1.22;
   // the tail wraps a stalk at x = z = 0 one and a half times, then rises into the belly
   const points: Vec3[] = [];
   for (let i = 0; i <= 9; i++) {
@@ -65,15 +65,15 @@ export function buildSeahorse(f: Body, hi: boolean): MacroMesh {
     at = (i: number) => i / n0;
   // half thickness along it: thin tail, deep belly, waisted neck, big head
   const stops: [number, number][] = [
-    [0, 0.1],
-    [at(9), 0.27],
+    [0, 0.2],
+    [at(9), 0.34],
     [at(10), 0.55],
     [at(11), 0.95],
     [at(12), 1],
     [at(13), 0.82],
     [at(14), 0.55],
-    [at(15), 0.56],
-    [1, 0.66],
+    [at(15), 0.66],
+    [1, 0.84],
   ];
   const radius = (s: number): number => {
     let i = 1;
@@ -82,7 +82,8 @@ export function buildSeahorse(f: Body, hi: boolean): MacroMesh {
       [c, rc] = stops[i],
       u = Math.min(1, Math.max(0, (s - a) / (c - a)));
     // the rings of its armour
-    const ring = 1 + 0.09 * Math.abs(Math.sin(s * 118));
+    const ring =
+      0.98 + 0.06 * Math.abs(Math.sin(s * 88)) ** 0.7 * smooth(0.97, 0.88, s);
     return g * (ra + (rc - ra) * u) * ring;
   };
   b.tube(
@@ -96,12 +97,12 @@ export function buildSeahorse(f: Body, hi: boolean): MacroMesh {
       move: Move.tail,
       weight: smooth(0.5, 1, s) * 0.25,
     }),
-    0.72,
+    0.82,
   );
   b.blob(
     path(1),
-    [radius(1) * 0.95, radius(1), radius(1) * 0.72],
-    n(14),
+    [radius(1) * 0.95, radius(1), radius(1) * 0.82],
+    n(18),
     (_, p) => ({
       c: painted(f.body, 1, 0.3, 1.6, g, p),
       gloss: 0.35,
@@ -110,11 +111,14 @@ export function buildSeahorse(f: Body, hi: boolean): MacroMesh {
 
   // the snout, a tube that flares at the mouth
   const head = path(1),
-    mouth = add(head, [f.snout, -f.snout * 0.3, 0]);
+    mouth = add(head, [f.snout * 0.92, -f.snout * 0.3, 0]);
   b.tube(
     (t) => lerp(add(head, [g * 0.2, -g * 0.1, 0]), mouth, t),
-    (t) => g * (0.36 - 0.14 * smooth(0, 0.35, t) + 0.09 * smooth(0.82, 1, t)),
-    n(18),
+    (t) =>
+      g *
+      (0.46 - 0.16 * smooth(0, 0.4, t) + 0.09 * smooth(0.75, 0.95, t)) *
+      rounded(0.5 + t / 2, 0.08),
+    n(30),
     n(14),
     (t, a, p) => ({
       c: painted(f.body, 0.85 + 0.15 * t, a, 1.6, g, p),
@@ -124,12 +128,18 @@ export function buildSeahorse(f: Body, hi: boolean): MacroMesh {
   );
 
   // knobs along the back, belly and tail, and the crown on the head
-  const knob = (root: Vec3, way: Vec3, length: number, s: number) =>
+  const knob = (
+    root: Vec3,
+    way: Vec3,
+    length: number,
+    s: number,
+    thick = g * 0.15 * (0.45 + 0.55 * smooth(0.25, 0.7, s)),
+  ) =>
     b.tube(
       (t) => add(root, way, length * t - 0.004),
-      (t) => g * 0.17 * (1 - 0.8 * t),
-      3,
-      6,
+      (t) => thick * (1.15 - 0.3 * t) * rounded(0.5 + t / 2, 0.3),
+      hi ? 9 : 4,
+      hi ? 9 : 5,
       (t, a, p) => ({
         c: lerp(painted(f.body, s, a, 1.6, g, p), f.knobs.colour, t),
         gloss: 0.3,
@@ -160,8 +170,9 @@ export function buildSeahorse(f: Body, hi: boolean): MacroMesh {
     knob(
       add(crown, [dx, -0.008, dz]),
       norm([dx * 8, 1, dz * 8]),
-      f.coronet,
+      f.coronet * 0.8,
       0.98,
+      g * 0.16,
     );
   // and a spine above each eye
   for (const side of [1, -1])
@@ -174,17 +185,27 @@ export function buildSeahorse(f: Body, hi: boolean): MacroMesh {
 
   // eyes, each a turret with a pale ring round the pupil
   const E = f.eye;
+  const big = E.radius * 1.35;
   for (const side of [1, -1]) {
     const c: Vec3 = add(head, [0.03, 0.012, side * radius(1) * 0.66]);
-    b.blob(c, [E.radius, E.radius, E.radius * 0.8], n(18), (u) => {
+    b.blob(c, [big, big, big * 0.85], n(20), (u) => {
       const face = u[2] * side + u[0] * 0.15,
-        pupil = smooth(0.82, 0.9, face),
-        ring = smooth(0.55, 0.68, face);
+        pupil = smooth(0.66, 0.74, face),
+        ring = smooth(0.42, 0.55, face),
+        light = smooth(
+          0.93,
+          0.965,
+          u[2] * side * 0.8 + u[1] * 0.5 + u[0] * 0.33,
+        );
       return {
         c: lerp(
-          lerp(E.colour, [0.75, 0.62, 0.3], ring),
-          [0.003, 0.003, 0.004],
-          pupil,
+          lerp(
+            lerp(E.colour, [0.75, 0.62, 0.3], ring),
+            [0.003, 0.003, 0.004],
+            pupil,
+          ),
+          [0.9, 0.93, 0.95],
+          light,
         ),
         gloss: 1,
         move: Move.eye,
@@ -205,10 +226,10 @@ export function buildSeahorse(f: Body, hi: boolean): MacroMesh {
     b.leaf(
       (t) => add(from, way, 0.085 * t),
       d,
-      (t) => 0.004 + 0.013 * t,
-      0.0012,
-      5,
-      2,
+      (t) => (0.006 + 0.014 * t) * rounded(0.5 + t / 2, 0.15),
+      0.006,
+      n(12),
+      n(8),
       () => ({
         c: f.fin,
         gloss: 0.2,
@@ -223,10 +244,10 @@ export function buildSeahorse(f: Body, hi: boolean): MacroMesh {
     b.leaf(
       (t) => add(from, [-0.035 * t, 0.004 * t, side * 0.03 * t]),
       [0, 1, 0],
-      (t) => 0.008 + 0.018 * t,
-      0.0012,
-      5,
-      3,
+      (t) => (0.012 + 0.018 * t) * rounded(0.5 + t / 2, 0.3),
+      0.006,
+      n(12),
+      n(8),
       () => ({
         c: f.fin,
         gloss: 0.2,
