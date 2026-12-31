@@ -35,6 +35,7 @@ export const ENDS: Partial<Record<FishFamily, Ends>> = {
   fangblenny: "round",
   lizardfish: "round",
   remora: "sharp",
+  // frogfish: none, its few stubby fins and leg-like pectorals keep their natural shape
 };
 
 /** Plain, dark-backed swimmers. The others are known by their own pattern, and keep it. */

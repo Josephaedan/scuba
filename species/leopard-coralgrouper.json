@@ -1,0 +1,69 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "leopard-coralgrouper",
+  "family": "grouper",
+  "name": "Leopard Coralgrouper",
+  "scientificName": "Plectropomus leopardus",
+  "size": 0.55,
+  "proportions": {
+    "body": 0.82,
+    "forked": true,
+    "top": [
+      [0, 0.016],
+      [0.12, 0.068],
+      [0.3, 0.121],
+      [0.5, 0.125],
+      [0.75, 0.091],
+      [0.92, 0.054],
+      [1, 0.055]
+    ],
+    "bot": [
+      [0, -0.051],
+      [0.1, -0.075],
+      [0.3, -0.117],
+      [0.5, -0.117],
+      [0.75, -0.082],
+      [0.92, -0.052],
+      [1, -0.054]
+    ],
+    "wid": [
+      [0, 0.024],
+      [0.12, 0.052],
+      [0.3, 0.07],
+      [0.5, 0.064],
+      [0.8, 0.03],
+      [1, 0.012]
+    ],
+    "eye": { "s": 0.145, "y": 0.5, "r": 0.018, "pupil": 0.5 },
+    "mouth": { "len": 0.165, "y": -0.2 }
+  },
+  "colours": { "iris": "#c8381c" },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.34, 0.028, 0.012],
+      "flank": [0.56, 0.065, 0.028],
+      "belly": [0.66, 0.2, 0.13]
+    },
+    "silver": 0.04,
+    "gloss": 0.45,
+    "marks": [
+      { "type": "dots", "colour": [0.07, 0.4, 0.9], "density": 66, "around": 0.5, "radius": 0.21 },
+      { "type": "spot", "colour": [0.03, 0.22, 0.85], "at": [0.145, 0.5], "radius": 0.034 }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.46, 0.042, 0.018],
+      "pectoral": [0.48, 0.055, 0.022],
+      "spots": [0.07, 0.4, 0.9],
+      "edge": [0.22, 0.014, 0.02],
+      "tailEdge": [0.18, 0.012, 0.025]
+    },
+    "opacity": 0.93,
+    "spotFineness": 2.2
+  },
+  "habitat": "reef",
+  "behaviour": { "movement": "stay", "count": 3, "speed": 0.28 }
+}

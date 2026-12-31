@@ -399,8 +399,16 @@ export class Grouper extends Fish<"grouper"> {
     pair(4, 0.36, -0.86, [0.07, 0.12, 0.08], [-0.9, -0.4], 0.2, 7),
   ];
   spiny = false;
+  forked = false;
   override apply(t: Traits<"grouper">): void {
     super.apply(t);
+    // coralgroupers: a tail cut slightly inwards instead of rounded
+    if (this.forked)
+      this.fins = this.fins.map((f) =>
+        f.k === 2
+          ? tailfin([0.215, 0.185, 0.155, 0.185, 0.215], [-0.64, 0.64])
+          : f,
+      );
     if (!this.spiny) return;
     // Pacific rockfish (Sebastes): heavy head, thick webbed notched spiny dorsal, soft rear dorsal, tucked pectorals.
     this.fins = [
