@@ -29,9 +29,9 @@
     },
     "warts": {
       "scatter": {
-        "count": 70,
-        "radius": [0.022, 0.042],
-        "height": [0.02, 0.052]
+        "count": 92,
+        "radius": [0.034, 0.042],
+        "height": [0.026, 0.034]
       },
       "side": [0.06, 0.03, 0.055],
       "cap": [0.66, 0.28, 0.4],
@@ -47,6 +47,24 @@
       "at": 0.17,
       "apart": 0.055,
       "rings": 16
+    },
+    "figure": {
+      "winding": 0,
+      "rim": 0,
+      "length": 0.9,
+      "width": 0.1586,
+      "height": 0.2622,
+      "head": 1,
+      "neck": 0.96,
+      "tail": 0,
+      "skirt": 0.6,
+      "hood": true,
+      "frill": 0.02,
+      "waves": 3,
+      "horns": {
+        "length": 0.13,
+        "radius": 0.021
+      }
     }
   },
   "habitat": "rock",

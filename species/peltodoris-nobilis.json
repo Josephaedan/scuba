@@ -14,23 +14,18 @@
     "tail": 0.09,
     "overhang": 0.85,
     "foot": {
-      "base": [0.86, 0.62, 0.05],
+      "base": [0.9, 0.29, 0.015],
       "marks": []
     },
     "mantle": {
-      "base": [0.86, 0.62, 0.05],
+      "base": [0.9, 0.29, 0.015],
       "marks": [
         {
           "type": "spots",
-          "colour": [0.12, 0.07, 0.02],
-          "spacing": 0.085,
-          "radius": [0.015, 0.03]
-        },
-        {
-          "type": "spots",
-          "colour": [0.92, 0.74, 0.14],
-          "spacing": 0.06,
-          "radius": [0.01, 0.016]
+          "colour": [0.12, 0.04, 0.01],
+          "spacing": 0.042,
+          "radius": [0.01, 0.017],
+          "within": [0, 0.8]
         }
       ]
     },
@@ -38,7 +33,7 @@
       "length": 0.12,
       "radius": 0.02,
       "paint": {
-        "base": [0.88, 0.68, 0.06],
+        "base": [0.85, 0.33, 0.03],
         "marks": []
       },
       "at": 0.2,
@@ -51,8 +46,38 @@
       "length": 0.16,
       "radius": 0.014,
       "paint": {
-        "base": [0.9, 0.86, 0.78],
-        "marks": []
+        "base": [0.85, 0.45, 0.22],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.95, 0.8, 0.66],
+            "at": [[0.9, 0.1]]
+          }
+        ]
+      }
+    },
+    "figure": {
+      "winding": 0,
+      "rim": 0,
+      "length": 0.95,
+      "width": 0.2196,
+      "height": 0.22799999999999998,
+      "head": 1,
+      "neck": 0.96,
+      "tail": 0,
+      "skirt": 0.85,
+      "hood": true,
+      "frill": 0.05,
+      "waves": 3,
+      "horns": {
+        "length": 0.1,
+        "radius": 0.02
+      },
+      "plumes": {
+        "count": 8,
+        "length": 0.18,
+        "radius": 0.02,
+        "lobes": 3
       }
     }
   },

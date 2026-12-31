@@ -14,11 +14,11 @@
     "tail": 0.09,
     "overhang": 0.85,
     "foot": {
-      "base": [0.88, 0.66, 0.04],
+      "base": [0.93, 0.5, 0.012],
       "marks": []
     },
     "mantle": {
-      "base": [0.88, 0.66, 0.04],
+      "base": [0.93, 0.5, 0.012],
       "marks": [
         {
           "type": "spots",
@@ -47,6 +47,30 @@
       "paint": {
         "base": [0.92, 0.88, 0.74],
         "marks": []
+      }
+    },
+    "figure": {
+      "winding": 0,
+      "rim": 0,
+      "length": 0.88,
+      "width": 0.17689999999999997,
+      "height": 0.285,
+      "head": 1,
+      "neck": 0.96,
+      "tail": 0,
+      "skirt": 0.45,
+      "hood": true,
+      "frill": 0.015,
+      "waves": 3,
+      "horns": {
+        "length": 0.13,
+        "radius": 0.021
+      },
+      "plumes": {
+        "count": 6,
+        "length": 0.14,
+        "radius": 0.018,
+        "lobes": 3
       }
     }
   },

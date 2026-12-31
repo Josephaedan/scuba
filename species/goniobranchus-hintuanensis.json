@@ -14,22 +14,16 @@
     "tail": 0.14,
     "overhang": 0.8,
     "foot": {
-      "base": [0.88, 0.72, 0.84],
+      "base": [0.8, 0.78, 0.85],
       "marks": []
     },
     "mantle": {
-      "base": [0.88, 0.72, 0.84],
+      "base": [0.42, 0.2, 0.26],
       "marks": [
         {
           "type": "edge",
-          "colour": [0.95, 0.54, 0.04],
-          "width": 0.015
-        },
-        {
-          "type": "spots",
-          "colour": [0.28, 0.04, 0.44],
-          "spacing": 0.065,
-          "radius": [0.012, 0.02]
+          "colour": [0.16, 0.03, 0.42],
+          "width": 0.03
         }
       ]
     },
@@ -37,8 +31,14 @@
       "length": 0.13,
       "radius": 0.02,
       "paint": {
-        "base": [0.92, 0.36, 0.05],
-        "marks": []
+        "base": [0.75, 0.6, 0.72],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.3, 0.05, 0.3],
+            "at": [[0.7, 0.03]]
+          }
+        ]
       },
       "at": 0.19,
       "apart": 0.058,
@@ -50,8 +50,48 @@
       "length": 0.16,
       "radius": 0.014,
       "paint": {
-        "base": [0.92, 0.38, 0.08],
-        "marks": []
+        "base": [0.85, 0.8, 0.85],
+        "marks": [
+          {
+            "type": "bands",
+            "colour": [0.35, 0.06, 0.35],
+            "at": [[0.9, 0.03]]
+          }
+        ]
+      }
+    },
+    "figure": {
+      "winding": 0,
+      "rim": 0,
+      "length": 0.78,
+      "width": 0.1708,
+      "height": 0.20519999999999997,
+      "head": 1,
+      "neck": 0.96,
+      "tail": 0.12,
+      "skirt": 0.85,
+      "hood": true,
+      "frill": 0.08,
+      "waves": 4,
+      "horns": {
+        "length": 0.13,
+        "radius": 0.021
+      },
+      "plumes": {
+        "count": 7,
+        "length": 0.13,
+        "radius": 0.0195,
+        "lobes": 0
+      }
+    },
+    "warts": {
+      "side": [0.82, 0.76, 0.78],
+      "cap": [0.9, 0.87, 0.86],
+      "capSize": 0.6,
+      "scatter": {
+        "count": 56,
+        "radius": [0.036, 0.046],
+        "height": [0.02, 0.026]
       }
     }
   },

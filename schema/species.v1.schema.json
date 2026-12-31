@@ -7046,6 +7046,15 @@
                 "rim": {
                   "$ref": "#/$defs/__schema62"
                 },
+                "hood": {
+                  "type": "boolean"
+                },
+                "frill": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "waves": {
+                  "$ref": "#/$defs/__schema2"
+                },
                 "feelers": {
                   "type": "object",
                   "properties": {
@@ -7173,6 +7182,56 @@
                     "fall"
                   ],
                   "additionalProperties": false
+                },
+                "plumes": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 12
+                    },
+                    "length": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "radius": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "lobes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 8
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "length",
+                    "radius",
+                    "lobes"
+                  ],
+                  "additionalProperties": false
+                },
+                "beard": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 16
+                    },
+                    "length": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "radius": {
+                      "$ref": "#/$defs/__schema2"
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "length",
+                    "radius"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -7185,9 +7244,7 @@
                 "winding",
                 "skirt",
                 "rim",
-                "feelers",
-                "horns",
-                "tufts"
+                "horns"
               ],
               "additionalProperties": false
             }

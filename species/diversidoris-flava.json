@@ -47,6 +47,30 @@
         "base": [0.905, 0.745, 0.0513],
         "marks": []
       }
+    },
+    "figure": {
+      "winding": 0,
+      "rim": 0,
+      "length": 0.82,
+      "width": 0.118,
+      "height": 0.17099999999999999,
+      "head": 1,
+      "neck": 0.96,
+      "tail": 0.2,
+      "skirt": 1,
+      "hood": true,
+      "frill": 0.3,
+      "waves": 3,
+      "horns": {
+        "length": 0.13,
+        "radius": 0.021
+      },
+      "plumes": {
+        "count": 7,
+        "length": 0.11,
+        "radius": 0.0195,
+        "lobes": 0
+      }
     }
   },
   "habitat": "shade",

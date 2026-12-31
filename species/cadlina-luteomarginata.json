@@ -24,12 +24,6 @@
           "type": "edge",
           "colour": [0.96, 0.8, 0.04],
           "width": 0.014
-        },
-        {
-          "type": "spots",
-          "colour": [0.96, 0.82, 0.08],
-          "spacing": 0.095,
-          "radius": [0.008, 0.013]
         }
       ]
     },
@@ -52,6 +46,40 @@
       "paint": {
         "base": [0.94, 0.92, 0.86],
         "marks": []
+      }
+    },
+    "figure": {
+      "winding": 0,
+      "rim": 0,
+      "length": 0.9,
+      "width": 0.1647,
+      "height": 0.22799999999999998,
+      "head": 1,
+      "neck": 0.96,
+      "tail": 0.12,
+      "skirt": 0.85,
+      "hood": true,
+      "frill": 0.03,
+      "waves": 3,
+      "horns": {
+        "length": 0.13,
+        "radius": 0.021
+      },
+      "plumes": {
+        "count": 9,
+        "length": 0.15,
+        "radius": 0.0238,
+        "lobes": 0
+      }
+    },
+    "warts": {
+      "side": [0.85, 0.87, 0.8],
+      "cap": [0.9, 0.66, 0.05],
+      "capSize": 0.45,
+      "scatter": {
+        "count": 60,
+        "radius": [0.02, 0.026],
+        "height": [0.008, 0.012]
       }
     }
   },
