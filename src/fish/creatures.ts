@@ -487,6 +487,8 @@ export class SeaStar extends Creature<"sea-star"> {
   web = 0;
   spines = 0;
   spine = 0.06;
+  /** Arms of unlike length, each curving its own way. */
+  uneven = 0;
   build = (hi: boolean): Float32Array =>
     mesh((put) => {
       const w = this.armWidth,
@@ -531,15 +533,20 @@ export class SeaStar extends Creature<"sea-star"> {
           [0, 0.3],
         );
         for (let k = 0; k < n; k++) {
-          const g = (k / n) * 6.28318 + 0.3,
-            bend = (noise(k) - 0.5) * 0.5,
-            long = 0.46 + 0.05 * noise(k + 4),
+          const g =
+              (k / n) * 6.28318 + 0.3 + this.uneven * (noise(k + 31) - 0.5),
+            bend = (noise(k) - 0.5) * (0.5 + 2.4 * this.uneven),
+            long =
+              (0.46 + 0.05 * noise(k + 4)) *
+              (1 - this.uneven * 0.5 * noise(k + 17)),
             path: Point = (t) => [
               Math.cos(g + bend * t * t) * long * t,
               w * (0.95 - 0.5 * t),
               Math.sin(g + bend * t * t) * long * t,
             ],
-            radius = (t: number) => w * (1 - 0.5 * t) * (1 - t ** 8) ** 0.5;
+            // an uneven star's arms are round fingers of nearly one width
+            thin = this.uneven ? 0.28 : 0.5,
+            radius = (t: number) => w * (1 - thin * t) * (1 - t ** 8) ** 0.5;
           limb(put, path, radius, hi ? 24 : 7, hi ? 12 : 6, [0.1, 1]);
           for (let i = 0; i < this.spines / n; i++) {
             const t = 0.08 + (0.9 * i * n) / this.spines,
