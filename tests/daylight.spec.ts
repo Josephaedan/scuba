@@ -4,7 +4,8 @@ import { DEFAULT_SURFACES } from "../src/materials/presets";
 import { CLARITY, sight } from "../src/lighting/sight";
 import { COMMON } from "../src/shaders/common";
 import { FLESH } from "../src/shaders/flesh";
-import { POST } from "../src/shaders/post";
+import { FINISH, FINISH_QUARTER } from "../src/shaders/finish";
+import { SNOW } from "../src/shaders/snow";
 import { surfaceWgsl } from "../src/shaders/surfaces";
 import { terrainLayered } from "../src/shaders/terrain";
 import { siteEdits } from "../src/shaders/water";
@@ -33,7 +34,9 @@ test("each change of light still finds the shader text it replaces, in every wat
   const all = [
     COMMON,
     FLESH,
-    POST,
+    FINISH,
+    FINISH_QUARTER,
+    SNOW,
     surfaceWgsl(DEFAULT_SURFACES),
     terrainLayered(DEFAULT_SURFACES, { overgrowth: 0.9, rust: 0.9 }),
     VEGETATION,

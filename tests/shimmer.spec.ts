@@ -9,9 +9,9 @@ const SIZE = { width: 960, height: 540 };
 /** Looking closely at rock, sand and a wreck's hull. */
 const VIEWS = [
   // name, site, camera, most shimmer as a share of the picture's own change from the motion
-  ["rock", "richelieu-rock", "1.32,-20.06,-9.01,0.62,-0.49", 0.65],
+  ["rock", "richelieu-rock", "1.32,-20.06,-9.01,0.62,-0.49", 0.72],
   ["sand", "richelieu-rock", "-1,-32.5,9,0,-0.6", 0.35],
-  ["wreck", "usat-liberty", "24,-3.35,28,2.50,-1.12", 0.65],
+  ["wreck", "usat-liberty", "24,-3.35,28,2.50,-1.12", 0.72],
 ] as const;
 /** Open water in front of a pinnacle and of the ship, to swim straight at them. */
 const APPROACHES = [
@@ -59,6 +59,8 @@ const LUMA = `async (png) => {
 // A slow sideways swim, 6 mm a frame. Each picture is compared with one of the same place drawn at twice the size
 // and averaged down, which is close to free of aliasing. What differs between the two and changes from one frame to
 // the next is shimmer. With the mipmaps off the rock view measures about 1.1 and the sand 0.45.
+// Mind that a calmer picture has a larger share: the sunlit look's rock flickers a third less than before it, and
+// moves less still. Its clearer water shows more of the wreck, which flickers about a tenth more.
 test("the ground and a wreck do not shimmer on a slow swim", async ({
   page,
 }) => {

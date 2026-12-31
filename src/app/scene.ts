@@ -67,6 +67,8 @@ export interface Scene {
   cutout?: boolean;
   /** Recording-only site background mode: draws terrain/corals/water with no animals or divers. */
   noWorld?: boolean;
+  /** The finishing passes of the sunlit look; without them the prototype's single pass is used. */
+  finish?: import("../render/finish").Finish;
   /** Post pipeline for cutout mode (only created when cutout is true). */
   pCutout?: GPURenderPipeline;
   site: Site;
