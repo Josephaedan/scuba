@@ -1,0 +1,105 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "phyllidia-picta",
+  "family": "nudibranch",
+  "name": "Painted Phyllidia",
+  "scientificName": "Phyllidia picta",
+  "size": 0.05,
+  "shape": {
+    "width": 0.2,
+    "height": 0.13,
+    "square": 2.4,
+    "wave": 0.012,
+    "waves": 4,
+    "tail": 0.05,
+    "overhang": 0.75,
+    "foot": {
+      "base": [0.32, 0.36, 0.48],
+      "marks": []
+    },
+    "mantle": {
+      "base": [0.42, 0.46, 0.66],
+      "marks": [
+        {
+          "type": "stripes",
+          "colour": [0.004, 0.004, 0.006],
+          "at": [0],
+          "width": 0.044,
+          "from": 0.08,
+          "to": 0.93,
+          "wobble": 0.14
+        },
+        {
+          "type": "spokes",
+          "colour": [0.004, 0.004, 0.006],
+          "count": 9,
+          "width": 0.024,
+          "from": 0.04
+        },
+        {
+          "type": "stripes",
+          "colour": [0.004, 0.004, 0.006],
+          "at": [0.5],
+          "width": 0.012,
+          "from": 0.16,
+          "to": 0.84,
+          "wobble": 0.3
+        },
+        {
+          "type": "edge",
+          "colour": [0.42, 0.46, 0.66],
+          "width": 0.028
+        },
+        {
+          "type": "spots",
+          "colour": [0.008, 0.008, 0.02],
+          "spacing": 0.032,
+          "radius": [0.004, 0.008],
+          "within": [0.82, 1]
+        }
+      ]
+    },
+    "warts": {
+      "rows": [
+        {
+          "t": 0,
+          "count": 4,
+          "radius": 0.028,
+          "height": 0.04
+        },
+        {
+          "t": 0.3,
+          "count": 7,
+          "radius": 0.042,
+          "height": 0.068
+        },
+        {
+          "t": 0.68,
+          "count": 11,
+          "radius": 0.031,
+          "height": 0.044
+        }
+      ],
+      "side": [0.5, 0.54, 0.74],
+      "cap": [0.9, 0.42, 0.006],
+      "capSize": 0.27
+    },
+    "rhinophores": {
+      "length": 0.17,
+      "radius": 0.022,
+      "paint": {
+        "base": [0.88, 0.4, 0.006],
+        "marks": []
+      },
+      "at": 0.16,
+      "apart": 0.06,
+      "rings": 14
+    }
+  },
+  "habitat": "rock",
+  "behaviour": {
+    "movement": "creep",
+    "count": 3,
+    "speed": 0.0016
+  }
+}

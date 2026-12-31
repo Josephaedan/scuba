@@ -788,7 +788,8 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
 
 /** Spacing of the pores or holes of a sponge, m. */
 const SPONGE_CELL: Record<string, number> = {
-  barrel: 0.02,
+  // far under a pixel, so the shader draws no net of openings: a barrel sponge shows its ridges, not a mesh
+  barrel: 1e-6,
   tube: 0.017,
   lumpySponge: 0.04,
   sponge: 0.012,

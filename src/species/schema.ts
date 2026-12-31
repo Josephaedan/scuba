@@ -129,6 +129,8 @@ const starShape = z.strictObject({
   web: z.number().min(0).max(1).optional(),
   spines: z.int().min(0).max(600).optional(),
   spine: num.positive().optional(),
+  /** Arms of unlike length, each curving its own way: 0 even, 1 as uneven as half their length. */
+  uneven: z.number().min(0).max(1).optional(),
 });
 
 /** Where it lives. An animal of an anemone, crevice or ledge stays there. */
