@@ -208,7 +208,7 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
 
   /** Takes on the look in a species entry, or a family's generic look. */
   apply(t: Traits<F>): void {
-    const { eye, deep, thick, ...shape } = t.proportions ?? {};
+    const { eye, deep, thick, pectoral, ...shape } = t.proportions ?? {};
     Object.assign(this, shape);
     const scale = (c: Curve, k: number): Curve => c.map(([s, v]) => [s, v * k]);
     if (deep) {
@@ -216,6 +216,10 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
       this.bot = scale(this.bot, deep);
     }
     if (thick) this.wid = scale(this.wid, thick);
+    if (pectoral)
+      this.fins = this.fins.map((f) =>
+        f.k === 3 && "l" in f ? { ...f, l: f.l.map((v) => v * pectoral) } : f,
+      );
     this.eye = { ...this.eye, ...eye, iris: t.colours.iris };
     // The big ocean animals (giants.ts) have hides and no ray fins, and take on their looks themselves.
     const painted = t as unknown as Traits<"shark">;

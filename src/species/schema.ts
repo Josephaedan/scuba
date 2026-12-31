@@ -60,6 +60,8 @@ const proportions = z.strictObject({
   forked: z.boolean().optional(),
   /** A forked tail whose lobes run out to points: the length of their outer rays (anthias, sergeants). */
   lyre: num.positive().optional(),
+  /** Multiplies the length of the pectoral fins. */
+  pectoral: num.positive().optional(),
 });
 
 /** For families whose shape the family class holds: an entry gives only what differs. */
