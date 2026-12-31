@@ -35,6 +35,7 @@ import {
   Anglerfish,
   Pipefish,
   Porcupinefish,
+  Lizardfish,
 } from "./reef-families";
 import {
   Cuttlefish,
@@ -57,6 +58,7 @@ import {
 } from "./giants";
 
 export const FAMILY_CLASSES: Record<FishFamily, new () => Fish> = {
+  lizardfish: Lizardfish,
   remora: Remora,
   jack: Jack,
   snapper: Snapper,

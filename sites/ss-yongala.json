@@ -1173,6 +1173,12 @@
       "records": 7,
       "source": "catalogue/ss-yongala/cc-by-nc.json",
       "stream": "own"
+    },
+    {
+      "id": "synodus-variegatus",
+      "records": 1,
+      "source": "catalogue/ss-yongala/cc-by-nc.json",
+      "stream": "own"
     }
   ]
 }

@@ -6255,6 +6255,11 @@
       "records": 2,
       "source": "catalogue/ss-president-coolidge/cc-by-nc.json",
       "stream": "own"
+    },
+    {
+      "id": "synodus-variegatus",
+      "source": "catalogue/ss-president-coolidge/cc-by.json",
+      "stream": "own"
     }
   ]
 }

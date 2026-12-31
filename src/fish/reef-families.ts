@@ -135,7 +135,14 @@ export class Surgeonfish extends Fish<"surgeonfish"> {
     const f = this.filament,
       lobe = [0.2, 0.165, 0.135, 0.115, 0.102, 0.095];
     this.fins = [
-      med(0, "top", [0.25, 0.92], [0.028, 0.045, 0.048, 0.05, 0.05, 0.03], 0.7, 34),
+      med(
+        0,
+        "top",
+        [0.25, 0.92],
+        [0.028, 0.045, 0.048, 0.05, 0.05, 0.03],
+        0.7,
+        34,
+      ),
       med(1, "bot", [0.5, 0.92], [0.032, 0.046, 0.048, 0.025], 0.7, 24),
       tailfin(
         [0.2 + f, ...lobe.slice(1), 0.092, ...lobe.slice(1).reverse(), 0.2 + f],
@@ -595,9 +602,8 @@ export class Cardinalfish extends Fish<"cardinalfish"> {
   ];
 }
 
-/** Gobies, blennies, hawkfish and lizardfish: small fish that rest on the rock on their fins. */
-export class Goby extends Fish<"goby"> {
-  readonly family = "goby";
+/** What gobies and lizardfish share: a long body that rests on its belly and paired fins, and hardly swims. */
+export abstract class GobyBody<F extends FishFamily> extends Fish<F> {
   motion = 3;
   sit = 0.085;
   body = 0.81;
@@ -642,6 +648,11 @@ export class Goby extends Fish<"goby"> {
     pair(3, 0.27, -0.45, [0.11, 0.17, 0.17, 0.11], [-0.85, 0.25], 0.65, 14),
     pair(4, 0.27, -0.88, [0.08, 0.12, 0.08], [-0.75, -0.3], 0.45, 6),
   ];
+}
+
+/** Gobies, blennies and hawkfish: small fish that rest on the rock on their fins. */
+export class Goby extends GobyBody<"goby"> {
+  readonly family = "goby";
   /** A tall first dorsal fin of separate spines, as hawkfish have. */
   spiny = false;
   apply(t: Traits<"goby">): void {
@@ -655,6 +666,62 @@ export class Goby extends Fish<"goby"> {
       ...this.fins.slice(2),
     ];
   }
+}
+
+/**
+ * Lizardfish: a long round body built on the goby's, a pointed flat head with the eyes high and forward, a mouth
+ * reaching far behind them that shows its teeth, big pelvic fins it props itself on, and a small forked tail.
+ */
+export class Lizardfish extends GobyBody<"lizardfish"> {
+  readonly family = "lizardfish";
+  sit = 0.07;
+  body = 0.86;
+  blunt = 0.012;
+  scales = 60;
+  relief = 0.3;
+  gill = 0.25;
+  top: Curve = [
+    [0, -0.002],
+    [0.04, 0.024],
+    [0.09, 0.047],
+    [0.18, 0.062],
+    [0.3, 0.068],
+    [0.5, 0.061],
+    [0.75, 0.04],
+    [0.92, 0.024],
+    [1, 0.025],
+  ];
+  bot: Curve = [
+    [0, -0.014],
+    [0.05, -0.038],
+    [0.12, -0.054],
+    [0.25, -0.062],
+    [0.45, -0.058],
+    [0.75, -0.038],
+    [0.92, -0.022],
+    [1, -0.024],
+  ];
+  wid: Curve = [
+    [0, 0.012],
+    [0.05, 0.038],
+    [0.13, 0.058],
+    [0.25, 0.058],
+    [0.5, 0.043],
+    [0.8, 0.022],
+    [1, 0.01],
+  ];
+  eye = { s: 0.09, y: 0.74, r: 0.024, iris: "#c8a050", pupil: 0.55 };
+  mouth = { len: 0.17, y: -0.12 };
+  jaws = true;
+  gape = 0.17;
+  fins = [
+    med(0, "top", [0.34, 0.49], [0.095, 0.08, 0.05, 0.025], 0.7, 12),
+    med(5, "top", [0.79, 0.83], [0.022, 0.012], 0.7, 3),
+    med(1, "bot", [0.68, 0.82], [0.045, 0.032, 0.012], 0.7, 9),
+    tailfin([0.17, 0.125, 0.085, 0.125, 0.17], [-0.55, 0.55], 16),
+    pair(3, 0.25, -0.2, [0.055, 0.09, 0.05], [-0.6, 0.2], 0.55, 12),
+    pair(4, 0.3, -0.82, [0.08, 0.14, 0.11], [-0.75, -0.25], 0.5, 8),
+  ];
 }
 
 /** Scorpionfish and stonefish: a heavy head, ragged spines, and patience. */
