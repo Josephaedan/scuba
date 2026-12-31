@@ -4,7 +4,8 @@
   "basis": [
     "**Historical and diving evidence:** [Wikipedia](https://en.wikipedia.org/wiki/Fujikawa_Maru), [Michael McFadyen Scuba Diving Site](https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=226), [Master Liveaboards](https://masterliveaboards.com/fujikawa-maru-truk-wreck/), [DAN Alert Diver](https://dan.org/alert-diver/article/destination-truk-lagoon/), [Scuba Diving (2017)](https://www.scubadiving.com/can-truk-lagoon-be-saved), [Blue Rides](https://www.bluerides.com/dive-sites/fujikawa-maru), and [CombinedFleet](http://www.combinedfleet.com/Fujikawa_t.htm).",
     "**Builder's plans not publicly available:** Built by Mitsubishi Heavy Industries, Nagasaki (laid down 20 October 1937, launched 15 April 1938, completed 1 July 1938) for Toyo Kaiun Kisen Kaisha; requisitioned by the IJN in December 1940 as an auxiliary armed aircraft transport. Original shipyard drawings are not freely available online; hull lines are approximated from registered dimensions.",
-    "**War grave & monument status:** Protected under the Chuuk Lagoon State Monument (permit and local guide required; removing or damaging artefacts is penalised). No formal legal war-grave designation was found in opened sources; treat the wreck with respect. No human remains or live munitions are modelled as attractions."
+    "**War grave & monument status:** Protected under the Chuuk Lagoon State Monument (permit and local guide required; removing or damaging artefacts is penalised). No formal legal war-grave designation was found in opened sources; treat the wreck with respect. No human remains or live munitions are modelled as attractions.",
+    "**Life (issue #132, retrieved 2027-01-01):** three levels of record, kept apart in the site file. *On this wreck:* [CAS Invertebrate Zoology](https://www.gbif.org/dataset/44bcde48-ac71-46f2-bf73-24fc3c008b6c) specimens collected from the Fujikawa Maru in July 1975 (CC0); [Asner et al. 2022](https://doi.org/10.3390/d14020139), Table A2 (CC BY 4.0), 193 coral colonies of 18 named genera and some undetermined; [iNaturalist](https://www.inaturalist.org) observations naming the wreck. *On other Chuuk wrecks:* iNaturalist observations naming them. *In the lagoon only:* iNaturalist observations within 45 km of 7.38° N 151.8° E. The last two are marked nearbyOnly. Regional lists are not used."
   ],
   "rows": [
     {
@@ -112,7 +113,8 @@
     "Exact compass heading of the bow (not published in opened sources; 340° NNW is a placeholder guess).",
     "Original shipyard general arrangement plan from Mitsubishi Nagasaki (1938).",
     "Condition of the superstructure and engine room since December 2015 reports.",
-    "Monthly underwater visibility measurements (satellite Kd490 overestimates clarity inside the lagoon)."
+    "Monthly underwater visibility measurements (satellite Kd490 overestimates clarity inside the lagoon).",
+    "A fish list for the Fujikawa Maru from the 2006-2008 Earthwatch surveys (266 species on ten Chuuk sites, cited in Jeffery) was not found online."
   ],
   "guesses": [
     "Bow heading (340° NNW), hull lines, sheer curve, raised island extents, and moulded hull depth (14.5 m).",
@@ -121,19 +123,23 @@
     "Monthly visibility (21 m all year) estimated between lagoon (12-18 m) and wreck (25 m) reports.",
     "Starting camera position ahead of the bow gun.",
     "The coral cover on the decks: which species, how large and where (from the look of photos, not from a survey).",
-    "The layout of the openings along the deckhouse, the telegraph's size and place, and the shape of the compressor."
+    "The layout of the openings along the deckhouse, the telegraph's size and place, and the shape of the compressor.",
+    "Numbers, sizes, depths and places of the animals and corals added for issue #132, and how often the sharks, turtles, eagle ray and humphead wrasse visit."
   ],
   "weak": [
     "Hold 2 holds pieces for about two A6M Zeros (two fuselage sections, two wings, one tail, one engine) rather than all 5-9 reported aircraft.",
     "The funnel is modelled upright rather than listing ~25° to starboard because the current `funnel` part kind is aligned to the hull frame.",
     "The midships engine room shows the diesel engine block and 'R2-D2' air compressor as simplified shapes rather than full catwalks, lathes and piping.",
-    "All hull plating is heavily encrusted rusty red-brown to reflect 80+ years underwater since 1944; no clean plates or rivets are drawn."
+    "All hull plating is heavily encrusted rusty red-brown to reflect 80+ years underwater since 1944; no clean plates or rivets are drawn.",
+    "Many recorded corals share a drawn shape: Favites, Favia, Goniastrea and Montastrea as brain corals; Lobophyllia, Pachyseris and Oxypora as encrusting coral. Mushroom corals (Fungia, Herpolitha, recorded here), Diploastrea, Seriatopora, Millepora, Distichopora and Carijoa have no shape and are left out.",
+    "The wreck's large-coral cover, which this change does not edit, also draws Pavona, Gardineroseris and a finger leather coral; none of these is recorded on the Fujikawa Maru, and no record of the leather coral was found in Chuuk."
   ],
   "credits": [
     "Historical & dive descriptions (facts only): Wikipedia, Michael McFadyen Scuba Diving Site, Master Liveaboards, DAN Alert Diver, Scuba Diving (2017), Blue Rides, CombinedFleet.",
     "Marine species records: iNaturalist observations within 0.7 km (CC BY-NC 4.0; catalogue/fujikawa-maru/cc-by-nc.json).",
     "Sea surface temperature: NOAA Coral Reef Watch 2021-2025 (public domain; catalogue/fujikawa-maru/open.json).",
     "Position cross-check: OpenStreetMap node 4031617721 (ODbL-1.0; catalogue/fujikawa-maru/odbl.json).",
-    "Shapes compared by eye with [Wikimedia Commons photos](https://commons.wikimedia.org/wiki/Category:Fujikawa_Maru) (looked at, not used in the build)."
+    "Shapes compared by eye with [Wikimedia Commons photos](https://commons.wikimedia.org/wiki/Category:Fujikawa_Maru) (looked at, not used in the build).",
+    "Life records: CAS Invertebrate Zoology (CC0); Asner, Giardina, Balzotti, Drury, Hopson and Martin 2022, Diversity 14:139 (CC BY 4.0); iNaturalist observers (CC0, CC BY, CC BY-NC, CC BY-SA, CC BY-NC-SA 4.0), observation ids in sites/fujikawa-maru.json."
   ]
 }
