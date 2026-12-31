@@ -7138,6 +7138,12 @@
                     "curl": {
                       "$ref": "#/$defs/__schema2"
                     },
+                    "hook": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "clear": {
+                      "$ref": "#/$defs/__schema62"
+                    },
                     "peak": {
                       "$ref": "#/$defs/__schema62"
                     },
@@ -7167,13 +7173,6 @@
                     "fall"
                   ],
                   "additionalProperties": false
-                },
-                "arms": {
-                  "maxItems": 4,
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/$defs/__schema69"
-                  }
                 }
               },
               "required": [
@@ -7412,7 +7411,7 @@
               "maxItems": 6,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema70"
+                "$ref": "#/$defs/__schema69"
               }
             },
             "flags": {
@@ -9769,40 +9768,6 @@
       "additionalProperties": false
     },
     "__schema69": {
-      "type": "object",
-      "properties": {
-        "at": {
-          "$ref": "#/$defs/__schema62"
-        },
-        "length": {
-          "$ref": "#/$defs/__schema2"
-        },
-        "radius": {
-          "$ref": "#/$defs/__schema2"
-        },
-        "ahead": {
-          "$ref": "#/$defs/__schema2"
-        },
-        "fingers": {
-          "type": "integer",
-          "minimum": 3,
-          "maximum": 15
-        },
-        "reach": {
-          "$ref": "#/$defs/__schema2"
-        }
-      },
-      "required": [
-        "at",
-        "length",
-        "radius",
-        "ahead",
-        "fingers",
-        "reach"
-      ],
-      "additionalProperties": false
-    },
-    "__schema70": {
       "type": "object",
       "properties": {
         "length": {

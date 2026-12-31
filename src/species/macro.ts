@@ -174,25 +174,13 @@ const figure = z.strictObject({
     splay: num,
     lift: num,
     curl: num,
+    /** How far their ends hook back over the body, and how much light shines through them. */
+    hook: num.optional(),
+    clear: unit.optional(),
     /** Where along the body they are longest, and how much shorter the others are. */
     peak: unit,
     fall: unit,
   }),
-  /** Arms that hold their fingers out in a fan, of a slug that floats. */
-  arms: z
-    .array(
-      z.strictObject({
-        at: unit,
-        length: num,
-        radius: num,
-        /** How far it points forward, or back below 0. */
-        ahead: num,
-        fingers: z.int().min(3).max(15),
-        reach: num,
-      }),
-    )
-    .max(4)
-    .optional(),
 });
 
 export const nudibranchBody = z.strictObject({
