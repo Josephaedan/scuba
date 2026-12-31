@@ -1886,26 +1886,6 @@
       }
     },
     {
-      "id": "scissortail-sergeant",
-      "name": "Scissortail Sergeant",
-      "scientificName": "Abudefduf sexfasciatus",
-      "family": "damselfish",
-      "records": 8,
-      "stream": "own",
-      "abundance": 5,
-      "depth": {
-        "shallow": 8,
-        "deep": 20
-      },
-      "monthlyRecords": {
-        "counts": [15, 20, 18, 27, 18, 21, 29, 46, 30, 35, 38, 27],
-        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Abudefduf%20sexfasciatus&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
-        "licence": "CC-BY-NC-4.0",
-        "retrieved": "2026-12-31",
-        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in the northern Red Sea (26-30N, 32.5-35E) by month of year"
-      }
-    },
-    {
       "id": "striated-fusilier",
       "name": "Striated Fusilier",
       "scientificName": "Caesio striata",
@@ -2040,6 +2020,47 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
       "stream": "own"
+    },
+    {
+      "id": "abudefduf-sexfasciatus",
+      "records": 8,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 4,
+      "depth": {
+        "shallow": 8,
+        "deep": 20
+      },
+      "station": {
+        "school": {
+          "x": {
+            "middle": -3,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": {
+            "middle": 12,
+            "swing": 1,
+            "wave": "sin",
+            "rate": 0.064
+          },
+          "z": {
+            "middle": -28,
+            "swing": 6,
+            "wave": "cos",
+            "rate": 0.04
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 4,
+          "depth": 13,
+          "z": 8
+        }
+      ]
     },
     {
       "id": "taeniura-lymma",
@@ -2363,14 +2384,10 @@
     },
     {
       "id": "scarus-niger",
-      "name": "Swarthy Parrotfish",
-      "scientificName": "Scarus niger",
-      "family": "parrotfish",
       "records": 3,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1.5,
-      "size": 0.3
+      "abundance": 1.5
     },
     {
       "id": "scarus-fuscopurpureus",
@@ -2407,13 +2424,9 @@
     },
     {
       "id": "aluterus-scriptus",
-      "name": "Scrawled Filefish",
-      "scientificName": "Aluterus scriptus",
-      "family": "triggerfish",
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "size": 0.55,
       "depth": {
         "shallow": 8,
         "deep": 22
@@ -2421,14 +2434,10 @@
     },
     {
       "id": "epibulus-insidiator",
-      "name": "Slingjaw Wrasse",
-      "scientificName": "Epibulus insidiator",
-      "family": "wrasse",
       "records": 3,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 1,
-      "size": 0.3
+      "abundance": 1
     },
     {
       "id": "coris-aygula",
@@ -2580,14 +2589,10 @@
     },
     {
       "id": "monotaxis-grandoculis",
-      "name": "Humpnose Bigeye Bream",
-      "scientificName": "Monotaxis grandoculis",
-      "family": "snapper",
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
       "stream": "own",
-      "abundance": 0.6,
-      "size": 0.35
+      "abundance": 0.6
     },
     {
       "id": "parupeneus-cyclostomus",
