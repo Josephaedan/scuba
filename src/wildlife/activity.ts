@@ -175,6 +175,13 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     slots: { earlyMorning: 1, afternoon: 1, night: 1 },
     guess: true,
   },
+  "zebra-shark": {
+    pattern: "cathemeral",
+    role: "benthic",
+    nightStyle: "active",
+    slots: { earlyMorning: 1, afternoon: 1, night: 1 },
+    guess: true,
+  },
   "brittle-star": {
     pattern: "nocturnal",
     role: "benthic",

@@ -1185,6 +1185,12 @@
       "records": 2,
       "source": "catalogue/ss-yongala/cc-by-nc.json",
       "stream": "own"
+    },
+    {
+      "id": "stegostoma-tigrinum",
+      "records": 1,
+      "source": "catalogue/ss-yongala/cc-by-nc.json",
+      "stream": "own"
     }
   ]
 }

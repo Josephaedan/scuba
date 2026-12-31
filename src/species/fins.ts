@@ -121,6 +121,8 @@ export const painted = fins(
   /** The spots stay off the pelvic fins. */
   {
     plainPelvic: z.boolean().optional(),
+    /** The spots go on the pectoral fins too. */
+    spottedPectorals: z.boolean().optional(),
     /** How many times finer the spots are than usual. */
     spotFineness: num.positive().optional(),
   },
@@ -207,7 +209,7 @@ export function finCode(p: FinPattern): string {
         of("k==3u", k.pectoral, "m=.4;") +
         of("k==4u", k.pelvic) +
         (k.spots
-          ? `if(k!=3u${p.plainPelvic ? "&&k!=4u" : ""}){c=mix(c,${v3(k.spots)},1.-ss_(.2,.28,cell(vec2f(b*${f(6 * (p.spotFineness ?? 1))},a*${f(11 * (p.spotFineness ?? 1))}+f32(k)*3.)).x));}`
+          ? `if(${p.spottedPectorals ? "true" : "k!=3u"}${p.plainPelvic ? "&&k!=4u" : ""}){c=mix(c,${v3(k.spots)},1.-ss_(.2,.28,cell(vec2f(b*${f(6 * (p.spotFineness ?? 1))},a*${f(11 * (p.spotFineness ?? 1))}+f32(k)*3.)).x));}`
           : "") +
         (k.edge
           ? `if(k==0u||k==1u||k==5u){c=mix(c,${v3(k.edge)},ss_(.74,.82,b));}`

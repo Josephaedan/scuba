@@ -18,6 +18,7 @@ import {
   MoorishIdol,
   Moray,
   Remora,
+  ZebraShark,
 } from "./families";
 import {
   Butterflyfish,
@@ -60,6 +61,7 @@ import {
 } from "./giants";
 
 export const FAMILY_CLASSES: Record<FishFamily, new () => Fish> = {
+  "zebra-shark": ZebraShark,
   fangblenny: Fangblenny,
   frogfish: Frogfish,
   lizardfish: Lizardfish,

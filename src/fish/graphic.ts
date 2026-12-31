@@ -32,9 +32,11 @@ export const ENDS: Partial<Record<FishFamily, Ends>> = {
   goby: "round",
   pufferfish: "round",
   boxfish: "round",
+  "zebra-shark": "round",
   fangblenny: "round",
   lizardfish: "round",
   remora: "sharp",
+  // zebra shark: rounded fins as in life; no strips, it is known by its spots and ridges
   // frogfish: none, its few stubby fins and leg-like pectorals keep their natural shape
 };
 

@@ -3974,6 +3974,84 @@
         },
         "family": {
           "type": "string",
+          "const": "zebra-shark"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "scientificName": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "Total length, m.",
+          "$ref": "#/$defs/__schema2"
+        },
+        "proportions": {
+          "$ref": "#/$defs/__schema30"
+        },
+        "colours": {
+          "type": "object",
+          "properties": {
+            "iris": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          },
+          "required": [
+            "iris"
+          ],
+          "additionalProperties": false
+        },
+        "pattern": {
+          "$ref": "#/$defs/__schema19"
+        },
+        "fins": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "habitat": {
+          "$ref": "#/$defs/__schema24"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "activity": {
+          "$ref": "#/$defs/__schema27"
+        },
+        "shyness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "name",
+        "scientificName",
+        "size",
+        "proportions",
+        "colours",
+        "pattern",
+        "fins",
+        "habitat",
+        "behaviour"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "family": {
+          "type": "string",
           "const": "remora"
         },
         "name": {
@@ -8538,6 +8616,9 @@
           "$ref": "#/$defs/__schema2"
         },
         "plainPelvic": {
+          "type": "boolean"
+        },
+        "spottedPectorals": {
           "type": "boolean"
         },
         "spotFineness": {
