@@ -1,0 +1,120 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "monotaxis-grandoculis",
+  "family": "snapper",
+  "name": "Humpnose Bigeye Bream",
+  "scientificName": "Monotaxis grandoculis",
+  "size": 0.4,
+  "proportions": {
+    "body": 0.79,
+    "lyre": 0.25,
+    "blunt": 0.11,
+    "gill": 0.31,
+    "top": [
+      [0, 0.028],
+      [0.05, 0.085],
+      [0.12, 0.128],
+      [0.22, 0.152],
+      [0.4, 0.155],
+      [0.6, 0.128],
+      [0.8, 0.075],
+      [0.92, 0.038],
+      [1, 0.036]
+    ],
+    "bot": [
+      [0, -0.05],
+      [0.08, -0.078],
+      [0.2, -0.1],
+      [0.4, -0.122],
+      [0.6, -0.108],
+      [0.8, -0.065],
+      [0.92, -0.036],
+      [1, -0.036]
+    ],
+    "wid": [
+      [0, 0.028],
+      [0.12, 0.058],
+      [0.3, 0.072],
+      [0.5, 0.062],
+      [0.75, 0.032],
+      [0.92, 0.013],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.175,
+      "y": 0.46,
+      "r": 0.033,
+      "pupil": 0.6
+    },
+    "mouth": {
+      "len": 0.085,
+      "y": -0.34
+    }
+  },
+  "colours": {
+    "iris": "#c8c090"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.15, 0.18, 0.18],
+      "flank": [0.45, 0.5, 0.5],
+      "belly": [0.72, 0.75, 0.73]
+    },
+    "silver": 0.5,
+    "gloss": 0.55,
+    "marks": [
+      {
+        "type": "net",
+        "colour": [0.2, 0.24, 0.25],
+        "density": 30,
+        "width": 0.13
+      },
+      {
+        "type": "area",
+        "colour": [0.55, 0.45, 0.03],
+        "from": 0.17,
+        "to": 0.27,
+        "low": 0,
+        "high": 0.75,
+        "soft": 0.05
+      },
+      {
+        "type": "area",
+        "colour": [0.6, 0.45, 0.04],
+        "from": 0,
+        "to": 0.11,
+        "low": -0.62,
+        "high": -0.18,
+        "soft": 0.02
+      },
+      {
+        "type": "spot",
+        "colour": [0.04, 0.045, 0.05],
+        "at": [0.32, -0.02],
+        "radius": 0.018
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.35, 0.3, 0.26],
+      "tail": [0.34, 0.24, 0.2],
+      "edge": [0.28, 0.06, 0.03],
+      "tailEdge": [0.18, 0.05, 0.03],
+      "pectoral": [0.55, 0.3, 0.18]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 3,
+    "speed": 0.45
+  },
+  "activity": {
+    "pattern": "nocturnal",
+    "source": "https://www.fishbase.se/summary/Monotaxis-grandoculis.html"
+  }
+}

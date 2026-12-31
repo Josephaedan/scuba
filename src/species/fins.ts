@@ -114,6 +114,8 @@ export const painted = fins(
     /** The outer edge of the dorsal and anal fins. */
     edge: paint,
     tailEdge: paint,
+    /** The upper and lower lobes of the tail. */
+    tailLobes: paint,
     spots: paint,
     /** The tip of a goby's or rockfish's first, spiny dorsal fin. */
     spineTip: paint,
@@ -215,6 +217,9 @@ export function finCode(p: FinPattern): string {
           : "") +
         (k.edge
           ? `if(k==0u||k==1u||k==5u){c=mix(c,${v3(k.edge)},ss_(${p.thinEdge ? ".83,.88" : ".74,.82"},b));}`
+          : "") +
+        (k.tailLobes
+          ? `if(k==2u){c=mix(c,${v3(k.tailLobes)},ss_(.6,.75,abs(a*2.-1.)));m=max(m,.85);}`
           : "") +
         (k.spineTip
           ? `if(k==5u){c=mix(c,${v3(k.spineTip)},ss_(.62,.72,b));}`

@@ -58,6 +58,16 @@ export const pair = (
   out: number,
   rays = 14,
 ): PairFin => ({ k, s, y, l, ang, out, rays });
+/** The fins with the tail drawn out into two pointed lobes, their outer rays `l` long. */
+export const lyreTail = <T extends Fin>(
+  fins: T[],
+  l: number,
+): (T | TailFin)[] =>
+  fins.map((f) =>
+    f.k === 2
+      ? tailfin([l, l * 0.6, 0.11, 0.095, 0.11, l * 0.6, l], [-0.6, 0.6], 22)
+      : f,
+  );
 /** A foil fin. */
 export const foil = (k: FoilFin["k"], o: Foil): FoilFin => ({ k, foil: o });
 
@@ -176,6 +186,8 @@ export abstract class Fish<F extends FishFamily = FishFamily> {
   legs = false;
   /** A sucker disc on top of the head, from and to where along the body (a sharksucker's). */
   sucker?: [from: number, to: number];
+  /** A forked tail with pointed lobes, how long they are (see lyreTail). */
+  lyre = 0;
   /** A horn standing forward off the forehead, over the eye: its length, in fractions of the length. */
   horn = 0;
   /** How far a hovering animal hangs head down, 0 level to nearly 1 upright. */

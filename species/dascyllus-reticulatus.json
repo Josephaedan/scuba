@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "dascyllus-reticulatus",
+  "family": "damselfish",
+  "name": "Reticulated Dascyllus",
+  "scientificName": "Dascyllus reticulatus",
+  "size": 0.075,
+  "proportions": {
+    "body": 0.8,
+    "top": [
+      [0, 0.06],
+      [0.1, 0.17],
+      [0.3, 0.255],
+      [0.5, 0.255],
+      [0.75, 0.16],
+      [0.92, 0.075],
+      [1, 0.07]
+    ],
+    "bot": [
+      [0, -0.07],
+      [0.1, -0.16],
+      [0.3, -0.235],
+      [0.5, -0.235],
+      [0.75, -0.15],
+      [0.92, -0.07],
+      [1, -0.07]
+    ],
+    "wid": [
+      [0, 0.026],
+      [0.12, 0.048],
+      [0.3, 0.068],
+      [0.5, 0.062],
+      [0.75, 0.032],
+      [0.92, 0.013],
+      [1, 0.007]
+    ],
+    "eye": {
+      "s": 0.13,
+      "y": 0.22,
+      "r": 0.033,
+      "pupil": 0.55
+    },
+    "mouth": {
+      "len": 0.065,
+      "y": -0.22
+    }
+  },
+  "colours": {
+    "iris": "#c8c0a0"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.36, 0.34, 0.14],
+      "flank": [0.6, 0.62, 0.46],
+      "belly": [0.72, 0.76, 0.72]
+    },
+    "silver": 0.2,
+    "gloss": 0.45,
+    "marks": [
+      {
+        "type": "net",
+        "colour": [0.14, 0.16, 0.13],
+        "density": 24,
+        "width": 0.15
+      },
+      {
+        "type": "bar",
+        "colour": [0.015, 0.015, 0.02],
+        "at": 0.32,
+        "width": 0.058,
+        "slant": -0.05
+      },
+      {
+        "type": "bar",
+        "colour": [0.07, 0.07, 0.055],
+        "at": 0.8,
+        "width": 0.05,
+        "soft": 0.05
+      },
+      {
+        "type": "spot",
+        "colour": [0.12, 0.2, 0.55],
+        "at": [0.015, -0.2],
+        "radius": 0.014
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.02, 0.02, 0.028],
+      "tail": [0.55, 0.58, 0.66],
+      "anal": [0.025, 0.035, 0.14],
+      "pectoral": [0.5, 0.5, 0.45]
+    },
+    "opacity": 0.9
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "stay",
+    "count": 14,
+    "speed": 0.22
+  },
+  "activity": {
+    "pattern": "diurnal",
+    "source": "https://www.fishbase.se/summary/Dascyllus-reticulatus.html"
+  }
+}

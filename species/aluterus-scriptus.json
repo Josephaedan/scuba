@@ -1,0 +1,78 @@
+{
+  "$schema": "../schema/species.v1.schema.json",
+  "id": "aluterus-scriptus",
+  "family": "filefish",
+  "name": "Scrawled Filefish",
+  "scientificName": "Aluterus scriptus",
+  "size": 0.55,
+  "proportions": {},
+  "colours": {
+    "iris": "#c89a30"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [0.14, 0.12, 0.035],
+      "flank": [0.34, 0.27, 0.07],
+      "belly": [0.48, 0.42, 0.18]
+    },
+    "silver": 0,
+    "gloss": 0.35,
+    "marks": [
+      {
+        "type": "mottle",
+        "colour": [0.2, 0.15, 0.045],
+        "scale": 8,
+        "cover": 0.35
+      },
+      {
+        "type": "lines",
+        "colour": [0.07, 0.36, 0.85],
+        "frequency": 250,
+        "angle": 1.47,
+        "width": 0.19,
+        "warp": 3.6,
+        "wave": 30,
+        "from": 0.02,
+        "to": 1
+      },
+      {
+        "type": "dots",
+        "colour": [0.12, 0.45, 0.95],
+        "density": 27,
+        "radius": 0.32,
+        "around": 1.6,
+        "from": 0.3
+      },
+      {
+        "type": "dots",
+        "colour": [0.015, 0.012, 0.008],
+        "density": 25,
+        "radius": 0.2,
+        "around": 0.55
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [0.42, 0.4, 0.2],
+      "tail": [0.2, 0.17, 0.08],
+      "tailEdge": [0.45, 0.4, 0.22],
+      "spots": [0.05, 0.05, 0.03],
+      "pectoral": [0.55, 0.52, 0.3]
+    },
+    "opacity": 0.7,
+    "spotFineness": 0.7
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 1,
+    "speed": 0.3
+  },
+  "activity": {
+    "pattern": "diurnal",
+    "guess": true
+  }
+}
