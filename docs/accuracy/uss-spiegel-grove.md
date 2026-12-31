@@ -76,7 +76,7 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 - **Depth of the top deck:** Wikipedia gives about 18 m and Scuba Diving 60 ft to the wheelhouse top; a REEF summary gives 85 ft for the top deck. The main deck is built at about 29 m.
 - **Deepest water:** 130 ft in some guides, 134–135 ft in others.
 - **Position:** Wikipedia's 25.06672 N, 80.30019 W is about 1.1 km east of the hull seen in NOAA BlueTopo and of the opendiving-commons point (25.06667 N, 80.31084 W). The BlueTopo position is used.
-- **Corals and gorgonians:** the 2006 sponge survey found no gorgonians and few hard corals; a [2013 DAN article](https://dan.org/alert-diver/article/the-evolution-of-a-shipwreck/) says corals and gorgonians had colonised her, and a deepwater sea fan was recorded in 2026. The fans here are few.
+- **Corals and gorgonians:** the 2006 sponge survey found no gorgonians and few hard corals; a [2013 DAN article](https://dan.org/alert-diver/article/the-evolution-of-a-shipwreck/) says corals and gorgonians had colonised her, and a deepwater sea fan was recorded in 2026. A few dozen fans are drawn, a guess.
 
 ## Open questions
 
@@ -93,7 +93,7 @@ opening is there, and at most its depth. Every size and exact place is a guess, 
 - Every opening's size and exact place, and all four ways through.
 - The flag's frame, size and place.
 - Visibility month by month, and the current's speed and bearing (guides say none to very strong).
-- How many of each animal swim here, how big, and where. The schools are thinned to keep the total below USAT Liberty's.
+- How many of each animal swim here, how big, and where. The schools are enlarged and placed by the parts of the wreck most dived so that they show.
 - How many sea fans, cup corals and sponges grow, their sizes, places and colours; the amounts of hydroid, oyster and turf.
 
 ## Where the reconstruction is weak
