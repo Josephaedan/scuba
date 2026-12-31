@@ -88,7 +88,7 @@
           {
             "type": "bands",
             "colour": [0.14, 0.12, 0.6],
-            "at": [[0.56, 0.038]]
+            "at": [[0.5, 0.05]]
           },
           {
             "type": "bands",
@@ -97,11 +97,51 @@
           },
           {
             "type": "bands",
-            "colour": [0.6, 0.55, 0.75],
+            "colour": [0.3, 0.36, 0.85],
             "fluorescence": [0.04, 0.08, 0.02],
             "at": [[0.95, 0.012]]
           }
         ]
+      }
+    },
+    "figure": {
+      "length": 1.12,
+      "width": 0.056,
+      "height": 0.105,
+      "head": 1.25,
+      "neck": 0.95,
+      "tail": 0.5,
+      "winding": 0.085,
+      "skirt": 0,
+      "rim": 0,
+      "feelers": {
+        "length": 0.15,
+        "radius": 0.0165
+      },
+      "horns": {
+        "length": 0.09,
+        "radius": 0.0155
+      },
+      "tufts": {
+        "groups": 8,
+        "rows": 1,
+        "per": 5,
+        "from": 0.17,
+        "to": 0.93,
+        "top": 2.3,
+        "low": 2.3,
+        "length": 0.125,
+        "radius": 0.015,
+        "belly": 0.25,
+        "end": 0.8,
+        "fan": 0.75,
+        "fill": 0.2,
+        "lean": 0.15,
+        "lift": 0.1,
+        "curl": 0.25,
+        "peak": 0.2,
+        "fall": 0.75,
+        "splay": 0.1
       }
     }
   },

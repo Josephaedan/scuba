@@ -1,5 +1,5 @@
 // The nudibranch family: a soft mantle over a foot, with a wavy edge; rhinophores on the head; a ring of gills
-// (dorids), warts (phyllidias), or feelers and tufts of cerata (aeolids).
+// (dorids), warts (phyllidias). The aeolids, with their cerata, are in plump.ts.
 import { hypot2 } from "../maths/hypot";
 import type { Vec3 } from "../maths/types";
 import { add, cross, norm, sub } from "../maths/vec";
@@ -7,6 +7,7 @@ import type { Paint } from "../species/macro";
 import type { Shape } from "./shapes";
 import { Builder, Move, type Attr, type MacroMesh } from "./mesh";
 import { colourAt } from "./paint";
+import { buildPlumpSlug } from "./plump";
 
 type Body = Shape<"nudibranch">;
 
@@ -115,6 +116,7 @@ const paintAt = (
 ) => colourAt(paint, { s, t, ds, dt, p });
 
 export function buildNudibranch(f: Body, hi: boolean): MacroMesh {
+  if (f.cerata) return buildPlumpSlug(f, hi);
   const b = new Builder(),
     shape = shapeOf(f),
     { mantle, xAt, halfWidth, edge, back } = shape,
@@ -373,49 +375,6 @@ export function buildNudibranch(f: Body, hi: boolean): MacroMesh {
       );
     }
 
-  // tufts of cerata down both sides
-  const c = f.cerata;
-  if (c) {
-    let i = 0;
-    for (let tuft = 0; tuft < c.tufts; tuft++) {
-      const at = c.from + ((c.to - c.from) * (tuft + 0.5)) / c.tufts;
-      for (const side of [1, -1])
-        for (let j = 0; j < c.perTuft; j++) {
-          i++;
-          // the longest stand at the top of a tuft
-          const up = (j + 0.5) / c.perTuft,
-            t = side * (0.92 - 0.6 * up),
-            s = at + (noise(i) - 0.5) * (0.42 / c.tufts),
-            root = add(
-              skin(Math.min(0.97, Math.max(0.03, s)), t),
-              [0, -0.01, 0],
-            ),
-            taper = 1 - (0.45 * tuft) / c.tufts,
-            length = c.length * (0.55 + 0.55 * up + 0.2 * noise(i + 4)) * taper,
-            way: Vec3 = [
-              -0.35 + (noise(i + 1) - 0.5) * 0.7,
-              0.35 + up,
-              side * (1.1 - up * 0.8) + (noise(i + 2) - 0.5) * 0.5,
-            ];
-          horn(
-            root,
-            way,
-            length,
-            (q) =>
-              c.radius *
-              taper *
-              (0.7 + 0.45 * Math.sin(q * 2.6)) *
-              (1 - q ** 6 * 0.75),
-            c.paint,
-            [-0.22, 0.12, 0],
-            Move.cerata,
-            i * 1.3,
-            n(14),
-            n(8),
-          );
-        }
-    }
-  }
   // the two trailing lobes of a headshield slug
   const tails = f.tails;
   if (tails)

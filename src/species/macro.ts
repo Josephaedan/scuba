@@ -128,6 +128,61 @@ const organ = z.strictObject({
   apart: num,
 });
 
+/**
+ * The figure of an aeolid as it is drawn: rounder and stouter than the real animal, but with what gives that animal
+ * its own outline. Lengths are fractions of the body's length.
+ */
+const figure = z.strictObject({
+  length: num.positive(),
+  /** Half its width, and its height, where it is fullest. */
+  width: num.positive(),
+  height: num.positive(),
+  /** The width of the head and of the neck behind it, against the fullest part. */
+  head: num,
+  neck: num,
+  /** How much of the body runs out into a slender tail. */
+  tail: unit,
+  /** How far it winds from side to side, as a snake. */
+  winding: num,
+  /** How far the edge of the foot stands out as a wavy skirt, and how strongly that is coloured. */
+  skirt: unit,
+  rim: unit,
+  /** The feelers at the mouth and the horns on the head. */
+  feelers: z.strictObject({ length: num, radius: num }),
+  horns: z.strictObject({ length: num, radius: num }),
+  /** The cerata: groups along each side, of `rows` one below the other with `per` in each row. */
+  tufts: z.strictObject({
+    groups: z.int().min(1).max(16),
+    rows: z.int().min(1).max(5),
+    per: z.int().min(1).max(9),
+    from: unit,
+    to: unit,
+    /** Where the highest and lowest rows grow: 0 is the middle of the back, 4 is low on the side. */
+    top: num,
+    low: num,
+    length: num,
+    radius: num,
+    /** How much fuller the middle is than the root, and how thick the round end is against it. */
+    belly: num,
+    end: num,
+    /** How far a row spreads like a fan, in radians each way, and how much of the way to the next group it fills. */
+    fan: num,
+    fill: unit,
+    /** How far they lean back, how far they point up, and how far their ends curl up and in. */
+    lean: num,
+    /** How far those in front lean forward and those behind lean back, as in a pompom. */
+    splay: num,
+    lift: num,
+    curl: num,
+    /** How far their ends hook back over the body, and how much light shines through them. */
+    hook: num.optional(),
+    clear: unit.optional(),
+    /** Where along the body they are longest, and how much shorter the others are. */
+    peak: unit,
+    fall: unit,
+  }),
+});
+
 export const nudibranchBody = z.strictObject({
   /** Half the width of the mantle, and its height, at the middle. */
   width: num.positive(),
@@ -173,6 +228,7 @@ export const nudibranchBody = z.strictObject({
       paint,
     })
     .optional(),
+  figure: figure.optional(),
 });
 
 /** A thread on the head: an antenna. */

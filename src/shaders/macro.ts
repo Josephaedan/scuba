@@ -10,7 +10,7 @@ const INSTANCE = /*wgsl*/ `@location(4)at:vec4f,@location(5)head:vec4f,@location
 export const MACRO =
   COMMON +
   /*wgsl*/ `
-struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)col:vec4f,@location(3)q:vec3f,@location(4)@interpolate(flat)fade:f32,@location(5)glow:vec3f};
+struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)col:vec4f,@location(3)q:vec3f,@location(4)@interpolate(flat)fade:f32,@location(5)glow:vec3f,@location(6)@interpolate(flat)soft:f32};
 @vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)col:vec4f,@location(3)m:vec4f,@location(8)gl:vec4f,${INSTANCE})->O{
  let kind=u32(m.x+.5);let w=m.y;let ph=m.z;let t=g.cam.w+own.x*40.;let walk=head.w;let stride=up.w;var q=p;
  if(kind==1u){q.y+=sin(q.x*19.-walk*3.-t*.9+ph*6.28)*w*.011;q.z+=sin(q.x*13.-t*.7+ph*6.28)*w*.006*sign(q.z);q.x+=sin(q.x*11.-walk*4.)*.007*stride;}
@@ -29,14 +29,14 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  // a fan is drawn a little taller or squatter than the next by its tint (softcoral.ts): its rider goes with it
  let seed=fract(sin(dot(tint.xy,vec2f(12.9898,78.233)))*43758.5);
  let wp=at.xyz+lift.xyz*(.3*seed-.14)+(X*q.x+U*q.y+Z*q.z)*at.w;
- return O(g.vp*vec4f(wp,1.),wp,X*n.x+U*n.y+Z*n.z,col,p,own.y,gl.rgb*gl.rgb);}
+ return O(g.vp*vec4f(wp,1.),wp,X*n.x+U*n.y+Z*n.z,col,p,own.y,gl.rgb*gl.rgb,gl.a);}
 @fragment fn fs(i:O)->@location(0)vec4f{
  let noise=fract(52.9829189*fract(dot(floor(i.c.xy),vec2f(.06711056,.00583715))));
  let foot=length(fwidth(i.q));
  if(noise>=i.fade){discard;}
  let V=normalize(g.cam.xyz-i.p);var n=normalize(i.n);if(dot(n,V)<0.){n=-n;}
  // fine grain in the skin, gone before it can shimmer
- let near=clamp(1.6-foot*170.,0.,1.);
+ let near=clamp(1.6-foot*170.,0.,1.)*(1.-i.soft);
  let q=i.q*150.;let grain=(vn(q)-.5)*near;
  n=normalize(n+(vec3f(vn(q*.8+17.),vn(q*.8+31.),vn(q*.8+53.))-.5)*.34*near);
  if(dot(n,V)<0.){n=normalize(n+V*(.02-dot(n,V)));}

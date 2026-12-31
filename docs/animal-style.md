@@ -6,6 +6,7 @@ The owner chose this style on 26 December 2026. Follow it for every new or chang
 
 - Keep the real animal's shape. Body, head and characteristic features (a hammerhead's hammer, a manta's head fins, a
   dolphin's beak) come from photographs and are never changed to fit a style.
+  Small animals are the exception, see below.
 - Only small liberties, and only at the ends of the fins:
   - **sharper** for fast swimmers: sharks, whale sharks, hammerheads, mantas, trevally, barracuda, billfish;
   - **rounder** for dolphins and reef fish;
@@ -14,6 +15,21 @@ The owner chose this style on 26 December 2026. Follow it for every new or chang
 
 A family's fins are set in `src/fish/graphic.ts`. Add a new family there, and
 say there whether it wears strips.
+
+## Small animals
+
+The small animals, seen through the magnifier, are the exception: they are drawn **cute**, rounder and stouter than in
+life, because thin, spiky parts look unpleasant close up. So far this covers the spiky nudibranchs (aeolids).
+
+- One smooth body, without fine grain. Horns, feelers and cerata grow out of it with a soft foot in the body's colour,
+  and end round, never in a point.
+- Fewer and thicker cerata than the real animal has, so that they do not read as bristles.
+- **Each keeps its own outline.** Look at photographs for what sets it apart, such as a long bare tail, a winding body,
+  separate tufts or a pompom of long fingers, and exaggerate that. If two of them would look alike in one colour, it
+  has gone wrong.
+- Colours and markings stay the animal's own.
+
+The outline is the `figure` in the animal's entry; `src/macro/plump.ts` draws it.
 
 ## Colour
 

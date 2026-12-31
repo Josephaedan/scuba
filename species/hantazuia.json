@@ -71,6 +71,46 @@
           }
         ]
       }
+    },
+    "figure": {
+      "length": 0.72,
+      "width": 0.11,
+      "height": 0.19,
+      "head": 1.05,
+      "neck": 0.85,
+      "tail": 0.25,
+      "winding": 0,
+      "skirt": 0,
+      "rim": 0,
+      "feelers": {
+        "length": 0.17,
+        "radius": 0.028
+      },
+      "horns": {
+        "length": 0.25,
+        "radius": 0.029
+      },
+      "tufts": {
+        "groups": 4,
+        "rows": 2,
+        "per": 1,
+        "from": 0.28,
+        "to": 0.9,
+        "top": 1.5,
+        "low": 3.1,
+        "length": 0.15,
+        "radius": 0.031,
+        "belly": 0.1,
+        "end": 1.45,
+        "fan": 0,
+        "fill": 0.6,
+        "lean": 0.35,
+        "lift": 0.5,
+        "curl": 0.05,
+        "peak": 0.4,
+        "fall": 0.4,
+        "splay": 0.1
+      }
     }
   },
   "habitat": "hydroid",

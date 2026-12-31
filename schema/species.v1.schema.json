@@ -7012,6 +7012,184 @@
                 "paint"
               ],
               "additionalProperties": false
+            },
+            "figure": {
+              "type": "object",
+              "properties": {
+                "length": {
+                  "exclusiveMinimum": 0,
+                  "$ref": "#/$defs/__schema2"
+                },
+                "width": {
+                  "exclusiveMinimum": 0,
+                  "$ref": "#/$defs/__schema2"
+                },
+                "height": {
+                  "exclusiveMinimum": 0,
+                  "$ref": "#/$defs/__schema2"
+                },
+                "head": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "neck": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "tail": {
+                  "$ref": "#/$defs/__schema62"
+                },
+                "winding": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "skirt": {
+                  "$ref": "#/$defs/__schema62"
+                },
+                "rim": {
+                  "$ref": "#/$defs/__schema62"
+                },
+                "feelers": {
+                  "type": "object",
+                  "properties": {
+                    "length": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "radius": {
+                      "$ref": "#/$defs/__schema2"
+                    }
+                  },
+                  "required": [
+                    "length",
+                    "radius"
+                  ],
+                  "additionalProperties": false
+                },
+                "horns": {
+                  "type": "object",
+                  "properties": {
+                    "length": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "radius": {
+                      "$ref": "#/$defs/__schema2"
+                    }
+                  },
+                  "required": [
+                    "length",
+                    "radius"
+                  ],
+                  "additionalProperties": false
+                },
+                "tufts": {
+                  "type": "object",
+                  "properties": {
+                    "groups": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 16
+                    },
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "per": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9
+                    },
+                    "from": {
+                      "$ref": "#/$defs/__schema62"
+                    },
+                    "to": {
+                      "$ref": "#/$defs/__schema62"
+                    },
+                    "top": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "low": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "length": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "radius": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "belly": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "end": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "fan": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "fill": {
+                      "$ref": "#/$defs/__schema62"
+                    },
+                    "lean": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "splay": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "lift": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "curl": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "hook": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "clear": {
+                      "$ref": "#/$defs/__schema62"
+                    },
+                    "peak": {
+                      "$ref": "#/$defs/__schema62"
+                    },
+                    "fall": {
+                      "$ref": "#/$defs/__schema62"
+                    }
+                  },
+                  "required": [
+                    "groups",
+                    "rows",
+                    "per",
+                    "from",
+                    "to",
+                    "top",
+                    "low",
+                    "length",
+                    "radius",
+                    "belly",
+                    "end",
+                    "fan",
+                    "fill",
+                    "lean",
+                    "splay",
+                    "lift",
+                    "curl",
+                    "peak",
+                    "fall"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "length",
+                "width",
+                "height",
+                "head",
+                "neck",
+                "tail",
+                "winding",
+                "skirt",
+                "rim",
+                "feelers",
+                "horns",
+                "tufts"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
