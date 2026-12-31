@@ -922,6 +922,19 @@ export function placeWreckGrowth(
     }
   }
 
+  // Most seats are turned down by what never changes about them. Read side by side, that is found far sooner than by
+  // going to each seat, which are tried millions of times over.
+  const facts = (from: Seat[]) => ({
+    up: Float64Array.from(from, (s) => s.n[1]),
+    height: Float64Array.from(from, (s) => s.p[1]),
+    heavy: Uint8Array.from(from, (s) => (s.ship.overgrowth > 0.5 ? 1 : 0)),
+  });
+  const sorts = {
+    hull: facts(all.hull),
+    plate: facts(all.plate),
+    rod: facts(all.rod),
+  };
+
   // Among larger corals the smallest growth is not missed from as far off.
   const planted = piece?.type === "wreck" && !!piece.garden;
   for (const known of KINDS) {
@@ -958,6 +971,7 @@ export function placeWreckGrowth(
     if (!grows(site, sp) || without.has(kind.id)) continue;
     for (const on of ["hull", "plate", "rod"] as const) {
       const from = all[on],
+        { up, height, heavy } = sorts[on],
         want = Math.round(
           // rods are under the same skin as the plates there
           ((kind.want[on] ?? 0) +
@@ -972,19 +986,23 @@ export function placeWreckGrowth(
       for (let t = 0; t < want * 40 && made < want && from.length; t++) {
         const which = Math.floor(R.next() * from.length);
         if (thickness[which] === NOWHERE) continue;
-        const seat = from[which];
         if (thickness[which] < 0) {
-          const { p, n } = seat,
-            lowN =
-              seat.ship.overgrowth > 0.5 && (bushy || (mound && on === "rod"))
-                ? -1.01
-                : low
-                  ? -0.85
-                  : h.normalY[0];
-          if (n[1] <= lowN || n[1] >= h.normalY[1] || p[1] > -h.minDepth) {
+          const lowN =
+            heavy[which] && (bushy || (mound && on === "rod"))
+              ? -1.01
+              : low
+                ? -0.85
+                : h.normalY[0];
+          if (
+            up[which] <= lowN ||
+            up[which] >= h.normalY[1] ||
+            height[which] > -h.minDepth
+          ) {
             thickness[which] = NOWHERE;
             continue;
           }
+          const seat = from[which],
+            { p, n } = seat;
           // Thickest where light and current reach: on what faces up, along edges, and in patches.
           thickness[which] =
             (0.35 + 0.65 * Math.max(0, n[1])) *
@@ -996,7 +1014,8 @@ export function placeWreckGrowth(
             );
         }
         if (R.next() > thickness[which]) continue;
-        const size = Math.min(R.range(...kind.size), seat.most ?? 1e3);
+        const seat = from[which],
+          size = Math.min(R.range(...kind.size), seat.most ?? 1e3);
         if (stand(kind, sp, seat, size)) made++;
       }
     }

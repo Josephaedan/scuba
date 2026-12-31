@@ -124,6 +124,8 @@ export function buffersOf(made: unknown): ArrayBuffer[] {
 /** The most workers, and how many of the computer's cores are left for the page, the browser and the shaders. */
 const MOST = 12,
   SPARE = 2,
+  /** Parts per worker of the terrain's block, so that one on a slow core does fewer of them. */
+  PARTS = 4,
   /**
    * With this many cores two more workers make the diver and the corals' shapes. With fewer the page makes the
    * diver, for it would only wait, and the corals as they are asked for.
@@ -191,23 +193,50 @@ export function startGroundwork(subject: Subject): {
   const extra: typeof staff = [],
     /** At work on what the page does not wait for before it builds on. */
     late: typeof staff = [];
-  /** The same job for every worker, each with its share. Whoever waits for it hears of a failure. */
-  const all = <K extends "layers" | "growing" | "animals">(kind: K) => {
+  /**
+   * The same job for every worker, each with its share, and each when what it waits for is done. Whoever waits for
+   * it hears of a failure.
+   */
+  const all = <K extends "growing" | "animals">(
+    kind: K,
+    after: Promise<unknown>[] = [],
+  ) => {
     const made = Promise.all(
-      staff.map((w, i) => w.ask(kind, { first: i, every })),
+      staff.map(async (w, i) => {
+        await after[i];
+        return w.ask(kind, { first: i, every });
+      }),
     );
     made.catch(() => {});
     return made;
+  };
+  /**
+   * The layers of the block, in more parts than there are workers, each taken by the worker that is free first. With
+   * them, when each worker found none left.
+   */
+  const dealLayers = () => {
+    const parts: Float32Array[] = new Array(staff.length * PARTS);
+    let next = 0;
+    const free = staff.map(async (w) => {
+      while (next < parts.length) {
+        const first = next++;
+        parts[first] = await w.ask("layers", { first, every: parts.length });
+      }
+    });
+    const made = Promise.all(free).then(() => parts);
+    for (const p of [made, ...free]) p.catch(() => {});
+    return { made, free };
   };
   const wrecks = site.terrain.pieces.filter((p) => p.type === "wreck"),
     one = wrecks.length === 1;
   try {
     for (let i = 0; i < every; i++) staff.push(hire(subject));
-    layers = all("layers");
+    const { made, free } = dealLayers();
+    layers = made;
     if (one && grownOver({ overgrowth: wrecks[0].overgrowth ?? 0 }))
-      growing = all("growing");
+      growing = all("growing", free);
     // The surface of a lone wreck comes first: more waits for it.
-    if (!one) animals = all("animals");
+    if (!one) animals = all("animals", free);
     if (navigator.hardwareConcurrency >= AMPLE) {
       extra.push(hire(subject), hire(subject));
       apart = extra[0].ask("diver", null);
@@ -254,10 +283,12 @@ export function startGroundwork(subject: Subject): {
       }),
     );
     corners.catch(() => {});
-    animals = all("animals");
     /** The page's own part, once the corners are in. */
     const surface = async () => blockSurface(site, field, await corners);
-    if (!growing) return { field, surface: await surface() };
+    if (!growing) {
+      animals = all("animals");
+      return { field, surface: await surface() };
+    }
     const thin = thinParts(plan.ships[0], field, await growing, plain),
       { keys, places } = placesToLight(thin),
       each = Math.ceil(keys.length / staff.length),
@@ -269,6 +300,8 @@ export function startGroundwork(subject: Subject): {
         ),
       );
     lit.catch(() => {});
+    // Asked for after the light: the page builds the terrain while the workers make these.
+    animals = all("animals");
     const made = await surface(),
       found = await lit,
       lights = new Map<number, number[]>();
@@ -302,20 +335,37 @@ export function startGroundwork(subject: Subject): {
     // Without a worker of its own the page makes this one, for it would only wait.
     let diver = apart ? undefined : diverMesh(),
       ready: TerrainReady | undefined,
-      shares: Meshes[][] | undefined;
+      shares: Meshes[][] | undefined,
+      failed = false;
     const plain = growing && plainParts(plan.ships[0]);
+    const fail = (e: unknown) => {
+      console.warn("The dive is built without its workers:", e);
+      failed = true;
+      dismiss();
+    };
     try {
       if (layers) ready = await terrain(await layers, plain);
-      shares = await animals;
-      diver ??= await apart;
     } catch (e) {
       if (stopped) return null;
-      console.warn("The dive is built without its workers:", e);
-      dismiss();
+      fail(e);
     }
     if (stopped) return null;
-    // buildTerrain() makes what is not there.
-    ready ??= { field: createField(site, plan) };
+    // Before the rest is waited for: the workers make it meanwhile. buildTerrain() makes what is not there.
+    const T = buildTerrain(
+      site,
+      false,
+      ready ?? { field: createField(site, plan) },
+    );
+    // those sent away answer nothing
+    if (!failed)
+      try {
+        shares = await animals;
+        diver ??= await apart;
+      } catch (e) {
+        if (stopped) return null;
+        fail(e);
+      }
+    if (stopped) return null;
     shares ??= [workshop(subject).animals({ first: 0, every: 1 })];
     const meshes: Meshes[] = [];
     shares.forEach((share, i) =>
@@ -323,15 +373,14 @@ export function startGroundwork(subject: Subject): {
         meshes[i + k * shares.length] = m;
       }),
     );
-    const T = buildTerrain(site, false, ready),
-      found = {
-        terrain: T,
-        diver: diver ?? diverMesh(),
-        animals: meshes,
-        tufts: shaggy(site) ? apartFrom("tufts", T) : Promise.resolve(null),
-        map: apartFrom("map", T),
-        shapes: await shapes,
-      };
+    const found = {
+      terrain: T,
+      diver: diver ?? diverMesh(),
+      animals: meshes,
+      tufts: shaggy(site) ? apartFrom("tufts", T) : Promise.resolve(null),
+      map: apartFrom("map", T),
+      shapes: await shapes,
+    };
     dismiss();
     return found;
   };
