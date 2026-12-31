@@ -37,6 +37,7 @@ import {
   Porcupinefish,
   Lizardfish,
   Frogfish,
+  Fangblenny,
 } from "./reef-families";
 import {
   Cuttlefish,
@@ -59,6 +60,7 @@ import {
 } from "./giants";
 
 export const FAMILY_CLASSES: Record<FishFamily, new () => Fish> = {
+  fangblenny: Fangblenny,
   frogfish: Frogfish,
   lizardfish: Lizardfish,
   remora: Remora,

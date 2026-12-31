@@ -1,0 +1,114 @@
+{
+  "size": 0.1,
+  "colours": {
+    "iris": "#e0b020"
+  },
+  "pattern": {
+    "name": "marks",
+    "colours": {
+      "back": [
+        0.24,
+        0.07,
+        0.015
+      ],
+      "flank": [
+        0.52,
+        0.17,
+        0.018
+      ],
+      "belly": [
+        0.55,
+        0.26,
+        0.09
+      ]
+    },
+    "silver": 0.05,
+    "gloss": 0.5,
+    "marks": [
+      {
+        "type": "stripe",
+        "colour": [
+          0.015,
+          0.02,
+          0.05
+        ],
+        "y": 0.42,
+        "width": 0.22,
+        "from": 0,
+        "to": 1.1,
+        "soft": 0.05
+      },
+      {
+        "type": "stripe",
+        "colour": [
+          0.015,
+          0.02,
+          0.05
+        ],
+        "y": -0.34,
+        "width": 0.22,
+        "from": 0,
+        "to": 1.1,
+        "soft": 0.05
+      },
+      {
+        "type": "stripe",
+        "colour": [
+          0.03,
+          0.52,
+          0.9
+        ],
+        "y": 0.42,
+        "width": 0.11,
+        "from": 0,
+        "to": 1.1,
+        "soft": 0.04
+      },
+      {
+        "type": "stripe",
+        "colour": [
+          0.06,
+          0.58,
+          0.95
+        ],
+        "y": -0.34,
+        "width": 0.11,
+        "from": 0,
+        "to": 1.1,
+        "soft": 0.04
+      }
+    ]
+  },
+  "fins": {
+    "name": "painted",
+    "colours": {
+      "base": [
+        0.62,
+        0.36,
+        0.03
+      ],
+      "tail": [
+        0.68,
+        0.52,
+        0.04
+      ],
+      "pectoral": [
+        0.55,
+        0.38,
+        0.12
+      ],
+      "edge": [
+        0.3,
+        0.14,
+        0.04
+      ]
+    },
+    "opacity": 0.85
+  },
+  "habitat": "reef",
+  "behaviour": {
+    "movement": "roam",
+    "count": 2,
+    "speed": 0.3
+  }
+}

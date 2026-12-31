@@ -325,6 +325,13 @@ export const FAMILY_ACTIVITY: Record<FamilyName, FamilyDefault> = {
     slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.7 },
     guess: true,
   },
+  fangblenny: {
+    pattern: "diurnal",
+    role: "benthic",
+    nightStyle: "rest",
+    slots: { earlyMorning: 0.85, afternoon: 1.0, night: 0.7 },
+    guess: true,
+  },
   lizardfish: {
     pattern: "diurnal",
     role: "benthic",

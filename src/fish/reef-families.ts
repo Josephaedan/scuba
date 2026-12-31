@@ -277,6 +277,64 @@ export class HumpheadWrasse extends WrasseBody<"humphead-wrasse"> {
     pair(4, 0.38, -0.92, [0.045, 0.092, 0.055], [-0.9, -0.45], 0.16, 6),
   ];
 }
+/**
+ * Fangblenny: a very slim swimming blenny built on the wrasse body, with a pointed snout over a small underslung
+ * mouth, one long dorsal fin from behind the head to the tail, and a rippling way of swimming.
+ */
+export class Fangblenny extends WrasseBody<"fangblenny"> {
+  readonly family = "fangblenny";
+  body = 0.86;
+  blunt = 0.02;
+  scales = 0;
+  relief = 0.2;
+  gill = 0.22;
+  top: Curve = [
+    [0, -0.004],
+    [0.05, 0.034],
+    [0.11, 0.054],
+    [0.22, 0.062],
+    [0.45, 0.064],
+    [0.7, 0.055],
+    [0.9, 0.037],
+    [1, 0.035],
+  ];
+  bot: Curve = [
+    [0, -0.02],
+    [0.05, -0.036],
+    [0.12, -0.052],
+    [0.3, -0.063],
+    [0.5, -0.062],
+    [0.75, -0.048],
+    [0.92, -0.033],
+    [1, -0.034],
+  ];
+  wid: Curve = [
+    [0, 0.008],
+    [0.08, 0.028],
+    [0.2, 0.035],
+    [0.5, 0.029],
+    [0.8, 0.016],
+    [1, 0.007],
+  ];
+  eye = { s: 0.095, y: 0.36, r: 0.025, iris: "#e0b020", pupil: 0.55 };
+  mouth = { len: 0.055, y: -0.55 };
+  swim = { a0: 0.01, a1: 0.07, pow: 1.6, k: 7.5, flap: 0.5, rate: 1.1 };
+  fins = [
+    med(
+      0,
+      "top",
+      [0.19, 0.96],
+      [0.028, 0.043, 0.046, 0.047, 0.047, 0.038],
+      0.7,
+      40,
+    ),
+    med(1, "bot", [0.47, 0.96], [0.032, 0.042, 0.043, 0.033], 0.7, 26),
+    tailfin([0.25, 0.16, 0.085, 0.16, 0.25], [-0.62, 0.62], 16),
+    pair(3, 0.24, -0.35, [0.05, 0.075, 0.065, 0.04], [-0.7, 0.3], 0.5, 10),
+    pair(4, 0.23, -0.95, [0.035, 0.065], [-0.7, -0.45], 0.1, 3),
+  ];
+}
+
 /** Parrotfish: a heavy wrasse with a beak and large scales. */
 export class Parrotfish extends Fish<"parrotfish"> {
   readonly family = "parrotfish";
