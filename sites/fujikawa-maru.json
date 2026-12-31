@@ -1097,11 +1097,11 @@
             "source": "Master Liveaboards, McFadyen & Commons photo 22: air compressor nicknamed 'R2-D2' in engine room"
           }
         ],
-        "coralCover": 0.97,
+        "coralCover": 0.92,
         "garden": [
           {
             "species": "sarcophyton",
-            "count": 1500,
+            "count": 1800,
             "size": [0.35, 1.1],
             "on": "top",
             "source": "Recorded on other Chuuk wrecks, not on this one (see corals); numbers, sizes and places are guesses",
@@ -1109,7 +1109,7 @@
           },
           {
             "species": "acropora-table",
-            "count": 420,
+            "count": 800,
             "size": [0.5, 1.3],
             "on": "top",
             "morphs": [0, 1],
@@ -1118,7 +1118,7 @@
           },
           {
             "species": "acropora-staghorn",
-            "count": 450,
+            "count": 900,
             "size": [0.4, 1],
             "on": "top",
             "source": "Recorded on the Fujikawa Maru (see corals); numbers, sizes and places are guesses",
@@ -1126,15 +1126,15 @@
           },
           {
             "species": "porites",
-            "count": 3400,
-            "size": [0.3, 1.2],
+            "count": 2000,
+            "size": [0.25, 0.65],
             "source": "Recorded on the Fujikawa Maru (see corals); numbers, sizes and places are guesses",
             "guess": true
           },
           {
             "species": "dipsastraea",
             "count": 1700,
-            "size": [0.25, 0.8],
+            "size": [0.2, 0.55],
             "source": "Recorded on the Fujikawa Maru (see corals); numbers, sizes and places are guesses",
             "guess": true
           },
@@ -1156,7 +1156,7 @@
           },
           {
             "species": "dendronephthya",
-            "count": 5200,
+            "count": 6000,
             "size": [0.35, 0.95],
             "source": "Recorded on the Fujikawa Maru (see corals); numbers, sizes and places are guesses",
             "guess": true
@@ -1312,18 +1312,18 @@
     {
       "id": "pomacentrus-pavo",
       "records": 2,
-      "abundance": 1.6,
+      "abundance": 7,
       "stream": "own",
       "depth": {
-        "shallow": 8,
-        "deep": 24
+        "shallow": 9,
+        "deep": 22
       },
       "source": "Recorded on the Fujikawa Maru: 2 iNaturalist observations naming the wreck, e.g. 17364782 (CC BY-NC 4.0), 56606586 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
     },
     {
       "id": "arothron-mappa",
       "records": 2,
-      "abundance": 1.4,
+      "abundance": 2,
       "stream": "own",
       "depth": {
         "shallow": 10,
@@ -1345,7 +1345,7 @@
     {
       "id": "bigeye-trevally",
       "records": 1,
-      "abundance": 1.2,
+      "abundance": 4.8,
       "stream": "own",
       "station": {
         "school": {
@@ -1354,12 +1354,29 @@
           "z": -56
         }
       },
-      "source": "Recorded on the Fujikawa Maru: 1 iNaturalist observation naming the wreck, e.g. 285328556 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded on the Fujikawa Maru: 1 iNaturalist observation naming the wreck, e.g. 285328556 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "alsoAt": [
+        {
+          "x": 5,
+          "depth": 11.5,
+          "z": 4
+        },
+        {
+          "x": -15,
+          "depth": 11,
+          "z": -26
+        },
+        {
+          "x": 25,
+          "depth": 23,
+          "z": 27
+        }
+      ]
     },
     {
       "id": "coral-grouper",
       "records": 1,
-      "abundance": 1.2,
+      "abundance": 3,
       "stream": "own",
       "depth": {
         "shallow": 10,
@@ -1370,18 +1387,18 @@
     {
       "id": "moorish-idol",
       "records": 1,
-      "abundance": 1.4,
+      "abundance": 5,
       "stream": "own",
       "depth": {
-        "shallow": 8,
-        "deep": 26
+        "shallow": 9,
+        "deep": 24
       },
       "source": "iNaturalist within 0.7 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
     {
       "id": "centropyge-bicolor",
       "records": 1,
-      "abundance": 1.4,
+      "abundance": 4,
       "stream": "own",
       "depth": {
         "shallow": 9,
@@ -1392,7 +1409,7 @@
     {
       "id": "centropyge-vrolikii",
       "records": 1,
-      "abundance": 1.3,
+      "abundance": 4,
       "stream": "own",
       "depth": {
         "shallow": 9,
@@ -1403,7 +1420,7 @@
     {
       "id": "amphiprion-perideraion",
       "records": 2,
-      "abundance": 1.2,
+      "abundance": 3,
       "stream": "own",
       "depth": {
         "shallow": 8,
@@ -1414,41 +1431,92 @@
     {
       "id": "pterocaesio-tile",
       "records": 1,
-      "abundance": 1.2,
+      "abundance": 10,
       "stream": "own",
       "station": {
         "school": {
-          "x": -10,
+          "x": -17,
           "depth": 12,
-          "z": -46
-        }
+          "z": -33
+        },
+        "guess": true
       },
-      "source": "Recorded on the Fujikawa Maru: 1 iNaturalist observation naming the wreck, e.g. 148126282 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded on the Fujikawa Maru: 1 iNaturalist observation naming the wreck, e.g. 148126282 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "alsoAt": [
+        {
+          "x": 6,
+          "depth": 12,
+          "z": -2
+        },
+        {
+          "x": 9,
+          "depth": 11,
+          "z": 27
+        }
+      ],
+      "spread": 2.4,
+      "size": 0.27
     },
     {
       "id": "pterocaesio-trilineata",
       "records": 1,
-      "abundance": 1.2,
+      "abundance": 10,
       "stream": "own",
       "station": {
         "school": {
-          "x": -14,
-          "depth": 15,
-          "z": -38
-        }
+          "x": 5,
+          "depth": 11.5,
+          "z": 0
+        },
+        "guess": true
       },
-      "source": "Recorded on the Fujikawa Maru: 1 iNaturalist observation naming the wreck, e.g. 58320496 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded on the Fujikawa Maru: 1 iNaturalist observation naming the wreck, e.g. 58320496 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "alsoAt": [
+        {
+          "x": -13,
+          "depth": 11.5,
+          "z": -32
+        }
+      ],
+      "spread": 2.4
     },
     {
       "id": "taeniamia-fucata",
       "records": 1,
-      "abundance": 1.2,
+      "abundance": 10,
       "stream": "own",
       "depth": {
         "shallow": 12,
         "deep": 28
       },
-      "source": "Recorded on the Fujikawa Maru: 1 iNaturalist observation naming the wreck, e.g. 56606588 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded on the Fujikawa Maru: 1 iNaturalist observation naming the wreck, e.g. 56606588 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "station": {
+        "school": {
+          "x": -9,
+          "depth": 23,
+          "z": -25
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 21,
+          "depth": 27,
+          "z": 23
+        },
+        {
+          "x": -10,
+          "depth": 27,
+          "z": -23
+        },
+        {
+          "x": 21,
+          "depth": 14,
+          "z": 55.5
+        }
+      ],
+      "spread": 1.1,
+      "size": 0.09
     },
     {
       "id": "pteraeolidia-semperi",
@@ -1464,15 +1532,16 @@
       "stream": "own",
       "station": {
         "loop": {
-          "x": -6,
-          "depth": 16,
-          "z": -42,
+          "x": -22,
+          "depth": 14,
+          "z": -36,
           "radius": {
-            "x": 22,
-            "z": 18
+            "x": 6,
+            "z": 14
           },
           "rise": 1.5
-        }
+        },
+        "guess": true
       },
       "source": "iNaturalist obscured record within 25 km (catalogue/fujikawa-maru/cc-by-nc.json)"
     },
@@ -1488,26 +1557,42 @@
       "stream": "own",
       "depth": {
         "shallow": 8,
-        "deep": 28
+        "deep": 20
       },
-      "source": "Recorded on the Fujikawa Maru: 1 iNaturalist observation naming the wreck, e.g. 52628547 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded on the Fujikawa Maru: 1 iNaturalist observation naming the wreck, e.g. 52628547 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "abundance": 3
     },
     {
       "id": "caesio-teres",
       "records": 1,
-      "abundance": 0.6,
+      "abundance": 10,
       "stream": "own",
       "family": "fusilier",
       "name": "Yellow and Blueback Fusilier",
       "scientificName": "Caesio teres",
       "station": {
         "school": {
-          "x": 1,
-          "depth": 9,
-          "z": 2
-        }
+          "x": -21,
+          "depth": 11.5,
+          "z": -53
+        },
+        "guess": true
       },
-      "source": "Recorded on the Fujikawa Maru: 1 iNaturalist observation naming the wreck, e.g. 291695488 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded on the Fujikawa Maru: 1 iNaturalist observation naming the wreck, e.g. 291695488 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "alsoAt": [
+        {
+          "x": 8,
+          "depth": 12.5,
+          "z": 1
+        },
+        {
+          "x": -14,
+          "depth": 13,
+          "z": -30
+        }
+      ],
+      "spread": 2,
+      "size": 0.34
     },
     {
       "id": "cypraea-tigris",
@@ -1540,116 +1625,187 @@
     {
       "id": "caesio-caerulaurea",
       "nearbyOnly": true,
-      "abundance": 0.45,
+      "abundance": 8,
       "stream": "own",
       "station": {
         "school": {
-          "x": 10,
-          "depth": 9,
-          "z": 28
-        }
+          "x": 8,
+          "depth": 13,
+          "z": -6
+        },
+        "guess": true
       },
-      "source": "Recorded on other Chuuk wrecks (Betty bomber, Hoki Maru, Kensho Maru, Yamagiri Maru), not found on the Fujikawa Maru: 5 iNaturalist observations, e.g. 34950250 (CC BY-NC 4.0), 35430651 (CC BY-NC 4.0), 39437007 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded on other Chuuk wrecks (Betty bomber, Hoki Maru, Kensho Maru, Yamagiri Maru), not found on the Fujikawa Maru: 5 iNaturalist observations, e.g. 34950250 (CC BY-NC 4.0), 35430651 (CC BY-NC 4.0), 39437007 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "alsoAt": [
+        {
+          "x": 24,
+          "depth": 24,
+          "z": 21
+        }
+      ],
+      "spread": 2.4
     },
     {
       "id": "pterocaesio-pisang",
       "nearbyOnly": true,
-      "abundance": 0.4,
+      "abundance": 7,
       "stream": "own",
       "station": {
         "school": {
-          "x": -12,
-          "depth": 10,
-          "z": -34
-        }
+          "x": -15,
+          "depth": 13.5,
+          "z": -29
+        },
+        "guess": true
       },
-      "source": "Recorded on other Chuuk wrecks (Heian Maru, San Francisco Maru, Yamagiri Maru), not found on the Fujikawa Maru: 3 iNaturalist observations, e.g. 38738094 (CC BY-NC 4.0), 39678070 (CC BY-NC 4.0), 40283400 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded on other Chuuk wrecks (Heian Maru, San Francisco Maru, Yamagiri Maru), not found on the Fujikawa Maru: 3 iNaturalist observations, e.g. 38738094 (CC BY-NC 4.0), 39678070 (CC BY-NC 4.0), 40283400 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "alsoAt": [
+        {
+          "x": 20,
+          "depth": 12,
+          "z": 53
+        }
+      ],
+      "spread": 2
     },
     {
       "id": "sphyraena-qenie",
       "nearbyOnly": true,
-      "abundance": 0.45,
+      "abundance": 5,
       "stream": "own",
       "station": {
         "school": {
-          "x": -17,
-          "depth": 13,
-          "z": 10
-        }
+          "x": -16,
+          "depth": 11,
+          "z": -27
+        },
+        "guess": true
       },
-      "source": "Recorded on other Chuuk wrecks (Nippo Maru), not found on the Fujikawa Maru: 1 iNaturalist observation, e.g. 291692645 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded on other Chuuk wrecks (Nippo Maru), not found on the Fujikawa Maru: 1 iNaturalist observation, e.g. 291692645 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "alsoAt": [
+        {
+          "x": 3,
+          "depth": 11,
+          "z": 10
+        },
+        {
+          "x": 24,
+          "depth": 26,
+          "z": 22
+        }
+      ],
+      "spread": 3
     },
     {
       "id": "giant-trevally",
       "nearbyOnly": true,
-      "abundance": 0.25,
+      "abundance": 1,
       "stream": "own",
       "depth": {
-        "shallow": 8,
-        "deep": 28
+        "shallow": 9,
+        "deep": 24
       },
       "source": "Recorded on other Chuuk wrecks (Kensho Maru), not found on the Fujikawa Maru: 1 iNaturalist observation, e.g. 56610520 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
     },
     {
       "id": "mulloidichthys-vanicolensis",
       "nearbyOnly": true,
-      "abundance": 0.4,
+      "abundance": 4,
       "stream": "own",
       "station": {
         "school": {
-          "x": -6,
-          "depth": 17.5,
-          "z": -18
-        }
+          "x": 8,
+          "depth": 14,
+          "z": -3
+        },
+        "guess": true
       },
-      "source": "Recorded on other Chuuk wrecks (Betty bomber, Gosei Maru), not found on the Fujikawa Maru: 2 iNaturalist observations, e.g. 39437029 (CC BY-NC 4.0), 57019153 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded on other Chuuk wrecks (Betty bomber, Gosei Maru), not found on the Fujikawa Maru: 2 iNaturalist observations, e.g. 39437029 (CC BY-NC 4.0), 57019153 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "alsoAt": [
+        {
+          "x": -9,
+          "depth": 24,
+          "z": -24
+        }
+      ],
+      "spread": 1.4
     },
     {
       "id": "lutjanus-fulvus",
       "nearbyOnly": true,
-      "abundance": 0.8,
+      "abundance": 10,
       "stream": "own",
       "station": {
         "school": {
           "x": -9,
-          "depth": 19,
+          "depth": 22,
           "z": -25
-        }
+        },
+        "guess": true
       },
-      "source": "Recorded on other Chuuk wrecks (Gosei Maru), not found on the Fujikawa Maru: 4 iNaturalist observations, e.g. 17372087 (CC BY-NC 4.0), 38695539 (CC BY-NC 4.0), 38695553 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded on other Chuuk wrecks (Gosei Maru), not found on the Fujikawa Maru: 4 iNaturalist observations, e.g. 17372087 (CC BY-NC 4.0), 38695539 (CC BY-NC 4.0), 38695553 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "alsoAt": [
+        {
+          "x": 23,
+          "depth": 27,
+          "z": 22
+        },
+        {
+          "x": -10,
+          "depth": 25,
+          "z": -27
+        }
+      ],
+      "spread": 1.6
     },
     {
       "id": "kyphosus-cinerascens",
       "nearbyOnly": true,
-      "abundance": 0.35,
+      "abundance": 3,
       "stream": "own",
       "station": {
         "school": {
-          "x": 18,
+          "x": 21,
           "depth": 11,
-          "z": 50
-        }
+          "z": 49
+        },
+        "guess": true
       },
-      "source": "Recorded on other Chuuk wrecks (Gosei Maru), not found on the Fujikawa Maru: 2 iNaturalist observations, e.g. 38695569 (CC BY-NC 4.0), 57019158 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded on other Chuuk wrecks (Gosei Maru), not found on the Fujikawa Maru: 2 iNaturalist observations, e.g. 38695569 (CC BY-NC 4.0), 57019158 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "spread": 2
     },
     {
       "id": "bigeye-snapper",
       "nearbyOnly": true,
-      "abundance": 0.02,
+      "abundance": 0.3,
       "stream": "own",
       "station": {
         "school": {
-          "x": 9,
-          "depth": 17,
+          "x": 22,
+          "depth": 26,
           "z": 20
-        }
+        },
+        "guess": true
       },
-      "source": "Recorded in Chuuk Lagoon (within 45 km of 7.38 N 151.8 E), not found on a named wreck: 1 iNaturalist observation, e.g. 40110576 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded in Chuuk Lagoon (within 45 km of 7.38 N 151.8 E), not found on a named wreck: 1 iNaturalist observation, e.g. 40110576 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "alsoAt": [
+        {
+          "x": -8,
+          "depth": 24,
+          "z": -23
+        },
+        {
+          "x": 21.5,
+          "depth": 13.5,
+          "z": 57
+        }
+      ],
+      "spread": 1.6
     },
     {
       "id": "lutjanus-bohar",
       "nearbyOnly": true,
-      "abundance": 1,
+      "abundance": 3,
       "stream": "own",
       "depth": {
         "shallow": 12,
@@ -1671,29 +1827,29 @@
     {
       "id": "longfin-batfish",
       "nearbyOnly": true,
-      "abundance": 0.3,
+      "abundance": 1,
       "stream": "own",
       "depth": {
-        "shallow": 10,
-        "deep": 26
+        "shallow": 9,
+        "deep": 22
       },
       "source": "Recorded on other Chuuk wrecks (Hoki Maru, Seiko Maru, Shinkoku Maru), not found on the Fujikawa Maru: 4 iNaturalist observations, e.g. 17365425 (CC BY-NC 4.0), 17370651 (CC BY-NC 4.0), 17370656 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
     },
     {
       "id": "platax-pinnatus",
       "nearbyOnly": true,
-      "abundance": 1,
+      "abundance": 3,
       "stream": "own",
       "depth": {
-        "shallow": 15,
-        "deep": 30
+        "shallow": 9,
+        "deep": 26
       },
       "source": "Recorded on other Chuuk wrecks (Nippo Maru, Rio de Janeiro Maru, Unkai Maru), not found on the Fujikawa Maru: 4 iNaturalist observations, e.g. 17371852 (CC BY-NC 4.0), 38945329 (CC BY-NC 4.0), 57821074 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
     },
     {
       "id": "acanthurus-xanthopterus",
       "nearbyOnly": true,
-      "abundance": 0.7,
+      "abundance": 2,
       "stream": "own",
       "depth": {
         "shallow": 10,
@@ -1704,7 +1860,7 @@
     {
       "id": "naso-vlamingii",
       "nearbyOnly": true,
-      "abundance": 0.5,
+      "abundance": 1,
       "stream": "own",
       "depth": {
         "shallow": 8,
@@ -1715,7 +1871,7 @@
     {
       "id": "dascyllus-trimaculatus",
       "nearbyOnly": true,
-      "abundance": 0.35,
+      "abundance": 10,
       "stream": "own",
       "depth": {
         "shallow": 10,
@@ -1723,28 +1879,48 @@
       },
       "station": {
         "school": {
-          "x": -12,
-          "depth": 15,
-          "z": -34
-        }
+          "x": -20,
+          "depth": 13.5,
+          "z": -54
+        },
+        "guess": true
       },
-      "source": "Recorded on other Chuuk wrecks (Hoki Maru, Sankisan Maru, Unkai Maru), not found on the Fujikawa Maru: 3 iNaturalist observations, e.g. 17370654 (CC BY-NC 4.0), 39298300 (CC BY-NC 4.0), 57821079 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded on other Chuuk wrecks (Hoki Maru, Sankisan Maru, Unkai Maru), not found on the Fujikawa Maru: 3 iNaturalist observations, e.g. 17370654 (CC BY-NC 4.0), 39298300 (CC BY-NC 4.0), 57821079 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "alsoAt": [
+        {
+          "x": 8,
+          "depth": 13,
+          "z": -1
+        },
+        {
+          "x": -14,
+          "depth": 14,
+          "z": -32
+        },
+        {
+          "x": 21,
+          "depth": 14,
+          "z": 54
+        }
+      ],
+      "spread": 1.3,
+      "size": 0.14
     },
     {
       "id": "amblyglyphidodon-aureus",
       "nearbyOnly": true,
-      "abundance": 1,
+      "abundance": 9,
       "stream": "own",
       "depth": {
-        "shallow": 10,
-        "deep": 28
+        "shallow": 9,
+        "deep": 24
       },
       "source": "Recorded on other Chuuk wrecks (Gosei Maru), not found on the Fujikawa Maru: 1 iNaturalist observation, e.g. 38695559 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
     },
     {
       "id": "amphiprion-clarkii",
       "nearbyOnly": true,
-      "abundance": 0.75,
+      "abundance": 2,
       "stream": "own",
       "depth": {
         "shallow": 10,
@@ -1766,7 +1942,7 @@
     {
       "id": "ctenochaetus-striatus",
       "nearbyOnly": true,
-      "abundance": 1,
+      "abundance": 5,
       "stream": "own",
       "depth": {
         "shallow": 8,
@@ -1777,7 +1953,7 @@
     {
       "id": "labroides-dimidiatus",
       "nearbyOnly": true,
-      "abundance": 1,
+      "abundance": 3,
       "stream": "own",
       "depth": {
         "shallow": 10,
@@ -1788,10 +1964,10 @@
     {
       "id": "thalassoma-lunare",
       "nearbyOnly": true,
-      "abundance": 1.5,
+      "abundance": 7,
       "stream": "own",
       "depth": {
-        "shallow": 8,
+        "shallow": 9,
         "deep": 22
       },
       "source": "Recorded on other Chuuk wrecks (Gosei Maru), not found on the Fujikawa Maru: 1 iNaturalist observation, e.g. 38695562 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
@@ -1799,18 +1975,18 @@
     {
       "id": "chaetodon-kleinii",
       "nearbyOnly": true,
-      "abundance": 1,
+      "abundance": 5,
       "stream": "own",
       "depth": {
         "shallow": 10,
-        "deep": 30
+        "deep": 24
       },
       "source": "Recorded on other Chuuk wrecks (Heian Maru), not found on the Fujikawa Maru: 1 iNaturalist observation, e.g. 35156587 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
     },
     {
       "id": "heniochus-singularius",
       "nearbyOnly": true,
-      "abundance": 1,
+      "abundance": 3,
       "stream": "own",
       "depth": {
         "shallow": 14,
@@ -1821,7 +1997,7 @@
     {
       "id": "pygoplites-diacanthus",
       "nearbyOnly": true,
-      "abundance": 1,
+      "abundance": 3,
       "stream": "own",
       "depth": {
         "shallow": 10,
@@ -1832,7 +2008,7 @@
     {
       "id": "scarus-ghobban",
       "nearbyOnly": true,
-      "abundance": 1,
+      "abundance": 2,
       "stream": "own",
       "depth": {
         "shallow": 8,
@@ -1858,14 +2034,14 @@
     {
       "id": "sargocentron-spiniferum",
       "nearbyOnly": true,
-      "abundance": 1,
+      "abundance": 9,
       "stream": "own",
       "family": "squirrelfish",
       "name": "Sabre Squirrelfish",
       "scientificName": "Sargocentron spiniferum",
       "size": 0.35,
       "depth": {
-        "shallow": 16,
+        "shallow": 20,
         "deep": 33
       },
       "source": "Recorded on other Chuuk wrecks (Betty bomber), not found on the Fujikawa Maru: 1 iNaturalist observation, e.g. 39437008 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
@@ -1873,11 +2049,11 @@
     {
       "id": "verulux-cypselurus",
       "nearbyOnly": true,
-      "abundance": 1,
+      "abundance": 9,
       "stream": "own",
       "depth": {
-        "shallow": 14,
-        "deep": 30
+        "shallow": 19,
+        "deep": 32
       },
       "source": "Recorded on other Chuuk wrecks (Betty bomber, San Francisco Maru), not found on the Fujikawa Maru: 2 iNaturalist observations, e.g. 39437022 (CC BY-NC 4.0), 39678080 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
     },
@@ -1972,7 +2148,7 @@
     {
       "id": "grey-reef-shark",
       "nearbyOnly": true,
-      "abundance": 1,
+      "abundance": 3,
       "stream": "own",
       "family": "shark",
       "name": "Grey Reef Shark",
@@ -1980,19 +2156,15 @@
       "size": 1.5,
       "station": {
         "loop": {
-          "x": 34,
-          "depth": 27,
-          "z": 10,
+          "x": 26,
+          "depth": 25,
+          "z": 19,
           "radius": {
-            "x": 11,
-            "z": 45
+            "x": 5,
+            "z": 14
           },
-          "rise": 2
-        }
-      },
-      "visit": {
-        "everyMinutes": 4,
-        "staysMinutes": 3,
+          "rise": 1.5
+        },
         "guess": true
       },
       "source": "Recorded in Chuuk Lagoon (within 45 km of 7.38 N 151.8 E), not found on a named wreck: 3 iNaturalist observations, e.g. 8758025 (CC BY-NC 4.0), 323432762 (CC BY-NC 4.0), 326563217 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
@@ -2000,13 +2172,26 @@
     {
       "id": "triaenodon-obesus",
       "nearbyOnly": true,
-      "abundance": 1,
+      "abundance": 1.5,
       "stream": "own",
       "depth": {
         "shallow": 20,
         "deep": 34
       },
-      "source": "Recorded in Chuuk Lagoon (within 45 km of 7.38 N 151.8 E), not found on a named wreck: 1 iNaturalist observation, e.g. 326563904 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
+      "source": "Recorded in Chuuk Lagoon (within 45 km of 7.38 N 151.8 E), not found on a named wreck: 1 iNaturalist observation, e.g. 326563904 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01",
+      "station": {
+        "loop": {
+          "x": 21,
+          "depth": 13.5,
+          "z": 56,
+          "radius": {
+            "x": 5,
+            "z": 6
+          },
+          "rise": 0.6
+        },
+        "guess": true
+      }
     },
     {
       "id": "aetobatus-ocellatus",
@@ -2015,19 +2200,15 @@
       "stream": "own",
       "station": {
         "loop": {
-          "x": -32,
-          "depth": 18,
-          "z": 0,
+          "x": -28,
+          "depth": 14,
+          "z": -24,
           "radius": {
-            "x": 10,
-            "z": 40
+            "x": 8,
+            "z": 20
           },
           "rise": 2
-        }
-      },
-      "visit": {
-        "everyMinutes": 8,
-        "staysMinutes": 2,
+        },
         "guess": true
       },
       "source": "Recorded in Chuuk Lagoon (within 45 km of 7.38 N 151.8 E), not found on a named wreck: 1 iNaturalist observation, e.g. 354642276 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
@@ -2039,19 +2220,15 @@
       "stream": "own",
       "station": {
         "loop": {
-          "x": 4,
-          "depth": 11,
-          "z": 10,
+          "x": 9,
+          "depth": 10,
+          "z": 8,
           "radius": {
-            "x": 16,
-            "z": 35
+            "x": 10,
+            "z": 16
           },
           "rise": 2
-        }
-      },
-      "visit": {
-        "everyMinutes": 6,
-        "staysMinutes": 3,
+        },
         "guess": true
       },
       "source": "Recorded in Chuuk Lagoon (within 45 km of 7.38 N 151.8 E), not found on a named wreck: 1 iNaturalist observation, e.g. 258319481 (CC BY-NC 4.0); inaturalist.org/observations/<id>, retrieved 2027-01-01"
@@ -2121,7 +2298,7 @@
     {
       "id": "pterois-volitans",
       "nearbyOnly": true,
-      "abundance": 0.4,
+      "abundance": 1,
       "stream": "own",
       "depth": {
         "shallow": 14,
