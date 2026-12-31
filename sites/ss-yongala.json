@@ -69,6 +69,62 @@
       "scientificName": "Xestospongia testudinaria",
       "records": 4,
       "source": "catalogue/ss-yongala/cc-by-nc.json"
+    },
+    {
+      "id": "tubastraea-micranthus",
+      "kind": "sun-coral",
+      "name": "Black Sun Coral",
+      "scientificName": "Tubastraea micranthus",
+      "records": 2,
+      "source": "catalogue/ss-yongala/cc-by-nc.json"
+    },
+    {
+      "id": "melithaea-ochracea",
+      "kind": "sea-fan",
+      "name": "Knotted Fan Coral",
+      "scientificName": "Melithaea ochracea",
+      "records": 1,
+      "source": "catalogue/ss-yongala/cc-by-nc.json"
+    },
+    {
+      "id": "rhodactis-rhodostoma",
+      "kind": "anemone",
+      "name": "Mushroom Anemone",
+      "scientificName": "Rhodactis rhodostoma",
+      "records": 3,
+      "source": "catalogue/ss-yongala/cc-by-nc.json"
+    },
+    {
+      "id": "amplexidiscus-fenestrafer",
+      "kind": "anemone",
+      "name": "Elephant Ear Anemone",
+      "scientificName": "Amplexidiscus fenestrafer",
+      "records": 1,
+      "source": "catalogue/ss-yongala/cc-by-nc.json"
+    },
+    {
+      "id": "junceella",
+      "kind": "whip-coral",
+      "name": "Sea Whip",
+      "scientificName": "Junceella fragilis",
+      "records": 1,
+      "source": "catalogue/ss-yongala/cc-by-nc.json"
+    },
+    {
+      "id": "pocillopora",
+      "kind": "hard-coral",
+      "name": "Lace Coral",
+      "scientificName": "Pocillopora damicornis",
+      "records": 1,
+      "source": "catalogue/ss-yongala/cc-by-nc.json"
+    },
+    {
+      "id": "hydroid",
+      "kind": "hydroid",
+      "name": "Stinging Bush Hydroid",
+      "scientificName": "Macrorhynchia philippina",
+      "records": 3,
+      "source": "catalogue/ss-yongala/cc-by-nc.json"
     }
   ],
   "surfaces": {
@@ -449,7 +505,7 @@
           },
           {
             "species": "tube-sponge",
-            "count": 624,
+            "count": 560,
             "size": [0.3, 0.7],
             "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
             "guess": true
@@ -464,7 +520,7 @@
           },
           {
             "species": "encrusting-coral",
-            "count": 2160,
+            "count": 1900,
             "size": [0.5, 1.3],
             "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
             "guess": true
@@ -485,7 +541,7 @@
           },
           {
             "species": "dendronephthya",
-            "count": 1680,
+            "count": 1560,
             "size": [0.3, 0.8],
             "on": "shade",
             "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
@@ -493,7 +549,7 @@
           },
           {
             "species": "tubastraea-coccinea",
-            "count": 1680,
+            "count": 1500,
             "size": [0.25, 0.6],
             "on": "shade",
             "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
@@ -537,6 +593,46 @@
             "count": 260,
             "size": [0.7, 1.6],
             "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "tubastraea-micranthus",
+            "count": 160,
+            "size": [0.3, 0.8],
+            "on": "shade",
+            "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "melithaea-ochracea",
+            "count": 90,
+            "size": [0.5, 1.1],
+            "on": "side",
+            "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "rhodactis-rhodostoma",
+            "count": 150,
+            "size": [0.25, 0.6],
+            "on": "top",
+            "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "amplexidiscus-fenestrafer",
+            "count": 40,
+            "size": [0.25, 0.45],
+            "on": "top",
+            "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json); numbers, sizes and places are guesses",
+            "guess": true
+          },
+          {
+            "species": "radianthus-magnifica",
+            "count": 60,
+            "size": [0.4, 0.7],
+            "on": "top",
+            "source": "Recorded near the wreck (catalogue/ss-yongala/cc-by-nc.json); numbers, sizes and places are guesses",
             "guess": true
           }
         ]
@@ -736,7 +832,7 @@
       "id": "regal-demoiselle",
       "records": 46,
       "stream": "own",
-      "abundance": 1.6,
+      "abundance": 1.1,
       "station": {
         "school": {
           "x": {
@@ -764,7 +860,7 @@
       "id": "bigeye-snapper",
       "records": 43,
       "stream": "own",
-      "abundance": 2.2,
+      "abundance": 1.8,
       "station": {
         "school": {
           "x": {
@@ -1115,15 +1211,6 @@
       }
     },
     {
-      "id": "napoleon-wrasse",
-      "name": "Napoleon Wrasse",
-      "scientificName": "Cheilinus undulatus",
-      "family": "wrasse",
-      "records": 83,
-      "stream": "own",
-      "source": "iNaturalist catalogue (catalogue/ss-yongala/cc-by-nc.json); approximate family look"
-    },
-    {
       "id": "sixband-angelfish",
       "name": "Sixband Angelfish",
       "scientificName": "Pomacanthus sexstriatus",
@@ -1215,6 +1302,981 @@
       "records": 1,
       "source": "catalogue/ss-yongala/cc-by-nc.json",
       "stream": "own"
+    },
+    {
+      "id": "ecsenius-bicolor",
+      "records": 13,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own",
+      "abundance": 2
+    },
+    {
+      "id": "pterois-volitans",
+      "records": 6,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own",
+      "abundance": 0.75
+    },
+    {
+      "id": "arothron-mappa",
+      "records": 6,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own",
+      "abundance": 0.7
+    },
+    {
+      "id": "sphyraena-barracuda",
+      "records": 4,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": {
+            "middle": -12,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 11,
+            "swing": 0.6,
+            "wave": "cos",
+            "rate": 0.05
+          },
+          "z": {
+            "middle": 14,
+            "swing": 9,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        }
+      }
+    },
+    {
+      "id": "taeniamia-fucata",
+      "records": 4,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own",
+      "abundance": 4,
+      "station": {
+        "school": {
+          "x": {
+            "middle": -6.5,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 18.3,
+            "swing": 0.6,
+            "wave": "cos",
+            "rate": 0.05
+          },
+          "z": {
+            "middle": -12,
+            "swing": 1,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        }
+      },
+      "alsoAt": [
+        {
+          "x": {
+            "middle": -4.6,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 19,
+            "swing": 0.6,
+            "wave": "cos",
+            "rate": 0.05
+          },
+          "z": {
+            "middle": 8,
+            "swing": 1,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        },
+        {
+          "x": {
+            "middle": -3.4,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 19,
+            "swing": 0.6,
+            "wave": "cos",
+            "rate": 0.05
+          },
+          "z": {
+            "middle": 30,
+            "swing": 1,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        }
+      ],
+      "spread": 1.6
+    },
+    {
+      "id": "bodianus-dictynna",
+      "records": 4,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own"
+    },
+    {
+      "id": "pomacentrus-amboinensis",
+      "records": 3,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own",
+      "abundance": 2
+    },
+    {
+      "id": "canthigaster-valentini",
+      "records": 2,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own",
+      "abundance": 0.75
+    },
+    {
+      "id": "cirrhitichthys-oxycephalus",
+      "records": 2,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own"
+    },
+    {
+      "id": "lutjanus-rivulatus",
+      "records": 2,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own"
+    },
+    {
+      "id": "hemigymnus-fasciatus",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own",
+      "abundance": 2
+    },
+    {
+      "id": "centropyge-bicolor",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own",
+      "abundance": 0.75
+    },
+    {
+      "id": "greater-amberjack",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own",
+      "abundance": 0.5,
+      "station": {
+        "school": {
+          "x": {
+            "middle": -17,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": {
+            "middle": 20,
+            "swing": 0.6,
+            "wave": "cos",
+            "rate": 0.04
+          },
+          "z": {
+            "middle": -22,
+            "swing": 12,
+            "wave": "cos",
+            "rate": 0.04
+          }
+        }
+      }
+    },
+    {
+      "id": "kyphosus-cinerascens",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": {
+            "middle": -7,
+            "swing": 1.5,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 13,
+            "swing": 0.6,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": 34,
+            "swing": 5,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      }
+    },
+    {
+      "id": "scarus-rubroviolaceus",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own"
+    },
+    {
+      "id": "pterocaesio-pisang",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": {
+            "middle": 8,
+            "swing": 2,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 12,
+            "swing": 0.6,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": 18,
+            "swing": 8,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      }
+    },
+    {
+      "id": "culcita-novaeguineae",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own"
+    },
+    {
+      "id": "phyllidia-varicosa",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "stream": "own"
+    },
+    {
+      "id": "pterocaesio-digramma",
+      "records": 37,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "fusilier",
+      "name": "Doubleline Fusilier",
+      "scientificName": "Pterocaesio digramma",
+      "size": 0.22,
+      "abundance": 5,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": {
+            "middle": -9,
+            "swing": 2,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 12,
+            "swing": 0.6,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": -6,
+            "swing": 14,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      },
+      "spread": 3
+    },
+    {
+      "id": "pterocaesio-marri",
+      "records": 4,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "fusilier",
+      "name": "Twinstripe Fusilier",
+      "scientificName": "Pterocaesio marri",
+      "size": 0.24,
+      "abundance": 1.5,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": {
+            "middle": -6,
+            "swing": 1.5,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 13.5,
+            "swing": 0.6,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": 22,
+            "swing": 6,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      }
+    },
+    {
+      "id": "dipterygonotus-balteatus",
+      "records": 6,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "fusilier",
+      "name": "Mottled Fusilier",
+      "scientificName": "Dipterygonotus balteatus",
+      "size": 0.1,
+      "abundance": 2,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": {
+            "middle": -2,
+            "swing": 1.5,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 11,
+            "swing": 0.6,
+            "wave": "cos",
+            "rate": 0.06
+          },
+          "z": {
+            "middle": -34,
+            "swing": 5,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        }
+      }
+    },
+    {
+      "id": "lutjanus-russellii",
+      "records": 43,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "snapper",
+      "name": "Moses' Snapper",
+      "scientificName": "Lutjanus russellii",
+      "size": 0.34,
+      "abundance": 4,
+      "stream": "own",
+      "depth": {
+        "shallow": 16,
+        "deep": 29
+      }
+    },
+    {
+      "id": "lutjanus-carponotatus",
+      "records": 28,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "snapper",
+      "name": "Spanish Flag Snapper",
+      "scientificName": "Lutjanus carponotatus",
+      "size": 0.28,
+      "abundance": 3,
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 28
+      }
+    },
+    {
+      "id": "lutjanus-vitta",
+      "records": 5,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "snapper",
+      "name": "Brownstripe Snapper",
+      "scientificName": "Lutjanus vitta",
+      "size": 0.27,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 31
+      }
+    },
+    {
+      "id": "grammatorcynus-bicarinatus",
+      "records": 23,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "jack",
+      "name": "Shark Mackerel",
+      "scientificName": "Grammatorcynus bicarinatus",
+      "size": 0.6,
+      "abundance": 1.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 10,
+        "deep": 22
+      }
+    },
+    {
+      "id": "scomberoides-commersonnianus",
+      "records": 9,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "jack",
+      "name": "Giant Queenfish",
+      "scientificName": "Scomberoides commersonnianus",
+      "size": 0.8,
+      "abundance": 0.75,
+      "stream": "own",
+      "depth": {
+        "shallow": 10,
+        "deep": 22
+      }
+    },
+    {
+      "id": "caranx-papuensis",
+      "records": 6,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "jack",
+      "name": "Brassy Trevally",
+      "scientificName": "Caranx papuensis",
+      "size": 0.55,
+      "abundance": 0.75,
+      "stream": "own",
+      "depth": {
+        "shallow": 12,
+        "deep": 26
+      }
+    },
+    {
+      "id": "turrum-gymnostethus",
+      "records": 2,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "jack",
+      "name": "bludger",
+      "scientificName": "Turrum gymnostethus",
+      "size": 0.6,
+      "abundance": 0.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 12,
+        "deep": 28
+      }
+    },
+    {
+      "id": "platax-batavianus",
+      "records": 21,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "batfish",
+      "name": "Humphead Batfish",
+      "scientificName": "Platax batavianus",
+      "size": 0.45,
+      "abundance": 2,
+      "stream": "own",
+      "depth": {
+        "shallow": 14,
+        "deep": 26
+      }
+    },
+    {
+      "id": "platax-orbicularis",
+      "records": 3,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "batfish",
+      "name": "Round Batfish",
+      "scientificName": "Platax orbicularis",
+      "size": 0.4,
+      "abundance": 0.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 12,
+        "deep": 24
+      }
+    },
+    {
+      "id": "plectropomus-maculatus",
+      "records": 14,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "grouper",
+      "name": "Spotted Coral Grouper",
+      "scientificName": "Plectropomus maculatus",
+      "size": 0.5,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 17,
+        "deep": 31
+      }
+    },
+    {
+      "id": "cephalopholis-sonnerati",
+      "records": 6,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "grouper",
+      "name": "Tomato Grouper",
+      "scientificName": "Cephalopholis sonnerati",
+      "size": 0.4,
+      "abundance": 0.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 20,
+        "deep": 31
+      }
+    },
+    {
+      "id": "neopomacentrus-australicus",
+      "records": 11,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "damselfish",
+      "name": "Queensland Demoiselle",
+      "scientificName": "Neopomacentrus australicus",
+      "size": 0.07,
+      "abundance": 3,
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 28
+      }
+    },
+    {
+      "id": "neopomacentrus-azysron",
+      "records": 3,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "damselfish",
+      "name": "Yellowtail Demoiselle",
+      "scientificName": "Neopomacentrus azysron",
+      "size": 0.07,
+      "abundance": 1.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 24
+      }
+    },
+    {
+      "id": "pomacentrus-nagasakiensis",
+      "records": 11,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "damselfish",
+      "name": "Blue-scribbled Damsel",
+      "scientificName": "Pomacentrus nagasakiensis",
+      "size": 0.08,
+      "abundance": 1.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 31
+      }
+    },
+    {
+      "id": "neoglyphidodon-melas",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "damselfish",
+      "name": "Black Damsel",
+      "scientificName": "Neoglyphidodon melas",
+      "size": 0.14,
+      "abundance": 0.1,
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 22
+      }
+    },
+    {
+      "id": "cheilinus-chlorourus",
+      "records": 7,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "wrasse",
+      "name": "Floral Maori Wrasse",
+      "scientificName": "Cheilinus chlorourus",
+      "size": 0.28,
+      "abundance": 1.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 16,
+        "deep": 30
+      }
+    },
+    {
+      "id": "oxycheilinus-digramma",
+      "records": 8,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "wrasse",
+      "name": "Linedcheek Wrasse",
+      "scientificName": "Oxycheilinus digramma",
+      "size": 0.25,
+      "abundance": 1.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 16,
+        "deep": 30
+      }
+    },
+    {
+      "id": "oxycheilinus-orientalis",
+      "records": 2,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "wrasse",
+      "name": "Oriental Wrasse",
+      "scientificName": "Oxycheilinus orientalis",
+      "size": 0.16,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 20,
+        "deep": 31
+      }
+    },
+    {
+      "id": "acanthurus-dussumieri",
+      "records": 3,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "surgeonfish",
+      "name": "Eyestripe Surgeonfish",
+      "scientificName": "Acanthurus dussumieri",
+      "size": 0.38,
+      "abundance": 1.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 28
+      }
+    },
+    {
+      "id": "acanthurus-mata",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "surgeonfish",
+      "name": "Yellowmask Surgeonfish",
+      "scientificName": "Acanthurus mata",
+      "size": 0.35,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 26
+      }
+    },
+    {
+      "id": "naso-annulatus",
+      "records": 6,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "surgeonfish",
+      "name": "Whitemargin Unicornfish",
+      "scientificName": "Naso annulatus",
+      "size": 0.45,
+      "abundance": 2,
+      "stream": "own",
+      "depth": {
+        "shallow": 14,
+        "deep": 24
+      }
+    },
+    {
+      "id": "scarus-niger",
+      "records": 2,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "parrotfish",
+      "name": "Swarthy Parrotfish",
+      "scientificName": "Scarus niger",
+      "size": 0.3,
+      "abundance": 2,
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 24
+      }
+    },
+    {
+      "id": "chlorurus-microrhinos",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "parrotfish",
+      "name": "Steephead Parrotfish",
+      "scientificName": "Chlorurus microrhinos",
+      "size": 0.55,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 26
+      }
+    },
+    {
+      "id": "ostorhinchus-aureus",
+      "records": 6,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "cardinalfish",
+      "name": "Ringtail Cardinalfish",
+      "scientificName": "Ostorhinchus aureus",
+      "size": 0.1,
+      "abundance": 5,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 31
+      }
+    },
+    {
+      "id": "ostorhinchus-doederleini",
+      "records": 8,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "cardinalfish",
+      "name": "Fourline Cardinalfish",
+      "scientificName": "Ostorhinchus doederleini",
+      "size": 0.09,
+      "abundance": 5,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 31
+      }
+    },
+    {
+      "id": "ostorhinchus-capricornis",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "cardinalfish",
+      "name": "Capricorn Cardinalfish",
+      "scientificName": "Ostorhinchus capricornis",
+      "size": 0.08,
+      "abundance": 2,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 31
+      }
+    },
+    {
+      "id": "cheilodipterus-quinquelineatus",
+      "records": 2,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "cardinalfish",
+      "name": "Fiveline Cardinalfish",
+      "scientificName": "Cheilodipterus quinquelineatus",
+      "size": 0.1,
+      "abundance": 2,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 31
+      }
+    },
+    {
+      "id": "chaetodon-rainfordi",
+      "records": 20,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "butterflyfish",
+      "name": "Rainford's Butterflyfish",
+      "scientificName": "Chaetodon rainfordi",
+      "size": 0.13,
+      "abundance": 2,
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 26
+      }
+    },
+    {
+      "id": "chaetodon-aureofasciatus",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "butterflyfish",
+      "name": "Goldstripe Butterflyfish",
+      "scientificName": "Chaetodon aureofasciatus",
+      "size": 0.11,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 22
+      }
+    },
+    {
+      "id": "parapercis-xanthozona",
+      "records": 4,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "goby",
+      "name": "Whitestripe Sandperch",
+      "scientificName": "Parapercis xanthozona",
+      "size": 0.18,
+      "abundance": 1.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 27,
+        "deep": 33
+      }
+    },
+    {
+      "id": "cirrhitichthys-falco",
+      "records": 2,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "goby",
+      "name": "Dwarf Hawkfish",
+      "scientificName": "Cirrhitichthys falco",
+      "size": 0.06,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 16,
+        "deep": 28
+      }
+    },
+    {
+      "id": "pateobatis-fai",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "ray",
+      "name": "Pink Whipray",
+      "scientificName": "Pateobatis fai",
+      "size": 1.4,
+      "abundance": 1,
+      "stream": "own",
+      "depth": {
+        "shallow": 27,
+        "deep": 33
+      }
+    },
+    {
+      "id": "himerometra-robustipinna",
+      "records": 4,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "feather-star",
+      "name": "Beautiful Feather Star",
+      "scientificName": "Himerometra robustipinna",
+      "size": 0.3,
+      "abundance": 8,
+      "stream": "own",
+      "depth": {
+        "shallow": 16,
+        "deep": 30
+      }
+    },
+    {
+      "id": "cenometra-bella",
+      "records": 3,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "feather-star",
+      "name": "Beautiful Feather Star",
+      "scientificName": "Cenometra bella",
+      "size": 0.22,
+      "abundance": 6,
+      "stream": "own",
+      "depth": {
+        "shallow": 17,
+        "deep": 30
+      }
+    },
+    {
+      "id": "colobometra-perspinosa",
+      "records": 1,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "feather-star",
+      "name": "Spinose Feather Star",
+      "scientificName": "Colobometra perspinosa",
+      "size": 0.15,
+      "abundance": 4,
+      "stream": "own",
+      "depth": {
+        "shallow": 18,
+        "deep": 30
+      }
+    },
+    {
+      "id": "stichopus-ocellatus",
+      "records": 9,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "sea-cucumber",
+      "name": "Eye-spotted Sea Cucumber",
+      "scientificName": "Stichopus ocellatus",
+      "size": 0.3,
+      "abundance": 4,
+      "stream": "own",
+      "depth": {
+        "shallow": 28,
+        "deep": 33
+      }
+    },
+    {
+      "id": "holothuria-fuscopunctata",
+      "records": 2,
+      "source": "iNaturalist within 0.7 km, retrieved 2026-12-23 (CC BY-NC 4.0; catalogue/ss-yongala/cc-by-nc.json)",
+      "family": "sea-cucumber",
+      "name": "Elephant Trunkfish",
+      "scientificName": "Holothuria fuscopunctata",
+      "size": 0.45,
+      "abundance": 1.5,
+      "stream": "own",
+      "depth": {
+        "shallow": 28,
+        "deep": 33
+      }
+    },
+    {
+      "id": "sphyraena-putnamiae",
+      "family": "barracuda",
+      "name": "Chevron Barracuda",
+      "scientificName": "Sphyraena putnamiae",
+      "source": "Yongala Dive, Marine life (https://yongaladive.squarespace.com/marine-life), read 2027-01-01; facts only; not in the site's iNaturalist records",
+      "size": 0.8,
+      "abundance": 5,
+      "depth": {
+        "shallow": 10,
+        "deep": 18
+      },
+      "stream": "own"
+    },
+    {
+      "id": "taeniurops-meyeni",
+      "family": "ray",
+      "name": "Marble Ray",
+      "scientificName": "Taeniurops meyeni",
+      "source": "Yongala Dive, Marine life (https://yongaladive.squarespace.com/marine-life), read 2027-01-01; facts only; not in the site's iNaturalist records (the catalogue has it from within 25 km only)",
+      "size": 1.8,
+      "abundance": 2,
+      "depth": {
+        "shallow": 24,
+        "deep": 33
+      },
+      "stream": "own"
+    },
+    {
+      "id": "whale-shark",
+      "source": "Australian Geographic, Reef life on the wreck of the Yongala (https://australiangeographic.com.au/?p=13020), read 2027-01-01; facts only (sometimes; how often and how long are guesses)",
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": -4,
+          "depth": 9,
+          "z": 0,
+          "radius": {
+            "x": 24,
+            "z": 60
+          },
+          "rise": 1.5
+        }
+      },
+      "visit": {
+        "everyMinutes": 60,
+        "staysMinutes": 3,
+        "guess": true
+      }
     }
   ]
 }

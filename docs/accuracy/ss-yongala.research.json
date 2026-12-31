@@ -84,16 +84,21 @@
     "Exact positions and dimensions of fallen masts, collapsed superstructure remnants, boilers, and debris scatter.",
     "No penetration routes are defined; divers remain outside the wreck per Australian heritage law.",
     "Where the schools gather along the upper side, their numbers and how close they swim (after photos of the wreck, not a count).",
-    "The dark soft-coral bushes along the upper side (identified only to a likely genus), the colour of the growth, and the start of the dive beside the crest."
+    "The dark soft-coral bushes along the upper side (identified only to a likely genus), the colour of the growth, and the start of the dive beside the crest.",
+    "The numbers, depths, sizes and places of the animals. Sighting counts are records, not abundance. The regal demoiselle and bigeye snapper schools are thinned to make room for more kinds. How often the whale shark passes is a guess."
   ],
   "weak": [
     "Hull surface is heavily encrusted rusty iron with procedural soft corals, sponges, hydroids, and barnacles; exact coral colony placement is procedural.",
     "Internal spaces are intentionally sealed from dive routes because entry is prohibited under Australian law.",
-    "Some recorded Great Barrier Reef species use generic family appearances without dedicated species JSON files."
+    "Some recorded Great Barrier Reef species use generic family appearances without dedicated species JSON files.",
+    "Species with no entry of their own wear their family’s look. Chevron barracuda and marble ray are listed from Yongala Dive (read 2027-01-01), the whale shark from Australian Geographic; the rest are from the iNaturalist records near the wreck.",
+    "Left out until they have a model of their own, though recorded or reported here: olive and other sea snakes, Queensland groper, potato and goldspotted rockcods, red emperor, saddletail and mangrove snappers, redthroat emperor, Barrier Reef chromis, longfin bannerfish, Queensland yellowtail angelfish, cobia, Barrier Reef anemonefish, bull shark, smalleye stingray, loggerhead turtle and nudibranchs such as Hypselodoris emma.",
+    "The wreck growth gives no anemone an animal can live on, so no anemonefish or anemone shrimp is listed."
   ],
   "credits": [
     "Historical & maritime heritage facts: Wikipedia (https://en.wikipedia.org/wiki/SS_Yongala), Queensland Government Maritime Heritage (https://www.qld.gov.au/environment/coasts-waterways/marine-habitats/historic-shipwrecks/ss-yongala), DCCEEW (https://www.dcceew.gov.au/parks-heritage/heritage/underwater-heritage).",
     "Site observations & depth/feature descriptions: Michael McFadyen Scuba (https://www.michaelmcfadyenscuba.info/viewpage.php?page_id=295), DiveZone (https://divezone.net/divesite/ss-yongala), Queensland Museum, James Cook University.",
-    "Temperature & species catalogue: NOAA Coral Reef Watch 2021–2025 (public domain) and iNaturalist observations (CC BY-NC 4.0)."
+    "Temperature & species catalogue: NOAA Coral Reef Watch 2021–2025 (public domain) and iNaturalist observations (CC BY-NC 4.0).",
+    "Marine life: Yongala Dive (https://yongaladive.squarespace.com/marine-life) and Australian Geographic (https://australiangeographic.com.au/?p=13020), facts only."
   ]
 }
