@@ -283,18 +283,18 @@
       },
       {
         "material": "barnacles",
-        "amount": 1.2
+        "amount": 2
       }
     ]
   },
   "growth": {
     "soft-coral": 0,
-    "sea-fan": 0.3,
+    "sea-fan": 2,
     "anemone": 0,
     "hard-coral": 0,
-    "sun-coral": 0.2,
+    "sun-coral": 0.3,
     "turf": 1.4,
-    "black-coral": 0.25,
+    "black-coral": 1.6,
     "whip-coral": 0,
     "sponge": 0,
     "source": "Only the kinds recorded here (catalogue/darwin-arch/cc-by-nc.json); hard-coral, sponge and whip-coral 0 leave out the Indo-Pacific shapes. The amounts are guesses.",
@@ -482,9 +482,9 @@
     {
       "id": "bigeye-trevally",
       "records": 21,
-      "abundance": 0.4,
+      "abundance": 10,
       "depth": {
-        "shallow": 8,
+        "shallow": 6,
         "deep": 30
       },
       "station": {
@@ -497,9 +497,9 @@
           },
           "depth": {
             "middle": 14,
-            "swing": 1.2,
+            "swing": 0.7,
             "wave": "sin",
-            "rate": 0.07
+            "rate": 0.063
           },
           "z": {
             "middle": 13,
@@ -511,7 +511,110 @@
         "guess": true
       },
       "source": "catalogue/darwin-arch/cc-by-nc.json",
-      "stream": "own"
+      "stream": "own",
+      "spread": 5,
+      "alsoAt": [
+        {
+          "x": {
+            "middle": -3,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 13.5,
+            "swing": 0.5,
+            "wave": "sin",
+            "rate": 0.08399999999999999
+          },
+          "z": {
+            "middle": -7,
+            "swing": 3,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        },
+        {
+          "x": {
+            "middle": 1,
+            "swing": 2,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 9,
+            "swing": 0.5,
+            "wave": "sin",
+            "rate": 0.06999999999999999
+          },
+          "z": {
+            "middle": -18,
+            "swing": 3,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        },
+        {
+          "x": {
+            "middle": 1,
+            "swing": 6,
+            "wave": "sin",
+            "rate": 0.06
+          },
+          "depth": {
+            "middle": 21,
+            "swing": 0.5,
+            "wave": "sin",
+            "rate": 0.08399999999999999
+          },
+          "z": {
+            "middle": 20,
+            "swing": 1.5,
+            "wave": "cos",
+            "rate": 0.06
+          }
+        },
+        {
+          "x": {
+            "middle": -5,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.07
+          },
+          "depth": {
+            "middle": 16.3,
+            "swing": 0.5,
+            "wave": "sin",
+            "rate": 0.098
+          },
+          "z": {
+            "middle": 1,
+            "swing": 3,
+            "wave": "cos",
+            "rate": 0.07
+          }
+        },
+        {
+          "x": {
+            "middle": 21,
+            "swing": 2,
+            "wave": "sin",
+            "rate": 0.05
+          },
+          "depth": {
+            "middle": 20,
+            "swing": 0.5,
+            "wave": "sin",
+            "rate": 0.06999999999999999
+          },
+          "z": {
+            "middle": -9,
+            "swing": 5,
+            "wave": "cos",
+            "rate": 0.05
+          }
+        }
+      ]
     },
     {
       "id": "cephalopholis-colonus",
@@ -519,10 +622,14 @@
       "family": "grouper",
       "name": "Pacific Creolefish",
       "scientificName": "Cephalopholis colonus",
-      "abundance": 8,
+      "abundance": 2,
       "size": 0.24,
       "source": "catalogue/darwin-arch/cc-by-nc.json",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 10,
+        "deep": 22
+      }
     },
     {
       "id": "thalassoma-lucasanum",
@@ -533,7 +640,11 @@
       "abundance": 10,
       "size": 0.11,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 6 of 6 surveys within 2 km saw it, 18791 counted; 13 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 17,
+        "deep": 19
+      }
     },
     {
       "id": "halichoeres-dispilus",
@@ -541,10 +652,14 @@
       "family": "wrasse",
       "name": "Chameleon Wrasse",
       "scientificName": "Halichoeres dispilus",
-      "abundance": 5,
+      "abundance": 10,
       "size": 0.15,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 5 of 6 surveys within 2 km saw it, 1503 counted; 9 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 14,
+        "deep": 20
+      }
     },
     {
       "id": "prionurus-laticlavius",
@@ -552,10 +667,14 @@
       "family": "surgeonfish",
       "name": "Razor Surgeonfish",
       "scientificName": "Prionurus laticlavius",
-      "abundance": 7,
+      "abundance": 10,
       "size": 0.35,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 6 of 6 surveys within 2 km saw it, 422 counted; 10 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 11,
+        "deep": 20
+      }
     },
     {
       "id": "apogon-atradorsatus",
@@ -563,10 +682,14 @@
       "family": "cardinalfish",
       "name": "Blacktip Cardinalfish",
       "scientificName": "Apogon atradorsatus",
-      "abundance": 2,
+      "abundance": 10,
       "size": 0.05,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 2 of 6 surveys within 2 km saw it, 410 counted; 1 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 14,
+        "deep": 24
+      }
     },
     {
       "id": "lutjanus-viridis",
@@ -574,10 +697,14 @@
       "family": "snapper",
       "name": "Blue-and-gold Snapper",
       "scientificName": "Lutjanus viridis",
-      "abundance": 3,
+      "abundance": 8,
       "size": 0.27,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 2 of 6 surveys within 2 km saw it, 31 counted; 9 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 24
+      }
     },
     {
       "id": "sphyraena-idiastes",
@@ -591,15 +718,218 @@
       "stream": "own"
     },
     {
+      "id": "caranx-caballus",
+      "family": "fusilier",
+      "name": "Green Jack",
+      "scientificName": "Caranx caballus",
+      "abundance": 8,
+      "size": 0.3,
+      "spread": 2.4,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 4,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 16.6,
+            "swing": 0.5,
+            "wave": "sin",
+            "rate": 0.11199999999999999
+          },
+          "z": {
+            "middle": 1,
+            "swing": 3,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": {
+            "middle": -8,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.07
+          },
+          "depth": {
+            "middle": 16.5,
+            "swing": 0.5,
+            "wave": "sin",
+            "rate": 0.098
+          },
+          "z": {
+            "middle": -4,
+            "swing": 3,
+            "wave": "cos",
+            "rate": 0.07
+          }
+        },
+        {
+          "x": {
+            "middle": 6,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.09
+          },
+          "depth": {
+            "middle": 21,
+            "swing": 0.5,
+            "wave": "sin",
+            "rate": 0.126
+          },
+          "z": {
+            "middle": 18,
+            "swing": 1,
+            "wave": "cos",
+            "rate": 0.09
+          }
+        },
+        {
+          "x": {
+            "middle": 20,
+            "swing": 2,
+            "wave": "sin",
+            "rate": 0.07
+          },
+          "depth": {
+            "middle": 21,
+            "swing": 0.5,
+            "wave": "sin",
+            "rate": 0.098
+          },
+          "z": {
+            "middle": -3,
+            "swing": 6,
+            "wave": "cos",
+            "rate": 0.07
+          }
+        }
+      ],
+      "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 1 of 6 surveys within 2 km saw it, 3 counted)",
+      "stream": "own",
+      "records": 1
+    },
+    {
       "id": "decapterus-macarellus",
       "records": 2,
-      "family": "jack",
+      "family": "fusilier",
       "name": "Mackerel Scad",
       "scientificName": "Decapterus macarellus",
-      "abundance": 3,
-      "size": 0.28,
+      "abundance": 10,
+      "size": 0.24,
       "source": "catalogue/darwin-arch/cc-by-nc.json",
-      "stream": "own"
+      "stream": "own",
+      "spread": 2.6,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 6,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.09
+          },
+          "depth": {
+            "middle": 15.5,
+            "swing": 0.7,
+            "wave": "sin",
+            "rate": 0.126
+          },
+          "z": {
+            "middle": -4,
+            "swing": 3,
+            "wave": "cos",
+            "rate": 0.09
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": {
+            "middle": -9,
+            "swing": 3,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 15,
+            "swing": 0.7,
+            "wave": "sin",
+            "rate": 0.11199999999999999
+          },
+          "z": {
+            "middle": 3,
+            "swing": 4,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        {
+          "x": {
+            "middle": 0,
+            "swing": 2,
+            "wave": "sin",
+            "rate": 0.07
+          },
+          "depth": {
+            "middle": 10,
+            "swing": 0.7,
+            "wave": "sin",
+            "rate": 0.098
+          },
+          "z": {
+            "middle": -10,
+            "swing": 2,
+            "wave": "cos",
+            "rate": 0.07
+          }
+        },
+        {
+          "x": {
+            "middle": 19,
+            "swing": 2,
+            "wave": "sin",
+            "rate": 0.07
+          },
+          "depth": {
+            "middle": 20,
+            "swing": 0.7,
+            "wave": "sin",
+            "rate": 0.098
+          },
+          "z": {
+            "middle": -7,
+            "swing": 5,
+            "wave": "cos",
+            "rate": 0.07
+          }
+        },
+        {
+          "x": {
+            "middle": -4,
+            "swing": 4,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 17,
+            "swing": 0.7,
+            "wave": "sin",
+            "rate": 0.11199999999999999
+          },
+          "z": {
+            "middle": 15,
+            "swing": 1.5,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        }
+      ]
     },
     {
       "id": "stegastes-beebei",
@@ -607,10 +937,14 @@
       "family": "damselfish",
       "name": "Galápagos Ringtail Damselfish",
       "scientificName": "Stegastes beebei",
-      "abundance": 1.2,
+      "abundance": 8,
       "size": 0.12,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 6 of 6 surveys within 2 km saw it, 310 counted; 7 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 10,
+        "deep": 20
+      }
     },
     {
       "id": "azurina-atrilobata",
@@ -618,10 +952,14 @@
       "family": "damselfish",
       "name": "Scissortail Chromis",
       "scientificName": "Azurina atrilobata",
-      "abundance": 1,
+      "abundance": 10,
       "size": 0.08,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 3 of 6 surveys within 2 km saw it, 107 counted; 2 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 8,
+        "deep": 19
+      }
     },
     {
       "id": "stegastes-arcifrons",
@@ -629,10 +967,14 @@
       "family": "damselfish",
       "name": "Galápagos Gregory",
       "scientificName": "Stegastes arcifrons",
-      "abundance": 0.6,
+      "abundance": 2,
       "size": 0.15,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 2 of 6 surveys within 2 km saw it, 71 counted; 10 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 10,
+        "deep": 22
+      }
     },
     {
       "id": "gymnothorax-dovii",
@@ -640,10 +982,14 @@
       "family": "moray",
       "name": "Fine-spotted Moray",
       "scientificName": "Gymnothorax dovii",
-      "abundance": 3,
+      "abundance": 5,
       "size": 1.2,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 6 of 6 surveys within 2 km saw it, 17 counted; 12 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 12,
+        "deep": 24
+      }
     },
     {
       "id": "gymnomuraena-zebra",
@@ -658,10 +1004,14 @@
       "family": "goby",
       "name": "Panamic Fanged Blenny",
       "scientificName": "Ophioblennius steindachneri",
-      "abundance": 5,
+      "abundance": 10,
       "size": 0.14,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 6 of 6 surveys within 2 km saw it, 431 counted; 4 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 8,
+        "deep": 20
+      }
     },
     {
       "id": "bodianus-diplotaenia",
@@ -669,10 +1019,14 @@
       "family": "wrasse",
       "name": "Mexican Hogfish",
       "scientificName": "Bodianus diplotaenia",
-      "abundance": 3,
+      "abundance": 8,
       "size": 0.35,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 6 of 6 surveys within 2 km saw it, 318 counted; 30 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 12,
+        "deep": 21
+      }
     },
     {
       "id": "arothron-meleagris",
@@ -691,17 +1045,25 @@
       "family": "butterflyfish",
       "name": "Black-nosed Butterflyfish",
       "scientificName": "Johnrandallia nigrirostris",
-      "abundance": 4,
+      "abundance": 6,
       "size": 0.17,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 4 of 6 surveys within 2 km saw it, 60 counted; 8 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 10,
+        "deep": 20
+      }
     },
     {
       "id": "moorish-idol",
       "records": 6,
-      "abundance": 0.5,
+      "abundance": 1,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 4 of 6 surveys within 2 km saw it, 19 counted; 6 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 10,
+        "deep": 20
+      }
     },
     {
       "id": "scarus-rubroviolaceus",
@@ -722,10 +1084,14 @@
       "family": "surgeonfish",
       "name": "Whitecheek Surgeonfish",
       "scientificName": "Acanthurus nigricans",
-      "abundance": 3,
+      "abundance": 6,
       "size": 0.22,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 6 of 6 surveys within 2 km saw it, 80 counted; 18 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 8,
+        "deep": 20
+      }
     },
     {
       "id": "mulloidichthys-dentatus",
@@ -733,10 +1099,14 @@
       "family": "goatfish",
       "name": "Mexican Goatfish",
       "scientificName": "Mulloidichthys dentatus",
-      "abundance": 5,
+      "abundance": 8,
       "size": 0.32,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 2 of 6 surveys within 2 km saw it, 106 counted; 8 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 17,
+        "deep": 19
+      }
     },
     {
       "id": "sufflamen-verres",
@@ -744,10 +1114,14 @@
       "family": "triggerfish",
       "name": "Orangeside Triggerfish",
       "scientificName": "Sufflamen verres",
-      "abundance": 4,
+      "abundance": 5,
       "size": 0.3,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 6 of 6 surveys within 2 km saw it, 34 counted; 10 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 14,
+        "deep": 22
+      }
     },
     {
       "id": "melichthys-niger",
@@ -755,17 +1129,25 @@
       "family": "triggerfish",
       "name": "Black Triggerfish",
       "scientificName": "Melichthys niger",
-      "abundance": 3,
+      "abundance": 8,
       "size": 0.28,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 3 of 6 surveys within 2 km saw it, 48 counted; 17 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 7,
+        "deep": 19
+      }
     },
     {
       "id": "cirrhitichthys-oxycephalus",
       "records": 7,
-      "abundance": 2,
+      "abundance": 6,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 5 of 6 surveys within 2 km saw it, 141 counted; 7 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 12,
+        "deep": 22
+      }
     },
     {
       "id": "cirrhitus-rivulatus",
@@ -784,10 +1166,14 @@
       "family": "squirrelfish",
       "name": "Bigscale Soldierfish",
       "scientificName": "Myripristis berndti",
-      "abundance": 2,
+      "abundance": 10,
       "size": 0.2,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 2 of 6 surveys within 2 km saw it, 3 counted; 1 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 26
+      }
     },
     {
       "id": "myripristis-leiognathus",
@@ -795,10 +1181,14 @@
       "family": "squirrelfish",
       "name": "Panamic Soldierfish",
       "scientificName": "Myripristis leiognathus",
-      "abundance": 2,
+      "abundance": 10,
       "size": 0.14,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 1 of 6 surveys within 2 km saw it, 3 counted; 3 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 26
+      }
     },
     {
       "id": "cephalopholis-panamensis",
@@ -817,7 +1207,7 @@
       "family": "scorpionfish",
       "name": "Stone Scorpionfish",
       "scientificName": "Scorpaena mystes",
-      "abundance": 2,
+      "abundance": 5,
       "size": 0.28,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 2 of 6 surveys within 2 km saw it, 2 counted; 4 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
       "stream": "own"
@@ -828,10 +1218,14 @@
       "family": "snapper",
       "name": "Yellow Snapper",
       "scientificName": "Lutjanus argentiventris",
-      "abundance": 1,
+      "abundance": 4,
       "size": 0.35,
       "source": "https://geoserver-portal.aodn.org.au/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=csv&typeName=imos:ep_m1_public_data&CQL_FILTER=BBOX(geom%2C-92.0087%2C1.654%2C-91.9727%2C1.69) (Reef Life Survey, IMOS, CC BY 4.0: 1 of 6 surveys within 2 km saw it, 1 counted; 7 iNaturalist records in catalogue/darwin-arch/cc-by-nc.json)",
-      "stream": "own"
+      "stream": "own",
+      "depth": {
+        "shallow": 15,
+        "deep": 24
+      }
     },
     {
       "id": "thalassoma-grammaticum",
@@ -952,7 +1346,7 @@
       "family": "urchin",
       "name": "Needle Sea Urchin",
       "scientificName": "Diadema mexicanum",
-      "abundance": 5,
+      "abundance": 10,
       "size": 0.2,
       "source": "catalogue/darwin-arch/cc-by-nc.json",
       "stream": "own"
@@ -963,7 +1357,7 @@
       "family": "sea-cucumber",
       "name": "Ashy Pink Sea Cucumber",
       "scientificName": "Holothuria fuscocinerea",
-      "abundance": 1,
+      "abundance": 3,
       "size": 0.25,
       "source": "catalogue/darwin-arch/cc-by-nc.json",
       "stream": "own"
@@ -996,7 +1390,7 @@
       "family": "lobster",
       "name": "Pronghorn Spiny Lobster",
       "scientificName": "Panulirus penicillatus",
-      "abundance": 2,
+      "abundance": 5,
       "size": 0.3,
       "source": "catalogue/darwin-arch/cc-by-nc.json",
       "stream": "own"
@@ -1147,6 +1541,38 @@
       "kind": "sponge",
       "name": "Crambe panamensis",
       "scientificName": "Crambe panamensis",
+      "records": 1,
+      "source": "catalogue/darwin-arch/cc-by-nc.json"
+    },
+    {
+      "id": "leptastrea",
+      "kind": "hard-coral",
+      "name": "Pavona gigantea",
+      "scientificName": "Pavona gigantea",
+      "records": 4,
+      "source": "catalogue/darwin-arch/cc-by-nc.json"
+    },
+    {
+      "id": "hydnophora",
+      "kind": "hard-coral",
+      "name": "Shoulderblade Coral",
+      "scientificName": "Pavona clavus",
+      "records": 3,
+      "source": "catalogue/darwin-arch/cc-by-nc.json"
+    },
+    {
+      "id": "euplexaura",
+      "kind": "sea-fan",
+      "name": "Pacifigorgia dampieri",
+      "scientificName": "Pacifigorgia dampieri",
+      "records": 4,
+      "source": "catalogue/darwin-arch/cc-by-nc.json"
+    },
+    {
+      "id": "balanophyllia-elegans",
+      "kind": "sun-coral",
+      "name": "Astrangia equatorialis",
+      "scientificName": "Astrangia equatorialis",
       "records": 1,
       "source": "catalogue/darwin-arch/cc-by-nc.json"
     }
