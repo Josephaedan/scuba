@@ -36,6 +36,8 @@ export interface Vertex {
   phase: number;
   /** The radius of a thread so thin that the shader widens it to stay visible. Otherwise 0. */
   thin: number;
+  /** Smooth, soft skin, without the fine grain. */
+  soft: boolean;
 }
 
 /**
@@ -50,7 +52,10 @@ export interface MacroMesh {
 }
 
 export type Attr = Pick<Vertex, "c" | "gloss"> &
-  Partial<Pick<Vertex, "move" | "weight" | "phase" | "thin">>;
+  Partial<Pick<Vertex, "move" | "weight" | "phase" | "thin" | "soft">> & {
+    /** A direction that the light sees it face instead, and how much: it melts a part into the one it grows from. */
+    face?: [way: Vec3, much: number];
+  };
 
 export class Builder {
   private readonly v: Vertex[] = [];
@@ -87,6 +92,7 @@ export class Builder {
         else if (n[0] * o[0] + n[1] * o[1] + n[2] * o[2] < 0)
           n = [-n[0], -n[1], -n[2]];
         const t = attr(a, b, p);
+        if (t.face) n = add(add([0, 0, 0], norm(n), 1 - t.face[1]), ...t.face);
         this.v.push({
           p,
           n: norm(n),
@@ -96,6 +102,7 @@ export class Builder {
           weight: t.weight ?? 0,
           phase: t.phase ?? 0,
           thin: t.thin ?? 0,
+          soft: t.soft ?? false,
         });
       }
     for (let i = 0; i < na; i++)
@@ -235,6 +242,7 @@ export class Builder {
       );
       f.set([v.move, v.weight, v.phase, v.thin], at + 7);
       if (v.c.glow) b.set(v.c.glow.map(byte), k * STRIDE + 44);
+      if (v.soft) b[k * STRIDE + 47] = 255;
     });
     return { vertices, indices: new Uint32Array(this.i) };
   }
