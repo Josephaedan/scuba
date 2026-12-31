@@ -108,19 +108,21 @@ export const REEF: ReefData[] = [
     wave: 0.05,
     // the first two are chosen by the tan pieces of the prototype's growth list, the last two by the purple
     morphs: morphs(
-      ["#b8964e", "#8e3c50"],
-      ["#a88a30", "#6e3c8a"],
-      ["#9a7cb8", "#8a2f62"],
-      ["#7a78a8", "#2f6a72"],
+      ["#bdb594", "#97305e"],
+      ["#a08858", "#542832"],
+      ["#a897bc", "#663280"],
+      ["#b2bc8a", "#1f6e68"],
     ),
     form: {
       tentacles: 340,
-      length: 0.22,
+      length: 0.23,
       thick: 0.019,
       disc: 0.36,
-      column: 0.27,
+      column: 0.33,
       beads: 0,
       curl: 1.15,
+      bulge: 0.34,
+      knob: 1.15,
     },
   }),
   species({
