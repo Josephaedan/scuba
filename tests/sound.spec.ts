@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { createBreathModel, MUSIC_HEADROOM, MUSIC_TRACKS } from "../src/sound";
 import { EXHALES, INHALES } from "../src/sound/clips";
 import {
-  busy,
+  wallClock,
   capturesDir,
   expectNoExtraRequests,
   guard,
@@ -123,7 +123,7 @@ test("silence before click, M mute, remembered volume, hidden music controls whi
 
   const g = guard(page);
   await openFast(page, target);
-  await busy(page, 250);
+  await wallClock(page, 250);
 
   // Nothing created or playing before a click.
   const beforeClick = await page.evaluate(
@@ -153,7 +153,7 @@ test("silence before click, M mute, remembered volume, hidden music controls whi
 
   // Clicking the dive canvas unlocks AudioContext.
   await page.mouse.click(720, 405);
-  await busy(page, 150);
+  await wallClock(page, 150);
   const afterClick = await page.evaluate(
     () => (window as unknown as { __acCount: number }).__acCount,
   );
@@ -189,7 +189,7 @@ test("the recorded breathing loads on the first click, not before, and each clip
   const g = guard(page);
   const asked = () => g.requests.filter((u) => /breath.*\.mp3/.test(u));
   await openFast(page, target);
-  await busy(page, 250);
+  await wallClock(page, 250);
   expect(asked(), "before a click").toEqual([]);
   await page.mouse.click(720, 405);
   await expect.poll(() => asked().length, "after a click").toBe(1);
@@ -579,7 +579,7 @@ test("captures 6 frames across an exhale start while kicking hard", async ({
   let lastMin = 0;
   // Wait for an exhale transition while kicking (first happens around ~5 s, subsequent ~2.8-3.5 s).
   for (let step = 0; step < 90; step++) {
-    await busy(page, 120);
+    await wallClock(page, 120);
     const [a0, a1] = await page.evaluate(
       () => (window as unknown as { __ventAges: [number, number] }).__ventAges,
     );
@@ -591,7 +591,7 @@ test("captures 6 frames across an exhale start while kicking hard", async ({
         await page.screenshot({
           path: resolve(KEPT_SOUND_DIR, `exhale-kick-${f}.png`),
         });
-        await busy(page, 120);
+        await wallClock(page, 120);
       }
       captured = true;
       break;
@@ -605,7 +605,7 @@ test("captures 6 frames across an exhale start while kicking hard", async ({
       await page.screenshot({
         path: resolve(KEPT_SOUND_DIR, `exhale-kick-${f}.png`),
       });
-      await busy(page, 120);
+      await wallClock(page, 120);
     }
   }
   expect(g.problems, "page or GPU errors").toEqual([]);

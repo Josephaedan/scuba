@@ -3,7 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { parseSite } from "../src/config/parse";
-import { guard, openFast, target } from "./helpers";
+import { guard, openFast, pass, target } from "./helpers";
 
 const baseUrl = target.split("?")[0];
 
@@ -42,7 +42,7 @@ async function lookAt(
     { from, to, third },
   );
   // Allow identifier dwell (> 0.5 s) and calm fade transition; also allow a passing fish to clear the crosshair.
-  await page.waitForTimeout(1050);
+  await pass(page, 1050);
   const read = () =>
     page.evaluate(() => {
       const root = document.querySelector("scuba-dive")!.shadowRoot!;
@@ -61,7 +61,7 @@ async function lookAt(
     Number(state.speciesOpacity) > 0.5 &&
     Number(state.landmarkOpacity) < 0.5
   ) {
-    await page.waitForTimeout(1500);
+    await pass(page, 1500);
     state = await read();
   }
   return state;
