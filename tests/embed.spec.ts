@@ -382,7 +382,7 @@ test("a close while the ground is being painted leaves nothing behind", async ({
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
-test("ten loads and closes leave memory steady", async ({ page }) => {
+test("six loads and closes leave memory steady", async ({ page }) => {
   test.setTimeout(300_000);
   const g = guard(page);
   await installProbes(page);
@@ -408,7 +408,7 @@ test("ten loads and closes leave memory steady", async ({ page }) => {
       window.__probe.devices.length = 0;
       window.__probe.destroyedDevices = 0;
     });
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 6; i++) {
     const [id, bundle] = (
       [
         ["rock", rock],

@@ -3,7 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { capturesDir, guard, openDive, target } from "./helpers";
+import { capturesDir, guard, openDive, openFast, target } from "./helpers";
 import { root } from "./entries";
 import { held, installProbes, NOTHING } from "./probes";
 
@@ -701,7 +701,7 @@ test("memory stays steady on a long swim, and a close while tiles are being made
 }) => {
   test.setTimeout(400_000);
   await installProbes(page);
-  await openDive(page);
+  await openFast(page);
   // What is held is read at the same place with the same history each time. Where a swim ends depends on the frame
   // rate (the diver coasts on), and tiles behind are kept for a while, so the count of tiles there, one buffer
   // each, differed by up to 13 from lap to lap with nothing leaking. Going far off first frees every tile, and

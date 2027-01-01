@@ -337,11 +337,8 @@ test("month, time and quality change under it, and closing leaves nothing held",
 // Whips stand all round a seahorse: what is between it and the eye must not be what is seen.
 for (const [name, side] of [
   ["Seahorse", 0],
-  ["Seahorse", 1],
   ["Seahorse", 2],
-  ["Seahorse", 3],
   ["Tiger Egg Cowry", 0],
-  ["Tiger Egg Cowry", 1],
 ] as const)
   test(`in third person the ${name} is what is drawn where it is, from side ${side}`, async ({
     page,

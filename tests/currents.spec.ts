@@ -17,7 +17,7 @@ import {
   type CurrentConfig,
 } from "../src/swim/current";
 import { makeSwim } from "../src/swim/swim";
-import { busy, guard, openDive, target } from "./helpers";
+import { busy, guard, openDive, openFast, pass, target } from "./helpers";
 
 const DIVE_SITES = [
   "richelieu-rock",
@@ -300,8 +300,8 @@ test.describe("live WebGPU currents, HUD and captures", () => {
   }) => {
     const g = guard(page);
     await page.setViewportSize({ width: 1280, height: 720 });
-    await openDive(page, `${target}?site=richelieu-rock&t=600&hud=1`);
-    await busy(page, 400);
+    await openFast(page, `${target}?site=richelieu-rock&t=600&hud=1`);
+    await pass(page, 400);
 
     const openState = await page.evaluate(() => {
       const d = window.__dive();
@@ -333,7 +333,7 @@ test.describe("live WebGPU currents, HUD and captures", () => {
       return null;
     });
     expect(movedToShelter, "found lee point behind pinnacle").not.toBeNull();
-    await busy(page, 250);
+    await pass(page, 250);
 
     const shelteredState = await page.evaluate(() => {
       const d = window.__dive();

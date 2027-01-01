@@ -12,7 +12,7 @@ import {
   SLOT_LIGHTING,
   underwaterLightDir,
 } from "../src/lighting/slots";
-import { busy, guard, openDive, target } from "./helpers";
+import { busy, guard, openDive, openFast, target } from "./helpers";
 
 const readSite = (name: string) =>
   parseSite(JSON.parse(readFileSync(resolve("sites", `${name}.json`), "utf8")));
@@ -273,7 +273,7 @@ test("starting in earlyMorning computes visible coral shadows before the first f
   page,
 }) => {
   const { problems } = guard(page);
-  await openDive(
+  await openFast(
     page,
     `${target}?site=richelieu-rock&slot=earlyMorning&torch=0&t=1&cam=-1,-16,-6,-0.25,0.08`,
   );

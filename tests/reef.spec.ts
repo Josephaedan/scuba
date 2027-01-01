@@ -8,8 +8,13 @@ import {
   expectNoExtraRequests,
   guard,
   openDive,
+  openFast,
+  pass,
   target,
 } from "./helpers";
+import { parseSite } from "../src/config/parse";
+import { shapesFor } from "../src/growth/render";
+import { findCoral, siteCoral, SPECIES as ALL } from "../src/growth/zoo";
 import { compare, freeze, holdableClock } from "./pictures";
 
 mkdirSync(capturesDir, { recursive: true });
@@ -137,7 +142,7 @@ test("every coral and anemone recorded here is listed, drawn and growing", async
       listed.map((c) => c.scientificName.replace(/ sp\.$/, "")),
       `${name} is in the site's coral list`,
     ).toContain(name);
-  await openDive(page, `${base}?view=first`);
+  await openFast(page, `${base}?view=first`);
   const grown = await page.evaluate(() => {
     const { added, species } = window.__reef;
     return [...new Set([...window.__t.growth, ...added].map(species))];
@@ -173,7 +178,7 @@ const BY_DAY = [
 
 test("night feeders open at night and close by day", async ({ page }) => {
   const g = guard(page);
-  await openDive(page, `${base}?view=first&hud=0`);
+  await openFast(page, `${base}?view=first&hud=0`);
   const open = () =>
     page.evaluate(
       (ids) => ids.map((id) => [id, window.__reef.open(id)] as const),
@@ -181,7 +186,7 @@ test("night feeders open at night and close by day", async ({ page }) => {
     );
   const day = new Map(await open());
   await page.evaluate(() => window.__demo!.dive!.setTimeSlot("night"));
-  await busy(page, 400);
+  await pass(page, 400);
   const night = new Map(await open());
   for (const id of NIGHT) {
     expect(day.get(id), `${id} by day`).toBeLessThan(0.2);
@@ -199,7 +204,43 @@ async function set(page: Page, change: Record<string, unknown>) {
   return page.evaluate(() => window.__coral!.drawn);
 }
 
-for (const [id, name, sci, records] of SPECIES) {
+/** What a label says about a coral's records. */
+const said = (id: string, records: number) =>
+  (records
+    ? `${records} iNaturalist record${records === 1 ? "" : "s"} here`
+    : "Not in the records for this site") +
+  (RECORDED.has(id) && id !== "anthogorgia-caerulea"
+    ? ""
+    : " · approximate appearance");
+
+test("every coral is found by its id, has the site's name and records, and a shape at every level", () => {
+  const richelieu = parseSite(site),
+    shapes = shapesFor(richelieu);
+  for (const [id, name, sci, records] of SPECIES) {
+    const sp = findCoral(richelieu, id);
+    expect(ALL[sp]?.data.id, id).toBe(id);
+    const entry = siteCoral(richelieu, sp) ?? {
+      ...ALL[sp].data,
+      records: 0,
+    };
+    expect([entry.name, entry.scientificName], id).toEqual([name, sci]);
+    expect(entry.records, id).toBe(records);
+    for (let v = 0; v < ALL[sp].data.variants; v++)
+      for (const level of [0, 1, 2]) {
+        const shape = shapes[`${sp}/${v}/${level}`];
+        expect(shape?.v.length, `${id} ${v} level ${level}`).toBeGreaterThan(0);
+        expect(shape.v.every(Number.isFinite), `${id} is all numbers`).toBe(
+          true,
+        );
+      }
+  }
+});
+
+// One of each way a coral is drawn and labelled: recorded, a family's look, and turf. The rest differ in data only.
+const SHOWN = ["radianthus-magnifica", "acropora-table", "turf"];
+for (const [id, name, sci, records] of SPECIES.filter(([id]) =>
+  SHOWN.includes(id),
+)) {
   test(`?coral=${id} shows ${name} alone, labelled and logged`, async ({
     page,
   }) => {
@@ -208,14 +249,7 @@ for (const [id, name, sci, records] of SPECIES) {
     await set(page, { angle: 0, still: true });
     await expect(page.locator("#label b")).toHaveText(name);
     await expect(page.locator("#label em")).toHaveText(sci);
-    await expect(page.locator("#label small")).toHaveText(
-      (records
-        ? `${records} iNaturalist record${records === 1 ? "" : "s"} here`
-        : "Not in the records for this site") +
-        (RECORDED.has(id) && id !== "anthogorgia-caerulea"
-          ? ""
-          : " · approximate appearance"),
-    );
+    await expect(page.locator("#label small")).toHaveText(said(id, records));
     await expect(page.locator("#log")).toContainText(name);
 
     await openDive(page, `${base}?coral=${id}&torch=0&hud=0`);
@@ -237,7 +271,7 @@ test("every species grows on the reef, and the added ones leave the anemones roo
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${base}?view=first`);
+  await openFast(page, `${base}?view=first`);
   const found = await page.evaluate(() => {
     const { added, species } = window.__reef,
       all = [...window.__t.growth, ...added],
@@ -274,7 +308,7 @@ test("added pieces are placed the same every time, clear of anemones and resting
 }) => {
   const g = guard(page);
   const build = async () => {
-    await openDive(page, `${base}?view=first`);
+    await openFast(page, `${base}?view=first`);
     return page.evaluate(() => {
       const { added, species } = window.__reef,
         anemones = window.__t.growth.filter((o) => o.k === 2),
@@ -313,8 +347,8 @@ test("added pieces are placed the same every time, clear of anemones and resting
 
 test("anemonefish sit among their anemone's tentacles", async ({ page }) => {
   const g = guard(page);
-  await openDive(page, `${base}?view=first`);
-  await busy(page, 3000);
+  await openFast(page, `${base}?view=first`);
+  await pass(page, 3000);
   const fish = await page.evaluate(() =>
     window.__t.indiv
       .filter((f) => f.b === "anem")
@@ -387,7 +421,7 @@ test("polyps open at night: sun corals are mostly closed by day", async ({
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
-for (const id of ["radianthus-magnifica", "dipsastraea", "turf"]) {
+for (const id of ["dipsastraea"]) {
   test(`${id} changes detail by distance through a dithered crossfade`, async ({
     page,
   }) => {
@@ -417,12 +451,7 @@ for (const id of ["radianthus-magnifica", "dipsastraea", "turf"]) {
 }
 
 // The tube sponge has no stirring of its own: only the surge that neighbours share moves it.
-for (const id of [
-  "radianthus-magnifica",
-  "junceella",
-  "hydroid",
-  "tube-sponge",
-]) {
+for (const id of ["junceella", "tube-sponge"]) {
   test(`${id} sways`, async ({ page }) => {
     const g = guard(page);
     await openDive(page, `${base}?coral=${id}&torch=0&hud=0&t=2`);

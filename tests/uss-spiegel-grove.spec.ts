@@ -1,6 +1,6 @@
 // USS Spiegel Grove (Key Largo, Florida): an upright dock landing ship with an open well deck, its cranes, gun
 // mounts and flag, and the ways a diver can swim.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
@@ -8,7 +8,7 @@ import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
 import { root } from "./entries";
-import { busy, guard, openDive, target } from "./helpers";
+import { busy, guard, openDive, openFast, swimRoutes, target } from "./helpers";
 import { compare } from "./pictures";
 
 declare global {
@@ -25,78 +25,6 @@ const siteJson = () =>
 const url = `${target.split("?")[0]}?site=uss-spiegel-grove&view=first`;
 
 type V = [number, number, number];
-const facing = (a: V, b: V) => Math.atan2(b[0] - a[0], -(b[2] - a[2]));
-
-async function place(page: Page, p: V, yaw: number): Promise<void> {
-  await page.evaluate(
-    ([at, turn]) => {
-      const s = window.__s;
-      window.__cam.p = [...at];
-      window.__cam.yaw = turn;
-      window.__cam.pit = 0;
-      window.__cam.v = [0, 0, 0];
-      s.yaw = turn;
-      s.v = [0, 0, 0];
-      s.w = s.pit = s.b = s.z = 0;
-    },
-    [p, yaw] as const,
-  );
-}
-
-/**
- * Swims to a place with real key presses, steering all the way there as a diver does with the mouse. Returns the
- * distance left and the nearest the diver came to anything solid. Rising or sinking in open water, the current
- * carries the diver sideways: once it has, the diver kicks back to the mark.
- */
-async function swimTo(page: Page, from: V, to: V) {
-  const flat = Math.hypot(to[0] - from[0], to[2] - from[2]),
-    rise = to[1] - from[1];
-  const key =
-    Math.abs(rise) < flat ? "KeyW" : rise > 0 ? "Space" : "ControlLeft";
-  if (key === "KeyW") return steer(page, key, to, Infinity);
-  const first = await steer(page, key, to, flat + 0.6);
-  if (first.left < 0.7) return first;
-  const second = await steer(page, "KeyW", to, Infinity);
-  return {
-    left: second.left,
-    closest: Math.min(first.closest, second.closest),
-  };
-}
-
-/** Holds one key while looking at the mark, until there, out of time, or `stray` metres off to the side. */
-async function steer(page: Page, key: string, to: V, stray: number) {
-  await page.keyboard.down(key);
-  const result = await page.evaluate(
-    ([b, stray]) =>
-      new Promise<{ left: number; closest: number }>((done) => {
-        const start = performance.now();
-        let closest = 1e3;
-        const tick = () => {
-          const p = window.__cam.p,
-            d = b.map((x, i) => x - p[i]),
-            left = Math.hypot(...d),
-            yaw = Math.atan2(d[0], -d[2]);
-          closest = Math.min(closest, window.__t.smp(p));
-          if (Math.hypot(d[0], d[2]) > 0.5) {
-            window.__cam.yaw = window.__s.yaw = yaw;
-            window.__cam.pit = window.__s.pit = Math.asin(d[1] / left);
-          }
-          if (
-            left < 0.7 ||
-            Math.hypot(d[0], d[2]) > stray ||
-            performance.now() - start > 100_000
-          )
-            done({ left, closest });
-          else requestAnimationFrame(tick);
-        };
-        tick();
-      }),
-    [to, stray === Infinity ? 1e9 : stray] as const,
-  );
-  await page.keyboard.up(key);
-  return result;
-}
-
 test("USS Spiegel Grove is upright, with a well deck and no break", () => {
   const site = parseSite(siteJson());
   const wreck = site.terrain.pieces.find((p) => p.type === "wreck")!;
@@ -140,7 +68,7 @@ test("the built ship has its size, its parts and clear ways through", () => {
 
 test("the site loads with its disclaimer and no errors", async ({ page }) => {
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await expect(page).toHaveTitle("USS Spiegel Grove dive");
   await expect(page.locator("h1")).toHaveText(/USS Spiegel Grove/);
   await expect(page.locator("#title h1 + p")).toHaveText(
@@ -150,33 +78,24 @@ test("the site loads with its disclaimer and no errors", async ({ page }) => {
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
-test("every way through is swum there and back", async ({ page }) => {
-  test.setTimeout(900_000);
-  const ship = createField(parseSite(siteJson())).ships[0];
-  expect(ship.routes.length).toBeGreaterThanOrEqual(4);
-  const g = guard(page);
-  await openDive(page, url);
-  for (const route of ship.routes) {
-    const points = route.points as V[];
-    for (const [dir, path] of [
-      ["forward", points],
-      ["reverse", [...points].reverse()],
-    ] as const) {
-      await place(page, path[0], facing(path[0], path[1]));
-      for (let i = 1; i < path.length; i++) {
-        const leg = await swimTo(page, path[i - 1], path[i]);
-        const where = `${route.id} (${dir}), leg ${i} of ${path.length - 1}`;
-        expect(leg.left, `${where}: metres short of the mark`).toBeLessThan(
-          0.7,
-        );
-        expect(leg.closest, `${where}: never inside anything`).toBeGreaterThan(
-          0.4,
-        );
-      }
-    }
-  }
-  expect(g.problems, "page or GPU errors").toEqual([]);
-});
+// In parts, so that they can run side by side.
+for (const part of [0, 1, 2])
+  test(`every way through is swum there and back (${part + 1} of 3)`, async ({
+    page,
+  }) => {
+    test.setTimeout(900_000);
+    const ship = createField(parseSite(siteJson())).ships[0];
+    expect(ship.routes.length).toBeGreaterThanOrEqual(4);
+    const g = guard(page);
+    await openFast(page, `${url}&quality=low&hud=0`);
+    await swimRoutes(
+      page,
+      (ship.routes as { id: string; points: V[] }[]).filter(
+        (_, i) => i % 3 === part,
+      ),
+    );
+    expect(g.problems, "page or GPU errors").toEqual([]);
+  });
 
 test("drawing the depth first changes no pixel", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

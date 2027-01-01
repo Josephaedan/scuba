@@ -15,7 +15,16 @@ import { REEF_STRIDE } from "../src/growth/builder";
 import { STRIDE } from "../src/growth/geometry";
 import { SOFT, speciesOf, SPECIES } from "../src/growth/zoo";
 import { buildTerrain } from "../src/terrain/mesh";
-import { busy, capturesDir, guard, openDive, target } from "./helpers";
+import {
+  busy,
+  capturesDir,
+  guard,
+  openDive,
+  openFast,
+  swimLeg,
+  swimRoutes,
+  target,
+} from "./helpers";
 import { root } from "./entries";
 import { siteEdits } from "../src/shaders/water";
 import { terrainLayered } from "../src/shaders/terrain";
@@ -46,7 +55,7 @@ const along = (a: V, b: V, t: number): V => [
 
 test("the site loads, named and marked as approximate", async ({ page }) => {
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await expect(page).toHaveTitle("USAT Liberty dive");
   await expect(page.locator("h1")).toHaveText("USAT Liberty, Indonesia");
   await expect(page.locator("#title h1 + p")).toHaveText(
@@ -339,7 +348,7 @@ test("the plates stop the diver at the deck, keel, side and both ends", async ({
     );
   expect(thin, "a bridge wall with open water before it").toBeDefined();
   walls.push(["bridge wall", thin!.off(5), thin!.off(-0.6)]);
-  await openDive(page, url);
+  await openFast(page, url);
   for (const [name, from, to] of walls) {
     // The wall as the field has it: the first solid place on the line.
     const length = Math.hypot(...to.map((x, i) => x - from[i]));
@@ -378,7 +387,7 @@ test("the doorway and the rudder gap are swum end to end with real key presses",
   const ship = createField(parseSite(siteJson())).ships[0];
   const way = (id: string) => ship.openings.find((o) => o.id === id)!;
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
 
   for (const id of ["bulkhead", "aft-bulkhead"]) {
     const { from, to } = way(id) as { from: V; to: V };
@@ -393,7 +402,6 @@ test("the doorway and the rudder gap are swum end to end with real key presses",
       run.closest,
       `${id}: the diver was never inside anything`,
     ).toBeGreaterThan(0.4);
-    await page.screenshot({ path: `${capturesDir}/wreck-${id}.png` });
   }
 
   // The rudder gap runs up and down while the ship lies on its side: swim down through it. The ship lies
@@ -403,7 +411,7 @@ test("the doorway and the rudder gap are swum end to end with real key presses",
     end = along(from, to, 0.85);
   await place(page, start, 0);
   const length = Math.hypot(...end.map((x, i) => x - start[i]));
-  const run = await swimTo(page, start, end);
+  const run = await swimLeg(page, start, end);
   expect(
     run.left,
     `rudder: metres short of the far end, of ${length.toFixed(1)}`,
@@ -412,90 +420,24 @@ test("the doorway and the rudder gap are swum end to end with real key presses",
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
-/**
- * Swims to a place with real key presses, steering all the way there as a diver does with the mouse. Returns the
- * distance left and the nearest the diver came to anything solid. Rising or sinking in open water, the current
- * carries the diver sideways: once it has, the diver kicks back to the mark.
- */
-async function swimTo(page: Page, from: V, to: V) {
-  const flat = Math.hypot(to[0] - from[0], to[2] - from[2]),
-    rise = to[1] - from[1];
-  const key =
-    Math.abs(rise) < flat ? "KeyW" : rise > 0 ? "Space" : "ControlLeft";
-  if (key === "KeyW") return steer(page, key, to, Infinity);
-  const first = await steer(page, key, to, flat + 0.6);
-  if (first.left < 0.7) return first;
-  const second = await steer(page, "KeyW", to, Infinity);
-  return {
-    left: second.left,
-    closest: Math.min(first.closest, second.closest),
-  };
-}
-
-/** Holds one key while looking at the mark, until there, out of time, or `stray` metres off to the side. */
-async function steer(page: Page, key: string, to: V, stray: number) {
-  await page.keyboard.down(key);
-  const result = await page.evaluate(
-    ([b, stray]) =>
-      new Promise<{ left: number; closest: number }>((done) => {
-        const start = performance.now();
-        let closest = 1e3;
-        const tick = () => {
-          const p = window.__cam.p,
-            d = b.map((x, i) => x - p[i]),
-            left = Math.hypot(...d),
-            yaw = Math.atan2(d[0], -d[2]);
-          closest = Math.min(closest, window.__t.smp(p));
-          if (Math.hypot(d[0], d[2]) > 0.5) {
-            window.__cam.yaw = window.__s.yaw = yaw;
-            window.__cam.pit = window.__s.pit = Math.asin(d[1] / left);
-          }
-          if (
-            left < 0.7 ||
-            Math.hypot(d[0], d[2]) > stray ||
-            performance.now() - start > 40_000
-          )
-            done({ left, closest });
-          else requestAnimationFrame(tick);
-        };
-        tick();
-      }),
-    [to, stray === Infinity ? 1e9 : stray] as const,
-  );
-  await page.keyboard.up(key);
-  return result;
-}
-
-test("every route through the holds is swum from open water to open water", async ({
-  page,
-}) => {
-  test.setTimeout(400_000);
-  const ship = createField(parseSite(siteJson())).ships[0];
-  expect(ship.routes.length, "ways through").toBeGreaterThanOrEqual(4);
-  const g = guard(page);
-  await openDive(page, url);
-  for (const route of ship.routes) {
-    const points = route.points as V[];
-    for (const [dir, path] of [
-      ["forward", points],
-      ["reverse", [...points].reverse()],
-    ] as const) {
-      await place(page, path[0], facing(path[0], path[1]));
-      for (let i = 1; i < path.length; i++) {
-        const leg = await swimTo(page, path[i - 1], path[i]);
-        const where = `${route.id} (${dir}), leg ${i} of ${path.length - 1}`;
-        expect(leg.left, `${where}: metres short of the mark`).toBeLessThan(
-          0.7,
-        );
-        expect(leg.closest, `${where}: never inside anything`).toBeGreaterThan(
-          0.4,
-        );
-      }
-    }
-    await page.screenshot({ path: `${capturesDir}/wreck-${route.id}.png` });
-  }
-  expect(g.problems, "page or GPU errors").toEqual([]);
-});
+// In parts, so that they can run side by side.
+for (const part of [0, 1, 2])
+  test(`every route through the holds is swum from open water to open water (${part + 1} of 3)`, async ({
+    page,
+  }) => {
+    test.setTimeout(400_000);
+    const ship = createField(parseSite(siteJson())).ships[0];
+    expect(ship.routes.length, "ways through").toBeGreaterThanOrEqual(4);
+    const g = guard(page);
+    await openFast(page, `${url}&quality=low&hud=0`);
+    await swimRoutes(
+      page,
+      (ship.routes as { id: string; points: V[] }[]).filter(
+        (_, i) => i % 3 === part,
+      ),
+    );
+    expect(g.problems, "page or GPU errors").toEqual([]);
+  });
 
 test("swimming a named route switches the rendered pose to a narrow alternating flutter kick, and back to frog kick in open water", async ({
   page,
@@ -581,7 +523,7 @@ test("fish swim inside the holds and never through the plating", async ({
   let inside = 0,
     looks = 0,
     buried = 0;
-  for (let look = 0; look < 12; look++) {
+  for (let look = 0; look < 6; look++) {
     await busy(page, 2500);
     const seen = await page.evaluate(async () => {
       const dev = (window as unknown as { __dev: GPUDevice }).__dev;

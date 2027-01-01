@@ -1,5 +1,5 @@
 // SS President Coolidge (Espiritu Santo, Vanuatu): a liner on her port side down a slope, and the ways through her.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
@@ -7,7 +7,7 @@ import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
 import { root } from "./entries";
-import { guard, openDive, target } from "./helpers";
+import { guard, openFast, swimRoutes, target } from "./helpers";
 
 const siteJson = () =>
   JSON.parse(
@@ -78,7 +78,7 @@ test("the President Coolidge site loads, marked as approximate, with no errors",
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await expect(page).toHaveTitle("SS President Coolidge dive");
   await expect(page.locator("#title h1 + p")).toHaveText(
     "Reconstruction. Not for navigation.",
@@ -87,98 +87,21 @@ test("the President Coolidge site loads, marked as approximate, with no errors",
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
-/** Holds one key while looking at the mark, until there, out of time, or `stray` metres off to the side. */
-async function steer(page: Page, key: string, to: V, stray: number) {
-  await page.keyboard.down(key);
-  const result = await page.evaluate(
-    ([b, stray]) =>
-      new Promise<{ left: number; closest: number }>((done) => {
-        const start = performance.now();
-        let closest = 1e3;
-        const tick = () => {
-          const p = window.__cam.p,
-            d = b.map((x, i) => x - p[i]),
-            left = Math.hypot(...d),
-            yaw = Math.atan2(d[0], -d[2]);
-          closest = Math.min(closest, window.__t.smp(p));
-          if (Math.hypot(d[0], d[2]) > 0.5) {
-            window.__cam.yaw = window.__s.yaw = yaw;
-            window.__cam.pit = window.__s.pit = Math.asin(d[1] / left);
-          }
-          if (
-            left < 0.7 ||
-            Math.hypot(d[0], d[2]) > stray ||
-            performance.now() - start > 40_000
-          )
-            done({ left, closest });
-          else requestAnimationFrame(tick);
-        };
-        tick();
-      }),
-    [to, stray] as const,
-  );
-  await page.keyboard.up(key);
-  return result;
-}
-
-async function swimTo(page: Page, from: V, to: V) {
-  const flat = Math.hypot(to[0] - from[0], to[2] - from[2]),
-    rise = to[1] - from[1];
-  if (Math.abs(rise) < flat) return steer(page, "KeyW", to, 1e9);
-  const first = await steer(
+// In parts, so that they can run side by side.
+for (const part of [0, 1, 2])
+  test(`every route through the President Coolidge is swum both ways (${part + 1} of 3)`, async ({
     page,
-    rise > 0 ? "Space" : "ControlLeft",
-    to,
-    flat + 0.6,
-  );
-  if (first.left < 0.7) return first;
-  const second = await steer(page, "KeyW", to, 1e9);
-  return {
-    left: second.left,
-    closest: Math.min(first.closest, second.closest),
-  };
-}
-
-test("every route through the President Coolidge is swum both ways", async ({
-  page,
-}) => {
-  test.setTimeout(900_000);
-  const ship = createField(parseSite(siteJson())).ships[0];
-  expect(ship.routes.length, "ways through").toBeGreaterThanOrEqual(5);
-  const g = guard(page);
-  await openDive(page, url);
-  for (const route of ship.routes) {
-    const points = route.points as V[];
-    for (const [dir, path] of [
-      ["forward", points],
-      ["reverse", [...points].reverse()],
-    ] as const) {
-      await page.evaluate(
-        ([at, turn]) => {
-          const s = window.__s;
-          window.__cam.p = [...at];
-          window.__cam.yaw = s.yaw = turn;
-          window.__cam.pit = 0;
-          window.__cam.v = [0, 0, 0];
-          s.v = [0, 0, 0];
-          s.w = s.pit = s.b = s.z = 0;
-        },
-        [
-          path[0],
-          Math.atan2(path[1][0] - path[0][0], -(path[1][2] - path[0][2])),
-        ] as const,
-      );
-      for (let i = 1; i < path.length; i++) {
-        const leg = await swimTo(page, path[i - 1], path[i]);
-        const where = `${route.id} (${dir}), leg ${i} of ${path.length - 1}`;
-        expect(leg.left, `${where}: metres short of the mark`).toBeLessThan(
-          0.7,
-        );
-        expect(leg.closest, `${where}: never inside anything`).toBeGreaterThan(
-          0.4,
-        );
-      }
-    }
-  }
-  expect(g.problems, "page or GPU errors").toEqual([]);
-});
+  }) => {
+    test.setTimeout(900_000);
+    const ship = createField(parseSite(siteJson())).ships[0];
+    expect(ship.routes.length, "ways through").toBeGreaterThanOrEqual(5);
+    const g = guard(page);
+    await openFast(page, `${url}&quality=low&hud=0`);
+    await swimRoutes(
+      page,
+      (ship.routes as { id: string; points: V[] }[]).filter(
+        (_, i) => i % 3 === part,
+      ),
+    );
+    expect(g.problems, "page or GPU errors").toEqual([]);
+  });

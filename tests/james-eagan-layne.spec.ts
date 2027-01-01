@@ -8,7 +8,7 @@ import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
 import { root } from "./entries";
-import { guard, openDive, target } from "./helpers";
+import { guard, openFast, target } from "./helpers";
 
 const siteJson = () =>
   JSON.parse(
@@ -82,7 +82,7 @@ test("the SS James Eagan Layne site loads with notice and no errors", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await expect(page).toHaveTitle("SS James Eagan Layne dive");
   await expect(page.locator("h1")).toHaveText(
     "SS James Eagan Layne, United Kingdom",

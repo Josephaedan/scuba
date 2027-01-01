@@ -1,7 +1,7 @@
 // Rays, brittle stars, the spiny lobster and jellies recorded at Whalers Cove and the USAT Liberty: they are in the
 // water, each where such an animal is found, and the anemones recorded there grow. Issue #23.
 import { expect, test, type Page } from "@playwright/test";
-import { busy, guard, openDive, target } from "./helpers";
+import { guard, openFast, pass, target } from "./helpers";
 
 const base = target.split("?")[0];
 
@@ -79,8 +79,8 @@ for (const [site, want] of Object.entries(SITES))
     context,
   }) => {
     const g = guard(page);
-    await openDive(page, `${base}?site=${site}`);
-    await busy(page, 500);
+    await openFast(page, `${base}?site=${site}`);
+    await pass(page, 500);
     const animals = await found(page);
     for (const family of [
       "ray",

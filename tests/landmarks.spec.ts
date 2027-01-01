@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
-import { capturesDir, guard, openDive, target } from "./helpers";
+import { capturesDir, guard, openDive, openFast, target } from "./helpers";
 
 const baseUrl = target.split("?")[0];
 
@@ -266,7 +266,7 @@ test("piece-garden overhang landmark fires seen state in first-person view", asy
 }) => {
   test.setTimeout(120_000);
   const g = guard(page);
-  await openDive(page, `${baseUrl}?site=piece-garden`);
+  await openFast(page, `${baseUrl}?site=piece-garden`);
 
   const ov = await lookAt(page, [26.5, -18, 6], [30.5, -16, 6]);
   expect(ov.landmarkName).toBe("East Reef Overhang (made up)");
@@ -287,7 +287,7 @@ test("host page receives a landmark event once when a landmark is first seen", a
       "utf8",
     ),
   );
-  await openDive(page, `${baseUrl}?site=minimal`);
+  await openFast(page, `${baseUrl}?site=minimal`);
   const events = await page.evaluate(async (siteData) => {
     const demo = window.__demo!;
     demo.dive?.close();

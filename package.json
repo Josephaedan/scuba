@@ -9,6 +9,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && playwright test",
+    "test:nocard": "node scripts/test-nocard.mjs",
     "equivalence": "node scripts/equivalence.mjs",
     "fps": "node scripts/fps.mjs",
     "final-check": "node scripts/final-check.mjs",
