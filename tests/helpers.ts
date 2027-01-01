@@ -99,17 +99,23 @@ async function open(page: Page, url: string): Promise<void> {
   });
 }
 
-/**
- * Wait without idling the page. In headless Chrome, animation frames only run while a call from the test is
- * pending, so waits are made inside the page rather than on the Node side.
- */
-export async function busy(page: Page, ms: number): Promise<void> {
-  for (let left = ms; left > 0; left -= 200) {
+/** Waits by the clock on the wall, for what does not follow the dive's own time, such as sound. */
+export async function wallClock(page: Page, ms: number): Promise<void> {
+  for (let left = ms; left > 0; left -= 200)
     await page.evaluate(
       (m) => new Promise<void>((r) => setTimeout(r, m)),
       Math.min(200, left),
     );
-  }
+}
+
+/**
+ * Wait without idling the page. In headless Chrome, animation frames only run while a call from the test is
+ * pending, so waits are made inside the page rather than on the Node side. After openFast() the wait is in the
+ * dive's own time, so that a slow machine gets as far as a fast one.
+ */
+export async function busy(page: Page, ms: number): Promise<void> {
+  if (await page.evaluate(() => !!window.fastClock)) return pass(page, ms);
+  await wallClock(page, ms);
   // A slow machine draws few frames in that time, and a dive goes on by 0.05 s at most in each.
   if (process.env.CARD_ONLY)
     await page.evaluate(

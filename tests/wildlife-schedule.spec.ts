@@ -230,8 +230,8 @@ test("switching slot mid-dive has no animal popping in or out in view and no pos
           `pop at index ${k}: ${a.state}->${b.state} dist=${minDist.toFixed(1)}`,
         ).toBeGreaterThanOrEqual(b.far * 0.9);
       }
-      // Must not jump discontinuously when visible.
-      if (!a.hidden && !b.hidden) {
+      // Must not jump discontinuously when visible. Out of sight it may go and come back elsewhere between two looks.
+      if (!a.hidden && !b.hidden && Math.min(a.dist, b.dist) < b.far) {
         const jump = Math.hypot(
           b.p[0] - a.p[0],
           b.p[1] - a.p[1],

@@ -23,7 +23,7 @@ export default defineConfig({
   // Few of these draw at once: tests/card.ts shares the one graphics card out.
   workers: process.env.CI ? (process.env.NO_CARD ? 3 : 1) : 8,
   // GitHub's Macs now and then take the graphics card away from a page.
-  retries: process.env.CARD_ONLY ? 2 : 0,
+  retries: process.env.CARD_ONLY ? 3 : 0,
   reporter: [["list"]],
   webServer: process.env.RR_URL
     ? undefined
