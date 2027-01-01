@@ -21,7 +21,7 @@ export default defineConfig({
   timeout: process.env.CI ? 300_000 : 120_000,
   fullyParallel: true,
   // Few of these draw at once: tests/card.ts shares the one graphics card out.
-  workers: process.env.CI ? (process.env.NO_CARD ? 3 : 2) : 8,
+  workers: process.env.CI ? (process.env.NO_CARD ? 3 : 1) : 8,
   // GitHub's Macs now and then take the graphics card away from a page.
   retries: process.env.CARD_ONLY ? 2 : 0,
   reporter: [["list"]],

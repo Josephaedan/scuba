@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
+      # a Mac that has not come after 15 minutes is given up on, and more than two at once seldom come
+      max-parallel: 2
       matrix:
         part: [1, 2, 3, 4, 5]
     env:
