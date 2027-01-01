@@ -42,7 +42,7 @@ export function guard(page: Page) {
 
 /** Load the page and wait until the reef is built and the first frames have run. */
 export async function openDive(page: Page, url = target): Promise<void> {
-  await takeCard(page);
+  await takeCard();
   await open(page, url);
 }
 

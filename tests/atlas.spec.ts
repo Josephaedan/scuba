@@ -213,8 +213,10 @@ test("dive screen compass tape, arrow, heading, coordinates and depth follow the
   expect(before.hdg).toMatch(/^\d+°$/);
   expect(before.ndl).toMatch(/(min|DECO)$/);
   expect(Math.abs(parseFloat(before.dep) - before.camDepth)).toBeLessThan(0.3);
-  await expect(page.locator("#log b")).toContainText("0 of ");
-  await expect(page.locator("#log b")).toContainText("species found");
+  // what is before the diver at the start may already have been named
+  await expect(page.locator("#log b")).toHaveText(
+    /^[0-3] of \d{2,} species found$/,
+  );
 
   // Turn right with D: heading, tape transform and diver arrow rotate
   await page.keyboard.down("KeyD");
