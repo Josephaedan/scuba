@@ -399,7 +399,8 @@ export function buildScene(
   if (chosenLook === "natural") {
     const grown = stands([...inst, ...added], T.field);
     inst.length = 0;
-    for (const o of grown) inst.push(o);
+    const keep = Number(new URLSearchParams(location.search).get("keep") ?? 1); // share of growth drawn, for measuring
+    for (const [i, o] of grown.entries()) if ((i * 0.618034) % 1 < keep) inst.push(o);
     added.length = 0;
   }
   const corals = createCorals(dev, {
