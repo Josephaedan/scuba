@@ -1,6 +1,7 @@
 // Render and compute pipelines. Attribute layouts and blend settings are the prototype's, unchanged.
 import { ANIMAL, MOUTH } from "../shaders/animal";
 import { boidShader } from "../shaders/boids";
+import { CHOOSE } from "../shaders/choose";
 import { reefShader } from "../shaders/reef";
 import { softCoralShader } from "../shaders/softcoral";
 import { VEGETATION } from "../shaders/vegetation";
@@ -301,6 +302,19 @@ export function seatPipeline(
       compute: {
         module: mod(dev, terrain + query, "seat"),
         entryPoint: "seat",
+      },
+    }),
+  );
+}
+
+/** Chooses which growth is drawn (shaders/choose.ts). Made only for the natural look. */
+export function choosePipeline(dev: GPUDevice): Promise<GPUComputePipeline> {
+  return quiet(
+    dev.createComputePipelineAsync({
+      layout: "auto",
+      compute: {
+        module: mod(dev, CHOOSE, "choose growth"),
+        entryPoint: "choose",
       },
     }),
   );

@@ -4,7 +4,7 @@ import { hypot2, hypot3 } from "../maths/hypot";
 import type { Vec, Vec3 } from "../maths/types";
 import { wrecks, type Site } from "../config/parse";
 import { hex } from "../maths/colour";
-import { COARSE, FINE } from "../shaders/detail";
+import { SEEN } from "../shaders/choose";
 import { add } from "../maths/vec";
 import { buf, VB } from "../render/gpu";
 import { REEF_STRIDE } from "./builder";
@@ -17,6 +17,15 @@ import { isNatural } from "../materials/presets";
 import { lighterSoft, lighterSolid } from "./lighter";
 import { planted } from "./stands";
 import { growthFade, growthKeep } from "../app/quality";
+import {
+  createChooser,
+  room,
+  unseen,
+  type ChosenKind,
+  type PictureEdges,
+  type Sight,
+} from "./choose";
+import { drawnAt } from "./seated";
 import {
   findCoral,
   hash,
@@ -53,33 +62,8 @@ const LOBED: Record<string, readonly (readonly [number, number])[]> = {
     [14, 16],
   ],
 };
-/** Size over distance at which each lighter level takes over. */
-const SEEN = { 3: [0.09, 0.06], 4: [0.036, 0.022] };
 /** Added to a vertex's part number on the shapes made for the magnified view; shaders/reef takes it off. */
 const CLOSE = 16;
-
-/** A share of the fine or coarse part of the rock's shape, as the reef's vertex shader fades it. */
-const share = ([from, to]: readonly number[], d: number): number => {
-  const t = Math.min(1, Math.max(0, (d - from) / (to - from)));
-  return 1 - t * t * (3 - 2 * t);
-};
-
-/**
- * Where a piece is drawn when seen from this far, written to the start of `out`: it moves with the shape of the
- * rock under it.
- */
-export function drawnAt<T extends number[] | Float32Array>(
-  o: Growth,
-  distance: number,
-  out: T,
-): T {
-  const s = o.seat,
-    coarse = s ? share(COARSE, distance) : 0,
-    fine = s ? share(FINE, distance) : 0;
-  for (let k = 0; k < 3; k++)
-    out[k] = o.p[k] + (s ? s[k] * coarse + s[k + 4] * fine : 0);
-  return out;
-}
 
 /** A piece's colour as its instance row holds it, three numbers. */
 export function tintOf(p: Growth, sp: number, morph: number): number[] {
@@ -119,30 +103,6 @@ export interface Specimen {
   drawn: Drawn[];
 }
 
-/** The picture's edges: a piece wholly past one of them is not sent to the card. */
-export interface PictureEdges {
-  eye: Vec;
-  F: Vec;
-  Rt: Vec;
-  U: Vec;
-  /** Half the picture's height one metre ahead, and its width to its height. */
-  tn: number;
-  asp: number;
-}
-
-/** Whether a ball lies wholly outside the picture. */
-function unseen(v: PictureEdges, p: ArrayLike<number>, r: number): boolean {
-  const x = p[0] - v.eye[0],
-    y = p[1] - v.eye[1],
-    z = p[2] - v.eye[2],
-    ahead = x * v.F[0] + y * v.F[1] + z * v.F[2];
-  if (ahead < -r) return true;
-  const outside = (side: Vec, half: number) =>
-    Math.abs(x * side[0] + y * side[1] + z * side[2]) - ahead * half >
-    r * hypot2(1, half);
-  return outside(v.Rt, v.tn * v.asp) || outside(v.U, v.tn);
-}
-
 interface Mesh {
   vertices: GPUBuffer;
   indices: GPUBuffer | undefined;
@@ -157,10 +117,19 @@ interface Bucket {
   d: Float32Array;
   b: GPUBuffer;
   n: number;
+  /** Which shape of the chooser's this is, and at which level. */
+  chosen?: [kind: number, level: number];
 }
 
 export interface Corals {
   specimen: Specimen | undefined;
+  /**
+   * On a site with the natural look the graphics card goes through the placed pieces (growth/choose.ts). The page then
+   * adds only what this leaves out: what the magnified view looks at, and the seabed's growth.
+   */
+  choose?(pass: GPUComputePassEncoder, sight: Sight): void;
+  /** How many of each shape the card drew at each level in the last frame, and the page's own count. For the tests. */
+  counted?(): Promise<{ card: number[][]; page: number[][] }>;
   /** Starts a frame, in a time slot, with the current sun direction for dynamic shadows. */
   begin(
     slot: TimeSlot,
@@ -209,6 +178,7 @@ export interface Corals {
     reef: GPURenderPipeline,
     rock: GPUBindGroupEntry[],
     current?: GPUBuffer,
+    choose?: GPUComputePipeline,
   ): void;
   /** How far from its own point a piece rests on the rock, m; below zero for one that lies flat on it. */
   footing(o: Growth): number;
@@ -408,26 +378,52 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     count.set(k, (count.get(k) ?? 0) + 1);
   });
 
+  const ownLods = (sp: number) => {
+    const { id, lods } = SPECIES[sp].data;
+    return (natural && LOBED[id]) || lods;
+  };
+  // The pieces the card goes through by itself, and their shapes.
+  const chosen: ChosenKind[] = [],
+    chosenAt = new Map<string, number>(),
+    byCard = natural && o.pieces.length > 0;
   // buckets[species][variant][level]
   const buckets: Bucket[][][] = SPECIES.map((s, sp) => {
     if (!used(sp)) return [];
     return Array.from({ length: s.data.variants + wreckShapes(sp) }, (_, v) => {
       // one more for the specimen
-      const cap = (count.get(`${sp}/${v}`) ?? 0) + (sp === shown ? 1 : 0);
+      const placed = count.get(`${sp}/${v}`) ?? 0,
+        cap = placed + (sp === shown ? 1 : 0);
       // a shape no piece has is not built
       if (!cap) return [];
-      return levels.map((level) => ({
+      const kind = byCard && placed ? chosen.length : undefined,
+        // what the page adds to those is the seabed's, and grows as it is needed
+        room = byCard ? Math.min(cap, 8) : cap;
+      const made = levels.map((level): Bucket => ({
         soft: sp < SOFT.length,
         mesh: build(sp, v, level),
-        d: new Float32Array(cap * ROW),
+        d: new Float32Array(room * ROW),
         b: dev.createBuffer({
-          size: cap * ROW * 4,
+          size: room * ROW * 4,
           usage: VB | GPUBufferUsage.COPY_DST,
         }),
         n: 0,
+        chosen: kind === undefined ? undefined : [kind, level],
       }));
+      if (kind !== undefined) {
+        chosenAt.set(`${sp}/${v}`, kind);
+        chosen.push({
+          sp,
+          pieces: placed,
+          ext: 0,
+          lods: ownLods(sp),
+          counts: made.map((b) => b.mesh.count),
+        });
+      }
+      return made;
     });
   });
+  // a species' reach is that of all its shapes, known once they are made
+  for (const k of chosen) k.ext = extents[k.sp];
   // Nearest detail level first, so what is behind it fails the depth test early. The reef's pieces go first,
   // as they are opaque and nearest the rock.
   const byLevel = levels
@@ -561,26 +557,16 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     b.n++;
   };
   /**
-   * Chooses the level or, inside a crossfade band, two levels. The new one dithers in over the first half of
-   * the band and only then does the old one dither out. One of them is always whole, so there is no
-   * see-through speckle where their shapes differ.
+   * The level or, inside a crossfade band, two levels, each with its fade. The new one dithers in over the first half
+   * of the band and only then does the old one dither out. One of them is always whole, so there is no
+   * see-through speckle where their shapes differ. shaders/choose.ts has the same rule for the natural look.
    */
-  const select = (
+  const levelsAt = (
     sp: number,
-    variant: number,
-    row: Float32Array,
+    size: number,
     distance: number,
-    drawn?: Drawn[],
-    fadeMul = 1,
-  ) => {
-    const put = (level: number, fade: number) => {
-      const f = fadeMul >= 1 ? fade : fade >= 0 ? fade * fadeMul : fade;
-      push(sp, variant, level, row, f);
-      drawn?.push({ level, fade: f });
-    };
-    const { id, lods } = SPECIES[sp].data,
-      own = (natural && LOBED[id]) || lods,
-      size = row[3],
+  ): [level: number, fade: number][] => {
+    const own = ownLods(sp),
       // small corals take their lighter shapes sooner, for they look as large as a great one much further off
       sooner = natural ? Math.min(1, Math.max(0.35, size / 0.6)) : 1,
       steps = natural ? own.length + 2 : own.length;
@@ -599,20 +585,52 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       last = to;
       if (distance >= to) continue;
       const f = (distance - from) / (to - from);
-      if (f > 0) {
-        put(level, f > 0.5 ? 1 - 2 * f : 1);
-        put(level + 1, Math.min(1, 2 * f));
-        return;
-      }
+      if (f > 0)
+        return [
+          [level, f > 0.5 ? 1 - 2 * f : 1],
+          [level + 1, Math.min(1, 2 * f)],
+        ];
       break;
     }
-    put(level, 1);
+    return [[level, 1]];
+  };
+  const select = (
+    sp: number,
+    variant: number,
+    row: Float32Array,
+    distance: number,
+    drawn?: Drawn[],
+    fadeMul = 1,
+  ) => {
+    for (const [level, fade] of levelsAt(sp, row[3], distance)) {
+      const f = fadeMul >= 1 ? fade : fade >= 0 ? fade * fadeMul : fade;
+      push(sp, variant, level, row, f);
+      drawn?.push({ level, fade: f });
+    }
   };
 
   const sized = (p: Growth, sp: number): number => {
     const [sun, shade] = SPECIES[sp].data.habitat.sunShade;
     return p.s * (shade + (sun - shade) * p.l[1]);
   };
+
+  const chooser = byCard
+    ? createChooser(dev, {
+        pieces: o.pieces,
+        kinds: chosen,
+        kindOf: (i) =>
+          chosenAt.get(`${kinds[i]}/${variantOf(o.pieces[i], kinds[i])}`)!,
+        row: (i) =>
+          makeRow(o.pieces[i], kinds[i], morphOf(o.pieces[i], kinds[i])),
+        shadow: o.shadow,
+      })
+    : undefined;
+  const tally = () =>
+    chooser!.tally((kind, size, distance) =>
+      levelsAt(chosen[kind].sp, size, distance).map(([level]) => level),
+    );
+  /** Where each piece the card goes through is in its list. Only the tests ask. */
+  let places: Map<Growth, number> | undefined;
 
   let specimen: Specimen | undefined;
   if (shown >= 0) {
@@ -641,7 +659,20 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
 
   return {
     specimen,
-    use(s, r, rock, current) {
+    choose:
+      chooser &&
+      ((pass, sight) =>
+        chooser.choose(pass, sight, open, {
+          moved: sunVer,
+          dir: useBaked ? undefined : sunDir,
+          immediate: immediateSun,
+          ease: easeRate,
+        })),
+    counted:
+      chooser &&
+      (async () => ({ page: tally(), card: await chooser.counted() })),
+    use(s, r, rock, current, choose) {
+      if (choose) chooser?.use(choose);
       const group = (
         pipeline: GPURenderPipeline,
         entries: GPUBindingResource[],
@@ -704,10 +735,11 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       }
     },
     shadowStats() {
+      const card = chooser?.shade();
       return {
-        total: rows.size,
-        pending: remainingPending,
-        settling: settlingCount,
+        total: rows.size + (card?.total ?? 0),
+        pending: remainingPending + (card?.pending ?? 0),
+        settling: settlingCount + (card?.settling ?? 0),
       };
     },
     drawnStats() {
@@ -719,12 +751,24 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
             byLevel[l] += v[l].n;
             total += v[l].n;
           }
+      if (chooser)
+        for (const k of tally())
+          k.forEach((n, l) => {
+            byLevel[l] += n;
+            total += n;
+          });
       return { total, byLevel };
     },
     forget(o) {
       rows.delete(o);
     },
-    drew: (p) => rows.get(p)?.frame === frame,
+    drew(p) {
+      if (rows.get(p)?.frame === frame) return true;
+      if (!chooser) return false;
+      places ??= new Map(o.pieces.map((g, i) => [g, i]));
+      const i = places.get(p);
+      return i !== undefined && chooser.reached(i);
+    },
     add(p, distance, share = 1, seenAt = distance, close = false, grown = 1) {
       const fadeMul =
         share * (curDensity >= 1 ? 1 : growthFade(growthKeep(p.p), curDensity));
@@ -786,15 +830,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       // The shaders move corners: a surge and a current that bend the top, lumps, stirring tentacles.
       const ext = extents[r.sp],
         size = r.row[3];
-      if (
-        view &&
-        unseen(
-          view,
-          r.row,
-          size * (1.3 * ext + 0.3 + 4 * r.row[11] * ext * ext) + 0.3,
-        )
-      )
-        return;
+      if (view && unseen(view, r.row, room(size, ext, r.row[11]))) return;
       if (close && r.sp >= SOFT.length)
         push(r.sp, r.variant, 0, r.row, fadeMul, closeUp(r.sp, r.variant));
       else
@@ -853,7 +889,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     draw(p) {
       let last: boolean | undefined;
       for (const b of byLevel) {
-        if (!b.n) continue;
+        if (!b.n && !b.chosen) continue;
         if (b.soft !== last) {
           last = b.soft;
           p.setPipeline(last ? soft : reef);
@@ -861,9 +897,11 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         }
         const { mesh } = b;
         p.setVertexBuffer(0, mesh.vertices);
+        if (mesh.indices) p.setIndexBuffer(mesh.indices, "uint32");
+        if (b.chosen) chooser!.draw(p, ...b.chosen, !!mesh.indices);
+        if (!b.n) continue;
         p.setVertexBuffer(1, b.b);
         if (mesh.indices) {
-          p.setIndexBuffer(mesh.indices, "uint32");
           p.drawIndexed(mesh.count, b.n);
         } else p.draw(mesh.count, b.n);
       }

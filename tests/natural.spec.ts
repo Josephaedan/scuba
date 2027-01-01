@@ -15,6 +15,7 @@ import { reefShader } from "../src/shaders/reef";
 import { terrainLayered, terrainShader } from "../src/shaders/terrain";
 import { coatOf } from "../src/terrain/coat";
 import { buildTerrain } from "../src/terrain/mesh";
+import { guard, openDive, target } from "./helpers";
 
 const dir = resolve(import.meta.dirname, "../sites"),
   load = (id: string) =>
@@ -147,3 +148,25 @@ test("corals seen small are drawn with few triangles and keep their size", () =>
   }
   expect(seen).toBeGreaterThan(50);
 });
+
+for (const [id, view] of [
+  ["fujikawa-maru", "quality=full"],
+  ["fujikawa-maru", "quality=low&slot=earlyMorning"],
+  ["richelieu-rock", "quality=medium"],
+])
+  test(`the graphics card draws the corals the page would: ${id}, ${view}`, async ({
+    page,
+  }) => {
+    const g = guard(page);
+    await openDive(page, `${target}?site=${id}&t=1&dive=0&hud=0&${view}`);
+    const { card, page: own } = await page.evaluate(() =>
+      window.__reef.counted!(),
+    );
+    const sum = (x: number[][]) => x.flat().reduce((a, b) => a + b, 0),
+      total = sum(own),
+      apart = sum(card.map((k, i) => k.map((n, l) => Math.abs(n - own[i][l]))));
+    expect(total).toBeGreaterThan(500);
+    // the two round differently, so a piece just at an edge may fall either way
+    expect(apart).toBeLessThanOrEqual(Math.ceil(total * 0.001));
+    expect(g.problems, "page or GPU errors").toEqual([]);
+  });

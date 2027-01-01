@@ -5,7 +5,7 @@ import { siteCoral, SPECIES, speciesOf } from "../growth/zoo";
 import { PLANTS } from "../growth/plant-species";
 import type { SchoolEntry } from "../fish/types";
 import type { Growth } from "../growth/place";
-import { drawnAt } from "../growth/render";
+import { drawnAt } from "../growth/seated";
 import { growthFade, growthKeep } from "../app/quality";
 import { REACH } from "../shaders/detail";
 import type { Individual } from "./population";

@@ -138,6 +138,7 @@ A site may choose what grows on its rock and its wrecks with `surfaces`. A site 
 - **Boulder corals are plump, uneven lobes.** Real ones have pits and small even knobs. Those are left out on purpose: clusters of small holes or bumps are unpleasant for many people to look at. Keep to this when adding corals.
 - **Corals seen small are drawn light** (`src/growth/lighter.ts`). Two further levels of detail, at most about 360 and 75 triangles, are made from each coral's own shape and chosen by how large it looks.
 - **Far corals have their colour on the rock** (`src/terrain/coat.ts`). While the site loads, each point of the rock or hull takes the colours of the corals on it, which show from about 6 m away. The corals are still drawn until they are about four pixels high, and grow out of that colour from nothing. Do not shorten that range to save time: corals then visibly spring up.
+- **The graphics card chooses which corals to draw** (`src/shaders/choose.ts`, `src/growth/choose.ts`). Every frame it goes through all placed pieces, about 100,000 on the wreck, and writes out those in the picture at the right level of detail. The page still adds the seabed's growth and whatever the magnified view looks at. The page has the same rules for its own pieces (`levelsAt` in `src/growth/render.ts`), so change both together: a test compares their counts.
 
 ## Loading
 

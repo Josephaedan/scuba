@@ -1,4 +1,5 @@
 // Frame loop: steps the diver, the buddies, the fish and the schools, then draws one frame.
+import type { Sight } from "../growth/choose";
 import type { Growth } from "../growth/place";
 import { sight } from "../lighting/sight";
 import { hypot2, hypot3 } from "../maths/hypot";
@@ -130,6 +131,28 @@ export function createFrame(
       spots.set(group, at);
     }
     return at;
+  };
+  const nobody: Growth[] = [];
+  /** The placed pieces that the magnified view rests on, and a small animal's host too near for the card to draw. */
+  const byThePatch = (
+    patch: readonly number[] | null,
+    hosts: ReadonlySet<Growth>,
+    from: readonly number[],
+  ): Growth[] => {
+    if (!patch) return nobody;
+    const at = spotsOf(pieces),
+      [x, y, z] = patch,
+      near: Growth[] = [];
+    for (let i = 0; i < pieces.length; i++) {
+      const o = pieces[i],
+        d = hypot3(at[i * 4] - x, at[i * 4 + 1] - y, at[i * 4 + 2] - z);
+      if (
+        d < 0.25 + o.s ||
+        (d < 3 && hosts.has(o) && len(sub(o.p, from)) < 0.2 + o.s * 0.15)
+      )
+        near.push(o);
+    }
+    return near;
   };
   const schools = sc.schools;
   const { pT, pSea, pDepth, pF, pS, pN, pP, pB, pK, pD, pA, pBig, pSupple } =
@@ -572,7 +595,27 @@ export function createFrame(
     const cone = asp > 2 ? 0.3 : 0.42,
       // a little over, so that the squares never turn away what the lengths would keep
       beyond = far * far * 1.000001;
-    for (const group of [pieces, seabed.growth()]) {
+    const sighted: Sight = {
+      from,
+      look: own,
+      cone,
+      far,
+      growthFar: qState.growthFar,
+      density: qState.growthDensity,
+      lodBias: qState.growthLodBias,
+      eye: e,
+      F,
+      Rt,
+      U,
+      tn,
+      asp,
+      zoom,
+      zoomed: zoomed > 0,
+      patch,
+    };
+    // Where the graphics card goes through the placed pieces, only those the magnified view looks at are left.
+    const left = corals.choose ? byThePatch(patch, hosts, from) : pieces;
+    for (const group of [left, seabed.growth()]) {
       const at = spotsOf(group);
       for (let i = 0; i < group.length; i++) {
         const x = at[i * 4] - from[0],
@@ -639,6 +682,7 @@ export function createFrame(
 
     const en = dev.createCommandEncoder(),
       cpz = en.beginComputePass();
+    corals.choose?.(cpz, sighted);
     cpz.setPipeline(pB);
     for (const s of schools) {
       const baseAt = s.a(t);

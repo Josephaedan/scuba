@@ -12,4 +12,6 @@ export interface ReefHook {
   open(id: string): number;
   /** Counts of cached coral shadow states, for verifying initialization and convergence. */
   shadowStats(): { total: number; pending: number; settling: number };
+  /** How many of each coral shape the graphics card drew at each level, and how many the page reckons. Natural look only. */
+  counted?(): Promise<{ card: number[][]; page: number[][] }>;
 }

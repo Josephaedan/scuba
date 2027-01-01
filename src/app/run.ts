@@ -41,6 +41,7 @@ import {
   animalPipeline,
   supplePipeline,
   boidsPipeline,
+  choosePipeline,
   cullPipeline,
   diverPipeline,
   macroPipelines,
@@ -257,6 +258,7 @@ export function startScene(
       ? supplePipeline(dev, lit, o.animals === "graphic")
       : undefined,
     o.light === "sunlit" && !o.cutout ? createFinish(dev, fmt, lit) : undefined,
+    isNatural(site) ? choosePipeline(dev) : undefined,
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
 
@@ -678,6 +680,7 @@ export function buildScene(
           settings.timeSlot,
         ),
       shadowStats: () => corals.shadowStats(),
+      counted: corals.counted,
     };
     window.__coral = corals.specimen;
     window.__plant = vegetation.specimen;
@@ -768,6 +771,7 @@ export function buildScene(
     pShag,
     pSupple,
     finishing,
+    pChoose,
   ]: Awaited<typeof compiling>): void => {
     // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
     const lg = (p: GPURenderPipeline, ...x: GPUBindingResource[]) =>
@@ -856,6 +860,7 @@ export function buildScene(
         { binding: 9, resource: smpl },
       ],
       curBuf,
+      pChoose,
     );
     if (pVeg) vegetation.use(pVeg, curBuf);
     if (pShag)
