@@ -105,6 +105,8 @@ const loopPath = (l: NonNullable<Station["loop"]>): Path => ({
 
 /** The most animals of one kind that swim on their own, however abundant. */
 const MOST_ALONE = 200;
+/** How many times as many of a keep-its-place fish a shoal holds as would be scattered about. */
+const SHOAL = 6;
 /** Fish in a school each look at every other, every frame. This many looks for all schools together is the limit. */
 const MOST_LOOKS = 5000 ** 2;
 
@@ -164,8 +166,25 @@ function life(
         b: behaviour.steering,
       },
     };
-  const v = behaviour.speed,
-    n = Math.round(Math.min(MOST_ALONE, wanted));
+  const v = behaviour.speed;
+  // A fish that keeps its place shoals where the site gives it a school station, and many more of them than
+  // would be scattered about: sweepers in holds, anthias over decks. So does a roaming one given a spread.
+  const stays = behaviour.movement === "stay";
+  if (
+    station?.school &&
+    (stays || (behaviour.movement === "roam" && item.spread))
+  )
+    return {
+      size,
+      school: {
+        k: Math.round((wanted ?? 1) * (stays ? SHOAL : 1)),
+        a: centre(station.school),
+        h: item.spread ?? 0.8,
+        v: [v * 0.5, v],
+        b: [0.45, 1.6, 0.9, 0.15],
+      },
+    };
+  const n = Math.round(Math.min(MOST_ALONE, wanted));
   const { movement } = behaviour;
   if (movement === "rest" || movement === "crawl" || movement === "drift")
     return { n, size, v, b: movement };

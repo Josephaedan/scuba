@@ -1369,6 +1369,22 @@
             "on": "shade",
             "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses",
             "guess": true
+          },
+          {
+            "species": "radianthus-magnifica",
+            "count": 40,
+            "size": [0.4, 0.7],
+            "on": "top",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses (more growth)",
+            "guess": true
+          },
+          {
+            "species": "pavona-maldivensis",
+            "count": 260,
+            "size": [0.35, 0.8],
+            "on": "side",
+            "source": "iNaturalist records near the wreck, retrieved 2026-12-27; numbers, sizes and places are guesses (more growth)",
+            "guess": true
           }
         ]
       }
@@ -1468,82 +1484,336 @@
     {
       "id": "indian-lionfish",
       "records": 19,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.25,
+      "depth": {
+        "shallow": 14,
+        "deep": 30
+      },
+      "monthlyRecords": {
+        "counts": [75, 35, 45, 56, 48, 46, 87, 105, 64, 115, 113, 84],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Pterois%20miles&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-31",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in the northern Red Sea (26-30N, 32.5-35E) by month of year"
+      }
     },
     {
       "id": "longfin-batfish",
       "records": 14,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 4,
+      "monthlyRecords": {
+        "counts": [6, 3, 1, 6, 3, 4, 4, 1, 1, 9, 9, 6],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Platax%20teira&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-31",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in the northern Red Sea (26-30N, 32.5-35E) by month of year"
+      },
+      "spread": 1.4,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 27,
+            "swing": 0.8,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 18,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.128
+          },
+          "z": {
+            "middle": -41,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 6,
+          "depth": 13,
+          "z": -18
+        }
+      ]
     },
     {
       "id": "scorpaenopsis-oxycephala",
       "records": 9,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 2.5
     },
     {
       "id": "yellow-boxfish",
       "records": 6,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1
     },
     {
       "id": "gymnothorax-javanicus",
       "records": 6,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.75,
+      "depth": {
+        "shallow": 16,
+        "deep": 31
+      }
     },
     {
       "id": "linckia-multifora",
       "records": 5,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 2.5
     },
     {
       "id": "cirrhitichthys-oxycephalus",
       "records": 4,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.75
     },
     {
       "id": "pterocaesio-chrysozona",
       "records": 4,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 10,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 27.6,
+            "swing": 0.8,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 17.8,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.128
+          },
+          "z": {
+            "middle": -42,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 28.8,
+          "depth": 19,
+          "z": -42.5
+        },
+        {
+          "x": 14.5,
+          "depth": 20,
+          "z": 61.5
+        },
+        {
+          "x": -9,
+          "depth": 14,
+          "z": -22
+        }
+      ],
+      "spread": 1.3,
+      "size": 0.22
     },
     {
       "id": "abudefduf-vaigiensis",
       "records": 3,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 10,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 7,
+            "swing": 0.8,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 15.8,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.128
+          },
+          "z": {
+            "middle": -33,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 5.4,
+          "depth": 16,
+          "z": -33.6
+        },
+        {
+          "x": 23.4,
+          "depth": 19.4,
+          "z": -40.5
+        },
+        {
+          "x": 13.5,
+          "depth": 21.5,
+          "z": 60
+        },
+        {
+          "x": -2,
+          "depth": 18,
+          "z": 50
+        }
+      ],
+      "spread": 1.1
     },
     {
       "id": "turrum-fulvoguttatum",
       "records": 3,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 2.5,
+      "depth": {
+        "shallow": 9,
+        "deep": 26
+      }
     },
     {
       "id": "fistularia-commersonii",
       "records": 2,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.25
     },
     {
       "id": "caesio-caerulaurea",
       "records": 2,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 8,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 13.5,
+            "swing": 0.8,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 20.5,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.128
+          },
+          "z": {
+            "middle": 62,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 13,
+          "depth": 19,
+          "z": 59
+        },
+        {
+          "x": 9,
+          "depth": 18,
+          "z": 55
+        },
+        {
+          "x": -4,
+          "depth": 14,
+          "z": 62
+        }
+      ],
+      "spread": 1.6
     },
     {
       "id": "mulloidichthys-vanicolensis",
       "records": 2,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.5,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 15,
+            "swing": 2,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": {
+            "middle": 29.5,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.064
+          },
+          "z": {
+            "middle": -26,
+            "swing": 8,
+            "wave": "cos",
+            "rate": 0.04
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": -14,
+          "depth": 30,
+          "z": 34
+        }
+      ]
     },
     {
       "id": "ctenochaetus-striatus",
       "records": 2,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.75
     },
     {
       "id": "dascyllus-trimaculatus",
       "records": 1,
-      "stream": "own"
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": {
+            "middle": -6,
+            "swing": 1,
+            "wave": "sin",
+            "rate": 0.04
+          },
+          "depth": {
+            "middle": 16,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.064
+          },
+          "z": {
+            "middle": -6,
+            "swing": 2,
+            "wave": "cos",
+            "rate": 0.04
+          }
+        },
+        "guess": true
+      }
     },
     {
       "id": "balistoides-viridescens",
       "records": 1,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.25
     },
     {
       "id": "lethrinus-nebulosus",
@@ -1553,25 +1823,71 @@
     {
       "id": "cheilodipterus-macrodon",
       "records": 1,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.75,
+      "depth": {
+        "shallow": 18,
+        "deep": 31
+      }
     },
     {
       "id": "parupeneus-macronemus",
       "records": 1,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.25,
+      "depth": {
+        "shallow": 24,
+        "deep": 32
+      }
     },
     {
       "id": "hawksbill-turtle",
-      "stream": "own"
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": 4,
+          "depth": 13,
+          "z": -30,
+          "radius": {
+            "x": 16,
+            "z": 30
+          },
+          "rise": 2
+        },
+        "guess": true
+      },
+      "source": "https://en.wikipedia.org/wiki/SS_Thistlegorm (sea turtles among the common animals of the wreck; that it is this one is a guess)",
+      "guess": true
     },
     {
       "id": "green-turtle",
-      "stream": "own"
+      "stream": "own",
+      "station": {
+        "loop": {
+          "x": -3,
+          "depth": 16,
+          "z": 28,
+          "radius": {
+            "x": 20,
+            "z": 34
+          },
+          "rise": 2
+        },
+        "guess": true
+      },
+      "visit": {
+        "everyMinutes": 6,
+        "staysMinutes": 4,
+        "guess": true
+      },
+      "source": "https://en.wikipedia.org/wiki/SS_Thistlegorm (sea turtles among the common animals of the wreck; that it is this one is a guess)",
+      "guess": true
     },
     {
       "id": "hymenocera-picta",
       "records": 1,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1
     },
     {
       "id": "crimson-soldierfish",
@@ -1579,7 +1895,46 @@
       "scientificName": "Myripristis murdjan",
       "family": "squirrelfish",
       "records": 19,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 3,
+      "monthlyRecords": {
+        "counts": [26, 13, 20, 17, 22, 15, 38, 36, 29, 45, 22, 37],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Myripristis%20murdjan&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-31",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in the northern Red Sea (26-30N, 32.5-35E) by month of year"
+      },
+      "spread": 0.9,
+      "station": {
+        "school": {
+          "x": {
+            "middle": -2.2,
+            "swing": 0.8,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 24.3,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.128
+          },
+          "z": {
+            "middle": -44,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 2,
+          "depth": 24.5,
+          "z": -38
+        }
+      ]
     },
     {
       "id": "broomtail-wrasse",
@@ -1587,7 +1942,15 @@
       "scientificName": "Cheilinus lunulatus",
       "family": "wrasse",
       "records": 12,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 3,
+      "monthlyRecords": {
+        "counts": [43, 22, 43, 27, 30, 40, 48, 79, 40, 60, 53, 33],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Cheilinus%20lunulatus&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-31",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in the northern Red Sea (26-30N, 32.5-35E) by month of year"
+      }
     },
     {
       "id": "halfmoon-angelfish",
@@ -1595,15 +1958,15 @@
       "scientificName": "Pomacanthus maculosus",
       "family": "angelfish",
       "records": 9,
-      "stream": "own"
-    },
-    {
-      "id": "scissortail-sergeant",
-      "name": "Scissortail Sergeant",
-      "scientificName": "Abudefduf sexfasciatus",
-      "family": "damselfish",
-      "records": 8,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.75,
+      "monthlyRecords": {
+        "counts": [16, 7, 8, 13, 12, 22, 31, 27, 22, 28, 14, 24],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Pomacanthus%20maculosus&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-31",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in the northern Red Sea (26-30N, 32.5-35E) by month of year"
+      }
     },
     {
       "id": "striated-fusilier",
@@ -1611,7 +1974,57 @@
       "scientificName": "Caesio striata",
       "family": "fusilier",
       "records": 6,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 10,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 28,
+            "swing": 0.8,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 18.2,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.128
+          },
+          "z": {
+            "middle": -42,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 27,
+          "depth": 18.8,
+          "z": -41.5
+        },
+        {
+          "x": 1,
+          "depth": 14,
+          "z": -44
+        },
+        {
+          "x": 14,
+          "depth": 21,
+          "z": 62
+        }
+      ],
+      "monthlyRecords": {
+        "counts": [11, 0, 12, 8, 11, 8, 12, 16, 13, 20, 15, 17],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Caesio%20striata&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-31",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in the northern Red Sea (26-30N, 32.5-35E) by month of year"
+      },
+      "spread": 1.2,
+      "size": 0.26
     },
     {
       "id": "red-sea-bannerfish",
@@ -1619,45 +2032,82 @@
       "scientificName": "Heniochus intermedius",
       "family": "butterflyfish",
       "records": 5,
-      "stream": "own"
-    },
-    {
-      "id": "yellowmargin-moray",
-      "name": "Yellowmargin Moray",
-      "scientificName": "Gymnothorax flavimarginatus",
-      "family": "moray",
-      "records": 5,
-      "stream": "own"
+      "stream": "own",
+      "abundance": 3
     },
     {
       "id": "cheilinus-undulatus",
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.25,
+      "depth": {
+        "shallow": 10,
+        "deep": 30
+      }
     },
     {
       "id": "caranx-melampygus",
       "records": 3,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
-      "stream": "own"
+      "stream": "own",
+      "abundance": 10,
+      "spread": 1.8,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 29,
+            "swing": 0.8,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 17.6,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.128
+          },
+          "z": {
+            "middle": -42,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 4.5,
+          "depth": 14,
+          "z": -39
+        }
+      ]
     },
     {
       "id": "paracirrhites-forsteri",
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.25
     },
     {
       "id": "pearsonothuria-graeffei",
       "records": 2,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.25
     },
     {
       "id": "gymnothorax-flavimarginatus",
       "records": 5,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
-      "stream": "own"
+      "stream": "own",
+      "abundance": 1.25,
+      "depth": {
+        "shallow": 14,
+        "deep": 31
+      }
     },
     {
       "id": "naso-unicornis",
@@ -1682,6 +2132,845 @@
       "records": 1,
       "source": "catalogue/ss-thistlegorm/cc-by-nc.json",
       "stream": "own"
+    },
+    {
+      "id": "abudefduf-sexfasciatus",
+      "records": 8,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 10,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 6.4,
+            "swing": 0.8,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 15.9,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.128
+          },
+          "z": {
+            "middle": -32.8,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 7.8,
+          "depth": 16.2,
+          "z": -34
+        },
+        {
+          "x": 22.8,
+          "depth": 19.8,
+          "z": -39
+        },
+        {
+          "x": 13,
+          "depth": 20,
+          "z": 58
+        },
+        {
+          "x": -3,
+          "depth": 12,
+          "z": -28
+        }
+      ],
+      "spread": 1.1
+    },
+    {
+      "id": "taeniura-lymma",
+      "records": 6,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.75,
+      "depth": {
+        "shallow": 24,
+        "deep": 32
+      },
+      "monthlyRecords": {
+        "counts": [67, 26, 45, 46, 43, 47, 104, 110, 67, 98, 92, 64],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Taeniura%20lymma&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-31",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in the northern Red Sea (26-30N, 32.5-35E) by month of year"
+      }
+    },
+    {
+      "id": "neoniphon-sammara",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.75,
+      "depth": {
+        "shallow": 16,
+        "deep": 29
+      }
+    },
+    {
+      "id": "sphyraena-qenie",
+      "abundance": 5,
+      "stream": "own",
+      "station": {
+        "school": {
+          "x": {
+            "middle": 3.5,
+            "swing": 0.8,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 13.6,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.128
+          },
+          "z": {
+            "middle": -40,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "source": "https://en.wikipedia.org/wiki/SS_Thistlegorm (CC BY-SA 4.0), retrieved 2026-12-31: lists barracuda among the common animals of the wreck, naming no species; that it is this one is a guess",
+      "guess": true,
+      "spread": 3,
+      "alsoAt": [
+        {
+          "x": -13,
+          "depth": 13,
+          "z": -10
+        }
+      ]
+    },
+    {
+      "id": "caesio-suevica",
+      "name": "Suez Fusilier",
+      "scientificName": "Caesio suevica",
+      "family": "fusilier",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 10,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 28.4,
+            "swing": 0.8,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 19,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.128
+          },
+          "z": {
+            "middle": -41,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 15,
+          "depth": 19.6,
+          "z": 59
+        },
+        {
+          "x": 6,
+          "depth": 10,
+          "z": -22
+        }
+      ],
+      "spread": 1.3,
+      "size": 0.26
+    },
+    {
+      "id": "flavocaranx-bajad",
+      "name": "Orange-spotted Trevally",
+      "scientificName": "Flavocaranx bajad",
+      "family": "jack",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.5,
+      "depth": {
+        "shallow": 10,
+        "deep": 26
+      }
+    },
+    {
+      "id": "platax-orbicularis",
+      "name": "Round Batfish",
+      "scientificName": "Platax orbicularis",
+      "family": "batfish",
+      "records": 3,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.25,
+      "depth": {
+        "shallow": 9,
+        "deep": 19
+      }
+    },
+    {
+      "id": "tursiops-aduncus",
+      "name": "Indo-Pacific Bottlenose Dolphin",
+      "scientificName": "Tursiops aduncus",
+      "family": "dolphin",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 0.6,
+      "nearbyOnly": true,
+      "station": {
+        "loop": {
+          "x": 0,
+          "depth": 6,
+          "z": 0,
+          "radius": {
+            "x": 34,
+            "z": 56
+          },
+          "rise": 2
+        },
+        "guess": true
+      },
+      "visit": {
+        "everyMinutes": 12,
+        "staysMinutes": 2,
+        "guess": true
+      }
+    },
+    {
+      "id": "pempheris-tominagai",
+      "name": "Yellowtail Sweeper",
+      "scientificName": "Pempheris tominagai",
+      "family": "cardinalfish",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0); https://en.wikipedia.org/wiki/SS_Thistlegorm and dive guides, e.g. https://www.liveaboard.com/diving/egypt/thistlegorm (retrieved 2027-01-01): sweepers, glassfish and soldierfish shoal in the holds; which species, numbers and places are guesses",
+      "stream": "own",
+      "abundance": 10,
+      "size": 0.12,
+      "spread": 0.8,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 0.5,
+            "swing": 0.8,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 23.2,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.128
+          },
+          "z": {
+            "middle": -43.5,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": -1.2,
+          "depth": 23.4,
+          "z": -43
+        },
+        {
+          "x": 1.8,
+          "depth": 23.5,
+          "z": -43.2
+        },
+        {
+          "x": 1,
+          "depth": 24,
+          "z": -52
+        },
+        {
+          "x": -2,
+          "depth": 24,
+          "z": -35
+        }
+      ]
+    },
+    {
+      "id": "cheilodipterus-lachneri",
+      "name": "Aqaba Cardinalfish",
+      "scientificName": "Cheilodipterus lachneri",
+      "family": "cardinalfish",
+      "records": 3,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 4.25,
+      "depth": {
+        "shallow": 18,
+        "deep": 31
+      }
+    },
+    {
+      "id": "sargocentron-diadema",
+      "name": "Crown Squirrelfish",
+      "scientificName": "Sargocentron diadema",
+      "family": "squirrelfish",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.25,
+      "depth": {
+        "shallow": 16,
+        "deep": 30
+      }
+    },
+    {
+      "id": "pteropterus-cinctus",
+      "name": "Red Sea Clearfin Lionfish",
+      "scientificName": "Pteropterus cinctus",
+      "family": "lionfish",
+      "records": 4,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.25,
+      "depth": {
+        "shallow": 16,
+        "deep": 31
+      }
+    },
+    {
+      "id": "pseudanthias-squamipinnis",
+      "name": "Lyretail Anthias",
+      "scientificName": "Pseudanthias squamipinnis",
+      "family": "grouper",
+      "records": 9,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 10,
+      "size": 0.13,
+      "monthlyRecords": {
+        "counts": [81, 41, 50, 57, 49, 45, 83, 122, 48, 137, 95, 99],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Pseudanthias%20squamipinnis&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-31",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in the northern Red Sea (26-30N, 32.5-35E) by month of year"
+      },
+      "spread": 1.1,
+      "station": {
+        "school": {
+          "x": {
+            "middle": 6.6,
+            "swing": 0.8,
+            "wave": "sin",
+            "rate": 0.08
+          },
+          "depth": {
+            "middle": 16,
+            "swing": 0.3,
+            "wave": "sin",
+            "rate": 0.128
+          },
+          "z": {
+            "middle": -33,
+            "swing": 1.2,
+            "wave": "cos",
+            "rate": 0.08
+          }
+        },
+        "guess": true
+      },
+      "alsoAt": [
+        {
+          "x": 5.6,
+          "depth": 16.1,
+          "z": -33.8
+        },
+        {
+          "x": 6.2,
+          "depth": 16.4,
+          "z": -35
+        },
+        {
+          "x": 23.6,
+          "depth": 19.6,
+          "z": -40
+        }
+      ]
+    },
+    {
+      "id": "chaetodon-paucifasciatus",
+      "name": "Crown Butterflyfish",
+      "scientificName": "Chaetodon paucifasciatus",
+      "family": "butterflyfish",
+      "records": 4,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 3
+    },
+    {
+      "id": "chaetodon-fasciatus",
+      "name": "Red Sea Raccoon Butterflyfish",
+      "scientificName": "Chaetodon fasciatus",
+      "family": "butterflyfish",
+      "records": 4,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 3,
+      "size": 0.19
+    },
+    {
+      "id": "chaetodon-austriacus",
+      "name": "Exquisite Butterflyfish",
+      "scientificName": "Chaetodon austriacus",
+      "family": "butterflyfish",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.25,
+      "size": 0.12
+    },
+    {
+      "id": "chaetodon-auriga",
+      "name": "Threadfin Butterflyfish",
+      "scientificName": "Chaetodon auriga",
+      "family": "butterflyfish",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.25,
+      "size": 0.18
+    },
+    {
+      "id": "chaetodon-semilarvatus",
+      "name": "Masked Butterflyfish",
+      "scientificName": "Chaetodon semilarvatus",
+      "family": "butterflyfish",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.25,
+      "size": 0.2
+    },
+    {
+      "id": "zebrasoma-desjardinii",
+      "name": "Indian Sailfin Tang",
+      "scientificName": "Zebrasoma desjardinii",
+      "family": "surgeonfish",
+      "records": 4,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 2.5,
+      "size": 0.25
+    },
+    {
+      "id": "acanthurus-gahhm",
+      "name": "Black Surgeonfish",
+      "scientificName": "Acanthurus gahhm",
+      "family": "surgeonfish",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1
+    },
+    {
+      "id": "scarus-ferrugineus",
+      "name": "Rusty Parrotfish",
+      "scientificName": "Scarus ferrugineus",
+      "family": "parrotfish",
+      "records": 4,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 3
+    },
+    {
+      "id": "scarus-niger",
+      "records": 3,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.75
+    },
+    {
+      "id": "scarus-fuscopurpureus",
+      "name": "Purple-brown Parrotfish",
+      "scientificName": "Scarus fuscopurpureus",
+      "family": "parrotfish",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.25,
+      "size": 0.3
+    },
+    {
+      "id": "pseudobalistes-fuscus",
+      "name": "Blue Triggerfish",
+      "scientificName": "Pseudobalistes fuscus",
+      "family": "triggerfish",
+      "records": 4,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.75,
+      "size": 0.4
+    },
+    {
+      "id": "sufflamen-albicaudatum",
+      "name": "Bluethroat Triggerfish",
+      "scientificName": "Sufflamen albicaudatum",
+      "family": "triggerfish",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.25,
+      "size": 0.18
+    },
+    {
+      "id": "aluterus-scriptus",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "depth": {
+        "shallow": 8,
+        "deep": 22
+      }
+    },
+    {
+      "id": "epibulus-insidiator",
+      "records": 3,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1
+    },
+    {
+      "id": "coris-aygula",
+      "name": "Clown Coris",
+      "scientificName": "Coris aygula",
+      "family": "wrasse",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "size": 0.35
+    },
+    {
+      "id": "thalassoma-rueppellii",
+      "name": "Klunzinger's Wrasse",
+      "scientificName": "Thalassoma rueppellii",
+      "family": "wrasse",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 2.5,
+      "size": 0.14
+    },
+    {
+      "id": "bodianus-anthioides",
+      "name": "Lyretail Hogfish",
+      "scientificName": "Bodianus anthioides",
+      "family": "wrasse",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "size": 0.18
+    },
+    {
+      "id": "concholabrus-quinquecinctus",
+      "name": "Red Sea Redbreasted Wrasse",
+      "scientificName": "Concholabrus quinquecinctus",
+      "family": "wrasse",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "size": 0.14
+    },
+    {
+      "id": "pseudocheilinus-hexataenia",
+      "name": "Sixline Wrasse",
+      "scientificName": "Pseudocheilinus hexataenia",
+      "family": "wrasse",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.25,
+      "size": 0.07
+    },
+    {
+      "id": "paracheilinus-octotaenia",
+      "name": "Red Sea Flasher Wrasse",
+      "scientificName": "Paracheilinus octotaenia",
+      "family": "wrasse",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 2.5,
+      "size": 0.08
+    },
+    {
+      "id": "neopomacentrus-miryae",
+      "name": "Miry's Demoiselle",
+      "scientificName": "Neopomacentrus miryae",
+      "family": "damselfish",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 3.5
+    },
+    {
+      "id": "pomacentrus-trichrourus",
+      "name": "Paletail Damsel",
+      "scientificName": "Pomacentrus trichrourus",
+      "family": "damselfish",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.75
+    },
+    {
+      "id": "dascyllus-marginatus",
+      "name": "Red Sea Dascyllus",
+      "scientificName": "Dascyllus marginatus",
+      "family": "damselfish",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1,
+      "size": 0.06
+    },
+    {
+      "id": "canthigaster-cyanospilota",
+      "name": "Blue-spotted Toby",
+      "scientificName": "Canthigaster cyanospilota",
+      "family": "pufferfish",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.25,
+      "size": 0.09
+    },
+    {
+      "id": "ostracion-cyanurus",
+      "name": "Bluetail Boxfish",
+      "scientificName": "Ostracion cyanurus",
+      "family": "boxfish",
+      "records": 3,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "size": 0.12
+    },
+    {
+      "id": "corythoichthys-flavofasciatus",
+      "name": "Network Pipefish",
+      "scientificName": "Corythoichthys flavofasciatus",
+      "family": "pipefish",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1,
+      "size": 0.15
+    },
+    {
+      "id": "corythoichthys-schultzi",
+      "name": "Schultz's Pipefish",
+      "scientificName": "Corythoichthys schultzi",
+      "family": "pipefish",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1,
+      "size": 0.13
+    },
+    {
+      "id": "acanthopagrus-bifasciatus",
+      "name": "Doublebar Bream",
+      "scientificName": "Acanthopagrus bifasciatus",
+      "family": "snapper",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 0.8,
+      "size": 0.3
+    },
+    {
+      "id": "monotaxis-grandoculis",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 0.6
+    },
+    {
+      "id": "parupeneus-cyclostomus",
+      "name": "Goldsaddle Goatfish",
+      "scientificName": "Parupeneus cyclostomus",
+      "family": "goatfish",
+      "records": 3,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.25,
+      "size": 0.3
+    },
+    {
+      "id": "epinephelus-malabaricus",
+      "name": "Malabar Grouper",
+      "scientificName": "Epinephelus malabaricus",
+      "family": "grouper",
+      "records": 3,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 0.5,
+      "size": 0.9
+    },
+    {
+      "id": "cephalopholis-sexmaculata",
+      "name": "Saddle Grouper",
+      "scientificName": "Cephalopholis sexmaculata",
+      "family": "grouper",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 0.5,
+      "size": 0.35
+    },
+    {
+      "id": "plectropomus-marisrubri",
+      "name": "Red Sea Leopard Grouper",
+      "scientificName": "Plectropomus marisrubri",
+      "family": "grouper",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 0.5,
+      "size": 0.55
+    },
+    {
+      "id": "papilloculiceps-longiceps",
+      "name": "Indian Ocean Crocodilefish",
+      "scientificName": "Papilloculiceps longiceps",
+      "family": "lizardfish",
+      "records": 18,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 3.5,
+      "size": 0.6,
+      "depth": {
+        "shallow": 16,
+        "deep": 32
+      },
+      "monthlyRecords": {
+        "counts": [14, 8, 6, 21, 12, 17, 25, 28, 25, 33, 18, 19],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Papilloculiceps%20longiceps&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-31",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in the northern Red Sea (26-30N, 32.5-35E) by month of year"
+      }
+    },
+    {
+      "id": "saurida-gracilis",
+      "name": "Slender Lizardfish",
+      "scientificName": "Saurida gracilis",
+      "family": "lizardfish",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "size": 0.2
+    },
+    {
+      "id": "synanceia-verrucosa",
+      "name": "Reef Stonefish",
+      "scientificName": "Synanceia verrucosa",
+      "family": "scorpionfish",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1.25,
+      "size": 0.25
+    },
+    {
+      "id": "torpedo-panthera",
+      "name": "Leopard Torpedo",
+      "scientificName": "Torpedo panthera",
+      "family": "ray",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "size": 0.5,
+      "depth": {
+        "shallow": 24,
+        "deep": 32
+      }
+    },
+    {
+      "id": "gomophia-egyptiaca",
+      "name": "Egyptian Sea Star",
+      "scientificName": "Gomophia egyptiaca",
+      "family": "sea-star",
+      "records": 6,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 2.5,
+      "size": 0.1
+    },
+    {
+      "id": "ecsenius-frontalis",
+      "name": "Smoothfin Blenny",
+      "scientificName": "Ecsenius frontalis",
+      "family": "goby",
+      "records": 2,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1
+    },
+    {
+      "id": "ecsenius-dentex",
+      "name": "Dentex Blenny",
+      "scientificName": "Ecsenius dentex",
+      "family": "goby",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1,
+      "size": 0.06
+    },
+    {
+      "id": "chromodoris-quadricolor",
+      "name": "Pyjama Slug",
+      "scientificName": "Chromodoris quadricolor",
+      "family": "nudibranch",
+      "records": 12,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1,
+      "monthlyRecords": {
+        "counts": [18, 16, 13, 18, 22, 39, 32, 27, 23, 33, 56, 18],
+        "source": "https://api.inaturalist.org/v1/observations/histogram?taxon_name=Chromodoris%20quadricolor&verifiable=true&captive=false&license=cc0,cc-by,cc-by-nc&interval=month_of_year&date_field=observed&swlat=26&swlng=32.5&nelat=30&nelng=35",
+        "licence": "CC-BY-NC-4.0",
+        "retrieved": "2026-12-31",
+        "note": "iNaturalist verifiable observations (CC0, CC BY, CC BY-NC) in the northern Red Sea (26-30N, 32.5-35E) by month of year"
+      }
+    },
+    {
+      "id": "halgerda-paulayi",
+      "name": "Halgerda paulayi",
+      "scientificName": "Halgerda paulayi",
+      "family": "nudibranch",
+      "records": 7,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)",
+      "stream": "own",
+      "abundance": 1
     }
   ],
   "corals": [
@@ -1692,7 +2981,7 @@
       "scientificName": "Dendronephthya hemprichi",
       "records": 4,
       "morphs": [0, 1, 2, 3, 6],
-      "source": "iNaturalist, within a few km of the wreck, retrieved 2026-12-27"
+      "source": "iNaturalist, within a few km of the wreck, retrieved 2026-12-27; https://doi.org/10.1371/journal.pone.0282239 (PLOS ONE 2023, CC BY 4.0): divers' surveys of the wreck 2007-2014 count soft tree coral among the taxa most seen"
     },
     {
       "id": "sarcophyton",
@@ -1701,6 +2990,54 @@
       "scientificName": "Sarcophyton sp.",
       "records": 1,
       "source": "iNaturalist, within a few km of the wreck, retrieved 2026-12-27"
+    },
+    {
+      "id": "pocillopora",
+      "kind": "hard-coral",
+      "name": "Cauliflower Coral",
+      "scientificName": "Pocillopora verrucosa",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "pavona-maldivensis",
+      "kind": "hard-coral",
+      "name": "Lettuce Coral",
+      "scientificName": "Pavona maldivensis",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "tubastraea-micranthus",
+      "kind": "sun-coral",
+      "name": "Black Sun Coral",
+      "scientificName": "Tubastraea micranthus",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "monanchora-clathrata",
+      "kind": "sponge",
+      "name": "Red Boring Sponge",
+      "scientificName": "Pione mussae",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "tube-sponge",
+      "kind": "sponge",
+      "name": "Green Tube Sponge",
+      "scientificName": "Amphimedon paraviridis",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
+    },
+    {
+      "id": "radianthus-magnifica",
+      "kind": "anemone",
+      "name": "Sebae Anemone",
+      "scientificName": "Radianthus crispa",
+      "records": 1,
+      "source": "catalogue/ss-thistlegorm/cc-by-nc.json (iNaturalist within 0.5 km, retrieved 2026-12-22, CC-BY-NC-4.0)"
     }
   ]
 }
