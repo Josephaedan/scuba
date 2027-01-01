@@ -25,7 +25,8 @@ function faceAnimal(
         [-0.6, 0.55, -0.6],
       ]) {
         const eye = a.p.map((x, i) => x + d[i]);
-        let clear = smp(eye) > 0.75;
+        // near enough to the reef for the hint, and not pushed off it
+        let clear = smp(eye) > 0.75 && smp(eye) < 1.2;
         for (let t = 0.1; clear && t < 0.9; t += 0.1)
           clear = smp(a.p.map((x, i) => x + d[i] * t)) > 0.02;
         if (!clear) continue;
