@@ -17,7 +17,15 @@ import {
   type CurrentConfig,
 } from "../src/swim/current";
 import { makeSwim } from "../src/swim/swim";
-import { busy, guard, openDive, openFast, pass, target } from "./helpers";
+import {
+  busy,
+  capturesDir,
+  guard,
+  openDive,
+  openFast,
+  pass,
+  target,
+} from "./helpers";
 
 const DIVE_SITES = [
   "richelieu-rock",
@@ -30,7 +38,7 @@ const DIVE_SITES = [
 const readSite = (name: string) =>
   parseSite(JSON.parse(readFileSync(resolve("sites", `${name}.json`), "utf8")));
 
-const keptDir = "C:/Users/josep/.t3/kept-test-output/scuba/currents";
+const keptDir = resolve(capturesDir, "currents");
 
 test.describe("current unit model and site data", () => {
   test("all dive-ready sites have current settings with source or guess", () => {

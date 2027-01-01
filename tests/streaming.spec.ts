@@ -3,7 +3,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { capturesDir, guard, openDive, openFast, target } from "./helpers";
+import {
+  capturesDir,
+  guard,
+  openDive,
+  needsSpeed,
+  openFast,
+  target,
+} from "./helpers";
 import { root } from "./entries";
 import { held, installProbes, NOTHING } from "./probes";
 
@@ -295,6 +302,7 @@ const percentile = (v: number[], q: number) =>
 test("a fast swim passes the old limit on unbroken ground, without hitches, and is asked to turn back", async ({
   page,
 }, info) => {
+  needsSpeed();
   const g = guard(page);
   await openDive(page);
   // Past 66 m going south, low over the sand, then on through the outcrops to 260 m.
@@ -323,7 +331,7 @@ test("the turn-back prompt is not shown with the display off", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   const bundle = {
     site: JSON.parse(
       readFileSync(resolve(root, "sites/minimal.json"), "utf8"),
@@ -353,7 +361,7 @@ test("the drawn rock carves ledges, cracks and overhangs, and never stands out f
 }) => {
   await watchGround(page);
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   const r = await page.evaluate(probeShape);
   console.log(JSON.stringify(r));
   expect(r.vertices).toBeGreaterThan(5000);
@@ -377,7 +385,7 @@ test("levels of detail meet without gaps, and change without popping", async ({
 }) => {
   await watchGround(page);
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   const reef = await page.evaluate(probeSeams);
   console.log("reef", JSON.stringify(reef));
   expect(reef.edges).toBeGreaterThan(200);
@@ -446,7 +454,7 @@ test("a diver going back and forth over a tile edge rebuilds nothing", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   const built = await page.evaluate(() => {
     const s = window.__stream.seabed;
     const at = (x: number, z: number) => {
@@ -491,7 +499,7 @@ test("the ground reaches as far as can be seen, whatever the visibility", async 
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${target.split("?")[0]}?vis=200`);
+  await openFast(page, `${target.split("?")[0]}?vis=200`);
   const far = await page.evaluate(async () => {
     window.__cam.p = [0, -20, 200];
     window.__cam.v = [0, 0, 0];
@@ -514,7 +522,7 @@ test("wide growth and resting animals lie on the rock as drawn", async ({
 }) => {
   await watchGround(page);
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   const r = await page.evaluate(probeGaps);
   console.log(JSON.stringify(r));
   expect(r.growth.count).toBeGreaterThan(50);
@@ -559,7 +567,7 @@ test("on a wreck site the streamed seabed meets the sloping sand, without a step
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${target.split("?")[0]}?site=usat-liberty&vis=22`);
+  await openFast(page, `${target.split("?")[0]}?site=usat-liberty&vis=22`);
   const join = await page.evaluate(() => {
     const { mesh, seabed, floorHeight } = window.__stream,
       { V } = mesh;
@@ -629,7 +637,7 @@ test("the seabed and its growth are the same on two loads and after leaving and 
         reef: window.__t.growth.length,
       };
     });
-  await openDive(page);
+  await openFast(page);
   const first = await look();
   expect(first.tiles.length).toBeGreaterThan(30);
   expect(first.growth.length, "growth on the far tiles").toBeGreaterThan(40);
@@ -655,7 +663,7 @@ test("the seabed and its growth are the same on two loads and after leaving and 
 test("the other divers keep out of the outcrops beyond the boundary", async ({
   page,
 }) => {
-  await openDive(page);
+  await openFast(page);
   const found = await page.evaluate(async () => {
     const t = window.__stream,
       c = window.__cam;

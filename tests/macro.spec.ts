@@ -15,7 +15,7 @@ import type { Fish } from "../src/fish/base";
 import type { MacroSpecies } from "../src/fish/zoo";
 import { resolveActivity } from "../src/wildlife/activity";
 import { entryJson } from "./entries";
-import { busy, guard, openDive, openFast, pass, target } from "./helpers";
+import { busy, guard, openFast, pass, target } from "./helpers";
 
 const IDS = [
   "phyllidia-varicosa",
@@ -278,7 +278,7 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
   page,
 }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   await busy(page, 500);
   const reef = await page.evaluate(() => {
     const M = window.__macro;

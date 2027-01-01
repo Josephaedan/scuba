@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { busy, openDive, target } from "./helpers";
+import { busy, openFast, target } from "./helpers";
 
 const root = path.resolve(import.meta.dirname, "..");
 const dist = path.join(root, "dist");
@@ -186,7 +186,7 @@ test("old ?site= links on index.html redirect to dive.html with all query params
 test("dive screen compass tape, arrow, heading, coordinates and depth follow the diver", async ({
   page,
 }) => {
-  await openDive(
+  await openFast(
     page,
     `${target}?site=usat-liberty&month=11&slot=earlyMorning`,
   );

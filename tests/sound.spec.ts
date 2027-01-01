@@ -9,10 +9,11 @@ import {
   expectNoExtraRequests,
   guard,
   openDive,
+  openFast,
   target,
 } from "./helpers";
 
-const KEPT_SOUND_DIR = "C:/Users/josep/.t3/kept-test-output/scuba/sound";
+const KEPT_SOUND_DIR = resolve(capturesDir, "sound");
 
 test("breath model has pauses, per-breath variation, and rises with effort", () => {
   const m = createBreathModel(42);
@@ -193,7 +194,7 @@ test("the recorded breathing loads on the first click, not before, and each clip
 }) => {
   const g = guard(page);
   const asked = () => g.requests.filter((u) => /breath.*\.mp3/.test(u));
-  await openDive(page, target);
+  await openFast(page, target);
   await busy(page, 250);
   expect(asked(), "before a click").toEqual([]);
   await page.mouse.click(720, 405);

@@ -10,7 +10,7 @@ declare global {
     /** Test only: the order pointer lock and full screen were requested in. Set by an init script in dive.spec. */
     __order?: string[];
     /** Test only: starts the fast clock of openFast(). */
-    __fast?: () => void;
+    fastClock?: () => void;
   }
 }
 
@@ -110,7 +110,22 @@ export async function busy(page: Page, ms: number): Promise<void> {
       Math.min(200, left),
     );
   }
+  // A slow machine draws few frames in that time, and a dive goes on by 0.05 s at most in each.
+  if (process.env.CARD_ONLY)
+    await page.evaluate(
+      (frames) =>
+        new Promise<void>((done) => {
+          const tick = () =>
+            frames-- > 0 ? requestAnimationFrame(tick) : done();
+          tick();
+        }),
+      Math.ceil(ms / 50),
+    );
 }
+
+/** For a test of how smoothly the dive runs, which only a computer with a fast graphics card can show. */
+export const needsSpeed = (): void =>
+  test.skip(!!process.env.CI, "measures the frame rate: run it locally");
 
 /** One step of the fast clock, s. The dive itself takes steps of up to 0.05 s. */
 const FAST_STEP = 1 / 30;
@@ -195,13 +210,13 @@ export async function openFast(
       if (!waiting.delete(id)) cancel(id);
     };
     performance.now = () => (fast ? now : clock());
-    window.__fast = () => {
+    window.fastClock = () => {
       now = clock();
       fast = true;
     };
   }, step);
   await open(page, url);
-  await page.evaluate(() => window.__fast!());
+  await page.evaluate(() => window.fastClock!());
   // the picture is blank: a test that looks at it must use openDive()
   page.screenshot = () => {
     throw new Error("nothing is drawn after openFast()");
