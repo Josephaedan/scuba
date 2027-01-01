@@ -17,6 +17,8 @@ import {
   type WreckLook,
 } from "../shaders/terrain";
 import { chosen } from "./presets";
+import { look } from "../shaders/looks";
+import { loadScans, SCANS } from "./scans";
 import type { Surfaces as Choice } from "./schema";
 
 export interface Surfaces {
@@ -60,6 +62,7 @@ async function paint(
     });
   const painter = module(PAINT_SURFACES, "surfaces-paint");
   // Compiled side by side, off the main thread, while the caller builds the reef.
+  const scans = look === "natural" ? await loadScans(dev) : undefined;
   const [derive, mip, ...paints] = await Promise.all([
     pipeline(module(DERIVE_SURFACES, "surfaces-derive"), "main"),
     pipeline(module(MIPS, "surfaces-mips"), "main"),
@@ -101,9 +104,12 @@ async function paint(
     // One submission per material, so that a slow GPU is never held for long.
     const en = dev.createCommandEncoder(),
       c = en.beginComputePass();
-    c.setPipeline(paints[layer]);
-    c.setBindGroup(0, group(paints[layer], [[0, wet.createView()]]));
-    c.dispatchWorkgroups(groups, groups);
+    const scan = scans?.(c, wet, name, groups) ? SCANS[name] : undefined;
+    if (!scan) {
+      c.setPipeline(paints[layer]);
+      c.setBindGroup(0, group(paints[layer], [[0, wet.createView()]]));
+      c.dispatchWorkgroups(groups, groups);
+    }
     c.setPipeline(derive);
     c.setBindGroup(
       0,
@@ -111,8 +117,8 @@ async function paint(
         [
           0,
           uniform(
-            SCATTERED.has(name) ? 1 : 0,
-            TILES[name].relief / TILES[name].size,
+            SCATTERED.has(name) && !scan ? 1 : 0,
+            (scan ?? TILES[name]).relief / (scan ?? TILES[name]).size,
           ),
         ],
         [1, wet.createView()],

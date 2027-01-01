@@ -5,6 +5,7 @@ const SUBJECTS = [
   ["spiegel", "uss-spiegel-grove", [33, -21.5, -20.9], [-0.35, 0.4, -0.85], [3, 11, 24]],
   ["fujikawa", "fujikawa-maru", [17, -19, 23.8], [0.94, 0.12, -0.34], [4, 10, 20]],
   ["eagan", "james-eagan-layne", [41, -15, -39], [0.77, 0.05, -0.63], [4.5, 8, 14]],
+  ["rock2", "richelieu-rock", [-13, -15, -12], [-0.5, 0.15, 0.85], [5, 9, 16]],
   ["rock", "richelieu-rock", [-1, -16, -13], [0.05, 0.1, 1], [4, 9, 17]],
 ];
 const [out, looks = "now,painted,shapes,living,soft", only, extra = ""] = process.argv.slice(2);

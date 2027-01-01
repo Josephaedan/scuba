@@ -4,6 +4,7 @@ import type { Vec3 } from "../maths/types";
 import { ReefMesh, SKIN } from "./builder";
 import { ReefFamily, type Level } from "./family";
 import type { Rng } from "./rng";
+import { look } from "../shaders/looks";
 
 /** A twig in its plane: points across and up, and its order, 0 for a main branch. */
 interface Twig {
@@ -113,7 +114,7 @@ export class Gorgonian extends ReefFamily {
               : level === 1 || t.order === 0
                 ? [t.path[0], t.path[end >> 1], t.path[end]]
                 : [t.path[0], t.path[end]],
-          half = width * [1.35, 1, 0.85][t.order] * [1, 1.15, 1.5][level];
+          half = width * (look === "natural" ? [1.5, 1.8, 2.3][level] : 1) * [1.35, 1, 0.85][t.order] * [1, 1.15, 1.5][level];
         m.ribbon(
           points.map(at),
           across,

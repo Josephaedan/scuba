@@ -9,6 +9,8 @@
 // next level does not have also slides onto the edge it splits as it fades, so levels meet with no gap and
 // nothing jumps.
 
+import { look } from "./looks";
+
 /** Metres from the eye between which the two parts of the shape fade out. */
 export const FINE = [6.5, 10] as const,
   COARSE = [14, 20] as const;
@@ -48,7 +50,16 @@ fn crackAt(p:vec3f)->f32{
  let a=1.-smoothstep(.02,.085,abs(vn(q)-.5));
  let b=1.-smoothstep(.02,.07,abs(vn(q*vec3f(1.5,.4,1.5)+17.)-.5));
  return max(a*smoothstep(.34,.55,vn(p*.5+31.)),b*smoothstep(.42,.62,vn(p*.4+57.)));}
-/** Offset from the base surface (xyz) and how deep in a hollow the point is, 0 to 1 (w). */
+${look === "natural" ? `/* PROTOTYPE (#144). Rock broken into blocks: each has its own depth and its own tilted face, and they meet in short
+   steps. Blocks of no set size or order, unlike layers. */
+fn blocks(p:vec3f,seed:f32)->f32{
+ let b=floor(p-.5);var sum=0.;var all=0.;
+ for(var k=0;k<8;k++){let c=b+vec3f(f32(k&1),f32((k>>1)&1),f32(k>>2));
+  let h=vec3f(hash(c+seed),hash(c+seed+11.3),hash(c+seed+23.9));
+  let d=p-(c+.5+(h-.5)*.8);let w=exp(-9.*dot(d,d)*(.6+.8*h.y));
+  sum+=w*(fract(h.x*7.3+h.z)+dot(d,(h.zxy-.5)*1.9));all+=w;}
+ return sum/max(all,1e-5);}
+` : ""}/** Offset from the base surface (xyz) and how deep in a hollow the point is, 0 to 1 (w). */
 fn rockDetail(p:vec3f,n:vec3f,pin:f32,w:vec2f)->vec4f{
  if(w.y<=0.&&w.x<=0.){return vec4f(0.);}
  // nothing near the floor, so that sand stays flat and no gap opens where the rock meets it
@@ -56,20 +67,32 @@ fn rockDetail(p:vec3f,n:vec3f,pin:f32,w:vec2f)->vec4f{
  if(above<=0.){return vec4f(0.);}
  var off=vec3f(0.);var cav=0.;
  if(w.y>0.){
-  // strata: the rock is undercut more and more up each band, then juts out again above: a ledge with an overhang
+${look === "natural" ? `let wall=1.-smoothstep(.72,.97,n.y);
+  let q=p+(vec3f(vn(p*.37+3.),vn(p*.37+19.),vn(p*.37+41.))-.5)*1.6;
+  // great blocks and, in places, smaller ones broken off them
+  let great=blocks(q*.42,3.);let small=blocks(q*1.05+7.,31.);let broken=smoothstep(.38,.62,vn(p*.3+77.));
+  var cut=.46*smoothstep(.15,.85,great)+.24*broken*smoothstep(.25,.8,small);
+  // here and there a shelf, thick or thin, each part of the rock tilted its own way
+  let dip=(vec2f(vn(p*.13+5.),vn(p*.13+29.))-.5)*1.7;let y=p.y+dot(p.xz,dip);
+  let shelf=smoothstep(.50,.66,vn(vec3f(q.x*.38,y*1.15,q.z*.38)+13.))*smoothstep(.45,.62,vn(p*.27+51.));
+  cut+=.34*shelf*wall;
+  // hollows
+  cut+=.36*smoothstep(.62,.8,vn(q*.62+91.));
+  cut=min(cut,.95)*pin*mix(.45,1.,wall);
+  off-=n*cut*.5*w.y+normalize(vec3f(n.x,.0001,n.z))*cut*.35*w.y;cav=max(cav,smoothstep(.35,.95,cut)*.75*w.y);` : `// strata: the rock is undercut more and more up each band, then juts out again above: a ledge with an overhang
   let y=p.y*1.45+1.5*vn(p*vec3f(.35,.2,.35))+.45*vn(p*1.3);let band=fract(y);
   let under=smoothstep(.08,.8,band)*(1.-smoothstep(.84,.97,band));
   let patchy=smoothstep(.30,.58,vn(p*.55+11.));
   let wall=1.-smoothstep(.72,.97,n.y);
   let h=normalize(vec3f(n.x,.0001,n.z));
   let ledge=.40*under*patchy*wall*pin;
-  off-=h*ledge*w.y;cav=max(cav,ledge/.40*.75*w.y);
+  off-=h*ledge*w.y;cav=max(cav,ledge/.40*.75*w.y);`}
  }
  if(w.x>0.){
   // a little is left where growth stands, and nothing at all under a small animal
   let held=min(1.,pin*4.)*mix(.1,1.,pin);
   let crack=crackAt(p)*held;
-  let knob=(vn(p*3.1+3.)-.62)*.15*held;
+  let knob=(vn(p*3.1+3.)-.62)*.15*held${look === "natural" ? "-.15*held*smoothstep(.3,.8,blocks(p*2.3+1.7*vn(p*.8),57.))" : ""};
   off+=n*(knob-crack*.30)*w.x;cav=max(cav,crack*w.x);
  }
  return vec4f(off*above,cav*above);}

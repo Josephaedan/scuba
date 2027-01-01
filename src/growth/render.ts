@@ -62,6 +62,7 @@ export function drawnAt<T extends number[] | Float32Array>(
 
 /** A piece's colour as its instance row holds it, three numbers. */
 export function tintOf(p: Growth, sp: number, morph: number): number[] {
+  if (p.own) return p.own[0];
   const tint = 0.85 + 0.3 * hash(p.p, 2),
     warm = 0.85 + 0.3 * hash(p.p, 3),
     to = TONES[Math.floor(hash(p.p, 5) * TONES.length)],
@@ -423,7 +424,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       // on a wreck, turned toward the olive and tan of the crust it sits in
       dull = (x: number[]) =>
         x.map((v, i) => (v + (to[i] - v) * mute) * (p.tint?.[i] ?? 1)),
-      trunk = dull(hex(m.trunk))
+      trunk = (p.own ? p.own[1] : dull(hex(m.trunk)))
         // the shader takes this one as sRGB
         .map((x) => Math.round(x ** (1 / 2.2) * 255))
         .reduce((a, x) => a * 256 + x, 0);

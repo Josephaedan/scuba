@@ -11,6 +11,8 @@ import { schoolThreatPos, updateSchoolSchedule } from "../wildlife/schedule";
 import { panicParams, shynessFor, strideFor } from "../wildlife/motion";
 import { edgeFade } from "./quality";
 import { gathered } from "../growth/gather";
+import { stands } from "../growth/stands";
+import { look as chosenLook } from "../shaders/looks";
 import { DUST_COUNT, SNOW_COUNT } from "../shaders/snow";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
@@ -112,7 +114,7 @@ export function createFrame(
   const reach = sc.site.boundary.radius;
   const { inst, added, corals } = growth;
   // the added pieces are drawn after the prototype's, which keeps their order
-  const pieces = gathered(
+  const pieces = chosenLook === "natural" ? stands([...inst, ...added], T.field.ships.length > 0) : gathered(
     [...inst, ...added],
     Math.max(
       0,

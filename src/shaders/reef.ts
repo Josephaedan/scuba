@@ -1,6 +1,7 @@
 // Render shader for hard and cup corals, anemones, sponges, black and whip corals, hydroids and turf. All of
 // their surface detail is worked out here: they have no textures. Part numbers are those of growth/builder.
 import { COMMON } from "./common";
+import { look } from "./looks";
 import { FLESH } from "./flesh";
 
 export const REEF =
@@ -107,7 +108,7 @@ fn cells(q:vec3f)->V{
     let pore=(1.-smoothstep(.16,.34,v.a+v.id*.2))*k;alb*=1.-.75*pore;n=normalize(n+(v.to-n*dot(v.to,n))*.9*pore);}
   }
   // the pale growing edge of plates, and pale rims
-  if(part==1){alb=mix(alb,i.col*1.1,smoothstep(.9,.98,i.u.y)*.8*step(i.k.y,.5));}
+  if(part==1){alb=mix(alb,i.col*1.1,smoothstep(.9,.98,i.u.y)*${look === "natural" ? ".25" : ".8"}*step(i.k.y,.5));}
   alb*=.82+.36*vn(i.q*71.);
   glow=select(.15,.35,part==3);wet=.025;
  }else if(part==2&&close&&i.u.y>.001){
@@ -201,7 +202,7 @@ fn cells(q:vec3f)->V{
   alb*=(.75+.5*vn(i.q*150.))*(1.-.25*x*x);
   // the water takes the red first: a few metres off, a bush is a dark blue-violet and only its tips still show
   let far=distance(i.p,g.cam.xyz);
-  alb=mix(alb,alb*vec3f(.02,.04,.045)+vec3f(.001,.002,.003),smoothstep(1.4,5.,far));
+  ${look === "natural" ? "" : "alb=mix(alb,alb*vec3f(.02,.04,.045)+vec3f(.001,.002,.003),smoothstep(1.4,5.,far));"}
   glow=.25;wet=.006;
  }else{
   // a feather: a stem with two rows of side hairs, cut from a flat strip

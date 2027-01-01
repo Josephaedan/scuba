@@ -6,9 +6,10 @@
 //   soft     D. the painted materials, larger and quieter, in a limited palette
 // palette=warm|cool|coral changes the colours of any of them.
 import type { SurfaceChoice } from "../materials/presets";
-import { LAYERS, TILES } from "./materials";
+import { LAYERS, TILES, type LayerName } from "./materials";
+import { SCANS } from "../materials/scans";
 
-export const LOOKS = ["painted", "shapes", "living", "soft", "gathered"] as const;
+export const LOOKS = ["painted", "shapes", "living", "soft", "gathered", "natural"] as const;
 export type Look = (typeof LOOKS)[number];
 const q = new URLSearchParams(globalThis.location?.search ?? "");
 export const look = LOOKS.find((l) => l === q.get("look"));
@@ -58,8 +59,62 @@ function accents(list: SurfaceChoice["rock"]) {
 const per = (l: "rock" | "coralline" | "turf", k: number) =>
   ((1 / TILES[l].size) * k).toFixed(4);
 
+/** F. Scanned rock: strata and broken faces, pale silt on what faces up, a thin dull film of algae, dark below. */
+const naturalWgsl = (rust: number, overgrown: number) => {
+  const L = (l: LayerName) => LAYERS.indexOf(l),
+    at = (l: LayerName, k = 1) => (1 / ((SCANS[l]?.size ?? 1) * k)).toFixed(4);
+  return /*wgsl*/ `
+struct Look{c:vec3f,n:vec3f,ao:f32};
+fn lkLum(c:vec3f)->f32{return dot(c,vec3f(.3,.55,.15));}
+fn lookAt(p0:vec3f,N:vec3f,hull:vec2f,edge:f32,open_:f32,px:f32,ship:bool,dx:vec3f,dy:vec3f)->Look{
+ let p=p0+sin(p0.yzx*.9+p0.zxy*.6)*.22;let d=distance(p0,g.cam.xyz);
+ let close=1.-smoothstep(4.,11.,d);
+ // two scans of whole faces, each holding its own stretch and meeting where the higher one stands out
+ let a=sfTri(${L("rock")},p,N,${at("rock")},1.1,dx,dy);
+ var s=a;
+ let rough=sfTri(${L("oysters")},p,N,${at("oysters")},.5,dx,dy);
+ if(!ship){
+  let b=sfTri(${L("plating")},p,N,${at("plating")},.42,dx,dy);
+  let k=.85*smoothstep(-.12,.12,(vn(p*.21+9.)*.7+vn(p*.6)*.3-.60)*2.2+(b.h-a.h)*.5);
+  s.c=mix(vec3f(lkLum(a.c))*1.25,vec3f(lkLum(b.c))*1.35,k);s.g=mix(a.g,b.g,k);s.h=mix(a.h,b.h,k);s.ao=mix(a.ao,b.ao,k);
+ }else{
+  // steel long in the sea is no plate any more: a crust of lumps, eaten edges and scale
+  let b=sfTri(${L("barnacles")},p,N,${at("barnacles")},.2,dx,dy);
+  let k=smoothstep(.35,.65,vn(p*.5+3.)*.7+vn(p*1.7)*.3);
+  s.c=vec3f(lkLum(mix(b.c*1.6,rough.c*.8,k)));s.g=mix(b.g,rough.g*1.1,k);s.h=mix(b.h,rough.h,k);s.ao=mix(b.ao,rough.ao,k);
+ }
+ // eaten, pitted stone over part of it
+ let pit=smoothstep(.45,.68,vn(p*.45+27.)*.65+vn(p*1.3+5.)*.35)*select(.85,.0,ship);
+ s.c=mix(s.c,vec3f(lkLum(rough.c))*.75,pit*.7);s.g=mix(s.g,s.g*.55+rough.g,pit);s.h=mix(s.h,rough.h,pit*.6);s.ao=mix(s.ao,min(s.ao,rough.ao),pit);
+ if(close>0.){let f=sfTri(${L("coralline")},p0.yzx,N.yzx,${at("coralline", 0.6)},.9,dx.yzx,dy.yzx);
+  s.g+=f.g.zxy*.7*close;s.c*=mix(1.,clamp(lkLum(f.c)*3.6,.45,1.7),.65*close);s.ao*=mix(1.,f.ao,.6*close);}
+ let n=normalize(N-(s.g-N*dot(s.g,N))*.9*exp(-d*.018));
+ let l=clamp(lkLum(s.c)*3.1,.12,1.6);
+ var base=mix(vec3f(.040,.037,.034),vec3f(.25,.215,.170),smoothstep(.1,1.2,l));
+ if(ship){let r=vn(p*.7+61.)*.6+vn(p*2.3)*.4;
+  let red=mix(vec3f(.050,.024,.016),vec3f(.27,.100,.042),smoothstep(.1,1.1,l));
+  base=mix(base*vec3f(.9,.95,.8),red,smoothstep(.62-.5*${rust.toFixed(2)},.95-.5*${rust.toFixed(2)},r)*.9+.1);}
+ // a thin film of algae and dead crust, in dull tones close to the stone's own
+ let w=vn(p*.55+71.)*.6+vn(p*2.1+13.)*.4;let w2=vn(p*.8+33.)*.6+vn(p*3.3+3.)*.4;
+ let open=smoothstep(.05,.5,open_);
+ base=mix(base,l*vec3f(.115,.105,.048),smoothstep(.44,.64,w)*open*.65);
+ base=mix(base,l*vec3f(.170,.085,.082),smoothstep(.55,.70,w2)*.55);
+ base=mix(base,l*vec3f(.19,.20,.17),smoothstep(.62,.72,vn(p*1.5+91.)*.6+vn(p*5.)*.4)*.4);
+ // silt and sand come to rest on whatever faces up, down to the smallest step, and fill the hollows first
+ let g2=sfTri(${L("turf")},p0,N,${at("turf")},.3,dx,dy);
+ let rest=n.y*.75+N.y*.35+(w-.5)*.5-(s.h-.5)*.22;
+ let silt=smoothstep(.46,.80,rest)*mix(.25,1.,open)*select(.95,${(0.72 - 0.25 * overgrown).toFixed(2)},ship);
+ base=mix(base,mix(vec3f(.25,.22,.155),vec3f(.66,.60,.48),clamp(lkLum(g2.c)*2.3,0.,1.)),silt);
+ // dark where the rock turns under
+ let under=smoothstep(.15,-.6,N.y);
+ base*=1.-.6*under;
+ return Look(base*mix(.45,1.15,smoothstep(.1,.7,s.h)),normalize(mix(n,normalize(N-(g2.g-N*dot(g2.g,N))*.5),silt*.6)),s.ao*s.ao);}
+`;
+};
+
 export function looksWgsl(choice: SurfaceChoice, kind = "coral", rust = 0.25, overgrown = 0) {
   if (!look) return "";
+  if (look === "natural") return naturalWgsl(rust, overgrown);
   const c = colours(kind, rust),
     rock = {
       dark: [0.07, 0.06, 0.065],
