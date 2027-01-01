@@ -9,10 +9,11 @@ import {
   expectNoExtraRequests,
   guard,
   openDive,
+  openFast,
   target,
 } from "./helpers";
 
-const KEPT_SOUND_DIR = "C:/Users/josep/.t3/kept-test-output/scuba/sound";
+const KEPT_SOUND_DIR = resolve(capturesDir, "sound");
 
 test("breath model has pauses, per-breath variation, and rises with effort", () => {
   const m = createBreathModel(42);
@@ -121,7 +122,7 @@ test("silence before click, M mute, remembered volume, hidden music controls whi
   });
 
   const g = guard(page);
-  await openDive(page, target);
+  await openFast(page, target);
   await busy(page, 250);
 
   // Nothing created or playing before a click.
@@ -140,12 +141,6 @@ test("silence before click, M mute, remembered volume, hidden music controls whi
 
   // Scroll the menu drawer to show the sound controls, then save 1440-wide screenshots.
   await page.locator("#sound-box").scrollIntoViewIfNeeded();
-  mkdirSync(capturesDir, { recursive: true });
-  mkdirSync(KEPT_SOUND_DIR, { recursive: true });
-  await page.screenshot({ path: resolve(capturesDir, "dive-menu-sound.png") });
-  await page.screenshot({
-    path: resolve(KEPT_SOUND_DIR, "dive-menu-1440.png"),
-  });
 
   // Adjust dive volume and confirm it is remembered across reload.
   await page.locator("#vol-dive").fill("42");
@@ -179,7 +174,7 @@ test("silence before click, M mute, remembered volume, hidden music controls whi
   );
 
   // Reload and confirm remembered dive volume.
-  await openDive(page, target);
+  await openFast(page, target);
   await page.click("#menu-btn");
   await expect(page.locator("#vol-dive")).toHaveValue("42");
   await expect(page.locator("#vol-dive-o")).toHaveText("42%");
@@ -193,7 +188,7 @@ test("the recorded breathing loads on the first click, not before, and each clip
 }) => {
   const g = guard(page);
   const asked = () => g.requests.filter((u) => /breath.*\.mp3/.test(u));
-  await openDive(page, target);
+  await openFast(page, target);
   await busy(page, 250);
   expect(asked(), "before a click").toEqual([]);
   await page.mouse.click(720, 405);

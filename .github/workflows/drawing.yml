@@ -1,0 +1,38 @@
+# Runs the tests that draw, on GitHub's Macs, whose graphics chip is real but slow and sometimes has to be waited for.
+# Every night, and on a pull request when it is given the label "drawing".
+name: Drawing
+
+on:
+  schedule:
+    - cron: "17 18 * * *"
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drawing:
+    name: Drawing ${{ matrix.part }} of 5
+    if: github.event_name != 'pull_request' || github.event.label.name == 'drawing'
+    runs-on: macos-15
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      # a Mac that has not come after 15 minutes is given up on, and more than two at once seldom come
+      max-parallel: 2
+      matrix:
+        part: [1, 2, 3, 4, 5]
+    env:
+      CARD_ONLY: 1
+      CARD_TESTS: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/test-part.mjs ${{ matrix.part }}/5

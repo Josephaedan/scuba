@@ -19,8 +19,10 @@ const published = () =>
   ) as object;
 
 /** Whether the runtime check and the published schema accept a value. */
+let validate: ReturnType<Ajv2020["compile"]> | undefined;
 function verdicts(value: unknown) {
-  const validate = new Ajv2020({ strict: false }).compile(published());
+  // compiled once: it takes longer than every check together
+  validate ??= new Ajv2020({ strict: false }).compile(published());
   return {
     runtime: speciesEntry.safeParse(value).success,
     json: validate(value) as boolean,

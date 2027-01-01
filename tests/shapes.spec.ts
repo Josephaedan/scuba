@@ -5,7 +5,7 @@ import { buildFish } from "../src/fish/mesh";
 import { FAMILY_CLASSES } from "../src/fish/registry";
 import { speciesEntry, type FishFamily } from "../src/species/schema";
 import { entryJson } from "./entries";
-import { busy, guard, openDive, target } from "./helpers";
+import { guard, openFast, pass, target } from "./helpers";
 
 function fish(
   id: string,
@@ -109,8 +109,8 @@ test("frills, bare bands and spiny fins change the outline", () => {
 
 test("the ghost pipefish hangs head down", async ({ page }) => {
   const g = guard(page);
-  await openDive(page);
-  await busy(page, 1000);
+  await openFast(page);
+  await pass(page, 1000);
   const heading = await page.evaluate(() =>
     window.__t.indiv
       .filter((f) => f.n === "Ornate Ghostpipefish")
@@ -127,7 +127,7 @@ test("the animals wear the graphic look, and ?animals=natural their old one", as
   const g = guard(page);
   const base = target.split("?")[0];
   const look = async (query: string) => {
-    await openDive(page, `${base}?fish=shark${query}`);
+    await openFast(page, `${base}?fish=shark${query}`);
     return page.evaluate(() =>
       window.__zoo.map((F) => ({
         family: F.family,

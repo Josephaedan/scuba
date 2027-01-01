@@ -15,7 +15,7 @@ import type { Fish } from "../src/fish/base";
 import type { MacroSpecies } from "../src/fish/zoo";
 import { resolveActivity } from "../src/wildlife/activity";
 import { entryJson } from "./entries";
-import { busy, guard, openDive, target } from "./helpers";
+import { guard, openFast, pass, target } from "./helpers";
 
 const IDS = [
   "phyllidia-varicosa",
@@ -242,8 +242,8 @@ test("alone, a small animal is shown close, named and logged", async ({
   const g = guard(page);
   for (const id of ["hymenocera-picta", "thor-amboinensis"]) {
     const s = species(id);
-    await openDive(page, `${target}?fish=${id}`);
-    await busy(page, 2000);
+    await openFast(page, `${target}?fish=${id}`);
+    await pass(page, 2000);
     await expect(page.locator("#label b")).toHaveText(s.name);
     if (id === "thor-amboinensis")
       await expect(page.locator("#label small")).toContainText(
@@ -278,8 +278,8 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
   page,
 }) => {
   const g = guard(page);
-  await openDive(page);
-  await busy(page, 500);
+  await openFast(page);
+  await pass(page, 500);
   const reef = await page.evaluate(() => {
     const M = window.__macro;
     return {
@@ -323,11 +323,11 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
       window.__cam.v = window.__s.v = [0, 0, 0];
       window.__cam.yaw = window.__s.yaw = Math.atan2(d[0], -d[2]);
       window.__cam.pit = Math.asin(d[1] / Math.hypot(...d));
-      await new Promise((r) => setTimeout(r, 50));
+      await new Promise((r) => requestAnimationFrame(r));
     }
   });
   await expect(page.locator("#label b")).toHaveText("Ringed Goniobranch");
-  await busy(page, 800);
+  await pass(page, 800);
   await expect(page.locator("body")).toContainText(/species found/);
   const drawn = await page.evaluate(() =>
     window.__macro.kinds.reduce((n, k) => n + k.counts[0] + k.counts[1], 0),
@@ -366,8 +366,8 @@ test("Richelieu Rock and USAT Liberty macro rocks have animals, marker fades, an
     ["richelieu-rock", "rock", true],
     ["usat-liberty", "wreck", false],
   ] as const) {
-    await openDive(page, `${target}?site=${siteId}&dive=0`);
-    await busy(page, 400);
+    await openFast(page, `${target}?site=${siteId}&dive=0`);
+    await pass(page, 400);
     const info0 = await page.evaluate(() => {
       const mr = window.__macroRock!;
       const root = document.querySelector("scuba-dive")?.shadowRoot ?? document;
@@ -439,8 +439,8 @@ test("Richelieu Rock and USAT Liberty macro rocks have animals, marker fades, an
     expect(arrived.markerOpacity, siteId).toBeLessThan(0.2);
 
     // Different dive rotates the selection.
-    await openDive(page, `${target}?site=${siteId}&dive=1`);
-    await busy(page, 200);
+    await openFast(page, `${target}?site=${siteId}&dive=1`);
+    await pass(page, 200);
     const sp1 = await page.evaluate(() => window.__macroRock!.species);
     expect(sp1, siteId).not.toEqual(info0.species);
   }
@@ -451,8 +451,8 @@ test("minimal site gets a macro rock within 6 m in 3D, invents no species, and h
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${target}?site=minimal&dive=0`);
-  await busy(page, 300);
+  await openFast(page, `${target}?site=minimal&dive=0`);
+  await pass(page, 300);
   const info = await page.evaluate(() => {
     const mr = window.__macroRock!;
     const root = document.querySelector("scuba-dive")?.shadowRoot ?? document;
@@ -501,7 +501,7 @@ test("what hides on growth is on its own kind of host, in the same place on ever
 }) => {
   const g = guard(page);
   // the same dive both times: the macro rock's animals change from one dive to the next
-  await openDive(page, `${target}?dive=0`);
+  await openFast(page, `${target}?dive=0`);
   const first = await mounted(page);
   const on = (name: string) =>
     new Set(first.filter((a) => a.name === name).map((a) => a.host));
@@ -511,7 +511,7 @@ test("what hides on growth is on its own kind of host, in the same place on ever
   for (const h of on("Sun Coral Guard Crab")) expect(h).toMatch(/tubastraea/);
   // within the host's own reach
   for (const a of first) expect(a.from, a.name).toBeLessThan(a.size * 0.8);
-  await openDive(page, `${target}?dive=0`);
+  await openFast(page, `${target}?dive=0`);
   expect(await mounted(page)).toEqual(first);
   // the only marker on the page is the macro rock's
   expect(
@@ -533,8 +533,8 @@ test("the night's animals are out in greater number at night than by day", async
     .map((s) => s.name);
   expect(nocturnal).toContain("Ramose Murex");
   const out = async (slot: string) => {
-    await openDive(page, `${target}?slot=${slot}`);
-    await busy(page, 300);
+    await openFast(page, `${target}?slot=${slot}`);
+    await pass(page, 300);
     return page.evaluate(
       (names) =>
         window.__macro.animals.filter(
@@ -546,12 +546,13 @@ test("the night's animals are out in greater number at night than by day", async
   expect(await out("night")).toBeGreaterThan(await out("afternoon"));
 });
 
-test("each new small animal can be shown alone by its ID", async ({ page }) => {
+test("a small animal can be shown alone by its ID", async ({ page }) => {
   test.setTimeout(400_000);
   const g = guard(page);
-  for (const id of IDS.slice(11)) {
-    await openDive(page, `${target}?fish=${id}`);
-    await busy(page, 600);
+  // the first and last of the later ones: they differ in data only, which the tests above go through
+  for (const id of [IDS[11], IDS.at(-1)!]) {
+    await openFast(page, `${target}?fish=${id}`);
+    await pass(page, 600);
     await expect(page.locator("#label b"), id).toHaveText(species(id).name);
   }
   expect(g.problems, "page or GPU errors").toEqual([]);

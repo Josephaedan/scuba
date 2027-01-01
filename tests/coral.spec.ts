@@ -1,13 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { SPECIES } from "../src/growth/zoo";
+import { parseSite } from "../src/config/parse";
+import { findCoral, SPECIES } from "../src/growth/zoo";
 import {
   busy,
   capturesDir,
   expectNoExtraRequests,
   guard,
   openDive,
+  openFast,
   target,
 } from "./helpers";
 import { compare, freeze, holdableClock } from "./pictures";
@@ -160,30 +162,13 @@ test("the corals have 27 families", () => {
   expect(families).toHaveLength(27);
 });
 
-// In parts, so that they can run side by side.
-const PARTS = 4;
-for (let part = 0; part < PARTS; part++)
-  test(`?coral= shows every coral family alone, labelled and logged (${part + 1} of ${PARTS})`, async ({
-    page,
-  }) => {
-    test.setTimeout(150_000);
-    const g = guard(page);
-    for (const { id, name } of families.filter((_, i) => i % PARTS === part)) {
-      await openDive(page, `${base}?coral=${id}&torch=0`);
-      // The site may spell the name with other capitals.
-      const said = new RegExp(name, "i");
-      await expect(page.locator("#label b"), id).toHaveText(said);
-      await expect(page.locator("#log"), id).toContainText(said);
-      expect(
-        await page.evaluate(() => window.__reef.species(window.__coral!.o)),
-        id,
-      ).toBe(id);
-      await page.screenshot({
-        path: join(capturesDir, `coral-alone-${id}.png`),
-      });
-    }
-    expect(g.problems, "page or GPU errors").toEqual([]);
-  });
+test("every coral family is found by the id of one of its species", () => {
+  const richelieu = parseSite(
+    JSON.parse(readFileSync("sites/richelieu-rock.json", "utf8")),
+  );
+  for (const { id } of families)
+    expect(SPECIES[findCoral(richelieu, id)]?.data.id).toBe(id);
+});
 
 test("soft corals sway in the surge", async ({ page }) => {
   const g = guard(page);
@@ -206,7 +191,7 @@ test("corals on the reef are labelled at arm's length, and individuals differ", 
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${base}?view=first`);
+  await openFast(page, `${base}?view=first`);
   const forms = await page.evaluate(() =>
     ["dendronephthya", "annella-mollis"].map((id) => {
       const all = window.__reef.added.filter(

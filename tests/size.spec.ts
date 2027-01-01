@@ -11,7 +11,7 @@ import {
   smallerShare,
 } from "../src/wildlife/size";
 import { namedStream } from "../src/maths/random";
-import { busy, guard, openDive, target } from "./helpers";
+import { busy, guard, openDive, openFast, pass, target } from "./helpers";
 
 const base = target.split("?")[0];
 
@@ -97,8 +97,8 @@ test("a fish on its own and a small animal show theirs, coral shows none", async
   page,
 }) => {
   const { problems } = guard(page);
-  await openDive(page, `${base}?site=richelieu-rock&fish=giant-trevally`);
-  await busy(page, 1000);
+  await openFast(page, `${base}?site=richelieu-rock&fish=giant-trevally`);
+  await pass(page, 1000);
   await expect(page.locator("#size-share")).toHaveText(
     "bigger than 50% of its kind",
   );
@@ -110,8 +110,8 @@ test("a fish on its own and a small animal show theirs, coral shows none", async
   expect(new Set(sizes).size).toBeGreaterThan(sizes.length * 0.9);
   for (const s of sizes)
     expect(Math.abs(s - 1)).toBeLessThan(CUT * SPREAD + 1e-6);
-  await openDive(page, `${base}?site=richelieu-rock&coral=gorgonian`);
-  await busy(page, 1000);
+  await openFast(page, `${base}?site=richelieu-rock&coral=gorgonian`);
+  await pass(page, 1000);
   await expect(page.locator("#size")).toBeHidden();
   expect(problems).toEqual([]);
 });

@@ -4,7 +4,14 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { families, isMacroFamily } from "../src/species/schema";
 import { entryJson, root } from "./entries";
-import { busy, capturesDir, guard, openDive, target } from "./helpers";
+import {
+  busy,
+  capturesDir,
+  guard,
+  openDive,
+  openFast,
+  target,
+} from "./helpers";
 
 const base = target.split("?")[0];
 mkdirSync(capturesDir, { recursive: true });
@@ -216,7 +223,7 @@ test("a school and a cruiser use the stations the site gives them", async ({
       entries: [entryJson("bigeye-trevally"), entryJson("black-marlin")],
     },
   );
-  await openDive(page, base);
+  await openFast(page, base);
   await busy(page, 500);
   const { at, path } = await page.evaluate(() => ({
     at: window.__t.sch[0].at,
@@ -269,7 +276,7 @@ test("a site too deep for anemones has no anemonefish, and still dives", async (
     },
     { site, entries },
   );
-  await openDive(page, base);
+  await openFast(page, base);
   await busy(page, 500);
   const living = await page.evaluate(() => [
     ...new Set(window.__t.indiv.map((f) => f.n)),
@@ -288,7 +295,7 @@ test("names from a site file are shown as text, never as HTML", async ({
     },
     siteWith([{ id: "odd", family: "grouper", name, scientificName: name }]),
   );
-  await openDive(page, `${base}?fish=odd`);
+  await openFast(page, `${base}?fish=odd`);
   await busy(page, 1500);
   await expect(page.locator("#label b")).toHaveText(name);
   await expect(page.locator("#log")).toContainText(name);
@@ -299,7 +306,7 @@ test("names from a site file are shown as text, never as HTML", async ({
 test("the demo's own bundle lists the prototype's 22 species first, with refreshed records", async ({
   page,
 }) => {
-  await openDive(page);
+  await openFast(page);
   const list = await page.evaluate(() =>
     window.__zoo.map((f) => `${f.name}:${f.seen}${f.approximate ? "~" : ""}`),
   );

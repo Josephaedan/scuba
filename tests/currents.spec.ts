@@ -17,7 +17,15 @@ import {
   type CurrentConfig,
 } from "../src/swim/current";
 import { makeSwim } from "../src/swim/swim";
-import { busy, guard, openDive, target } from "./helpers";
+import {
+  busy,
+  capturesDir,
+  guard,
+  openDive,
+  openFast,
+  pass,
+  target,
+} from "./helpers";
 
 const DIVE_SITES = [
   "richelieu-rock",
@@ -30,7 +38,7 @@ const DIVE_SITES = [
 const readSite = (name: string) =>
   parseSite(JSON.parse(readFileSync(resolve("sites", `${name}.json`), "utf8")));
 
-const keptDir = "C:/Users/josep/.t3/kept-test-output/scuba/currents";
+const keptDir = resolve(capturesDir, "currents");
 
 test.describe("current unit model and site data", () => {
   test("all dive-ready sites have current settings with source or guess", () => {
@@ -173,7 +181,7 @@ test.describe("live WebGPU currents, HUD and captures", () => {
   }) => {
     const g = guard(page);
     await page.setViewportSize({ width: 1440, height: 810 });
-    await openDive(page, `${target}?site=darwin-arch&t=1&hud=1`);
+    await openFast(page, `${target}?site=darwin-arch&t=1&hud=1`);
     await busy(page, 600);
 
     const startState = await page.evaluate(() => ({
@@ -220,7 +228,6 @@ test.describe("live WebGPU currents, HUD and captures", () => {
       (sr?.getElementById("menu-btn") as HTMLButtonElement | null)?.click();
     });
     await busy(page, 250);
-    await page.screenshot({ path: `${keptDir}/dive-screen-1440.png` });
 
     // Swim upstream directly against the current with W held and verify headway.
     await page.evaluate(() => {
@@ -300,8 +307,8 @@ test.describe("live WebGPU currents, HUD and captures", () => {
   }) => {
     const g = guard(page);
     await page.setViewportSize({ width: 1280, height: 720 });
-    await openDive(page, `${target}?site=richelieu-rock&t=600&hud=1`);
-    await busy(page, 400);
+    await openFast(page, `${target}?site=richelieu-rock&t=600&hud=1`);
+    await pass(page, 400);
 
     const openState = await page.evaluate(() => {
       const d = window.__dive();
@@ -333,7 +340,7 @@ test.describe("live WebGPU currents, HUD and captures", () => {
       return null;
     });
     expect(movedToShelter, "found lee point behind pinnacle").not.toBeNull();
-    await busy(page, 250);
+    await pass(page, 250);
 
     const shelteredState = await page.evaluate(() => {
       const d = window.__dive();

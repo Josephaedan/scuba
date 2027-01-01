@@ -8,7 +8,7 @@ import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
 import { root } from "./entries";
-import { guard, openDive, swimRoutes, target } from "./helpers";
+import { guard, openFast, swimRoutes, target } from "./helpers";
 
 const zenobiaJson = () =>
   JSON.parse(readFileSync(resolve(root, "sites/zenobia.json"), "utf8"));
@@ -75,7 +75,7 @@ test("the MS Zenobia site loads with disclaimer and no errors", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await expect(page).toHaveTitle("MS Zenobia dive");
   await expect(page.locator("h1")).toHaveText("MS Zenobia, Cyprus");
   await expect(page.locator("#title h1 + p")).toHaveText(
@@ -101,7 +101,7 @@ test("every route through MS Zenobia is swum both ways with real key presses", a
   test.setTimeout(900_000);
   const ship = createField(parseSite(zenobiaJson())).ships[0];
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   expect(ship.routes.length, "ways through").toBeGreaterThanOrEqual(2);
   await swimRoutes(page, ship.routes);
   expect(g.problems, "page or GPU errors").toEqual([]);

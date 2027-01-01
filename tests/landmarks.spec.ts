@@ -2,9 +2,8 @@
 // no overlap with species labels, host event, Richelieu Rock swim-through (1p & 3p), and USAT Liberty.
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
-import { capturesDir, guard, openDive, target } from "./helpers";
+import { guard, openFast, target } from "./helpers";
 
 const baseUrl = target.split("?")[0];
 
@@ -100,7 +99,7 @@ test("richelieu-rock landmarks appear in view, hide behind rock, never overlap s
 }) => {
   test.setTimeout(180_000);
   const g = guard(page);
-  await openDive(page, `${baseUrl}?site=richelieu-rock`);
+  await openFast(page, `${baseUrl}?site=richelieu-rock`);
 
   // 1. Horseshoe visible from open water on the west side of the south bay (clear of the regal demoiselle school).
   const hs = await lookAt(page, [-8, -11, -10], [0, -5.5, -22]);
@@ -109,9 +108,6 @@ test("richelieu-rock landmarks appear in view, hide behind rock, never overlap s
   expect(hs.landmarkMeta).toMatch(/approximate/i);
   expect(Number(hs.landmarkOpacity)).toBeGreaterThan(0.5);
   expect(hs.seen).toContain("horseshoe");
-  await page.screenshot({
-    path: resolve(capturesDir, "landmark-richelieu-horseshoe.png"),
-  });
 
   // 2. Inner bay visible looking down into the bay.
   const bay = await lookAt(page, [0, -14, 4], [0, -23, -9]);
@@ -130,9 +126,6 @@ test("richelieu-rock landmarks appear in view, hide behind rock, never overlap s
   expect(st.landmarkName).toBe("West swim-through");
   expect(st.landmarkMeta).toMatch(/approximate/i);
   expect(st.seen).toContain("west-swim-through");
-  await page.screenshot({
-    path: resolve(capturesDir, "landmark-richelieu-swimthrough.png"),
-  });
 
   // 5. Behind solid rock: looking at the horseshoe crest through the main north pinnacle from the far north-west.
   const blocked = await lookAt(page, [0, -15, -40], [0, -5.5, -22]);
@@ -235,16 +228,13 @@ test("usat-liberty landmarks appear in view as approximate and hide behind the h
 }) => {
   test.setTimeout(120_000);
   const g = guard(page);
-  await openDive(page, `${baseUrl}?site=usat-liberty`);
+  await openFast(page, `${baseUrl}?site=usat-liberty`);
 
   // Stern gun is on the sand seaward of the stern (41.7, -26.6, 33.7).
   const gun = await lookAt(page, [46, -24, 33], [41.7, -26.6, 33.7]);
   expect(gun.landmarkName).toBe("Stern gun");
   expect(gun.landmarkMeta).toMatch(/approximate/i);
   expect(gun.seen).toContain("stern-gun");
-  await page.screenshot({
-    path: resolve(capturesDir, "landmark-liberty-stern-gun.png"),
-  });
 
   // Rudder swim-through at built depth (35.2, -12.7, 48.2).
   const rud = await lookAt(page, [39.5, -12.7, 50.5], [35.2, -12.7, 48.2]);
@@ -266,7 +256,7 @@ test("piece-garden overhang landmark fires seen state in first-person view", asy
 }) => {
   test.setTimeout(120_000);
   const g = guard(page);
-  await openDive(page, `${baseUrl}?site=piece-garden`);
+  await openFast(page, `${baseUrl}?site=piece-garden`);
 
   const ov = await lookAt(page, [26.5, -18, 6], [30.5, -16, 6]);
   expect(ov.landmarkName).toBe("East Reef Overhang (made up)");
@@ -287,7 +277,7 @@ test("host page receives a landmark event once when a landmark is first seen", a
       "utf8",
     ),
   );
-  await openDive(page, `${baseUrl}?site=minimal`);
+  await openFast(page, `${baseUrl}?site=minimal`);
   const events = await page.evaluate(async (siteData) => {
     const demo = window.__demo!;
     demo.dive?.close();

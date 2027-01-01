@@ -3,7 +3,7 @@
 // slot differences, morning predator hunting, night resting near (not inside) rock, gradual mid-dive
 // transitions with zero pop-in/out or jumps, repeatability, record chart, and all-site/all-slot health.
 import { expect, test } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
 import { FAMILY_CLASSES } from "../src/fish/registry";
@@ -17,7 +17,7 @@ import {
   targetFraction,
 } from "../src/wildlife/activity";
 import { R } from "../src/maths/random";
-import { busy, guard, openDive, target } from "./helpers";
+import { busy, guard, openDive, openFast, pass, target } from "./helpers";
 
 const readSite = (name: string) =>
   parseSite(JSON.parse(readFileSync(resolve("sites", `${name}.json`), "utf8")));
@@ -95,7 +95,7 @@ test("animals present differ between slots and between two contrasting months", 
 }) => {
   const snapshot = async (query: string) => {
     const { problems } = guard(page);
-    await openDive(page, `${target}?site=richelieu-rock&${query}`);
+    await openFast(page, `${target}?site=richelieu-rock&${query}`);
     await busy(page, 400);
     const data = await page.evaluate(() => {
       const counts = {
@@ -144,11 +144,11 @@ test("predators hunt in morning and diurnal fish rest on or near reef at night (
   page,
 }) => {
   const { problems } = guard(page);
-  await openDive(
+  await openFast(
     page,
     `${target}?site=richelieu-rock&month=2&slot=earlyMorning&t=1`,
   );
-  await busy(page, 400);
+  await pass(page, 400);
   const hunters = await page.evaluate(() =>
     window.__t.indiv
       .filter((f) => f.sched?.state === "hunting")
@@ -164,8 +164,8 @@ test("predators hunt in morning and diurnal fish rest on or near reef at night (
     expect(h.speedMul).toBeGreaterThan(1.2);
   }
 
-  await openDive(page, `${target}?site=richelieu-rock&month=2&slot=night&t=1`);
-  await busy(page, 500);
+  await openFast(page, `${target}?site=richelieu-rock&month=2&slot=night&t=1`);
+  await pass(page, 500);
   const resting = await page.evaluate(() =>
     window.__t.indiv
       .filter((f) => f.sched?.state === "resting")
@@ -192,11 +192,11 @@ test("switching slot mid-dive has no animal popping in or out in view and no pos
   page,
 }) => {
   const { problems } = guard(page);
-  await openDive(
+  await openFast(
     page,
     `${target}?site=richelieu-rock&month=2&slot=afternoon&t=1&cam=-1,-16,-6,-0.25,0.08`,
   );
-  await busy(page, 500);
+  await pass(page, 500);
 
   const sample = () =>
     page.evaluate(() => {
@@ -217,7 +217,7 @@ test("switching slot mid-dive has no animal popping in or out in view and no pos
 
   let prev = before;
   for (let i = 0; i < 6; i++) {
-    await busy(page, 250);
+    await pass(page, 250);
     const cur = await sample();
     for (let k = 0; k < cur.length; k++) {
       const a = prev[k],
@@ -249,7 +249,7 @@ test("no animal in sight moves faster than it could swim, there and back between
   page,
 }) => {
   const { problems } = guard(page);
-  await openDive(
+  await openFast(
     page,
     `${target}?site=richelieu-rock&month=2&slot=afternoon&t=1`,
   );
@@ -301,7 +301,7 @@ test("a species found in a month always has an animal out by day", async ({
 }) => {
   const { problems } = guard(page);
   for (const month of [2, 8]) {
-    await openDive(
+    await openFast(
       page,
       `${target}?site=richelieu-rock&month=${month}&slot=afternoon&t=1`,
     );
@@ -326,7 +326,7 @@ test("same site, month, slot and seed produce identical animals and states", asy
   page,
 }) => {
   const capture = async () => {
-    await openDive(
+    await openFast(
       page,
       `${target}?site=richelieu-rock&month=2&slot=earlyMorning&t=0`,
     );
@@ -347,14 +347,14 @@ test("ground dwellers never swim through open water on a mid-dive slot switch", 
   page,
 }) => {
   const { problems } = guard(page);
-  await openDive(
+  await openFast(
     page,
     `${target}?site=richelieu-rock&month=2&slot=afternoon&t=1&cam=-1,-16,-6,-0.25,0.08`,
   );
-  await busy(page, 400);
+  await pass(page, 400);
   await page.evaluate(() => window.__demo!.dive!.setTimeSlot("night"));
   for (let i = 0; i < 4; i++) {
-    await busy(page, 350);
+    await pass(page, 350);
     const bad = await page.evaluate(() => {
       const out: string[] = [];
       for (const f of window.__t.indiv) {
@@ -381,7 +381,7 @@ test("ground dwellers never swim through open water on a mid-dive slot switch", 
     expect(bad).toEqual([]);
   }
   await page.evaluate(() => window.__demo!.dive!.setTimeSlot("afternoon"));
-  await busy(page, 500);
+  await pass(page, 500);
   const badBack = await page.evaluate(() =>
     window.__t.indiv
       .filter((f) => {
@@ -407,7 +407,7 @@ test("in early morning open-water predators close in on the schools, and none is
   page,
 }) => {
   const { problems } = guard(page);
-  await openDive(
+  await openFast(
     page,
     `${target}?site=richelieu-rock&month=2&slot=earlyMorning&t=1`,
   );
@@ -442,7 +442,7 @@ test("in early morning open-water predators close in on the schools, and none is
     outside = first.map((f) => f.rock > 0);
   let last = first;
   for (let i = 0; i < 16; i++) {
-    await busy(page, 1000);
+    await pass(page, 1000);
     const now = await sample();
     now.forEach((f, k) => {
       travelled[k] += Math.hypot(...f.p.map((v, n) => v - last[k].p[n]));
@@ -468,7 +468,7 @@ test("record chart still renders 12 monthly bars and uses plain language", async
   page,
 }) => {
   const { problems } = guard(page);
-  await openDive(
+  await openFast(
     page,
     `${target}?site=richelieu-rock&month=2&slot=afternoon&t=1`,
   );
@@ -484,21 +484,17 @@ test("record chart still renders 12 monthly bars and uses plain language", async
   expect(problems).toEqual([]);
 });
 
-for (const site of [
-  "richelieu-rock",
-  "usat-liberty",
-  "darwin-arch",
-  "piece-garden",
-  "minimal",
-]) {
-  for (const slot of ["earlyMorning", "afternoon", "night"]) {
-    test(`${site} loads cleanly in ${slot}`, async ({ page }) => {
-      const { problems } = guard(page);
-      await openDive(page, `${target}?site=${site}&slot=${slot}&t=1`);
+// Every site is really drawn here once, in each time slot. Many other tests give the graphics card nothing to do.
+for (const site of readdirSync(new URL("../sites/", import.meta.url))
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => f.replace(".json", "")))
+  test(`${site} is drawn cleanly in every time slot`, async ({ page }) => {
+    const { problems } = guard(page);
+    await openDive(page, `${target}?site=${site}&slot=earlyMorning&t=1`);
+    for (const slot of ["earlyMorning", "afternoon", "night"] as const) {
+      await page.evaluate((s) => window.__demo!.dive!.setTimeSlot(s), slot);
       await busy(page, 350);
-      const activeSlot = await page.evaluate(() => window.__dive().timeSlot);
-      expect(activeSlot).toBe(slot);
-      expect(problems).toEqual([]);
-    });
-  }
-}
+      expect(await page.evaluate(() => window.__dive().timeSlot)).toBe(slot);
+    }
+    expect(problems).toEqual([]);
+  });

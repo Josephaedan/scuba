@@ -1,18 +1,29 @@
 import { defineConfig, devices } from "@playwright/test";
+import { constants, setPriority } from "node:os";
 import { testPort } from "./scripts/test-port.mjs";
 
 // RR_URL points the suite at any copy of the demo. Default: the built single file.
 // Chrome runs every test. Edge runs the dive test only, to check the main path in a second browser.
-const launchArgs = ["--enable-unsafe-webgpu", "--force-high-performance-gpu"];
+// With NO_CARD the tests that draw are skipped, and the rest use the processor in place of the graphics card.
+const launchArgs = [
+  "--enable-unsafe-webgpu",
+  process.env.NO_CARD
+    ? "--use-webgpu-adapter=swiftshader"
+    : "--force-high-performance-gpu",
+];
+
+// The programs of whoever uses this computer go first. The browsers inherit this.
+if (!process.env.CI) setPriority(constants.priority.PRIORITY_BELOW_NORMAL);
 
 export default defineConfig({
   testDir: "tests",
   outputDir: "test-output/results",
-  timeout: 120_000,
-  fullyParallel: false,
-  // One GPU: never more than two browsers at once.
-  workers: 2,
-  retries: 0,
+  timeout: process.env.CI ? 300_000 : 120_000,
+  fullyParallel: true,
+  // Few of these draw at once: tests/card.ts shares the one graphics card out.
+  workers: process.env.CI ? (process.env.NO_CARD ? 3 : 1) : 8,
+  // GitHub's Macs now and then take the graphics card away from a page.
+  retries: process.env.CARD_ONLY ? 2 : 0,
   reporter: [["list"]],
   webServer: process.env.RR_URL
     ? undefined

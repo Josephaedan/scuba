@@ -9,7 +9,7 @@ import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
 import { root } from "./entries";
-import { guard, openDive, target } from "./helpers";
+import { guard, openFast, target } from "./helpers";
 
 const fujikawaJson = () =>
   JSON.parse(readFileSync(resolve(root, "sites/fujikawa-maru.json"), "utf8"));
@@ -99,7 +99,7 @@ test("the Fujikawa Maru site loads with disclaimer and no errors", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await expect(page).toHaveTitle("Fujikawa Maru dive");
   await expect(page.locator("h1")).toHaveText(
     "Fujikawa Maru, Federated States of Micronesia",
