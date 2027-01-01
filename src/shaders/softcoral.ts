@@ -49,7 +49,7 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
  if((fade>0.&&noise>=fade)||(fade<0.&&noise<-fade)){discard;}
  // derivatives must be taken on every pixel, so before any branch that depends on the part
  // thin things fade out in the small mip levels; put the lost coverage back
- let a=T.a*(1.+max(lod,0.)*select(.22,.42,part==4))${look === "natural" ? "*select(1.,mix(1.,smoothstep(.25,.52,vn(i.q*21.+7.)*.6+vn(i.q*47.)*.4)*1.15,smoothstep(1.3,2.8,lod)),part==4)" : ""};let fa=fwidth(a);
+ let a=T.a*(1.+max(lod,0.)*select(.22,.42,part==4))${look === "natural" ? "*select(1.,mix(1.,smoothstep(.16,.44,vn(i.q*26.+7.)*.5+vn(i.q*61.)*.5)*1.1,smoothstep(1.3,2.8,lod)),part==4)" : ""};let fa=fwidth(a);
  let B=vec2f(dpdx(T.b),dpdy(T.b));let px=dpdx(i.p);let py=dpdy(i.p);
  var alpha=1.;
  if(part==1||part==2||part==4){// a hard edge: far mip levels average to half alpha, which alpha to coverage would draw as a field of dots
@@ -73,7 +73,7 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
  else if(part==5){if(dot(n,V)<0.){n=-n;}alb=mix(i.trunk,i.col,.45+.5*vn(i.q*60.))*(.55+.6*T.r);
   alb=mix(alb,pale*.8,smoothstep(.8,1.,white)*.25);alb*=.75+.5*vn(i.q*190.);glow=.2;wet=.03;}
  else if(part==4){if(dot(n,V)<0.){n=-n;}alb=mix(i.col,i.trunk,smoothstep(.05,.35,white)*.5)*(.35+.8*T.r)*(.8+.4*vn(i.q*9.));
-  n=normalize(n+V*(1.-T.b)*.4);glow=.45;wet=.025;${look === "natural" ? "alb*=mix(.3,1.1,smoothstep(.0,.9,length(i.q)))*(.45+1.1*vn(i.q*9.+i.col*40.))*(.7+.5*vn(i.q*34.));glow=.7;" : ""}}
+  n=normalize(n+V*(1.-T.b)*.4);glow=.45;wet=.025;${look === "natural" ? "alb=mix(alb,i.trunk*.7,smoothstep(.1,.4,white)*.6);alb*=mix(.5,1.1,smoothstep(.0,.8,length(i.q)))*(.7+.6*vn(i.q*9.+i.col*40.));glow=.7;" : ""}}
  else{
   // polyps: coloured tissue, pale tips and needles
   if(dot(n,V)<0.){n=normalize(n-2.*dot(n,V)*V*.6);}

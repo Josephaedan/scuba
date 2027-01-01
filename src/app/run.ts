@@ -55,6 +55,8 @@ import { createTargets } from "../render/targets";
 import type { Groundwork } from "./groundwork";
 import type { FieldPlan } from "../terrain/field";
 import { createMagnifier } from "./magnify";
+import { look as chosenLook } from "../shaders/looks";
+import { stands } from "../growth/stands";
 import { createSurfaces } from "../materials/surfaces";
 import { createFinish } from "../render/finish";
 import { CUTOUT_POST } from "../shaders/post";
@@ -393,6 +395,13 @@ export function buildScene(
   const ventBuf = buf(dev, new Float32Array(8), GPUBufferUsage.UNIFORM);
   const curData = new Float32Array(12);
   const curBuf = buf(dev, curData, GPUBufferUsage.UNIFORM);
+  // PROTOTYPE (#144): the natural look plants the same places anew
+  if (chosenLook === "natural") {
+    const grown = stands([...inst, ...added], T.field.ships.length > 0);
+    inst.length = 0;
+    inst.push(...grown);
+    added.length = 0;
+  }
   const corals = createCorals(dev, {
     globals: gu,
     pieces: [...inst, ...added],

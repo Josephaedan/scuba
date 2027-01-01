@@ -198,7 +198,7 @@ fn cells(q:vec3f)->V{
   if(dot(n,V_)<0.){n=-n;}
   let x=abs(i.u.x);
   if(x>1.-(1.-smoothstep(.0015,.004,foot))*.75*vn(i.q*190.)){discard;}
-  alb=mix(i.trunk,i.col,smoothstep(.62,.95,i.u.y));
+  alb=mix(i.trunk,i.col,select(smoothstep(.62,.95,i.u.y),1.,shade>1.24));
   alb*=(.75+.5*vn(i.q*150.))*(1.-.25*x*x);
   // the water takes the red first: a few metres off, a bush is a dark blue-violet and only its tips still show
   let far=distance(i.p,g.cam.xyz);

@@ -22,47 +22,68 @@ interface Kind {
 }
 const k = (id: string, lo: number, hi: number, apart: number, colours: Kind["colours"], fan = false): Kind =>
   ({ id, size: [lo, hi], apart, colours, fan });
-const OCHRE = k("paramuricea-clavata", 0.55, 1.5, 0.2, [["#d0903c", "#b06a2c"], ["#c46c38", "#a04e28"], ["#c0a050", "#94743a"]]),
-  AMBER = k("eunicella-cavolini", 0.5, 1.2, 0.2, [["#d8b060", "#b88838"], ["#b88088", "#8c5660"]]),
-  PURPLE = k("annella-mollis", 1.0, 3, 0.3, [["#4a3052", "#2e2036"], ["#403052", "#2a2036"], ["#50324a", "#322234"]], true),
-  TAN = k("annella-mollis", 0.9, 2.4, 0.3, [["#765230", "#4c341c"], ["#6e3c2a", "#46241a"]], true),
-  TUBE = k("tube-sponge", 0.4, 1.2, 0.3, [["#a08a62", "#5a4838"], ["#8a7480", "#4c3c48"], ["#94703e", "#553c22"]]),
-  BARREL = k("xestospongia-testudinaria", 0.5, 1.35, 0.5, [["#8a6a5e", "#54382e"], ["#7a6c66", "#453a36"]]),
-  STAG = k("acropora-staghorn", 0.6, 1.5, 0.36, [["#b8a682", "#6e5a38"], ["#a09068", "#5c4c2c"]]),
-  TABLE = k("acropora-table", 0.8, 1.8, 0.42, [["#5e5238", "#4c4028"]]),
-  BRAIN = k("dipsastraea", 0.35, 1.0, 0.5, [["#8c8460", "#544a2e"], ["#86745a", "#4e4030"]]),
-  BOULDER = k("porites", 0.4, 1.3, 0.5, [["#8c7c58", "#5c4e34"], ["#7c7464", "#4c463a"]]),
-  SOFT = k("dendronephthya", 0.3, 0.95, 0.24, [["#5a2c34", "#60504c"], ["#4c2c40", "#584a50"], ["#5e3a2c", "#625242"]]),
-  BUSH = k("antipathes", 0.5, 1.4, 0.3, [["#6e5c38", "#241c12"], ["#5c6244", "#1e2014"]]),
+// Colours read by eye from photographs of each species at or near the site (iNaturalist), not from other species.
+const ANNELLA = k("annella-mollis", 1.0, 2.9, 0.3, [["#c06a2c", "#8a4020"], ["#a84426", "#702818"], ["#96703c", "#644824"]], true),
+  KNOTTED = k("melithaea-tree", 0.6, 1.7, 0.26, [["#cc9c94", "#862a2c"], ["#b87060", "#7c2420"]]),
+  GOLDEN = k("acanthogorgia", 0.35, 0.9, 0.28, [["#b08438", "#7c5a24"], ["#8c5c74", "#5c3448"]], true),
+  CARNATION = k("dendronephthya", 0.28, 1.05, 0.22, [
+    ["#c03468", "#d8a4ac"], ["#a02c74", "#c49ab4"], ["#8c3c90", "#b8a0c0"], ["#d05878", "#e0b4b0"], ["#b02c3c", "#d0948c"],
+  ]),
+  ORANGE_SOFT = k("scleronephthya", 0.25, 0.6, 0.24, [["#d08058", "#c06040"], ["#d8b898", "#c48c68"], ["#c0587c", "#c88c9c"]]),
+  BLACK_SUN = k("tubastraea-micranthus", 0.8, 1.7, 0.22, [["#8c8440", "#30462a"], ["#a07830", "#4a3a1c"]]),
+  CUPS = k("tubastraea-coccinea", 0.25, 0.6, 0.4, [["#d88820", "#a84420"]]),
+  BARREL = k("xestospongia-testudinaria", 0.6, 1.5, 0.5, [["#a08088", "#64484e"], ["#8c7468", "#54403a"]]),
+  TUBE = k("tube-sponge", 0.35, 0.95, 0.3, [["#8c84a0", "#565068"], ["#a09070", "#625440"]]),
+  POCI = k("pocillopora", 0.35, 0.8, 0.42, [["#b08c80", "#6e5040"], ["#a0946c", "#5e5438"]]),
+  HONEYCOMB = k("dipsastraea", 0.35, 0.95, 0.5, [["#8c8c60", "#584c30"], ["#94805c", "#54422c"]]),
+  MASSIVE = k("porites", 0.4, 1.3, 0.5, [["#948450", "#605034"], ["#7c7468", "#4c463c"]]),
+  TOADSTOOL = k("sarcophyton", 0.4, 1.1, 0.42, [["#b4a478", "#7c6c44"], ["#9c8c68", "#685838"]]),
+  BLACK = k("antipathes", 0.5, 1.4, 0.3, [["#6e5c38", "#241c12"]]),
+  WHIP = k("junceella", 0.7, 1.6, 0.16, [["#c8b898", "#94805c"], ["#b0603c", "#703020"]]),
+  ENCRUST = k("encrusting-coral", 0.35, 0.9, 0.4, [["#8c7c64", "#5c4a3c"], ["#7c6c78", "#4c4048"]]),
+  RED_SPONGE = k("monanchora-clathrata", 0.3, 0.8, 0.4, [["#94402c", "#682418"]]),
   FUR = k("hydroid", 0.35, 0.8, 0.24, [["#9a8a68", "#5a4a30"]]),
-  CRUST = k("monanchora-clathrata", 0.3, 0.8, 0.4, [["#6e3226", "#4a2016"], ["#6e4a2a", "#4a3018"]]),
   LOW = k("turf", 0.3, 0.75, 0.24, [["#6c6438", "#3e3820"], ["#6e5038", "#402c1e"]]);
-/** Who stands together: the kind that holds the place, then those among it. */
-const TOPS = [
-    [OCHRE, AMBER, BRAIN, LOW, LOW],
-    [STAG, LOW, BRAIN, BOULDER],
-    [TUBE, OCHRE, LOW, STAG],
-    [STAG, TUBE, LOW, TABLE],
-    [PURPLE, OCHRE, TUBE, LOW],
-    [TUBE, BRAIN, OCHRE, AMBER, LOW],
-    [OCHRE, PURPLE, TUBE, FUR],
-  ],
-  WALLS = [
-    [PURPLE, PURPLE, OCHRE, LOW],
-    [BUSH, TAN, OCHRE],
-    [SOFT, SOFT, OCHRE, LOW],
-    [OCHRE, TUBE, AMBER, LOW],
-    [LOW, TUBE, BARREL, CRUST],
-  ],
-  HULL = [
-    [SOFT, LOW, CRUST, TUBE],
-    [LOW, OCHRE, CRUST, FUR],
-    [FUR, OCHRE, LOW, TUBE],
-    [OCHRE, PURPLE, LOW, TUBE],
-    [CRUST, LOW, SOFT, FUR],
-    [TUBE, AMBER, LOW, BRAIN],
-    [AMBER, FUR, LOW, CRUST],
-  ];
+/** Who stands together: the kind that holds the place, then those among it. Only kinds the site records or lists. */
+const PLACES: Record<"reef" | "wreck", { tops: Kind[][]; sides: Kind[][] }> = {
+  // Richelieu Rock: carnation corals everywhere there is current, giant fans on the deep sides
+  reef: {
+    tops: [
+      [CARNATION, CARNATION, ORANGE_SOFT, LOW],
+      [CARNATION, POCI, LOW, ENCRUST],
+      [CARNATION, KNOTTED, POCI, LOW],
+      [KNOTTED, CARNATION, LOW, TUBE],
+      [BLACK_SUN, CARNATION, LOW, CUPS],
+      [POCI, CARNATION, HONEYCOMB, LOW],
+    ],
+    sides: [
+      [CARNATION, CARNATION, CARNATION, ORANGE_SOFT],
+      [ANNELLA, ANNELLA, CARNATION, KNOTTED],
+      [KNOTTED, CARNATION, GOLDEN],
+      [BLACK_SUN, CARNATION, CUPS, RED_SPONGE],
+      [CARNATION, WHIP, LOW, KNOTTED],
+      [BARREL, CARNATION, LOW, ENCRUST],
+    ],
+  },
+  // Chuuk: carnation and other soft corals on sides and rails, leather and hard corals on the sunlit tops
+  wreck: {
+    tops: [
+      [TOADSTOOL, TOADSTOOL, LOW, MASSIVE],
+      [MASSIVE, HONEYCOMB, ENCRUST, CARNATION],
+      [POCI, LOW, TOADSTOOL, ENCRUST],
+      [TUBE, CARNATION, LOW, MASSIVE],
+      [BLACK_SUN, CARNATION, LOW, TOADSTOOL],
+    ],
+    sides: [
+      [CARNATION, CARNATION, ORANGE_SOFT, LOW],
+      [ENCRUST, LOW, CARNATION, TUBE],
+      [ORANGE_SOFT, CARNATION, LOW, FUR],
+      [BLACK_SUN, LOW, CARNATION, ENCRUST],
+      [LOW, FUR, HONEYCOMB, BLACK],
+      [GOLDEN, CARNATION, LOW, ENCRUST],
+    ],
+  },
+};
 
 /** The stand a place is in, and how far out in it: 0 in the middle, 1 and over outside. */
 function stand(p: number[], cell: number) {
@@ -128,20 +149,20 @@ export function stands(pieces: Growth[], wreck: boolean): Growth[] {
         { out: far, id } = stand(o.p, top ? 2.6 : 3.4),
         ragged = far + (hash(x * 3, y, z) - 0.5) * 0.5;
       if (ragged > (wreck ? 1.45 : top ? 1.2 : up > 0.35 ? 0.72 : 0.42)) continue;
-      const from_ = top ? TOPS : wreck ? HULL : WALLS,
+      const place = PLACES[wreck ? "wreck" : "reef"],
+        from_ = top ? place.tops : place.sides,
         list = from_[Math.floor(id * from_.length)],
         pick = hash(x, y * 3, z),
         kind = pick < 0.66 ? list[0] : list[1 + Math.floor(((pick - 0.66) / 0.34) * (list.length - 1))],
-        level = kind !== TABLE || o.u[1] > 0.93,
         t = from + (to - from) * hash(x, y, z * 5),
         // smaller towards the edge of the stand
         s = (kind.size[0] + (kind.size[1] - kind.size[0]) * t * t) * (1 - 0.3 * Math.min(1, far)) * (wreck ? 0.9 : 1),
         r = s * kind.apart;
-      if (!level || !clear(o.p, r)) continue;
+      if (!clear(o.p, r)) continue;
       const sp = speciesIndex(kind.id),
         { data } = SPECIES[sp],
         shade = 0.72 + 0.56 * hash(z, x, y),
-        pair = kind.colours[Math.floor(((id * 31) % 1) * kind.colours.length)].map((c) => hex(c).map((v) => v * shade)) as [number[], number[]],
+        pair = kind.colours[Math.floor((((id * 31) % 1) * kind.colours.length + (kind === CARNATION ? hash(x, z, y) * 1.3 : 0)) % kind.colours.length)].map((c) => hex(c).map((v) => v * shade)) as [number[], number[]],
         // a fan stands up, across the current that feeds it, as its neighbours do
         u = kind.fan || sp < 6 ? norm(add(o.u, [0, kind.fan ? 0.9 : 0.2, 0])) : o.u;
       out.push({
@@ -154,6 +175,7 @@ export function stands(pieces: Growth[], wreck: boolean): Growth[] {
       });
       note(o.p, r);
     }
+  (globalThis as unknown as { __stands: unknown }).__stands = out.map((o) => ({ id: SPECIES[speciesOf(o)].data.id, p: o.p, u: o.u, s: o.s }));
   console.log(`stands ${out.length} of ${pieces.length}`);
   return out;
 }

@@ -14,6 +14,19 @@ export type Look = (typeof LOOKS)[number];
 const q = new URLSearchParams(globalThis.location?.search ?? "");
 export const look = LOOKS.find((l) => l === q.get("look"));
 const palette = q.get("palette") ?? "own";
+/**
+ * PROTOTYPE (#144): how the corals of the natural look are drawn, ?growth=.
+ *   photo  true colours as a lamp shows them, with hard texture and deep shade between branches
+ *   depth  as the eye sees them at depth: the water has taken much of the colour; dark bodies, lit edges
+ *   lush   full colour, flesh the light shines through
+ */
+export const growthStyle = look !== "natural" ? undefined : ((q.get("growth") ?? "photo") as "photo" | "depth" | "lush");
+const [SAT, DARK, GLOW, RIM, DEEP] = { photo: [0.8, 0.72, 0.7, 0.08, 1.5], depth: [0.56, 0.5, 1.2, 0.4, 1.3], lush: [1.05, 0.85, 1.9, 0.22, 1] }[growthStyle ?? "photo"];
+/** Colour, then light, of living tissue. */
+export const FLESH_STYLE = growthStyle
+  ? `let grey=dot(alb0,vec3f(.3,.55,.15));let alb=max(mix(vec3f(grey),alb0,${SAT.toFixed(2)}),vec3f(0.))*${DARK.toFixed(2)};let glow=glow0*${GLOW.toFixed(2)};let ao=pow(ao0,${DEEP.toFixed(2)});
+ let edge_=pow(1.-abs(dot(n,V)),3.)*${RIM.toFixed(2)};`
+  : "let alb=alb0;let glow=glow0;let ao=ao0;let edge_=0.;";
 
 const v3 = (c: readonly number[]) =>
   `vec3f(${c.map((x) => x.toFixed(4)).join(",")})`;

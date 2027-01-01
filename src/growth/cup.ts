@@ -5,6 +5,7 @@ import { add, cross, norm, sub } from "../maths/vec";
 import { curve, ReefMesh, rounded, SKIN, sphere } from "./builder";
 import { crust, ReefFamily, type Level } from "./family";
 import type { Rng } from "./rng";
+import { look } from "../shaders/looks";
 
 /**
  * A closed cup as orange cup coral has it: the wall swells into a thick rounded lip that stands above a small
@@ -272,8 +273,8 @@ export class CupTree extends ReefFamily {
       [0, -0.08, 0],
       [jitter() * 0.15, 1, jitter() * 0.15],
       this.data.form.height,
-      0.048,
-      2,
+      look === "natural" ? 0.04 : 0.048,
+      look === "natural" ? 3 : 2,
     );
   }
 }

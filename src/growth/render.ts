@@ -13,6 +13,7 @@ import { paintLayers } from "./painter";
 import type { Growth } from "./place";
 import { softCoralTextures } from "./softcoral";
 import { Strokes } from "./strokes";
+import { look } from "../shaders/looks";
 import { growthFade, growthKeep } from "../app/quality";
 import {
   findCoral,
@@ -307,7 +308,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     close = false,
   ): Mesh => {
     const { v: data, i } =
-      (!close && o.shapes?.[shapeKey(sp, v, level)]) ||
+      (!close && look !== "natural" && o.shapes?.[shapeKey(sp, v, level)]) ||
       shapeOf(sp, v, level, close);
     measure(sp, data, i ? REEF_STRIDE : STRIDE);
     if (!i) {
