@@ -10,6 +10,7 @@ import { swimFish } from "../wildlife/behaviour";
 import { schoolThreatPos, updateSchoolSchedule } from "../wildlife/schedule";
 import { panicParams, shynessFor, strideFor } from "../wildlife/motion";
 import { edgeFade } from "./quality";
+import { gathered } from "../growth/gather";
 import { DUST_COUNT, SNOW_COUNT } from "../shaders/snow";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
@@ -111,7 +112,15 @@ export function createFrame(
   const reach = sc.site.boundary.radius;
   const { inst, added, corals } = growth;
   // the added pieces are drawn after the prototype's, which keeps their order
-  const pieces = [...inst, ...added];
+  const pieces = gathered(
+    [...inst, ...added],
+    Math.max(
+      0,
+      ...sc.site.terrain.pieces.map((w) =>
+        w.type === "wreck" ? (w.overgrowth ?? 0) : 0,
+      ),
+    ),
+  );
   // Where each group's pieces stand, side by side. Read from the pieces themselves, which lie all over memory,
   // this was most of a frame's script on a crowded wreck. No piece moves once placed.
   const spots = new WeakMap<object, Float64Array>();

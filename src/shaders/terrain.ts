@@ -1,6 +1,7 @@
 // Terrain render shader: bare rock and sand from the painted materials, with the site's growth over the rock.
 import { COMMON } from "./common";
 import type { SurfaceChoice } from "../materials/presets";
+import { look as chosenLook, looksWgsl } from "./looks";
 import { LAYERS, TILES } from "./materials";
 import { surfaceWgsl } from "./surfaces";
 import { CLOSE_UP } from "./closeup";
@@ -83,7 +84,8 @@ const REEF = /*wgsl*/ `
  if(cu>0.){s=closeSand(closeCrust(s,i.p,px,cu*(1.-sandy)),i.p,px,cu*sandy);}
  let rip=cos(i.p.z*9.+4.*vn(i.p*.8)+i.p.x*2.)*.10;
  var n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035)+vec3f(.2,0.,1.)*rip*sandy*exp(-d*.12));
- let rocky=1.-sandy;let gloss=.05*rocky;
+ let rocky=1.-sandy;let gloss=${chosenLook ? "0." : ".05*rocky"};
+${chosenLook ? ` if(!isMacro&&rocky>.001){let k=lookAt(i.p,N,vec2f(0.),0.,i.l.x,px,false,dx,dy);s.c=mix(s.c,k.c,rocky);n=normalize(mix(n,k.n,rocky));s.ao=mix(s.ao,k.ao,rocky);}` : ""}
 `;
 
 /** A test surface: all of the ground drawn as ship plating, with a rail's worth of edge every 2.4 m. */
@@ -102,6 +104,7 @@ export const terrainShader = (choice: SurfaceChoice, plating = false) =>
   CLOSE_UP +
   DETAIL +
   CRUST +
+  looksWgsl(choice) +
   /*wgsl*/ `
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,
  // where the point was before it was shaped, and the weight of the fine shape there
@@ -182,6 +185,7 @@ export const terrainLayered = (
     surfaceWgsl(choice) +
     CLOSE_UP +
     SEA_SHAPE +
+    looksWgsl(choice, look.growthKind ?? "coral", look.rust, look.overgrowth) +
     /*wgsl*/ `
 const WRECK_OVERGROWTH:f32=${wgslNum(look.overgrowth)};
 const WRECK_RUST:f32=${wgslNum(look.rust)};
@@ -504,6 +508,15 @@ ${
  }
 `
         : ""
+    }${
+      chosenLook
+        ? ` { // PROTOTYPE (#144)
+  let steel=ship*(1.-cargo);let stone=(1.-ship)*(1.-sandy);
+  if(steel>.001){let k=lookAt(i.p,N,hull,edge,i.l.x,px,true,dx,dy);alb=mix(alb,k.c,steel);n=normalize(mix(n,k.n,steel));cav=mix(cav,k.ao,steel);gloss*=1.-steel;}
+  if(stone>.001){let k=lookAt(i.p,N,hull,0.,i.l.x,px,false,dx,dy);alb=mix(alb,k.c,stone);n=normalize(mix(n,k.n,stone));cav=mix(cav,k.ao,stone);}
+ }
+`
+        : ""
     } // Old painted porcelain, cream and faded pink: only the Coolidge's Lady. Chipped, and silted where it faces up.
  if(m>14.5){
   let fine=vn(i.p*23.+19.)*.5+vn(i.p*61.+7.)*.5;
@@ -535,7 +548,7 @@ ${
  let cargoFill=1.+cargo*0.75*(.55+.45*max(N.y,0.));
  let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95*cargoFill;let away=(i.p-g.cam.xyz)/max(d,.001);
 ${
-  isSoft
+  isSoft && !chosenLook
     ? `// The steel inside is rusted, lumpy and furred, never a smooth wall.
  let within=ship*inside;
  if(within>0.){
