@@ -174,12 +174,14 @@ export function stands(places: Growth[], ground: Ground): Growth[] {
   // anemones keep their place: their fish live there
   for (const { o } of order)
     if (SPECIES[speciesOf(o)].data.kind === "anemone") out.push(o), note(o.p, o.s * 0.5);
-  // three rounds, largest first, so that small ones fill in round the large
-  for (const [from, to] of [[0.62, 1], [0.25, 0.62], [0, 0.25]])
+  // Each place has an age of its own: a few old giants, some grown, and many young ones. The largest are set first, so
+  // that the small fill in round them; a place too tight for its size takes a small one.
+  for (const [from, to, share] of [[0.8, 1, 0.16], [0.5, 0.8, 0.5], [0.22, 0.5, 0.72], [0.04, 0.22, 0.85]])
     for (const { o } of order) {
       if (SPECIES[speciesOf(o)].data.kind === "anemone") continue;
-      const [x, y, z] = o.p,
-        up = o.u[1],
+      const [x, y, z] = o.p;
+      if (hash(z + 7, x, y + 2) > share) continue;
+      const up = o.u[1],
         top = up > 0.72,
         { out: far, id } = stand(o.p, top ? 2.6 : 3.4),
         ragged = far + (hash(x * 3, y, z) - 0.5) * 0.5;
@@ -190,8 +192,11 @@ export function stands(places: Growth[], ground: Ground): Growth[] {
         pick = hash(x, y * 3, z),
         kind = pick < 0.66 ? list[0] : list[1 + Math.floor(((pick - 0.66) / 0.34) * (list.length - 1))],
         t = from + (to - from) * hash(x, y, z * 5),
+        // some stands settled long ago, others lately
+        age = 0.7 + 0.5 * ((id * 17) % 1),
+        [least, most] = [kind.size[0] * 0.65, kind.size[1] * 1.3],
         // smaller towards the edge of the stand
-        s = (kind.size[0] + (kind.size[1] - kind.size[0]) * t * t) * (1 - 0.3 * Math.min(1, far)) * (wreck ? 0.9 : 1),
+        s = (least + (most - least) * t ** 1.25) * age * (1 - 0.3 * Math.min(1, far)) * (wreck ? 0.9 : 1),
         r = s * kind.apart;
       if (!clear(o.p, r)) continue;
       const sp = speciesIndex(kind.id),
@@ -213,6 +218,9 @@ export function stands(places: Growth[], ground: Ground): Growth[] {
       note(o.p, r);
     }
   (globalThis as unknown as { __stands: unknown }).__stands = out.map((o) => ({ id: SPECIES[speciesOf(o)].data.id, p: o.p, u: o.u, s: o.s, l: o.l }));
+  const spread = new Map<string, number[]>();
+  for (const o of out) { const id = SPECIES[speciesOf(o)].data.id; spread.get(id)?.push(o.s) ?? spread.set(id, [o.s]); }
+  for (const [id, all] of spread) { all.sort((a, b) => a - b); console.log("size", id, all.length, [0, 0.25, 0.5, 0.9, 1].map((q) => all[Math.min(all.length - 1, Math.floor(q * all.length))].toFixed(2)).join(" ")); }
   console.log(`stands ${out.length} of ${pieces.length}, ${moved} moved`);
   return out;
 }

@@ -399,7 +399,7 @@ export function buildScene(
   if (chosenLook === "natural") {
     const grown = stands([...inst, ...added], T.field);
     inst.length = 0;
-    inst.push(...grown);
+    for (const o of grown) inst.push(o);
     added.length = 0;
   }
   const corals = createCorals(dev, {
