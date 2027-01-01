@@ -46,7 +46,47 @@ export async function openDive(page: Page, url = target): Promise<void> {
   await open(page, url);
 }
 
+/**
+ * Stands in for the browser's pointer lock: the page sees the lock come and go, and the real mouse is left alone.
+ * Even without a window, Chrome may hold the mouse of whoever is using the computer.
+ */
+export async function leaveMouseAlone(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as Window & { mouseLeftAlone?: boolean };
+    if (w.mouseLeftAlone) return;
+    w.mouseLeftAlone = true;
+    let held: Element | null = null;
+    const hold = (el: Element | null) => {
+      if (held === el) return;
+      held = el;
+      document.dispatchEvent(new Event("pointerlockchange"));
+    };
+    // As the browser does: a shadow root names its own element, and the page outside sees only the host.
+    const seenFrom = (root: Document | ShadowRoot): Element | null => {
+      let el = held?.isConnected ? held : null;
+      while (el && el.getRootNode() !== root) {
+        const inside = el.getRootNode();
+        el = inside instanceof ShadowRoot ? inside.host : null;
+      }
+      return el;
+    };
+    for (const proto of [Document.prototype, ShadowRoot.prototype])
+      Object.defineProperty(proto, "pointerLockElement", {
+        configurable: true,
+        get(this: Document | ShadowRoot) {
+          return seenFrom(this);
+        },
+      });
+    Element.prototype.requestPointerLock = async function (this: Element) {
+      await Promise.resolve();
+      hold(this);
+    };
+    Document.prototype.exitPointerLock = () => hold(null);
+  });
+}
+
 async function open(page: Page, url: string): Promise<void> {
+  await leaveMouseAlone(page);
   // Full quality unless the test says otherwise: a busy machine must not change what a test measures.
   const at = new URL(url);
   if (!at.searchParams.has("quality"))
@@ -95,6 +135,31 @@ export async function openFast(
     // the card is given nothing to do, so that several of these can run beside the tests that draw
     GPUQueue.prototype.submit = () => undefined;
     GPUQueue.prototype.writeBuffer = () => undefined;
+    // Nor are its shaders compiled, which would keep every core busy at each load. Buffers and textures are real.
+    const nothing: unknown = new Proxy(() => undefined, {
+      get: (_, key) =>
+        key === "then"
+          ? undefined
+          : key === Symbol.toPrimitive
+            ? () => 0
+            : nothing,
+      set: () => true,
+      apply: () => nothing,
+    });
+    const none = () => nothing as never,
+      later = () => Promise.resolve(nothing) as never,
+      device = GPUDevice.prototype;
+    device.createShaderModule = () =>
+      ({
+        getCompilationInfo: () => Promise.resolve({ messages: [] }),
+      }) as never;
+    device.createRenderPipeline = device.createComputePipeline = none;
+    device.createRenderPipelineAsync = device.createComputePipelineAsync =
+      later;
+    device.createBindGroup = device.createBindGroupLayout = none;
+    device.createPipelineLayout = none;
+    GPUCommandEncoder.prototype.beginRenderPass = none;
+    GPUCommandEncoder.prototype.beginComputePass = none;
     let fast = false,
       now = 0,
       due = false,

@@ -7,6 +7,7 @@ import {
   expectNoExtraRequests,
   guard,
   lookAtFish,
+  leaveMouseAlone,
   openDive,
   readDive,
 } from "./helpers";
@@ -16,6 +17,7 @@ mkdirSync(capturesDir, { recursive: true });
 test("builds the reef with the expected statistics, then swims with real key presses", async ({
   page,
 }) => {
+  await leaveMouseAlone(page);
   // Record the order of pointer lock and full screen on the first click.
   await page.addInitScript(() => {
     const w = window;
