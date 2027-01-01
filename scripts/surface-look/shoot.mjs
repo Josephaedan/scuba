@@ -95,8 +95,8 @@ for (const shot of JSON.parse(readFileSync(list, "utf8"))) {
   // single corals: the camera goes to the largest few of each kind, straight out from where they stand
   for (const id of shot.specimens ?? []) {
     const cams = await page.evaluate((id) => {
-      const all = window.__stands.filter((o) => o.id === id && o.p[1] < -3).sort((a, b) => b.s - a.s);
-      return [0.05, 0.3].map((q) => all[Math.floor(all.length * q)]).filter(Boolean).map((o) => {
+      const all = window.__stands.filter((o) => o.id === id && o.p[1] < -3 && o.l[1] > 0.5).sort((a, b) => b.s - a.s);
+      return [0.05, 0.2, 0.45].map((q) => all[Math.floor(all.length * q)]).filter(Boolean).map((o) => {
         const h = Math.hypot(o.u[0], o.u[2]) || 1, far = o.s * 1.5 + 0.35,
           w = [(o.u[0] / h) * 0.95, 0.3, (o.u[2] / h) * 0.95],
           mid = o.p.map((x, i) => x + o.u[i] * o.s * 0.4),

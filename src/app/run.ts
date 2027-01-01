@@ -397,7 +397,7 @@ export function buildScene(
   const curBuf = buf(dev, curData, GPUBufferUsage.UNIFORM);
   // PROTOTYPE (#144): the natural look plants the same places anew
   if (chosenLook === "natural") {
-    const grown = stands([...inst, ...added], T.field.ships.length > 0);
+    const grown = stands([...inst, ...added], T.field);
     inst.length = 0;
     inst.push(...grown);
     added.length = 0;

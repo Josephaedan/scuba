@@ -6,6 +6,14 @@ import { add, cross, dot, norm } from "../maths/vec";
 import type { Vec3 } from "../maths/types";
 import type { Growth } from "./place";
 import { SPECIES, speciesIndex, speciesOf } from "./zoo";
+import { fits } from "./wreck";
+import type { WreckShape } from "../terrain/wreck";
+
+interface Ground {
+  distance: (p: Vec3) => number;
+  gradient: (p: Vec3, e?: number) => number[];
+  ships: WreckShape[];
+}
 
 const hash = (x: number, y: number, z: number) => {
   const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
@@ -30,17 +38,17 @@ const ANNELLA = k("annella-mollis", 1.0, 2.9, 0.3, [["#c06a2c", "#8a4020"], ["#a
     ["#c03468", "#d8a4ac"], ["#a02c74", "#c49ab4"], ["#8c3c90", "#b8a0c0"], ["#d05878", "#e0b4b0"], ["#b02c3c", "#d0948c"],
   ]),
   ORANGE_SOFT = k("scleronephthya", 0.25, 0.6, 0.24, [["#d08058", "#c06040"], ["#d8b898", "#c48c68"], ["#c0587c", "#c88c9c"]]),
-  BLACK_SUN = k("tubastraea-micranthus", 0.8, 1.7, 0.22, [["#8c8440", "#30462a"], ["#a07830", "#4a3a1c"]]),
+  BLACK_SUN = k("tubastraea-micranthus", 0.8, 1.7, 0.22, [["#5c5834", "#1e281a"], ["#6c5028", "#2c2214"]]),
   CUPS = k("tubastraea-coccinea", 0.25, 0.6, 0.4, [["#d88820", "#a84420"]]),
   BARREL = k("xestospongia-testudinaria", 0.6, 1.5, 0.5, [["#a08088", "#64484e"], ["#8c7468", "#54403a"]]),
   TUBE = k("tube-sponge", 0.35, 0.95, 0.3, [["#8c84a0", "#565068"], ["#a09070", "#625440"]]),
   POCI = k("pocillopora", 0.35, 0.8, 0.42, [["#b08c80", "#6e5040"], ["#a0946c", "#5e5438"]]),
   HONEYCOMB = k("dipsastraea", 0.35, 0.95, 0.5, [["#8c8c60", "#584c30"], ["#94805c", "#54422c"]]),
-  MASSIVE = k("porites", 0.4, 1.3, 0.5, [["#948450", "#605034"], ["#7c7468", "#4c463c"]]),
+  MASSIVE = k("porites", 0.35, 1.05, 0.5, [["#805c3c", "#4c3420"], ["#80607f", "#4c364e"], ["#7c6444", "#483820"]]),
   TOADSTOOL = k("sarcophyton", 0.4, 1.1, 0.42, [["#b4a478", "#7c6c44"], ["#9c8c68", "#685838"]]),
   BLACK = k("antipathes", 0.5, 1.4, 0.3, [["#6e5c38", "#241c12"]]),
   WHIP = k("junceella", 0.7, 1.6, 0.16, [["#c8b898", "#94805c"], ["#b0603c", "#703020"]]),
-  ENCRUST = k("encrusting-coral", 0.35, 0.9, 0.4, [["#8c7c64", "#5c4a3c"], ["#7c6c78", "#4c4048"]]),
+  ENCRUST = k("encrusting-coral", 0.25, 0.75, 0.5, [["#8a7048", "#4c3820"], ["#7c6864", "#443438"]]),
   RED_SPONGE = k("monanchora-clathrata", 0.3, 0.8, 0.4, [["#94402c", "#682418"]]),
   FUR = k("hydroid", 0.35, 0.8, 0.24, [["#9a8a68", "#5a4a30"]]),
   LOW = k("turf", 0.3, 0.75, 0.24, [["#6c6438", "#3e3820"], ["#6e5038", "#402c1e"]]);
@@ -76,7 +84,7 @@ const PLACES: Record<"reef" | "wreck", { tops: Kind[][]; sides: Kind[][] }> = {
     ],
     sides: [
       [CARNATION, CARNATION, ORANGE_SOFT, LOW],
-      [ENCRUST, LOW, CARNATION, TUBE],
+      [LOW, ENCRUST, CARNATION, TUBE, FUR],
       [ORANGE_SOFT, CARNATION, LOW, FUR],
       [BLACK_SUN, LOW, CARNATION, ENCRUST],
       [LOW, FUR, HONEYCOMB, BLACK],
@@ -115,7 +123,34 @@ function facing(u: number[]): number {
   return Math.atan2(dot(x, b), dot(x, a));
 }
 
-export function stands(pieces: Growth[], wreck: boolean): Growth[] {
+/**
+ * The places lie at the corners of the hull's regular mesh, and so in rows. Each moves a random way along the face, by
+ * up to about the distance between two rows, and back onto the surface. It stays where it was if the face ends there.
+ */
+function scattered(o: Growth, g: Ground): Growth {
+  const p = o.p as Vec3, n = norm(o.u as Vec3),
+    a = norm(cross(n, Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), b = cross(n, a),
+    was = g.distance(p), turn = hash(p[0] + 3, p[1], p[2]) * 6.283;
+  for (const far of [0.75, 0.4]) {
+    const r = far * Math.sqrt(hash(p[0], p[1] + 3, p[2]));
+    let q = add(add(p, a, Math.cos(turn) * r), b, Math.sin(turn) * r);
+    for (let i = 0; i < 4; i++) q = add(q, g.gradient(q, 0.12) as Vec3, was - g.distance(q));
+    const up = norm(g.gradient(q, 0.25) as Vec3);
+    if (Math.abs(g.distance(q) - was) > 0.02 || dot(up, n) < 0.75 || Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) > far * 1.3) continue;
+    return { ...o, p: q, u: up };
+  }
+  return o;
+}
+
+export function stands(places: Growth[], ground: Ground): Growth[] {
+  const wreck = ground.ships.length > 0;
+  let moved = 0;
+  const pieces = places.map((o) => {
+    if (SPECIES[speciesOf(o)].data.kind === "anemone") return o;
+    const q = scattered(o, ground);
+    if (q !== o) moved++;
+    return q;
+  });
   const out: Growth[] = [],
     cells = new Map<string, { p: number[]; r: number }[]>(),
     cellOf = (p: number[]) => p.map(Math.floor),
@@ -165,17 +200,19 @@ export function stands(pieces: Growth[], wreck: boolean): Growth[] {
         pair = kind.colours[Math.floor((((id * 31) % 1) * kind.colours.length + (kind === CARNATION ? hash(x, z, y) * 1.3 : 0)) % kind.colours.length)].map((c) => hex(c).map((v) => v * shade)) as [number[], number[]],
         // a fan stands up, across the current that feeds it, as its neighbours do
         u = kind.fan || sp < 6 ? norm(add(o.u, [0, kind.fan ? 0.9 : 0.2, 0])) : o.u;
-      out.push({
+      const piece: Growth = {
         ...o, k: 6, sp, morph: 0, s, r, u, own: pair,
         y: kind.fan ? facing(u) + (hash(y, z, x) - 0.5) * 0.9 : o.y,
         c: hex(data.morphs[0].polyp),
         f: data.sway,
         mute: wreck ? 0 : undefined,
         tint: undefined, seated: false, within: undefined,
-      });
+      };
+      if (wreck && !fits(ground.ships, piece)) continue;
+      out.push(piece);
       note(o.p, r);
     }
-  (globalThis as unknown as { __stands: unknown }).__stands = out.map((o) => ({ id: SPECIES[speciesOf(o)].data.id, p: o.p, u: o.u, s: o.s }));
-  console.log(`stands ${out.length} of ${pieces.length}`);
+  (globalThis as unknown as { __stands: unknown }).__stands = out.map((o) => ({ id: SPECIES[speciesOf(o)].data.id, p: o.p, u: o.u, s: o.s, l: o.l }));
+  console.log(`stands ${out.length} of ${pieces.length}, ${moved} moved`);
   return out;
 }

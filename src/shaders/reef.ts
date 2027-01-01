@@ -4,6 +4,43 @@ import { COMMON } from "./common";
 import { look } from "./looks";
 import { FLESH } from "./flesh";
 
+/* PROTOTYPE (#144), look "natural": the skin of a hard coral at the scale of a whole colony. Pale tops and dark grooves
+   (from the shape), fine grain that stays above a pixel, and patches where the coral has died and brown turf grows. */
+const LIVING = /*wgsl*/ `
+  if(part==1){
+   let lit=smoothstep(.45,1.05,shade);
+   alb*=mix(.62,1.22,lit);
+   let g1=1.-smoothstep(.2,.5,foot*55.);let g2=1.-smoothstep(.2,.5,foot*170.);
+   alb*=1.+.34*(vn(i.q*55.)-.5)*g1+.4*(vn(i.q*170.)-.5)*g2;
+   n=normalize(n+(vec3f(vn(i.q*62.),vn(i.q*62.+5.),vn(i.q*62.+9.))-.5)*.42*g1+(vec3f(vn(i.q*190.),vn(i.q*190.+5.),vn(i.q*190.+9.))-.5)*.4*g2);
+   // Porites: knobs a few centimetres wide, bent out of line by noise, with dark grooves between them
+   if(i.k.x<.007){
+    let q=i.q+(vec3f(vn(i.q*19.),vn(i.q*19.+7.),vn(i.q*19.+13.))-.5)*.03;let k=1.-smoothstep(.25,.7,foot/.03);
+    // Points scattered through the block are laid flat onto the face, so that each makes a whole round knob; where
+    // two meet the higher one shows, with a soft groove between. Measured from the shape's own face, not the bumps.
+    let N0=normalize(i.n)*sign(dot(i.n,V_)+1e-6);
+    let c=q/.03;let b=floor(c);var sum=1e-5;var lean=vec3f(0.);
+    if(k>0.){for(var j=0;j<27;j++){let o=b+vec3f(f32(j%3),f32((j/3)%3),f32(j/9))-1.;let h=hash(o);
+     let d=o+.5+(vec3f(h,fract(h*17.),fract(h*131.))-.5)*.8-c;let deep=dot(d,N0);let t=d-N0*deep;
+     let m=pow((.7+.3*fract(h*53.))*exp(-deep*deep*1.3-dot(t,t)*1.7),14.);sum+=m;lean-=t*m;}}
+    let high=smoothstep(.36,.74,pow(sum,1./14.));lean/=sum;let sunny=dot(lean,g.sun.xyz)*.9+dot(lean,V_)*.1;
+    alb*=mix(.8,(.5+.56*high)*clamp(1.+1.5*sunny,.45,1.6),k);ao*=mix(.85,.4+.6*high,k);n=normalize(n+lean*1.9*k);}
+   // honeycomb: pale raised walls round dark pits
+   if(i.k.x>.02){
+    let k=1.-smoothstep(.2,.6,foot/.034);let v=cells(i.q/.034);let pit=smoothstep(.1,.42,v.b-v.a);
+    let tg=v.to-n*dot(v.to,n);alb=mix(alb,mix(i.col*1.02,i.trunk*(.42+.3*v.id),pit)*(.85+.3*vn(i.q*170.)),k);
+    ao*=1.-.35*pit*k;n=normalize(n+tg*1.1*smoothstep(.5,.15,v.b-v.a)*k);}
+   // plates show the lines they grew by, and a pale living rim
+   if(i.k.x>.007&&i.k.x<.009){alb*=.86+.22*sin(i.u.y*34.+vn(i.q*9.)*5.)*(1.-smoothstep(.2,.6,dv*34.));alb=mix(alb,i.col*1.5,smoothstep(.9,.985,i.u.y)*.7);}
+   // the dead patches: each colony has its own, more of them low down and in the grooves
+   let w=vn(i.q*4.2+i.col*90.)+.34*(vn(i.q*17.)-.5)+.2*(vn(i.q*60.)-.5)+.3*(1.-lit);
+   let dead=smoothstep(.84,.93,w)*step(i.u.y,.97);
+   let fuzz=.5+.9*vn(i.q*43.)*(.5+vn(i.q*130.));
+   alb=mix(alb,mix(vec3f(.085,.07,.038),vec3f(.15,.125,.1),vn(i.q*23.+4.))*fuzz,dead*.9);
+   // a pale lip where the living skin ends
+   alb=mix(alb,i.col*1.15,smoothstep(.79,.84,w)*(1.-smoothstep(.84,.88,w))*.2);
+  }`;
+
 export const REEF =
   COMMON +
   /*wgsl*/ `
@@ -67,8 +104,8 @@ fn cells(q:vec3f)->V{
   }
   let cell=i.k.x;
   // detail fades out as a cell shrinks towards a pixel
-  let near=1.-smoothstep(.25,.6,foot/cell);
-  alb=i.trunk*(.55+.9*fbm(i.q*14.));
+  let near=1.-smoothstep(${look === "natural" ? ".14,.36" : ".25,.6"},foot/cell);
+  alb=${look === "natural" ? "select(i.trunk*(.55+.9*fbm(i.q*14.)),mix(i.trunk,i.col,.25+.6*fbm(i.q*3.+7.)),part==1)" : "i.trunk*(.55+.9*fbm(i.q*14.))"};
   n=normalize(n+(vec3f(vn(i.q*27.),vn(i.q*27.+5.),vn(i.q*27.+9.))-.5)*.75*(1.-smoothstep(.15,.5,foot*27.)));
   if(near>0.){
    let v=cells(i.q/cell);let edge=v.b-v.a;let dir=v.to/max(v.a,.01);let tg=dir-n*dot(dir,n);
@@ -102,7 +139,8 @@ fn cells(q:vec3f)->V{
    }
   }else if(part==1){alb=mix(alb,i.col,.22);}
   // on a wreck no sheet or sponge is of one even colour, and sponges are full of pores
-  if(i.m.x>1.5){
+  ${look === "natural" ? LIVING : ""}
+  if(i.m.x>1.5${look === "natural" ? "&&part==3" : ""}){
    alb*=.55+.9*smoothstep(.2,.8,vn(i.q*19.+2.));
    if(part==3){let v=cells(i.q/.034);let k=1.-smoothstep(.2,.5,foot/.034);
     let pore=(1.-smoothstep(.16,.34,v.a+v.id*.2))*k;alb*=1.-.75*pore;n=normalize(n+(v.to-n*dot(v.to,n))*.9*pore);}
