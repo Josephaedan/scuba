@@ -1,6 +1,10 @@
 // Marine snow and bubbles render shader.
 import { COMMON } from "./common";
 
+/** Instances drawn: snow and bubbles, and the dust that the sunlit look adds after them (src/shaders/water.ts). */
+export const SNOW_COUNT = 2720;
+export const DUST_COUNT = 11000;
+
 export const SNOW =
   COMMON +
   /*wgsl*/ `

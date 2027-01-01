@@ -56,6 +56,7 @@ import type { Groundwork } from "./groundwork";
 import type { FieldPlan } from "../terrain/field";
 import { createMagnifier } from "./magnify";
 import { createSurfaces } from "../materials/surfaces";
+import { createFinish } from "../render/finish";
 import { CUTOUT_POST } from "../shaders/post";
 import type { Camera } from "../input/controls";
 import { createDisplay, type Settings } from "../ui/hud";
@@ -251,6 +252,7 @@ export function startScene(
     zoo.fish.some((F) => F.supple && !F.motion)
       ? supplePipeline(dev, lit, o.animals === "graphic")
       : undefined,
+    o.light === "sunlit" && !o.cutout ? createFinish(dev, fmt, lit) : undefined,
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
 
@@ -747,6 +749,7 @@ export function buildScene(
     pBig,
     pShag,
     pSupple,
+    finishing,
   ]: Awaited<typeof compiling>): void => {
     // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
     const lg = (p: GPURenderPipeline, ...x: GPUBindingResource[]) =>
@@ -810,6 +813,10 @@ export function buildScene(
       o.cutout && scene.pCutout
         ? bg(dev, scene.pCutout, B(gu), hdr, dep)
         : lg(sp.pP, B(gu), hdr, dep);
+    scene.finish = finishing?.(gu, [
+      { binding: 8, resource: sdf.createView() },
+      { binding: 9, resource: smpl },
+    ]);
     if (pM) macro.use(pM, lg(pM.body, B(gu)), gu);
     if (scene.macroRock) {
       scene.macroRock.pipe = pMR;

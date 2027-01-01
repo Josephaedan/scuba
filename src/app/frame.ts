@@ -10,6 +10,7 @@ import { swimFish } from "../wildlife/behaviour";
 import { schoolThreatPos, updateSchoolSchedule } from "../wildlife/schedule";
 import { panicParams, shynessFor, strideFor } from "../wildlife/motion";
 import { edgeFade } from "./quality";
+import { DUST_COUNT, SNOW_COUNT } from "../shaders/snow";
 import { clamp } from "../maths/util";
 import { add, cross, dirOf, dot, len, norm, sub } from "../maths/vec";
 import {
@@ -678,7 +679,7 @@ export function createFrame(
     const isBgOnly = !!sc.noWorld;
     const tsWrites = sc.gpuTimer.begin();
     const p = en.beginRenderPass({
-      ...(tsWrites ? { timestampWrites: tsWrites } : {}),
+      ...(tsWrites ? { timestampWrites: tsWrites.first } : {}),
       colorAttachments: [
         {
           view: views.ms,
@@ -849,7 +850,12 @@ export function createFrame(
         p.setBindGroup(0, bind.bN);
         // no bubbles across the lens: 90 are two alternating diver breaths (45 each), 30 are the BCD deflate vent
         // and the marine snow goes with them: so near the lens it would break up into dots
-        p.draw(4, zoomed ? Math.round(2600 * (1 - zoomed)) : 2720);
+        p.draw(
+          4,
+          zoomed
+            ? Math.round(2600 * (1 - zoomed))
+            : SNOW_COUNT + (sc.finish ? DUST_COUNT : 0),
+        );
       }
     }
     p.end();
@@ -875,28 +881,41 @@ export function createFrame(
     const soft = isCutout
       ? views.hdr
       : mag.lens(en, views.hdr, views.dep, W, H);
+    if (sc.finish)
+      sc.finish.encode(
+        en,
+        soft,
+        views.dep,
+        W,
+        H,
+        sc.ctx.getCurrentTexture().createView(),
+        tsWrites?.last,
+      );
+    else {
+      const o = en.beginRenderPass({
+        ...(tsWrites ? { timestampWrites: tsWrites.last } : {}),
+        colorAttachments: [
+          {
+            view: sc.ctx.getCurrentTexture().createView(),
+            loadOp: "clear",
+            storeOp: "store",
+            ...(isCutout ? { clearValue: [0, 0, 0, 0] } : {}),
+          },
+        ],
+      });
+      o.setPipeline(isCutout && sc.pCutout ? sc.pCutout : pP);
+      o.setBindGroup(
+        0,
+        isCutout && sc.pCutout
+          ? sc.post(views.hdr, views.dep)
+          : soft === views.hdr
+            ? targets.bP
+            : sc.post(soft, views.dep),
+      );
+      o.draw(3);
+      o.end();
+    }
     sc.gpuTimer.resolve(en);
-    const o = en.beginRenderPass({
-      colorAttachments: [
-        {
-          view: sc.ctx.getCurrentTexture().createView(),
-          loadOp: "clear",
-          storeOp: "store",
-          ...(isCutout ? { clearValue: [0, 0, 0, 0] } : {}),
-        },
-      ],
-    });
-    o.setPipeline(isCutout && sc.pCutout ? sc.pCutout : pP);
-    o.setBindGroup(
-      0,
-      isCutout && sc.pCutout
-        ? sc.post(views.hdr, views.dep)
-        : soft === views.hdr
-          ? targets.bP
-          : sc.post(soft, views.dep),
-    );
-    o.draw(3);
-    o.end();
     dev.queue.submit([en.finish()]);
     mag.submitted();
 

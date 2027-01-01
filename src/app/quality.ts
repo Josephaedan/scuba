@@ -506,12 +506,17 @@ export function createQualityController(
   };
 }
 
-/** Optional non-blocking GPU timestamp query timer for the main render pass. */
+/** Optional non-blocking GPU timestamp query timer from the start of the scene to the end of the finish. */
 export interface GpuTimer {
   readonly supported: boolean;
-  /** Returns timestampWrites descriptor when a query slot is free, else undefined. */
-  begin(): GPURenderPassTimestampWrites | undefined;
-  /** Call after the render pass ends and before queue.submit. */
+  /** Returns timestampWrites for the first and the last pass when a query slot is free, else undefined. */
+  begin():
+    | {
+        first: GPURenderPassTimestampWrites;
+        last: GPURenderPassTimestampWrites;
+      }
+    | undefined;
+  /** Call after the last pass ends and before queue.submit. */
   resolve(encoder: GPUCommandEncoder): void;
   /** Last completed GPU pass duration in ms, or null if none yet / unsupported. */
   readonly lastMs: number | null;
@@ -552,9 +557,8 @@ export function createGpuTimer(dev: GPUDevice, supported: boolean): GpuTimer {
       if (slot < 0) return undefined;
       active = slot;
       return {
-        querySet,
-        beginningOfPassWriteIndex: 0,
-        endOfPassWriteIndex: 1,
+        first: { querySet, beginningOfPassWriteIndex: 0 },
+        last: { querySet, endOfPassWriteIndex: 1 },
       };
     },
     resolve(encoder) {

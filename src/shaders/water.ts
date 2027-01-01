@@ -127,6 +127,54 @@ const CLOSE: [string, string][] = [
   ["let m=.55+f.p.w;if(h<m*2.2)", "let m=f.p.w;if(h<m*2.2)"],
 ];
 
+/** Light from all round: warm from the sand below, a little blue from the water above. */
+const SKY_TINT = /*wgsl*/ `fn skyTint(n:vec3f)->vec3f{return mix(vec3f(1.6,1.25,.90),vec3f(1.02,1.07,1.08),smoothstep(-.7,.75,n.y));}
+`;
+
+/**
+ * Water as underwater photographs show it (the revised image formation model): what comes from a thing is lost by
+ * its own rate, faster in red, while the haze in front of it grows by a gentler one. Both end at the water's own
+ * colour some way past where the sight ends, so nothing is seen to stop there.
+ */
+const HAZE = /*wgsl*/ `fn fog(c:vec3f,p:vec3f)->vec3f{let v=p-g.cam.xyz;let d=length(v);let k=33./g.fwd.w;let e=smoothstep(.95,1.6,d/g.fwd.w);
+ let T=exp(-vec3f(.090,.045,.045)*k*d)*(1.-e);let B=mix(1.-exp(-vec3f(.031,.036,.043)*k*d*(1.+.014*k*d)),vec3f(1.),e);
+ return c*T+water(v/max(d,.001))*B;}`;
+
+/** Two nets of caustics slid across one another: only where both are bright is there a thread of light. */
+const NETS = /*wgsl*/ `fn sunCaus(p:vec3f)->f32{let q=p.xz-g.sun.xz/max(g.sun.y,.12)*p.y;let t=g.cam.w*.6;
+ let a=caustic(q*1.15,t);let b=caustic(q.yx*.83+vec2f(3.7,1.9),t*.87+4.);
+ return mix(1.,.55+1.15*(min(a,1.6)*.55+min(b,1.6)*.45+2.2*min(a*b,1.2)),exp(p.y*.045)*g.ambCol.w);}`;
+
+/** Fine dust close by and a few soft flakes, after the snow and bubbles. See DUST in src/shaders/snow.ts. */
+const MOTES = /*wgsl*/ `if(k>=2720u){let j=k-2720u;let h=vec3f(hash(vec3f(f,3.,1.)),hash(vec3f(f,1.,5.)),hash(vec3f(f,8.,2.)));let flake=j%23u==0u;let S=select(7.,11.,flake);
+  let o=h*S+vec3f(sin(t*.4+f),-t*.03+.3*sin(t*.23+f*.7),cos(t*.31+f))*.25+cur.drift.xyz;w=g.cam.xyz+(fract((o-g.cam.xyz)/S)-.5)*S;
+  let d=distance(w,g.cam.xyz);let e=fract(h.x*13.+h.y*7.);let r=select(.0009+.0022*e*e*e,.006+.011*e*e,flake);
+  // never narrower than two pixels, and fainter for it instead: smaller ones would twinkle as the diver moves
+  s=max(r,2.*d*length(g.up.xyz)/g.misc.w);let thin=r*r/(s*s);
+  let sunward=pow(max(dot(normalize(w-g.cam.xyz),g.sun.xyz),0.),3.);let cn=cone(normalize(w-g.lamp.xyz))*g.misc.x;
+  c=vec4f(vec3f(.62,.82,.86)*down(min(w.y,-1.))*(g.ambCol.rgb*.55+g.sunCol.rgb*(.35+1.6*sunward))+cn*1.5/(1.+.2*d*d),smoothstep(S*.5,S*.2,d)*smoothstep(.25,.9,d)*select(.55,.16,flake)*thin);}
+ else if(k<2600u){`;
+
+/**
+ * On a reef, the sun's shadow for each pixel, from the distance field, in place of the softer one kept at each corner.
+ * Not on a wreck: its field is coarser than its thin plates, which would come out in dark patches.
+ */
+const REEF_SHADOW: [string, string][] = [
+  [
+    "fn surfLit(",
+    /*wgsl*/ `fn sunDetail(p:vec3f,n:vec3f,baked:f32,d:f32)->f32{
+ if(d>28.||baked<.02||dot(n,g.sun.xyz)<-.1){return baked;}
+ let o=p+n*.22;var sh=1.;var t=.12;
+ for(var i=0;i<28;i++){if(t>=14.){break;}let h=terrainDistance(o+g.sun.xyz*t);sh=min(sh,7.*h/t+.34);if(sh<.03){sh=0.;break;}t+=clamp(h,.14,1.2);}
+ return mix(min(baked,clamp(sh,0.,1.)*.92+.08*baked),baked,smoothstep(18.,28.,d));}
+fn surfLit(`,
+  ],
+  [
+    "surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)",
+    "surfLit(alb,i.p,n,i.l.x,sunDetail(i.p,N,i.l.y,d),cav,gloss)",
+  ],
+];
+
 /**
  * The light of a clear, sunlit dive: more light from all round and up off the sand, a stronger sun, less colour lost
  * with depth, and shadows that keep their detail. The shaders as written keep the prototype's darker light, which the
@@ -135,26 +183,36 @@ const CLOSE: [string, string][] = [
 const SUNLIT: [string, string][] = [
   [
     "((.24+.22*n.y)*ao*ao+.05)",
-    "(((.30+.20*n.y)*ao+.10+.14*max(-n.y,0.))*1.9)",
+    "(((.30+.20*n.y)*ao+.10+.14*max(-n.y,0.))*1.9)*skyTint(n)",
   ],
-  ["((.3+.2*n.y)*ao*ao+.07)", "(((.34+.18*n.y)*ao+.11+.12*max(-n.y,0.))*1.9)"],
+  [
+    "((.3+.2*n.y)*ao*ao+.07)",
+    "(((.34+.18*n.y)*ao+.11+.12*max(-n.y,0.))*1.9)*skyTint(n)",
+  ],
   ["(.22+.18*n.y)*g.ambCol.rgb", "(.42+.22*n.y)*g.ambCol.rgb"],
   ["2.1*nl*sh", "3.15*nl*sh"],
   ["1.75*nl*", "2.6*nl*"],
   ["exp(KD*min(y,0.))", "exp(KD*vec3f(.45,.6,.6)*min(y,0.))"],
-  [
-    "smoothstep(vec3f(-.10),vec3f(.30),c),.55)",
-    "smoothstep(vec3f(-.10),vec3f(.30),c),.3)",
-  ],
   ["*s*.060*", "*s*.080*"],
   // Daylight that reads through metres of haze is too much for pale sand at arm's length: pale things close by get
   // less of it, as a camera set for them would show.
   [
     "let v=g.cam.xyz-p;let d=length(v);let V=v/max(d,.001);",
-    "let v=g.cam.xyz-p;let d=length(v);let V=v/max(d,.001);c*=mix(1.-.73*smoothstep(.07,.26,dot(alb,vec3f(.25,.6,.15))),1.,smoothstep(1.5,9.,d));",
+    "let v=g.cam.xyz-p;let d=length(v);let V=v/max(d,.001);c*=mix(1.-.73*smoothstep(.07,.26,dot(alb,vec3f(.25,.6,.15))),1.-.42*smoothstep(.07,.26,dot(alb,vec3f(.25,.6,.15))),smoothstep(1.5,9.,d));",
   ],
   // The holds stay darker than the hull outside, though more of the day gets down to them.
   [".95*cargoFill", ".38*cargoFill"],
+  ["fn cone(", SKY_TINT + "fn cone("],
+  [
+    "fn fog(c:vec3f,p:vec3f)->vec3f{let v=p-g.cam.xyz;let d=length(v);let T=exp(-beam()*d);return c*T+water(v/max(d,.001))*(1.-T);}",
+    HAZE,
+  ],
+  [
+    "fn sunCaus(p:vec3f)->f32{let q=p.xz-g.sun.xz/max(g.sun.y,.12)*p.y;return mix(1.,.45+1.7*caustic(q,g.cam.w*.6),exp(p.y*.055)*g.ambCol.w);}",
+    NETS,
+  ],
+  ["if(k<2600u){", MOTES],
+  ["c.a*select(1.,-1.,k>=2600u)", "c.a*select(1.,-1.,k>=2600u&&k<2720u)"],
 ];
 
 export function siteEdits(
@@ -191,5 +249,6 @@ export function siteEdits(
     ...(wreck ? WRECK : []),
     ...(close ? CLOSE : []),
     ...(sunlit ? SUNLIT : []),
+    ...(sunlit && !wreck ? REEF_SHADOW : []),
   ];
 }
