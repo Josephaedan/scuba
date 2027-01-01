@@ -11,7 +11,9 @@ import { SCANS } from "../materials/scans";
 
 export const LOOKS = ["painted", "shapes", "living", "soft", "gathered", "natural"] as const;
 export type Look = (typeof LOOKS)[number];
-const q = new URLSearchParams(globalThis.location?.search ?? "");
+// a worker has no page address: the page gives it its own as a name
+const self_ = (globalThis as { name?: string }).name;
+const q = new URLSearchParams(self_?.startsWith("?") ? self_ : (globalThis.location?.search ?? ""));
 export const look = LOOKS.find((l) => l === q.get("look"));
 const palette = q.get("palette") ?? "own";
 /**

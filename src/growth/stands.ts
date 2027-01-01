@@ -52,6 +52,8 @@ const ANNELLA = k("annella-mollis", 1.0, 2.9, 0.3, [["#c06a2c", "#8a4020"], ["#a
   RED_SPONGE = k("monanchora-clathrata", 0.3, 0.8, 0.4, [["#94402c", "#682418"]]),
   FUR = k("hydroid", 0.35, 0.8, 0.24, [["#9a8a68", "#5a4a30"]]),
   LOW = k("turf", 0.3, 0.75, 0.24, [["#6c6438", "#3e3820"], ["#6e5038", "#402c1e"]]);
+/** Every kind it plants. */
+export const PLANTED = new Set([ANNELLA, KNOTTED, GOLDEN, CARNATION, ORANGE_SOFT, BLACK_SUN, CUPS, BARREL, TUBE, POCI, HONEYCOMB, MASSIVE, TOADSTOOL, BLACK, WHIP, ENCRUST, RED_SPONGE, FUR, LOW].map((x) => x.id));
 /** Who stands together: the kind that holds the place, then those among it. Only kinds the site records or lists. */
 const PLACES: Record<"reef" | "wreck", { tops: Kind[][]; sides: Kind[][] }> = {
   // Richelieu Rock: carnation corals everywhere there is current, giant fans on the deep sides
@@ -93,22 +95,26 @@ const PLACES: Record<"reef" | "wreck", { tops: Kind[][]; sides: Kind[][] }> = {
   },
 };
 
+/** The middle of the stand in each cell of the grid they lie on, its size and its number. */
+const middles = new Map<number, [number, number, number, number, number]>();
+function middle(x: number, y: number, z: number) {
+  const key = ((x + 4096) * 8192 + y + 4096) * 8192 + z + 4096;
+  let m = middles.get(key);
+  if (!m)
+    middles.set(key, (m = [x + hash(x, y, z), y + hash(x, y + 31, z), z + hash(x, y, z + 57), 0.45 + 0.5 * hash(x + 9, y, z), hash(x + 5, y + 7, z + 3)]));
+  return m;
+}
+
 /** The stand a place is in, and how far out in it: 0 in the middle, 1 and over outside. */
 function stand(p: number[], cell: number) {
-  const q = p.map((x) => x / cell),
-    i = q.map(Math.floor);
+  const X = p[0] / cell, Y = p[1] / cell, Z = p[2] / cell, i = Math.floor(X), j = Math.floor(Y), k = Math.floor(Z);
   let best = 9, id = 0;
   for (let a = -1; a < 2; a++)
     for (let b = -1; b < 2; b++)
       for (let c = -1; c < 2; c++) {
-        const [x, y, z] = [i[0] + a, i[1] + b, i[2] + c],
-          r = 0.45 + 0.5 * hash(x + 9, y, z),
-          d = Math.hypot(
-            q[0] - x - hash(x, y, z),
-            q[1] - y - hash(x, y + 31, z),
-            q[2] - z - hash(x, y, z + 57),
-          ) / r;
-        if (d < best) (best = d), (id = hash(x + 5, y + 7, z + 3));
+        const m = middle(i + a, j + b, k + c), dx = X - m[0], dy = Y - m[1], dz = Z - m[2],
+          d = Math.sqrt(dx * dx + dy * dy + dz * dz) / m[3];
+        if (d < best) (best = d), (id = m[4]);
       }
   return { out: best, id };
 }
@@ -152,24 +158,31 @@ export function stands(places: Growth[], ground: Ground): Growth[] {
     return q;
   });
   const out: Growth[] = [],
-    cells = new Map<string, { p: number[]; r: number }[]>(),
-    cellOf = (p: number[]) => p.map(Math.floor),
+    // who stands in each cubic metre: x, y, z and room of each, side by side
+    cells = new Map<number, number[]>(),
+    keyOf = (x: number, y: number, z: number) => ((x + 4096) * 8192 + y + 4096) * 8192 + z + 4096,
     clear = (p: number[], r: number) => {
-      const [x, y, z] = cellOf(p);
+      const [px, py, pz] = p, x = Math.floor(px), y = Math.floor(py), z = Math.floor(pz);
       for (let a = -1; a < 2; a++)
         for (let b = -1; b < 2; b++)
-          for (let c = -1; c < 2; c++)
-            for (const o of cells.get(`${x + a},${y + b},${z + c}`) ?? [])
-              if (Math.hypot(o.p[0] - p[0], o.p[1] - p[1], o.p[2] - p[2]) < Math.max(o.r, r) * 0.75 + Math.min(o.r, r) * 0.45)
-                return false;
+          for (let c = -1; c < 2; c++) {
+            const held = cells.get(keyOf(x + a, y + b, z + c));
+            if (held)
+              for (let k = 0; k < held.length; k += 4) {
+                const dx = held[k] - px, dy = held[k + 1] - py, dz = held[k + 2] - pz, o = held[k + 3],
+                  room = o > r ? o * 0.75 + r * 0.45 : r * 0.75 + o * 0.45;
+                if (dx * dx + dy * dy + dz * dz < room * room) return false;
+              }
+          }
       return true;
     },
     note = (p: number[], r: number) => {
-      const key = cellOf(p).join();
-      cells.get(key)?.push({ p, r }) ?? cells.set(key, [{ p, r }]);
+      const key = keyOf(Math.floor(p[0]), Math.floor(p[1]), Math.floor(p[2])), held = cells.get(key);
+      if (held) held.push(p[0], p[1], p[2], r);
+      else cells.set(key, [p[0], p[1], p[2], r]);
     };
   const order = pieces
-    .map((o) => ({ o, h: hash(o.p[0] + 1, o.p[1], o.p[2]) }))
+    .map((o) => ({ o, h: hash(o.p[0] + 1, o.p[1], o.p[2]), age: hash(o.p[2] + 7, o.p[0], o.p[1] + 2), in: undefined as ReturnType<typeof stand> | undefined, done: false }))
     .sort((a, b) => a.h - b.h);
   // anemones keep their place: their fish live there
   for (const { o } of order)
@@ -177,17 +190,18 @@ export function stands(places: Growth[], ground: Ground): Growth[] {
   // Each place has an age of its own: a few old giants, some grown, and many young ones. The largest are set first, so
   // that the small fill in round them; a place too tight for its size takes a small one.
   for (const [from, to, share] of [[0.8, 1, 0.16], [0.5, 0.8, 0.5], [0.22, 0.5, 0.72], [0.04, 0.22, 0.85]])
-    for (const { o } of order) {
+    for (const place of order) {
+      const { o } = place;
+      if (place.done || place.age > share) continue;
       if (SPECIES[speciesOf(o)].data.kind === "anemone") continue;
       const [x, y, z] = o.p;
-      if (hash(z + 7, x, y + 2) > share) continue;
       const up = o.u[1],
         top = up > 0.72,
-        { out: far, id } = stand(o.p, top ? 2.6 : 3.4),
+        { out: far, id } = (place.in ??= stand(o.p, top ? 2.6 : 3.4)),
         ragged = far + (hash(x * 3, y, z) - 0.5) * 0.5;
-      if (ragged > (wreck ? 1.45 : top ? 1.2 : up > 0.35 ? 0.72 : 0.42)) continue;
-      const place = PLACES[wreck ? "wreck" : "reef"],
-        from_ = top ? place.tops : place.sides,
+      if (ragged > (wreck ? 1.45 : top ? 1.2 : up > 0.35 ? 0.72 : 0.42)) { place.done = true; continue; }
+      const lists = PLACES[wreck ? "wreck" : "reef"],
+        from_ = top ? lists.tops : lists.sides,
         list = from_[Math.floor(id * from_.length)],
         pick = hash(x, y * 3, z),
         kind = pick < 0.66 ? list[0] : list[1 + Math.floor(((pick - 0.66) / 0.34) * (list.length - 1))],
@@ -215,6 +229,8 @@ export function stands(places: Growth[], ground: Ground): Growth[] {
       };
       if (wreck && !fits(ground.ships, piece)) continue;
       out.push(piece);
+      // its own place is taken now
+      place.done = true;
       note(o.p, r);
     }
   (globalThis as unknown as { __stands: unknown }).__stands = out.map((o) => ({ id: SPECIES[speciesOf(o)].data.id, p: o.p, u: o.u, s: o.s, l: o.l }));

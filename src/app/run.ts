@@ -397,11 +397,13 @@ export function buildScene(
   const curBuf = buf(dev, curData, GPUBufferUsage.UNIFORM);
   // PROTOTYPE (#144): the natural look plants the same places anew
   if (chosenLook === "natural") {
+    const t0 = performance.now();
     const grown = stands([...inst, ...added], T.field);
     inst.length = 0;
     const keep = Number(new URLSearchParams(location.search).get("keep") ?? 1); // share of growth drawn, for measuring
     for (const [i, o] of grown.entries()) if ((i * 0.618034) % 1 < keep) inst.push(o);
     added.length = 0;
+    console.log(`took stands ${(performance.now() - t0).toFixed(0)}`);
   }
   const corals = createCorals(dev, {
     globals: gu,

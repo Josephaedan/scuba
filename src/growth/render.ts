@@ -14,6 +14,8 @@ import type { Growth } from "./place";
 import { softCoralTextures } from "./softcoral";
 import { Strokes } from "./strokes";
 import { look } from "../shaders/looks";
+import { lighterSoft, lighterSolid } from "./lighter";
+import { PLANTED } from "./stands";
 import { growthFade, growthKeep } from "../app/quality";
 import {
   findCoral,
@@ -35,6 +37,11 @@ import {
  */
 const ROW = 20;
 const LEVELS = [0, 1, 2] as const;
+/** PROTOTYPE (#144): two lighter levels past the species' own, chosen by how large a coral looks; the most triangles of each. */
+const LIGHT: Record<number, number> = { 3: 220, 4: 44 };
+const ALL = look === "natural" ? [0, 1, 2, 3, 4] : [0, 1, 2];
+/** Size over distance at which each lighter level takes over, and below which a piece is not drawn (about 4 pixels). */
+const SEEN = { 3: [0.082, 0.068], 4: [0.032, 0.026], gone: [0.0046, 0.0036] };
 /** Added to a vertex's part number on the shapes made for the magnified view; shaders/reef takes it off. */
 const CLOSE = 16;
 
@@ -229,15 +236,30 @@ function shapeOf(
   return { v: new Float32Array(m.v), i: new Uint32Array(m.i) };
 }
 
+const lightKey = (sp: number, v: number, level: number) => `light ${shapeKey(sp, v, level)}`;
+/** The most triangles of a shape at a level, for the natural look; 0 where the species' own is kept. */
+const limit = (level: number, solid: boolean) => look !== "natural" ? 0 : level > 2 ? LIGHT[level] : level === 2 && solid ? 1600 : 0;
+const lighter = (s: Shape, most: number): Shape => s.i ? lighterSolid(s.v, s.i, REEF_STRIDE, most) : lighterSoft(s.v, STRIDE, most);
+
 /** Every shape that a site's growth can have, made before it is placed. */
 export function shapesFor(site: Site): Record<string, Shape> {
   const shapes: Record<string, Shape> = {};
   SPECIES.forEach(({ data }, sp) => {
-    if (grows(site, sp))
+    // the natural look plants kinds of its own
+    if (look === "natural" ? PLANTED.has(data.id) || grows(site, sp) : grows(site, sp))
       for (let v = 0; v < data.variants + wreckShapes(sp); v++)
         for (const level of LEVELS)
           shapes[shapeKey(sp, v, level)] = shapeOf(sp, v, level);
   });
+  if (look === "natural")
+    for (const [key, s] of Object.entries(shapes)) {
+      if (!key.endsWith("/2")) continue;
+      for (const level of [2, 3, 4]) {
+        const most = limit(level, !!s.i);
+        // a copy, for what is handed over by a worker can be handed over only once
+        if (most) { const l = lighter(s, most); shapes[`light ${key.slice(0, -1)}${level}`] = { v: l.v.slice(), i: l.i?.slice() }; }
+      }
+    }
   return shapes;
 }
 
@@ -301,15 +323,18 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         most = Math.max(most, hypot2(data[i], data[i + 2]));
     bases[sp] = most;
   };
+  const made: Record<string, Shape> = {};
   const build = (
     sp: number,
     v: number,
-    level: 0 | 1 | 2,
+    level: number,
     close = false,
   ): Mesh => {
-    const { v: data, i } =
-      (!close && look !== "natural" && o.shapes?.[shapeKey(sp, v, level)]) ||
-      shapeOf(sp, v, level, close);
+    const own = Math.min(level, 2) as 0 | 1 | 2,
+      key = shapeKey(sp, v, own),
+      full = close ? shapeOf(sp, v, own, true) : ((made[key] ??= o.shapes?.[key] || shapeOf(sp, v, own))),
+      most = close ? 0 : limit(level, !!full.i),
+      { v: data, i }: Shape = !most ? full : (o.shapes?.[lightKey(sp, v, level)]) || lighter(full, most);
     measure(sp, data, i ? REEF_STRIDE : STRIDE);
     if (!i) {
       if (level === 0) spread(sp, data, STRIDE);
@@ -354,7 +379,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       const cap = (count.get(`${sp}/${v}`) ?? 0) + (sp === shown ? 1 : 0);
       // a shape no piece has is not built
       if (!cap) return [];
-      return LEVELS.map((level) => ({
+      return ALL.map((level) => ({
         soft: sp < SOFT.length,
         mesh: build(sp, v, level),
         d: new Float32Array(cap * ROW),
@@ -368,7 +393,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   });
   // Nearest detail level first, so what is behind it fails the depth test early. The reef's pieces go first,
   // as they are opaque and nearest the rock.
-  const byLevel = LEVELS.flatMap((l) =>
+  const byLevel = ALL.flatMap((l) =>
     buckets.flatMap((k) => k.flatMap((v) => (v.length ? [v[l]] : []))),
   ).sort((a, b) => Number(a.soft) - Number(b.soft));
 
@@ -513,7 +538,16 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       drawn?.push({ level, fade: f });
     };
     let level = 0;
-    for (const [a, b] of SPECIES[sp].data.lods) {
+    const size = row[3],
+      // small corals take their lighter shapes sooner, for they look as large as a great one much further off
+      sooner = look === "natural" ? Math.min(1, Math.max(0.35, size / 0.6)) : 1,
+      steps = SPECIES[sp].data.lods.map(([a, b]) => [a * sooner, b * sooner]);
+    if (look === "natural")
+      for (const [near, far] of [SEEN[3], SEEN[4]]) {
+        const b = Math.max(size / far, steps.at(-1)![1] * 1.15);
+        steps.push([Math.min(size / near, b * 0.87), b]);
+      }
+    for (const [a, b] of steps) {
       if (distance >= b) level++;
       else {
         const f = (distance - a) / (b - a);
@@ -645,6 +679,11 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     },
     drew: (p) => rows.get(p)?.frame === frame,
     add(p, distance, share = 1, seenAt = distance, close = false) {
+      if (look === "natural") {
+        const seen = p.s / seenAt, [whole, none] = SEEN.gone;
+        if (seen < none) return;
+        if (seen < whole) share *= (seen - none) / (whole - none);
+      }
       const fadeMul =
         share * (curDensity >= 1 ? 1 : growthFade(growthKeep(p.p), curDensity));
       if (fadeMul <= 0) return;
@@ -768,6 +807,12 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         if (b.n) dev.queue.writeBuffer(b.b, 0, b.d, 0, b.n * ROW);
     },
     draw(p) {
+      // PROTOTYPE (#144): what the frame draws, for scripts/surface-look/drawn.mjs
+      (globalThis as unknown as { __drawn: unknown }).__drawn = () =>
+        buckets.flatMap((k, sp) => ALL.map((l) => {
+          const of = k.flatMap((v) => (v.length ? [v[l]] : []));
+          return { id: SPECIES[sp].data.id, level: l, n: of.reduce((t, b) => t + b.n, 0), tris: of.reduce((t, b) => t + b.n * b.mesh.triangles, 0), each: Math.round(of.reduce((t, b) => t + b.mesh.triangles, 0) / (of.length || 1)) };
+        })).filter((x) => x.n);
       let last: boolean | undefined;
       for (const b of byLevel) {
         if (!b.n) continue;

@@ -136,7 +136,7 @@ const MOST = 12,
 function hire(subject: Subject) {
   const worker = new Worker(
     new URL("./groundwork.worker.ts", import.meta.url),
-    { type: "module" },
+    { type: "module", name: location.search },
   );
   worker.postMessage({ subject } satisfies ToWorker);
   const waiting: {
