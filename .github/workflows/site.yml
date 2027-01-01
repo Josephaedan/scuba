@@ -1,5 +1,5 @@
 # Checks every pull request. Publishes main to GitHub Pages.
-# The browser tests need a real graphics card, so they run locally with `npm test`, not here.
+# The tests that draw need a graphics card: see drawing.yml.
 name: Site
 
 on:
@@ -29,6 +29,27 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+
+  tests:
+    name: Tests ${{ matrix.part }} of 8
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      NO_CARD: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/test-part.mjs ${{ matrix.part }}/8
 
   publish:
     name: Publish to GitHub Pages

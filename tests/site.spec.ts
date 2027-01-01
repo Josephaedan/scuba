@@ -1,13 +1,14 @@
 // Loading a site: the configuration drives the page, the reef and the swim.
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { basename, resolve } from "node:path";
 import {
   busy,
   capturesDir,
   expectNoExtraRequests,
   guard,
-  openDive,
+  openFast,
+  pass,
   readDive,
   target,
 } from "./helpers";
@@ -23,7 +24,7 @@ test("Richelieu Rock is the default and comes from its configuration", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   await expect(page).toHaveTitle("Richelieu Rock dive");
   await expect(page.locator("h1")).toHaveText("Richelieu Rock, Thailand");
   await expect(page.locator("#c")).toHaveAttribute(
@@ -55,7 +56,7 @@ test("a minimal configuration loads with generated defaults and can be swum", as
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${base}?site=minimal`);
+  await openFast(page, `${base}?site=minimal`);
   await expect(page).toHaveTitle("Minimal reef dive");
   await expect(page.locator("h1")).toHaveText("Minimal reef");
   await expect(page.locator("#tmp")).toHaveText("–");
@@ -83,7 +84,6 @@ test("a minimal configuration loads with generated defaults and can be swum", as
     Math.hypot(...after.position.map((x, i) => x - start.position[i])),
     "metres moved after holding W",
   ).toBeGreaterThan(0.5);
-  await page.screenshot({ path: join(capturesDir, "minimal.png") });
 
   // Past the boundary the diver is asked to turn back, and is not stopped.
   await expect(page.locator("#turn")).toHaveClass(/\boff\b/);
@@ -150,7 +150,7 @@ test("an unsupported version is explained on the page", async ({ page }) => {
 
 test("an edited configuration changes the reef", async ({ page }) => {
   const g = guard(page);
-  await openDive(page, `${base}?site=minimal`);
+  await openFast(page, `${base}?site=minimal`);
   const before = built(g.logs);
   g.logs.length = 0;
   // Crest at 30 m: too deep for any anemone.
@@ -159,7 +159,7 @@ test("an edited configuration changes the reef", async ({ page }) => {
     [/"sand": \{ "depth": 18 \}/, '"sand": { "depth": 34 }'],
     [/"crest": \{ "depth": 7 \}/, '"crest": { "depth": 30 }'],
   );
-  await openDive(page, `${deep}?site=minimal`);
+  await openFast(page, `${deep}?site=minimal`);
   expect(built(g.logs)).not.toBe(before);
   expect(built(g.logs)).toMatch(/corals \(\d+,\d+,0,/);
   expect(g.problems, "page or GPU errors").toEqual([]);
@@ -169,18 +169,18 @@ test("soft corals and sea fans grow only where the site lists them", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${base}?site=minimal`);
+  await openFast(page, `${base}?site=minimal`);
   expect(built(g.logs)).toMatch(/corals \(0,0,[1-9]/);
   g.logs.length = 0;
   const soft = await edited(page, [
     /name: "Minimal reef",/,
     'name: "Minimal reef", corals: [{ id: "dendronephthya", kind: "soft-coral", name: "Pink Broccoli", scientificName: "Dendronephthya sp.", records: 3, source: "test" }],',
   ]);
-  await openDive(page, `${soft}?site=minimal`);
+  await openFast(page, `${soft}?site=minimal`);
   expect(built(g.logs)).toMatch(/corals \([1-9]\d*,0,[1-9]/);
   // Its label and count come from that list, not from the species data.
-  await openDive(page, `${soft}?site=minimal&coral=broccoli`);
-  await busy(page, 1500);
+  await openFast(page, `${soft}?site=minimal&coral=broccoli`);
+  await pass(page, 1500);
   await expect(page.locator("#label b")).toHaveText("Pink Broccoli");
   await expect(page.locator("#label small")).toHaveText(
     "3 iNaturalist records here",
@@ -193,8 +193,8 @@ test("species labels and the log count use the site's own lists", async ({
   page,
 }) => {
   // ?fish= puts one species in the crosshair.
-  await openDive(page, `${base}?fish=ocellaris`);
-  await busy(page, 1500);
+  await openFast(page, `${base}?fish=ocellaris`);
+  await pass(page, 1500);
   await expect(page.locator("#label b")).toHaveText("Ocellaris Anemonefish");
   await expect(page.locator("#label small")).toHaveText(
     "12 iNaturalist records here",

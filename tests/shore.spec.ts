@@ -1,7 +1,7 @@
 // The beach: where the water is too shallow to swim, the diver is stopped short of the sand, and can swim out.
 import { expect, test, type Page } from "@playwright/test";
 import type { Vec3 } from "../src/maths/types";
-import { busy, capturesDir, guard, openDive, target } from "./helpers";
+import { guard, openFast, pass, target } from "./helpers";
 
 const url = (view: string) =>
   `${target.split("?")[0]}?site=usat-liberty&view=${view}`;
@@ -75,7 +75,7 @@ for (const view of ["first", "third"])
   }) => {
     test.setTimeout(400_000);
     const g = guard(page);
-    await openDive(page, url(view));
+    await openFast(page, url(view));
     // The shoal south-west of the wreck, inside the boundary, and an outcrop that breaks the surface in the west.
     for (const [name, from, to] of [
       ["shoal", [-33, HELD, 15], [-80, HELD, 36]],
@@ -87,9 +87,6 @@ for (const view of ["first", "third"])
         `${name}: least water under the diver`,
       ).toBeGreaterThan(UNDER);
       expect(inward.told, `${name}: told that it is too shallow`).toBe(true);
-      await page.screenshot({
-        path: `${capturesDir}/shore-${view}-${name}.png`,
-      });
 
       // turn round
       const back: Vec3 = [from[0], HELD, from[2]];
@@ -101,7 +98,7 @@ for (const view of ["first", "third"])
         Math.hypot(out.at[0] - inward.at[0], out.at[2] - inward.at[2]),
         `${name}: metres swum back out`,
       ).toBeGreaterThan(10);
-      await busy(page, 400);
+      await pass(page, 400);
       await expect(page.locator("#turn"), name).toHaveClass(/\boff\b/);
     }
     expect(g.problems, "page or GPU errors").toEqual([]);

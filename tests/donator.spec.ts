@@ -10,7 +10,7 @@ import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
 import { root } from "./entries";
-import { guard, openDive, swimRoutes, target } from "./helpers";
+import { guard, openFast, swimRoutes, target } from "./helpers";
 
 const json = (id: string) =>
   JSON.parse(readFileSync(resolve(root, `sites/${id}.json`), "utf8"));
@@ -118,7 +118,7 @@ test("the Donator site loads with its notice and no errors", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await expect(page).toHaveTitle("Donator dive");
   await expect(page.locator("h1")).toHaveText("Donator, France");
   await expect(page.locator("#title h1 + p")).toHaveText(
@@ -135,7 +135,7 @@ test("every route through the Donator is swum both ways with real key presses", 
   const ship = createField(site()).ships[0];
   expect(ship.routes.length, "ways through").toBeGreaterThanOrEqual(3);
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await swimRoutes(page, ship.routes);
   expect(g.problems, "page or GPU errors").toEqual([]);
 });

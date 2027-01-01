@@ -30,6 +30,14 @@ To run the demo, open `dist/index.html` in Chrome or Edge. You can also open it 
 
 `npm test` drives the built file in real Chrome, with every test, and in Microsoft Edge, with the dive test only. The tests press real keys, click the canvas and take screenshots. They fail on any script error, any GPU error or any extra network request. Screenshots go to `test-output/captures/`.
 
+Keep the suite quick. It should take no more than 10 minutes.
+
+- A test of how things move or what is said uses `openFast()`, which draws nothing and runs the dive's clock as fast as it can. Wait in it with `pass()`.
+- Only a test that looks at a picture, or reads from the graphics card, uses `openDive()`. Three of these run at once (`tests/card.ts`; `CARD_TESTS` changes that), beside the others.
+- Check what differs only in data, such as one coral from the next, without a browser, and open a dive for an example or two.
+
+`npm run test:nocard` leaves out the tests that draw and runs the rest on the processor, for when something else has the graphics card. It keeps about eight cores busy.
+
 To test another build of the demo, set the environment variable `RR_URL` to its address before running `npm test`.
 
 The equivalence check compares a build with the original file. It is not part of `npm test`:
@@ -289,7 +297,7 @@ Each species has its own skin textures. The first 24 listed are painted at full 
 
 ## Publishing
 
-Every merge to `main` is published to <https://josephaedan.github.io/scuba/> by GitHub Actions. Each pull request is typechecked and built first. The browser tests need a real graphics card, so run `npm test` locally before merging.
+Every merge to `main` is published to <https://josephaedan.github.io/scuba/> by GitHub Actions. Each pull request is typechecked and built first. The tests that need no graphics card run there too, shared between eight machines. Those that draw run every night on Macs, and on a pull request given the label `drawing`. How smoothly the dive runs is only tested locally, by `npm test`.
 
 ## Differences from the prototype
 

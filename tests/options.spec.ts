@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectNoExtraRequests, guard, openDive, target } from "./helpers";
+import { expectNoExtraRequests, guard, openFast, target } from "./helpers";
 
 const base = target.split("?")[0];
 
@@ -13,7 +13,7 @@ test("?fish= aliases each show one species alone", async ({ page }) => {
     ["shark", "Blacktip Reef Shark"],
   ];
   for (const [alias, name] of cases) {
-    await openDive(page, `${base}?fish=${alias}`);
+    await openFast(page, `${base}?fish=${alias}`);
     const shown = await page.evaluate(() =>
       window.__t.indiv.filter((f) => f.b === "show").map((f) => f.n),
     );
@@ -29,7 +29,7 @@ test("?hud=0, ?month=, ?vis=, ?view=first and ?cam= take effect", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(
+  await openFast(
     page,
     `${base}?hud=0&month=3&vis=10&view=first&cam=-4,-15,24,-0.6,0.24&t=5&torch=0`,
   );

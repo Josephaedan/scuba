@@ -7,7 +7,7 @@ import { createField } from "../src/terrain/field";
 import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
 import { root } from "./entries";
-import { guard, openDive, target } from "./helpers";
+import { guard, openFast, target } from "./helpers";
 
 const thistlegormJson = () =>
   JSON.parse(readFileSync(resolve(root, "sites/ss-thistlegorm.json"), "utf8"));
@@ -74,7 +74,7 @@ test("the SS Thistlegorm site loads with disclaimer and no errors", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await expect(page).toHaveTitle("SS Thistlegorm dive");
   await expect(page.locator("h1")).toHaveText("SS Thistlegorm, Egypt");
   await expect(page.locator("#title h1 + p")).toHaveText(

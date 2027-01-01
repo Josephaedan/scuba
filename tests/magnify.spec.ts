@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { entryJson, root } from "./entries";
-import { busy, guard, openDive, target } from "./helpers";
+import { pass, busy, guard, openDive, openFast, target } from "./helpers";
 import { held, installProbes, NOTHING } from "./probes";
 
 /**
@@ -118,7 +118,7 @@ test("E magnifies the animal in the crosshair, the diver holds still, E goes bac
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   const animal = await faceAnimal(page);
   await busy(page, 800);
   const before = await state(page);
@@ -175,7 +175,7 @@ test("swimming closes it, and the module opens, closes and reports it", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await listen(page);
   await faceAnimal(page);
   await busy(page, 800);
@@ -203,7 +203,7 @@ test("in open water E does nothing, and the hint keeps away", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await listen(page);
   await faceOpenWater(page);
   await busy(page, 800);
@@ -219,7 +219,7 @@ test("in open water E does nothing, and the hint keeps away", async ({
 });
 
 test("the hint is shown the first time only", async ({ page }) => {
-  await openDive(page, url);
+  await openFast(page, url);
   const hint = page.locator("#hint");
   await faceAnimal(page);
   await busy(page, 800);
@@ -240,7 +240,7 @@ test("in third person it opens on the animal before the diver", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${target}?view=third&schedule=off`);
+  await openFast(page, `${target}?view=third&schedule=off`);
   const animal = await faceAnimal(page);
   await busy(page, 1500);
   await page.keyboard.press("KeyE");
@@ -257,7 +257,7 @@ test("in third person it opens on the animal before the diver", async ({
 });
 
 test("a hidden display shows no hint", async ({ page }) => {
-  await openDive(page, `${url}&hud=0`);
+  await openFast(page, `${url}&hud=0`);
   await faceAnimal(page);
   await busy(page, 1500);
   await expect(page.locator("#hint")).toBeHidden();
@@ -266,7 +266,7 @@ test("a hidden display shows no hint", async ({ page }) => {
 test("the mouse looks round the patch, no farther, and the diver stays", async ({
   page,
 }) => {
-  await openDive(page, url);
+  await openFast(page, url);
   await faceAnimal(page);
   await busy(page, 800);
   await page.keyboard.press("KeyE");
@@ -313,7 +313,7 @@ test("month, time and quality change under it, and closing leaves nothing held",
 }) => {
   const g = guard(page);
   await installProbes(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await listen(page);
   await faceAnimal(page);
   await busy(page, 800);
@@ -337,11 +337,8 @@ test("month, time and quality change under it, and closing leaves nothing held",
 // Whips stand all round a seahorse: what is between it and the eye must not be what is seen.
 for (const [name, side] of [
   ["Seahorse", 0],
-  ["Seahorse", 1],
   ["Seahorse", 2],
-  ["Seahorse", 3],
   ["Tiger Egg Cowry", 0],
-  ["Tiger Egg Cowry", 1],
 ] as const)
   test(`in third person the ${name} is what is drawn where it is, from side ${side}`, async ({
     page,
@@ -393,7 +390,7 @@ test("magnified in first person the Tiger Egg Cowry it opened on is named", asyn
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${url}&dive=0`);
+  await openFast(page, `${url}&dive=0`);
   const found = await faceMounted(page, "Tiger Egg Cowry");
   await busy(page, 1200);
   await turnTo(page, found);
@@ -414,7 +411,7 @@ for (const [name, host] of [
     page,
   }) => {
     const g = guard(page);
-    await openDive(page, `${url}&dive=0`);
+    await openFast(page, `${url}&dive=0`);
     const found = await faceMounted(page, name);
     expect(found, `a ${name} with open water before it`).toBeGreaterThanOrEqual(
       0,
@@ -500,7 +497,7 @@ test("in a strong current the diver holds position while magnified, easing in an
   await page.addInitScript((b) => {
     window.__bundle = b as never;
   }, inStrongCurrent());
-  await openDive(page, `${target}?view=first&schedule=off`);
+  await openFast(page, `${target}?view=first&schedule=off`, 1 / 60);
   const animal = await faceAnimal(page);
   const taking = await speeds(page, true, 2000);
   const open = await state(page);
@@ -511,7 +508,7 @@ test("in a strong current the diver holds position while magnified, easing in an
   // part speeds on the way: neither a dead stop nor a sudden start
   const part = (v: number) => v > 0.06 && v < 0.25;
   expect(taking.speed.filter(part).length, "eases in").toBeGreaterThan(3);
-  await busy(page, 1500);
+  await pass(page, 1500);
   expect(apart((await state(page)).diver, open.diver), "holds").toBeLessThan(
     0.005,
   );

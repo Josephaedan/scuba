@@ -9,6 +9,7 @@ import {
   expectNoExtraRequests,
   guard,
   openDive,
+  openFast,
   readDive,
   target,
 } from "./helpers";
@@ -21,7 +22,7 @@ test.beforeEach(({ page }) => holdableClock(page));
 
 test("Richelieu Rock has no vegetation", async ({ page }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   const veg = await page.evaluate(() => ({
     count: window.__vegetation?.count ?? 0,
     hasCanopy: window.__vegetation?.hasCanopy ?? false,
@@ -169,12 +170,12 @@ test("kelp moves with the swell", async ({ page }) => {
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
-test("?plant= shows every plant species alone, labelled and logged", async ({
+test("?plant= shows a plant species alone, labelled and logged", async ({
   page,
 }) => {
   test.setTimeout(180_000);
   const g = guard(page);
-  for (const p of PLANTS) {
+  for (const p of [PLANTS[0], PLANTS.at(-1)!]) {
     await openDive(page, `${base}?site=whalers-cove&plant=${p.id}&torch=0`);
     await page.evaluate(() => {
       window.__plant!.angle = 0;

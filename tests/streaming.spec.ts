@@ -3,7 +3,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { capturesDir, guard, openDive, target } from "./helpers";
+import {
+  capturesDir,
+  guard,
+  openDive,
+  needsSpeed,
+  openFast,
+  target,
+} from "./helpers";
 import { root } from "./entries";
 import { held, installProbes, NOTHING } from "./probes";
 
@@ -295,6 +302,7 @@ const percentile = (v: number[], q: number) =>
 test("a fast swim passes the old limit on unbroken ground, without hitches, and is asked to turn back", async ({
   page,
 }, info) => {
+  needsSpeed();
   const g = guard(page);
   await openDive(page);
   // Past 66 m going south, low over the sand, then on through the outcrops to 260 m.
@@ -323,7 +331,7 @@ test("the turn-back prompt is not shown with the display off", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   const bundle = {
     site: JSON.parse(
       readFileSync(resolve(root, "sites/minimal.json"), "utf8"),
@@ -446,7 +454,7 @@ test("a diver going back and forth over a tile edge rebuilds nothing", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   const built = await page.evaluate(() => {
     const s = window.__stream.seabed;
     const at = (x: number, z: number) => {
@@ -491,7 +499,7 @@ test("the ground reaches as far as can be seen, whatever the visibility", async 
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${target.split("?")[0]}?vis=200`);
+  await openFast(page, `${target.split("?")[0]}?vis=200`);
   const far = await page.evaluate(async () => {
     window.__cam.p = [0, -20, 200];
     window.__cam.v = [0, 0, 0];
@@ -505,7 +513,6 @@ test("the ground reaches as far as can be seen, whatever the visibility", async 
     return missing;
   });
   expect(far, "tiles missing within 92 m").toBe(0);
-  await page.screenshot({ path: resolve(capturesDir, "far-visibility.png") });
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
@@ -559,7 +566,7 @@ test("on a wreck site the streamed seabed meets the sloping sand, without a step
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${target.split("?")[0]}?site=usat-liberty&vis=22`);
+  await openFast(page, `${target.split("?")[0]}?site=usat-liberty&vis=22`);
   const join = await page.evaluate(() => {
     const { mesh, seabed, floorHeight } = window.__stream,
       { V } = mesh;
@@ -629,7 +636,7 @@ test("the seabed and its growth are the same on two loads and after leaving and 
         reef: window.__t.growth.length,
       };
     });
-  await openDive(page);
+  await openFast(page);
   const first = await look();
   expect(first.tiles.length).toBeGreaterThan(30);
   expect(first.growth.length, "growth on the far tiles").toBeGreaterThan(40);
@@ -655,7 +662,7 @@ test("the seabed and its growth are the same on two loads and after leaving and 
 test("the other divers keep out of the outcrops beyond the boundary", async ({
   page,
 }) => {
-  await openDive(page);
+  await openFast(page);
   const found = await page.evaluate(async () => {
     const t = window.__stream,
       c = window.__cam;
@@ -701,7 +708,7 @@ test("memory stays steady on a long swim, and a close while tiles are being made
 }) => {
   test.setTimeout(400_000);
   await installProbes(page);
-  await openDive(page);
+  await openFast(page);
   // What is held is read at the same place with the same history each time. Where a swim ends depends on the frame
   // rate (the diver coasts on), and tiles behind are kept for a while, so the count of tiles there, one buffer
   // each, differed by up to 13 from lap to lap with nothing leaking. Going far off first frees every tile, and

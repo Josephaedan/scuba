@@ -2,14 +2,13 @@
 // cave/channel swim-throughs (first & third person with eye clearance), growth placement, and notice.
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
 import { publishedSchema } from "../src/config/schema";
 import { createField } from "../src/terrain/field";
 import { buildTerrain } from "../src/terrain/mesh";
 import { MAX_PIECE_HALF, PIECE_COMPILERS } from "../src/terrain/pieces";
 import { placeGrowth } from "../src/growth/place";
-import { capturesDir, guard, openDive, target } from "./helpers";
+import { guard, openFast, target } from "./helpers";
 
 const loadGarden = () =>
   parseSite(
@@ -420,12 +419,12 @@ async function swimThrough(
   return result;
 }
 
-test("piece-garden loads from JSON with its notice, passes strict cave/channel swims, and captures clean views", async ({
+test("piece-garden loads from JSON with its notice, and passes strict cave and channel swims", async ({
   page,
 }) => {
   test.setTimeout(180_000);
   const g = guard(page);
-  await openDive(page, `${target.split("?")[0]}?site=piece-garden`);
+  await openFast(page, `${target.split("?")[0]}?site=piece-garden`, 1 / 60);
 
   await expect(page.locator("#title h1 + p")).toHaveText(
     "Reconstruction. Not for navigation.",
@@ -530,41 +529,6 @@ test("piece-garden loads from JSON with its notice, passes strict cave/channel s
       r.minEyeDist,
       `${s.label} eye clearance > near plane`,
     ).toBeGreaterThan(NEAR_PLANE);
-  }
-
-  // Hide HUD panels for clean side-by-side comparison captures.
-  await page.keyboard.press("KeyH");
-  await page.waitForTimeout(150);
-
-  const shots: [string, [number, number, number], number, number][] = [
-    ["pieces-overview", [0, -13, 28], 0, -0.05],
-    // ~4 m off the wall face, looking along it like the reference photo.
-    ["pieces-wall", [-16, -14, -17.5], Math.PI / 2 - 0.16, -0.02],
-    ["pieces-flat", [-22, -6, -14], 0, -0.18],
-    ["pieces-channel-entry", [-12, -19, 28], 0, 0.04],
-    ["pieces-channel-inside", [-12, -19.5, 13], 0, 0.04],
-    ["pieces-cave-entry", [14, -18.5, 24], 0, 0.02],
-    ["pieces-cave-inside", [14, -18.5, 11], 0, 0.02],
-    // Aim straight at cave west wall, east wall, and ceiling to verify no rock holes.
-    ["pieces-cave-wall-west", [14, -18.5, 10], -Math.PI / 2, 0],
-    ["pieces-cave-ceiling", [14, -18.5, 10], 0, 0.85],
-    ["pieces-overhang", [25.5, -18, 10], 1.15, 0.2],
-    ["pieces-overhang-under", [29.5, -19.5, 6], Math.PI / 2, 0.45],
-    ["pieces-pinnacle", [-12, -14, -2], -1.1, 0.08],
-    ["pieces-sand-bay", [0, -21, 20], 0, -0.25],
-  ];
-  for (const [name, p, yaw, pit] of shots) {
-    await page.evaluate(
-      ({ p, yaw, pit }) => {
-        window.__cam.p = [...p];
-        window.__cam.v = [0, 0, 0];
-        window.__cam.yaw = window.__s.yaw = yaw;
-        window.__cam.pit = pit;
-      },
-      { p, yaw, pit },
-    );
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: resolve(capturesDir, `${name}.png`) });
   }
 
   expect(g.problems, "page or GPU errors").toEqual([]);

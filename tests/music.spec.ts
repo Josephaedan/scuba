@@ -1,17 +1,14 @@
 // The optional soundtrack. No real track is needed: the built list is replaced with short generated tones,
 // served from the page's own origin.
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync } from "node:fs";
-import { resolve } from "node:path";
 import {
   MUSIC_TARGET_LUFS,
   MUSIC_TRACKS,
   trackGain,
   type MusicTrack,
 } from "../src/sound/tracks";
-import { busy, guard, openDive, target } from "./helpers";
+import { wallClock, guard, openDive, openFast, target } from "./helpers";
 
-const KEPT = "C:/Users/josep/.t3/kept-test-output/scuba/soundtrack";
 const SR = 8000;
 /** Seconds of each test tone. The breathing recording is far longer, so the two are told apart by length. */
 const SECS = { a: 5, b: 6 };
@@ -140,14 +137,14 @@ test("off by default, nothing fetched until turned on, settings remembered, cred
 }) => {
   await withTracks(page);
   const g = guard(page);
-  await openDive(page, target);
+  await openFast(page, target);
   // A click on the dive starts the sound, but not the music.
   await page.mouse.click(720, 405);
-  await busy(page, 400);
+  await wallClock(page, 400);
   expect(asked(g.requests), "music off").toEqual([]);
 
   // The click took the mouse, so start afresh to use the panel.
-  await openDive(page, target);
+  await openFast(page, target);
   await page.click("#menu-btn");
   await expect(page.locator("#music-toggle")).toHaveText("Off");
   const credit = page.locator("#music-credits li").first();
@@ -164,7 +161,7 @@ test("off by default, nothing fetched until turned on, settings remembered, cred
 
   await slide(page, "#vol-music", "30");
   await slide(page, "#vol-dive", "60");
-  await busy(page, 200);
+  await wallClock(page, 200);
   expect(asked(g.requests), "volumes alone").toEqual([]);
   await page.click("#music-toggle");
   await expect(page.locator("#music-toggle")).toHaveText("On");
@@ -188,7 +185,7 @@ test("off by default, nothing fetched until turned on, settings remembered, cred
   await page.goto("about:blank");
   g.requests.length = 0;
   await openDive(page, target);
-  await busy(page, 300);
+  await wallClock(page, 300);
   expect(asked(g.requests), "remembered on, but no click yet").toEqual([]);
   await page.click("#menu-btn");
   await expect(page.locator("#music-toggle")).toHaveText("On");
@@ -205,7 +202,7 @@ test("tracks cross-fade on the audio clock, the list loops without a gap, and mu
   page,
 }) => {
   await withTracks(page);
-  await openDive(page, target);
+  await openFast(page, target);
   await page.click("#menu-btn");
   await page.click("#music-toggle");
   // The first track, and the second already queued behind it.
@@ -214,7 +211,7 @@ test("tracks cross-fade on the audio clock, the list loops without a gap, and mu
   await page.keyboard.press("KeyM");
   await expect.poll(() => audioState(page)).toBe("suspended");
   const muted = (await starts(page)).length;
-  await busy(page, 8000);
+  await wallClock(page, 8000);
   expect((await starts(page)).length, "nothing moves on while muted").toBe(
     muted,
   );
@@ -236,7 +233,7 @@ test("a track that will not download is passed over quietly", async ({
   await withTracks(page, ["a"]);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await openDive(page, target);
+  await openFast(page, target);
   await page.click("#menu-btn");
   await page.click("#music-toggle");
   await expect.poll(() => starts(page).then((s) => s[0]?.secs)).toBe(6);
@@ -250,10 +247,10 @@ test("when no track downloads, the dive carries on and does not keep asking", as
   const g = guard(page);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await openDive(page, target);
+  await openFast(page, target);
   await page.click("#menu-btn");
   await page.click("#music-toggle");
-  await busy(page, 2000);
+  await wallClock(page, 2000);
   expect(asked(g.requests)).toHaveLength(2);
   expect(await starts(page)).toEqual([]);
   expect(errors).toEqual([]);
@@ -263,7 +260,7 @@ test("switching on and off while a track loads never doubles it", async ({
   page,
 }) => {
   await withTracks(page);
-  await openDive(page, target);
+  await openFast(page, target);
   await page.click("#menu-btn");
   await page.evaluate(() => {
     const b = document.querySelector("#music-toggle") as HTMLElement | null;
@@ -277,7 +274,7 @@ test("switching on and off while a track loads never doubles it", async ({
       throw new Error(sel);
     }
   });
-  await busy(page, 1000);
+  await wallClock(page, 1000);
   // One track playing, and the next queued one cross-fade before its end: nothing twice over.
   const s = await starts(page);
   expect(s).toHaveLength(2);
@@ -288,12 +285,10 @@ for (const width of [1440, 390]) {
   test(`sound controls and credits at ${width} wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 810 });
     await withTracks(page);
-    await openDive(page, target);
+    await openFast(page, target);
     await page.click("#menu-btn");
     const credits = page.locator("#music-credits");
     await credits.scrollIntoViewIfNeeded();
     await expect(credits).toBeInViewport();
-    mkdirSync(KEPT, { recursive: true });
-    await page.screenshot({ path: resolve(KEPT, `controls-${width}.png`) });
   });
 }

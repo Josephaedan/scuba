@@ -1,7 +1,7 @@
 // The big ocean animals: at Darwin's Arch they are all there, the hammerheads school, and each keeps out of
 // rock, surface and diver, comes up to breathe, rests or grazes; rare visitors never appear in view.
 import { expect, test, type Page } from "@playwright/test";
-import { busy, guard, openDive, target } from "./helpers";
+import { busy, guard, openDive, openFast, pass, target } from "./helpers";
 
 const base = target.split("?")[0];
 const at = (query = "") =>
@@ -62,7 +62,7 @@ async function watch(
   done: (seen: Awaited<ReturnType<typeof animals>>) => boolean,
 ) {
   for (let s = 0; s < seconds; s++) {
-    await busy(page, 1000);
+    await pass(page, 1000);
     const seen = await animals(page);
     for (const a of seen) {
       if (a.hidden) continue;
@@ -82,7 +82,7 @@ test("Darwin's Arch loads in every time slot with its big animals", async ({
 }) => {
   const { problems } = guard(page);
   for (const slot of ["earlyMorning", "afternoon", "night"]) {
-    await openDive(page, `${base}?site=darwin-arch&slot=${slot}&month=6`);
+    await openFast(page, `${base}?site=darwin-arch&slot=${slot}&month=6`);
     const zoo = await page.evaluate(() => window.__zoo.map((f) => f.key));
     expect(zoo.sort()).toEqual([...HERE].sort());
   }
@@ -183,7 +183,7 @@ test("the hammerheads pass at 15 to 20 m within sight of the start", async ({
 test("rare visitors come from beyond sight, and nothing appears in view", async ({
   page,
 }) => {
-  await openDive(page, at());
+  await openFast(page, at());
   const before = await animals(page);
   for (const a of before.filter((a) => VISITORS.includes(a.id)))
     expect(a.hidden, `${a.id} is not about at first`).toBe(true);
@@ -200,7 +200,7 @@ test("dolphins and turtles come up to breathe, turtles rest, iguanas graze and s
   page,
 }) => {
   test.setTimeout(300_000);
-  await openDive(page, at("&cam=0,-16,26,0,0"));
+  await openFast(page, at("&cam=0,-16,26,0,0"));
   const first = await animals(page);
   expect(
     first.filter((a) => a.id === "marine-iguana" && a.state === "grazing")

@@ -6,7 +6,7 @@ import { parseSite } from "../src/config/parse";
 import { measure } from "../src/terrain/measure";
 import { buildTerrain } from "../src/terrain/mesh";
 import { root } from "./entries";
-import { guard, openDive, target } from "./helpers";
+import { guard, openFast, target } from "./helpers";
 
 const faroudJson = () =>
   JSON.parse(readFileSync(resolve(root, "sites/um-el-faroud.json"), "utf8"));
@@ -60,7 +60,7 @@ test("the MV Um El Faroud site loads with disclaimer and no errors", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await expect(page).toHaveTitle("MV Um El Faroud dive");
   await expect(page.locator("h1")).toHaveText("MV Um El Faroud, Malta");
   await expect(page.locator("#title h1 + p")).toHaveText(

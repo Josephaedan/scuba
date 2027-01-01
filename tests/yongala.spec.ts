@@ -9,7 +9,7 @@ import { boidShader } from "../src/shaders/boids";
 import { COMMON } from "../src/shaders/common";
 import { siteEdits } from "../src/shaders/water";
 import { root } from "./entries";
-import { busy, guard, openDive, target } from "./helpers";
+import { busy, guard, openDive, openFast, target } from "./helpers";
 
 const yongala = JSON.parse(
   readFileSync(resolve(root, "sites/ss-yongala.json"), "utf8"),
@@ -111,7 +111,7 @@ test("SS Yongala loads cleanly in WebGPU with disclaimer and no errors", async (
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, url);
+  await openFast(page, url);
   await expect(page.locator("#title h1")).toHaveText("SS Yongala, Australia");
   await expect(page.locator("#title h1 + p")).toContainText(
     "Reconstruction. Not for navigation.",

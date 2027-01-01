@@ -58,6 +58,9 @@ export function measure(T: Terrain): Measurements {
   const { V, I, reefN, field } = T,
     ship = field.ships[0];
   const point = (i: number) => [V[i * 8], V[i * 8 + 1], V[i * 8 + 2]];
+  // which part each point belongs to takes most of the time here, and is asked for twice
+  const found: [string, number][] = [];
+  const partAt = (i: number) => (found[i] ??= ship.nearest(point(i)));
   const isWreck = (i: number) =>
     hypot3(V[i * 8 + 3], V[i * 8 + 4], V[i * 8 + 5]) > MATERIAL.wreck - 0.5;
 
@@ -149,7 +152,7 @@ export function measure(T: Terrain): Measurements {
   const own = new Uint8Array(reefN);
   for (let i = 0; i < reefN; i++)
     if (isWreck(i) && sizes.get(root(i))! > 0.1 * big)
-      own[i] = ship.nearest(point(i))[0] === "hull" ? 1 : 0;
+      own[i] = partAt(i)[0] === "hull" ? 1 : 0;
   // Each separate piece of hull from end to end, leaving out any that lies wholly beside another.
   const span = new Map<number, [number, number]>();
   for (let i = 0; i < reefN; i++) {
@@ -250,7 +253,7 @@ export function measure(T: Terrain): Measurements {
     if ((i >= reefN && i < sand) || !isWreck(i)) continue;
     const p = point(i),
       depth = -p[1];
-    const [id, d] = ship.nearest(p);
+    const [id, d] = partAt(i);
     // A line run up to the surface is made fast to the wreck, not part of her.
     if (id === "mooring-line") continue;
     all.push(depth);

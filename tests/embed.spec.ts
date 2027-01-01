@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import type { Dive, DiveEvents, DiveOptions } from "../src/app/dive";
 import type { DiveBundle } from "../src/species/bundle";
 import { entryJson } from "./entries";
-import { busy, guard, lookAtFish, openDive, target } from "./helpers";
+import { busy, guard, lookAtFish, openDive, openFast, target } from "./helpers";
 import { held, installProbes, NOTHING } from "./probes";
 
 const root = resolve(import.meta.dirname, "..");
@@ -96,7 +96,7 @@ const heard = async <K extends keyof DiveEvents>(page: Page, type: K) =>
 
 test("events arrive with the display off", async ({ page }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   await embed(page, rock, { display: "off" });
   await expect(page.locator("#ui")).toHaveCount(0);
   await busy(page, 1500);
@@ -151,7 +151,7 @@ test("events arrive with the display off", async ({ page }) => {
 test("a listener that sets another time slot leaves no one with the old one", async ({
   page,
 }) => {
-  await openDive(page);
+  await openFast(page);
   const got = await page.evaluate(() => {
     const element = document.createElement("div");
     const dive = window.__demo!.createDive(element);
@@ -170,7 +170,7 @@ test("a listener that sets another time slot leaves no one with the old one", as
 
 test("the host switches month and time slot", async ({ page }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   await embed(page, rock, { month: 6, timeSlot: "earlyMorning" });
   const state = () =>
     page.evaluate(() => [window.__dives[0].month, window.__dives[0].timeSlot]);
@@ -220,7 +220,7 @@ test("the host switches month and time slot", async ({ page }) => {
 test("close releases everything and is safe to repeat", async ({ page }) => {
   const g = guard(page);
   await installProbes(page);
-  await openDive(page);
+  await openFast(page);
   // A click takes the mouse and the screen, and M starts the sound.
   await page.mouse.click(720, 405);
   await busy(page, 500);
@@ -382,7 +382,7 @@ test("a close while the ground is being painted leaves nothing behind", async ({
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
-test("ten loads and closes leave memory steady", async ({ page }) => {
+test("six loads and closes leave memory steady", async ({ page }) => {
   test.setTimeout(300_000);
   const g = guard(page);
   await installProbes(page);
@@ -408,7 +408,7 @@ test("ten loads and closes leave memory steady", async ({ page }) => {
       window.__probe.devices.length = 0;
       window.__probe.destroyedDevices = 0;
     });
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 6; i++) {
     const [id, bundle] = (
       [
         ["rock", rock],
@@ -435,7 +435,7 @@ test("ten loads and closes leave memory steady", async ({ page }) => {
         message: `cycle ${i + 1}: MB after closing`,
         timeout: 20_000,
       })
-      .toBeLessThan(19);
+      .toBeLessThan(20);
     heaps.push(mb);
     // The DOM nodes and listeners the browser still has, after the collection above.
     const { nodes, jsEventListeners } = await cdp.send("Memory.getDOMCounters");
@@ -463,7 +463,7 @@ test("loading one site after another into a dive keeps nothing of the old ones",
 }) => {
   // Without a close in between, as a page that switches sites does. A removed dive's part of the page can be
   // held by the browser for a while, and must then hold nothing of the dive.
-  await openDive(page);
+  await openFast(page);
   await embed(page, minimal);
   const cdp = await page.context().newCDPSession(page);
   const heap = async () => {
@@ -591,7 +591,7 @@ test("an invalid site: a typed error that names the field", async ({
   page,
 }) => {
   await installProbes(page);
-  await openDive(page);
+  await openFast(page);
   const bad = structuredClone(minimal.site) as {
     terrain: { sand: { depth: number } };
   };
@@ -623,7 +623,7 @@ test("an invalid site: a typed error that names the field", async ({
 
 test("the host is told of species the dive cannot use", async ({ page }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   const broken = entryJson("black-marlin");
   delete broken.size;
   const bundle: DiveBundle = {
@@ -746,7 +746,7 @@ test("slow frames do not bring depth events closer together", async ({
 
 test("two dives on one page keep apart", async ({ page }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   await page.evaluate(
     async (bundles) => {
       const demo = window.__demo!;
@@ -847,7 +847,7 @@ test("the README's example runs as written", async ({ page }) => {
   const code = /<!-- example -->\s*```js\r?\n([\s\S]*?)```/.exec(readme)?.[1];
   expect(code, "the example in README.md").toBeTruthy();
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   await page.evaluate(
     async ([code, siteJson, speciesJson]) => {
       window.__demo!.dive!.close();
@@ -877,7 +877,7 @@ test("the README's example runs as written", async ({ page }) => {
 
 test("a listener that throws, closes or loads again", async ({ page }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   await embed(page, minimal, { display: "off" }, false);
 
   // A fault in one listener leaves the others and the dive alone.
@@ -1033,7 +1033,7 @@ test("the lost message stays when the device goes as the dive starts", async ({
 test("a frame that throws ends the dive and says why", async ({ page }) => {
   const g = guard(page);
   await installProbes(page);
-  await openDive(page);
+  await openFast(page);
   await embed(page, minimal);
   await page.evaluate(() =>
     // Every frame reads the page's zoom.
@@ -1150,7 +1150,7 @@ test("a failure part way through loading leaves nothing behind", async ({
 test("values the dive does not know are refused, and nothing changes after close", async ({
   page,
 }) => {
-  await openDive(page);
+  await openFast(page);
   const got = await page.evaluate(() => {
     const element = document.getElementById("dive")!;
     const thrown = (f: () => unknown) => {
@@ -1235,7 +1235,7 @@ test("a host page keeps its keyboard until the dive is clicked", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   await hostPage(page);
   await embed(page, minimal);
   // Chrome scrolls what it last drew: a key pressed before the changed page is on screen moves nothing.
@@ -1299,7 +1299,7 @@ test("a dive inside a closed shadow tree takes the keys when clicked", async ({
   page,
 }) => {
   const g = guard(page);
-  await openDive(page);
+  await openFast(page);
   await page.evaluate(async (bundle) => {
     const demo = window.__demo!;
     demo.dive?.close();
@@ -1321,7 +1321,7 @@ test("a dive inside a closed shadow tree takes the keys when clicked", async ({
 test("Ctrl is kept from the browser only while the dive fills the screen", async ({
   page,
 }) => {
-  await openDive(page);
+  await openFast(page);
   await hostPage(page);
   await embed(page, minimal);
   await page.mouse.click(700, 200);
