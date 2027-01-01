@@ -1,13 +1,12 @@
 // Loading a site: the configuration drives the page, the reef and the swim.
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { basename, resolve } from "node:path";
 import {
   busy,
   capturesDir,
   expectNoExtraRequests,
   guard,
-  openDive,
   openFast,
   pass,
   readDive,
@@ -57,7 +56,7 @@ test("a minimal configuration loads with generated defaults and can be swum", as
   page,
 }) => {
   const g = guard(page);
-  await openDive(page, `${base}?site=minimal`);
+  await openFast(page, `${base}?site=minimal`);
   await expect(page).toHaveTitle("Minimal reef dive");
   await expect(page.locator("h1")).toHaveText("Minimal reef");
   await expect(page.locator("#tmp")).toHaveText("–");
@@ -85,7 +84,6 @@ test("a minimal configuration loads with generated defaults and can be swum", as
     Math.hypot(...after.position.map((x, i) => x - start.position[i])),
     "metres moved after holding W",
   ).toBeGreaterThan(0.5);
-  await page.screenshot({ path: join(capturesDir, "minimal.png") });
 
   // Past the boundary the diver is asked to turn back, and is not stopped.
   await expect(page.locator("#turn")).toHaveClass(/\boff\b/);

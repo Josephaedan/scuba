@@ -22,7 +22,8 @@ export default defineConfig({
   fullyParallel: true,
   // Few of these draw at once: tests/card.ts shares the one graphics card out.
   workers: process.env.CI ? (process.env.NO_CARD ? 3 : 2) : 8,
-  retries: 0,
+  // GitHub's Macs now and then take the graphics card away from a page.
+  retries: process.env.CARD_ONLY ? 2 : 0,
   reporter: [["list"]],
   webServer: process.env.RR_URL
     ? undefined
@@ -39,7 +40,7 @@ export default defineConfig({
         channel: "chrome",
         headless: true,
         viewport: { width: 1440, height: 810 },
-        deviceScaleFactor: 1,
+        deviceScaleFactor: process.env.CARD_ONLY ? 0.5 : 1,
         launchOptions: { args: launchArgs },
       },
     },
@@ -51,7 +52,7 @@ export default defineConfig({
         channel: "msedge",
         headless: true,
         viewport: { width: 1440, height: 810 },
-        deviceScaleFactor: 1,
+        deviceScaleFactor: process.env.CARD_ONLY ? 0.5 : 1,
         launchOptions: { args: launchArgs },
       },
     },

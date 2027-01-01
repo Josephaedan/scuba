@@ -122,7 +122,7 @@ test("silence before click, M mute, remembered volume, hidden music controls whi
   });
 
   const g = guard(page);
-  await openDive(page, target);
+  await openFast(page, target);
   await busy(page, 250);
 
   // Nothing created or playing before a click.
@@ -141,12 +141,6 @@ test("silence before click, M mute, remembered volume, hidden music controls whi
 
   // Scroll the menu drawer to show the sound controls, then save 1440-wide screenshots.
   await page.locator("#sound-box").scrollIntoViewIfNeeded();
-  mkdirSync(capturesDir, { recursive: true });
-  mkdirSync(KEPT_SOUND_DIR, { recursive: true });
-  await page.screenshot({ path: resolve(capturesDir, "dive-menu-sound.png") });
-  await page.screenshot({
-    path: resolve(KEPT_SOUND_DIR, "dive-menu-1440.png"),
-  });
 
   // Adjust dive volume and confirm it is remembered across reload.
   await page.locator("#vol-dive").fill("42");
@@ -180,7 +174,7 @@ test("silence before click, M mute, remembered volume, hidden music controls whi
   );
 
   // Reload and confirm remembered dive volume.
-  await openDive(page, target);
+  await openFast(page, target);
   await page.click("#menu-btn");
   await expect(page.locator("#vol-dive")).toHaveValue("42");
   await expect(page.locator("#vol-dive-o")).toHaveText("42%");

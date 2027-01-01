@@ -494,7 +494,7 @@ test("loading one site after another into a dive keeps nothing of the old ones",
 test("a second load gives the same reef as the first", async ({ page }) => {
   const g = guard(page);
   await installProbes(page);
-  await openFast(page);
+  await openDive(page);
   await embed(page, minimal, {}, false);
   /** Loads without starting, and returns what was built. */
   const build = (bundle = rock) =>
@@ -716,7 +716,7 @@ test("a lost graphics device: a typed error and a readable message", async ({
 test("slow frames do not bring depth events closer together", async ({
   page,
 }) => {
-  await openFast(page);
+  await openDive(page);
   await embed(page, minimal, { display: "off" }, false);
   // Runs before the dive in each frame, and holds up those in which a depth event falls due.
   await page.evaluate(() => {

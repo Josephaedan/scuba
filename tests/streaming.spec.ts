@@ -361,7 +361,7 @@ test("the drawn rock carves ledges, cracks and overhangs, and never stands out f
 }) => {
   await watchGround(page);
   const g = guard(page);
-  await openFast(page);
+  await openDive(page);
   const r = await page.evaluate(probeShape);
   console.log(JSON.stringify(r));
   expect(r.vertices).toBeGreaterThan(5000);
@@ -385,7 +385,7 @@ test("levels of detail meet without gaps, and change without popping", async ({
 }) => {
   await watchGround(page);
   const g = guard(page);
-  await openFast(page);
+  await openDive(page);
   const reef = await page.evaluate(probeSeams);
   console.log("reef", JSON.stringify(reef));
   expect(reef.edges).toBeGreaterThan(200);
@@ -513,7 +513,6 @@ test("the ground reaches as far as can be seen, whatever the visibility", async 
     return missing;
   });
   expect(far, "tiles missing within 92 m").toBe(0);
-  await page.screenshot({ path: resolve(capturesDir, "far-visibility.png") });
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
@@ -522,7 +521,7 @@ test("wide growth and resting animals lie on the rock as drawn", async ({
 }) => {
   await watchGround(page);
   const g = guard(page);
-  await openFast(page);
+  await openDive(page);
   const r = await page.evaluate(probeGaps);
   console.log(JSON.stringify(r));
   expect(r.growth.count).toBeGreaterThan(50);

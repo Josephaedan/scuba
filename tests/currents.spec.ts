@@ -181,7 +181,7 @@ test.describe("live WebGPU currents, HUD and captures", () => {
   }) => {
     const g = guard(page);
     await page.setViewportSize({ width: 1440, height: 810 });
-    await openDive(page, `${target}?site=darwin-arch&t=1&hud=1`);
+    await openFast(page, `${target}?site=darwin-arch&t=1&hud=1`);
     await busy(page, 600);
 
     const startState = await page.evaluate(() => ({
@@ -228,7 +228,6 @@ test.describe("live WebGPU currents, HUD and captures", () => {
       (sr?.getElementById("menu-btn") as HTMLButtonElement | null)?.click();
     });
     await busy(page, 250);
-    await page.screenshot({ path: `${keptDir}/dive-screen-1440.png` });
 
     // Swim upstream directly against the current with W held and verify headway.
     await page.evaluate(() => {

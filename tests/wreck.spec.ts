@@ -445,7 +445,7 @@ test("swimming a named route switches the rendered pose to a narrow alternating 
   const ship = createField(parseSite(siteJson())).ships[0];
   const bridge = ship.routes.find((r) => r.id === "bridge")!;
   const [from, to] = bridge.points as [V, V];
-  await openDive(page, `${url}&view=third`);
+  await openFast(page, `${url}&view=third`);
   await place(page, from, facing(from, to));
   await page.keyboard.down("KeyW");
   // Wait for the lead diver to enter the tight bridge passage and settle into flutter kick

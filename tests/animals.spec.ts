@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { FileSchema, resolve, toSiteParts } from "../catalogue/schema";
 import { entryJson, root } from "./entries";
-import { busy, guard, openDive, target } from "./helpers";
+import { busy, guard, openDive, openFast, target } from "./helpers";
 
 const base = target.split("?")[0];
 const readJson = (path: string) =>
@@ -81,7 +81,7 @@ test("every recorded fish and larger animal is in the site list, with its count,
 });
 
 /** Open the built page with a bundle of its own. */
-async function open(page: Page, species: Item[], query = "") {
+async function open(page: Page, species: Item[], query = "", drawn = true) {
   await page.addInitScript((b) => {
     window.__bundle = b;
     const create = GPUDevice.prototype.createTexture;
@@ -105,7 +105,7 @@ async function open(page: Page, species: Item[], query = "") {
       return write.apply(this, args as Parameters<typeof write>);
     };
   }, bundleOf(species));
-  await openDive(page, `${base}?${query}`);
+  await (drawn ? openDive : openFast)(page, `${base}?${query}`);
 }
 
 /** Where each animal was put: its home, which swimming does not move. */
@@ -211,7 +211,7 @@ test("animals that rest or crawl stay on the rock, and only the crawlers move", 
   page,
 }) => {
   const g = guard(page);
-  await open(page, site.species);
+  await open(page, site.species, "", false);
   const sample = () =>
     page.evaluate(() =>
       window.__t.indiv
@@ -265,7 +265,12 @@ test("a species with no entry of its own says its appearance is approximate", as
     name: "Unentered Snapper",
     scientificName: "Lutjanus sp.",
   };
-  await open(page, [...site.species, unentered], "fish=lutjanus-unentered");
+  await open(
+    page,
+    [...site.species, unentered],
+    "fish=lutjanus-unentered",
+    false,
+  );
   await busy(page, 1500);
   await expect(page.locator("#label")).toContainText("approximate appearance");
 });

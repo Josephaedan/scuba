@@ -266,7 +266,7 @@ test("a hidden display shows no hint", async ({ page }) => {
 test("the mouse looks round the patch, no farther, and the diver stays", async ({
   page,
 }) => {
-  await openDive(page, url);
+  await openFast(page, url);
   await faceAnimal(page);
   await busy(page, 800);
   await page.keyboard.press("KeyE");

@@ -51,7 +51,7 @@ test("looking at one fish of a school shows its own size, and looking away takes
   page,
 }) => {
   const { problems } = guard(page);
-  await openDive(page, `${base}?site=darwin-arch&month=6&slot=afternoon`);
+  await openFast(page, `${base}?site=darwin-arch&month=6&slot=afternoon`);
   await busy(page, 1500);
   // keeps the crosshair on the nearest hammerhead the diver can see, as someone following it would
   await page.evaluate(() => {

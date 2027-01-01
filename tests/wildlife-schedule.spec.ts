@@ -95,7 +95,7 @@ test("animals present differ between slots and between two contrasting months", 
 }) => {
   const snapshot = async (query: string) => {
     const { problems } = guard(page);
-    await openDive(page, `${target}?site=richelieu-rock&${query}`);
+    await openFast(page, `${target}?site=richelieu-rock&${query}`);
     await busy(page, 400);
     const data = await page.evaluate(() => {
       const counts = {
@@ -249,7 +249,7 @@ test("no animal in sight moves faster than it could swim, there and back between
   page,
 }) => {
   const { problems } = guard(page);
-  await openDive(
+  await openFast(
     page,
     `${target}?site=richelieu-rock&month=2&slot=afternoon&t=1`,
   );

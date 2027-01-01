@@ -1,22 +1,13 @@
 // The optional soundtrack. No real track is needed: the built list is replaced with short generated tones,
 // served from the page's own origin.
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync } from "node:fs";
-import { resolve } from "node:path";
 import {
   MUSIC_TARGET_LUFS,
   MUSIC_TRACKS,
   trackGain,
   type MusicTrack,
 } from "../src/sound/tracks";
-import {
-  busy,
-  capturesDir,
-  guard,
-  openDive,
-  openFast,
-  target,
-} from "./helpers";
+import { busy, guard, openDive, openFast, target } from "./helpers";
 
 const SR = 8000;
 /** Seconds of each test tone. The breathing recording is far longer, so the two are told apart by length. */
@@ -294,14 +285,10 @@ for (const width of [1440, 390]) {
   test(`sound controls and credits at ${width} wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 810 });
     await withTracks(page);
-    await openDive(page, target);
+    await openFast(page, target);
     await page.click("#menu-btn");
     const credits = page.locator("#music-credits");
     await credits.scrollIntoViewIfNeeded();
     await expect(credits).toBeInViewport();
-    mkdirSync(capturesDir, { recursive: true });
-    await page.screenshot({
-      path: resolve(capturesDir, `sound-controls-${width}.png`),
-    });
   });
 }
