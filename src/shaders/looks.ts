@@ -82,24 +82,28 @@ fn lkLum(c:vec3f)->f32{return dot(c,vec3f(.3,.55,.15));}
 fn lookAt(p0:vec3f,N:vec3f,hull:vec2f,edge:f32,open_:f32,px:f32,ship:bool,dx:vec3f,dy:vec3f)->Look{
  let p=p0+sin(p0.yzx*.9+p0.zxy*.6)*.22;let d=distance(p0,g.cam.xyz);
  let close=1.-smoothstep(4.,11.,d);
+ // at a sharp step the smoothed normal points up while the face is upright, and a scan laid on by it is drawn out into
+ // streaks: there the face's own direction says which way to lay it
+ let G0=cross(dx,dy);let G=G0/max(length(G0),1e-12)*select(-1.,1.,dot(G0,N)>0.);
+ let T=normalize(mix(N,G,smoothstep(.88,.68,dot(G,N))));
  // two scans of whole faces, each holding its own stretch and meeting where the higher one stands out
- let a=sfTri(${L("rock")},p,N,${at("rock")},1.1,dx,dy);
+ let a=sfTri(${L("rock")},p,T,${at("rock")},1.1,dx,dy);
  var s=a;
- let rough=sfTri(${L("oysters")},p,N,${at("oysters")},.5,dx,dy);
+ let rough=sfTri(${L("oysters")},p,T,${at("oysters")},.5,dx,dy);
  if(!ship){
-  let b=sfTri(${L("plating")},p,N,${at("plating")},.42,dx,dy);
+  let b=sfTri(${L("plating")},p,T,${at("plating")},.42,dx,dy);
   let k=.85*smoothstep(-.12,.12,(vn(p*.21+9.)*.7+vn(p*.6)*.3-.60)*2.2+(b.h-a.h)*.5);
   s.c=mix(vec3f(lkLum(a.c))*1.25,vec3f(lkLum(b.c))*1.35,k);s.g=mix(a.g,b.g,k);s.h=mix(a.h,b.h,k);s.ao=mix(a.ao,b.ao,k);
  }else{
   // steel long in the sea is no plate any more: a crust of lumps, eaten edges and scale
-  let b=sfTri(${L("barnacles")},p,N,${at("barnacles")},.2,dx,dy);
+  let b=sfTri(${L("barnacles")},p,T,${at("barnacles")},.2,dx,dy);
   let k=smoothstep(.35,.65,vn(p*.5+3.)*.7+vn(p*1.7)*.3);
   s.c=vec3f(lkLum(mix(b.c*1.6,rough.c*.8,k)));s.g=mix(b.g,rough.g*1.1,k);s.h=mix(b.h,rough.h,k);s.ao=mix(b.ao,rough.ao,k);
  }
  // eaten, pitted stone over part of it
  let pit=smoothstep(.45,.68,vn(p*.45+27.)*.65+vn(p*1.3+5.)*.35)*select(.85,.0,ship);
  s.c=mix(s.c,vec3f(lkLum(rough.c))*.75,pit*.7);s.g=mix(s.g,s.g*.55+rough.g,pit);s.h=mix(s.h,rough.h,pit*.6);s.ao=mix(s.ao,min(s.ao,rough.ao),pit);
- if(close>0.){let f=sfTri(${L("coralline")},p0.yzx,N.yzx,${at("coralline", 0.6)},.9,dx.yzx,dy.yzx);
+ if(close>0.){let f=sfTri(${L("coralline")},p0.yzx,T.yzx,${at("coralline", 0.6)},.9,dx.yzx,dy.yzx);
   s.g+=f.g.zxy*.7*close;s.c*=mix(1.,clamp(lkLum(f.c)*3.6,.45,1.7),.65*close);s.ao*=mix(1.,f.ao,.6*close);}
  let n=normalize(N-(s.g-N*dot(s.g,N))*.9*exp(-d*.018));
  let l=clamp(lkLum(s.c)*3.1,.12,1.6);
@@ -114,7 +118,7 @@ fn lookAt(p0:vec3f,N:vec3f,hull:vec2f,edge:f32,open_:f32,px:f32,ship:bool,dx:vec
  base=mix(base,l*vec3f(.170,.085,.082),smoothstep(.55,.70,w2)*.55);
  base=mix(base,l*vec3f(.19,.20,.17),smoothstep(.62,.72,vn(p*1.5+91.)*.6+vn(p*5.)*.4)*.4);
  // silt and sand come to rest on whatever faces up, down to the smallest step, and fill the hollows first
- let g2=sfTri(${L("turf")},p0,N,${at("turf")},.3,dx,dy);
+ let g2=sfTri(${L("turf")},p0,T,${at("turf")},.3,dx,dy);
  let rest=n.y*.75+N.y*.35+(w-.5)*.5-(s.h-.5)*.22;
  let silt=smoothstep(.46,.80,rest)*mix(.25,1.,open)*select(.95,${(0.72 - 0.25 * overgrown).toFixed(2)},ship);
  base=mix(base,mix(vec3f(.25,.22,.155),vec3f(.66,.60,.48),clamp(lkLum(g2.c)*2.3,0.,1.)),silt);

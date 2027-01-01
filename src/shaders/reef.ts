@@ -13,23 +13,10 @@ const LIVING = /*wgsl*/ `
    let g1=1.-smoothstep(.2,.5,foot*55.);let g2=1.-smoothstep(.2,.5,foot*170.);
    alb*=1.+.34*(vn(i.q*55.)-.5)*g1+.4*(vn(i.q*170.)-.5)*g2;
    n=normalize(n+(vec3f(vn(i.q*62.),vn(i.q*62.+5.),vn(i.q*62.+9.))-.5)*.42*g1+(vec3f(vn(i.q*190.),vn(i.q*190.+5.),vn(i.q*190.+9.))-.5)*.4*g2);
-   // Porites: knobs a few centimetres wide, bent out of line by noise, with dark grooves between them
-   if(i.k.x<.007){
-    let q=i.q+(vec3f(vn(i.q*19.),vn(i.q*19.+7.),vn(i.q*19.+13.))-.5)*.03;let k=1.-smoothstep(.25,.7,foot/.03);
-    // Points scattered through the block are laid flat onto the face, so that each makes a whole round knob; where
-    // two meet the higher one shows, with a soft groove between. Measured from the shape's own face, not the bumps.
-    let N0=normalize(i.n)*sign(dot(i.n,V_)+1e-6);
-    let c=q/.03;let b=floor(c);var sum=1e-5;var lean=vec3f(0.);
-    if(k>0.){for(var j=0;j<27;j++){let o=b+vec3f(f32(j%3),f32((j/3)%3),f32(j/9))-1.;let h=hash(o);
-     let d=o+.5+(vec3f(h,fract(h*17.),fract(h*131.))-.5)*.8-c;let deep=dot(d,N0);let t=d-N0*deep;
-     let m=pow((.7+.3*fract(h*53.))*exp(-deep*deep*1.3-dot(t,t)*1.7),14.);sum+=m;lean-=t*m;}}
-    let high=smoothstep(.36,.74,pow(sum,1./14.));lean/=sum;let sunny=dot(lean,g.sun.xyz)*.9+dot(lean,V_)*.1;
-    alb*=mix(.8,(.5+.56*high)*clamp(1.+1.5*sunny,.45,1.6),k);ao*=mix(.85,.4+.6*high,k);n=normalize(n+lean*1.9*k);}
-   // honeycomb: pale raised walls round dark pits
-   if(i.k.x>.02){
-    let k=1.-smoothstep(.2,.6,foot/.034);let v=cells(i.q/.034);let pit=smoothstep(.1,.42,v.b-v.a);
-    let tg=v.to-n*dot(v.to,n);alb=mix(alb,mix(i.col*1.02,i.trunk*(.42+.3*v.id),pit)*(.85+.3*vn(i.q*170.)),k);
-    ao*=1.-.35*pit*k;n=normalize(n+tg*1.1*smoothstep(.5,.15,v.b-v.a)*k);}
+   // Porites and honeycomb coral: the knobs, walls and pits are in the shape. Here only their colour by height.
+   if(i.k.x<.007){alb=mix(i.trunk*.75,i.col*1.02,smoothstep(.05,.95,i.u.x))*(.8+.4*vn(i.q*6.+3.));
+    let k=1.-smoothstep(.2,.5,foot/.007);let v=cells(i.q/.007);alb*=1.-.3*(1.-smoothstep(.12,.34,v.a))*k;}
+   if(i.k.x>.02){alb=mix(i.trunk*.45,i.col*1.1,smoothstep(.1,.8,i.u.x))*(.85+.3*vn(i.q*150.));}
    // plates show the lines they grew by, and a pale living rim
    if(i.k.x>.007&&i.k.x<.009){alb*=.86+.22*sin(i.u.y*34.+vn(i.q*9.)*5.)*(1.-smoothstep(.2,.6,dv*34.));alb=mix(alb,i.col*1.5,smoothstep(.9,.985,i.u.y)*.7);}
    // the dead patches: each colony has its own, more of them low down and in the grooves
@@ -54,7 +41,7 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
  let q=p-off*(1.-open);
  var w=ps.xyz+(X*q.x+U*q.y+Z*q.z)*ps.w;
  // a sponge on a wreck is lumpy and uneven in outline
- if(part==3&&l.x>1.5){w+=(X*n.x+U*n.y+Z*n.z)*(vn(w*11.)+.5*vn(w*27.)-.75)*.2*ps.w;}
+ if(part==3&&l.x>1.5){w+=(X*n.x+U*n.y+Z*n.z)*(vn(w*11.)+.5*vn(w*27.)-.75)*${look === "natural" ? ".035" : ".2"}*ps.w;}
  // the same surge as the soft corals, so neighbours lean together; how far each bends is its species' own
  let ph=ps.x*.5+ps.z*.4;let t=g.cam.w;let h=max(q.y,0.);
  let surge=vec3f(sin(t*.9+ph)+.35*sin(t*2.1+ph*1.7),.0,.7*cos(t*.8+ph)+.25*sin(t*1.7+ph*2.3));
@@ -104,7 +91,7 @@ fn cells(q:vec3f)->V{
   }
   let cell=i.k.x;
   // detail fades out as a cell shrinks towards a pixel
-  let near=1.-smoothstep(${look === "natural" ? ".14,.36" : ".25,.6"},foot/cell);
+  let near=1.-smoothstep(${look === "natural" ? ".14,.36" : ".25,.6"},foot/cell)${look === "natural" ? "*select(1.,0.,part==1&&(cell>.02||cell<.007))" : ""};
   alb=${look === "natural" ? "select(i.trunk*(.55+.9*fbm(i.q*14.)),mix(i.trunk,i.col,.25+.6*fbm(i.q*3.+7.)),part==1)" : "i.trunk*(.55+.9*fbm(i.q*14.))"};
   n=normalize(n+(vec3f(vn(i.q*27.),vn(i.q*27.+5.),vn(i.q*27.+9.))-.5)*.75*(1.-smoothstep(.15,.5,foot*27.)));
   if(near>0.){

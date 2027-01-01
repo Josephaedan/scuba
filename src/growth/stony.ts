@@ -68,63 +68,82 @@ export function dome(
   };
 }
 
-// PROTOTYPE (#144), look "natural": a boulder is several domes grown into one, set broad on the rock, and (Porites)
-// packed all over with knobs a few centimetres wide, with dark grooves between.
+// PROTOTYPE (#144), look "natural": a boulder is several domes grown into one, and everything on it is modelled.
+// Porites is packed with separate knobs that jut out of it, honeycomb coral with cups: a raised wall round a sunken pit.
+// uv.x is how high a corner stands: 0 in a groove or at the bottom of a pit, 1 on a knob or a wall.
 function boulder(m: ReefMesh, R: Rng, level: Level, knobby: boolean): void {
   const domes = Array.from({ length: knobby ? 6 : 3 }, (_, i) => {
       const a = i * 2.4 + R.range(-0.6, 0.6),
         out = i ? R.range(0.14, 0.27) : 0;
       return { c: [Math.cos(a) * out, i ? R.range(-0.06, 0.08) : 0.04, Math.sin(a) * out] as Vec3, r: i ? R.range(0.17, 0.27) : 0.3 };
     }),
-    n = knobby ? 330 : 40,
-    knobs = Array.from({ length: n }, (_, i) => {
-      const d = sphere(i, n), j = knobby ? 0.11 : 0.2;
-      return { d: norm([d[0] + R.range(-j, j), d[1] + R.range(-j, j), d[2] + R.range(-j, j)]), h: R.range(0.3, 1) };
-    }),
-    edge = ragged(R),
-    deep = knobby ? 0.05 : 0.02,
-    memo = new Map<string, { p: Vec3; groove: number; crease: number }>();
-  const at = (u: number, v: number) => {
-    const key = u + "," + v, had = memo.get(key);
-    if (had) return had;
-    const phi = (1 - v) * 1.75, a = u * Math.PI * 2, s = Math.sin(phi),
-      d: Vec3 = [s * Math.cos(a), Math.cos(phi), s * Math.sin(a)];
-    let sum = 0, top = 0, second = 0;
+    edge = ragged(R);
+  /** The plain shape under the knobs, along a direction out of the middle. */
+  const body = (d: Vec3): Vec3 => {
+    let sum = 0;
     for (const o of domes) {
       const b = d[0] * o.c[0] + d[1] * o.c[1] + d[2] * o.c[2],
-        q = b * b - (o.c[0] ** 2 + o.c[1] ** 2 + o.c[2] ** 2) + o.r * o.r,
-        t = q > 0 ? b + Math.sqrt(q) : 0;
-      sum += Math.exp(t * 38);
-      if (t > top) (second = top), (top = t);
-      else if (t > second) second = t;
+        q = b * b - (o.c[0] ** 2 + o.c[1] ** 2 + o.c[2] ** 2) + o.r * o.r;
+      sum += Math.exp((q > 0 ? b + Math.sqrt(q) : 0) * 38);
     }
-    // soft round knobs of every size, run together here and there: no hard line between two
-    let swell = 0;
-    const tight = knobby ? 130 : 22;
-    for (const o of knobs) {
-      const c = d[0] * o.d[0] + d[1] * o.d[1] + d[2] * o.d[2];
-      if (c > 0.9 || !knobby) swell += (0.45 + 0.55 * o.h) * Math.exp((c - 1) * tight);
-    }
-    const round = Math.min(1, swell) * (1 - 0.25 * Math.min(1, swell)) / 0.75,
-      // the foot spreads over what it stands on
-      foot = 1 + 0.16 * Math.max(0, 1 - d[1] * 3) * (1 + edge(a)),
-      k = (Math.log(sum) / 38) * foot + deep * (round - 0.5);
-    const got = {
-      p: [d[0] * k, d[1] * k * 0.92 - 0.03, d[2] * k] as Vec3,
-      groove: round,
-      crease: Math.min(1, (top - second) / 0.05),
-    };
-    memo.set(key, got);
-    return got;
+    const foot = 1 + 0.16 * Math.max(0, 1 - d[1] * 3) * (1 + edge(Math.atan2(d[2], d[0]))),
+      k = (Math.log(sum) / 38) * foot;
+    return [d[0] * k, d[1] * k * 0.92 - 0.03, d[2] * k];
   };
-  const [nu, nv] = (knobby ? [[150, 56], [72, 28], [20, 8]] : [[64, 26], [36, 14], [14, 6]])[level];
-  m.surface(nu, nv, (u, v) => at(u, v).p, (u, v) => {
-    const g = at(u >= 1 ? 0 : u, v);
-    return {
-      part: SKIN.stony,
-      shade: (0.5 + 0.55 * Math.min(1, v * 1.7)) * (knobby ? 0.42 + 0.68 * g.groove : 0.85 + 0.2 * g.groove) * (0.78 + 0.22 * g.crease),
-    };
-  }, { wrap: true });
+  const [nu, nv] = [[48, 18], [30, 12], [18, 8]][level],
+    // from far off the knobs are gone, and the body has their middling tone
+    plain = level === 2 ? 0.6 : knobby ? 0.3 : 0.9;
+  m.surface(nu, nv, (u, v) => {
+    const phi = (1 - v) * 1.75, a = u * Math.PI * 2, s = Math.sin(phi);
+    return body([s * Math.cos(a), Math.cos(phi), s * Math.sin(a)]);
+  }, (_, v) => ({ part: SKIN.stony, shade: (level === 2 ? 0.8 : knobby ? 0.55 : 1) * (0.6 + 0.4 * Math.min(1, v * 1.7)) }), { wrap: true, uv: () => [plain, 0.4] });
+  if (level === 2) return;
+  const n = knobby ? 900 : 420,
+    sides = (knobby ? [7, 5] : [9, 6])[level],
+    // out from the middle and up: a knob is a rounded stub, a cup a wall with a pit inside it
+    rings = knobby
+      ? [[[1.12, -0.4, 0], [0.86, 0.34, 0.5], [0.5, 0.82, 0.9]], [[1.1, -0.35, 0], [0.68, 0.6, 0.72]]][level]
+      : [[[1.5, -0.15, 0.85], [1.12, 0.42, 1], [0.9, 0.4, 0.85], [0.68, 0.1, 0.22]], [[1.5, -0.15, 0.85], [0.98, 0.42, 1], [0.68, 0.1, 0.22]]][level],
+    top = knobby ? [1, 1] : [0.07, 0.14];
+  for (let i = 0; i < n; i++) {
+    const d0 = sphere(i, n), j = knobby ? 0.045 : 0.06,
+      d = norm([d0[0] + R.range(-j, j), d0[1] + R.range(-j, j), d0[2] + R.range(-j, j)]),
+      big = R.range(0, 1), tall = R.range(0.75, 1.5), turn = R.range(0, 6.3), squash = R.range(0.62, 1.15), lean = [R.range(-0.25, 0.25), R.range(-0.25, 0.25)];
+    if (d[1] < -0.12) continue;
+    const p = body(d), e = 0.02,
+      s1 = norm(cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), s2 = cross(d, s1),
+      n0 = norm(cross(sub(body(norm(add(d, s1, e))), p), sub(body(norm(add(d, s2, e))), p))),
+      face: Vec3 = n0[0] * d[0] + n0[1] * d[1] + n0[2] * d[2] < 0 ? [-n0[0], -n0[1], -n0[2]] : n0,
+      // knobs grow out and a little up, towards the light
+      axis = knobby ? norm(add(add(add([0, 0.3, 0], face, 1), s1, lean[0]), s2, lean[1])) : face,
+      a1 = norm(cross(axis, Math.abs(axis[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), a2 = cross(axis, a1),
+      far = Math.hypot(...p), space = far * Math.sqrt((4 * Math.PI) / n),
+      wide = space * (knobby ? 0.66 + 0.26 * big : 0.44 + 0.2 * big),
+      high = knobby ? space * tall * 0.66 : wide * 0.75,
+      low = 0.62 + 0.38 * Math.min(1, Math.max(0, d[1] + 0.25) * 1.6),
+      put = (q: number[], at: number) => {
+        const a = turn + (at / sides) * Math.PI * 2, x = Math.cos(a) * q[0] * wide, y = Math.sin(a) * q[0] * wide * squash;
+        return add(add(add(p, axis, q[1] * high), a1, x), a2, y);
+      },
+      rows = rings.map((q, k) => {
+        // how the profile slopes here says which way the side faces
+        const before = rings[Math.max(0, k - 1)], after = rings[k + 1] ?? [0, top[0], top[1]],
+          run = (after[0] - before[0]) * wide, rise = (after[1] - before[1]) * high, l = Math.hypot(run, rise) || 1;
+        return Array.from({ length: sides }, (_, at) => {
+          const a = turn + (at / sides) * Math.PI * 2,
+            side = add(add([0, 0, 0], a1, Math.cos(a)), a2, Math.sin(a)),
+            out = norm(add(add([0, 0, 0], side, rise / l), axis, -run / l));
+          return m.vertex(put(q, at), out, q[2], 0.4, { part: SKIN.stony, shade: low * (0.5 + 0.55 * q[2]) });
+        });
+      }),
+      end = m.vertex(add(p, axis, top[0] * high), axis, top[1], 0.4, { part: SKIN.stony, shade: low * (0.4 + 0.7 * top[1]) });
+    for (let k = 0; k < rows.length; k++)
+      for (let at = 0; at < sides; at++) {
+        const next = (at + 1) % sides;
+        if (k + 1 < rows.length) m.quad(rows[k][at], rows[k][next], rows[k + 1][next], rows[k + 1][at]);
+        else m.tri(rows[k][at], rows[k][next], end);
+      }
+  }
 }
 
 // PROTOTYPE (#144): thin plates one over another, each lifting a little towards its pale growing rim.

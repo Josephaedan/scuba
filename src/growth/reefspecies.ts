@@ -199,6 +199,8 @@ export const REEF: ReefData[] = [
   // ---- hard corals ----
   species({
     id: "porites",
+    // PROTOTYPE (#144): its knobs are modelled, and must still show from across a deck
+    lods: [[4, 4.5], [14, 16]],
     approximate: true,
     name: "Massive Coral",
     scientificName: "Porites sp.",
@@ -215,6 +217,8 @@ export const REEF: ReefData[] = [
   }),
   species({
     id: "dipsastraea",
+    // PROTOTYPE (#144): its knobs are modelled, and must still show from across a deck
+    lods: [[4, 4.5], [14, 16]],
     approximate: true,
     name: "Honeycomb Coral",
     scientificName: "Dipsastraea sp.",
