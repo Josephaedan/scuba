@@ -195,6 +195,8 @@ test("swimming closes it, and the module opens, closes and reports it", async ({
   expect(await magnified(page)).toBe(false);
   expect(await events(page)).toEqual([true, false]);
 
+  // the last kick carries the diver on for a while, which would take them past the animal
+  await busy(page, 4000);
   await faceAnimal(page);
   await busy(page, 800);
   await set(page, true);
