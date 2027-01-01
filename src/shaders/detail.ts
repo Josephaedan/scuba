@@ -9,6 +9,8 @@
 // next level does not have also slides onto the edge it splits as it fades, so levels meet with no gap and
 // nothing jumps.
 
+import { BLOCKS, BROKEN, CHIPS } from "./natural";
+
 /** Metres from the eye between which the two parts of the shape fade out. */
 export const FINE = [6.5, 10] as const,
   COARSE = [14, 20] as const;
@@ -38,7 +40,8 @@ fn seaShape(o:u32)->vec3f{let p=vec3f(reefV[o],reefV[o+1u],reefV[o+2u]);
  return vec3f(p.x,mix(mix(p.y,reefV[o+6u],seaMorph(p.xz,${morph(SEA_WITHIN[0])})),reefV[o+7u],seaMorph(p.xz,${morph(SEA_WITHIN[1])})),p.z);}
 `;
 
-export const DETAIL =
+/** `natural` breaks the rock into blocks, in place of ledges. */
+export const detail = (natural = false) =>
   SEA_SHAPE +
   /*wgsl*/ `
 /** 1 on a crack, 0 away from any: thin lines where a bent noise crosses its middle, one set of them drawn out
@@ -48,7 +51,7 @@ fn crackAt(p:vec3f)->f32{
  let a=1.-smoothstep(.02,.085,abs(vn(q)-.5));
  let b=1.-smoothstep(.02,.07,abs(vn(q*vec3f(1.5,.4,1.5)+17.)-.5));
  return max(a*smoothstep(.34,.55,vn(p*.5+31.)),b*smoothstep(.42,.62,vn(p*.4+57.)));}
-/** Offset from the base surface (xyz) and how deep in a hollow the point is, 0 to 1 (w). */
+${natural ? BLOCKS : ""}/** Offset from the base surface (xyz) and how deep in a hollow the point is, 0 to 1 (w). */
 fn rockDetail(p:vec3f,n:vec3f,pin:f32,w:vec2f)->vec4f{
  if(w.y<=0.&&w.x<=0.){return vec4f(0.);}
  // nothing near the floor, so that sand stays flat and no gap opens where the rock meets it
@@ -56,27 +59,31 @@ fn rockDetail(p:vec3f,n:vec3f,pin:f32,w:vec2f)->vec4f{
  if(above<=0.){return vec4f(0.);}
  var off=vec3f(0.);var cav=0.;
  if(w.y>0.){
-  // strata: the rock is undercut more and more up each band, then juts out again above: a ledge with an overhang
+${
+  natural
+    ? BROKEN
+    : `// strata: the rock is undercut more and more up each band, then juts out again above: a ledge with an overhang
   let y=p.y*1.45+1.5*vn(p*vec3f(.35,.2,.35))+.45*vn(p*1.3);let band=fract(y);
   let under=smoothstep(.08,.8,band)*(1.-smoothstep(.84,.97,band));
   let patchy=smoothstep(.30,.58,vn(p*.55+11.));
   let wall=1.-smoothstep(.72,.97,n.y);
   let h=normalize(vec3f(n.x,.0001,n.z));
   let ledge=.40*under*patchy*wall*pin;
-  off-=h*ledge*w.y;cav=max(cav,ledge/.40*.75*w.y);
+  off-=h*ledge*w.y;cav=max(cav,ledge/.40*.75*w.y);`
+}
  }
  if(w.x>0.){
   // a little is left where growth stands, and nothing at all under a small animal
   let held=min(1.,pin*4.)*mix(.1,1.,pin);
   let crack=crackAt(p)*held;
-  let knob=(vn(p*3.1+3.)-.62)*.15*held;
+  let knob=(vn(p*3.1+3.)-.62)*.15*held${natural ? CHIPS : ""};
   off+=n*(knob-crack*.30)*w.x;cav=max(cav,crack*w.x);
  }
  return vec4f(off*above,cav*above);}
 struct Base{p:vec3f,n:vec3f,l:vec2f,pin:f32};
 @group(0)@binding(5) var<storage,read> reefPin:array<f32>;
 @group(0)@binding(6) var<storage,read> reefI:array<u32>;
-fn corner(i:u32)->Base{let o=i*8u;return Base(vec3f(reefV[o],reefV[o+1u],reefV[o+2u]),vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]),vec2f(reefV[o+6u],reefV[o+7u]),reefPin[i]);}
+${natural ? "@group(0)@binding(7) var<storage,read> reefCoat:array<u32>;\n" : ""}fn corner(i:u32)->Base{let o=i*8u;return Base(vec3f(reefV[o],reefV[o+1u],reefV[o+2u]),vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]),vec2f(reefV[o+6u],reefV[o+7u]),reefPin[i]);}
 fn mixed(a:Base,b:Base,c:Base,u:f32,v:f32)->Base{let t=1.-u-v;return Base(a.p*t+b.p*u+c.p*v,a.n*t+b.n*u+c.n*v,a.l*t+b.l*u+c.l*v,a.pin*t+b.pin*u+c.pin*v);}
 /** Weights of the fine and coarse parts. A surface that is not rock (a wreck's normals are longer) has none. */
 fn detailWeights(b:Base)->vec2f{if(length(b.n)>1.5){return vec2f(0.);}
@@ -111,7 +118,7 @@ fn seated(p:vec3f,n:vec3f,pin:f32,r:f32,w:vec2f)->vec3f{
    grid its tile is, so tiles of different grids meet with no gap. */
 fn seaPoint(v:u32)->O{
  let o=v*8u;let n=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);let q=seaShape(o);
- return O(g.vp*vec4f(q,1.),q,n,vec2f(1.,sunShadow(q+normalize(n)*.35,g.sun.xyz)),vec4f(q,0.));}
+ return O(g.vp*vec4f(q,1.),q,n,vec2f(1.,sunShadow(q+normalize(n)*.35,g.sun.xyz)),vec4f(q,0.)${natural ? ",vec4f(0.)" : ""});}
 /* For the reef, an index of the split pattern holds the split (1, 2 or 4) and the two steps along the triangle's
    sides, and t is the triangle. The shape is wanted at up to five points: this one, two beside it for the normal,
    and the two it slides between as the split gets coarser. One call in a loop works them all out: a driver copies
@@ -151,5 +158,5 @@ fn seaPoint(v:u32)->O{
  // Keep the exact baked shadow in baseline afternoon; smoothly blend to live ray-marched shadows for other sun directions.
  let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
  let sh=select(mix(sunShadow(p+normalize(nrm)*.35,g.sun.xyz),q.l.y,baseW),q.l.y,baseW>.999);
- return O(g.vp*vec4f(p,1.),p,nrm,vec2f(q.l.x,sh)*(1.-here.w*vec2f(.45,.3)),vec4f(q.p,lines));}
+ return O(g.vp*vec4f(p,1.),p,nrm,vec2f(q.l.x,sh)*(1.-here.w*vec2f(.45,.3)),vec4f(q.p,lines)${natural ? ",unpack4x8unorm(reefCoat[reefI[t*3u]])*(f32(k)*s)+unpack4x8unorm(reefCoat[reefI[t*3u+1u]])*(f32(i)*s)+unpack4x8unorm(reefCoat[reefI[t*3u+2u]])*(f32(j)*s)" : ""});}
 `;

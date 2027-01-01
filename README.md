@@ -131,6 +131,14 @@ A site may choose what grows on its rock and its wrecks with `surfaces`. A site 
 
 **Ship plating** is a WGSL function, `shipSurface(p, n, hull, edge, on)`: the position, the smooth normal, a coordinate along and round the hull in metres, and how close the point is to a plate edge or rail (0 to 1), and `on`, 0 where there is no plating and the result is not used. It returns albedo, slope and crevice shading. Every wreck is drawn with it (`terrainLayered` in `src/shaders/terrain.ts`), which adds a dull old-paint tone, crust in lumps that is thicker and paler on edges and upward faces, turf, the seams between strakes with a row of rivet heads along each, and rust weeping from them. Rivets fade out between 5 and 11 m. `surfaces=plating` in the address shows the bare function on the ground of any site.
 
+**The natural look** (`"look": "natural"` in `surfaces`, so far Richelieu Rock and the Fujikawa Maru) replaces the painted rock and growth with something closer to photographs:
+
+- **Rock and old steel** use scans of real rock faces from Poly Haven (CC0, `src/materials/scans/`), coloured by the shader in `src/shaders/natural.ts`. Near rock breaks into blocks of no set size instead of even ledges.
+- **Growth stands in mixed patches** (`src/growth/stands.ts`), with bare rock between. Each patch has its own commonest kind, about a third of its pieces. The rest are other kinds, some of them from anywhere on the site, so no stretch belongs to one coral. Sizes run from about 10 cm to a few giants. Every choice comes from the place itself, so a site always grows the same way.
+- **Boulder corals are plump, uneven lobes.** Real ones have pits and small even knobs. Those are left out on purpose: clusters of small holes or bumps are unpleasant for many people to look at. Keep to this when adding corals.
+- **Corals seen small are drawn light** (`src/growth/lighter.ts`). Two further levels of detail, at most about 360 and 75 triangles, are made from each coral's own shape and chosen by how large it looks.
+- **Far corals have their colour on the rock** (`src/terrain/coat.ts`). While the site loads, each point of the rock or hull takes the colours of the corals on it, which show from about 6 m away. The corals are still drawn until they are about four pixels high, and grow out of that colour from nothing. Do not shorten that range to save time: corals then visibly spring up.
+
 ## Loading
 
 A dive at Richelieu Rock, with 127 species, is ready in about 6 s on a desktop with a fast graphics card. Most of that is the reef and the meshes, built in one unbroken run on the page's thread. Shaders compile beside it:

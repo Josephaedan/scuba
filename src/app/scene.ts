@@ -95,6 +95,7 @@ export interface Scene {
     v?: GPUBuffer;
     i?: GPUBuffer;
     h?: GPUBuffer;
+    coat?: GPUBuffer;
     pipe?: GPURenderPipeline;
     bind?: GPUBindGroup;
     /** Species keys placed on the rock this dive (empty if site lists no macro species). */
@@ -118,6 +119,8 @@ export interface Scene {
   ti: GPUBuffer;
   /** Hull coordinates, on a site with a wreck or slope. */
   th?: GPUBuffer;
+  /** The corals' colours at its points, in the natural look (terrain/coat.ts). */
+  coat?: GPUBuffer;
   pipes: Pipelines;
   diver: DiverRig;
   dvb: GPUBuffer;

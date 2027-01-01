@@ -20,7 +20,8 @@ export async function seatGrowth(
   on.forEach((o, i) => {
     const at = o.at!,
       v = at * 8;
-    seats.set([T.V[v], T.V[v + 1], T.V[v + 2], pins[at]], i * 8);
+    // it may stand a little beside its vertex (growth/stands.ts)
+    seats.set([o.p[0], o.p[1], o.p[2], pins[at]], i * 8);
     seats.set([T.V[v + 3], T.V[v + 4], T.V[v + 5], footing(o)], i * 8 + 4);
   });
   const size = seats.byteLength,

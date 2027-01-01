@@ -83,7 +83,10 @@ export class SoftCoral {
   constructor(readonly data: SoftCoralData) {}
 
   /** The limbs and polyp bundles of one variant. Every detail level is built from this, so they line up. */
-  private skeleton(variant: number): { limbs: Limb[]; bundles: Bundle[] } {
+  private skeleton(
+    variant: number,
+    full: boolean,
+  ): { limbs: Limb[]; bundles: Bundle[] } {
     const f = this.data.form,
       R = rng(`${this.data.seed}/${variant}`);
     const H = R.range(...f.trunkHeight),
@@ -109,7 +112,7 @@ export class SoftCoral {
     ) =>
       bundles.push({
         c,
-        r: R.range(...f.bundle) * size,
+        r: R.range(...f.bundle) * size * (full ? 0.74 : 1),
         out: norm(out),
         tuft,
         fine,
@@ -156,7 +159,7 @@ export class SoftCoral {
       limbs.push(l);
       return l;
     };
-    const n = R.int(...f.branches);
+    const n = R.int(...f.branches) + (full ? 4 : 0);
     for (let i = 0; i < n; i++) {
       const a = i * 2.4 + R.range(-0.4, 0.4),
         h = 0.32 + 0.68 * (i / (n - 1)),
@@ -176,12 +179,12 @@ export class SoftCoral {
       tip(b, 1.1);
       // bare at its foot, then crowded to the end
       for (const along of [0.5, 0.66, 0.82]) on(b, along, R.range(0.75, 1));
-      const m = R.int(...f.twigs);
+      const m = R.int(...f.twigs) + (full ? 2 : 0);
       for (let j = 0; j < m; j++) {
         const t = shoot(
           b,
           0.3 + (0.65 * (j + 0.5)) / m,
-          R.range(0.07, 0.12),
+          full ? R.range(0.09, 0.17) : R.range(0.07, 0.12),
           2,
         );
         tip(t, 1);
@@ -204,8 +207,14 @@ export class SoftCoral {
   }
 
   /** The mesh of one variant at detail level 0 (arm's length), 1 or 2 (far). */
-  mesh(variant: number, level: 0 | 1 | 2): CoralMesh {
-    const { limbs, bundles } = this.skeleton(variant),
+  mesh(
+    variant: number,
+    level: 0 | 1 | 2,
+    _close = false,
+    /** The natural look: a fuller bush of smaller tufts on longer twigs, as in photographs. */
+    full = false,
+  ): CoralMesh {
+    const { limbs, bundles } = this.skeleton(variant, full),
       R = rng(`${this.data.seed}/${variant}/${level}`),
       m = new CoralMesh(),
       lump = () => R.next(),
@@ -245,7 +254,16 @@ export class SoftCoral {
       const shade =
           shadeAt(b.c[1]) *
           (0.96 + 0.16 * Math.max(-0.2, b.out[1])) *
-          tone.range(0.8, 1.16),
+          (full
+            ? tone.range(0.62, 1.2) *
+              (0.5 +
+                0.62 *
+                  Math.min(
+                    1,
+                    Math.hypot(b.c[0], b.c[2]) * 2.6 +
+                      Math.max(0, b.c[1] - 0.45),
+                  ))
+            : tone.range(0.8, 1.16)),
         cards = cardsOf(place, b);
       // Far off, the finest shoots and the small tufts on the trunk are too small to see.
       if (level === 2 && (b.fine || b.tuft)) return;

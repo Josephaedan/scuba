@@ -41,7 +41,7 @@ test("builds the reef with the expected statistics, then swims with real key pre
   // Build statistics printed by the demo.
   const built = g.logs.find((l) => l.startsWith("built in")) ?? "";
   expect(built).toMatch(/286678 reef triangles/);
-  expect(built).toMatch(/35955 corals \(9000,230,75,420,230,26000\)/);
+  expect(built).toMatch(/75 corals \(0,0,75,0,0,0\), 1[23]\d{3} added/);
   expect(built).toMatch(/294 fish/);
   expect(built).toMatch(/4425 schooling/);
   expect(g.logs.some((l) => /^diver \d+ tris/.test(l))).toBe(true);

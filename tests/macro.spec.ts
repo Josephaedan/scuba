@@ -318,7 +318,7 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
       (x) => x.n === "Ringed Goniobranch" && x.up[1] > 0.8,
     )!;
     window.__cam.p = a.p.map((x, i) => x + a.up[i] * 0.8);
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 110; i++) {
       const d = a.p.map((x, k) => x - window.__cam.p[k]);
       window.__cam.v = window.__s.v = [0, 0, 0];
       window.__cam.yaw = window.__s.yaw = Math.atan2(d[0], -d[2]);

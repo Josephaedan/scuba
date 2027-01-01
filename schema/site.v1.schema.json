@@ -2214,6 +2214,11 @@
       "description": "What the rock and wrecks are covered with. Default: as at Richelieu Rock.",
       "type": "object",
       "properties": {
+        "look": {
+          "description": "Rock and old steel from scans of real rock, and growth in natural stands. Without it, the painted materials below and growth scattered evenly.",
+          "type": "string",
+          "const": "natural"
+        },
         "rock": {
           "description": "Growth over the bare rock, laid on in this order.",
           "maxItems": 12,

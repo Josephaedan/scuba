@@ -71,7 +71,13 @@ async function measure(page: Page, path: string) {
 
 test("a site without a choice gets Richelieu Rock's materials, and unknown materials are refused", () => {
   const site = richelieu();
-  expect(chosen(parseSite(site).surfaces)).toEqual(DEFAULT_SURFACES);
+  expect(chosen(parseSite({ ...site, surfaces: undefined }).surfaces)).toEqual(
+    DEFAULT_SURFACES,
+  );
+  expect(chosen(parseSite(site).surfaces)).toEqual({
+    ...DEFAULT_SURFACES,
+    look: "natural",
+  });
   const own = chosen(
     parseSite({ ...site, surfaces: { wreck: [{ material: "turf" }] } })
       .surfaces,
@@ -97,7 +103,8 @@ test("paints every material: detailed, repeating without a seam, with mipmaps", 
 }) => {
   await keepDevice(page);
   const g = guard(page);
-  await openDive(page);
+  // a site that paints them all: the natural look lays scans in place of some
+  await openDive(page, `${target.split("?")[0]}?site=usat-liberty`);
   const stats = await page.evaluate(async () => {
     const { colour, detail } = window.__surfaces,
       dev = window.__device!,

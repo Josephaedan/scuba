@@ -36,6 +36,8 @@ export interface Growth {
   mute?: number;
   /** Multiplies its colour, for water or a clump that darkens it. */
   tint?: number[];
+  /** Its own polyp and trunk colours, linear, in place of its species'. */
+  own?: [number[], number[]];
   /** Lies on the face it was placed on: `u` is that face's normal. */
   seated?: boolean;
   /** Not drawn from farther off than this, m. */

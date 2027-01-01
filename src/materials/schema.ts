@@ -29,6 +29,12 @@ const Growth = z.strictObject({
 });
 
 export const Surfaces = z.strictObject({
+  look: z
+    .literal("natural")
+    .optional()
+    .describe(
+      "Rock and old steel from scans of real rock, and growth in natural stands. Without it, the painted materials below and growth scattered evenly.",
+    ),
   rock: z
     .array(Growth)
     .max(12)

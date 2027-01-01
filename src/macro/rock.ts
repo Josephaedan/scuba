@@ -714,10 +714,10 @@ export function buildMacroRock(
  * Tiny vertex shader entry point reusing the site's terrain fragment shader for the macro rock mesh.
  * `b.w = -1.` suppresses the flat sand blend so the whole bommie uses the reef's exact rock material and scale.
  */
-export const MACRO_ROCK_VS = /*wgsl*/ `
+export const macroRockVs = (natural: boolean) => /*wgsl*/ `
 @vertex fn vsMacroRock(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f)->O{
  // the baked shade holds for the afternoon sun it was baked for, as on the reef
  let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
  let sh=select(mix(sunShadow(p+n*.35,g.sun.xyz),l.y,baseW),l.y,baseW>.999);
- return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),vec4f(p,-1.));}
+ return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),vec4f(p,-1.)${natural ? ",vec4f(0.)" : ""});}
 `;

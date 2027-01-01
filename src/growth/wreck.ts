@@ -15,6 +15,7 @@ import { REEF_STRIDE } from "./builder";
 import { STRIDE } from "./geometry";
 import type { Growth } from "./place";
 import { rng, type Rng } from "./rng";
+import { hash, stands } from "./stands";
 import {
   amount,
   grows,
@@ -155,6 +156,8 @@ const KINDS: Kind[] = [
 
 /** The largest garden piece that stands on a gun. */
 const ON_GUN = 0.35;
+/** The share of a wreck's seats tried for the natural look. */
+const SEATED = 0.58;
 
 /** The families that lie along the face they grow on. */
 const LIES = new Set([
@@ -170,16 +173,21 @@ const LIES = new Set([
 
 /** How far a species stands and spreads, in units of a piece's size. */
 const reaches: { top: number; radius: number }[] = [];
-export function reach(sp: number): { top: number; radius: number } {
-  let r = reaches[sp];
+export function reach(
+  sp: number,
+  natural = false,
+): { top: number; radius: number } {
+  // the natural look has shapes of its own
+  const key = natural ? sp + SPECIES.length : sp;
+  let r = reaches[key];
   if (r) return r;
-  r = reaches[sp] = { top: 0, radius: 0 };
+  r = reaches[key] = { top: 0, radius: 0 };
   const { data } = SPECIES[sp],
     stride = sp < SOFT.length ? STRIDE : REEF_STRIDE,
     // a piece is drawn at its size times one of these, by the light on it
     most = Math.max(...data.habitat.sunShade);
   for (let v = 0; v < data.variants; v++) {
-    const m = SPECIES[sp].mesh(v, 2).v;
+    const m = SPECIES[sp].mesh(v, 2, false, natural).v;
     for (let i = 0; i < m.length; i += stride) {
       r.top = Math.max(r.top, m[i + 1] * most);
       r.radius = Math.max(r.radius, hypot2(m[i], m[i + 2]) * most);
@@ -190,7 +198,7 @@ export function reach(sp: number): { top: number; radius: number } {
 
 /** True where all of a piece keeps out of the ways through, the hatches and the doorways. */
 export function fits(ships: WreckShape[], o: Growth, seat?: Seat): boolean {
-  const { top, radius } = reach(speciesOf(o)),
+  const { top, radius } = reach(speciesOf(o), !!o.own),
     r = radius * o.s,
     // A seat is tried many times over, and most are far from any way through.
     roomy =
@@ -571,6 +579,28 @@ function cover(
       crowd.add(o.p, o.r);
     }
   return out;
+}
+
+/** What grows on a wreck with the natural look: its seats, planted in stands. `avoid` are places where an animal rests. */
+export function plantWreck(
+  T: Terrain,
+  anemones: Growth[],
+  avoid: number[][],
+): Growth[] {
+  const { ships, bakeLight } = T.field,
+    all = seats(T, rng("wreck growth")),
+    onGun = toBeSeen(ships),
+    places = [...all.hull, ...all.plate, ...all.rod, ...all.shade]
+      // the hull's mesh is finer than growth needs: about as many as leave some of it bare
+      .filter(({ p }) => hash(p[1], p[2], p[0] + 11) < SEATED)
+      .map(({ p, n, l, ship }) => ({
+        p,
+        u: n,
+        l: l ?? bakeLight(p, n),
+        // a gun stays readable under what grows on it
+        most: onGun(p, ship) ? ON_GUN : undefined,
+      }));
+  return stands(places, T.field, anemones, avoid, (o) => fits(ships, o));
 }
 
 /** `avoid` are places where an animal rests. */

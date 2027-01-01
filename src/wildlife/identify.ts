@@ -68,6 +68,8 @@ function middle(a: MacroAnimal): number[] {
 
 /** Growth this near a landmark's point stands on it, m. */
 const ON_LANDMARK = 5;
+/** and so does growth farther from the eye than this, which the diver is not looking at closely, m. */
+const LOOKED_AT = 2;
 
 /** How long a landmark's name holds before the growth on it is named instead, s. */
 const READ_LANDMARK = 3;
@@ -287,7 +289,8 @@ export function createIdentifier(
       best &&
       best !== alone &&
       isFixed(best) &&
-      len(sub(best.p, inViewAt)) < ON_LANDMARK &&
+      (len(sub(best.p, inViewAt)) < ON_LANDMARK ||
+        len(sub(best.p, eye)) > LOOKED_AT) &&
       (!seenLandmarks.has(inView.id) ||
         (curLm?.id === inView.id && curLmT < READ_LANDMARK))
     )

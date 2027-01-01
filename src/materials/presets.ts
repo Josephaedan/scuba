@@ -2,7 +2,11 @@
 import type { z } from "zod";
 import type { Surfaces } from "./schema";
 
-export type SurfaceChoice = Required<z.infer<typeof Surfaces>>;
+type Given = z.infer<typeof Surfaces>;
+export type SurfaceChoice = Required<Omit<Given, "look">> & Pick<Given, "look">;
+/** Whether a site has the natural look: scanned rock, and growth in stands. */
+export const isNatural = (site: { surfaces?: Given }): boolean =>
+  site.surfaces?.look === "natural";
 export type Growth = SurfaceChoice["rock"][number];
 
 export const DEFAULT_SURFACES: SurfaceChoice = {

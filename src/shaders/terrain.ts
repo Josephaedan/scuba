@@ -4,7 +4,8 @@ import type { SurfaceChoice } from "../materials/presets";
 import { LAYERS, TILES } from "./materials";
 import { surfaceWgsl } from "./surfaces";
 import { CLOSE_UP } from "./closeup";
-import { DETAIL, REACH, SEA_SHAPE } from "./detail";
+import { COAT, naturalGround } from "./natural";
+import { detail, REACH, SEA_SHAPE } from "./detail";
 
 const ROCK = LAYERS.indexOf("rock"),
   SAND = LAYERS.indexOf("sand");
@@ -43,7 +44,7 @@ fn macroCrust(rock:Surf,p:vec3f,dx:vec3f,dy:vec3f)->Surf{
 `;
 
 /** What the surface of the reef is made of, at a fragment. */
-const REEF = /*wgsl*/ `
+const reefSurface = (natural: boolean) => /*wgsl*/ `
  let dx=dpdx(i.p);let dy=dpdy(i.p);let V=(g.cam.xyz-i.p)/max(d,.001);
  let near=1.-smoothstep(3.5,9.,d);
  let isMacro=i.b.w<0.;
@@ -83,7 +84,8 @@ const REEF = /*wgsl*/ `
  if(cu>0.){s=closeSand(closeCrust(s,i.p,px,cu*(1.-sandy)),i.p,px,cu*sandy);}
  let rip=cos(i.p.z*9.+4.*vn(i.p*.8)+i.p.x*2.)*.10;
  var n=normalize(N-(s.g-N*dot(s.g,N))*exp(-d*.035)+vec3f(.2,0.,1.)*rip*sandy*exp(-d*.12));
- let rocky=1.-sandy;let gloss=.05*rocky;
+ let rocky=1.-sandy;let gloss=${natural ? "0." : ".05*rocky"};
+${natural ? ` if(!isMacro&&rocky>.001){let k=lookAt(i.p,N,vec2f(0.),0.,i.l.x,px,false,dx,dy);s.c=mix(s.c,k.c,rocky);n=normalize(mix(n,k.n,rocky));s.ao=mix(s.ao,k.ao,rocky);s.c=mix(s.c,coated(s.c,i.k,i.p,d),rocky);}` : ""}
 `;
 
 /** A test surface: all of the ground drawn as ship plating, with a rail's worth of edge every 2.4 m. */
@@ -96,16 +98,21 @@ const PLATING = /*wgsl*/ `
  let rocky=1.;let gloss=.03;
 `;
 
-export const terrainShader = (choice: SurfaceChoice, plating = false) =>
+export const terrainShader = (
+  choice: SurfaceChoice,
+  plating = false,
+  natural = choice.look === "natural",
+) =>
   COMMON +
   surfaceWgsl(choice) +
   CLOSE_UP +
-  DETAIL +
+  detail(natural) +
   CRUST +
+  (natural ? naturalGround() + COAT : "") +
   /*wgsl*/ `
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,
  // where the point was before it was shaped, and the weight of the fine shape there
- @location(3)b:vec4f};
+ @location(3)b:vec4f${natural ? ",@location(4)k:vec4f" : ""}};
 @fragment fn fs(i:O)->@location(0)vec4f{
  let d=distance(i.p,g.cam.xyz);
  // Where the rock is shaped, its materials are laid by the faces actually drawn, so that none is smeared along one.
@@ -113,7 +120,7 @@ struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@loca
  let N=normalize(mix(normalize(i.n),face,.6*smoothstep(0.,.05,distance(i.p,i.b.xyz))));
  // the cracks, drawn again for each pixel so that their lines stay sharp
  let line=crackAt(i.b.xyz)*max(i.b.w,0.);
-${plating ? PLATING : REEF}
+${plating ? PLATING : reefSurface(natural)}
  // Close to, the crevices are dark. Far off, where the mipmaps have averaged them away, they would only dull the
  // whole reef, so they fade out and broad pale and dark patches take their place.
  let far=smoothstep(5.,16.,d);let cav=mix(s.ao,1.,.7*far)*(1.-.7*line);
@@ -170,7 +177,8 @@ export const terrainLayered = (
   choice: SurfaceChoice,
   look: WreckLook = DEFAULT_WRECK_LOOK,
 ) => {
-  const isSilt = look.growthKind === "silt",
+  const natural = choice.look === "natural",
+    isSilt = look.growthKind === "silt",
     isAlgae = look.growthKind === "algae" || isSilt;
   const isSoft = isAlgae && !!look.softGrowth;
   // Algae and solid-shaded wrecks carry the material apart from the normal: where the corners of a triangle face
@@ -182,23 +190,24 @@ export const terrainLayered = (
     surfaceWgsl(choice) +
     CLOSE_UP +
     SEA_SHAPE +
+    (natural ? naturalGround(look.rust, look.overgrowth) + COAT : "") +
     /*wgsl*/ `
 const WRECK_OVERGROWTH:f32=${wgslNum(look.overgrowth)};
 const WRECK_RUST:f32=${wgslNum(look.rust)};
-struct O{@invariant @builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f${carried ? `,@location(4)m:f32` : ""}};
+struct O{@invariant @builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f${carried ? `,@location(4)m:f32` : ""}${natural ? `,@location(5)k:vec4f` : ""}};
 // a point of a seabed tile, which is in the open: its normal's length already says sand or rock, and its light is
 // baked as the block's was, so that no edge shows between them. Its points are ten numbers, the last two that light.
 @vertex fn vsSea(@builtin(vertex_index)v:u32)->O{let o=v*10u;let q=seaShape(o);let nrm=vec3f(reefV[o+3u],reefV[o+4u],reefV[o+5u]);
  let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
  let bakedSh=reefV[o+9u];
  let sh=select(mix(sunShadow(q+normalize(nrm)*.4,g.sun.xyz),bakedSh,baseW),bakedSh,baseW>.999);
- return O(g.vp*vec4f(q,1.),q,nrm,vec2f(reefV[o+8u],sh),vec3f(0.)${carried ? `,length(nrm)` : ""});}
-@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f)->O{
+ return O(g.vp*vec4f(q,1.),q,nrm,vec2f(reefV[o+8u],sh),vec3f(0.)${carried ? `,length(nrm)` : ""}${natural ? `,vec4f(0.)` : ""});}
+@vertex fn vs(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)l:vec2f,@location(3)h:vec3f${natural ? `,@location(4)k:vec4f` : ""})->O{
  let baseW=1.-smoothstep(.005,.04,length(g.sun.xyz-vec3f(.35012,.88031,.32011)));
  let m=length(n);let N=n/max(m,1e-4);
  let occl=select(1.,clamp(l.x*1.4,0.,1.),m>2.5);
  let sh=select(mix(sunShadow(p+N*.4,g.sun.xyz)*occl,l.y,baseW),l.y,baseW>.999);
- return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),h${carried ? `,m` : ""});}
+ return O(g.vp*vec4f(p,1.),p,n,vec2f(l.x,sh),h${carried ? `,m` : ""}${natural ? `,k` : ""});}
 @fragment fn fs(i:O)->@location(0)vec4f{
  let d=distance(i.p,g.cam.xyz);let m=${carried ? `i.m` : `length(i.n)`};let N=${carried ? `normalize(i.n)` : `i.n/m`};
  let sandy=clamp(1.-abs(m-2.),0.,1.);let ship=clamp(m-2.,0.,1.);let edge=clamp(m-3.,0.,1.)*step(m,4.1);
@@ -504,6 +513,16 @@ ${
  }
 `
         : ""
+    }${
+      natural
+        ? ` {
+  let steel=ship*(1.-cargo);let stone=(1.-ship)*(1.-sandy);
+  if(steel>.001){let k=lookAt(i.p,N,hull,edge,i.l.x,px,true,dx,dy);alb=mix(alb,k.c,steel);n=normalize(mix(n,k.n,steel));cav=mix(cav,k.ao,steel);gloss*=1.-steel;}
+  if(stone>.001){let k=lookAt(i.p,N,hull,0.,i.l.x,px,false,dx,dy);alb=mix(alb,k.c,stone);n=normalize(mix(n,k.n,stone));cav=mix(cav,k.ao,stone);}
+  alb=mix(alb,coated(alb,i.k,i.p,d),max(steel,stone));
+ }
+`
+        : ""
     } // Old painted porcelain, cream and faded pink: only the Coolidge's Lady. Chipped, and silted where it faces up.
  if(m>14.5){
   let fine=vn(i.p*23.+19.)*.5+vn(i.p*61.+7.)*.5;
@@ -535,7 +554,7 @@ ${
  let cargoFill=1.+cargo*0.75*(.55+.45*max(N.y,0.));
  let glow=alb*down(i.p.y)*g.ambCol.rgb*glim*clamp(lean,.3,1.9)*mix(.45,1.,cav)*.95*cargoFill;let away=(i.p-g.cam.xyz)/max(d,.001);
 ${
-  isSoft
+  isSoft && !natural
     ? `// The steel inside is rusted, lumpy and furred, never a smooth wall.
  let within=ship*inside;
  if(within>0.){

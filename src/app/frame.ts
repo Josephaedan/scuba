@@ -1,4 +1,5 @@
 // Frame loop: steps the diver, the buddies, the fish and the schools, then draws one frame.
+import type { Growth } from "../growth/place";
 import { sight } from "../lighting/sight";
 import { hypot2, hypot3 } from "../maths/hypot";
 import type { Arrival } from "./arrival";
@@ -35,6 +36,7 @@ import {
   wrapSnow,
   ZERO_CURRENT,
 } from "../swim/current";
+import { isNatural } from "../materials/presets";
 import type { Scene } from "./scene";
 import type { Vec3 } from "../maths/types";
 
@@ -99,7 +101,7 @@ export function createFrame(
     buddies,
     bind,
   } = sc;
-  const { gu, gd, T, tv, ti, th, reef, seabed, identify, calm } = sc;
+  const { gu, gd, T, tv, ti, th, coat, reef, seabed, identify, calm } = sc;
   const mag = sc.magnify;
   const { groups, FB } = sc.pop;
   const {
@@ -112,14 +114,19 @@ export function createFrame(
   const { inst, added, corals } = growth;
   // the added pieces are drawn after the prototype's, which keeps their order
   const pieces = [...inst, ...added];
-  // Where each group's pieces stand, side by side. Read from the pieces themselves, which lie all over memory,
+  // Where each group's pieces stand and how far off each is last drawn, side by side. Read from the pieces themselves, which lie all over memory,
   // this was most of a frame's script on a crowded wreck. No piece moves once placed.
   const spots = new WeakMap<object, Float64Array>();
-  const spotsOf = (group: readonly { p: number[] }[]): Float64Array => {
+  const natural = isNatural(sc.site);
+  const spotsOf = (group: readonly Growth[]): Float64Array => {
     let at = spots.get(group);
-    if (at?.length !== group.length * 3) {
-      at = new Float64Array(group.length * 3);
-      for (let i = 0; i < group.length; i++) at.set(group[i].p, i * 3);
+    if (at?.length !== group.length * 4) {
+      at = new Float64Array(group.length * 4);
+      for (let i = 0; i < group.length; i++) {
+        const { p, k, within } = group[i];
+        at.set(p, i * 4);
+        at[i * 4 + 3] = within ?? (k === 5 ? 17 : Infinity);
+      }
       spots.set(group, at);
     }
     return at;
@@ -568,24 +575,28 @@ export function createFrame(
     for (const group of [pieces, seabed.growth()]) {
       const at = spotsOf(group);
       for (let i = 0; i < group.length; i++) {
-        const x = at[i * 3] - from[0],
-          y = at[i * 3 + 1] - from[1],
-          z = at[i * 3 + 2] - from[2];
+        const x = at[i * 4] - from[0],
+          y = at[i * 4 + 1] - from[1],
+          z = at[i * 4 + 2] - from[2];
         if (x * x + y * y + z * z > beyond) continue;
-        const o = group[i],
-          L = hypot3(x, y, z),
-          // what the lens rests on takes its finest shape
-          looked = !!patch && len(sub(o.p, patch)) < 0.25 + o.s;
+        const L = hypot3(x, y, z),
+          own_ = at[i * 4 + 3] * qState.growthFar,
+          end = Math.min(far, own_);
         if (
-          L > far ||
-          // growth is meant to be seen at arm's length
-          (L < 0.2 + o.s * 0.15 && !looked && !hosts.has(o)) ||
+          L > end ||
           (L > 3 && (x * own[0] + y * own[1] + z * own[2]) / L < cone)
         )
           continue;
-        const within = o.within ?? (o.k === 5 ? 17 : Infinity),
-          end = Math.min(far, within * qState.growthFar);
-        if (L > end) continue;
+        const o = group[i],
+          // what the lens rests on takes its finest shape
+          looked = !!patch && len(sub(o.p, patch)) < 0.25 + o.s;
+        if (
+          // growth is meant to be seen at arm's length
+          L < 0.2 + o.s * 0.15 &&
+          !looked &&
+          !hosts.has(o)
+        )
+          continue;
         const near = zoomed ? len(sub(o.p, e)) : L;
         corals.add(
           o,
@@ -593,6 +604,8 @@ export function createFrame(
           edgeFade(L, end, qState.growthFar),
           near / zoom,
           looked,
+          // it grows out of its colour on the ground, slowly and from nothing, so that none springs up
+          natural && own_ < Infinity ? Math.min(1, (1 - L / own_) / 0.45) : 1,
         );
       }
     }
@@ -837,6 +850,7 @@ export function createFrame(
       if (reef) reef.draw(p);
       else {
         p.setVertexBuffer(1, th!);
+        if (coat) p.setVertexBuffer(2, coat);
         drawGround();
         p.setPipeline(pSea!);
       }
@@ -853,6 +867,7 @@ export function createFrame(
         p.setBindGroup(0, mr.bind!);
         p.setVertexBuffer(0, mr.v!);
         if (mr.h) p.setVertexBuffer(1, mr.h);
+        if (mr.coat) p.setVertexBuffer(2, mr.coat);
         p.setIndexBuffer(mr.i!, "uint32");
         p.drawIndexed(mr.rock.I.length);
       }

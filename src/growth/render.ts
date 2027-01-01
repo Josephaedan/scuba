@@ -2,7 +2,7 @@
 // and holds the one shown alone by ?coral=.
 import { hypot2, hypot3 } from "../maths/hypot";
 import type { Vec, Vec3 } from "../maths/types";
-import type { Site } from "../config/parse";
+import { wrecks, type Site } from "../config/parse";
 import { hex } from "../maths/colour";
 import { COARSE, FINE } from "../shaders/detail";
 import { add } from "../maths/vec";
@@ -13,6 +13,9 @@ import { paintLayers } from "./painter";
 import type { Growth } from "./place";
 import { softCoralTextures } from "./softcoral";
 import { Strokes } from "./strokes";
+import { isNatural } from "../materials/presets";
+import { lighterSoft, lighterSolid } from "./lighter";
+import { planted } from "./stands";
 import { growthFade, growthKeep } from "../app/quality";
 import {
   findCoral,
@@ -34,6 +37,24 @@ import {
  */
 const ROW = 20;
 const LEVELS = [0, 1, 2] as const;
+/** On a site with the natural look, two lighter levels past the species' own (growth/lighter.ts): the most triangles of each. */
+const LIGHT: Record<number, number> = { 3: 220, 4: 44 };
+const ALL = [...LEVELS, 3, 4];
+/** The most triangles of a solid species' own far level there. */
+const FAR = 1600;
+/** Boulders whose lobes are modelled there, and must still show from across a deck. */
+const LOBED: Record<string, readonly (readonly [number, number])[]> = {
+  porites: [
+    [4, 4.5],
+    [14, 16],
+  ],
+  dipsastraea: [
+    [4, 4.5],
+    [14, 16],
+  ],
+};
+/** Size over distance at which each lighter level takes over. */
+const SEEN = { 3: [0.09, 0.06], 4: [0.036, 0.022] };
 /** Added to a vertex's part number on the shapes made for the magnified view; shaders/reef takes it off. */
 const CLOSE = 16;
 
@@ -62,6 +83,7 @@ export function drawnAt<T extends number[] | Float32Array>(
 
 /** A piece's colour as its instance row holds it, three numbers. */
 export function tintOf(p: Growth, sp: number, morph: number): number[] {
+  if (p.own) return p.own[0];
   const tint = 0.85 + 0.3 * hash(p.p, 2),
     warm = 0.85 + 0.3 * hash(p.p, 3),
     to = TONES[Math.floor(hash(p.p, 5) * TONES.length)],
@@ -157,7 +179,7 @@ export interface Corals {
   /** Diagnostic counts for tests: how many cached visible pieces have up-to-date shadows. */
   shadowStats(): { total: number; pending: number; settling: number };
   /** Counts of growth instances drawn in the last frame, by LOD level [0, 1, 2]. */
-  drawnStats(): { total: number; byLevel: [number, number, number] };
+  drawnStats(): { total: number; byLevel: number[] };
   /** Lets go of what was kept for a piece that has been removed. */
   forget(o: Growth): void;
   /** Whether a piece was among those added in the frame last begun. For the tests. */
@@ -172,6 +194,8 @@ export interface Corals {
     share?: number,
     seenAt?: number,
     close?: boolean,
+    /** The share of its full size it is drawn at. */
+    grown?: number,
   ): void;
   /** Adds the ?coral= specimen in front of the eye, then uploads the frame's instances. */
   end(eye: Vec, F: Vec, t: number): void;
@@ -215,27 +239,62 @@ function shapeOf(
   sp: number,
   v: number,
   level: 0 | 1 | 2,
-  close = false,
+  close: boolean,
+  natural: boolean,
 ): Shape {
   if (sp < SOFT.length)
-    return { v: new Float32Array(SOFT[sp].mesh(v, level).v) };
+    return { v: new Float32Array(SOFT[sp].mesh(v, level, close, natural).v) };
   const s = SPECIES[sp] as Exclude<
       (typeof SPECIES)[number],
       (typeof SOFT)[number]
     >,
-    m = s.mesh(v, level, close);
+    m = s.mesh(v, level, close, natural);
   return { v: new Float32Array(m.v), i: new Uint32Array(m.i) };
 }
 
+const lightKey = (sp: number, v: number, level: number) =>
+  `light ${shapeKey(sp, v, level)}`;
+/** The most triangles of a shape at a level of the natural look; 0 where the species' own is kept. */
+const limit = (level: number, solid: boolean) =>
+  level > 2 ? LIGHT[level] : level === 2 && solid ? FAR : 0;
+const lighter = (s: Shape, most: number): Shape =>
+  s.i
+    ? lighterSolid(s.v, s.i, REEF_STRIDE, most)
+    : lighterSoft(s.v, STRIDE, most);
+
 /** Every shape that a site's growth can have, made before it is placed. */
 export function shapesFor(site: Site): Record<string, Shape> {
-  const shapes: Record<string, Shape> = {};
+  const shapes: Record<string, Shape> = {},
+    natural = isNatural(site),
+    plants = planted(wrecks(site).length > 0);
   SPECIES.forEach(({ data }, sp) => {
-    if (grows(site, sp))
+    // the natural look plants kinds of its own
+    if (grows(site, sp) || (natural && plants.has(data.id)))
       for (let v = 0; v < data.variants + wreckShapes(sp); v++)
         for (const level of LEVELS)
-          shapes[shapeKey(sp, v, level)] = shapeOf(sp, v, level);
+          shapes[shapeKey(sp, v, level)] = shapeOf(
+            sp,
+            v,
+            level,
+            false,
+            natural,
+          );
   });
+  if (natural)
+    for (const [key, s] of Object.entries(shapes)) {
+      if (!key.endsWith("/2")) continue;
+      for (const level of [2, 3, 4]) {
+        const most = limit(level, !!s.i);
+        // a copy, for what is handed over by a worker can be handed over only once
+        if (most) {
+          const l = lighter(s, most);
+          shapes[`light ${key.slice(0, -1)}${level}`] = {
+            v: l.v.slice(),
+            i: l.i?.slice(),
+          };
+        }
+      }
+    }
   return shapes;
 }
 
@@ -254,7 +313,9 @@ export interface CoralOptions {
 }
 
 export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
-  const shown = findCoral(o.site, o.param);
+  const shown = findCoral(o.site, o.param),
+    natural = isNatural(o.site),
+    levels = natural ? ALL : LEVELS;
   const kinds = o.pieces.map(speciesOf);
   // A species nobody grows or shows takes no meshes and no large textures.
   const used = (sp: number) => sp === shown || kinds.includes(sp);
@@ -299,15 +360,18 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         most = Math.max(most, hypot2(data[i], data[i + 2]));
     bases[sp] = most;
   };
-  const build = (
-    sp: number,
-    v: number,
-    level: 0 | 1 | 2,
-    close = false,
-  ): Mesh => {
-    const { v: data, i } =
-      (!close && o.shapes?.[shapeKey(sp, v, level)]) ||
-      shapeOf(sp, v, level, close);
+  const made: Record<string, Shape> = {};
+  const build = (sp: number, v: number, level: number, close = false): Mesh => {
+    const own = Math.min(level, 2) as 0 | 1 | 2,
+      key = shapeKey(sp, v, own),
+      full = close
+        ? shapeOf(sp, v, own, true, natural)
+        : (made[key] ??=
+            o.shapes?.[key] || shapeOf(sp, v, own, false, natural)),
+      most = close || !natural ? 0 : limit(level, !!full.i),
+      { v: data, i }: Shape = !most
+        ? full
+        : o.shapes?.[lightKey(sp, v, level)] || lighter(full, most);
     measure(sp, data, i ? REEF_STRIDE : STRIDE);
     if (!i) {
       if (level === 0) spread(sp, data, STRIDE);
@@ -352,7 +416,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       const cap = (count.get(`${sp}/${v}`) ?? 0) + (sp === shown ? 1 : 0);
       // a shape no piece has is not built
       if (!cap) return [];
-      return LEVELS.map((level) => ({
+      return levels.map((level) => ({
         soft: sp < SOFT.length,
         mesh: build(sp, v, level),
         d: new Float32Array(cap * ROW),
@@ -366,9 +430,11 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   });
   // Nearest detail level first, so what is behind it fails the depth test early. The reef's pieces go first,
   // as they are opaque and nearest the rock.
-  const byLevel = LEVELS.flatMap((l) =>
-    buckets.flatMap((k) => k.flatMap((v) => (v.length ? [v[l]] : []))),
-  ).sort((a, b) => Number(a.soft) - Number(b.soft));
+  const byLevel = levels
+    .flatMap((l) =>
+      buckets.flatMap((k) => k.flatMap((v) => (v.length ? [v[l]] : []))),
+    )
+    .sort((a, b) => Number(a.soft) - Number(b.soft));
 
   /**
    * The shapes the magnified view draws, by species and variant. Each is built when the view first looks at a
@@ -404,6 +470,8 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
     Growth,
     {
       row: Float32Array;
+      /** Its full size, as the row first held it. */
+      size: number;
       sp: number;
       variant: number;
       bakedSh: number;
@@ -423,7 +491,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       // on a wreck, turned toward the olive and tan of the crust it sits in
       dull = (x: number[]) =>
         x.map((v, i) => (v + (to[i] - v) * mute) * (p.tint?.[i] ?? 1)),
-      trunk = dull(hex(m.trunk))
+      trunk = (p.own ? p.own[1] : dull(hex(m.trunk)))
         // the shader takes this one as sRGB
         .map((x) => Math.round(x ** (1 / 2.2) * 255))
         .reduce((a, x) => a * 256 + x, 0);
@@ -510,18 +578,33 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       push(sp, variant, level, row, f);
       drawn?.push({ level, fade: f });
     };
-    let level = 0;
-    for (const [a, b] of SPECIES[sp].data.lods) {
-      if (distance >= b) level++;
-      else {
-        const f = (distance - a) / (b - a);
-        if (f > 0) {
-          put(level, f > 0.5 ? 1 - 2 * f : 1);
-          put(level + 1, Math.min(1, 2 * f));
-          return;
-        }
-        break;
+    const { id, lods } = SPECIES[sp].data,
+      own = (natural && LOBED[id]) || lods,
+      size = row[3],
+      // small corals take their lighter shapes sooner, for they look as large as a great one much further off
+      sooner = natural ? Math.min(1, Math.max(0.35, size / 0.6)) : 1,
+      steps = natural ? own.length + 2 : own.length;
+    let level = 0,
+      last = 0;
+    for (; level < steps; level++) {
+      let from: number, to: number;
+      if (level < own.length) {
+        from = own[level][0] * sooner;
+        to = own[level][1] * sooner;
+      } else {
+        const [near, far] = level === own.length ? SEEN[3] : SEEN[4];
+        to = Math.max(size / far, last * 1.15);
+        from = Math.min(size / near, to * 0.87);
       }
+      last = to;
+      if (distance >= to) continue;
+      const f = (distance - from) / (to - from);
+      if (f > 0) {
+        put(level, f > 0.5 ? 1 - 2 * f : 1);
+        put(level + 1, Math.min(1, 2 * f));
+        return;
+      }
+      break;
     }
     put(level, 1);
   };
@@ -628,7 +711,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       };
     },
     drawnStats() {
-      const byLevel: [number, number, number] = [0, 0, 0];
+      const byLevel = levels.map(() => 0);
       let total = 0;
       for (const k of buckets)
         for (const v of k)
@@ -642,7 +725,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       rows.delete(o);
     },
     drew: (p) => rows.get(p)?.frame === frame,
-    add(p, distance, share = 1, seenAt = distance, close = false) {
+    add(p, distance, share = 1, seenAt = distance, close = false, grown = 1) {
       const fadeMul =
         share * (curDensity >= 1 ? 1 : growthFade(growthKeep(p.p), curDensity));
       if (fadeMul <= 0) return;
@@ -657,6 +740,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
           p,
           (r = {
             row,
+            size: row[3],
             sp,
             variant: buckets[sp][variantOf(p, sp)].length
               ? variantOf(p, sp)
@@ -696,6 +780,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         } else r.sh = r.targetSh;
         r.row[13] = r.sh;
       }
+      r.row[3] = r.size * grown;
       if (p.seat) drawnAt(p, distance, r.row);
       r.frame = frame;
       // The shaders move corners: a surge and a current that bend the top, lumps, stirring tentacles.

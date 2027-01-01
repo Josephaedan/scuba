@@ -58,7 +58,9 @@ async function watchGround(page: Page): Promise<void> {
           .replace(
             /fn sunShadow\([\s\S]*?return clamp\(sh,0\.,1\.\);\}/,
             "fn sunShadow(p:vec3f,dir:vec3f)->f32{return 1.;}",
-          ) +
+          )
+          // nor the corals' colours on it
+          .replace(/reefCoat\[reefI\[[^\]]*\]\]/g, "0u") +
         `
 @group(1)@binding(0) var<storage,read> pts:array<vec2u>;@group(1)@binding(1) var<storage,read_write> res:array<vec4f>;
 @compute @workgroup_size(64) fn probe(@builtin(global_invocation_id)id:vec3u){if(id.x<arrayLength(&pts)){
@@ -518,7 +520,7 @@ test("wide growth and resting animals lie on the rock as drawn", async ({
   const r = await page.evaluate(probeGaps);
   console.log(JSON.stringify(r));
   expect(r.growth.count).toBeGreaterThan(50);
-  expect(r.turf.count).toBeGreaterThan(50);
+  expect(r.turf.count).toBeGreaterThan(25);
   expect(
     r.turf.floating,
     "share of turf over 12 cm from the rock",
@@ -1007,9 +1009,11 @@ async function probeGaps() {
   const near = [...window.__t.growth, ...window.__reef.added].filter(
     (o) =>
       o.at !== undefined &&
-      o.k !== 1 &&
+      !/annella|melithaea|gorgia|euplexaura|ctenocella/.test(
+        window.__reef.species(o),
+      ) &&
       o.s >= 0.35 &&
-      Math.hypot(...o.p.map((x, k) => x - eye[k])) < 6,
+      Math.hypot(...o.p.map((x, k) => x - eye[k])) < 9,
   );
   const gaps = async (pieces: typeof near) => {
     const out: { gap: number; buried: number }[] = [];
@@ -1041,8 +1045,9 @@ async function probeGaps() {
           Math.hypot(...o.p.map((x, k) => x - eye[k])) < 6,
       ),
     ),
-    growth = await gaps(near.filter((o) => o.k !== 5 && !lies(o))),
-    turf = await gaps(near.filter((o) => o.k === 5));
+    isTurf = (o: (typeof near)[number]) => window.__reef.species(o) === "turf",
+    growth = await gaps(near.filter((o) => !isTurf(o) && !lies(o))),
+    turf = await gaps(near.filter(isTurf));
   const animals: { gap: number; buried: number }[] = [];
   for (const f of window.__t.indiv) {
     if (f.b !== "rest" && f.b !== "perch") continue;

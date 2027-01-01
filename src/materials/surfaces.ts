@@ -17,6 +17,7 @@ import {
   type WreckLook,
 } from "../shaders/terrain";
 import { chosen } from "./presets";
+import { loadScans, SCANS } from "./scans";
 import type { Surfaces as Choice } from "./schema";
 
 export interface Surfaces {
@@ -45,6 +46,7 @@ async function paint(
   colour: GPUTexture,
   detail: GPUTexture,
   mips: number,
+  natural: boolean,
 ): Promise<void> {
   // Height and colour before the slopes are worked out. Only needed while painting.
   const wet = dev.createTexture({
@@ -60,6 +62,7 @@ async function paint(
     });
   const painter = module(PAINT_SURFACES, "surfaces-paint");
   // Compiled side by side, off the main thread, while the caller builds the reef.
+  const scans = natural ? await loadScans(dev) : undefined;
   const [derive, mip, ...paints] = await Promise.all([
     pipeline(module(DERIVE_SURFACES, "surfaces-derive"), "main"),
     pipeline(module(MIPS, "surfaces-mips"), "main"),
@@ -101,9 +104,12 @@ async function paint(
     // One submission per material, so that a slow GPU is never held for long.
     const en = dev.createCommandEncoder(),
       c = en.beginComputePass();
-    c.setPipeline(paints[layer]);
-    c.setBindGroup(0, group(paints[layer], [[0, wet.createView()]]));
-    c.dispatchWorkgroups(groups, groups);
+    const scan = scans?.lay(c, wet, name, groups) ? SCANS[name] : undefined;
+    if (!scan) {
+      c.setPipeline(paints[layer]);
+      c.setBindGroup(0, group(paints[layer], [[0, wet.createView()]]));
+      c.dispatchWorkgroups(groups, groups);
+    }
     c.setPipeline(derive);
     c.setBindGroup(
       0,
@@ -111,8 +117,8 @@ async function paint(
         [
           0,
           uniform(
-            SCATTERED.has(name) ? 1 : 0,
-            TILES[name].relief / TILES[name].size,
+            SCATTERED.has(name) && !scan ? 1 : 0,
+            (scan ?? TILES[name]).relief / (scan ?? TILES[name]).size,
           ),
         ],
         [1, wet.createView()],
@@ -138,6 +144,7 @@ async function paint(
     dev.queue.submit([en.finish()]);
   });
   wet.destroy();
+  scans?.done();
   for (const b of spent) b.destroy();
 }
 
@@ -163,7 +170,7 @@ export function createSurfaces(
       }),
     colour = make(),
     detail = make();
-  const painted = paint(dev, colour, detail, mips);
+  const painted = paint(dev, colour, detail, mips, choice?.look === "natural");
   painted.catch(() => {}); // whoever waits for it is told; a build that failed first has no one waiting
   const sampler = dev.createSampler({
     addressModeU: "repeat",

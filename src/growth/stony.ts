@@ -67,8 +67,171 @@ export function dome(
   };
 }
 
+// For the natural look a boulder is several domes grown into one, and everything on it is modelled.
+// Porites is a cluster of plump lobes, honeycomb coral with broad low pillows.
+// uv.x is how high a corner stands: 0 in a groove, 1 on top of a lobe.
+function boulder(m: ReefMesh, R: Rng, level: Level, knobby: boolean): void {
+  const domes = Array.from({ length: knobby ? 6 : 3 }, (_, i) => {
+      const a = i * 2.4 + R.range(-0.6, 0.6),
+        out = i ? R.range(0.14, 0.27) : 0;
+      return {
+        c: [
+          Math.cos(a) * out,
+          i ? R.range(-0.06, 0.08) : 0.04,
+          Math.sin(a) * out,
+        ] as Vec3,
+        r: i ? R.range(0.17, 0.27) : 0.3,
+      };
+    }),
+    edge = ragged(R);
+  /** The plain shape under the knobs, along a direction out of the middle. */
+  const body = (d: Vec3): Vec3 => {
+    let sum = 0;
+    for (const o of domes) {
+      const b = d[0] * o.c[0] + d[1] * o.c[1] + d[2] * o.c[2],
+        q = b * b - (o.c[0] ** 2 + o.c[1] ** 2 + o.c[2] ** 2) + o.r * o.r;
+      sum += Math.exp((q > 0 ? b + Math.sqrt(q) : 0) * 38);
+    }
+    const foot =
+        1 +
+        0.16 * Math.max(0, 1 - d[1] * 3) * (1 + edge(Math.atan2(d[2], d[0]))),
+      k = (Math.log(sum) / 38) * foot;
+    return [d[0] * k, d[1] * k * 0.92 - 0.03, d[2] * k];
+  };
+  // Plump lobes of very different sizes, big ones first, thrown at random so that no two gaps are alike. They melt into
+  // each other: many small even knobs, or dark holes, are unpleasant to look at.
+  const lobes: { d: Vec3; w: number; h: number; s: Vec3; long: number }[] = [];
+  for (let i = 0; i < 900 && lobes.length < (knobby ? 75 : 20); i++) {
+    const size =
+        (knobby ? 0.2 : 0.34) +
+        (knobby ? 0.34 : 0.3) * Math.max(0, 1 - i / 260) * R.range(0.3, 1),
+      y = R.range(-0.2, 1),
+      t = R.range(0, 6.3),
+      q = Math.sqrt(1 - y * y),
+      d: Vec3 = [q * Math.cos(t), y, q * Math.sin(t)];
+    if (
+      lobes.some(
+        (o) =>
+          Math.acos(
+            Math.min(1, o.d[0] * d[0] + o.d[1] * d[1] + o.d[2] * d[2]),
+          ) <
+          (o.w + size) * 0.7,
+      )
+    )
+      continue;
+    const s1 = norm(cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])),
+      turn = R.range(0, 6.3);
+    lobes.push({
+      d,
+      w: size,
+      h: size * (knobby ? R.range(0.36, 0.56) : 0.24),
+      s: add(add([0, 0, 0], s1, Math.cos(turn)), cross(d, s1), Math.sin(turn)),
+      long: R.range(0, 0.45),
+    });
+  }
+  const memo = new Map<string, { p: Vec3; high: number }>(),
+    at = (u: number, v: number) => {
+      const key = u + "," + v,
+        had = memo.get(key);
+      if (had) return had;
+      const phi = (1 - v) * 1.75,
+        a = u * Math.PI * 2,
+        s = Math.sin(phi),
+        d: Vec3 = [s * Math.cos(a), Math.cos(phi), s * Math.sin(a)];
+      let sum = 1,
+        near = 0;
+      for (const o of lobes) {
+        const c = d[0] * o.d[0] + d[1] * o.d[1] + d[2] * o.d[2];
+        if (c < 0.6) continue;
+        const x = Math.acos(Math.min(1, c)) / o.w,
+          side = (d[0] * o.s[0] + d[1] * o.s[1] + d[2] * o.s[2]) / o.w,
+          // a round top that falls away steeply, longer one way than the other
+          fall = Math.max(0, x * x - o.long * side * side),
+          rise = Math.sqrt(Math.max(0, 1 - Math.min(1, fall / 1.25) ** 1.5));
+        sum += Math.exp(o.h * rise * 60) - 1;
+        near = Math.max(near, rise);
+      }
+      const p = body(d),
+        up = Math.log(sum) / 60,
+        far = Math.hypot(...p) || 1,
+        k = 1 + up / far,
+        got = { p: [p[0] * k, p[1] * k, p[2] * k] as Vec3, high: near };
+      memo.set(key, got);
+      return got;
+    },
+    [nu, nv] = [
+      [160, 62],
+      [84, 32],
+      [36, 14],
+    ][level];
+  m.surface(
+    nu,
+    nv,
+    (u, v) => at(u, v).p,
+    (u, v) => ({
+      part: SKIN.stony,
+      shade:
+        (0.66 + 0.34 * Math.min(1, v * 1.7)) *
+        (0.6 + 0.46 * at(u >= 1 ? 0 : u, v).high),
+    }),
+    { wrap: true, uv: (u, v) => [at(u >= 1 ? 0 : u, v).high, 0.4] },
+  );
+}
+
+// Encrusting coral for the natural look: thin plates one over another, each lifting a little towards its pale growing rim.
+function plates(m: ReefMesh, R: Rng, level: Level, high = 0): void {
+  const count = [7, 7, 4][level],
+    [nu, nv] = [
+      [60, 9],
+      [26, 5],
+      [12, 2],
+    ][level];
+  for (let i = 0; i < count; i++) {
+    const a = i * 2.4 + R.range(-0.5, 0.5),
+      far = i ? R.range(0.1, 0.34) : 0,
+      c = [
+        Math.cos(a) * far,
+        high + 0.015 + (high ? 0.035 : 0.02) * i,
+        Math.sin(a) * far,
+      ],
+      size = R.range(0.15, 0.27) * (i ? 1 : 1.25),
+      p = [R.range(0, 6.3), R.range(0, 6.3), R.range(0, 6.3)],
+      lift = R.range(0.07, 0.15),
+      // rounded lobes with narrow notches between
+      edge = (b: number) =>
+        0.6 * Math.abs(Math.sin(b * 1.5 + p[0])) +
+        0.4 * Math.abs(Math.sin(b * 2.5 + p[1])) -
+        0.6;
+    m.surface(
+      nu,
+      nv,
+      (u, v) => {
+        const b = u * Math.PI * 2,
+          rr = size * v * (1 + 0.42 * edge(b) * v),
+          // it rises most on the side away from the middle of the colony
+          side = 0.55 + 0.45 * Math.cos(b - a);
+        return [
+          c[0] + Math.cos(b) * rr,
+          c[1] + lift * v * v * side + 0.02 * Math.sin(b * 4 + p[2]) * v * v,
+          c[2] + Math.sin(b) * rr,
+        ];
+      },
+      (_, v) => ({ part: SKIN.stony, shade: 0.42 + 0.6 * v }),
+      { wrap: true, flip: true },
+    );
+  }
+}
+
 export class Massive extends ReefFamily {
-  protected build(m: ReefMesh, R: Rng, level: Level): void {
+  protected build(
+    m: ReefMesh,
+    R: Rng,
+    level: Level,
+    _variant: number,
+    _close: boolean,
+    natural: boolean,
+  ): void {
+    if (natural) return boulder(m, R, level, this.data.form.lump > 0.3);
     const f = this.data.form,
       at = dome(R, f.height, f.lump, f.lobes, f.sharp),
       [nu, nv] = [
@@ -188,7 +351,14 @@ export class Table extends ReefFamily {
     }
   }
 
-  protected build(m: ReefMesh, R: Rng, level: Level, variant: number): void {
+  protected build(
+    m: ReefMesh,
+    R: Rng,
+    level: Level,
+    variant: number,
+    _close: boolean,
+    natural: boolean,
+  ): void {
     if (this.data.form.folds) return this.folded(m, R, level, variant);
     // Polyps are only on the near level, so they draw from their own stream.
     const buds = rng(`${this.data.seed}/${variant}/polyps`),
@@ -226,6 +396,8 @@ export class Table extends ReefFamily {
       { part: SKIN.branchlet, shade: 0.55 },
       (i) => 0.4 + 0.08 * i,
     );
+    // tiers of thin plates there: its branchlets, seen whole, are rows of small even dots
+    if (natural) return plates(m, R, level, centre[1] - 0.02);
     const [nu, nv] = [
       [56, 9],
       [30, 5],
@@ -492,7 +664,15 @@ export class Plate extends ReefFamily {
 }
 
 export class Crusting extends ReefFamily {
-  protected build(m: ReefMesh, R: Rng, level: Level): void {
+  protected build(
+    m: ReefMesh,
+    R: Rng,
+    level: Level,
+    _variant: number,
+    _close: boolean,
+    natural: boolean,
+  ): void {
+    if (natural) return plates(m, R, level);
     const c = crust(m, R, level, SKIN.stony, 0.5, 0.075, 0.035);
     if (level) return;
     for (let i = 0; i < 200; i++) {

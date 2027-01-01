@@ -215,6 +215,7 @@ export class CupTree extends ReefFamily {
     level: Level,
     _: number,
     close: boolean,
+    natural: boolean,
   ): void {
     const jitter = () => R.range(-1, 1);
     const grow = (p: Vec3, d: Vec3, length: number, r: number, k: number) => {
@@ -272,8 +273,8 @@ export class CupTree extends ReefFamily {
       [0, -0.08, 0],
       [jitter() * 0.15, 1, jitter() * 0.15],
       this.data.form.height,
-      0.048,
-      2,
+      natural ? 0.04 : 0.048,
+      natural ? 3 : 2,
     );
   }
 }

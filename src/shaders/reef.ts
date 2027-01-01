@@ -1,9 +1,10 @@
 // Render shader for hard and cup corals, anemones, sponges, black and whip corals, hydroids and turf. All of
 // their surface detail is worked out here: they have no textures. Part numbers are those of growth/builder.
 import { COMMON } from "./common";
-import { FLESH } from "./flesh";
+import { flesh } from "./flesh";
+import { LIVING } from "./natural";
 
-export const REEF =
+export const reefShader = (natural = false) =>
   COMMON +
   /*wgsl*/ `
 struct O{@builtin(position)c:vec4f,@location(0)p:vec3f,@location(1)n:vec3f,@location(2)u:vec4f,@location(3)@interpolate(flat)col:vec3f,@location(4)@interpolate(flat)trunk:vec3f,@location(5)@interpolate(flat)m:vec3f,@location(6)q:vec3f,@location(7)caus:f32,@location(8)@interpolate(flat)k:vec3f,@location(9)torch:f32};
@@ -16,7 +17,7 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
  let q=p-off*(1.-open);
  var w=ps.xyz+(X*q.x+U*q.y+Z*q.z)*ps.w;
  // a sponge on a wreck is lumpy and uneven in outline
- if(part==3&&l.x>1.5){w+=(X*n.x+U*n.y+Z*n.z)*(vn(w*11.)+.5*vn(w*27.)-.75)*.2*ps.w;}
+ if(part==3&&l.x>1.5){w+=(X*n.x+U*n.y+Z*n.z)*(vn(w*11.)+.5*vn(w*27.)-.75)*${natural ? ".035" : ".2"}*ps.w;}
  // the same surge as the soft corals, so neighbours lean together; how far each bends is its species' own
  let ph=ps.x*.5+ps.z*.4;let t=g.cam.w;let h=max(q.y,0.);
  let surge=vec3f(sin(t*.9+ph)+.35*sin(t*2.1+ph*1.7),.0,.7*cos(t*.8+ph)+.25*sin(t*1.7+ph*2.3));
@@ -29,7 +30,7 @@ fn unpack(x:f32)->vec3f{let i=u32(x);return pow(vec3f(f32(i>>16u),f32((i>>8u)&25
  var caus=1.;let far=distance(ps.xyz,g.cam.xyz);if(far<9.){caus=mix(sunCaus(w),1.,smoothstep(6.5,9.,far));}
  return O(g.vp*vec4f(w,1.),w,N,vec4f(uv,ps_),cs.rgb,unpack(l.w),vec3f(l.xyz),p*ps.w,caus,vec3f(o.zw,open),torchReach(w,N));}
 ` +
-  FLESH +
+  flesh(natural) +
   /*wgsl*/ `
 // The nearest and second nearest of points scattered one to a cell: the way to the nearest, and both distances.
 struct V{to:vec3f,a:f32,b:f32,id:f32};
@@ -66,8 +67,8 @@ fn cells(q:vec3f)->V{
   }
   let cell=i.k.x;
   // detail fades out as a cell shrinks towards a pixel
-  let near=1.-smoothstep(.25,.6,foot/cell);
-  alb=i.trunk*(.55+.9*fbm(i.q*14.));
+  let near=1.-smoothstep(${natural ? ".14,.36" : ".25,.6"},foot/cell)${natural ? "*select(1.,0.,part==1&&(cell>.02||cell<.007))" : ""};
+  alb=${natural ? "select(i.trunk*(.55+.9*fbm(i.q*14.)),mix(i.trunk,i.col,.25+.6*fbm(i.q*3.+7.)),part==1)" : "i.trunk*(.55+.9*fbm(i.q*14.))"};
   n=normalize(n+(vec3f(vn(i.q*27.),vn(i.q*27.+5.),vn(i.q*27.+9.))-.5)*.75*(1.-smoothstep(.15,.5,foot*27.)));
   if(near>0.){
    let v=cells(i.q/cell);let edge=v.b-v.a;let dir=v.to/max(v.a,.01);let tg=dir-n*dot(dir,n);
@@ -101,13 +102,14 @@ fn cells(q:vec3f)->V{
    }
   }else if(part==1){alb=mix(alb,i.col,.22);}
   // on a wreck no sheet or sponge is of one even colour, and sponges are full of pores
-  if(i.m.x>1.5){
+  ${natural ? LIVING : ""}
+  if(i.m.x>1.5${natural ? "&&part==3" : ""}){
    alb*=.55+.9*smoothstep(.2,.8,vn(i.q*19.+2.));
-   if(part==3){let v=cells(i.q/.034);let k=1.-smoothstep(.2,.5,foot/.034);
+   if(part==3){let v=cells(i.q/.034);let k=(1.-smoothstep(.2,.5,foot/.034))*${natural ? ".12" : "1."};
     let pore=(1.-smoothstep(.16,.34,v.a+v.id*.2))*k;alb*=1.-.75*pore;n=normalize(n+(v.to-n*dot(v.to,n))*.9*pore);}
   }
   // the pale growing edge of plates, and pale rims
-  if(part==1){alb=mix(alb,i.col*1.1,smoothstep(.9,.98,i.u.y)*.8*step(i.k.y,.5));}
+  if(part==1){alb=mix(alb,i.col*1.1,smoothstep(.9,.98,i.u.y)*${natural ? ".25" : ".8"}*step(i.k.y,.5));}
   alb*=.82+.36*vn(i.q*71.);
   glow=select(.15,.35,part==3);wet=.025;
  }else if(part==2&&close&&i.u.y>.001){
@@ -197,11 +199,11 @@ fn cells(q:vec3f)->V{
   if(dot(n,V_)<0.){n=-n;}
   let x=abs(i.u.x);
   if(x>1.-(1.-smoothstep(.0015,.004,foot))*.75*vn(i.q*190.)){discard;}
-  alb=mix(i.trunk,i.col,smoothstep(.62,.95,i.u.y));
+  alb=mix(i.trunk,i.col,select(smoothstep(.62,.95,i.u.y),1.,shade>1.24));
   alb*=(.75+.5*vn(i.q*150.))*(1.-.25*x*x);
   // the water takes the red first: a few metres off, a bush is a dark blue-violet and only its tips still show
   let far=distance(i.p,g.cam.xyz);
-  alb=mix(alb,alb*vec3f(.02,.04,.045)+vec3f(.001,.002,.003),smoothstep(1.4,5.,far));
+  ${natural ? "" : "alb=mix(alb,alb*vec3f(.02,.04,.045)+vec3f(.001,.002,.003),smoothstep(1.4,5.,far));"}
   glow=.25;wet=.006;
  }else{
   // a feather: a stem with two rows of side hairs, cut from a flat strip
