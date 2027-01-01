@@ -127,6 +127,7 @@ test("E magnifies the animal in the crosshair, the diver holds still, E goes bac
 
   await page.keyboard.press("KeyE");
   await busy(page, 1500);
+  await opened(page);
   const open = await state(page);
   expect(open.magnified).toBe(true);
   expect(apart(open.eye, animal.p), "the eye moves up to it").toBeLessThan(
@@ -171,6 +172,9 @@ const events = (page: Page) => page.evaluate(() => window.__magnified);
 const set = (page: Page, on: boolean) =>
   page.evaluate((on) => window.__demo!.dive!.setMagnified(on), on);
 const magnified = (page: Page) => state(page).then((s) => s.magnified);
+/** Waits until it is open: what is before the eye is read back from the card, which the fast clock does not hurry. */
+const opened = (page: Page) =>
+  expect.poll(() => magnified(page), "magnified").toBe(true);
 
 test("swimming closes it, and the module opens, closes and reports it", async ({
   page,
@@ -183,6 +187,7 @@ test("swimming closes it, and the module opens, closes and reports it", async ({
 
   await set(page, true);
   await busy(page, 1500);
+  await opened(page);
   expect(await magnified(page)).toBe(true);
   await page.keyboard.down("KeyW");
   await busy(page, 600);
@@ -193,6 +198,7 @@ test("swimming closes it, and the module opens, closes and reports it", async ({
   await faceAnimal(page);
   await busy(page, 800);
   await set(page, true);
+  await opened(page);
   await busy(page, 1500);
   await set(page, false);
   await busy(page, 1500);
@@ -246,6 +252,7 @@ test("in third person it opens on the animal before the diver", async ({
   await busy(page, 1500);
   await page.keyboard.press("KeyE");
   await busy(page, 2500);
+  await opened(page);
   const open = await state(page);
   expect(open.magnified).toBe(true);
   expect(
@@ -306,6 +313,7 @@ test("the mouse looks round the patch, no farther, and the diver stays", async (
   );
   // the patch is a few centimetres across, seen from a third of a metre
   expect(angle(end.F, before.F)).toBeLessThan(0.5);
+  await opened(page);
   expect(await magnified(page)).toBe(true);
 });
 
@@ -327,6 +335,7 @@ test("month, time and quality change under it, and closing leaves nothing held",
     dive.setQuality("low");
   });
   await busy(page, 1500);
+  await opened(page);
   expect(await magnified(page)).toBe(true);
   await page.evaluate(() => window.__demo!.dive!.close());
   await busy(page, 500);
@@ -353,6 +362,7 @@ for (const [name, side] of [
     await busy(page, 300);
     await page.keyboard.press("KeyE");
     await busy(page, 3000);
+    await opened(page);
     expect(await magnified(page)).toBe(true);
     // a curled or humped body bends a little off its own middle, so look close about it too
     const seen = await page.evaluate(async (i) => {
@@ -398,6 +408,7 @@ test("magnified in first person the Tiger Egg Cowry it opened on is named", asyn
   await busy(page, 300);
   await page.keyboard.press("KeyE");
   await busy(page, 3000);
+  await opened(page);
   expect(await magnified(page)).toBe(true);
   await expect(page.locator("#label b")).toHaveText("Tiger Egg Cowry");
   expect(g.problems).toEqual([]);
@@ -420,6 +431,7 @@ for (const [name, host] of [
     await busy(page, 1500);
     await page.keyboard.press("KeyE");
     await busy(page, 2000);
+    await opened(page);
     expect((await state(page)).magnified).toBe(true);
     // the diver, who holds still, is put at the host's foot: the eye stays where the view has it
     const near = await page.evaluate((i) => {
@@ -429,6 +441,7 @@ for (const [name, host] of [
     }, found);
     expect(near).toBeGreaterThan(0.05);
     await busy(page, 600);
+    await opened(page);
     expect((await state(page)).magnified).toBe(true);
     expect(
       await page.evaluate(
@@ -501,6 +514,7 @@ test("in a strong current the diver holds position while magnified, easing in an
   await openFast(page, `${target}?view=first&schedule=off`, 1 / 60);
   const animal = await faceAnimal(page);
   const taking = await speeds(page, true, 2000);
+  await opened(page);
   const open = await state(page);
   expect(open.magnified).toBe(true);
   expect(apart(open.eye, animal.p), "the animal is in view").toBeLessThan(0.45);
