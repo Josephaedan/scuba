@@ -30,19 +30,30 @@ jobs:
         with:
           path: dist
 
-  # These machines have no graphics card: the processor draws instead. Many machines share the tests out.
+  # Most tests need no graphics card. The others draw, which GitHub's Macs can do, if slowly.
   tests:
-    name: Tests ${{ matrix.part }} of 16
+    name: Tests, ${{ matrix.kind }} ${{ matrix.part }}
     if: github.event_name != 'push'
-    runs-on: ubuntu-latest
+    runs-on: ${{ startsWith(matrix.kind, 'drawing') && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        kind: [drawing]
+        part: [1/5, 2/5, 3/5, 4/5, 5/5]
+        include:
+          - { kind: others, part: 1/8 }
+          - { kind: others, part: 2/8 }
+          - { kind: others, part: 3/8 }
+          - { kind: others, part: 4/8 }
+          - { kind: others, part: 5/8 }
+          - { kind: others, part: 6/8 }
+          - { kind: others, part: 7/8 }
+          - { kind: others, part: 8/8 }
     env:
-      SOFT_CARD: 1
       CARD_TESTS: 1
+      CARD_ONLY: ${{ matrix.kind == 'drawing' && '1' || '' }}
+      NO_CARD: ${{ matrix.kind == 'others' && '1' || '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -51,7 +62,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx playwright test --shard=${{ matrix.part }}/16
+      - run: node scripts/test-part.mjs ${{ matrix.part }}
 
   publish:
     name: Publish to GitHub Pages

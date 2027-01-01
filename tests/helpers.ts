@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { testPort } from "../scripts/test-port.mjs";
@@ -127,6 +127,7 @@ export async function openFast(
   url = target,
   step = FAST_STEP,
 ): Promise<void> {
+  test.skip(!!process.env.CARD_ONLY, "needs no graphics card");
   await page.addInitScript((step) => {
     const real = window.requestAnimationFrame.bind(window),
       cancel = window.cancelAnimationFrame.bind(window),
@@ -158,6 +159,9 @@ export async function openFast(
       later;
     device.createBindGroup = device.createBindGroupLayout = none;
     device.createPipelineLayout = none;
+    // GitHub's Linux machines cannot give a page a picture to draw on, and take the whole device away
+    GPUCanvasContext.prototype.configure = () => undefined;
+    GPUCanvasContext.prototype.getCurrentTexture = none;
     GPUCommandEncoder.prototype.beginRenderPass = none;
     GPUCommandEncoder.prototype.beginComputePass = none;
     let fast = false,
