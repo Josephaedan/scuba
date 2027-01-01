@@ -15,7 +15,7 @@ import type { Fish } from "../src/fish/base";
 import type { MacroSpecies } from "../src/fish/zoo";
 import { resolveActivity } from "../src/wildlife/activity";
 import { entryJson } from "./entries";
-import { busy, guard, openFast, pass, target } from "./helpers";
+import { guard, openFast, pass, target } from "./helpers";
 
 const IDS = [
   "phyllidia-varicosa",
@@ -279,7 +279,7 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
 }) => {
   const g = guard(page);
   await openFast(page);
-  await busy(page, 500);
+  await pass(page, 500);
   const reef = await page.evaluate(() => {
     const M = window.__macro;
     return {
@@ -323,11 +323,11 @@ test("on the reef they sit on the rock, cost nothing from afar, and are named up
       window.__cam.v = window.__s.v = [0, 0, 0];
       window.__cam.yaw = window.__s.yaw = Math.atan2(d[0], -d[2]);
       window.__cam.pit = Math.asin(d[1] / Math.hypot(...d));
-      await new Promise((r) => setTimeout(r, 50));
+      await new Promise((r) => requestAnimationFrame(r));
     }
   });
   await expect(page.locator("#label b")).toHaveText("Ringed Goniobranch");
-  await busy(page, 800);
+  await pass(page, 800);
   await expect(page.locator("body")).toContainText(/species found/);
   const drawn = await page.evaluate(() =>
     window.__macro.kinds.reduce((n, k) => n + k.counts[0] + k.counts[1], 0),

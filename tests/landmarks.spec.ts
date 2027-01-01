@@ -2,9 +2,8 @@
 // no overlap with species labels, host event, Richelieu Rock swim-through (1p & 3p), and USAT Liberty.
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { parseSite } from "../src/config/parse";
-import { capturesDir, guard, openFast, target } from "./helpers";
+import { guard, openFast, target } from "./helpers";
 
 const baseUrl = target.split("?")[0];
 
@@ -127,9 +126,6 @@ test("richelieu-rock landmarks appear in view, hide behind rock, never overlap s
   expect(st.landmarkName).toBe("West swim-through");
   expect(st.landmarkMeta).toMatch(/approximate/i);
   expect(st.seen).toContain("west-swim-through");
-  await page.screenshot({
-    path: resolve(capturesDir, "landmark-richelieu-swimthrough.png"),
-  });
 
   // 5. Behind solid rock: looking at the horseshoe crest through the main north pinnacle from the far north-west.
   const blocked = await lookAt(page, [0, -15, -40], [0, -5.5, -22]);

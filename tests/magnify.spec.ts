@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { entryJson, root } from "./entries";
-import { busy, guard, openDive, openFast, target } from "./helpers";
+import { pass, busy, guard, openDive, openFast, target } from "./helpers";
 import { held, installProbes, NOTHING } from "./probes";
 
 /**
@@ -497,7 +497,7 @@ test("in a strong current the diver holds position while magnified, easing in an
   await page.addInitScript((b) => {
     window.__bundle = b as never;
   }, inStrongCurrent());
-  await openFast(page, `${target}?view=first&schedule=off`);
+  await openFast(page, `${target}?view=first&schedule=off`, 1 / 60);
   const animal = await faceAnimal(page);
   const taking = await speeds(page, true, 2000);
   const open = await state(page);
@@ -508,7 +508,7 @@ test("in a strong current the diver holds position while magnified, easing in an
   // part speeds on the way: neither a dead stop nor a sudden start
   const part = (v: number) => v > 0.06 && v < 0.25;
   expect(taking.speed.filter(part).length, "eases in").toBeGreaterThan(3);
-  await busy(page, 1500);
+  await pass(page, 1500);
   expect(apart((await state(page)).diver, open.diver), "holds").toBeLessThan(
     0.005,
   );

@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { busy, openFast, target } from "./helpers";
+import { pass, openFast, target } from "./helpers";
 
 const root = path.resolve(import.meta.dirname, "..");
 const dist = path.join(root, "dist");
@@ -190,7 +190,7 @@ test("dive screen compass tape, arrow, heading, coordinates and depth follow the
     page,
     `${target}?site=usat-liberty&month=11&slot=earlyMorning`,
   );
-  await busy(page, 600);
+  await pass(page, 600);
 
   const read = () =>
     page.evaluate(() => {
@@ -220,9 +220,9 @@ test("dive screen compass tape, arrow, heading, coordinates and depth follow the
 
   // Turn right with D: heading, tape transform and diver arrow rotate
   await page.keyboard.down("KeyD");
-  await busy(page, 1200);
+  await pass(page, 1200);
   await page.keyboard.up("KeyD");
-  await busy(page, 400);
+  await pass(page, 400);
 
   const afterTurn = await read();
   expect(afterTurn.tape).not.toBe(before.tape);
@@ -231,9 +231,9 @@ test("dive screen compass tape, arrow, heading, coordinates and depth follow the
 
   // Rise with Space: depth decreases and matches camera
   await page.keyboard.down("Space");
-  await busy(page, 1800);
+  await pass(page, 1800);
   await page.keyboard.up("Space");
-  await busy(page, 400);
+  await pass(page, 400);
 
   const afterRise = await read();
   expect(parseFloat(afterRise.dep)).toBeLessThan(parseFloat(afterTurn.dep));

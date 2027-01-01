@@ -297,7 +297,7 @@ Each species has its own skin textures. The first 24 listed are painted at full 
 
 ## Publishing
 
-Every merge to `main` is published to <https://josephaedan.github.io/scuba/> by GitHub Actions. Each pull request is typechecked and built first. The browser tests need a real graphics card, so run `npm test` locally before merging.
+Every merge to `main` is published to <https://josephaedan.github.io/scuba/> by GitHub Actions. Each pull request is typechecked and built first. The tests that need no graphics card run there too, shared between eight machines. Those that draw run every night on Macs, and on a pull request given the label `drawing`. How smoothly the dive runs is only tested locally, by `npm test`.
 
 ## Differences from the prototype
 
