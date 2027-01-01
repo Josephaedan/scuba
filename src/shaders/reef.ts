@@ -11,17 +11,18 @@ const LIVING = /*wgsl*/ `
    let lit=smoothstep(.45,1.05,shade);
    alb*=mix(.62,1.22,lit);
    let g1=1.-smoothstep(.2,.5,foot*55.);let g2=1.-smoothstep(.2,.5,foot*170.);
-   alb*=1.+.34*(vn(i.q*55.)-.5)*g1+.4*(vn(i.q*170.)-.5)*g2;
-   n=normalize(n+(vec3f(vn(i.q*62.),vn(i.q*62.+5.),vn(i.q*62.+9.))-.5)*.42*g1+(vec3f(vn(i.q*190.),vn(i.q*190.+5.),vn(i.q*190.+9.))-.5)*.4*g2);
-   // Porites and honeycomb coral: the knobs, walls and pits are in the shape. Here only their colour by height.
-   if(i.k.x<.007){alb=mix(i.trunk*.75,i.col*1.02,smoothstep(.05,.95,i.u.x))*(.8+.4*vn(i.q*6.+3.));
-    let k=1.-smoothstep(.2,.5,foot/.007);let v=cells(i.q/.007);alb*=1.-.3*(1.-smoothstep(.12,.34,v.a))*k;}
-   if(i.k.x>.02){alb=mix(i.trunk*.45,i.col*1.1,smoothstep(.1,.8,i.u.x))*(.85+.3*vn(i.q*150.));}
+   let soft_=select(1.,.3,i.k.x<.007||i.k.x>.02);
+   alb*=1.+(.34*(vn(i.q*55.)-.5)*g1+.4*(vn(i.q*170.)-.5)*g2)*soft_;
+   n=normalize(n+(vec3f(vn(i.q*62.),vn(i.q*62.+5.),vn(i.q*62.+9.))-.5)*.42*g1*soft_+(vec3f(vn(i.q*190.),vn(i.q*190.+5.),vn(i.q*190.+9.))-.5)*.4*g2*soft_);
+   // Porites and honeycomb coral: the lobes are in the shape. Soft colour, paler and warmer on top, and no dots or holes.
+   if(i.k.x<.007||i.k.x>.02){let t=smoothstep(.0,1.,i.u.x);
+    alb=mix(mix(i.trunk,i.col,.35),i.col*1.06+vec3f(.018,.012,.012),t)*(.88+.24*vn(i.q*5.+3.));
+    if(i.k.x>.02){let m=vn(i.q*26.)*.7+vn(i.q*55.)*.3;alb*=1.-.16*(1.-smoothstep(.0,.07,abs(m-.5)))*(1.-smoothstep(.2,.5,foot*40.));}}
    // plates show the lines they grew by, and a pale living rim
    if(i.k.x>.007&&i.k.x<.009){alb*=.86+.22*sin(i.u.y*34.+vn(i.q*9.)*5.)*(1.-smoothstep(.2,.6,dv*34.));alb=mix(alb,i.col*1.5,smoothstep(.9,.985,i.u.y)*.7);}
    // the dead patches: each colony has its own, more of them low down and in the grooves
    let w=vn(i.q*4.2+i.col*90.)+.34*(vn(i.q*17.)-.5)+.2*(vn(i.q*60.)-.5)+.3*(1.-lit);
-   let dead=smoothstep(.84,.93,w)*step(i.u.y,.97);
+   let dead=smoothstep(.84,.93,w)*step(i.u.y,.97)*step(.5,soft_);
    let fuzz=.5+.9*vn(i.q*43.)*(.5+vn(i.q*130.));
    alb=mix(alb,mix(vec3f(.085,.07,.038),vec3f(.15,.125,.1),vn(i.q*23.+4.))*fuzz,dead*.9);
    // a pale lip where the living skin ends
@@ -129,7 +130,7 @@ fn cells(q:vec3f)->V{
   ${look === "natural" ? LIVING : ""}
   if(i.m.x>1.5${look === "natural" ? "&&part==3" : ""}){
    alb*=.55+.9*smoothstep(.2,.8,vn(i.q*19.+2.));
-   if(part==3){let v=cells(i.q/.034);let k=1.-smoothstep(.2,.5,foot/.034);
+   if(part==3){let v=cells(i.q/.034);let k=(1.-smoothstep(.2,.5,foot/.034))*${look === "natural" ? ".12" : "1."};
     let pore=(1.-smoothstep(.16,.34,v.a+v.id*.2))*k;alb*=1.-.75*pore;n=normalize(n+(v.to-n*dot(v.to,n))*.9*pore);}
   }
   // the pale growing edge of plates, and pale rims
