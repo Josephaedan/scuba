@@ -702,6 +702,8 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
         r = (bases[sp] ?? 0) * sized(p, sp),
         top = reaches[sp]?.top ?? 0;
       if (SPECIES[sp].data.kind === "turf") return Math.min(r, TURF_RIM);
+      // a boulder of the natural look rests on the highest rock under it, which would otherwise show through its top
+      if (natural && LOBED[SPECIES[sp].data.id]) return -Math.min(r, RIM);
       return top > 0 && top < FLAT ? -Math.min(r, RIM) : Math.min(r, RIM);
     },
     begin(slot, dir, opts) {
