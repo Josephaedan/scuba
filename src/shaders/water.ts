@@ -157,13 +157,66 @@ const MOTES = /*wgsl*/ `if(k>=${SNOW_COUNT}u){let j=k-${SNOW_COUNT}u;let h=vec3f
  else if(k<2600u){`;
 
 /**
- * On a reef, the sun's shadow for each pixel, from the distance field, in place of the softer one kept at each corner.
- * Not on a wreck: its field is coarser than its thin plates, which would come out in dark patches.
+ * Finer relief and colour on close rock, sand and steel, from a few centimetres down to a few millimetres:
+ * encrusting patches, pits and grit, each scale fading out before it aliases.
+ */
+const MICRO_SURFACE = /*wgsl*/ `
+struct Ms{c:vec3f,n:vec3f};
+fn msCell(q:vec3f)->vec2f{let i=floor(q);let f=q-i;var a=9.;var id=0.;let s=select(vec3f(-1.),vec3f(0.),f>vec3f(.5));
+ for(var k=0;k<8;k++){let c=s+vec3f(f32(k&1),f32((k>>1)&1),f32(k>>2));let h=hash(i+c);
+  let v=c+.5+(vec3f(h,fract(h*17.),fract(h*131.))-.5)*.7-f;let l=dot(v,v);if(l<a){a=l;id=fract(h*53.);}}
+ return vec2f(sqrt(a),id);}
+fn msHeight(p:vec3f,w:vec3f)->f32{
+ var h=0.;
+ if(w.x>0.){h+=w.x*.030*(vn(p*8.5)+.5*vn(p*17.+4.));}
+ if(w.y>0.){let c=msCell(p*31.);h+=w.y*.012*(1.-c.x)*(.4+c.y);}
+ if(w.z>0.){h+=w.z*.0030*vn(p*130.+9.);}
+ return h;}
+fn microSurface(alb:vec3f,p:vec3f,n:vec3f,sandy:f32,ship:f32,px:f32,d:f32)->Ms{
+ let w=(vec3f(1.)-smoothstep(vec3f(.2),vec3f(.7),px*vec3f(12.,36.,120.)))*(1.-smoothstep(9.,16.,d));
+ var c=alb;var m=n;
+ if(max(w.x,max(w.y,w.z))<=0.){return Ms(c,m);}
+ let E=.004;let hw=w*vec3f(1.-.75*sandy,1.-.55*sandy,1.);
+ let h=msHeight(p,hw);
+ let slope=vec3f(msHeight(p+vec3f(E,0.,0.),hw)-h,msHeight(p+vec3f(0.,E,0.),hw)-h,msHeight(p+vec3f(0.,0.,E),hw)-h)/E;
+ m=normalize(n-(slope-n*dot(slope,n))*1.15);
+ let cav=clamp((h-.5*dot(hw,vec3f(.045,.012,.003)))*26.,-.45,.35);
+ c*=1.+cav*(1.-.6*sandy);
+ let rocky=(1.-sandy)*(1.-ship*.35);
+ if(rocky>0.){
+  let bend=p+(vec3f(vn(p*19.),vn(p*19.+5.),vn(p*19.+11.))-.5)*.09;
+  let a=vn(bend*4.6+3.)*.7+vn(bend*13.)*.3;let b=vn(bend*3.7+41.)*.7+vn(bend*11.+2.)*.3;let e=vn(bend*6.3+87.)*.7+vn(bend*21.)*.3;
+  let lum=max(dot(alb,vec3f(.3,.55,.15)),.02);let tone=.55+2.6*lum;
+  let k=rocky*w.y*.75;
+  c=mix(c,vec3f(.30,.16,.16)*tone,smoothstep(.62,.74,a)*k*.45);
+  c=mix(c,vec3f(.17,.12,.14)*tone,smoothstep(.68,.80,b)*k*.4);
+  c=mix(c,vec3f(.42,.20,.06)*tone,smoothstep(.77,.85,e)*k*.35);
+  c=mix(c,vec3f(.40,.34,.12)*tone,smoothstep(.79,.86,1.-b)*k*.3);
+  c=mix(c,vec3f(.17,.15,.07)*tone,smoothstep(.62,.74,1.-a)*k*.55);
+  if(w.y>0.){let s=msCell(bend*46.);let dot_=(1.-smoothstep(.22,.34,s.x))*step(.80,s.y);
+   c=mix(c,select(vec3f(.62,.55,.42),vec3f(.55,.22,.30),s.y>.91)*tone,dot_*rocky*w.y*.85);
+   c*=1.-.6*(1.-smoothstep(.16,.30,s.x))*step(s.y,.12)*rocky*w.y;}
+ }
+ if(sandy>0.&&w.y>0.){let s=msCell(p*55.);let bit=(1.-smoothstep(.2,.36,s.x))*sandy*w.y;
+  c=mix(c,c*1.9+vec3f(.10),bit*step(.90,s.y));c=mix(c,c*vec3f(.35,.30,.28),bit*step(s.y,.09));
+  c*=1.+(vn(p*240.)-.5)*.7*sandy*w.z;}
+ if(ship>0.){
+  let run=vn(vec3f(p.x*11.,p.y*1.6,p.z*11.))*.6+vn(vec3f(p.x*29.,p.y*4.,p.z*29.))*.4;
+  c=mix(c,c*vec3f(2.0,.85,.35)+vec3f(.035,.010,.0),smoothstep(.56,.74,run)*ship*w.x*.7);
+  c*=1.-.55*smoothstep(.72,.82,vn(p*38.+61.))*ship*w.y;
+ }
+ return Ms(c,m);}
+`;
+
+/**
+ * On a reef, the sun's shadow for each pixel, from the distance field, in place of the softer one kept at each corner,
+ * plus close-up micro-surface relief.
  */
 const REEF_SHADOW: [string, string][] = [
   [
     "fn surfLit(",
-    /*wgsl*/ `fn sunDetail(p:vec3f,n:vec3f,baked:f32,d:f32)->f32{
+    MICRO_SURFACE +
+      /*wgsl*/ `fn sunDetail(p:vec3f,n:vec3f,baked:f32,d:f32)->f32{
  if(d>28.||baked<.02||dot(n,g.sun.xyz)<-.1){return baked;}
  let o=p+n*.22;var sh=1.;var t=.12;
  for(var i=0;i<28;i++){if(t>=14.){break;}let h=terrainDistance(o+g.sun.xyz*t);sh=min(sh,7.*h/t+.34);if(sh<.03){sh=0.;break;}t+=clamp(h,.14,1.2);}
@@ -171,8 +224,17 @@ const REEF_SHADOW: [string, string][] = [
 fn surfLit(`,
   ],
   [
-    "surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)",
-    "surfLit(alb,i.p,n,i.l.x,sunDetail(i.p,N,i.l.y,d),cav,gloss)",
+    "var col=fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)",
+    "let ms=microSurface(alb,i.p,n,1.-rocky,0.,max(length(dpdx(i.p)),length(dpdy(i.p))),d);var col=fog(surfLit(ms.c,i.p,ms.n,i.l.x,sunDetail(i.p,N,i.l.y,d),cav,gloss)",
+  ],
+];
+
+/** On a wreck, close-up micro-surface relief without distance-field sunDetail (coarse on thin plates). */
+const WRECK_MICRO: [string, string][] = [
+  ["fn surfLit(", MICRO_SURFACE + "fn surfLit("],
+  [
+    "var col=fog(surfLit(alb,i.p,n,i.l.x,i.l.y,cav,gloss)",
+    "let ms=microSurface(alb,i.p,n,sandy,ship,px,d);var col=fog(surfLit(ms.c,i.p,ms.n,i.l.x,i.l.y,cav,gloss)",
   ],
 ];
 
@@ -253,6 +315,6 @@ export function siteEdits(
     ...(wreck ? WRECK : []),
     ...(close ? CLOSE : []),
     ...(sunlit ? SUNLIT : []),
-    ...(sunlit && !wreck ? REEF_SHADOW : []),
+    ...(sunlit ? (wreck ? WRECK_MICRO : REEF_SHADOW) : []),
   ];
 }

@@ -92,12 +92,30 @@ fn closedIn(px:vec2f,z:f32)->vec4f{let h=vec2i(px*.5);let top=vec2i(textureDimen
 // the shoulder of the Khronos PBR neutral curve: colours stay true and highlights roll off
 fn neutral(c0:vec3f)->vec3f{var c=c0;let peak=max(c.r,max(c.g,c.b));if(peak<.76){return c;}
  let np=1.-.0576/(peak+.24-.76);c*=np/peak;let k=1.-1./(.15*(peak-np)+1.);return mix(c,vec3f(np),k);}
+fn scattered(uv:vec2f,p:vec2i,z:f32)->vec3f{var c=textureLoad(hdr,p,0).rgb;
+ let k=(1.-exp(-max(z-1.5,0.)*.035))*.22;return mix(c,textureSampleLevel(soft,smp,uv,0.).rgb,k*step(z,150.));}
 @fragment fn fs(@builtin(position)pos:vec4f)->@location(0)vec4f{
- let size=vec2f(textureDimensions(hdr));let px=vec2i(pos.xy);let uv=pos.xy/size;let v=vec2f(uv.x*2.-1.,1.-uv.y*2.);
+ let size=vec2f(textureDimensions(hdr));let top=vec2i(size)-1;let px=vec2i(pos.xy);let uv=pos.xy/size;let v=vec2f(uv.x*2.-1.,1.-uv.y*2.);
  let lin=depthAt(px);let ray=g.fwd.xyz+v.x*g.rt.xyz+v.y*g.up.xyz;let rl=length(ray);let d=ray/rl;
- var c=textureLoad(hdr,px,0).rgb;let around=textureSampleLevel(soft,smp,uv,0.);
- // what is farther through the water is a little softer
- c=mix(c,around.rgb,(1.-exp(-max(lin-1.5,0.)*.035))*.22*step(lin,150.));
+ var c=scattered(uv,px,lin);let around=textureSampleLevel(soft,smp,uv,0.);
+ // subtle camera depth of field focused near the centre subject, plus faint corner lens dispersion
+ var nearD:array<f32,35>;
+ for(var k=0;k<35;k++){let o=vec2f(f32(k%7)-3.,f32(k/7)-2.)*vec2f(.055,.085);
+  let val=depthAt(vec2i(size*(.5+o+vec2f(0.,.06))));var j=k;while(j>0&&nearD[max(j-1,0)]>val){nearD[j]=nearD[j-1];j--;}nearD[j]=val;}
+ let focus=min(nearD[2],9.);
+ let coc=min(abs(1./focus-1./max(lin,.15))*focus*.0020,.0040)*size.y;
+ let turn=ign(pos.xy)*6.28318;
+ var sum=c;var w=1.;let reach=.0040*size.y;
+ for(var k=0;k<20;k++){let r=sqrt((f32(k)+.5)/20.)*reach;let a=f32(k)*2.39996+turn;
+  let p=clamp(px+vec2i(round(vec2f(cos(a),sin(a))*r)),vec2i(0),top);let zs=depthAt(p);
+  var cs=min(abs(1./focus-1./max(zs,.15))*focus*.0020,.0040)*size.y;
+  if(zs>lin){cs=min(cs,coc*1.5);}else if(zs<focus){cs*=.6;}
+  let k_=smoothstep(r-1.,r+1.,cs);sum+=mix(sum/w,scattered((vec2f(p)+.5)/size,p,zs),k_);w+=1.;}
+ c=sum/w;
+ let ab=vec2i(round(v*vec2f(1.,-1.)*dot(v,v)*size.y*.00060));
+ c.r+=textureLoad(hdr,clamp(px+ab,vec2i(0),top),0).r-textureLoad(hdr,px,0).r;
+ c.b+=textureLoad(hdr,clamp(px-ab,vec2i(0),top),0).b-textureLoad(hdr,px,0).b;
+ c=max(c,vec3f(0.));
  if(lin<30.){let a=closedIn(pos.xy,lin);let fade=exp(-lin*.075)*smoothstep(30.,24.,lin);
   c*=mix(1.,a.a,fade);
   c+=a.rgb*clamp(c/(dot(c,vec3f(.25,.6,.15))+.08),vec3f(0.),vec3f(1.6))*.55*fade;}
@@ -107,12 +125,16 @@ fn neutral(c0:vec3f)->vec3f{var c=c0;let peak=max(c.r,max(c.g,c.b));if(peak<.76)
 ` +
   TORCH.replaceAll("i.c.xy", "pos.xy") +
   /*wgsl*/ `
- c*=g.misc.y*(1.-.07*dot(v,v));
+ c*=g.misc.y;
+ // subtle bloom and depth white-balance
+ c+=max(around.rgb*g.misc.y-vec3f(.95),vec3f(0.))*.12;
+ let deep=clamp(-g.cam.y,0.,30.);c*=vec3f(1.+.004*deep,1.,1.);
+ c*=1.-.08*dot(v,v);
  // each part of the picture exposed a little toward the middle tone, then a gentle S
  // and the dark of a night dive left dark
  let near=dot(around.rgb,vec3f(.25,.6,.15))*g.misc.y;
  c*=clamp(pow(.2/(near+.02),.2),.86,mix(.75,1.25,smoothstep(0.,.05,near)));
- c=neutral(c*1.2);c=max(mix(vec3f(dot(c,vec3f(.25,.6,.15))),c,.95),vec3f(0.));c=mix(c,c*c*(3.-2.*c),.3);
+ c=neutral(c*1.2);c=max(mix(vec3f(dot(c,vec3f(.25,.6,.15))),c,1.02),vec3f(0.));c=mix(c,c*c*(3.-2.*c),.3);
  c=pow(clamp(c,vec3f(0.),vec3f(1.)),vec3f(1./2.2));
  return vec4f(c+(hash(vec3f(pos.xy,fract(g.cam.w*7.)*91.))-.5)*.012+(ign(pos.xy)-.5)/255.,1.);}
 `;

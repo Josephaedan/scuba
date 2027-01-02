@@ -3,9 +3,9 @@
 import { LAYERS, type LayerName } from "./materials";
 import { SCANS } from "../materials/scans";
 
-/** Colour and light of living tissue, as a lamp shows them: a little duller and darker, with deep shade between branches. */
-export const NATURAL_FLESH = /*wgsl*/ `let grey=dot(alb0,vec3f(.3,.55,.15));let alb=max(mix(vec3f(grey),alb0,.80),vec3f(0.))*.72;let glow=glow0*.70;let ao=pow(ao0,1.5);
- let edge_=pow(1.-abs(dot(n,V)),3.)*.08;`;
+/** Colour and light of living tissue, as a lamp shows them: slightly livelier natural colour with deep shade between branches. */
+export const NATURAL_FLESH = /*wgsl*/ `let grey=dot(alb0,vec3f(.3,.55,.15));let alb1=max(mix(vec3f(grey),alb0,.92),vec3f(0.))*.86;let glow=glow0*.82;let ao=pow(ao0,1.45);
+ let edge_=pow(1.-abs(dot(n0,V)),3.)*.09;`;
 
 /**
  * The corals' colours on the ground they stand on (terrain/coat.ts), for where the small ones are too far off to be
