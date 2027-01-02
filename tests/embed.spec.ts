@@ -575,6 +575,51 @@ test("a dive closed while its rock scans are still arriving keeps none of them",
   expect(await held(page)).toEqual(NOTHING);
 });
 
+test("the first frame waits for the card to have met each shader, and closing meanwhile keeps nothing", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await installProbes(page);
+  await openFast(page);
+  // The card is made to take its time from the start of the dive.
+  const start = () =>
+    page.evaluate(() => {
+      const w = window as unknown as { __done: () => void; __waits: number };
+      const real = GPUQueue.prototype.onSubmittedWorkDone;
+      w.__waits = 0;
+      const held = new Promise<void>((r) => (w.__done = r));
+      GPUQueue.prototype.onSubmittedWorkDone = async function () {
+        w.__waits++;
+        await held;
+        GPUQueue.prototype.onSubmittedWorkDone = real;
+        return undefined;
+      };
+      window.__ready = undefined;
+      window.__dives[0].start();
+    });
+  const waits = () =>
+    page.evaluate(() => (window as unknown as { __waits: number }).__waits);
+  const done = () =>
+    page.evaluate(() => (window as unknown as { __done: () => void }).__done());
+
+  await embed(page, rock, {}, false);
+  await start();
+  await expect.poll(waits).toBe(1);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.__ready)).toBeUndefined();
+  await done();
+  await expect.poll(() => page.evaluate(() => window.__ready)).toBe(1);
+
+  await embed(page, rock, {}, false);
+  await start();
+  await expect.poll(waits).toBe(1);
+  await page.evaluate(() => window.__dives[0].close());
+  await done();
+  await page.waitForTimeout(300);
+  expect(await held(page)).toEqual(NOTHING);
+  expect(g.problems, "page or GPU errors").toEqual([]);
+});
+
 test("a second load gives the same reef as the first", async ({ page }) => {
   const g = guard(page);
   await installProbes(page);

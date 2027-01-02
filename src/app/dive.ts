@@ -4,6 +4,7 @@ import { createArrival, type DiverView, type Intro } from "./arrival";
 import { parseSite, SiteError, type Site } from "../config/parse";
 import { bindControls } from "../input/controls";
 import { openGpu, type Gpu } from "../render/gpu";
+import type { Rehearsal } from "../render/rehearse";
 import { trackResources } from "../render/resources";
 import { createStage, type Stage } from "../ui/stage";
 import { createFrame } from "./frame";
@@ -258,10 +259,22 @@ class Session {
     const frame = createFrame(scene, arrival);
     const tick = (now: number): void => {
       if (this.released) return;
+      let rehearsal: Rehearsal | undefined;
       try {
-        frame(now);
+        rehearsal = frame(now);
       } catch (e) {
         onFault(e);
+        return;
+      }
+      if (rehearsal) {
+        const next = () => {
+          if (this.released) return;
+          // the wait was no slow frame
+          scene.clock.last = performance.now();
+          this.raf = requestAnimationFrame(tick);
+        };
+        // a card that is lost meanwhile ends the dive by itself
+        rehearsal.run(() => this.released).then(next, next);
         return;
       }
       // Asked for before the events, so that a listener that closes the dive cancels it.

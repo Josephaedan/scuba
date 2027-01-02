@@ -38,6 +38,7 @@ import {
   ZERO_CURRENT,
 } from "../swim/current";
 import { isNatural } from "../materials/presets";
+import { rehearse, type Rehearsal } from "../render/rehearse";
 import type { Scene } from "./scene";
 import type { Vec3 } from "../maths/types";
 
@@ -79,7 +80,7 @@ const SWIM_KEYS = [
 export function createFrame(
   sc: Scene,
   arrival: Arrival | null = null,
-): (now: number) => void {
+): (now: number) => Rehearsal | undefined {
   const {
     dev,
     cam,
@@ -197,7 +198,7 @@ export function createFrame(
   /** The way the diver faces while they wait. */
   const first: [number, number] = [cam.yaw, cam.pit];
 
-  function frame(now: number): void {
+  function frame(now: number): Rehearsal | undefined {
     const raw = Math.max(0, now - clk.last), // the first frame can be stamped before the build finished
       dt = Math.min(0.05, raw / 1000);
     clk.last = now;
@@ -750,7 +751,7 @@ export function createFrame(
     const isCutout = !!sc.cutout;
     const isBgOnly = !!sc.noWorld;
     const tsWrites = sc.gpuTimer.begin();
-    const p = en.beginRenderPass({
+    const real = en.beginRenderPass({
       ...(tsWrites ? { timestampWrites: tsWrites.first } : {}),
       colorAttachments: [
         {
@@ -768,6 +769,10 @@ export function createFrame(
         depthClearValue: 1,
       },
     });
+    // The first frame is behind the loading message. What it would draw is shown to the card bit by bit instead.
+    const rehearsal =
+      clk.fr === 1 && !isCutout && !isBgOnly ? rehearse(dev) : undefined;
+    const p = rehearsal?.pass ?? real;
     const fpShow = clamp(Math.max(diver.inf, diver.def), 0, 1);
     let ventPos = diver.vent;
     const drawFP = !settings.third && zoomed < 0.35 && fpShow > 0.05;
@@ -932,7 +937,7 @@ export function createFrame(
         );
       }
     }
-    p.end();
+    real.end();
     if (!isCutout) {
       mag.probe(en, {
         depth: views.dep,
@@ -1045,6 +1050,7 @@ export function createFrame(
       sc.stage.hideMessage();
       window.__ready = 1;
     }
+    return rehearsal;
   }
   return frame;
 }
