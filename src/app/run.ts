@@ -408,7 +408,7 @@ export function buildScene(
 
   const gd = new Float32Array(72),
     gu = buf(dev, gd, GPUBufferUsage.UNIFORM);
-  const ventBuf = buf(dev, new Float32Array(8), GPUBufferUsage.UNIFORM);
+  const ventBuf = buf(dev, new Float32Array(16), GPUBufferUsage.UNIFORM);
   const curData = new Float32Array(12);
   const curBuf = buf(dev, curData, GPUBufferUsage.UNIFORM);
   const corals = createCorals(dev, {

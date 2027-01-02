@@ -1,4 +1,5 @@
 // What a site changes in the shared shader text. See shaderEdits in src/render/gpu.ts.
+import { SNOW_COUNT } from "./snow";
 
 /** The water's deep, level, overhead and sunward colours, as common.ts writes them, and their blue forms. */
 const BLUE: [string, string][] = [
@@ -146,7 +147,7 @@ const NETS = /*wgsl*/ `fn sunCaus(p:vec3f)->f32{let q=p.xz-g.sun.xz/max(g.sun.y,
  return mix(1.,.55+1.15*(min(a,1.6)*.55+min(b,1.6)*.45+2.2*min(a*b,1.2)),exp(p.y*.045)*g.ambCol.w);}`;
 
 /** Fine dust close by and a few soft flakes, after the snow and bubbles. See DUST in src/shaders/snow.ts. */
-const MOTES = /*wgsl*/ `if(k>=2720u){let j=k-2720u;let h=vec3f(hash(vec3f(f,3.,1.)),hash(vec3f(f,1.,5.)),hash(vec3f(f,8.,2.)));let flake=j%23u==0u;let S=select(7.,11.,flake);
+const MOTES = /*wgsl*/ `if(k>=${SNOW_COUNT}u){let j=k-${SNOW_COUNT}u;let h=vec3f(hash(vec3f(f,3.,1.)),hash(vec3f(f,1.,5.)),hash(vec3f(f,8.,2.)));let flake=j%23u==0u;let S=select(7.,11.,flake);
   let o=h*S+vec3f(sin(t*.4+f),-t*.03+.3*sin(t*.23+f*.7),cos(t*.31+f))*.25+cur.drift.xyz;w=g.cam.xyz+(fract((o-g.cam.xyz)/S)-.5)*S;
   let d=distance(w,g.cam.xyz);let e=fract(h.x*13.+h.y*7.);let r=select(.0009+.0022*e*e*e,.006+.011*e*e,flake);
   // never narrower than two pixels, and fainter for it instead: smaller ones would twinkle as the diver moves
@@ -212,7 +213,10 @@ const SUNLIT: [string, string][] = [
     NETS,
   ],
   ["if(k<2600u){", MOTES],
-  ["c.a*select(1.,-1.,k>=2600u)", "c.a*select(1.,-1.,k>=2600u&&k<2720u)"],
+  [
+    "c.a*select(1.,-1.,k>=2600u)",
+    `c.a*select(1.,-1.,k>=2600u&&k<${SNOW_COUNT}u)`,
+  ],
 ];
 
 export function siteEdits(
