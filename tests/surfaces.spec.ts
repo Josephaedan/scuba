@@ -104,7 +104,7 @@ test("paints every material: detailed, repeating without a seam, with mipmaps", 
   await keepDevice(page);
   const g = guard(page);
   // a site that paints them all: the natural look lays scans in place of some
-  await openDive(page, `${target.split("?")[0]}?site=usat-liberty`);
+  await openDive(page, `${target.split("?")[0]}?site=uss-spiegel-grove`);
   const stats = await page.evaluate(async () => {
     const { colour, detail } = window.__surfaces,
       dev = window.__device!,

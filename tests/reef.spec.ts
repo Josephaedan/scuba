@@ -423,7 +423,7 @@ test("polyps open at night: sun corals are mostly closed by day", async ({
 
 // On a site with the painted look, and one whose lobes the natural look shapes, which keeps its near shape for longer.
 for (const [id, site, a, b] of [
-  ["dipsastraea", "usat-liberty", 2.85, 3.15],
+  ["dipsastraea", "uss-spiegel-grove", 2.85, 3.15],
   ["dipsastraea", "richelieu-rock", 4, 4.5],
 ] as const) {
   test(`${id} at ${site} changes detail by distance through a dithered crossfade`, async ({

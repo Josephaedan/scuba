@@ -597,26 +597,97 @@ function cover(
   return out;
 }
 
-/** What grows on a wreck with the natural look: its seats, planted in stands. `avoid` are places where an animal rests. */
+/** What grows on a wreck with the natural look: its seats, planted in stands, plus any recorded anemone beds. */
 export function plantWreck(
   T: Terrain,
+  site: Site,
   anemones: Growth[],
   avoid: number[][],
 ): Growth[] {
   const { ships, bakeLight } = T.field,
     all = seats(T, rng("wreck growth")),
     onGun = toBeSeen(ships),
-    places = [...all.hull, ...all.plate, ...all.rod, ...all.shade]
-      // the hull's mesh is finer than growth needs: about as many as leave some of it bare
-      .filter(({ p }) => hash(p[1], p[2], p[0] + 11) < SEATED)
-      .map(({ p, n, l, ship }) => ({
-        p,
-        u: n,
-        l: l ?? bakeLight(p, n),
-        // a gun stays readable under what grows on it
-        most: onGun(p, ship) ? ON_GUN : undefined,
-      }));
-  return stands(places, T.field, anemones, avoid, (o) => fits(ships, o));
+    extraAnemones: Growth[] = [],
+    piece = site.terrain.pieces.find((w) => w.type === "wreck");
+  if (piece?.type === "wreck" && piece.garden) {
+    const G = rng("wreck garden anemones"),
+      every = [...all.hull, ...all.plate, ...all.rod],
+      faces = {
+        all: every,
+        top: every.filter((s) => s.n[1] > 0.45),
+        side: every.filter((s) => s.n[1] <= 0.45),
+        shade: all.shade,
+      };
+    for (const bed of piece.garden) {
+      const sp = speciesIndex(bed.species),
+        { data } = SPECIES[sp];
+      if (data.kind !== "anemone" || !grows(site, sp)) continue;
+      const from = faces[bed.on ?? "all"];
+      if (!from.length) continue;
+      const crowd = new Crowd();
+      for (const a of [...anemones, ...extraAnemones]) crowd.add(a.p, a.r);
+      for (let t = 0, made = 0; t < bed.count * 60 && made < bed.count; t++) {
+        const seat = from[Math.floor(G.next() * from.length)];
+        if (onGun(seat.p, seat.ship)) continue;
+        const s = G.range(...bed.size),
+          r = s * 0.45;
+        if (!crowd.clear(seat.p, r, 0.7, hypot3)) continue;
+        if (
+          avoid.some(
+            (a) =>
+              hypot3(a[0] - seat.p[0], a[1] - seat.p[1], a[2] - seat.p[2]) <
+              r + 0.4,
+          )
+        )
+          continue;
+        const morph = G.int(0, data.morphs.length - 1),
+          n = seat.n as Vec3,
+          ux = n[0],
+          uy = n[1] + 0.55,
+          uz = n[2],
+          ul = Math.hypot(ux, uy, uz) || 1,
+          o: Growth = {
+            k: 6,
+            sp,
+            morph,
+            p: [
+              seat.p[0] - n[0] * 0.03,
+              seat.p[1] - n[1] * 0.03,
+              seat.p[2] - n[2] * 0.03,
+            ],
+            r,
+            s,
+            u: [ux / ul, uy / ul, uz / ul],
+            y: G.range(0, 6.28),
+            c: hex(data.morphs[morph].polyp),
+            l: seat.l ?? bakeLight(seat.p, seat.n),
+            f: data.sway,
+            seated: true,
+            mute: bed.mute ?? 0.15,
+          };
+        if (!fits(ships, o, seat)) continue;
+        extraAnemones.push(o);
+        crowd.add(o.p, o.r);
+        made++;
+      }
+    }
+  }
+  const places = [...all.hull, ...all.plate, ...all.rod, ...all.shade]
+    // the hull's mesh is finer than growth needs: about as many as leave some of it bare
+    .filter(({ p }) => hash(p[1], p[2], p[0] + 11) < SEATED)
+    .map(({ p, n, l, ship }) => ({
+      p,
+      u: n,
+      l: l ?? bakeLight(p, n),
+      // a gun stays readable under what grows on it
+      most: onGun(p, ship) ? ON_GUN : undefined,
+    }));
+  return [
+    ...extraAnemones,
+    ...stands(places, T.field, [...anemones, ...extraAnemones], avoid, (o) =>
+      fits(ships, o),
+    ),
+  ];
 }
 
 /** `avoid` are places where an animal rests. */

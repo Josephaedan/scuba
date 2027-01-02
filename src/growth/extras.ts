@@ -68,7 +68,7 @@ export function plantNaturally(
   const isAnemone = (o: Growth) =>
       SPECIES[speciesOf(o)].data.kind === "anemone",
     anemones = inst.filter(isAnemone);
-  if (T.field.ships.length) return plantWreck(T, anemones, avoid);
+  if (T.field.ships.length) return plantWreck(T, site, anemones, avoid);
   const even = placeExtras(T, site, inst, avoid),
     more = even.filter(isAnemone),
     grown = stands(

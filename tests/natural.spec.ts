@@ -35,6 +35,7 @@ test("only the sites that ask for it have the natural look", () => {
   expect(ids.filter((id) => isNatural(load(id))).sort()).toEqual([
     "fujikawa-maru",
     "richelieu-rock",
+    "usat-liberty",
   ]);
   const plain = chosen(undefined);
   for (const code of [
