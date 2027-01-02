@@ -200,14 +200,27 @@ export function reach(
 export function fits(ships: WreckShape[], o: Growth, seat?: Seat): boolean {
   const { top, radius } = reach(speciesOf(o), !!o.own),
     r = radius * o.s,
-    // A seat is tried many times over, and most are far from any way through.
+    ox = o.p[0],
+    oy = o.p[1],
+    oz = o.p[2],
     roomy =
       !!seat &&
-      apart(o.p, seat.p) + top * o.s + r + 1e-6 <
+      hypot3(ox - seat.p[0], oy - seat.p[1], oz - seat.p[2]) +
+        top * o.s +
+        r +
+        1e-6 <
         (seat.room ??= Math.min(...ships.map((s) => s.roomAt(seat.p))));
-  for (let t = 0; t <= 1; t += 0.5) {
-    const p = add(o.p, o.u as Vec3, top * o.s * t);
-    for (const s of ships) if (!s.keepsClear(p, r, roomy)) return false;
+  const ux = o.u[0] * top * o.s,
+    uy = o.u[1] * top * o.s,
+    uz = o.u[2] * top * o.s,
+    p: Vec3 = [ox, oy, oz];
+  for (let k = 0; k < 3; k++) {
+    const t = k * 0.5;
+    p[0] = ox + ux * t;
+    p[1] = oy + uy * t;
+    p[2] = oz + uz * t;
+    for (let i = 0; i < ships.length; i++)
+      if (!ships[i].keepsClear(p, r, roomy)) return false;
   }
   return true;
 }
@@ -227,6 +240,8 @@ interface Seat {
   edge?: number;
   /** ship.roomAt(p), once it has been asked for. */
   room?: number;
+  /** Whether the seat is within 3.8 m of a quiet zone (cached). */
+  quiet?: boolean;
   /** The smallest piece found not to fit beside what stands here, for what stands up and for sheets. */
   full?: [number, number];
 }
@@ -253,6 +268,7 @@ const seatOf = (
   rimLean: rimLean as Vec3 | undefined,
   edge: undefined,
   room: undefined,
+  quiet: undefined,
   full: undefined,
 });
 
@@ -626,11 +642,22 @@ export function placeWreckGrowth(
   }
   const clear = (sheet: number, p: number[], r: number): boolean => {
     if (!crowds[sheet].clear(p, r, 0.62, hypot3)) return false;
-    for (const a of avoid) if (apart(a, p) <= r + 0.4) return false;
+    const lim = r + 0.4,
+      lim2 = lim * lim,
+      px = p[0],
+      py = p[1],
+      pz = p[2];
+    for (let i = 0, n = avoid.length; i < n; i++) {
+      const a = avoid[i],
+        dx = a[0] - px,
+        dy = a[1] - py,
+        dz = a[2] - pz;
+      if (dx * dx + dy * dy + dz * dz <= lim2) return false;
+    }
     return true;
   };
-  // Crust-matching colours for overgrown wreck mounds: mostly rusty red, maroon, pink-red, brown and dark olive.
-  const CRUST_COLOURS =
+  // Pre-parsed crust-matching colours and species morph palettes (avoids 185k+ hex() calls).
+  const CRUST_COLOURS = (
     site.waterColour === "channel"
       ? [
           "#4f462c",
@@ -651,11 +678,15 @@ export function placeWreckGrowth(
           "#843c32",
           "#522224",
           "#643422",
-        ];
-  const OLIVE_COLOURS =
+        ]
+  ).map(hex);
+  const OLIVE_COLOURS = (
     site.waterColour === "channel"
       ? ["#6d6543", "#776d49"]
-      : ["#5c5e3c", "#6e5c3e"];
+      : ["#5c5e3c", "#6e5c3e"]
+  ).map(hex);
+  const siteMorphs = SPECIES.map((_, sp) => siteCoral(site, sp)?.morphs);
+  const morphHex = SPECIES.map((s) => s.data.morphs.map((m) => hex(m.polyp)));
   // Turquoise water: the crust is dark blue-green, and yellow-green on what faces the surface.
   const moundTint = site.terrain.pieces.find(
       (w) => w.type === "wreck",
@@ -676,11 +707,34 @@ export function placeWreckGrowth(
       isMound = kind.id === "porites" || kind.id === "dipsastraea";
     let r = s * (sheet ? 0.3 : 0.35);
     // round a gun's gear no big sponges or fans, and what else grows is small and grey-green
-    const quiet = seat.ship.quiet.some(
-      (q) => len(sub(seat.p as Vec3, q)) < 3.8,
-    );
+    let quiet = seat.quiet;
+    if (quiet === undefined) {
+      const qs = seat.ship.quiet;
+      quiet = false;
+      if (qs.length) {
+        const px = seat.p[0],
+          py = seat.p[1],
+          pz = seat.p[2];
+        for (let i = 0; i < qs.length; i++) {
+          const q = qs[i],
+            dx = px - q[0],
+            dy = py - q[1],
+            dz = pz - q[2];
+          if (dx * dx + dy * dy + dz * dz < 14.44) {
+            quiet = true;
+            break;
+          }
+        }
+      }
+      seat.quiet = quiet;
+    }
     if (quiet) {
-      if (/xestospongia|tube-sponge|anthogorgia|junceella/.test(kind.id))
+      if (
+        kind.id === "xestospongia-testudinaria" ||
+        kind.id === "tube-sponge" ||
+        kind.id === "anthogorgia-caerulea" ||
+        kind.id === "junceella"
+      )
         return false;
       if (kind.id === "hydroid" || kind.id === "acanthella-cavernosa") {
         s *= 0.5;
@@ -697,40 +751,50 @@ export function placeWreckGrowth(
         return false;
       }
     }
-    const listed = forms ?? siteCoral(site, sp)?.morphs,
+    const listed = forms ?? siteMorphs[sp],
       morph = listed
         ? listed[from.int(0, listed.length - 1)]
         : from.int(0, data.morphs.length - 1),
       n = seat.n as Vec3,
       col =
         isMound && !kind.own && seat.ship.overgrowth > 0.5
-          ? hex(
-              R.next() < 0.96
-                ? CRUST_COLOURS[R.int(0, CRUST_COLOURS.length - 1)]
-                : OLIVE_COLOURS[R.int(0, OLIVE_COLOURS.length - 1)],
-            )
-          : hex(data.morphs[morph].polyp);
+          ? R.next() < 0.96
+            ? CRUST_COLOURS[R.int(0, CRUST_COLOURS.length - 1)]
+            : OLIVE_COLOURS[R.int(0, OLIVE_COLOURS.length - 1)]
+          : morphHex[sp][morph];
+    const off = kind.sink !== undefined ? -kind.sink : sheet ? 0.02 : -0.03;
+    let u: number[];
+    if (sheet) u = seat.n;
+    else if (seat.rimLean) {
+      const rx = seat.rimLean[0],
+        ry = seat.rimLean[1] - 0.2,
+        rz = seat.rimLean[2],
+        rl = Math.hypot(rx, ry, rz) || 1;
+      u = [rx / rl, ry / rl, rz / rl];
+    } else {
+      const ux = n[0],
+        uy = n[1] + 0.55,
+        uz = n[2],
+        ul = Math.hypot(ux, uy, uz) || 1;
+      u = [ux / ul, uy / ul, uz / ul];
+    }
     const o: Growth = {
       k: 6,
       sp,
       morph,
       // what stands up or is a mound is sunk a little; a flat sheet lies just proud of the face, or the plating hides it
-      p: add(
-        seat.p as Vec3,
-        n,
-        kind.sink !== undefined ? -kind.sink : sheet ? 0.02 : -0.03,
-      ),
+      p: [
+        seat.p[0] + n[0] * off,
+        seat.p[1] + n[1] * off,
+        seat.p[2] + n[2] * off,
+      ],
       r,
       s,
       // what stands up turns to the light (or leans into the opening on rim seats); a sheet lies as the face does
-      u: sheet
-        ? seat.n
-        : seat.rimLean
-          ? norm(add(seat.rimLean, [0, -0.2, 0]))
-          : norm(add(n, [0, 0.55, 0])),
+      u,
       y: from.range(0, 6.28),
       c: col,
-      l: [1, 1],
+      l: seat.l ?? (null as unknown as number[]),
       f: data.sway,
       seated: true,
       within: kind.within,
@@ -738,7 +802,7 @@ export function placeWreckGrowth(
       tint:
         kind.tint ??
         (isMound && !kind.own && moundTint
-          ? [...moundTint]
+          ? moundTint
           : turquoise
             ? n[1] > 0.6
               ? [0.55, 0.76, 0.4]
@@ -748,7 +812,7 @@ export function placeWreckGrowth(
       mute: from.next() < 0.06 ? kind.mute * 0.4 : kind.mute,
     };
     if (!fits(ships, o, seat)) return false;
-    o.l = seat.l ?? bakeLight(seat.p, seat.n);
+    if (!seat.l) o.l = bakeLight(seat.p, seat.n);
     out.push(o);
     note(sheet, o);
     return true;
@@ -943,12 +1007,19 @@ export function placeWreckGrowth(
           size: [0.08, 0.17] as [number, number],
         },
       ];
+  const rimKindsResolved = rimKinds.map((rk) => {
+    const sp = speciesIndex(rk.kind.id);
+    return {
+      ...rk,
+      sp,
+      ok: grows(site, sp) && !without.has(rk.kind.id),
+    };
+  });
   for (const seat of rimSeats) {
-    for (const rk of rimKinds) {
+    for (const rk of rimKindsResolved) {
       if (R.next() > rk.chance) continue;
-      const sp = speciesIndex(rk.kind.id);
-      if (!grows(site, sp) || without.has(rk.kind.id)) continue;
-      stand(rk.kind, sp, seat, R.range(...rk.size));
+      if (!rk.ok) continue;
+      stand(rk.kind, rk.sp, seat, R.range(...rk.size));
     }
   }
 
@@ -1011,7 +1082,7 @@ export function placeWreckGrowth(
       let made = 0;
       // How thickly this kind grows on each seat, once it has been asked for, or NOWHERE: a seat is tried many
       // times over, and to look at the seat itself each time is slow.
-      const thickness = new Float64Array(from.length).fill(-1),
+      const thickness = new Float32Array(from.length).fill(-1),
         NOWHERE = -2;
       for (let t = 0; t < want * 40 && made < want && from.length; t++) {
         const which = Math.floor(R.next() * from.length);

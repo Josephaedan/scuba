@@ -100,52 +100,57 @@ async function paint(
     return { buffer: b };
   };
   const groups = Math.ceil(SIZE / 8);
-  LAYERS.forEach((name, layer) => {
-    // One submission per material, so that a slow GPU is never held for long.
-    const en = dev.createCommandEncoder(),
-      c = en.beginComputePass();
-    const scan = scans?.lay(c, wet, name, groups) ? SCANS[name] : undefined;
-    if (!scan) {
-      c.setPipeline(paints[layer]);
-      c.setBindGroup(0, group(paints[layer], [[0, wet.createView()]]));
-      c.dispatchWorkgroups(groups, groups);
-    }
-    c.setPipeline(derive);
-    c.setBindGroup(
-      0,
-      group(derive, [
-        [
-          0,
-          uniform(
-            SCATTERED.has(name) && !scan ? 1 : 0,
-            (scan ?? TILES[name]).relief / (scan ?? TILES[name]).size,
-          ),
-        ],
-        [1, wet.createView()],
-        [2, view(colour, layer, 0)],
-        [3, view(detail, layer, 0)],
-      ]),
-    );
-    c.dispatchWorkgroups(groups, groups);
-    c.setPipeline(mip);
-    for (const t of [colour, detail])
-      for (let level = 1; level < mips; level++) {
-        c.setBindGroup(
-          0,
-          group(mip, [
-            [0, view(t, layer, level - 1)],
-            [1, view(t, layer, level)],
-          ]),
-        );
-        const n = Math.ceil((SIZE >> level) / 8);
-        c.dispatchWorkgroups(n, n);
+  try {
+    for (let layer = 0; layer < LAYERS.length; layer++) {
+      const name = LAYERS[layer];
+      // One submission per material, waiting for the card between them so a slow GPU is never held for long (#152).
+      const en = dev.createCommandEncoder(),
+        c = en.beginComputePass();
+      const scan = scans?.lay(c, wet, name, groups) ? SCANS[name] : undefined;
+      if (!scan) {
+        c.setPipeline(paints[layer]);
+        c.setBindGroup(0, group(paints[layer], [[0, wet.createView()]]));
+        c.dispatchWorkgroups(groups, groups);
       }
-    c.end();
-    dev.queue.submit([en.finish()]);
-  });
-  wet.destroy();
-  scans?.done();
-  for (const b of spent) b.destroy();
+      c.setPipeline(derive);
+      c.setBindGroup(
+        0,
+        group(derive, [
+          [
+            0,
+            uniform(
+              SCATTERED.has(name) && !scan ? 1 : 0,
+              (scan ?? TILES[name]).relief / (scan ?? TILES[name]).size,
+            ),
+          ],
+          [1, wet.createView()],
+          [2, view(colour, layer, 0)],
+          [3, view(detail, layer, 0)],
+        ]),
+      );
+      c.dispatchWorkgroups(groups, groups);
+      c.setPipeline(mip);
+      for (const t of [colour, detail])
+        for (let level = 1; level < mips; level++) {
+          c.setBindGroup(
+            0,
+            group(mip, [
+              [0, view(t, layer, level - 1)],
+              [1, view(t, layer, level)],
+            ]),
+          );
+          const n = Math.ceil((SIZE >> level) / 8);
+          c.dispatchWorkgroups(n, n);
+        }
+      c.end();
+      dev.queue.submit([en.finish()]);
+      await dev.queue.onSubmittedWorkDone();
+    }
+  } finally {
+    wet.destroy();
+    scans?.done();
+    for (const b of spent) b.destroy();
+  }
 }
 
 /**

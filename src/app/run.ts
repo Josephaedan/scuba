@@ -901,6 +901,7 @@ export function buildScene(
       ready.tufts,
       seating,
       surfaces.painted,
+      corals.painted,
       painting,
     ]);
     if (stopped()) return;

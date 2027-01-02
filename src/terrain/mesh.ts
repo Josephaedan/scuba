@@ -98,21 +98,33 @@ function evened(
     L[k * 2] = l[0];
     L[k * 2 + 1] = l[1];
   }
+  const n = new Float32Array(count).fill(1),
+    clen = corners.length;
+  for (let t = 0; t < clen; t += 3) {
+    n[corners[t]]++;
+    n[corners[t + 1]]++;
+    n[corners[t + 2]]++;
+  }
+  for (let k = 0; k < count; k++) n[k] = 1 / n[k];
+  const sum = new Float32Array(count * 2);
   for (let pass = 0; pass < passes; pass++) {
-    const sum = L.slice(),
-      n = new Float32Array(count).fill(1);
-    for (let t = 0; t < corners.length; t += 3)
-      for (let c = 0; c < 3; c++) {
-        const a = corners[t + c],
-          b = corners[t + (c === 2 ? 0 : c + 1)];
-        sum[a * 2] += L[b * 2];
-        sum[a * 2 + 1] += L[b * 2 + 1];
-        n[a]++;
-      }
+    sum.set(L);
+    for (let t = 0; t < clen; t += 3) {
+      const a0 = corners[t] * 2,
+        a1 = corners[t + 1] * 2,
+        a2 = corners[t + 2] * 2;
+      sum[a0] += L[a1];
+      sum[a0 + 1] += L[a1 + 1];
+      sum[a1] += L[a2];
+      sum[a1 + 1] += L[a2 + 1];
+      sum[a2] += L[a0];
+      sum[a2 + 1] += L[a0 + 1];
+    }
     for (let k = 0; k < count; k++) {
-      const inv = 1 / n[k];
-      L[k * 2] = sum[k * 2] * inv;
-      L[k * 2 + 1] = sum[k * 2 + 1] * inv;
+      const inv = n[k],
+        j = k * 2;
+      L[j] = sum[j] * inv;
+      L[j + 1] = sum[j + 1] * inv;
     }
   }
   return L;

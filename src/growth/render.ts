@@ -123,6 +123,8 @@ interface Bucket {
 
 export interface Corals {
   specimen: Specimen | undefined;
+  /** Settles once all coral texture layers are painted on the GPU. */
+  painted: Promise<void>;
   /**
    * On a site with the natural look the graphics card goes through the placed pieces (growth/choose.ts). The page then
    * adds only what this leaves out: what the magnified view looks at, and the seabed's growth.
@@ -289,11 +291,16 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
   const kinds = o.pieces.map(speciesOf);
   // A species nobody grows or shows takes no meshes and no large textures.
   const used = (sp: number) => sp === shown || kinds.includes(sp);
-  const small = paintLayers(dev, softCoralTextures(), 512, [0.8, 0, 0, 0]),
+  const { tex: small, painted: smallPainted } = paintLayers(
+      dev,
+      softCoralTextures(),
+      512,
+      [0.8, 0, 0, 0],
+    ),
     fan = SOFT[1],
     // the small fan is painted with the giant fan's nets
     anyFan = SOFT.some((s, i) => s.family === "seaFan" && used(i)),
-    nets = paintLayers(
+    { tex: nets, painted: netsPainted } = paintLayers(
       dev,
       anyFan
         ? Array.from({ length: fan.data.variants }, (_, v) => fan.texture(v))
@@ -301,14 +308,16 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
       anyFan ? 2048 : 4,
       [0.8, 0, 0, 0],
     ),
-    sampler = dev.createSampler({
-      magFilter: "linear",
-      minFilter: "linear",
-      mipmapFilter: "linear",
-      addressModeU: "repeat",
-      addressModeV: "repeat",
-      maxAnisotropy: 2,
-    });
+    painted = Promise.all([smallPainted, netsPainted]).then(() => {});
+  painted.catch(() => {});
+  const sampler = dev.createSampler({
+    magFilter: "linear",
+    minFilter: "linear",
+    mipmapFilter: "linear",
+    addressModeU: "repeat",
+    addressModeV: "repeat",
+    maxAnisotropy: 2,
+  });
   let soft: GPURenderPipeline, reef: GPURenderPipeline;
   let softGroup: GPUBindGroup, reefGroup: GPUBindGroup;
 
@@ -659,6 +668,7 @@ export function createCorals(dev: GPUDevice, o: CoralOptions): Corals {
 
   return {
     specimen,
+    painted,
     choose:
       chooser &&
       ((pass, sight) =>

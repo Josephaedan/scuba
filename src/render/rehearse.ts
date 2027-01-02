@@ -25,9 +25,17 @@ export function rehearse(dev: GPUDevice): Rehearsal {
     state.set(slot, call);
     part.push(call);
   };
-  const draw = (call: Call) => part.push(call);
+  const drawn = new Set<GPURenderPipeline>();
+  let current: GPURenderPipeline | undefined;
+  const draw = (call: Call) => {
+    // Only the first draw of each pipeline is needed to warm it up on the card.
+    if (!current || drawn.has(current)) return;
+    drawn.add(current);
+    part.push(call);
+  };
   const pass: Partial<GPURenderPassEncoder> = {
     setPipeline(pipeline) {
+      current = pipeline;
       const known = parts.get(pipeline);
       part = known ?? [];
       if (!known) parts.set(pipeline, part);
@@ -42,8 +50,26 @@ export function rehearse(dev: GPUDevice): Rehearsal {
     setIndexBuffer(...a) {
       set("indices", (p) => p.setIndexBuffer(...a));
     },
-    draw: (...a) => void draw((p) => p.draw(...a)),
-    drawIndexed: (...a) => void draw((p) => p.drawIndexed(...a)),
+    draw: (vertexCount, _instanceCount, firstVertex, firstInstance) =>
+      void draw((p) =>
+        p.draw(Math.min(vertexCount, 3), 1, firstVertex, firstInstance),
+      ),
+    drawIndexed: (
+      indexCount,
+      _instanceCount,
+      firstIndex,
+      baseVertex,
+      firstInstance,
+    ) =>
+      void draw((p) =>
+        p.drawIndexed(
+          Math.min(indexCount, 3),
+          1,
+          firstIndex,
+          baseVertex,
+          firstInstance,
+        ),
+      ),
     drawIndirect: (...a) => void draw((p) => p.drawIndirect(...a)),
     drawIndexedIndirect: (...a) =>
       void draw((p) => p.drawIndexedIndirect(...a)),

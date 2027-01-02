@@ -428,8 +428,7 @@ export function growSkin(shares: Growing[]): Skin {
     P = B + 1,
     PP = P * P,
     pad = new Float32Array(P ** 3),
-    inside = new Uint8Array(P ** 3),
-    corner = [0, 1, P, P + 1, PP, PP + 1, PP + P, PP + P + 1];
+    inside = new Uint8Array(P ** 3);
   const cellId = (x: number, y: number, z: number): number =>
     ids.get(keyOf(x >> 4, y >> 4, z >> 4))?.[
       (x & 15) + (y & 15) * B + (z & 15) * B * B
@@ -507,30 +506,82 @@ export function growSkin(shares: Growing[]): Skin {
             mask = side | (next << 1);
           side = next;
           if (mask === 0 || mask === 255) continue;
+          const p0 = pad[at],
+            p1 = pad[at + 1],
+            p2 = pad[at + P],
+            p3 = pad[at + P + 1],
+            p4 = pad[at + PP],
+            p5 = pad[at + PP + 1],
+            p6 = pad[at + PP + P],
+            p7 = pad[at + PP + P + 1],
+            gx = p1 - p0 + (p3 - p2) + (p5 - p4) + (p7 - p6),
+            gy = p2 - p0 + (p3 - p1) + (p6 - p4) + (p7 - p5),
+            gz = p4 - p0 + (p5 - p1) + (p6 - p2) + (p7 - p3);
           let x = 0,
             y = 0,
             z = 0,
-            n = 0,
-            gx = 0,
-            gy = 0,
-            gz = 0;
-          for (let axis = 0; axis < 3; axis++)
-            for (let c = 0; c < 8; c++) {
-              const bit = 1 << axis;
-              if (c & bit) continue;
-              const p = pad[at + corner[c]],
-                q = pad[at + corner[c | bit]];
-              const slope = q - p;
-              if (axis === 0) gx += slope;
-              else if (axis === 1) gy += slope;
-              else gz += slope;
-              if (p < 0 === q < 0) continue;
-              const t = p / (p - q);
-              x += (c & 1) + (axis === 0 ? t : 0);
-              y += ((c >> 1) & 1) + (axis === 1 ? t : 0);
-              z += (c >> 2) + (axis === 2 ? t : 0);
-              n++;
-            }
+            n = 0;
+          // 12 edges of the cube (4 per axis), unrolled to avoid 24 loop iterations + corner array reads.
+          if (p0 < 0 !== p1 < 0) {
+            x += p0 / (p0 - p1);
+            n++;
+          }
+          if (p2 < 0 !== p3 < 0) {
+            x += p2 / (p2 - p3);
+            y += 1;
+            n++;
+          }
+          if (p4 < 0 !== p5 < 0) {
+            x += p4 / (p4 - p5);
+            z += 1;
+            n++;
+          }
+          if (p6 < 0 !== p7 < 0) {
+            x += p6 / (p6 - p7);
+            y += 1;
+            z += 1;
+            n++;
+          }
+          if (p0 < 0 !== p2 < 0) {
+            y += p0 / (p0 - p2);
+            n++;
+          }
+          if (p1 < 0 !== p3 < 0) {
+            x += 1;
+            y += p1 / (p1 - p3);
+            n++;
+          }
+          if (p4 < 0 !== p6 < 0) {
+            y += p4 / (p4 - p6);
+            z += 1;
+            n++;
+          }
+          if (p5 < 0 !== p7 < 0) {
+            x += 1;
+            y += p5 / (p5 - p7);
+            z += 1;
+            n++;
+          }
+          if (p0 < 0 !== p4 < 0) {
+            z += p0 / (p0 - p4);
+            n++;
+          }
+          if (p1 < 0 !== p5 < 0) {
+            x += 1;
+            z += p1 / (p1 - p5);
+            n++;
+          }
+          if (p2 < 0 !== p6 < 0) {
+            y += 1;
+            z += p2 / (p2 - p6);
+            n++;
+          }
+          if (p3 < 0 !== p7 < 0) {
+            x += 1;
+            y += 1;
+            z += p3 / (p3 - p7);
+            n++;
+          }
           const g = hypot3(gx, gy, gz) || 1,
             own = i + j * B + k * B * B,
             X = b.x * B + i,

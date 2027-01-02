@@ -205,6 +205,9 @@ export function paintSkins(
       }
       c.end();
       dev.queue.submit([en.finish()]);
+      // Wait for the card between chunks so Dawn/Metal never merges all species into one long submit (#152).
+      await dev.queue.onSubmittedWorkDone();
+      if (stopped()) return;
     }
   };
   return { tC, tD, tF, fsm, paint };
