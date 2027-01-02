@@ -4,6 +4,7 @@
   "id": "richelieu-rock",
   "name": "Richelieu Rock",
   "growthLight": false,
+  "surfaces": { "look": "natural" },
   "location": {
     "country": "Thailand",
     "latitude": 9.3634,

@@ -1,15 +1,14 @@
 // Growth moves with the rock as it is drawn. The fine shape is known only to the reef's vertex shader, so the
 // graphics card is asked once, at load, how far it moves the point under each piece: coarse and fine part apart,
 // since they fade at different distances. growth/render.ts adds as much of each as the rock there has.
-import type { Terrain } from "./mesh";
 import type { Growth } from "../growth/place";
 import { ST } from "../render/gpu";
 
 export async function seatGrowth(
   dev: GPUDevice,
   pipeline: GPUComputePipeline,
-  T: Terrain,
-  pins: Float32Array,
+  /** The rock where a piece stands: its normal, then how much of the fine shape it takes. */
+  under: (o: Growth) => number[],
   pieces: Growth[],
   /** How far from its point a piece is looked under, m; below zero for one that lies flat. */
   footing: (o: Growth) => number,
@@ -18,10 +17,8 @@ export async function seatGrowth(
   if (!on.length) return;
   const seats = new Float32Array(on.length * 8);
   on.forEach((o, i) => {
-    const at = o.at!,
-      v = at * 8;
-    seats.set([T.V[v], T.V[v + 1], T.V[v + 2], pins[at]], i * 8);
-    seats.set([T.V[v + 3], T.V[v + 4], T.V[v + 5], footing(o)], i * 8 + 4);
+    const [x, y, z, held] = under(o);
+    seats.set([...o.p, held, x, y, z, footing(o)], i * 8);
   });
   const size = seats.byteLength,
     given = dev.createBuffer({ size, usage: ST | GPUBufferUsage.COPY_DST }),

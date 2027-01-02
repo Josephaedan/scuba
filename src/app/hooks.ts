@@ -33,7 +33,7 @@ export interface QualityReadout extends QualityControllerSnapshot {
   resolution: { width: number; height: number; scale: number };
   reefChunks: number[] | null;
   seabedTiles: { held: number; byLevel: [number, number, number] };
-  growthDrawn: { total: number; byLevel: [number, number, number] };
+  growthDrawn: { total: number; byLevel: number[] };
   fishDrawn: { hi: number; lo: number; schoolLoOnly: boolean };
   gpuMs: number | null;
   timestampsSupported: boolean;

@@ -193,22 +193,29 @@ test("corals on the reef are labelled at arm's length, and individuals differ", 
   const g = guard(page);
   await openFast(page, `${base}?view=first`);
   const forms = await page.evaluate(() =>
-    [0, 1].map((k) => {
-      const all = window.__t.growth.filter((o) => o.k === k);
+    ["dendronephthya", "annella-mollis"].map((id) => {
+      const all = window.__reef.added.filter(
+        (o) => window.__reef.species(o) === id,
+      );
       return {
-        colours: new Set(all.map((o) => o.c.join())).size,
+        colours: new Set(all.map((o) => o.own!.join())).size,
         sizes: new Set(all.map((o) => o.s.toFixed(1))).size,
       };
     }),
   );
-  expect(forms[0].colours).toBe(8);
-  expect(forms[1].colours).toBe(4);
+  // each has a shade of its own
+  for (const f of forms) expect(f.colours).toBeGreaterThan(20);
   for (const f of forms) expect(f.sizes).toBeGreaterThan(5);
 
   // Hover in front of a large sea fan, about a metre from it, and look straight at it.
   const eye = await page.evaluate(() => {
-    for (const o of window.__t.growth) {
-      if (o.k !== 1 || o.s < 1.6 || o.p[1] < -27) continue;
+    for (const o of window.__reef.added) {
+      if (
+        window.__reef.species(o) !== "annella-mollis" ||
+        o.s < 1.6 ||
+        o.p[1] < -27
+      )
+        continue;
       const centre = o.p.map((x, i) => x + o.u[i] * o.s * 0.4),
         h = Math.hypot(o.u[0], o.u[2]);
       if (h < 0.3) continue;

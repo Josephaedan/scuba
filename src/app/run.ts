@@ -12,10 +12,11 @@ import { makeDiver } from "../diver/pose";
 import { makeSwim } from "../swim/swim";
 import { skipShapes } from "../growth/shapes";
 import { placeGrowth } from "../growth/place";
+import { coatOf } from "../terrain/coat";
 import { createReefChunks } from "../terrain/reef-chunks";
 import { seatGrowth } from "../terrain/seat";
 import { createSeabed } from "../terrain/seabed";
-import { placeExtras } from "../growth/extras";
+import { placeExtras, plantNaturally } from "../growth/extras";
 import { openness, SPECIES, speciesOf } from "../growth/zoo";
 import { createCorals } from "../growth/render";
 import { createShag } from "../growth/shag";
@@ -40,6 +41,7 @@ import {
   animalPipeline,
   supplePipeline,
   boidsPipeline,
+  choosePipeline,
   cullPipeline,
   diverPipeline,
   macroPipelines,
@@ -55,6 +57,7 @@ import { createTargets } from "../render/targets";
 import type { Groundwork } from "./groundwork";
 import type { FieldPlan } from "../terrain/field";
 import { createMagnifier } from "./magnify";
+import { isNatural } from "../materials/presets";
 import { createSurfaces } from "../materials/surfaces";
 import { createFinish } from "../render/finish";
 import { CUTOUT_POST } from "../shaders/post";
@@ -215,6 +218,7 @@ export function startScene(
       plan.layered ? surfaces.layered : surfaces.shader,
       plan.layered,
       o.animals === "graphic",
+      isNatural(site),
     ),
     boidsPipeline(
       dev,
@@ -226,8 +230,8 @@ export function startScene(
     zoo.fish.some((F) => F.motion)
       ? animalPipeline(dev, lit, o.animals === "graphic")
       : undefined,
-    softCoralPipeline(dev, lit),
-    reefPipeline(dev, lit),
+    softCoralPipeline(dev, lit, isNatural(site)),
+    reefPipeline(dev, lit, isNatural(site)),
     site.vegetation?.length || o.plant
       ? vegetationPipeline(dev, lit)
       : undefined,
@@ -238,6 +242,7 @@ export function startScene(
       lit,
       plan.layered ? surfaces.layered : surfaces.shader,
       plan.layered,
+      isNatural(site),
     ),
     zoo.schools.some((s) => s.fish.giant)
       ? boidsPipeline(
@@ -253,6 +258,7 @@ export function startScene(
       ? supplePipeline(dev, lit, o.animals === "graphic")
       : undefined,
     o.light === "sunlit" && !o.cutout ? createFinish(dev, fmt, lit) : undefined,
+    isNatural(site) ? choosePipeline(dev) : undefined,
   ]);
   compiling.catch(() => {}); // finish() hears of it; a build that failed first has no one waiting
 
@@ -323,12 +329,18 @@ export function buildScene(
   );
   const { FB } = pop;
   // Sponges and the like the prototype had none of, clear of the animals that sit on the rock.
-  const added = placeExtras(
-    T,
-    site,
-    inst,
-    pop.indiv.filter((f) => f.b === "rest" || f.b === "crawl").map((f) => f.p),
-  );
+  const resting = pop.indiv
+      .filter((f) => f.b === "rest" || f.b === "crawl")
+      .map((f) => f.p),
+    natural = isNatural(site),
+    added = (natural ? plantNaturally : placeExtras)(T, site, inst, resting);
+  // there the scattered growth only gave its places, and its anemones
+  if (natural)
+    inst.splice(
+      0,
+      inst.length,
+      ...inst.filter((o) => SPECIES[speciesOf(o)].data.kind === "anemone"),
+    );
 
   // Small animals, from streams of their own.
   // Pick a rotating subset of the site's own macro species for the macro rock (never invent species).
@@ -366,6 +378,12 @@ export function buildScene(
     firstId: zoo.fish.length,
     schedule: o.unscheduled ? undefined : { site, settings },
   });
+  // the corals' colours on the ground, for where they are too far off to be drawn
+  const coat = natural ? buf(dev, coatOf(T.V, added), VB | ST) : undefined,
+    rockCoat =
+      natural && rockV
+        ? buf(dev, new Uint32Array(rock.V.length / 8), VB)
+        : undefined;
   // Add the macro rock's small growth after createMacro so it never alters reef anemone hosts.
   added.push(...rock.growth);
   if (shown) settings.third = false;
@@ -410,7 +428,9 @@ export function buildScene(
   // A wreck or slope site's ground is drawn as it is, so there is nothing to shape or to seat.
   const rests: number[] = [];
   for (const f of pop.indiv)
-    if (f.b === "rest" || f.b === "perch") rests.push(...f.h, f.z * 0.5);
+    if (f.b === "rest" || f.b === "perch")
+      // the smallest are looked under a little beyond their own length
+      rests.push(...f.h, Math.max(0.25, f.z * 0.5));
     // a walker keeps within a couple of metres of home each way
     else if (f.b === "crawl") rests.push(...f.h, 2);
   // Small animals creep and hop within a few times their length of home, on the mesh's own surface. One on an
@@ -556,6 +576,7 @@ export function buildScene(
       v: rockV,
       i: rockI,
       h: rockH,
+      coat: rockCoat,
       species: rockSpecies.map((s) => s.key),
     },
     growth: { inst, added, vtx, corals },
@@ -567,6 +588,7 @@ export function buildScene(
     tv,
     ti,
     th,
+    coat,
     diver,
     dvb,
     dvn,
@@ -660,6 +682,7 @@ export function buildScene(
           settings.timeSlot,
         ),
       shadowStats: () => corals.shadowStats(),
+      counted: corals.counted,
     };
     window.__coral = corals.specimen;
     window.__plant = vegetation.specimen;
@@ -750,6 +773,7 @@ export function buildScene(
     pShag,
     pSupple,
     finishing,
+    pChoose,
   ]: Awaited<typeof compiling>): void => {
     // Bindings 8 and 9 are the distance field and its sampler, which every reef-facing pass reads.
     const lg = (p: GPURenderPipeline, ...x: GPUBindingResource[]) =>
@@ -790,7 +814,15 @@ export function buildScene(
     // The ground reads its points from a buffer: the reef mesh's, or a seabed tile's.
     ground = (points) =>
       reef
-        ? lg(sp.pT, B(gu), ...surfaces.bindings, B(points), B(reef.pin), B(ti))
+        ? lg(
+            sp.pT,
+            B(gu),
+            ...surfaces.bindings,
+            B(points),
+            B(reef.pin),
+            B(ti),
+            ...(coat ? [B(coat)] : []),
+          )
         : lg(sp.pSea!, B(gu), ...surfaces.bindings, B(points));
     // The seabed near the start is made now.
     seabed.update(
@@ -830,6 +862,7 @@ export function buildScene(
         { binding: 9, resource: smpl },
       ],
       curBuf,
+      pChoose,
     );
     if (pVeg) vegetation.use(pVeg, curBuf);
     if (pShag)
@@ -853,10 +886,10 @@ export function buildScene(
         await seatGrowth(
           dev,
           p[8]!,
-          T,
-          reef.pins,
+          reef.under,
           [...inst, ...added],
-          corals.footing,
+          // the rock is held stiller under the natural look's pieces, so they need not be sunk as far into it
+          (o) => corals.footing(o) * (o.own ? 0.5 : 1),
         ).catch((e) => {
           // closing while this waits rejects it, which is of no account then
           if (!stopped()) throw e;

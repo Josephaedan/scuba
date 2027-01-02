@@ -1112,4 +1112,24 @@ export const REEF: ReefData[] = [
       knob: 0.6,
     },
   }),
+  // The Knotted Fan as the tree of jointed branches it is, in place of a net: the natural look plants it
+  species({
+    id: "melithaea-tree",
+    listedOnly: true,
+    approximate: true,
+    name: "Knotted Fan Coral",
+    scientificName: "Melithaea ochracea",
+    kind: "sea-fan",
+    family: "gorgonian",
+    feeds: BY_GUESS.any,
+    size: [0.45, 1.1],
+    sway: 0.035,
+    lods: [
+      [2.85, 3.15],
+      [9.7, 10.3],
+    ],
+    habitat: { minDepth: 12, normalY: [-0.5, 0.7], sunShade: [1, 1] },
+    morphs: morphs(["#cc9c94", "#862a2c"]),
+    form: { planes: 1, mains: 7, width: 0.0046, deep: 1 },
+  }),
 ];

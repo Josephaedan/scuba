@@ -8,8 +8,9 @@ import type { Terrain } from "../terrain/mesh";
 import type { Growth } from "./place";
 import { rng } from "./rng";
 import { cubeKey } from "../maths/cells";
-import { placeWreckGrowth } from "./wreck";
-import { amount, grows, speciesIndex, SPECIES, suits } from "./zoo";
+import { stands } from "./stands";
+import { placeWreckGrowth, plantWreck } from "./wreck";
+import { amount, grows, speciesIndex, speciesOf, SPECIES, suits } from "./zoo";
 
 /** How many of each are wanted. */
 const WANT: [string, number][] = [
@@ -53,6 +54,59 @@ const RECORDED: [string, number][] = [
   ["anthopleura-sola", 18],
   ["metridium-farcimen", 22],
 ];
+
+/**
+ * Everything a site with the natural look grows but its anemones, which are among `inst`. On a reef it stands where the
+ * evenly scattered growth would have. `avoid` are places where an animal rests.
+ */
+export function plantNaturally(
+  T: Terrain,
+  site: Site,
+  inst: Growth[],
+  avoid: number[][],
+): Growth[] {
+  const isAnemone = (o: Growth) =>
+      SPECIES[speciesOf(o)].data.kind === "anemone",
+    anemones = inst.filter(isAnemone);
+  if (T.field.ships.length) return plantWreck(T, anemones, avoid);
+  const even = placeExtras(T, site, inst, avoid),
+    more = even.filter(isAnemone),
+    grown = stands(
+      [...inst, ...even].filter((o) => !isAnemone(o)),
+      T.field,
+      [...anemones, ...more],
+      avoid,
+      () => true,
+    );
+  onNearest(T, grown);
+  return [...more, ...grown];
+}
+
+/** Gives each piece the vertex now nearest to it, for a stand's pieces have moved along the rock. */
+function onNearest(T: Terrain, pieces: Growth[]): void {
+  const cells = new Map<number, number[]>(),
+    { V, reefN } = T,
+    at = (x: number) => Math.floor(x / 0.6);
+  for (let i = 0; i < reefN; i++) {
+    const k = cubeKey(V[i * 8] / 0.6, V[i * 8 + 1] / 0.6, V[i * 8 + 2] / 0.6);
+    cells.get(k)?.push(i) ?? cells.set(k, [i]);
+  }
+  for (const o of pieces) {
+    const [x, y, z] = o.p;
+    let best = Infinity;
+    for (let a = -1; a < 2; a++)
+      for (let b = -1; b < 2; b++)
+        for (let c = -1; c < 2; c++)
+          for (const i of cells.get(cubeKey(at(x) + a, at(y) + b, at(z) + c)) ??
+            []) {
+            const d =
+              (V[i * 8] - x) ** 2 +
+              (V[i * 8 + 1] - y) ** 2 +
+              (V[i * 8 + 2] - z) ** 2;
+            if (d < best) ((best = d), (o.at = i));
+          }
+  }
+}
 
 /** `avoid` are places where an animal rests. */
 export function placeExtras(

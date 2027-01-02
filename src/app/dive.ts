@@ -4,6 +4,7 @@ import { createArrival, type DiverView, type Intro } from "./arrival";
 import { parseSite, SiteError, type Site } from "../config/parse";
 import { bindControls } from "../input/controls";
 import { openGpu, type Gpu } from "../render/gpu";
+import type { Rehearsal } from "../render/rehearse";
 import { trackResources } from "../render/resources";
 import { createStage, type Stage } from "../ui/stage";
 import { createFrame } from "./frame";
@@ -258,10 +259,22 @@ class Session {
     const frame = createFrame(scene, arrival);
     const tick = (now: number): void => {
       if (this.released) return;
+      let rehearsal: Rehearsal | undefined;
       try {
-        frame(now);
+        rehearsal = frame(now);
       } catch (e) {
         onFault(e);
+        return;
+      }
+      if (rehearsal) {
+        const next = () => {
+          if (this.released) return;
+          // the wait was no slow frame
+          scene.clock.last = performance.now();
+          this.raf = requestAnimationFrame(tick);
+        };
+        // a card that is lost meanwhile ends the dive by itself
+        rehearsal.run(() => this.released).then(next, next);
         return;
       }
       // Asked for before the events, so that a listener that closes the dive cancels it.
@@ -367,9 +380,9 @@ export function createDive(
     emit("error", { error });
   }
 
-  function lost(s: Session): void {
+  function lost(s: Session, error: DiveError): void {
     // A loss during loading is reported by load() itself.
-    if (s.scene) fail(s, "device-lost", new DiveError("device-lost", LOST));
+    if (s.scene) fail(s, "device-lost", error);
   }
 
   function faulted(s: Session, e: unknown): void {
@@ -433,6 +446,9 @@ export function createDive(
       discard("replaced");
       // A listener to "ended" may have loaded or closed in the meantime.
       if (mine !== loads || closed) return null;
+      // Made before there is a dive: an error holds all that the functions it was made in can reach, for its stack,
+      // and a page that keeps this one would keep the closed dive.
+      const onLoss = new DiveError("device-lost", LOST);
       const s = new Session(element);
       if (options.cutout) {
         element.style.background = "transparent";
@@ -465,7 +481,7 @@ export function createDive(
             "no-webgpu",
             "No WebGPU graphics adapter is available in this browser.",
           );
-        s.own(gpu, () => lost(s));
+        s.own(gpu, () => lost(s, onLoss));
         // Lets the message paint before the build blocks the page.
         await new Promise((r) => setTimeout(r, 40));
         if (superseded()) return null;

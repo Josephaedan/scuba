@@ -47,6 +47,7 @@ function spots(
   habitat: Hosted,
   sp: number,
   variant: number,
+  natural: boolean,
 ): Spot[] {
   let cache = caches.get(growth);
   if (!cache) caches.set(growth, (cache = new Map()));
@@ -55,7 +56,7 @@ function spots(
   if (got) return got;
   got = [];
   const fan = habitat === "fan",
-    v = SPECIES[sp].mesh(variant, 1).v,
+    v = SPECIES[sp].mesh(variant, 1, false, natural).v,
     stride = fan ? STRIDE : REEF_STRIDE,
     part = fan ? PART.branch : SKIN.cupWall,
     [lo, hi] = fan
@@ -114,7 +115,7 @@ export function mountOn(
   r: number,
 ): Mount | undefined {
   const sp = speciesOf(host),
-    list = spots(growth, habitat, sp, variantOf(host, sp));
+    list = spots(growth, habitat, sp, variantOf(host, sp), !!host.own);
   if (!list.length) return undefined;
   const s = list[Math.floor(r * list.length)];
   return { host, local: s.p, out: s.n, along: s.along };

@@ -67,6 +67,8 @@ const readJson = (path) =>
   JSON.parse(readFileSync(resolve(root, path), "utf8"));
 const site = readJson("sites/richelieu-rock.json");
 site.species = site.species.filter((s) => s.stream !== "own");
+// The natural look plants the growth anew and shapes the rock another way, so the site is compared without it.
+delete site.surfaces;
 // The site's counts have been refreshed since the prototype was built, so its own counts are given back.
 const prototypeRecords = readJson("scripts/prototype-records.json");
 for (const s of site.species) s.records = prototypeRecords[s.id];
@@ -200,8 +202,11 @@ const syntheticFrames = () => {
     rafQ.push(cb);
     return rafQ.length;
   };
-  window.__step = (n) => {
+  window.__step = async (n) => {
     for (let i = 0; i < n; i++) {
+      // The build waits for the card after its first frame (src/render/rehearse.ts). The clock stands still meanwhile.
+      for (let w = 0; !rafQ.length && w < 2000; w++)
+        await new Promise((r) => setTimeout(r, 5));
       window.__now += 1000 / 60;
       const cb = rafQ.shift();
       if (!cb) return i;

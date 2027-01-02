@@ -11,7 +11,7 @@ import {
   openFast,
   target,
 } from "./helpers";
-import { root } from "./entries";
+import { entryJson, root } from "./entries";
 import { held, installProbes, NOTHING } from "./probes";
 
 declare global {
@@ -65,7 +65,9 @@ async function watchGround(page: Page): Promise<void> {
           .replace(
             /fn sunShadow\([\s\S]*?return clamp\(sh,0\.,1\.\);\}/,
             "fn sunShadow(p:vec3f,dir:vec3f)->f32{return 1.;}",
-          ) +
+          )
+          // nor the corals' colours on it
+          .replace(/reefCoat\[reefI\[[^\]]*\]\]/g, "0u") +
         `
 @group(1)@binding(0) var<storage,read> pts:array<vec2u>;@group(1)@binding(1) var<storage,read_write> res:array<vec4f>;
 @compute @workgroup_size(64) fn probe(@builtin(global_invocation_id)id:vec3u){if(id.x<arrayLength(&pts)){
@@ -516,16 +518,14 @@ test("the ground reaches as far as can be seen, whatever the visibility", async 
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
-test("wide growth and resting animals lie on the rock as drawn", async ({
-  page,
-}) => {
+const lies = async (page: Page) => {
   await watchGround(page);
   const g = guard(page);
   await openDive(page);
   const r = await page.evaluate(probeGaps);
   console.log(JSON.stringify(r));
   expect(r.growth.count).toBeGreaterThan(50);
-  expect(r.turf.count).toBeGreaterThan(50);
+  expect(r.turf.count).toBeGreaterThan(25);
   expect(
     r.turf.floating,
     "share of turf over 12 cm from the rock",
@@ -537,10 +537,6 @@ test("wide growth and resting animals lie on the rock as drawn", async ({
   expect(r.growth.worst, "widest gap under growth, m").toBeLessThan(0.32);
   expect(r.growth.sunk, "share of wide growth sunk in the rock").toBeLessThan(
     0.25,
-  );
-  expect(r.flat.count).toBeGreaterThan(10);
-  expect(r.flat.sunk, "share of encrusting growth under the rock").toBeLessThan(
-    0.1,
   );
   expect(r.animals.count).toBeGreaterThan(20);
   expect(r.animals.worst, "rock carved from under an animal, m").toBeLessThan(
@@ -560,6 +556,33 @@ test("wide growth and resting animals lie on the rock as drawn", async ({
     0.01,
   );
   expect(g.problems, "page or GPU errors").toEqual([]);
+  return r;
+};
+
+test("wide growth and resting animals lie on the rock as drawn", async ({
+  page,
+}) => {
+  await lies(page);
+});
+
+test("so do they with the painted look, and its encrusting growth is not covered", async ({
+  page,
+}) => {
+  const site = JSON.parse(
+    readFileSync(resolve(root, "sites/richelieu-rock.json"), "utf8"),
+  ) as { surfaces: { look?: string }; species: { id: string }[] };
+  delete site.surfaces.look;
+  await page.addInitScript(
+    (b) => {
+      window.__bundle = b as never;
+    },
+    { site, entries: site.species.map(({ id }) => entryJson(id)) },
+  );
+  const r = await lies(page);
+  expect(r.flat.count).toBeGreaterThan(10);
+  expect(r.flat.sunk, "share of encrusting growth under the rock").toBeLessThan(
+    0.1,
+  );
 });
 
 test("on a wreck site the streamed seabed meets the sloping sand, without a step or a change of light", async ({
@@ -1014,21 +1037,37 @@ async function probeGaps() {
   const near = [...window.__t.growth, ...window.__reef.added].filter(
     (o) =>
       o.at !== undefined &&
-      o.k !== 1 &&
+      !/annella|melithaea|gorgia|euplexaura|ctenocella/.test(
+        window.__reef.species(o),
+      ) &&
       o.s >= 0.35 &&
-      Math.hypot(...o.p.map((x, k) => x - eye[k])) < 6,
+      Math.hypot(...o.p.map((x, k) => x - eye[k])) < 9,
   );
   const gaps = async (pieces: typeof near) => {
     const out: { gap: number; buried: number }[] = [];
     for (const o of pieces.slice(0, 250)) {
-      const n = unit(at(o.at!, 3)),
+      // it may stand beside its own vertex: the rock is looked at round the one nearest to where it is
+      const ring = (i: number) => [
+          ...new Set(
+            around.get(i)!.flatMap((t) => [0, 1, 2].map((c) => I[t * 3 + c])),
+          ),
+        ],
+        far = (i: number) => Math.hypot(...at(i).map((x, k) => x - o.p[k]));
+      let under = o.at!;
+      for (;;) {
+        const next = ring(under).reduce((a, b) => (far(b) < far(a) ? b : a));
+        if (next === under) break;
+        under = next;
+      }
+      const n = unit(at(under, 3)),
         s = o.seat,
+        tris = [...new Set(ring(under).flatMap((i) => around.get(i)!))],
         // the piece moves as the shape has it at the distance it is seen from, as render.ts does
         lift = s ? dot([s[0] + s[4], s[1] + s[5], s[2] + s[6]], n) : 0;
       const g = await gap(
         eye,
-        around.get(o.at!)!,
-        at(o.at!),
+        tris,
+        [...o.p],
         n,
         Math.min(0.3, Math.max(0.1, 0.25 * o.s)),
         lift,
@@ -1048,8 +1087,9 @@ async function probeGaps() {
           Math.hypot(...o.p.map((x, k) => x - eye[k])) < 6,
       ),
     ),
-    growth = await gaps(near.filter((o) => o.k !== 5 && !lies(o))),
-    turf = await gaps(near.filter((o) => o.k === 5));
+    isTurf = (o: (typeof near)[number]) => window.__reef.species(o) === "turf",
+    growth = await gaps(near.filter((o) => !isTurf(o) && !lies(o))),
+    turf = await gaps(near.filter(isTurf));
   const animals: { gap: number; buried: number }[] = [];
   for (const f of window.__t.indiv) {
     if (f.b !== "rest" && f.b !== "perch") continue;

@@ -1,14 +1,15 @@
 // Render and compute pipelines. Attribute layouts and blend settings are the prototype's, unchanged.
 import { ANIMAL, MOUTH } from "../shaders/animal";
 import { boidShader } from "../shaders/boids";
-import { REEF } from "../shaders/reef";
-import { SOFTCORAL } from "../shaders/softcoral";
+import { CHOOSE } from "../shaders/choose";
+import { reefShader } from "../shaders/reef";
+import { softCoralShader } from "../shaders/softcoral";
 import { VEGETATION } from "../shaders/vegetation";
 import { DIVER } from "../shaders/diver";
 import { FISH, CULL, SUPPLE_FISH } from "../shaders/fish";
 import { graphic } from "../shaders/graphic";
 import { MACRO, MACRO_SHADE } from "../shaders/macro";
-import { MACRO_ROCK_VS } from "../macro/rock";
+import { macroRockVs } from "../macro/rock";
 import { STRIDE } from "../macro/mesh";
 import { POST } from "../shaders/post";
 import { SKY } from "../shaders/sky";
@@ -16,6 +17,12 @@ import { shag } from "../shaders/shag";
 import { SNOW } from "../shaders/snow";
 import { TERRAIN_DEPTH } from "../shaders/terrain";
 import { DF, HF, mod } from "./gpu";
+
+/** The corals' colours on a wreck's ground, where it has the natural look (terrain/coat.ts). */
+const COAT_BUFFER: GPUVertexBufferLayout = {
+  arrayStride: 4,
+  attributes: [{ shaderLocation: 4, offset: 0, format: "unorm8x4" }],
+};
 
 /* Every pipeline here is compiled off the graphics process's main thread, side by side. Compiled in place they
    queued behind each other, and everything else sent to the card waited. A dive closed while they compile is
@@ -104,10 +111,11 @@ export interface Pipelines {
 export function softCoralPipeline(
   dev: GPUDevice,
   query: string,
+  natural = false,
 ): Promise<GPURenderPipeline> {
   return pipe(
     dev,
-    SOFTCORAL + query,
+    softCoralShader(natural) + query,
     "soft coral",
     [
       { arrayStride: 40, attributes: fl([0, 3], [1, 3], [2, 2], [3, 2]) },
@@ -125,10 +133,11 @@ export function softCoralPipeline(
 export function reefPipeline(
   dev: GPUDevice,
   query: string,
+  natural = false,
 ): Promise<GPURenderPipeline> {
   return pipe(
     dev,
-    REEF + query,
+    reefShader(natural) + query,
     "reef growth",
     [
       {
@@ -216,6 +225,8 @@ export function scenePipelines(
   layered: boolean,
   /** The animals in the graphic look. */
   drawn: boolean,
+  /** The ground in the natural look. */
+  natural: boolean,
 ) {
   const ground = terrain;
   // The ground, reef and seabed alike. Each instance is a triangle of the reef mesh, or marks a seabed tile.
@@ -228,6 +239,7 @@ export function scenePipelines(
         ? [
             { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
             { arrayStride: 12, attributes: fl([3, 3]) },
+            ...(natural ? [COAT_BUFFER] : []),
           ]
         : [
             {
@@ -290,6 +302,19 @@ export function seatPipeline(
       compute: {
         module: mod(dev, terrain + query, "seat"),
         entryPoint: "seat",
+      },
+    }),
+  );
+}
+
+/** Chooses which growth is drawn (shaders/choose.ts). Made only for the natural look. */
+export function choosePipeline(dev: GPUDevice): Promise<GPUComputePipeline> {
+  return quiet(
+    dev.createComputePipelineAsync({
+      layout: "auto",
+      compute: {
+        module: mod(dev, CHOOSE, "choose growth"),
+        entryPoint: "choose",
       },
     }),
   );
@@ -377,8 +402,9 @@ export function macroRockPipeline(
   query: string,
   terrain: string,
   layered: boolean,
+  natural: boolean,
 ): Promise<GPURenderPipeline> {
-  const code = (layered ? terrain : terrain + MACRO_ROCK_VS) + query;
+  const code = (layered ? terrain : terrain + macroRockVs(natural)) + query;
   return pipe(
     dev,
     code,
@@ -387,6 +413,7 @@ export function macroRockPipeline(
       ? [
           { arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) },
           { arrayStride: 12, attributes: fl([3, 3]) },
+          ...(natural ? [COAT_BUFFER] : []),
         ]
       : [{ arrayStride: 32, attributes: fl([0, 3], [1, 3], [2, 2]) }],
     { vs: layered ? "vs" : "vsMacroRock" },

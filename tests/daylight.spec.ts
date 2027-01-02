@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { DEFAULT_SURFACES } from "../src/materials/presets";
 import { CLARITY, sight } from "../src/lighting/sight";
 import { COMMON } from "../src/shaders/common";
-import { FLESH } from "../src/shaders/flesh";
+import { flesh } from "../src/shaders/flesh";
 import { FINISH, FINISH_QUARTER } from "../src/shaders/finish";
 import { SNOW } from "../src/shaders/snow";
 import { surfaceWgsl } from "../src/shaders/surfaces";
@@ -33,7 +33,7 @@ test("sight follows the visibility the conditions give, and is longer", () => {
 test("each change of light still finds the shader text it replaces, in every water", () => {
   const all = [
     COMMON,
-    FLESH,
+    flesh(),
     FINISH,
     FINISH_QUARTER,
     SNOW,

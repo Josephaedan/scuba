@@ -5,6 +5,7 @@ import { hypot3 } from "../maths/hypot";
 import type { Growth } from "../growth/place";
 import { onTriangle } from "../macro/surface";
 import type { Vec3 } from "../maths/types";
+import { cross, len, sub } from "../maths/vec";
 import type { Terrain } from "./mesh";
 import { COARSE, FINE, CARVE } from "../shaders/detail";
 import { ST, VB } from "../render/gpu";
@@ -15,6 +16,12 @@ const TURF_PIN = 0.6,
 /** Growth this large, but for fans, which touch only at their stem, has the points around it held back too. */
 const WIDE = 0.6,
   RING_PIN = 0.65;
+/** The same for a piece of the natural look, which may stand beside its vertex, at the corners of what it covers, and for one too small to. */
+const STOOD_PIN = 0.4,
+  SMALL_PIN = 0.65,
+  /** What it covers: this share of its size, but no further than this, m. */
+  COVER = 0.25,
+  COVERED = 0.3;
 /** The spacing of the reef mesh's points, m. */
 const PIN_CELL = 0.45;
 /** Side of a chunk, m. */
@@ -108,6 +115,80 @@ function holdUnder(
     });
     if (reached) pins[i] = pins[j] = pins[k] = 0;
   }
+}
+
+/** Where a piece of growth stands: the corners of its triangle and how much each counts there. */
+interface Stand {
+  corners: number[];
+  share: number[];
+}
+
+/**
+ * Finds the triangle under each piece of the natural look, which may stand beside its vertex (growth/stands.ts), and holds the rock back at
+ * the corners of all it covers: held only at its vertex, the rock could drop a whole step from under it.
+ */
+function holdStands(
+  pins: Float32Array,
+  V: Float32Array,
+  I: Uint32Array,
+  reefN: number,
+  pieces: Growth[],
+): Map<Growth, Stand> {
+  // Each piece is listed in every cube that a triangle under it can have its middle in, so that a triangle, of which
+  // there are a quarter of a million, looks in one cube only. From its middle to its furthest corner, and then to the
+  // edge of the widest cover, is `reach`.
+  const reach = PIN_CELL * 1.2 + COVERED,
+    cells = new Map<number, number[]>(),
+    key = (x: number, y: number, z: number) =>
+      ((Math.floor(x / reach) + 1024) * 2048 + Math.floor(y / reach) + 1024) *
+        2048 +
+      Math.floor(z / reach) +
+      1024,
+    covers = pieces.map((o) => Math.min(COVERED, COVER * o.s)),
+    nearest = pieces.map(() => Infinity),
+    found = new Map<Growth, Stand>();
+  pieces.forEach(({ p: [x, y, z] }, i) => {
+    for (let a = -1; a < 2; a++)
+      for (let b = -1; b < 2; b++)
+        for (let c = -1; c < 2; c++) {
+          const k = key(x + a * reach, y + b * reach, z + c * reach);
+          cells.get(k)?.push(i) ?? cells.set(k, [i]);
+        }
+  });
+  const corner = (i: number): Vec3 => [V[i * 8], V[i * 8 + 1], V[i * 8 + 2]];
+  for (let t = 0; t < I.length; t += 3) {
+    const i = I[t],
+      j = I[t + 1],
+      k = I[t + 2];
+    if (i >= reefN || j >= reefN || k >= reefN) continue;
+    const x = (V[i * 8] + V[j * 8] + V[k * 8]) / 3,
+      y = (V[i * 8 + 1] + V[j * 8 + 1] + V[k * 8 + 1]) / 3,
+      z = (V[i * 8 + 2] + V[j * 8 + 2] + V[k * 8 + 2]) / 3;
+    const here = cells.get(key(x, y, z));
+    if (!here) continue;
+    for (const m of here) {
+      const o = pieces[m],
+        p = o.p as Vec3;
+      if (hypot3(p[0] - x, p[1] - y, p[2] - z) > reach) continue;
+      const A = corner(i),
+        B = corner(j),
+        C = corner(k),
+        q = onTriangle(p, A, B, C),
+        far = hypot3(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+      if (far < nearest[m]) {
+        nearest[m] = far;
+        const all = len(cross(sub(B, A), sub(C, A))) || 1,
+          u = len(cross(sub(q, A), sub(C, A))) / all,
+          v = len(cross(sub(B, A), sub(q, A))) / all;
+        found.set(o, { corners: [i, j, k], share: [1 - u - v, u, v] });
+      }
+      if (o.s >= COVERED && far < covers[m])
+        for (const at of [i, j, k]) pins[at] = Math.min(pins[at], STOOD_PIN);
+    }
+  }
+  for (const { corners } of found.values())
+    for (const at of corners) pins[at] = Math.min(pins[at], SMALL_PIN);
+  return found;
 }
 
 /**
@@ -204,15 +285,24 @@ export function createReefChunks(
   }
   const pins = pinsFor(V, reefN, rests);
   holdUnder(pins, V, I, reefN, still);
-  // Growth stands on the mesh's points, which are carved less.
-  for (const o of growth)
-    if (o.at !== undefined)
-      pins[o.at] = Math.min(pins[o.at], o.k === 5 ? TURF_PIN : PIN);
+  const at = growth.filter((o) => o.at !== undefined),
+    stands = holdStands(
+      pins,
+      V,
+      I,
+      reefN,
+      // only the natural look's pieces have colours of their own
+      at.filter((o) => o.own),
+    );
+  // Other growth stands on the mesh's points, which are carved less.
+  for (const o of at)
+    if (!stands.has(o))
+      pins[o.at!] = Math.min(pins[o.at!], o.k === 5 ? TURF_PIN : PIN);
   // and under the widest, so are the points around
   const wide = new Uint8Array(reefN);
-  for (const o of growth)
-    if (o.at !== undefined && o.k !== 5 && o.k !== 1 && o.s >= WIDE)
-      wide[o.at] = 1;
+  for (const o of at)
+    if (!stands.has(o) && o.k !== 5 && o.k !== 1 && o.s >= WIDE)
+      wide[o.at!] = 1;
   for (let t = 0; t < I.length; t += 3)
     if (wide[I[t]] || wide[I[t + 1]] || wide[I[t + 2]])
       for (let c = 0; c < 3; c++)
@@ -229,7 +319,19 @@ export function createReefChunks(
   const nearest = (a: Chunk, b: Chunk) => a.distance - b.distance;
   return {
     pin,
-    pins,
+    /** The rock at the very place where a piece stands: its normal, then how much of the fine shape it takes. */
+    under(o: Growth): number[] {
+      const { corners, share } = stands.get(o) ?? {
+          corners: [o.at!],
+          share: [1],
+        },
+        sum = (of: (at: number) => number) =>
+          corners.reduce((s, at, c) => s + of(at) * share[c], 0);
+      return [
+        ...[3, 4, 5].map((k) => sum((at) => V[at * 8 + k])),
+        sum((at) => pins[at]),
+      ];
+    },
     chunks,
     /**
      * Chooses what to draw from `eye`, looking along F, with `half` the angle from F to a corner of the view.

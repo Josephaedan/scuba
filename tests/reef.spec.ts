@@ -421,30 +421,36 @@ test("polyps open at night: sun corals are mostly closed by day", async ({
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
-for (const id of ["dipsastraea"]) {
-  test(`${id} changes detail by distance through a dithered crossfade`, async ({
+// On a site with the painted look, and one whose lobes the natural look shapes, which keeps its near shape for longer.
+for (const [id, site, a, b] of [
+  ["dipsastraea", "usat-liberty", 2.85, 3.15],
+  ["dipsastraea", "richelieu-rock", 4, 4.5],
+] as const) {
+  test(`${id} at ${site} changes detail by distance through a dithered crossfade`, async ({
     page,
   }) => {
     const g = guard(page);
-    await openDive(page, `${base}?coral=${id}&torch=0&hud=0`);
+    await openDive(page, `${base}?site=${site}&coral=${id}&torch=0&hud=0`);
     await freeze(page, true);
     const at = async (lodDistance: number) => {
       const drawn = await set(page, { angle: 0, still: true, lodDistance });
       return { drawn, image: await page.screenshot() };
     };
-    const [a, b] = [2.85, 3.15];
     const near = await at(a - 0.5),
       again = await at(a - 0.5),
       justIn = await at(a + 0.02),
       half = await at((a + b) / 2),
-      middle = await at(4.5);
+      middle = await at(b + 1.35);
     expect(near.drawn).toEqual([{ level: 0, fade: 1 }]);
     expect(half.drawn.map((d) => d.level)).toEqual([0, 1]);
     expect(middle.drawn).toEqual([{ level: 1, fade: 1 }]);
     const noise = (await compare(page, near.image, again.image)).share,
       step = (await compare(page, near.image, justIn.image)).share,
       swap = (await compare(page, near.image, middle.image)).share;
-    expect(swap, "the two levels do differ").toBeGreaterThan(noise + 0.005);
+    // the lobes of the natural look hardly change between the two
+    expect(swap, "the two levels do differ").toBeGreaterThan(
+      noise + (site === "richelieu-rock" ? 0.002 : 0.005),
+    );
     expect(step).toBeLessThan(noise + (swap - noise) * 0.2);
     expect(g.problems, "page or GPU errors").toEqual([]);
   });

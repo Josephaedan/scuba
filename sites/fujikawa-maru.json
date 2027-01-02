@@ -13,6 +13,7 @@
     "source": "OpenStreetMap node 4031617721 (7.34458 N, 151.88444 E); McFadyen cites bridge at 7.34464 N, 151.88486 E; Wikipedia cites 7.34667 N, 151.89000 E"
   },
   "surfaces": {
+    "look": "natural",
     "wreck": [
       {
         "material": "coralline",
