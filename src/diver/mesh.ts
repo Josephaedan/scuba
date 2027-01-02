@@ -1,17 +1,22 @@
-// Diver mesh, polygonised from one smooth distance function.
+// Diver Model Variant 4: "GTA 6 Realistic / Modern Technical-Recreational Diver"
+// Photorealistic open-world technical diver with true-to-life wetsuit/drysuit proportions,
+// 3D sculpted thigh cargo pockets, raised knee pads, heavy-duty treaded dive booties,
+// 3D frameless mask + nose pocket + wide strap, detailed second-stage regulator with exhaust tees,
+// stainless backplate & donut wing BCD rig with continuous harness & weight blocks,
+// dual-band AL80 cylinder with DIN first-stage & wireless transmitter, wrist computer & compass,
+// and short, wide heavy-duty Scubapro Jet Fin silhouette with spring heel straps.
+import { BLADE_FROM, BLADE_LENGTH } from "./fin";
 import { hypot3 } from "../maths/hypot";
 import type { Vec3, Vec } from "../maths/types";
 import {
   ACC,
   BN,
-  DARK,
   FA,
   FOREARM,
   GREY,
   HIP,
   INFLATOR_REST_Z,
   KNE,
-  METAL,
   SD,
   SHO,
   TANK,
@@ -82,7 +87,6 @@ export function diverMesh() {
   const V: number[] = [],
     MAT = MAT_IDS;
   const vtx = (p: Vec, n: Vec, col: Vec, w: number[], m: number, flex = 0) =>
-    // element by element: spreading each array makes a great deal of garbage
     V.push(
       p[0],
       p[1],
@@ -122,7 +126,7 @@ export function diverMesh() {
         (C - A + f * (2 * A - 5 * B + 4 * C - D + f * (3 * (B - C) + D - A)))
     );
   };
-  // a limb: radius and sideways offset vary smoothly along a straight axis
+  // A limb: radius and sideways offset vary smoothly along a straight axis.
   const limb = (
     a: Vec,
     b: Vec,
@@ -146,33 +150,42 @@ export function diverMesh() {
       m = hypot3(v[0] / r[0] ** 2, v[1] / r[1] ** 2, v[2] / r[2] ** 2);
     return (k * (k - 1)) / (m || 1);
   };
-  // Fuller, athletic, clean-silhouette torso with a swimmer's proportions:
-  // broad rounded shoulders tapering to a trim waist and slim hips (hips ~62% of shoulder width).
+
+  // ==================== 1. REALISTIC HUMAN / DRYSUIT-WETSUIT BODY SDF ====================
+  // True-to-life athletic proportions with 7mm semi-dry / neoprene bulk:
+  // broader anatomical ribcage & traps, defined chest, realistic waist/hip volume,
+  // realistic hooded cranium (no stylized crest), ears under hood, and rolled neck seal.
   const TW = [
-      0.108, 0.118, 0.116, 0.114, 0.116, 0.132, 0.154, 0.168, 0.158, 0.116,
+      0.114, 0.124, 0.122, 0.12, 0.124, 0.142, 0.164, 0.178, 0.164, 0.114,
     ],
     TB = [
-      -0.01, -0.008, -0.006, -0.004, -0.002, 0.001, 0.005, 0.008, 0.01, 0.009,
+      -0.012, -0.009, -0.006, -0.003, -0.001, 0.002, 0.006, 0.009, 0.011, 0.01,
     ];
   const torso = (q: Vec) => {
-    const t = clamp((q[1] + 0.065) / 0.545, 0, 1),
+    const t = clamp((q[1] + 0.068) / 0.555, 0, 1),
       w = cub(TW, t),
-      // Sleek pelvis depth in Z so the buttocks stay flat and flow smoothly into the back & thighs.
-      depth = 1.72 - 0.34 * ss(0.12, 0.72, t),
+      // Realistic ribcage depth & slight anterior chest/pectoral fullness at t ~ 0.62..0.82
+      pec = Math.exp(-Math.pow((t - 0.72) / 0.16, 2)) * ss(0.02, -0.08, q[2]),
+      depth = 1.62 - 0.32 * ss(0.12, 0.74, t) - 0.1 * pec,
       z = (q[2] - cub(TB, t)) * depth,
-      y = q[1] - clamp(q[1], -0.065, 0.48);
-    return (hypot3(q[0], y * 1.15, z) - w) * 0.8;
+      y = q[1] - clamp(q[1], -0.068, 0.487);
+    return (hypot3(q[0], y * 1.14, z) - w) * 0.8;
   };
-  const skull = ell([0, 0.678, 0.006], [0.072, 0.092, 0.092]),
-    jaw = ell([0, 0.622, -0.028], [0.05, 0.048, 0.056]),
-    visor = ell([0, 0.684, -0.058], [0.068, 0.04, 0.048]),
-    crest = limb([0, 0.706, 0.022], [0, 0.726, 0.088], [0.052, 0.044, 0.032]),
+  // Realistic hooded human head: anatomical cranium, brow ridge, jawline, ear outlines under hood,
+  // and a slightly proud rolled neoprene neck seal at y ~ 0.53.
+  const skull = ell([0, 0.684, 0.008], [0.075, 0.094, 0.095]),
+    occiput = ell([0, 0.692, 0.036], [0.066, 0.076, 0.072]),
+    jaw = ell([0, 0.622, -0.028], [0.052, 0.048, 0.058]),
+    earL = ell([-0.074, 0.674, 0.01], [0.016, 0.028, 0.022]),
+    earR = ell([0.074, 0.674, 0.01], [0.016, 0.028, 0.022]),
     neck = limb(
-      [0, 0.44, 0.01],
-      [0, 0.635, 0.01],
-      [0.068, 0.048, 0.044, 0.046],
-    );
-  // Fuller, sculpted legs: strong thigh -> soft rounded knee -> distinct calf curve -> solid ankle.
+      [0, 0.445, 0.01],
+      [0, 0.635, 0.008],
+      [0.072, 0.052, 0.048, 0.049],
+    ),
+    neckSeal = ell([0, 0.534, 0.006], [0.064, 0.021, 0.062]);
+
+  // Anatomical legs with 7mm wetsuit/drysuit bulk: strong quads, distinct knees, muscular calves, solid ankles.
   const legs = [-1, 1].map((s) => {
     const h = sd(s, HIP),
       k = sd(s, KNE),
@@ -186,20 +199,21 @@ export function diverMesh() {
       th: limb(
         h,
         k,
-        [0.068, 0.08, 0.082, 0.074, 0.064, 0.057, 0.055],
-        [-0.014, -0.01, -0.008, -0.006, -0.003, 0, 0],
+        [0.073, 0.086, 0.088, 0.08, 0.069, 0.061, 0.058],
+        [-0.014, -0.01, -0.008, -0.005, -0.002, 0, 0],
         [0, 0, 1],
       ),
       sh: limb(
         k,
         a,
-        [0.053, 0.058, 0.063, 0.056, 0.046, 0.038, 0.035, 0.033],
-        [0, 0.007, 0.014, 0.012, 0.006, 0.002, 0, 0],
+        [0.057, 0.062, 0.067, 0.059, 0.049, 0.041, 0.039, 0.038],
+        [0, 0.008, 0.016, 0.013, 0.007, 0.003, 0, 0],
         B,
       ),
     };
   });
-  // Fuller, sculpted arms: rounded deltoid shoulder -> bicep -> soft elbow -> tapered forearm -> wrist.
+
+  // Anatomical arms with fuller deltoid cap, bicep/tricep volume, and tapered forearm/wrist seal.
   const arms = [-1, 1].map((s) => {
     const h = sd(s, SHO),
       e = off3(h, sd(s, UA), 0.295),
@@ -209,21 +223,25 @@ export function diverMesh() {
       h,
       e,
       w,
-      up: limb(h, e, [0.06, 0.058, 0.054, 0.05, 0.046, 0.044]),
-      fo: limb(e, w, [0.044, 0.048, 0.044, 0.038, 0.032, 0.028]),
+      up: limb(h, e, [0.066, 0.063, 0.058, 0.053, 0.049, 0.047]),
+      fo: limb(e, w, [0.047, 0.051, 0.046, 0.04, 0.034, 0.031]),
     };
   });
+
   const core = (q: Vec) => {
-    let d = sm(torso(q), neck(q), 0.055);
-    if (q[1] > 0.46)
-      d = sm(
-        d,
-        sm(sm(sm(skull(q), jaw(q), 0.05), crest(q), 0.048), visor(q), 0.014),
-        0.032,
-      );
+    let d = sm(torso(q), neck(q), 0.054);
+    if (q[1] > 0.48 && q[1] < 0.59) {
+      d = sm(d, neckSeal(q), 0.012);
+    }
+    if (q[1] > 0.46) {
+      let head = sm(sm(skull(q), occiput(q), 0.04), jaw(q), 0.042);
+      if (Math.abs(q[0]) > 0.045) {
+        head = sm(head, q[0] < 0 ? earL(q) : earR(q), 0.012);
+      }
+      d = sm(d, head, 0.03);
+    }
     return d;
   };
-  // Slightly softer crotch blend removes the specular crease down the inner thighs without widening hips.
   const leg = (l: Leg, q: Vec) => sm(l.th(q), l.sh(q), 0.034),
     arm = (a: Arm, q: Vec) => sm(a.up(q), a.fo(q), 0.034);
   const body = (q: Vec) => {
@@ -236,7 +254,8 @@ export function diverMesh() {
       d = sm(d, arm(arms[q[0] < 0 ? 0 : 1], q), 0.062);
     return d;
   };
-  // smooth polygoniser: surface nets, then every vertex is pulled onto the true surface
+
+  // Smooth surface-nets polygoniser with Newton projection onto exact iso-surface.
   const poly = (f: (q: Vec) => number, o: Vec, n: Vec, c: number) => {
     const X = n[0],
       XY = X * n[1],
@@ -248,22 +267,13 @@ export function diverMesh() {
     for (let k = 0; k < n[2]; k += 4)
       for (let j = 0; j < n[1]; j += 4)
         for (let i = 0; i < X; i += 4) {
-          if (
-            Math.abs(
-              f([
-                o[0] + (i + 1.5) * c,
-                o[1] + (j + 1.5) * c,
-                o[2] + (k + 1.5) * c,
-              ]),
-            ) >
-            c * 5.5
-          ) {
-            const v = f([
-              o[0] + (i + 1.5) * c,
-              o[1] + (j + 1.5) * c,
-              o[2] + (k + 1.5) * c,
-            ]);
-            if (v < 0)
+          const probe = f([
+            o[0] + (i + 1.5) * c,
+            o[1] + (j + 1.5) * c,
+            o[2] + (k + 1.5) * c,
+          ]);
+          if (Math.abs(probe) > c * 5.5) {
+            if (probe < 0)
               for (let a = k; a < Math.min(k + 4, n[2]); a++)
                 for (let b = j; b < Math.min(j + 4, n[1]); b++)
                   for (let d = i; d < Math.min(i + 4, X); d++)
@@ -293,7 +303,7 @@ export function diverMesh() {
         for (let i = 0; i < X - 1; i++) {
           const I = i + j * X + k * XY;
           let m = 0;
-          for (let c = 0; c < 8; c++) if (F[I + C[c]] < 0) m |= 1 << c;
+          for (let b = 0; b < 8; b++) if (F[I + C[b]] < 0) m |= 1 << b;
           if (!m || m === 255) continue;
           const s = [0, 0, 0];
           let w = 0;
@@ -306,7 +316,7 @@ export function diverMesh() {
                 t = u / (u - F[I + C[q]]);
               s[0] += (p & 1) + (b === 1 ? t : 0);
               s[1] += ((p >> 1) & 1) + (b === 2 ? t : 0);
-              s[2] += (p >> 2) + (b === 4 ? t : 0);
+              s[2] += ((p >> 2) & 1) + (b === 4 ? t : 0);
               w++;
             }
           let q = [
@@ -337,6 +347,7 @@ export function diverMesh() {
         }
     return { pos, nor, Q };
   };
+
   const emit = (M: Surface, at: (q: Vec, i: number) => Cell) => {
     const A = M.pos.map(at);
     for (const [a, b, c, d] of M.Q) {
@@ -345,6 +356,7 @@ export function diverMesh() {
         vtx(M.pos[i], M.nor[i], A[i].col, A[i].w, A[i].m);
     }
   };
+
   /** Bone weights of the skin nearest to a point, so that gear lying on the body moves with it. */
   let skinAt: (q: Vec) => number[];
   {
@@ -402,7 +414,7 @@ export function diverMesh() {
         w(0, (1 - h) * (1 - u));
       }
     });
-    // relax the bone weights over the surface so every joint bends as a curve
+    // Relax bone weights over the surface so every joint bends smoothly.
     const nb = near.map((s) => [...s]);
     for (let it = 0; it < 26; it++) {
       const T = new Float32Array(W.length);
@@ -416,46 +428,24 @@ export function diverMesh() {
       }
       W = T;
     }
-    // accent stripe: one tapering line from armpit to ankle, another down the arm. Stored as a smooth field, cut per pixel.
+    // Restrained technical-suit accent piping: crisp narrow trim along outer forearms & upper shoulder yoke.
     const lane = (q: Vec, i: number) => {
       const s = q[0] < 0 ? 0 : 1,
-        l = legs[s],
         a = arms[s],
         N = M.nor[i],
-        o = N[0] * (s ? 1 : -1),
         y = q[1];
-      let z = q[2],
-        w,
-        F;
-      if (y < -0.45) {
-        const v = sub(q, l.k);
-        z = dot(v, nrm([0, 0.49, 0.87]));
-        w = 0.0125 * (1 - ss(0, 0.37, dot(v, SD))) - 0.0035;
-      } else
-        w =
-          y > 0.14
-            ? 0.008 + 0.016 * ss(0.14, 0.38, y)
-            : 0.008 + 0.008 * ss(0.14, -0.04, y) - 0.007 * ss(-0.08, -0.45, y);
-      F =
-        w -
-        Math.abs(z - 0.002 - (y > 0.14 ? 0.028 * ss(0.14, 0.4, y) : 0)) -
-        0.06 * Math.max(0, 0.45 - o);
-      if (y < 0.22) return F;
-      F -= Math.max(0, y - 0.44) * 1.2 + Math.max(0, core(q)) * 0.8;
-      // over the shoulder and down the outer arm to a point at the elbow
+      if (y < 0.26) return -0.05;
       const t = dot(sub(q, a.h), sd(a.s, UA)),
-        O = nrm([a.s * 0.8, 0.5, 0.42]),
+        O = nrm([a.s * 0.82, 0.48, 0.35]),
         A =
-          (dot(N, O) - 0.42 - 0.62 * ss(-0.02, 0.28, t)) * 0.03 -
+          (dot(N, O) - 0.54 - 0.45 * ss(0.02, 0.26, t)) * 0.022 -
           Math.max(
             0,
-            len(sub(q, off3(a.h, sd(a.s, UA), Math.max(t, 0)))) - 0.05,
+            len(sub(q, off3(a.h, sd(a.s, UA), Math.max(t, 0)))) - 0.054,
           ) *
-            1.1 -
-          Math.max(0, t - 0.28) * 0.5,
-        k = 0.012,
-        h = Math.max(k - Math.abs(A - F), 0) / k;
-      return Math.max(A, F) + h * h * k * 0.25;
+            1.15 -
+          Math.max(0, t - 0.25) * 0.6;
+      return A;
     };
     const weights = (i: number) => {
       const r = [...Array(13).keys()]
@@ -483,39 +473,52 @@ export function diverMesh() {
       w: weights(i),
       m: MAT.suit,
     }));
-    // The front of the BCD: panels, shoulder straps, chest strap and waist belt. They are the skin itself,
-    // raised into a padded shell with the skin's own bone weights, so they never hang off the body or sink in.
-    const vest = (q: Vec) => {
+
+    // Continuous Hogarthian / Backplate-and-Wing harness webbing (2-inch nylon straps):
+    // Crisp shoulder harness straps + sternum strap + waist belt + crotch strap — NO puffy jacket front panels!
+    const harness = (q: Vec) => {
       const x = Math.abs(q[0]),
-        y = q[1],
-        panel = Math.min(
-          x - 0.036,
-          y - 0.05,
-          0.35 - y - 1.5 * Math.max(0, x - 0.1),
-        ),
-        strapF = Math.min(0.026 - Math.abs(x - 0.09), y - 0.28),
-        chest = Math.min(0.011 - Math.abs(y - 0.315), 0.1 - x, -q[2]),
-        belt = Math.min(y - 0.052, 0.112 - y),
-        d = Math.max(-sm(-panel, -strapF, 0.02), chest, belt);
-      return Math.min(d, arm(arms[q[0] < 0 ? 0 : 1], q) - core(q));
+        y = q[1];
+      // Vertical 2-inch (0.05 m) shoulder harness straps running from collarbone down to waist belt
+      const strapX = 0.094 - 0.018 * ss(0.1, 0.42, y);
+      const shoulderStrap = Math.min(
+        0.025 - Math.abs(x - strapX),
+        y - 0.06,
+        0.47 - y,
+        0.06 - q[2],
+      );
+      // Narrow chest/sternum cross-strap
+      const chest = Math.min(0.01 - Math.abs(y - 0.325), 0.095 - x, -q[2]);
+      // Continuous 2-inch nylon waist belt wrapping 360 degrees
+      const belt = Math.min(y - 0.058, 0.11 - y);
+      // Crotch strap webbing running between legs from front waist to backplate
+      const crotch = Math.min(
+        0.021 - x,
+        0.068 - y,
+        y + 0.14,
+        0.09 - Math.abs(q[2]),
+      );
+      const d = Math.max(shoulderStrap, chest, belt, crotch);
+      return Math.min(d, arm(arms[q[0] < 0 ? 0 : 1], q) - core(q) + 0.008);
     };
-    const field = M.pos.map((q) => (q[1] > 0.02 && q[1] < 0.54 ? vest(q) : -1)),
-      pad = (F: number) => 0.0015 + 0.0115 * ss(-0.001, 0.016, F),
-      raised = M.pos.map((q, i) =>
-        field[i] > -0.03 ? add(q, M.nor[i], pad(field[i])) : q,
+    const field = M.pos.map((q) =>
+        q[1] > -0.16 && q[1] < 0.5 ? harness(q) : -1,
       ),
-      // The padding rounds off toward its edges, so the normals lean outward there.
+      pad = (F: number) => 0.0012 + 0.0072 * ss(-0.001, 0.011, F),
+      raised = M.pos.map((q, i) =>
+        field[i] > -0.025 ? add(q, M.nor[i], pad(field[i])) : q,
+      ),
       lean = M.pos.map((q, i) => {
-        if (field[i] <= -0.03) return M.nor[i];
+        if (field[i] <= -0.025) return M.nor[i];
         const e = 0.003,
           g = [0, 1, 2].map((a) => {
             const u = [...q],
               v = [...q];
             u[a] += e;
             v[a] -= e;
-            return (pad(vest(u)) - pad(vest(v))) / (2 * e);
+            return (pad(harness(u)) - pad(harness(v))) / (2 * e);
           });
-        return norm(add(M.nor[i], g, -0.8));
+        return norm(add(M.nor[i], g, -0.85));
       });
     emit(
       {
@@ -523,7 +526,7 @@ export function diverMesh() {
         nor: lean,
         Q: M.Q.filter(
           (c) =>
-            Math.max(...c.map((i) => field[i])) > -0.012 &&
+            Math.max(...c.map((i) => field[i])) > -0.01 &&
             Math.min(...c.map((i) => field[i])) > -0.5,
         ),
       },
@@ -533,8 +536,80 @@ export function diverMesh() {
         m: MAT.vest,
       }),
     );
+
+    // 3D Sculpted Raised Kevlar/Supratex Knee Reinforcement Pads (proud of the wetsuit on both knees!).
+    const kneePadField = (q: Vec) => {
+      const s = q[0] < 0 ? 0 : 1;
+      const k = legs[s].k;
+      const dx = (q[0] - k[0]) / 0.046;
+      const dy = (q[1] - (k[1] + 0.015)) / 0.072;
+      const front = ss(0.01, -0.03, q[2] - k[2]);
+      const base =
+        (1 - Math.hypot(dx, dy)) * 0.048 * front - (1 - front) * 0.05;
+      // Subtle horizontal molded flex grooves across the knee pad
+      const rib = 0.0018 * Math.cos((q[1] - k[1]) * 145);
+      return base + rib * ss(0.002, 0.012, base);
+    };
+    const kField = M.pos.map((q) =>
+        q[1] < -0.35 && q[1] > -0.62 ? kneePadField(q) : -1,
+      ),
+      kPad = (F: number) => 0.0015 + 0.0115 * ss(-0.001, 0.016, F),
+      kRaised = M.pos.map((q, i) =>
+        kField[i] > -0.02 ? add(q, M.nor[i], kPad(kField[i])) : q,
+      ),
+      kLean = M.pos.map((q, i) => {
+        if (kField[i] <= -0.02) return M.nor[i];
+        const e = 0.003,
+          g = [0, 1, 2].map((a) => {
+            const u = [...q],
+              v = [...q];
+            u[a] += e;
+            v[a] -= e;
+            return (kPad(kneePadField(u)) - kPad(kneePadField(v))) / (2 * e);
+          });
+        return norm(add(M.nor[i], g, -0.9));
+      });
+    emit(
+      {
+        pos: kRaised,
+        nor: kLean,
+        Q: M.Q.filter(
+          (c) =>
+            Math.max(...c.map((i) => kField[i])) > 0.0005 &&
+            Math.min(...c.map((i) => kField[i])) > -0.02,
+        ),
+      },
+      () => ({
+        col: [0.022, 0.024, 0.032],
+        w: [0, 0, 1, 0, 0], // overwritten below
+        m: MAT.cloth,
+      }),
+    );
+    // Patch knee pad vertex bone weights to match the exact underlying knee skin weights.
+    {
+      const kQuads = M.Q.filter(
+        (c) =>
+          Math.max(...c.map((i) => kField[i])) > 0.0005 &&
+          Math.min(...c.map((i) => kField[i])) > -0.02,
+      );
+      let cursor = V.length - kQuads.length * 6 * 15;
+      for (const [a, b, c, d] of kQuads) {
+        const l =
+          len(sub(kRaised[a], kRaised[c])) <= len(sub(kRaised[b], kRaised[d]));
+        for (const idx of l ? [a, b, c, a, c, d] : [a, b, d, b, c, d]) {
+          const w = weights(idx);
+          V[cursor + 9] = w[0] + MAT.cloth;
+          V[cursor + 10] = w[1];
+          V[cursor + 11] = w[2];
+          V[cursor + 13] = w[3] || 0;
+          V[cursor + 14] = w[4] || 0;
+          cursor += 15;
+        }
+      }
+    }
   }
-  // hands: palm, four resting fingers and a thumb in one skin
+
+  // ==================== 2. HANDS (HEAVY-DUTY 5MM NEOPRENE GLOVES) ====================
   arms.forEach((a, h) => {
     const s = a.s,
       D = sd(s, FA),
@@ -543,28 +618,28 @@ export function diverMesh() {
       at = (d: number, u: number, n: number): Vec3 =>
         add(add(add(a.w, D, d), U, u), N, n),
       fl = dot(N, [0, -0.7, -0.7]) > 0 ? 1 : -1;
-    const wr = limb(at(-0.04, 0, 0), at(0.022, 0, 0), [0.0285, 0.027, 0.025]),
+    const wr = limb(at(-0.04, 0, 0), at(0.022, 0, 0), [0.031, 0.029, 0.0265]),
       pm = (q: Vec) => {
         const v = sub(q, at(0.05, 0, 0)),
           x = dot(v, D),
           y = dot(v, U),
           z = dot(v, N);
-        return (hypot3(x / 0.04, y / 0.036, z / 0.0175) - 1) * 0.0175;
+        return (hypot3(x / 0.041, y / 0.037, z / 0.0185) - 1) * 0.0185;
       },
       th = s * Math.sign(U[0] || 1) * -1;
     const fg = [-1.5, -0.5, 0.5, 1.5].map((i) => {
-        const u = i * 0.0142,
-          L = 0.041 - 0.004 * Math.abs(i + 0.3);
+        const u = i * 0.0144,
+          L = 0.042 - 0.004 * Math.abs(i + 0.3);
         return [
           limb(
             at(0.064, u * 0.9, 0),
             at(0.064 + L * 0.62, u * 1.12, fl * 0.008),
-            [0.0092, 0.0085, 0.0082],
+            [0.0096, 0.0089, 0.0085],
           ),
           limb(
             at(0.064 + L * 0.62, u * 1.12, fl * 0.008),
             at(0.064 + L * 1.1, u * 1.16, fl * 0.026),
-            [0.0082, 0.0076, 0.0064],
+            [0.0085, 0.0079, 0.0067],
           ),
         ];
       }),
@@ -572,12 +647,12 @@ export function diverMesh() {
         limb(
           at(0.028, th * 0.022, fl * 0.004),
           at(0.062, th * 0.042, fl * 0.016),
-          [0.0115, 0.01, 0.009],
+          [0.012, 0.0104, 0.0094],
         ),
         limb(
           at(0.062, th * 0.042, fl * 0.016),
           at(0.088, th * 0.04, fl * 0.026),
-          [0.009, 0.0082, 0.0068],
+          [0.0094, 0.0085, 0.0071],
         ),
       ];
     const f = (q: Vec) => {
@@ -586,8 +661,8 @@ export function diverMesh() {
         return sm(d, sm(tb[0](q), tb[1](q), 0.006), 0.014);
       },
       c = at(0.05, 0, 0),
-      R = 0.105,
-      g = 0.0042,
+      R = 0.108,
+      g = 0.0043,
       n = Math.ceil((2 * R) / g);
     emit(poly(f, [c[0] - R, c[1] - R, c[2] - R], [n, n, n], g), () => ({
       col: GREY,
@@ -595,7 +670,13 @@ export function diverMesh() {
       m: h === 0 ? MAT.lhand : MAT.rhand,
     }));
   });
-  // round, smooth lofts for equipment: stations are [distance, half width, half depth, offset along v]
+
+  // ==================== GEOMETRY BUILDERS ====================
+  const EX: Vec3 = [1, 0, 0],
+    EY: Vec3 = [0, 1, 0],
+    EZ: Vec3 = [0, 0, 1];
+
+  // Smooth loft for cylindrical/organic gear.
   const loft = (
     org: Vec,
     ax: Vec,
@@ -614,7 +695,6 @@ export function diverMesh() {
             t,
           ),
         );
-        // True zero radius at explicit [d, 0, 0] pole caps so lofted shapes are strictly closed.
         const zeroEnd =
           (t === 0 && st[0][1] === 0 && st[0][2] === 0) ||
           (t === 1 && st[L][1] === 0 && st[L][2] === 0);
@@ -691,21 +771,137 @@ export function diverMesh() {
           );
         }
   };
-  const EX = [1, 0, 0],
-    EY = [0, 1, 0],
-    EZ = [0, 0, 1],
-    cap = (l: number, r: number, h = 0.5) => [
-      [0, 0.0, 0.0],
-      [r * h * 0.12, r * 0.45, r * 0.45],
-      [r * h * 0.45, r * 0.8, r * 0.8],
-      [r * h, r, r],
-      [l * 0.35, r, r],
-      [l * 0.65, r, r],
-      [l - r * h, r, r],
-      [l - r * h * 0.45, r * 0.8, r * 0.8],
-      [l - r * h * 0.12, r * 0.45, r * 0.45],
-      [l, 0, 0],
+
+  // Watertight chamfered rectangular technical block (for cargo pockets, backplate, weight blocks, dive computer).
+  const rbox = (
+    cen: Vec,
+    ax: Vec,
+    u: Vec,
+    v: Vec,
+    halfL: number,
+    halfU: number,
+    halfV: number,
+    col: Vec,
+    w: number[],
+    mat: keyof typeof MAT_IDS = "cloth",
+    power = 0.36,
+    sg = 24,
+  ) => {
+    const A = norm(ax),
+      U = norm(u),
+      Vax = norm(v);
+    const bev = Math.min(halfL, halfU, halfV) * 0.22;
+    const st: [number, number, number][] = [
+      [-halfL, halfU - bev, halfV - bev],
+      [-halfL + bev, halfU, halfV],
+      [halfL - bev, halfU, halfV],
+      [halfL, halfU - bev, halfV - bev],
     ];
+    const rings: Vec3[][] = [];
+    const nors: Vec3[][] = [];
+    for (let si = 0; si < st.length; si++) {
+      const [dl, hu, hv] = st[si];
+      const pts: Vec3[] = [];
+      const nrs: Vec3[] = [];
+      for (let j = 0; j < sg; j++) {
+        const ang = (j / sg) * Math.PI * 2;
+        const ca = Math.cos(ang),
+          sa = Math.sin(ang);
+        const ru = Math.sign(ca) * Math.pow(Math.abs(ca), power) * hu;
+        const rv = Math.sign(sa) * Math.pow(Math.abs(sa), power) * hv;
+        pts.push(add(add(add(cen, A, dl), U, ru), Vax, rv));
+        const nu =
+          Math.sign(ca) * Math.pow(Math.max(Math.abs(ca), 1e-4), 2 - power);
+        const nv =
+          Math.sign(sa) * Math.pow(Math.max(Math.abs(sa), 1e-4), 2 - power);
+        const endBias = si === 0 ? -0.55 : si === st.length - 1 ? 0.55 : 0;
+        nrs.push(
+          norm(
+            add(add([U[0] * nu, U[1] * nu, U[2] * nu], Vax, nv), A, endBias),
+          ),
+        );
+      }
+      rings.push(pts);
+      nors.push(nrs);
+    }
+    const pushTri = (
+      pa: Vec3,
+      na: Vec3,
+      pb: Vec3,
+      nb: Vec3,
+      pc: Vec3,
+      nc: Vec3,
+    ) => {
+      const mid: Vec3 = [
+        (pa[0] + pb[0] + pc[0]) / 3,
+        (pa[1] + pb[1] + pc[1]) / 3,
+        (pa[2] + pb[2] + pc[2]) / 3,
+      ];
+      const fn = cross(sub(pb, pa), sub(pc, pa));
+      const verts: [Vec3, Vec3][] =
+        dot(fn, sub(mid, cen)) >= 0
+          ? [
+              [pa, na],
+              [pb, nb],
+              [pc, nc],
+            ]
+          : [
+              [pa, na],
+              [pc, nc],
+              [pb, nb],
+            ];
+      for (const [p, n] of verts) vtx(p, n, col, w, MAT[mat], 0);
+    };
+    for (let i = 0; i < rings.length - 1; i++) {
+      for (let j = 0; j < sg; j++) {
+        const j1 = (j + 1) % sg;
+        pushTri(
+          rings[i][j],
+          nors[i][j],
+          rings[i + 1][j],
+          nors[i + 1][j],
+          rings[i + 1][j1],
+          nors[i + 1][j1],
+        );
+        pushTri(
+          rings[i][j],
+          nors[i][j],
+          rings[i + 1][j1],
+          nors[i + 1][j1],
+          rings[i][j1],
+          nors[i][j1],
+        );
+      }
+    }
+    const negA: Vec3 = [-A[0], -A[1], -A[2]];
+    const startC = add(cen, A, -halfL);
+    const endC = add(cen, A, halfL);
+    for (let j = 0; j < sg; j++) {
+      const j1 = (j + 1) % sg;
+      pushTri(startC, negA, rings[0][j1], negA, rings[0][j], negA);
+      pushTri(
+        endC,
+        A,
+        rings[rings.length - 1][j],
+        A,
+        rings[rings.length - 1][j1],
+        A,
+      );
+    }
+  };
+
+  const cap = (l: number, r: number, h = 0.5) => [
+    [0, 0.0, 0.0],
+    [r * h * 0.12, r * 0.45, r * 0.45],
+    [r * h * 0.45, r * 0.8, r * 0.8],
+    [r * h, r, r],
+    [l * 0.35, r, r],
+    [l * 0.65, r, r],
+    [l - r * h, r, r],
+    [l - r * h * 0.45, r * 0.8, r * 0.8],
+    [l - r * h * 0.12, r * 0.45, r * 0.45],
+    [l, 0, 0],
+  ];
   const cr = (p: readonly Vec[], t: number): Vec3 => {
       const at3 = (a: number) =>
         cub(
@@ -725,7 +921,7 @@ export function diverMesh() {
       rib = 0,
     ) => {
       let U: Vec3 | null = null;
-      const F = P.map((p, i): [Vec3, Vec3] => {
+      const F = P.map((_, i): [Vec3, Vec3] => {
         const d = norm(
           sub(P[Math.min(i + 1, P.length - 1)], P[Math.max(i - 1, 0)]),
         );
@@ -755,37 +951,138 @@ export function diverMesh() {
             vtx(add(P[a], n, r), n, col, w(t), MAT[mat], flex(t));
           }
     };
-  // Foot pocket and fin blade built as ONE closed, watertight 2-manifold strip of quads.
-  // Strictly monotonic station distances with linear interpolation (no Catmull-Rom overshoot)
-  // and guaranteed minimum blade half-thickness >= 0.0042 m so front and back never cross or tear.
+
+  // Technical palette for GTA 6 realistic dive gear
+  const MATTE_BLK: Vec = [0.02, 0.022, 0.028],
+    CORDURA_DARK: Vec = [0.036, 0.042, 0.052],
+    CORDURA_MID: Vec = [0.058, 0.066, 0.08],
+    STEEL: Vec = [0.56, 0.6, 0.64],
+    GUNMETAL: Vec = [0.22, 0.25, 0.29],
+    GLASS_TINT: Vec = [0.012, 0.048, 0.064];
+
+  // ==================== 3. 3D SCULPTED THIGH CARGO POCKETS (BOTH LEGS) ====================
+  for (const l of legs) {
+    const s = l.s;
+    const boneIdx = s < 0 ? 3 : 6;
+    const thDir = norm(sub(l.k, l.h));
+    const thOut: Vec3 = [s, 0, 0];
+    const thFwd = norm(cross(thOut, thDir));
+    // Anchor on outer mid-thigh, proud of the 0.086 m wetsuit radius
+    const pocketPos: Vec3 = [
+      l.h[0] + s * 0.095,
+      l.h[1] - 0.195,
+      l.h[2] - 0.008,
+    ];
+    const pw = on(boneIdx);
+    // Main bellows cargo pocket body (18 cm tall x 11 cm wide x 3.6 cm deep)
+    rbox(
+      pocketPos,
+      thDir,
+      thFwd,
+      thOut,
+      0.088,
+      0.055,
+      0.021,
+      CORDURA_DARK,
+      pw,
+      "cloth",
+      0.32,
+      20,
+    );
+    // Overlapping top Velcro flap with beveled lip
+    rbox(
+      [pocketPos[0] + s * 0.007, pocketPos[1] + 0.056, pocketPos[2]],
+      thDir,
+      thFwd,
+      thOut,
+      0.038,
+      0.058,
+      0.018,
+      CORDURA_MID,
+      pw,
+      "cloth",
+      0.34,
+      20,
+    );
+    // Rubber grab-tab on the bottom edge of the pocket flap
+    rbox(
+      [pocketPos[0] + s * 0.022, pocketPos[1] + 0.02, pocketPos[2]],
+      thDir,
+      thFwd,
+      thOut,
+      0.011,
+      0.018,
+      0.006,
+      MATTE_BLK,
+      pw,
+      "cloth",
+      0.4,
+      12,
+    );
+  }
+
+  // ==================== 4. HEAVY-DUTY DIVE BOOTIES + TECHNICAL JET FINS ====================
   for (const l of legs) {
     const s = l.s,
       b = s < 0 ? 5 : 8,
       A = BN[b];
-    // [d, halfWidth, halfThickness, zOffset] — strictly increasing d, minimum halfT = 0.0042 on blade.
+
+    // Heavy-duty neoprene dive bootie collar & thick treaded rubber sole
+    loft(
+      [A[0], A[1] + 0.055, A[2] + 0.005],
+      [0, -1, 0],
+      EX,
+      EZ,
+      [
+        [0, 0, 0],
+        [0.006, 0.043, 0.044],
+        [0.045, 0.045, 0.047],
+        [0.072, 0.047, 0.05],
+        [0.088, 0.042, 0.044],
+        [0.095, 0, 0],
+      ],
+      { n: 24, sub: 2, col: MATTE_BLK, b, mat: "cloth" },
+    );
+    // Thick vulcanized treaded sole wrapping the bottom/back of the bootie
+    rbox(
+      [A[0], A[1] - 0.01, A[2] + 0.041],
+      EY,
+      EX,
+      EZ,
+      0.068,
+      0.043,
+      0.012,
+      [0.015, 0.016, 0.02],
+      on(b),
+      "cloth",
+      0.45,
+      18,
+    );
+
+    // Classic Scubapro Jet Fin silhouette:
+    // Shorter (~0.53 m vs 0.67 m), noticeably wider (hw = 0.118 m vs 0.086 m),
+    // chunky sculpted foot pocket, thick heavy-duty molded rubber side rails, and broad squared-off blade tip!
     const raw: [number, number, number, number][] = [
-      [-0.04, 0.012, 0.013, 0],
-      [-0.025, 0.028, 0.028, 0],
-      [0.005, 0.04, 0.042, 0.001],
-      [0.045, 0.042, 0.036, 0.003],
-      [0.095, 0.046, 0.027, -0.003],
-      [0.15, 0.05, 0.016, -0.006],
-      [0.2, 0.056, 0.0115, -0.007],
-      [0.26, 0.064, 0.0088, -0.007],
-      [0.34, 0.073, 0.0072, -0.007],
-      [0.42, 0.08, 0.0062, -0.007],
-      [0.5, 0.084, 0.0054, -0.007],
-      [0.57, 0.086, 0.0048, -0.007],
-      [0.62, 0.074, 0.0045, -0.007],
-      [0.652, 0.05, 0.0043, -0.007],
-      [0.672, 0.024, 0.0042, -0.007],
+      [-0.042, 0.014, 0.016, 0],
+      [-0.024, 0.034, 0.034, 0],
+      [0.008, 0.047, 0.048, 0.002],
+      [0.052, 0.05, 0.042, 0.004],
+      [0.105, 0.058, 0.03, -0.003],
+      [0.155, 0.072, 0.017, -0.006],
+      [0.21, 0.09, 0.0115, -0.007],
+      [0.275, 0.106, 0.0092, -0.007],
+      [0.345, 0.115, 0.0078, -0.007],
+      [0.415, 0.119, 0.0068, -0.007],
+      [0.475, 0.118, 0.006, -0.007],
+      [0.512, 0.104, 0.0055, -0.007],
+      [0.534, 0.072, 0.0052, -0.007],
+      [0.546, 0.034, 0.005, -0.007],
     ];
-    // Subdivide linearly between stations (zero spline overshoot!).
     const st: [number, number, number, number][] = [];
     for (let i = 0; i < raw.length - 1; i++) {
       const a = raw[i],
         c = raw[i + 1];
-      const steps = a[0] >= 0.5 ? 2 : 1;
+      const steps = a[0] >= 0.42 ? 2 : 1;
       for (let k = 0; k < steps; k++) {
         const t = k / steps;
         st.push([
@@ -797,7 +1094,7 @@ export function diverMesh() {
       }
     }
     st.push(raw[raw.length - 1]);
-    const NR = 28;
+    const NR = 32;
     const rings: Vec3[][] = [];
     const rNors: Vec3[][] = [];
     const centers: Vec3[] = [];
@@ -806,14 +1103,22 @@ export function diverMesh() {
       centers.push(cen);
       const pts: Vec3[] = [];
       const nrs: Vec3[] = [];
+      const railZone = ss(0.13, 0.22, d) * ss(0.545, 0.46, d);
+      const ribZone = ss(0.16, 0.24, d) * ss(0.51, 0.41, d);
       for (let j = 0; j < NR; j++) {
         const ang = (j / NR) * Math.PI * 2;
         const ca = Math.cos(ang),
           sa = Math.sin(ang);
-        const rx = Math.sign(ca) * Math.pow(Math.abs(ca), 0.85) * hw;
-        const rz = Math.sign(sa) * Math.pow(Math.abs(sa), 0.85) * ht;
+        const rx = Math.sign(ca) * Math.pow(Math.abs(ca), 0.72) * hw;
+        // Beefy thick rubber side rails on outer edges + molded center hydro-ribs
+        const railBoost = 1 + 0.92 * ss(0.66, 0.93, Math.abs(ca)) * railZone;
+        const ribBoost =
+          1 +
+          0.36 * Math.exp(-Math.pow((Math.abs(ca) - 0.33) / 0.1, 2)) * ribZone;
+        const effHt = ht * railBoost * ribBoost;
+        const rz = Math.sign(sa) * Math.pow(Math.abs(sa), 0.75) * effHt;
         pts.push([cen[0] + rx, cen[1], cen[2] + rz]);
-        nrs.push(norm([rx / (hw * hw), 0, rz / (ht * ht)]));
+        nrs.push(norm([rx / (hw * hw), 0, rz / (effHt * effHt)]));
       }
       rings.push(pts);
       rNors.push(nrs);
@@ -845,10 +1150,16 @@ export function diverMesh() {
       for (const [p, n] of verts) {
         const d = A[1] - p[1];
         const u = p[0] - A[0];
-        vtx(p, n, [d, u, 0], on(b), MAT.fin, Math.max(0, (d - 0.15) / 0.52));
+        vtx(
+          p,
+          n,
+          [d, u, 0],
+          on(b),
+          MAT.fin,
+          Math.max(0, (d - BLADE_FROM) / BLADE_LENGTH),
+        );
       }
     };
-    // Watertight strip of quads between consecutive rings.
     for (let i = 0; i < rings.length - 1; i++) {
       const cMid: Vec3 = [
         (centers[i][0] + centers[i + 1][0]) * 0.5,
@@ -877,7 +1188,6 @@ export function diverMesh() {
         );
       }
     }
-    // Closed start cap (heel, d = -0.04) and closed end cap (blade tip, d = 0.672).
     const startPole: Vec3 = [
       centers[0][0],
       centers[0][1] + 0.008,
@@ -913,121 +1223,420 @@ export function diverMesh() {
         centers[last],
       );
     }
+
+    // Stainless-steel spring heel strap looping behind the bootie heel + rubber pull tab
+    const spPts = Array.from({ length: 21 }, (_, i) => {
+      const t = i / 20;
+      const ang = -0.15 + t * (Math.PI + 0.3);
+      return [
+        A[0] + Math.cos(ang) * 0.052,
+        A[1] - 0.032 + Math.sin(ang) * 0.072,
+        A[2] + 0.005 + Math.sin(ang) * 0.025,
+      ] as Vec3;
+    });
+    tube(
+      spPts,
+      0.0048,
+      STEEL,
+      () => on(b),
+      10,
+      "gloss",
+      () => 0,
+      18,
+    );
+    // Rubber heel grip pad at apex of spring strap
+    rbox(
+      [A[0], A[1] + 0.042, A[2] + 0.032],
+      EX,
+      EY,
+      EZ,
+      0.022,
+      0.011,
+      0.007,
+      MATTE_BLK,
+      on(b),
+      "cloth",
+      0.45,
+      14,
+    );
   }
-  // Step 2: Jacket BCD fitted cleanly onto the fuller body-v2 torso.
-  // Higher-contrast slate-charcoal so the jacket clearly separates from the dark navy wetsuit.
-  const BCD = [0.068, 0.078, 0.102],
-    BCD_SOFT = [0.095, 0.108, 0.136];
-  // Contoured hard backpack cradle against upper/mid back (cylinder sits flush at TZ = 0.214).
-  loft(
-    [0, 0.02, 0.104],
-    EY,
-    EX,
-    EZ,
-    [
-      [0, 0, 0],
-      [0.014, 0.07, 0.018],
-      [0.06, 0.114, 0.026],
-      [0.18, 0.126, 0.028],
-      [0.3, 0.122, 0.028],
-      [0.37, 0.102, 0.024],
-      [0.405, 0.062, 0.016],
-      [0.418, 0, 0],
-    ],
-    { n: 32, sub: 4, col: BCD, b: 1, mat: "cloth" },
-  );
-  // Soft neoprene neck roll at top of backpack.
-  loft(
-    [0, 0.422, 0.092],
-    EY,
-    EX,
-    EZ,
-    [
-      [0, 0, 0],
-      [0.01, 0.07, 0.024],
-      [0.024, 0.082, 0.026],
-      [0.034, 0.066, 0.018],
-      [0.04, 0, 0],
-    ],
-    { n: 24, sub: 3, col: BCD_SOFT, b: 1, mat: "cloth" },
-  );
+
+  // ==================== 5. 3D FRAMELESS MASK, NOSE POCKET & WIDE NEOPRENE STRAP ====================
+  {
+    const hW = on(2);
+    // 3D Silicone frameless mask skirt protruding cleanly around brow/eyes
+    rbox(
+      [0, 0.686, -0.078],
+      EZ,
+      EX,
+      EY,
+      0.022,
+      0.07,
+      0.038,
+      MATTE_BLK,
+      hW,
+      "cloth",
+      0.48,
+      28,
+    );
+    // Beveled outer mask frame lip
+    rbox(
+      [0, 0.686, -0.097],
+      EZ,
+      EX,
+      EY,
+      0.006,
+      0.066,
+      0.034,
+      GUNMETAL,
+      hW,
+      "gloss",
+      0.42,
+      28,
+    );
+    // Glossy recessed tempered-glass visor plate
+    rbox(
+      [0, 0.686, -0.101],
+      EZ,
+      EX,
+      EY,
+      0.003,
+      0.06,
+      0.028,
+      GLASS_TINT,
+      hW,
+      "gloss",
+      0.42,
+      24,
+    );
+    // Sculpted 3D silicone nose pocket protruding cleanly below the bridge
+    loft(
+      [0, 0.654, -0.076],
+      [0, -0.25, -0.97],
+      EX,
+      EY,
+      [
+        [0, 0, 0],
+        [0.006, 0.016, 0.017],
+        [0.018, 0.015, 0.016],
+        [0.028, 0.011, 0.012],
+        [0.033, 0, 0],
+      ],
+      { n: 18, sub: 2, col: MATTE_BLK, b: 2, mat: "cloth" },
+    );
+    // Mask temple swivel buckles (left & right)
+    for (const s of [-1, 1]) {
+      rbox(
+        [s * 0.073, 0.686, -0.06],
+        EZ,
+        EX,
+        EY,
+        0.013,
+        0.007,
+        0.012,
+        GUNMETAL,
+        hW,
+        "gloss",
+        0.4,
+        14,
+      );
+    }
+    // Wide 3D neoprene mask strap wrapping smoothly around the back of the hooded head
+    const strapSegs = 28;
+    const strapPts: Vec3[] = [];
+    for (let i = 0; i <= strapSegs; i++) {
+      const t = i / strapSegs;
+      const ang = -0.35 + t * (Math.PI + 0.7);
+      strapPts.push([
+        Math.cos(ang) * 0.079,
+        0.686 - 0.006 * Math.sin(ang),
+        0.01 + Math.sin(ang) * 0.097,
+      ]);
+    }
+    // Flat wide ribbon strap (1.8 cm tall x 0.4 cm thick)
+    for (let i = 0; i < strapPts.length - 1; i++) {
+      const p0 = strapPts[i],
+        p1 = strapPts[i + 1];
+      const mid: Vec3 = [
+        (p0[0] + p1[0]) * 0.5,
+        (p0[1] + p1[1]) * 0.5,
+        (p0[2] + p1[2]) * 0.5,
+      ];
+      const tang = norm(sub(p1, p0));
+      const out = norm([mid[0], 0, mid[2] - 0.008]);
+      const up = norm(cross(tang, out));
+      const segL = len(sub(p1, p0)) * 0.56;
+      rbox(
+        mid,
+        tang,
+        up,
+        out,
+        segL,
+        0.014,
+        0.0038,
+        MATTE_BLK,
+        hW,
+        "cloth",
+        0.5,
+        10,
+      );
+    }
+  }
+
+  // ==================== 6. BACKPLATE & DONUT WING BCD RIG ====================
   /** The point in front of the body at (x, y), `off` metres clear of the skin. */
   const onFront = (x: number, y: number, off: number): Vec3 => {
     let z = -0.3;
     while (z < 0 && body([x, y, z]) > off) z += 0.001;
     return [x, y, z];
   };
-  // Wrap-around inflatable air cell lobes (left & right).
-  // Tagged MAT.cell so the vertex shader visibly inflates/deflates them from real buoyancy state.
-  for (const s of [-1, 1]) {
+
+  // Neoprene backplate comfort pad against the diver's back
+  rbox(
+    [0, 0.24, 0.11],
+    EY,
+    EX,
+    EZ,
+    0.185,
+    0.118,
+    0.011,
+    MATTE_BLK,
+    on(1),
+    "cloth",
+    0.35,
+    24,
+  );
+  // Brushed stainless-steel / gunmetal technical backplate (chamfered rigid plate)
+  rbox(
+    [0, 0.24, 0.126],
+    EY,
+    EX,
+    EZ,
+    0.195,
+    0.124,
+    0.009,
+    [0.36, 0.39, 0.43],
+    on(1),
+    "gloss",
+    0.28,
+    28,
+  );
+  // Single-Tank Adapter (STA) stainless bar running vertically down the center of the backplate
+  rbox(
+    [0, 0.22, 0.14],
+    EY,
+    EX,
+    EZ,
+    0.165,
+    0.032,
+    0.012,
+    STEEL,
+    on(1),
+    "gloss",
+    0.32,
+    18,
+  );
+
+  // Realistic 3D Donut Wing Bladder (continuous toroidal ring wrapping behind the backplate & around the cylinder).
+  // Tagged MAT.cell so the vertex shader dynamically inflates/deflates it with real buoyancy state!
+  {
+    const M = 40,
+      N = 18;
+    const rings: Vec3[][] = [];
+    const nors: Vec3[][] = [];
+    const loopPts: Vec3[] = [];
+    for (let i = 0; i < M; i++) {
+      const th = (i / M) * Math.PI * 2;
+      const sx = Math.sin(th),
+        cy = Math.cos(th);
+      loopPts.push([
+        0.136 * sx,
+        0.205 + 0.188 * cy,
+        0.156 + 0.018 * (1 - Math.abs(sx)) - 0.014 * Math.max(0, cy),
+      ]);
+    }
+    for (let i = 0; i < M; i++) {
+      const pPrev = loopPts[(i - 1 + M) % M];
+      const pCur = loopPts[i];
+      const pNext = loopPts[(i + 1) % M];
+      const tang = norm(sub(pNext, pPrev));
+      const th = (i / M) * Math.PI * 2;
+      // Slightly fuller at bottom/sides, slimmer behind neck at top
+      const topSlim = 1 - 0.24 * Math.max(0, Math.cos(th));
+      const rIn = 0.044 * topSlim;
+      const rZ = 0.036 * topSlim;
+      const sideU = norm(cross(tang, EZ));
+      const sideV = norm(cross(sideU, tang));
+      const pts: Vec3[] = [];
+      const nrs: Vec3[] = [];
+      for (let j = 0; j < N; j++) {
+        const a = (j / N) * Math.PI * 2;
+        const ca = Math.cos(a),
+          sa = Math.sin(a);
+        const off = add(
+          [sideU[0] * ca * rIn, sideU[1] * ca * rIn, sideU[2] * ca * rIn],
+          sideV,
+          sa * rZ,
+        );
+        pts.push(add(pCur, off, 1));
+        nrs.push(
+          norm(
+            add(
+              [
+                sideU[0] * (ca / rIn),
+                sideU[1] * (ca / rIn),
+                sideU[2] * (ca / rIn),
+              ],
+              sideV,
+              sa / rZ,
+            ),
+          ),
+        );
+      }
+      rings.push(pts);
+      nors.push(nrs);
+    }
+    for (let i = 0; i < M; i++) {
+      const i1 = (i + 1) % M;
+      for (let j = 0; j < N; j++) {
+        const j1 = (j + 1) % N;
+        for (const [a, c] of [
+          [i, j],
+          [i1, j],
+          [i1, j1],
+          [i, j],
+          [i1, j1],
+          [i, j1],
+        ]) {
+          vtx(rings[a][c], nors[a][c], CORDURA_MID, on(1), MAT.cell, 0);
+        }
+      }
+    }
+    // Lower-left rear OPV (Over-Pressure / Dump Valve) cap & pull-toggle
     loft(
-      [s * 0.116, 0.04, 0.048],
-      EY,
+      [-0.125, 0.055, 0.175],
+      [-0.4, -0.45, 0.8],
       EX,
-      EZ,
+      EY,
       [
         [0, 0, 0],
-        [0.018, 0.036, 0.038, -0.008],
-        [0.075, 0.048, 0.06, -0.022],
-        [0.16, 0.052, 0.066, -0.03],
-        [0.24, 0.048, 0.06, -0.022],
-        [0.31, 0.038, 0.046, -0.008],
-        [0.35, 0.024, 0.026, 0.006],
-        [0.365, 0, 0],
+        [0.005, 0.017, 0.017],
+        [0.016, 0.017, 0.017],
+        [0.02, 0.012, 0.012],
+        [0.022, 0, 0],
       ],
-      { n: 24, sub: 4, col: BCD_SOFT, b: 1, mat: "cell" },
+      { n: 16, sub: 2, col: MATTE_BLK, b: 1, mat: "cloth" },
     );
-    // Metal D-ring on each shoulder strap.
-    const ring = onFront(s * 0.09, 0.385, 0.019),
-      ringW = skinAt(ring);
+  }
+
+  // Stainless-steel D-rings (2 chest shoulder + 2 hip/waist) with triglide keepers
+  for (const s of [-1, 1]) {
+    // Chest D-rings
+    const cRing = onFront(s * 0.082, 0.375, 0.017),
+      cW = skinAt(cRing);
     tube(
       Array.from({ length: 17 }, (_, i) => {
         const a = (i / 16) * Math.PI * 2;
         return [
-          ring[0] + Math.cos(a) * 0.017,
-          ring[1] + Math.sin(a) * 0.017,
-          ring[2] + Math.sin(a) * 0.008,
+          cRing[0] + Math.cos(a) * 0.018,
+          cRing[1] + Math.sin(a) * 0.018,
+          cRing[2] - 0.005 + Math.sin(a) * 0.007,
         ];
       }),
-      0.0036,
-      [0.62, 0.66, 0.68],
-      () => ringW,
+      0.0038,
+      STEEL,
+      () => cW,
       8,
       "gloss",
     );
-  }
-  // Buckles of the chest strap and the waist belt.
-  for (const [y, hw, hh] of [
-    [0.315, 0.024, 0.016],
-    [0.082, 0.034, 0.024],
-  ]) {
-    const c = onFront(0, y, 0.013);
-    loft(
-      [c[0] - hw, c[1], c[2]],
+    // Hip / Waist D-rings
+    const hRing = onFront(s * 0.118, 0.084, 0.018),
+      hW = skinAt(hRing);
+    tube(
+      Array.from({ length: 17 }, (_, i) => {
+        const a = (i / 16) * Math.PI * 2;
+        return [
+          hRing[0] + Math.cos(a) * 0.016,
+          hRing[1] + Math.sin(a) * 0.016,
+          hRing[2] - 0.004 + Math.cos(a) * 0.006,
+        ];
+      }),
+      0.0036,
+      STEEL,
+      () => hW,
+      8,
+      "gloss",
+    );
+    // Sculpted 3D coated lead weight blocks threaded onto the waist belt (front-side & rear-hip)
+    const wFront = onFront(s * 0.072, 0.084, 0.014);
+    rbox(
+      [wFront[0], wFront[1], wFront[2] - 0.006],
       EX,
       EY,
       EZ,
-      [
-        [0, 0, 0],
-        [0.004, hh * 0.9, 0.008],
-        [hw, hh, 0.009],
-        [hw * 2 - 0.004, hh * 0.9, 0.008],
-        [hw * 2, 0, 0],
-      ],
-      {
-        n: 20,
-        sub: 3,
-        col: [0.62, 0.66, 0.68],
-        b: 1,
-        w: skinAt(c),
-        mat: "gloss",
-      },
+      0.028,
+      0.024,
+      0.013,
+      [0.032, 0.035, 0.044],
+      skinAt(wFront),
+      "cloth",
+      0.34,
+      16,
+    );
+    // Side hip trim weight pockets
+    const wSide: Vec3 = [s * 0.144, 0.084, 0.028];
+    rbox(
+      wSide,
+      EZ,
+      EY,
+      EX,
+      0.032,
+      0.026,
+      0.016,
+      CORDURA_DARK,
+      skinAt(wSide),
+      "cloth",
+      0.32,
+      16,
     );
   }
-  // Step 3: Full-size 11 L (AL80) aluminium cylinder (~0.64 m long x 0.18 m diameter),
-  // shifted ~7 cm toward the hips so the valve clears the back of the head completely
-  // and seated flush against the BCD backpack with zero gap.
-  const TZ = 0.214,
+
+  // Heavy-duty stainless-steel waist belt buckle + chest sternum quick-release buckle
+  {
+    const wb = onFront(0, 0.084, 0.013);
+    rbox(
+      [wb[0], wb[1], wb[2] - 0.004],
+      EX,
+      EY,
+      EZ,
+      0.036,
+      0.026,
+      0.009,
+      STEEL,
+      skinAt(wb),
+      "gloss",
+      0.3,
+      18,
+    );
+    const cb = onFront(0, 0.325, 0.013);
+    rbox(
+      [cb[0], cb[1], cb[2] - 0.004],
+      EX,
+      EY,
+      EZ,
+      0.022,
+      0.013,
+      0.008,
+      MATTE_BLK,
+      skinAt(cb),
+      "cloth",
+      0.35,
+      16,
+    );
+  }
+
+  // ==================== 7. AL80 CYLINDER, DUAL CAM BANDS, DIN FIRST-STAGE & TRANSMITTER ====================
+  const TZ = 0.228,
     TR = 0.09,
     TY0 = -0.19,
     TL = 0.64;
@@ -1038,55 +1647,71 @@ export function diverMesh() {
     b: 1,
     mat: "tank",
   });
-  // Dark rubber tank boot at the base of the cylinder.
+  // Thick heavy-duty octagonal/ribbed rubber tank boot
   loft(
-    [0, TY0 - 0.008, TZ],
+    [0, TY0 - 0.01, TZ],
     EY,
     EX,
     EZ,
     [
       [0, 0, 0],
-      [0.006, TR * 0.94, TR * 0.94],
-      [0.025, TR * 1.035, TR * 1.035],
-      [0.105, TR * 1.035, TR * 1.035],
-      [0.118, TR * 1.0, TR * 1.0],
-      [0.124, 0, 0],
+      [0.006, TR * 0.96, TR * 0.96],
+      [0.024, TR * 1.045, TR * 1.045],
+      [0.108, TR * 1.045, TR * 1.045],
+      [0.122, TR * 1.01, TR * 1.01],
+      [0.128, 0, 0],
     ],
-    { n: 36, sub: 3, col: DARK, b: 1, mat: "cloth" },
+    { n: 36, sub: 3, col: MATTE_BLK, b: 1, mat: "cloth" },
   );
-  // Wide BCD cam band wrapping the cylinder and anchoring to the backpack.
+  // Dual technical cam bands (upper & lower) + stainless cam buckles
+  for (const bandY of [0.055, 0.265]) {
+    loft(
+      [0, bandY, TZ],
+      EY,
+      EX,
+      EZ,
+      [
+        [0, 0, 0],
+        [0.004, TR * 1.028, TR * 1.028],
+        [0.01, TR * 1.048, TR * 1.048],
+        [0.044, TR * 1.048, TR * 1.048],
+        [0.05, TR * 1.028, TR * 1.028],
+        [0.054, 0, 0],
+      ],
+      { n: 36, sub: 2, col: CORDURA_DARK, b: 1, mat: "cloth" },
+    );
+    rbox(
+      [0, bandY + 0.027, TZ + TR + 0.007],
+      EX,
+      EY,
+      EZ,
+      0.032,
+      0.024,
+      0.009,
+      STEEL,
+      on(1),
+      "gloss",
+      0.3,
+      16,
+    );
+  }
+  // Tank neck protective rubber collar
   loft(
-    [0, 0.145, TZ],
+    [0, TY0 + TL - 0.026, TZ],
     EY,
     EX,
     EZ,
     [
       [0, 0, 0],
-      [0.004, TR * 1.025, TR * 1.025],
-      [0.012, TR * 1.045, TR * 1.045],
-      [0.05, TR * 1.045, TR * 1.045],
-      [0.058, TR * 1.025, TR * 1.025],
-      [0.062, 0, 0],
+      [0.005, 0.034, 0.034],
+      [0.02, 0.034, 0.034],
+      [0.025, 0, 0],
     ],
-    { n: 36, sub: 2, col: BCD, b: 1, mat: "cloth" },
+    { n: 24, sub: 2, col: MATTE_BLK, b: 1, mat: "cloth" },
   );
-  // Cam band buckle on the back face of the cylinder.
+  // Chrome brass DIN valve pillar
   loft(
-    [-0.028, 0.175, TZ + TR + 0.003],
-    EX,
-    EY,
-    EZ,
-    [
-      [0, 0, 0],
-      [0.005, 0.026, 0.009],
-      [0.051, 0.026, 0.009],
-      [0.056, 0, 0],
-    ],
-    { n: 16, sub: 2, col: METAL, b: 1, mat: "gloss" },
-  );
-  // Tank valve pillar + handwheel knob (right side) + first-stage regulator body.
-  loft(
-    [0, TY0 + TL - 0.015, TZ],
+    [0, TY0 + TL - 0.014, TZ],
     EY,
     EX,
     EZ,
@@ -1094,108 +1719,156 @@ export function diverMesh() {
       [0, 0, 0],
       [0.006, 0.026, 0.026],
       [0.022, 0.021, 0.021],
-      [0.048, 0.023, 0.023],
-      [0.068, 0.019, 0.019],
-      [0.075, 0, 0],
+      [0.052, 0.024, 0.024],
+      [0.072, 0.019, 0.019],
+      [0.08, 0, 0],
     ],
-    { n: 24, sub: 3, col: METAL, b: 1, mat: "gloss" },
+    { n: 24, sub: 3, col: STEEL, b: 1, mat: "gloss" },
   );
-  // Handwheel knob on right side of valve.
+  // Ergonomic grooved rubber handwheel knob (right side of valve)
   loft(
-    [0.024, TY0 + TL + 0.032, TZ],
+    [0.024, TY0 + TL + 0.034, TZ],
     EX,
     EY,
     EZ,
     [
       [0, 0, 0],
-      [0.006, 0.008, 0.008],
-      [0.02, 0.008, 0.008],
-      [0.026, 0.019, 0.019],
-      [0.044, 0.02, 0.02],
-      [0.048, 0.014, 0.014],
-      [0.05, 0, 0],
+      [0.006, 0.009, 0.009],
+      [0.022, 0.009, 0.009],
+      [0.028, 0.021, 0.021],
+      [0.048, 0.022, 0.022],
+      [0.053, 0.015, 0.015],
+      [0.056, 0, 0],
     ],
-    { n: 16, sub: 2, col: DARK, b: 1, mat: "cloth" },
+    { n: 18, sub: 2, col: MATTE_BLK, b: 1, mat: "cloth" },
   );
-  // First-stage regulator turret behind the valve.
+  // DIN first-stage regulator turret & swiveling LP/HP manifold
+  const firstStageY = TY0 + TL + 0.034;
+  const firstStageZ = TZ - 0.046;
   loft(
-    [0, TY0 + TL + 0.032, TZ - 0.012],
+    [0, firstStageY, TZ - 0.012],
     [0, 0, -1],
     EX,
     EY,
     [
       [0, 0, 0],
-      [0.008, 0.022, 0.022],
-      [0.032, 0.024, 0.024],
-      [0.054, 0.021, 0.021],
-      [0.062, 0.014, 0.014],
-      [0.066, 0, 0],
+      [0.008, 0.024, 0.024],
+      [0.036, 0.026, 0.026],
+      [0.058, 0.022, 0.022],
+      [0.068, 0.015, 0.015],
+      [0.072, 0, 0],
     ],
-    { n: 20, sub: 2, col: METAL, b: 1, mat: "gloss" },
+    { n: 22, sub: 2, col: STEEL, b: 1, mat: "gloss" },
   );
-  // Step 4: Hoses, power inflator (with two buttons), primary regulator, octopus, gauge and torch.
-  const firstStageY = TY0 + TL + 0.032;
-  const firstStageZ = TZ - 0.042;
-  // Primary second-stage regulator at the mouth.
+  // Wireless air-integration pressure transducer (transmitter) on left HP port
   loft(
-    [0, 0.624, -0.068],
+    [-0.022, firstStageY + 0.004, firstStageZ + 0.004],
+    [-0.92, 0.25, -0.3],
+    EY,
+    EZ,
+    [
+      [0, 0, 0],
+      [0.006, 0.012, 0.012],
+      [0.014, 0.017, 0.017],
+      [0.056, 0.017, 0.017],
+      [0.064, 0.012, 0.012],
+      [0.068, 0, 0],
+    ],
+    { n: 18, sub: 2, col: GUNMETAL, b: 1, mat: "gloss" },
+  );
+
+  // ==================== 8. DETAILED SECOND-STAGE REGULATOR WITH EXHAUST TEES & HOSES ====================
+  // Primary second-stage demand valve at the mouth (bone 2 = head)
+  loft(
+    [0, 0.622, -0.066],
     [0, 0, -1],
     EX,
     EY,
     [
-      [0, 0.01, 0.009],
-      [0.012, 0.016, 0.013],
-      [0.022, 0.027, 0.021],
-      [0.034, 0.027, 0.021],
-      [0.043, 0.016, 0.012],
-      [0.046, 0, 0],
+      [0, 0.012, 0.01],
+      [0.014, 0.018, 0.015],
+      [0.024, 0.031, 0.027],
+      [0.038, 0.031, 0.027],
+      [0.047, 0.02, 0.018],
+      [0.05, 0, 0],
     ],
-    { n: 24, sub: 3, col: GREY, b: 2, mat: "gloss" },
+    { n: 26, sub: 3, col: GUNMETAL, b: 2, mat: "gloss" },
   );
-  // Primary regulator hose: from first stage right port around right shoulder/neck to mouthpiece.
+  // Raised metallic purge cover ring on front face of primary regulator
+  loft(
+    [0, 0.622, -0.111],
+    [0, 0, -1],
+    EX,
+    EY,
+    [
+      [0, 0, 0],
+      [0.003, 0.021, 0.021],
+      [0.006, 0.018, 0.018],
+      [0.008, 0, 0],
+    ],
+    { n: 20, sub: 2, col: STEEL, b: 2, mat: "gloss" },
+  );
+  // Sculpted 3D dual exhaust tees (whiskers) flaring outward on both sides of the regulator!
+  for (const s of [-1, 1]) {
+    loft(
+      [s * 0.02, 0.614, -0.09],
+      [s * 0.92, -0.18, 0.35],
+      EY,
+      EZ,
+      [
+        [0, 0, 0],
+        [0.005, 0.011, 0.012],
+        [0.028, 0.013, 0.014],
+        [0.042, 0.01, 0.011],
+        [0.046, 0, 0],
+      ],
+      { n: 16, sub: 2, col: MATTE_BLK, b: 2, mat: "cloth" },
+    );
+  }
+  // Primary regulator braided LP hose over right shoulder to mouthpiece
   tube(
     Array.from({ length: 33 }, (_, i) =>
       cr(
         [
-          [0.02, firstStageY, firstStageZ],
-          [0.095, 0.56, 0.12],
-          [0.145, 0.545, 0.03],
-          [0.12, 0.585, -0.055],
-          [0.024, 0.622, -0.092],
+          [0.022, firstStageY, firstStageZ],
+          [0.102, 0.562, 0.125],
+          [0.152, 0.545, 0.028],
+          [0.126, 0.585, -0.058],
+          [0.028, 0.622, -0.095],
         ],
         i / 32,
       ),
     ),
-    0.0062,
-    DARK,
+    0.0064,
+    MATTE_BLK,
     (t) => [1, 2, 1 - ss(0.35, 0.95, t), 0, 0],
     12,
   );
-  // Octopus (spare second-stage regulator) clipped cleanly on right chest D-ring.
+  // Backup second-stage (Octopus) clipped cleanly on right chest D-ring
   loft(
-    [0.108, 0.275, -0.086],
+    [0.104, 0.285, -0.094],
     [0, 0, -1],
     EX,
     EY,
     [
       [0, 0, 0],
-      [0.008, 0.025, 0.025],
-      [0.022, 0.029, 0.029],
+      [0.008, 0.026, 0.026],
+      [0.022, 0.03, 0.03],
       [0.032, 0.023, 0.023],
       [0.036, 0, 0],
     ],
     { n: 20, sub: 2, col: YELLOW, b: 1, mat: "gloss" },
   );
-  // Octopus yellow hose routing from first stage down right side to clipped octo.
+  // High-vis yellow octopus hose routing cleanly along right side
   tube(
     Array.from({ length: 28 }, (_, i) =>
       cr(
         [
-          [0.022, firstStageY - 0.008, firstStageZ],
-          [0.125, 0.45, 0.145],
-          [0.198, 0.36, 0.02],
-          [0.176, 0.285, -0.066],
-          [0.118, 0.275, -0.094],
+          [0.024, firstStageY - 0.008, firstStageZ],
+          [0.132, 0.45, 0.15],
+          [0.205, 0.36, 0.02],
+          [0.178, 0.292, -0.072],
+          [0.114, 0.285, -0.102],
         ],
         i / 27,
       ),
@@ -1205,61 +1878,171 @@ export function diverMesh() {
     () => [1, 1, 1, 0, 0],
     10,
   );
-  // SPG / pressure gauge console clipped at lower left pocket.
+  // Compact brass/rubber technical SPG clipped at left hip D-ring
   loft(
-    [-0.182, 0.155, -0.034],
+    [-0.176, 0.138, -0.036],
     [0, 1, 0],
     EX,
     EZ,
     [
       [0, 0, 0],
-      [0.006, 0.021, 0.012],
-      [0.058, 0.022, 0.012],
-      [0.068, 0.016, 0.009],
-      [0.072, 0, 0],
+      [0.005, 0.024, 0.013],
+      [0.044, 0.025, 0.013],
+      [0.052, 0.018, 0.01],
+      [0.056, 0, 0],
     ],
-    { n: 16, sub: 2, col: DARK, b: 1, mat: "gloss" },
+    { n: 18, sub: 2, col: STEEL, b: 1, mat: "gloss" },
   );
-  // Bright pale-cyan gauge dial face.
+  // Bright luminous SPG dial face
   loft(
-    [-0.182, 0.188, -0.046],
+    [-0.176, 0.165, -0.049],
     [0, 0, -1],
     EX,
     EY,
     [
       [0, 0, 0],
-      [0.003, 0.011, 0.011],
+      [0.003, 0.016, 0.016],
       [0.004, 0, 0],
     ],
-    { n: 16, sub: 2, col: [0.65, 0.88, 0.86], b: 1, mat: "cloth" },
+    { n: 16, sub: 2, col: [0.76, 0.92, 0.88], b: 1, mat: "cloth" },
   );
-  // Thin HP hose from first stage left side down around waist to SPG console.
+  // Thin HP hose from first stage left side down around wing to clipped SPG
   tube(
     Array.from({ length: 28 }, (_, i) =>
       cr(
         [
-          [-0.02, firstStageY - 0.01, firstStageZ],
-          [-0.125, 0.45, 0.145],
-          [-0.222, 0.33, 0.045],
-          [-0.226, 0.22, 0.0],
-          [-0.186, 0.158, -0.034],
+          [-0.02, firstStageY - 0.012, firstStageZ],
+          [-0.135, 0.445, 0.155],
+          [-0.228, 0.315, 0.05],
+          [-0.225, 0.195, 0.0],
+          [-0.18, 0.14, -0.036],
         ],
         i / 27,
       ),
     ),
     0.0048,
-    DARK,
+    MATTE_BLK,
     () => [1, 1, 1, 0, 0],
     8,
   );
 
-  // Unified closed-fist-holding-power-inflator assembly.
-  // Built ONCE around origin `org` (bone `b`) and reused verbatim for 3rd-person (player & buddies)
-  // AND 1st-person (close to the camera, plus per-pixel navy sleeve & continuous ribbed corrugated hose).
-  const HOSE_COL: Vec = [0.068, 0.074, 0.09];
-  const GLOVE_COL: Vec = [0.026, 0.028, 0.068];
+  // ==================== 9. LARGE WRIST DIVE COMPUTER (LEFT) + COMPASS (RIGHT) ====================
+  // Left wrist (b = 10): Large rectangular Shearwater-style OLED technical dive computer
+  {
+    const a = arms[0],
+      D = sd(a.s, FA),
+      U = norm(cross(D, [0, -0.62, -0.72])),
+      N = norm(cross(U, D));
+    const wristPos = off3(a.w, D, -0.052);
+    const outDir =
+      dot(N, [0, 0.7, 0.7]) > 0 ? N : ([-N[0], -N[1], -N[2]] as Vec3);
+    const sideDir = norm(cross(D, outDir));
+    const wL = on(10);
+    // Thick wrist band wrapping the forearm
+    loft(
+      off3(wristPos, D, -0.02),
+      D,
+      sideDir,
+      outDir,
+      [
+        [0, 0, 0],
+        [0.004, 0.036, 0.035],
+        [0.036, 0.036, 0.035],
+        [0.04, 0, 0],
+      ],
+      { n: 22, sub: 2, col: MATTE_BLK, b: 10, mat: "cloth" },
+    );
+    // Large chamfered titanium/polymer dive computer housing
+    const compPos = add(wristPos, outDir, 0.036);
+    rbox(
+      compPos,
+      D,
+      sideDir,
+      outDir,
+      0.036,
+      0.027,
+      0.011,
+      GUNMETAL,
+      wL,
+      "gloss",
+      0.28,
+      20,
+    );
+    // Crisp high-contrast OLED screen bezel & glowing teal-cyan display face
+    rbox(
+      add(compPos, outDir, 0.009),
+      D,
+      sideDir,
+      outDir,
+      0.028,
+      0.021,
+      0.003,
+      [0.14, 0.56, 0.68],
+      wL,
+      "gloss",
+      0.22,
+      18,
+    );
+  }
+  // Right wrist (b = 12): Round oil-filled underwater compass with ratcheted bezel
+  {
+    const a = arms[1],
+      D = sd(a.s, FA),
+      U = norm(cross(D, [0, -0.62, -0.72])),
+      N = norm(cross(U, D));
+    const wristPos = off3(a.w, D, -0.056);
+    const outDir =
+      dot(N, [0, 0.7, 0.7]) > 0 ? N : ([-N[0], -N[1], -N[2]] as Vec3);
+    const sideDir = norm(cross(D, outDir));
+    // Wrist strap
+    loft(
+      off3(wristPos, D, -0.015),
+      D,
+      sideDir,
+      outDir,
+      [
+        [0, 0, 0],
+        [0.004, 0.035, 0.034],
+        [0.026, 0.035, 0.034],
+        [0.03, 0, 0],
+      ],
+      { n: 22, sub: 2, col: MATTE_BLK, b: 12, mat: "cloth" },
+    );
+    // Round compass bezel housing
+    const compPos = add(wristPos, outDir, 0.031);
+    loft(
+      compPos,
+      outDir,
+      D,
+      sideDir,
+      [
+        [0, 0, 0],
+        [0.003, 0.025, 0.025],
+        [0.015, 0.026, 0.026],
+        [0.019, 0.022, 0.022],
+        [0.021, 0, 0],
+      ],
+      { n: 22, sub: 2, col: MATTE_BLK, b: 12, mat: "cloth" },
+    );
+    // Luminous compass dial face
+    loft(
+      add(compPos, outDir, 0.017),
+      outDir,
+      D,
+      sideDir,
+      [
+        [0, 0, 0],
+        [0.003, 0.017, 0.017],
+        [0.0045, 0, 0],
+      ],
+      { n: 18, sub: 2, col: [0.78, 0.9, 0.85], b: 12, mat: "gloss" },
+    );
+  }
 
-  // Closed watertight tube with rounded hemispherical caps at both ends (zero open tubes/spikes).
+  // ==================== 10. POWER INFLATOR, CLOSED FIST, HOSES & TORCH (INTACT RIG) ====================
+  const HOSE_COL: Vec = [0.055, 0.06, 0.072];
+  const GLOVE_COL: Vec = [0.024, 0.026, 0.038];
+
   const closedTube = (
     P: Vec3[],
     rad: number,
@@ -1306,7 +2089,6 @@ export function diverMesh() {
       rNors.push(nrs);
       rT.push(t);
     }
-    // Helper to add a rounded dome ring + pole cap at either end.
     const pushCap = (atStart: boolean) => {
       const iEnd = atStart ? 0 : P.length - 1;
       const dir: Vec3 = atStart
@@ -1402,7 +2184,6 @@ export function diverMesh() {
     pushCap(false);
   };
 
-  // Smooth closed cylindrical button with flat outward-normal top cap (zero centre black dot).
   const buttonCap = (
     org: Vec,
     axis: Vec,
@@ -1453,9 +2234,7 @@ export function diverMesh() {
         vtx(pb, nb, col, on(b), MAT.gloss, 0);
         vtx(pc, nc, col, on(b), MAT.gloss, 0);
       };
-      // Bottom flat cap
       emitTri(botPole, negAx, baseRing[j1], negAx, baseRing[j], negAx);
-      // Side wall
       emitTri(
         baseRing[j],
         sideN[j],
@@ -1472,7 +2251,6 @@ export function diverMesh() {
         topEdge[j],
         sideN[j],
       );
-      // Smooth bevel
       emitTri(
         topEdge[j],
         sideN[j],
@@ -1489,12 +2267,10 @@ export function diverMesh() {
         bevelIn[j],
         bevelN[j],
       );
-      // Flat top cap with clean uniform +ax normal (ZERO black dot!)
       emitTri(topPole, ax, bevelIn[j], ax, bevelIn[j1], ax);
     }
   };
 
-  // A right hand closed round a bar along y: palm on the -x side, fingers leaving it toward +z, thumb toward +y.
   const emitFist = (
     P: (x: number, y: number, z: number) => Vec3,
     b: number,
@@ -1502,7 +2278,6 @@ export function diverMesh() {
     mat: keyof typeof MAT_IDS,
     thumbMat: keyof typeof MAT_IDS,
   ) => {
-    // Softly domed back-of-hand / palm (narrower at wrist, rounded knuckle arch, zero hard corners).
     loft(
       P(-0.025, -0.052, -0.001),
       EY,
@@ -1519,12 +2294,10 @@ export function diverMesh() {
       ],
       { n: 24, sub: 2, col, b, mat },
     );
-    // FOUR SEPARATE, CLOSED-TIP curled finger rolls resting ON the inflator (never hollow or cutting in).
     const fYs = [0.022, 0.003, -0.016, -0.034];
-    const fRs = [0.0101, 0.0102, 0.0097, 0.0088];
+    const fRs = [0.0102, 0.0103, 0.0098, 0.0089];
     fYs.forEach((fy, fi) => {
       const r = fRs[fi];
-      // Rounded knuckle joining each finger cleanly into the domed palm.
       loft(
         P(-0.026, fy - 0.006, 0.014),
         EX,
@@ -1538,7 +2311,6 @@ export function diverMesh() {
         ],
         { n: 16, sub: 1, col, b, mat },
       );
-      // Closed curled finger wrapping cleanly OUTSIDE the 0.0205 m inflator barrel (rad = 0.0205 + r).
       const wrapR = 0.0208 + r;
       const fPts = Array.from({ length: 20 }, (_, i) => {
         const t = i / 19;
@@ -1551,8 +2323,6 @@ export function diverMesh() {
       });
       closedTube(fPts, r, col, b, 14, mat);
     });
-    // Articulated closed-tip sculpted thumb (m: thumbMat): rests on coral inflate button (def=0),
-    // pivots smoothly up onto the top white deflate button (def=1).
     const thPts = Array.from({ length: 14 }, (_, i) =>
       cr(
         [
@@ -1564,7 +2334,7 @@ export function diverMesh() {
         i / 13,
       ),
     );
-    closedTube(thPts, 0.0102, col, b, 14, thumbMat, (t: number) =>
+    closedTube(thPts, 0.0103, col, b, 14, thumbMat, (t: number) =>
       clamp((t - 0.12) / 0.88, 0, 1),
     );
   };
@@ -1576,13 +2346,10 @@ export function diverMesh() {
       org[1] + y,
       org[2] + z,
     ];
-    // 1. Power inflator body: smooth cylinder with flat rounded bevel cap (NO spike, NO centre dot!).
-    // Drawn in 1st-person here; 3rd-person body is drawn separately so it stays visible when clipped at chest.
     if (isFP) {
       buttonCap(P(0, -0.058, 0), EY, 0.0205, 0.125, [0.032, 0.036, 0.048], b);
-      buttonCap(P(0, -0.076, 0), EY, 0.019, 0.02, BCD_SOFT, b);
+      buttonCap(P(0, -0.076, 0), EY, 0.019, 0.02, CORDURA_MID, b);
     }
-    // 2. Smooth cylindrical bright metal deflate / oral exhaust button at upper end face (NO black dot!).
     buttonCap(
       P(0, 0.055, -0.012),
       [0, 0.42, -0.91],
@@ -1591,26 +2358,22 @@ export function diverMesh() {
       [0.68, 0.72, 0.74],
       b,
     );
-    // 3. Smooth cylindrical accent coral inflate button on the thumb/front side (NO black dot!).
     buttonCap(P(0.006, 0.024, -0.018), [0.28, 0, -0.96], 0.01, 0.011, ACC, b);
-    // 4. The hand round it.
     emitFist(P, b, GLOVE_COL, "grip", "thumb");
-    // It is the left hand that holds the inflator: the mirror image of the fist above.
     for (let i = from; i < V.length; i += 15) {
       V[i] = 2 * org[0] - V[i];
       V[i + 3] = -V[i + 3];
     }
   };
 
-  // Corrugated hose + power inflator + closed fist + LP hose (bone 1 -> bone 13).
   const infAt = BN[13];
-  // Ribbed corrugated inflator hose (~3.5 cm OD with 24 crisp ribs) from shoulder dump valve to bottom of inflator.
+  // Corrugated inflator hose from donut wing upper-left elbow to inflator head
   tube(
     Array.from({ length: 169 }, (_, i) =>
       cr(
         [
-          [-0.098, 0.468, 0.064],
-          [-0.122, 0.508, 0.008],
+          [-0.088, 0.415, 0.135],
+          [-0.118, 0.505, 0.035],
           [-0.138, 0.468, -0.092],
           [-0.132, 0.405, -0.138],
           [infAt[0], infAt[1] - 0.068, infAt[2]],
@@ -1626,15 +2389,14 @@ export function diverMesh() {
     () => 0,
     42,
   );
-  // The same hose at rest: down over the shoulder strap into the inflator, which hangs with its buttons lowest.
-  // It is a shape of its own, as one hose turned end over end by the bones would collapse in the middle.
+  // Corrugated hose at rest (clipped on left shoulder harness)
   const hung: Vec3 = [infAt[0], infAt[1], infAt[2] + INFLATOR_REST_Z];
   tube(
     Array.from({ length: 121 }, (_, i) =>
       cr(
         [
-          [-0.098, 0.468, 0.064],
-          [-0.104, 0.528, 0.012],
+          [-0.088, 0.415, 0.135],
+          [-0.105, 0.525, 0.035],
           [-0.112, 0.492, -0.078],
           [hung[0], hung[1] + 0.064, hung[2]],
         ],
@@ -1649,30 +2411,30 @@ export function diverMesh() {
     () => 0,
     20,
   );
-  // Low-pressure hose at rest, beside it.
+  // LP inflator hose at rest
   tube(
     Array.from({ length: 33 }, (_, i) =>
       cr(
         [
-          [-0.022, 0.486, 0.172],
-          [-0.075, 0.545, 0.115],
-          [-0.082, 0.548, -0.02],
-          [-0.092, 0.475, -0.138],
+          [-0.022, firstStageY + 0.002, firstStageZ],
+          [-0.078, 0.545, 0.115],
+          [-0.086, 0.548, -0.02],
+          [-0.094, 0.475, -0.138],
           [hung[0] + 0.016, hung[1] + 0.046, hung[2] - 0.004],
         ],
         i / 32,
       ),
     ),
     0.0056,
-    DARK,
+    MATTE_BLK,
     () => on(1),
     10,
     "lhand",
   );
-  // Shoulder dump valve collar where corrugated hose attaches to BCD left shoulder.
+  // Wing corrugated-hose elbow collar
   loft(
-    [-0.098, 0.468, 0.064],
-    [0, 1, -0.4],
+    [-0.088, 0.415, 0.135],
+    [-0.2, 0.9, -0.35],
     EX,
     EZ,
     [
@@ -1681,9 +2443,9 @@ export function diverMesh() {
       [0.024, 0.024, 0.024],
       [0.028, 0, 0],
     ],
-    { n: 16, sub: 2, col: BCD_SOFT, b: 1, mat: "cloth" },
+    { n: 16, sub: 2, col: CORDURA_DARK, b: 1, mat: "cloth" },
   );
-  // Third-person power inflator body (always visible at chest rest or inside closed fist).
+  // Third-person power inflator body
   loft(
     [infAt[0], infAt[1] - 0.058, infAt[2]],
     EY,
@@ -1701,9 +2463,8 @@ export function diverMesh() {
     ],
     { n: 28, sub: 2, col: [0.032, 0.036, 0.048], b: 13, mat: "gloss" },
   );
-  // Third-person closed fist + buttons + articulated thumb (shown automatically on inflate/deflate for player & buddies).
   emitGripAssembly(infAt, 13, false);
-  // The heel of a gripping hand: closes the sleeve and leads into the fist, which hangs on another bone.
+
   const heel = (h: number, col: Vec, mat: keyof typeof MAT_IDS) => {
     const a = arms[h],
       D = sd(a.s, FA),
@@ -1715,18 +2476,19 @@ export function diverMesh() {
       norm(cross(D, u)),
       [
         [0, 0, 0],
-        [0.002, 0.0305, 0.0305],
-        [0.02, 0.031, 0.031],
-        [0.04, 0.029, 0.029],
-        [0.062, 0.025, 0.025],
-        [0.082, 0.017, 0.017],
+        [0.002, 0.032, 0.032],
+        [0.02, 0.0325, 0.0325],
+        [0.04, 0.03, 0.03],
+        [0.062, 0.0255, 0.0255],
+        [0.082, 0.0175, 0.0175],
         [0.092, 0, 0],
       ],
       { n: 24, sub: 3, col, b: 10 + h * 2, mat },
     );
   };
   heel(0, GLOVE_COL, "grip");
-  // Low-pressure (LP) hose from first stage left side directly into the inflator quick-disconnect port (bone 13).
+
+  // Active LP inflator hose (bone 1 -> bone 13)
   tube(
     Array.from({ length: 29 }, (_, i) =>
       cr(
@@ -1741,58 +2503,60 @@ export function diverMesh() {
       ),
     ),
     0.0078,
-    DARK,
+    MATTE_BLK,
     (t) => [1, 13, 1 - ss(0.4, 0.92, t), 0, 0],
     10,
     "grip",
   );
-  // The torch and the right hand closed round it (left out for buddies, who carry none and keep the open hand).
+
+  // Heavy-duty technical LED dive torch & right hand closed round it (bone 15)
   const torchAt = V.length / 15,
     grip = BN[15];
   emitFist(
     (x, y, z) => [grip[0] + x, grip[1] + y, grip[2] + z],
     15,
-    GREY,
+    GLOVE_COL,
     "cloth",
     "cloth",
   );
-  heel(1, GREY, "cloth");
+  heel(1, GLOVE_COL, "cloth");
+  // Anodized gunmetal technical torch body with cooling fins & wide bezel head
   loft(
-    add(grip, EY, -0.075),
+    add(grip, EY, -0.078),
     EY,
     EX,
     EZ,
     [
       [0, 0, 0],
-      [0.003, 0.011, 0.011],
-      [0.012, 0.0185, 0.0185],
-      [0.115, 0.0195, 0.0195],
-      [0.135, 0.028, 0.028],
-      [0.168, 0.0295, 0.0295],
-      [0.174, 0.028, 0.028],
+      [0.004, 0.013, 0.013],
+      [0.012, 0.0195, 0.0195],
+      [0.112, 0.02, 0.02],
+      [0.125, 0.026, 0.026],
+      [0.136, 0.031, 0.031],
+      [0.172, 0.032, 0.032],
+      [0.178, 0.03, 0.03],
     ],
-    { n: 28, col: DARK, b: 15, mat: "gloss" },
+    { n: 28, col: GUNMETAL, b: 15, mat: "gloss" },
   );
+  // Emissive LED torch lens
   loft(
-    add(grip, EY, -0.075),
+    add(grip, EY, -0.078),
     EY,
     EX,
     EZ,
     [
-      [0.1735, 0.0265, 0.0265],
-      [0.175, 0.016, 0.016],
-      [0.1755, 0, 0],
+      [0.177, 0.028, 0.028],
+      [0.1785, 0.017, 0.017],
+      [0.179, 0, 0],
     ],
     { n: 28, sub: 2, col: [3, 3, 3], b: 15 },
   );
-  // Unified first-person view: reuses the EXACT same closed-fist-holding-inflator model,
-  // plus a smooth per-pixel painted navy wetsuit forearm sleeve (coral cuff & stripe)
-  // and a ~3.5 cm ribbed corrugated hose exiting cleanly below the fist off the bottom-left edge.
+
+  // ==================== 11. UNIFIED FIRST-PERSON VIEW (INFLATOR + SLEEVE + WRIST COMPUTER) ====================
   const fpViewAt = V.length / 15;
   {
     emitGripAssembly([0, 0, 0], 1, true);
     const from = V.length;
-    // Smooth navy wetsuit forearm sleeve narrowed snugly onto the wrist (no wide-pipe gap!).
     const slPts = Array.from({ length: 18 }, (_, i) =>
       cr(
         [
@@ -1804,7 +2568,7 @@ export function diverMesh() {
       ),
     );
     const sg = 28;
-    const sF = slPts.map((p, i): [Vec3, Vec3] => {
+    const sF = slPts.map((_, i): [Vec3, Vec3] => {
       const d = norm(
         sub(
           slPts[Math.min(i + 1, slPts.length - 1)],
@@ -1827,7 +2591,7 @@ export function diverMesh() {
         ]) {
           const t = a / (slPts.length - 1);
           const ang = (c / sg) * Math.PI * 2;
-          const r = 0.0215 + t * 0.012;
+          const r = 0.022 + t * 0.0125;
           const n = norm(
             add(
               [
@@ -1840,12 +2604,11 @@ export function diverMesh() {
             ),
           );
           const q = add(slPts[a], n, r);
-          // Encode (t, ang, 0) in vertex colour so diver.ts paints cuff & coral stripe per-pixel!
           vtx(q, n, [t, ang, 0], on(1), MAT.sleeve, 0);
         }
       }
     }
-    // ONE continuous ribbed corrugated hose leaving the inflator bottom cleanly clear of the sleeve.
+    // First-person corrugated hose leaving bottom of inflator
     tube(
       Array.from({ length: 127 }, (_, i) =>
         cr(
@@ -1866,7 +2629,7 @@ export function diverMesh() {
       () => 0,
       18,
     );
-    // Thin LP hose running neatly alongside the corrugated hose off the bottom edge.
+    // First-person thin LP hose alongside corrugated hose
     tube(
       Array.from({ length: 24 }, (_, i) =>
         cr(
@@ -1880,11 +2643,11 @@ export function diverMesh() {
         ),
       ),
       0.005,
-      DARK,
+      MATTE_BLK,
       () => on(1),
       8,
     );
-    // the sleeve and hoses follow the left hand
+    // Mirror sleeve & hoses to follow the left hand
     for (let i = from; i < V.length; i += 15) {
       V[i] = -V[i];
       V[i + 3] = -V[i + 3];

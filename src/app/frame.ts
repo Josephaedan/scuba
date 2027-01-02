@@ -803,6 +803,10 @@ export function createFrame(
     const speed = hypot3(me.v[0], me.v[1], me.v[2]);
     const effort = held ? 0 : clamp((me.kick ? 0.85 : 0) + speed * 0.65, 0, 1);
     const breath = sc.sound.step(dt, effort, diver.inf, diver.def);
+    const b0m = buddies[0]?.d.mouth ?? [0, -100, 0];
+    const b1m = buddies[1]?.d.mouth ?? [0, -100, 0];
+    const b0Age = (t + 1.3) % 5.0;
+    const b1Age = (t + 3.7) % 5.0;
     dev.queue.writeBuffer(
       ventBuf,
       0,
@@ -815,6 +819,14 @@ export function createFrame(
         breath.ages[1],
         0,
         0,
+        b0m[0],
+        b0m[1],
+        b0m[2],
+        b0Age,
+        b1m[0],
+        b1m[1],
+        b1m[2],
+        b1Age,
       ]),
     );
     // A wreck or slope site's ground is drawn whole, but for the far sheet, which the seabed tiles replace.
