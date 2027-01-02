@@ -1027,12 +1027,22 @@ async function probeGaps() {
     for (const o of pieces.slice(0, 250)) {
       const n = unit(at(o.at!, 3)),
         s = o.seat,
+        // it may stand a little beside its vertex, so the triangles one farther out are looked at too
+        tris = [
+          ...new Set(
+            around
+              .get(o.at!)!
+              .flatMap((t) =>
+                [0, 1, 2].flatMap((c) => around.get(I[t * 3 + c])!),
+              ),
+          ),
+        ],
         // the piece moves as the shape has it at the distance it is seen from, as render.ts does
         lift = s ? dot([s[0] + s[4], s[1] + s[5], s[2] + s[6]], n) : 0;
       const g = await gap(
         eye,
-        around.get(o.at!)!,
-        at(o.at!),
+        tris,
+        [...o.p],
         n,
         Math.min(0.3, Math.max(0.1, 0.25 * o.s)),
         lift,
