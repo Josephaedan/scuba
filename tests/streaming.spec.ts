@@ -11,7 +11,7 @@ import {
   openFast,
   target,
 } from "./helpers";
-import { root } from "./entries";
+import { entryJson, root } from "./entries";
 import { held, installProbes, NOTHING } from "./probes";
 
 declare global {
@@ -518,9 +518,7 @@ test("the ground reaches as far as can be seen, whatever the visibility", async 
   expect(g.problems, "page or GPU errors").toEqual([]);
 });
 
-test("wide growth and resting animals lie on the rock as drawn", async ({
-  page,
-}) => {
+const lies = async (page: Page) => {
   await watchGround(page);
   const g = guard(page);
   await openDive(page);
@@ -540,10 +538,6 @@ test("wide growth and resting animals lie on the rock as drawn", async ({
   expect(r.growth.sunk, "share of wide growth sunk in the rock").toBeLessThan(
     0.25,
   );
-  expect(r.flat.count).toBeGreaterThan(10);
-  expect(r.flat.sunk, "share of encrusting growth under the rock").toBeLessThan(
-    0.1,
-  );
   expect(r.animals.count).toBeGreaterThan(20);
   expect(r.animals.worst, "rock carved from under an animal, m").toBeLessThan(
     0.12,
@@ -562,6 +556,33 @@ test("wide growth and resting animals lie on the rock as drawn", async ({
     0.01,
   );
   expect(g.problems, "page or GPU errors").toEqual([]);
+  return r;
+};
+
+test("wide growth and resting animals lie on the rock as drawn", async ({
+  page,
+}) => {
+  await lies(page);
+});
+
+test("so do they with the painted look, and its encrusting growth is not covered", async ({
+  page,
+}) => {
+  const site = JSON.parse(
+    readFileSync(resolve(root, "sites/richelieu-rock.json"), "utf8"),
+  ) as { surfaces: { look?: string }; species: { id: string }[] };
+  delete site.surfaces.look;
+  await page.addInitScript(
+    (b) => {
+      window.__bundle = b as never;
+    },
+    { site, entries: site.species.map(({ id }) => entryJson(id)) },
+  );
+  const r = await lies(page);
+  expect(r.flat.count).toBeGreaterThan(10);
+  expect(r.flat.sunk, "share of encrusting growth under the rock").toBeLessThan(
+    0.1,
+  );
 });
 
 test("on a wreck site the streamed seabed meets the sloping sand, without a step or a change of light", async ({
@@ -1025,18 +1046,22 @@ async function probeGaps() {
   const gaps = async (pieces: typeof near) => {
     const out: { gap: number; buried: number }[] = [];
     for (const o of pieces.slice(0, 250)) {
-      const n = unit(at(o.at!, 3)),
-        s = o.seat,
-        // it may stand a little beside its vertex, so the triangles one farther out are looked at too
-        tris = [
+      // it may stand beside its own vertex: the rock is looked at round the one nearest to where it is
+      const ring = (i: number) => [
           ...new Set(
-            around
-              .get(o.at!)!
-              .flatMap((t) =>
-                [0, 1, 2].flatMap((c) => around.get(I[t * 3 + c])!),
-              ),
+            around.get(i)!.flatMap((t) => [0, 1, 2].map((c) => I[t * 3 + c])),
           ),
         ],
+        far = (i: number) => Math.hypot(...at(i).map((x, k) => x - o.p[k]));
+      let under = o.at!;
+      for (;;) {
+        const next = ring(under).reduce((a, b) => (far(b) < far(a) ? b : a));
+        if (next === under) break;
+        under = next;
+      }
+      const n = unit(at(under, 3)),
+        s = o.seat,
+        tris = [...new Set(ring(under).flatMap((i) => around.get(i)!))],
         // the piece moves as the shape has it at the distance it is seen from, as render.ts does
         lift = s ? dot([s[0] + s[4], s[1] + s[5], s[2] + s[6]], n) : 0;
       const g = await gap(

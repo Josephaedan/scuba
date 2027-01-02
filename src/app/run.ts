@@ -428,7 +428,9 @@ export function buildScene(
   // A wreck or slope site's ground is drawn as it is, so there is nothing to shape or to seat.
   const rests: number[] = [];
   for (const f of pop.indiv)
-    if (f.b === "rest" || f.b === "perch") rests.push(...f.h, f.z * 0.5);
+    if (f.b === "rest" || f.b === "perch")
+      // the smallest are looked under a little beyond their own length
+      rests.push(...f.h, Math.max(0.25, f.z * 0.5));
     // a walker keeps within a couple of metres of home each way
     else if (f.b === "crawl") rests.push(...f.h, 2);
   // Small animals creep and hop within a few times their length of home, on the mesh's own surface. One on an
@@ -884,8 +886,7 @@ export function buildScene(
         await seatGrowth(
           dev,
           p[8]!,
-          T,
-          reef.pins,
+          reef.under,
           [...inst, ...added],
           corals.footing,
         ).catch((e) => {
