@@ -274,14 +274,15 @@ export function startGroundwork(subject: Subject): {
     }
     const field = createField(site, plan, values);
     if (!one) return { field };
-    const corners = Promise.all(
-      staff.map((w, i) => {
-        const copy = values.slice();
-        return w.ask("corners", { first: i, every, values: copy }, [
-          copy.buffer,
-        ]);
-      }),
-    );
+    const cw = Math.min(6, staff.length),
+      corners = Promise.all(
+        staff.slice(0, cw).map((w, i) => {
+          const copy = values.slice();
+          return w.ask("corners", { first: i, every: cw, values: copy }, [
+            copy.buffer,
+          ]);
+        }),
+      );
     corners.catch(() => {});
     /** The page's own part, once the corners are in. */
     const surface = async () => blockSurface(site, field, await corners);
@@ -291,9 +292,9 @@ export function startGroundwork(subject: Subject): {
     }
     const thin = thinParts(plan.ships[0], field, await growing, plain),
       { keys, places } = placesToLight(thin),
-      each = Math.ceil(keys.length / staff.length),
+      each = Math.ceil(keys.length / cw),
       lit = Promise.all(
-        staff.map((w, i) =>
+        staff.slice(0, cw).map((w, i) =>
           w.ask("light", {
             places: places.slice(i * each * 6, (i + 1) * each * 6),
           }),

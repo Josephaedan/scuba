@@ -61,46 +61,94 @@ function dropLoose(
     if (k < N[2] - 1) visit(c + NXY);
   };
   const NY = N[1],
+    NXY_TOP = (NY - 1) * NX,
+    NX_LAST = NX - 1,
     last = D.length - NXY,
     /** What has been reached, in turn. */
     queue = new Int32Array(D.length);
   let to = 0;
-  const reach = (e: number, mark: number) => {
-    if (D[e] < 0 && !seen[e]) {
-      seen[e] = mark;
-      queue[to++] = e;
-    }
-  };
   /** Marks all that joins what is in the queue already. */
   const flood = (mark: number) => {
     for (let h = 0; h < to; h++) {
       const c = queue[h],
-        a = c % NX,
-        row = c % NXY;
-      if (a > 0) reach(c - 1, mark);
-      if (a < NX - 1) reach(c + 1, mark);
-      if (row >= NX) reach(c - NX, mark);
-      if (row < (NY - 1) * NX) reach(c + NX, mark);
-      if (c >= NXY) reach(c - NXY, mark);
-      if (c < last) reach(c + NXY, mark);
+        row = c % NXY,
+        a = row % NX;
+      if (a > 0) {
+        const e = c - 1;
+        if (D[e] < 0 && !seen[e]) {
+          seen[e] = mark;
+          queue[to++] = e;
+        }
+      }
+      if (a < NX_LAST) {
+        const e = c + 1;
+        if (D[e] < 0 && !seen[e]) {
+          seen[e] = mark;
+          queue[to++] = e;
+        }
+      }
+      if (row >= NX) {
+        const e = c - NX;
+        if (D[e] < 0 && !seen[e]) {
+          seen[e] = mark;
+          queue[to++] = e;
+        }
+      }
+      if (row < NXY_TOP) {
+        const e = c + NX;
+        if (D[e] < 0 && !seen[e]) {
+          seen[e] = mark;
+          queue[to++] = e;
+        }
+      }
+      if (c >= NXY) {
+        const e = c - NXY;
+        if (D[e] < 0 && !seen[e]) {
+          seen[e] = mark;
+          queue[to++] = e;
+        }
+      }
+      if (c < last) {
+        const e = c + NXY;
+        if (D[e] < 0 && !seen[e]) {
+          seen[e] = mark;
+          queue[to++] = e;
+        }
+      }
     }
   };
-  for (let k = 0; k < N[2]; k++)
-    for (let a = 0; a < NX; a++) reach(a + k * NXY, 1);
+  for (let k = 0; k < N[2]; k++) {
+    const base = k * NXY;
+    for (let a = 0; a < NX; a++) {
+      const e = base + a;
+      if (D[e] < 0 && !seen[e]) {
+        seen[e] = 1;
+        queue[to++] = e;
+      }
+    }
+  }
   flood(1);
-  for (let i = 0; i < D.length; i++) {
+  for (let i = 0, len = D.length; i < len; i++) {
     if (D[i] >= 0 || seen[i]) continue;
     to = 0;
-    reach(i, 2);
+    seen[i] = 2;
+    queue[to++] = i;
     flood(2);
-    const scrap = queue.slice(0, to);
     // A ship that stands clear of the floor is no scrap.
-    if (scrap.length > SCRAP || scrap.some(stands)) {
-      for (const c of scrap) seen[c] = 1;
+    let keep = to > SCRAP;
+    if (!keep)
+      for (let q = 0; q < to; q++)
+        if (stands(queue[q])) {
+          keep = true;
+          break;
+        }
+    if (keep) {
+      for (let q = 0; q < to; q++) seen[queue[q]] = 1;
       continue;
     }
     // The water round a scrap was close to it, and is not any more, unless it is close to the ship too.
-    const ring = new Set(scrap);
+    const ring = new Set<number>();
+    for (let q = 0; q < to; q++) ring.add(queue[q]);
     for (let grow = 0; grow < 2; grow++)
       for (const c of [...ring])
         around(c, (e) => {

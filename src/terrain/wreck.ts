@@ -882,14 +882,15 @@ export function createWreck(
             w = x * ez[0] + y * ez[1] + z * ez[2];
           if (Math.abs(u) > hx + r + 1e-6 || Math.abs(w) > hz + r + 1e-6)
             return false;
-          return [-r, 0, r].some((du) =>
-            [-r, 0, r].some(
-              (dw) =>
-                Math.abs(u + du) <= hx &&
-                Math.abs(w + dw) <= hz &&
-                hole(u + du, w + dw),
-            ),
-          );
+          for (let di = -1; di <= 1; di++) {
+            const uu = u + di * r;
+            if (Math.abs(uu) > hx) continue;
+            for (let dj = -1; dj <= 1; dj++) {
+              const ww = w + dj * r;
+              if (Math.abs(ww) <= hz && hole(uu, ww)) return true;
+            }
+          }
+          return false;
         });
       slabs.push({
         id: p.id,
@@ -3756,25 +3757,39 @@ export function createWreck(
           hypot3(p[0] - c[0], p[1] - c[1], p[2] - c[2]) - r,
         );
       }
+      if (hatches.length) {
+        const [a, s, h] = coords(p);
+        for (const { at, size } of hatches) {
+          const d = Math.max(
+            Math.abs(a - at.aft) - size[0] / 2,
+            Math.abs(s - at.starboard) - size[1] / 2,
+            Math.abs(h - at.above) - (size[2] / 2 + 0.5),
+          );
+          if (d < room) room = d;
+        }
+      }
       return room;
     },
     /** With `roomy`, the ball is known to lie within what roomAt() gives. */
     keepsClear(p: number[], r: number, roomy = false): boolean {
+      if (roomy && !doorways.length) return true;
       if (!roomy && toRoute(p[0], p[1], p[2]) < 1.25 + r) return false;
       const on = coords(p),
         [a, s, h] = on;
-      for (const { at, size } of hatches)
-        if (
-          Math.abs(a - at.aft) < size[0] / 2 + r &&
-          Math.abs(s - at.starboard) < size[1] / 2 + r &&
-          Math.abs(h - at.above) < size[2] / 2 + 0.5 + r
-        )
-          return false;
-      // The first of the clearings are the wide ones round the hatches, which the test above is closer about.
-      for (let i = hatches.length; !roomy && i < clearings.length; i++) {
-        const c = clearings[i],
-          off = sub(p, c.c);
-        if (dot(off, off) < (c.r + r) ** 2) return false;
+      if (!roomy) {
+        for (const { at, size } of hatches)
+          if (
+            Math.abs(a - at.aft) < size[0] / 2 + r &&
+            Math.abs(s - at.starboard) < size[1] / 2 + r &&
+            Math.abs(h - at.above) < size[2] / 2 + 0.5 + r
+          )
+            return false;
+        // The first of the clearings are the wide ones round the hatches, which the test above is closer about.
+        for (let i = hatches.length; i < clearings.length; i++) {
+          const c = clearings[i],
+            off = sub(p, c.c);
+          if (dot(off, off) < (c.r + r) ** 2) return false;
+        }
       }
       for (const across of doorways) if (across(p, r, on)) return false;
       return true;
