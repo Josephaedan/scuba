@@ -530,6 +530,51 @@ test("a closed dive that had lost the graphics device keeps nothing, though the 
     .toBeLessThan(40);
 });
 
+test("a dive closed while its rock scans are still arriving keeps none of them", async ({
+  page,
+}) => {
+  await installProbes(page);
+  await openFast(page);
+  await page.evaluate(() => {
+    window.__demo!.dive?.close();
+    window.__dives?.forEach((d) => d.close());
+  });
+  expect(await held(page)).toEqual(NOTHING);
+  // The pictures are held back until the dive is closed, and the last one for good: what came before it must not
+  // wait for it.
+  let asked = 0,
+    send = () => {};
+  const closed = new Promise<void>((r) => (send = r));
+  await page.route(/-(shade|height)[^/]*\.webp/, async (route) => {
+    if (++asked === 12) return;
+    await closed;
+    await route.continue();
+  });
+  await page.evaluate((bundle) => {
+    const dive = window.__demo!.createDive(document.getElementById("dive")!);
+    window.__dives = [dive];
+    void dive.load(bundle);
+  }, rock);
+  await expect.poll(() => asked, { timeout: 20_000 }).toBe(12);
+  await page.evaluate(() => {
+    window.__dives[0].close();
+    const w = window as unknown as { __late: number };
+    w.__late = 0;
+    const copy = GPUQueue.prototype.copyExternalImageToTexture;
+    GPUQueue.prototype.copyExternalImageToTexture = function (...a) {
+      w.__late++;
+      copy.apply(this, a);
+    };
+  });
+  send();
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { __late: number }).__late),
+    )
+    .toBe(11);
+  expect(await held(page)).toEqual(NOTHING);
+});
+
 test("a second load gives the same reef as the first", async ({ page }) => {
   const g = guard(page);
   await installProbes(page);
