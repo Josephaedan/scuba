@@ -888,7 +888,8 @@ export function buildScene(
           p[8]!,
           reef.under,
           [...inst, ...added],
-          corals.footing,
+          // the rock is held stiller under the natural look's pieces, so they need not be sunk as far into it
+          (o) => corals.footing(o) * (o.own ? 0.5 : 1),
         ).catch((e) => {
           // closing while this waits rejects it, which is of no account then
           if (!stopped()) throw e;

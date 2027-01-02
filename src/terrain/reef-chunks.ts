@@ -16,7 +16,7 @@ const TURF_PIN = 0.6,
 /** Growth this large, but for fans, which touch only at their stem, has the points around it held back too. */
 const WIDE = 0.6,
   RING_PIN = 0.65;
-/** The same for a piece that stands beside its vertex, at the corners of what it covers, and for one too small to. */
+/** The same for a piece of the natural look, which may stand beside its vertex, at the corners of what it covers, and for one too small to. */
 const STOOD_PIN = 0.4,
   SMALL_PIN = 0.65,
   /** What it covers: this share of its size, but no further than this, m. */
@@ -124,7 +124,7 @@ interface Stand {
 }
 
 /**
- * Finds the triangle under each piece that stands beside its vertex (growth/stands.ts), and holds the rock back at
+ * Finds the triangle under each piece of the natural look, which may stand beside its vertex (growth/stands.ts), and holds the rock back at
  * the corners of all it covers: held only at its vertex, the rock could drop a whole step from under it.
  */
 function holdStands(
@@ -291,10 +291,8 @@ export function createReefChunks(
       V,
       I,
       reefN,
-      at.filter(({ p, at }) => {
-        const v = at! * 8;
-        return hypot3(p[0] - V[v], p[1] - V[v + 1], p[2] - V[v + 2]) > 1e-3;
-      }),
+      // only the natural look's pieces have colours of their own
+      at.filter((o) => o.own),
     );
   // Other growth stands on the mesh's points, which are carved less.
   for (const o of at)
