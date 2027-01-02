@@ -491,6 +491,45 @@ test("loading one site after another into a dive keeps nothing of the old ones",
     .toBeLessThan(50);
 });
 
+test("a closed dive that had lost the graphics device keeps nothing, though the page keeps its error", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const request = GPUAdapter.prototype.requestDevice;
+    GPUAdapter.prototype.requestDevice = async function (...a) {
+      const dev = await request.apply(this, a);
+      (window as unknown as { __lose: () => void }).__lose = () =>
+        dev.destroy();
+      return dev;
+    };
+  });
+  await openFast(page);
+  await embed(page, rock);
+  const cdp = await page.context().newCDPSession(page);
+  const heap = async () => {
+    await cdp.send("HeapProfiler.collectGarbage");
+    const h = await cdp.send("Runtime.getHeapUsage");
+    const { backingStorageSize = 0 } = h as { backingStorageSize?: number };
+    return (h.usedSize + backingStorageSize) / 1e6;
+  };
+  expect(await heap(), "MB while open").toBeGreaterThan(100);
+  await page.evaluate(() => {
+    const w = window as unknown as { __lose?: () => void };
+    w.__lose!();
+    delete w.__lose;
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(() => window.__heard.some((h) => h.type === "error")),
+    )
+    .toBe(true);
+  // until then its message and its buttons are still on the page
+  await page.evaluate(() => window.__dives[0].close());
+  await expect
+    .poll(heap, { message: "MB after closing", timeout: 20_000 })
+    .toBeLessThan(40);
+});
+
 test("a second load gives the same reef as the first", async ({ page }) => {
   const g = guard(page);
   await installProbes(page);

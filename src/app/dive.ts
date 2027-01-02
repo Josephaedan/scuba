@@ -367,9 +367,9 @@ export function createDive(
     emit("error", { error });
   }
 
-  function lost(s: Session): void {
+  function lost(s: Session, error: DiveError): void {
     // A loss during loading is reported by load() itself.
-    if (s.scene) fail(s, "device-lost", new DiveError("device-lost", LOST));
+    if (s.scene) fail(s, "device-lost", error);
   }
 
   function faulted(s: Session, e: unknown): void {
@@ -433,6 +433,9 @@ export function createDive(
       discard("replaced");
       // A listener to "ended" may have loaded or closed in the meantime.
       if (mine !== loads || closed) return null;
+      // Made before there is a dive: an error holds all that the functions it was made in can reach, for its stack,
+      // and a page that keeps this one would keep the closed dive.
+      const onLoss = new DiveError("device-lost", LOST);
       const s = new Session(element);
       if (options.cutout) {
         element.style.background = "transparent";
@@ -465,7 +468,7 @@ export function createDive(
             "no-webgpu",
             "No WebGPU graphics adapter is available in this browser.",
           );
-        s.own(gpu, () => lost(s));
+        s.own(gpu, () => lost(s, onLoss));
         // Lets the message paint before the build blocks the page.
         await new Promise((r) => setTimeout(r, 40));
         if (superseded()) return null;
